@@ -23,7 +23,7 @@ export const MISI: Record<string, Misi> = {
     judul: 'Turun dari Bus', bab: 'liburan', hari: 1, buka: () => true, gambar: 'garam',
     catatan: 'Baterai habis, dikejar ayam, tapi garamnya sampai. Rumah Mbah jauh dari mana-mana.',
     langkah: {
-      ojek: { tugas: () => 'Temui tukang ojek di dekat halte', di: () => 'Mas Yanto', letak: { Mbah: LETAK.halaman, 'Pak RT': LETAK.balai }, tiba: { r: 3.8, adegan: 'mangkal', kata: [] } },
+      ojek: { tugas: () => 'Temui tukang ojek di depan pasar', di: () => 'Mas Yanto', letak: { Mbah: LETAK.halaman, 'Pak RT': LETAK.balai, 'Mas Yanto': LETAK.ojekPasar }, tiba: { r: 3.8, adegan: 'mangkal', kata: [] } },
       dibonceng: { tugas: () => 'Naik ojek ke rumah Mbah', di: () => PLACES.rumah, letak: { Mbah: LETAK.halaman, 'Pak RT': LETAK.balai, 'Mas Yanto': null }, kegiatan: { nama: 'ojek', r: Infinity } },
       sampai: {
         tugas: () => 'Temui Mbah di depan rumah', di: () => 'Mbah', letak: { Mbah: LETAK.halaman, 'Pak RT': LETAK.balai },

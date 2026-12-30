@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 329 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 334 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,7 +10,7 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 71 | 2.887 |
+| Farel | 73 | 2.951 |
 | Mbah | 45 | 2.528 |
 | Rangga | 50 | 2.529 |
 | Rizky | 33 | 1.559 |
@@ -18,10 +18,10 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Dafa | 34 | 1.729 |
 | Bu Tejo | 12 | 615 |
 | Pak RT | 20 | 989 |
-| Mas Yanto | 11 | 552 |
+| Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
 | Pemeran tambahan | 17 | 759 |
-| **Total** | **329** | **16.100** |
+| **Total** | **334** | **16.457** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -48,6 +48,8 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_01_05` | [scared] Eh, eh, ayamnya ngejar! MBAAAH! | Dikejar ayam |
 | `farel_01_06` | [out of breath] Permisi, Pak. Ini... garam dari Mbah. | Sampai di rumah Pak RT |
 | `farel_01_07` | [happy] Iya, Pak. Makasih, Pak! | Pamit ke Pak RT |
+| `farel_01_08` | [curious] Mas kenal Mbahku? | Dibonceng Mas Yanto |
+| `farel_01_09` | [curious] Terus, kok aku gratis, Mas? | Dibonceng Mas Yanto |
 
 ### Misi 2: Anak Kota
 
@@ -800,6 +802,9 @@ Indonesian man, about 28 years old, cheerful and laid-back voice, playful, fast 
 |---|---|---|
 | `mas_yanto_01_01` | [cheerful] Cucunya Mbah, ya? Ayo naik! Buat kamu, gratis. | Menjemput di halte |
 | `mas_yanto_01_02` | [laughs] Anggap aja bayar utang. Eh... jangan bilang Mbah, ya. | Di atas motor |
+| `mas_yanto_01_03` | [cheerful] Lewat sawah, nyeberang kali, baru kampungnya. Tenang, aku hafal semua lubangnya. | Di atas motor, keluar dari pasar |
+| `mas_yanto_01_04` | [chuckles] Sekampung kenal semua. Kalau lagi nggak punya uang, larinya ya ke warung Mbahmu. | Di atas motor, di tengah sawah |
+| `mas_yanto_01_05` | [warm] Nah, ini kampungnya. Ingat, sebelum magrib harus udah pulang. Kalau Mbahmu nyari, sekampung ikut bangun. | Di atas motor, masuk kampung |
 
 ### Misi 6: Buku Utang Mbah
 

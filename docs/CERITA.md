@@ -81,7 +81,7 @@ Farel bebas di luar setelah magrib, tetapi orang rumah tetap khawatir.
 ### Minggu pertama
 
 #### 1. Turun dari Bus (hari 1)
-Farel turun di halte sambil memegang Game Boy yang baterainya habis. Mas Yanto mengantarnya ke rumah Mbah dan bercanda soal utangnya di warung. Mbah menyuruh Farel mengantar garam ke Pak RT. Farel nyasar dan dikejar ayam.
+Farel turun di halte pasar sambil memegang Game Boy yang baterainya habis. Mas Yanto mengantarnya lewat sawah dan kali ke rumah Mbah, sambil bercanda soal utangnya di warung. Mbah menyuruh Farel mengantar garam ke Pak RT. Farel nyasar dan dikejar ayam.
 
 - **Belajar:** jalan, bicara, mengantar barang.
 - **Petunjuk:** Mas Yanto punya utang.

@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { soft } from '../core/materials';
 import { makeVehicle } from '../actors/vehicles';
-import { TEMPAT, DESA, HALTE, diTapak, padaJalan, walkHeight } from '../world/layout';
-import { dekatDi } from '../world/jalur.ts';
+import { PLACES, TEMPAT, diTapak, walkHeight } from '../world/layout';
 import { helaiBulu, kotak, rakit, silinder } from './kegiatan/benda';
 import type { Titipan } from './kegiatan/jenis';
 import type { Rig } from '../actors/rig';
@@ -50,22 +49,21 @@ export class Toples {
 /** Letak toples di warung: u, tinggi, v. */
 export const LETAK_TOPLES: [number, number, number] = [0.98, 1.115, 1.08];
 
-/** Angkot yang menurunkan Farel: datang dari arah kota, berhenti dengan pintunya di depan halte, lalu melanjutkan ke dalam kampung. */
+/** Angkot yang menurunkan Farel: menepi di depan halte pasar, lalu melanjutkan perjalanannya. */
 export class AngkotPembuka implements Titipan {
   private k = makeVehicle('angkot', 0x2f7fc4); private mesin = new Loop('angkot', { ref: 6 }); private s: number; private v = 8; private berangkat = false; private putar = 0;
-  constructor(scene: THREE.Scene) { this.s = BERHENTI + 21; this.taruh(); scene.add(this.k.g); }
+  constructor(scene: THREE.Scene) { this.s = 21; this.taruh(); scene.add(this.k.g); }
   get g() { return this.k.g; }
   pergi() { this.berangkat = true; }
-  private taruh() { const p = padaJalan(DESA, this.s, 1.75), q = padaJalan(DESA, this.s - 0.5, 1.75), g = this.k.g; g.position.set(p.x, walkHeight(p.x, p.z), p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
+  private taruh() { const di = (s: number) => ({ x: PLACES.halteKota.x - s, z: -1.3 - 2 * (1 - THREE.MathUtils.smoothstep(Math.abs(s), 2, 12)) }), p = di(this.s), q = di(this.s - 0.5), g = this.k.g; g.position.set(p.x, walkHeight(p.x, p.z), p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
   update(dt: number) {
     const g = this.k.g, yaw = g.rotation.y, y = g.position.y;
-    this.v = this.berangkat ? Math.min(9, this.v + dt * 2.6) : Math.min(this.v, Math.sqrt(Math.max(0, 2 * 2.7 * (this.s - BERHENTI)))); this.s -= this.v * dt; this.taruh();
+    this.v = this.berangkat ? Math.min(9, this.v + dt * 2.6) : Math.min(this.v, Math.sqrt(Math.max(0, 2 * 2.7 * this.s))); this.s -= this.v * dt; this.taruh();
     if (dt > 0) this.putar += (Math.atan2(Math.sin(g.rotation.y - yaw), Math.cos(g.rotation.y - yaw)) / dt - this.putar) * Math.min(1, dt * 8);
-    this.k.maju(dt, this.v, { putar: this.putar, naik: g.position.y - y }); this.mesin.atur(0.4 + this.v * 0.05, 0.8 + this.v * 0.05, g.position); return this.s > 40;
+    this.k.maju(dt, this.v, { putar: this.putar, naik: g.position.y - y }); this.mesin.atur(0.4 + this.v * 0.05, 0.8 + this.v * 0.05, g.position); return this.s > -85;
   }
   buang() { this.mesin.henti(); this.k.buang(); }
 }
-const BERHENTI = dekatDi(DESA, HALTE.x, HALTE.z).s;
 
 /** Bulu ayam yang menempel di rambut dan bahu Farel. */
 export class BuluNempel {

@@ -1,6 +1,5 @@
 import { WARGA } from '../actors/warga';
-import { dekatDi } from '../world/jalur.ts';
-import { DESA, HALTE, PLACES, PUSAT, TEMPAT, diTapak, padaJalan, walkHeight, type P2 } from '../world/layout';
+import { PLACES, PUSAT, TEMPAT, diTapak, walkHeight, type P2 } from '../world/layout';
 import type { Lakon, P3 } from './sutradara';
 import { LETAK } from './tokoh';
 
@@ -17,12 +16,12 @@ const TAMU = dm(-0.05, 4.05), RADIO = m3(-1.05, 0.78, 0.45);
 const P = PLACES.panggil, arah = Math.atan2(PLACES.rumah.x - P.x, PLACES.rumah.z - P.z), dp = (a: number, b: number): P2 => ({ x: P.x + Math.sin(arah) * a - Math.cos(arah) * b, z: P.z + Math.cos(arah) * a + Math.sin(arah) * b }), p3 = (a: number, y: number, b: number): P3 => { const p = dp(a, b); return [p.x, walkHeight(p.x, p.z) + y, p.z]; };
 const BARAT = { x: P.x - 9, z: P.z - 0.1 };
 
-// halte: s sepanjang jalan (positif = ke arah kota), v ke samping (positif = sisi halte)
-const sHalte = dekatDi(DESA, HALTE.x, HALTE.z).s, dj = (s: number, v: number) => { const { x, z } = padaJalan(DESA, sHalte + s, v); return { x, z }; }, naik3 = (p: P2, y: number): P3 => [p.x, walkHeight(p.x, p.z) + y, p.z], j3 = (s: number, y: number, v: number) => naik3(dj(s, v), y);
+// halte pasar: s sepanjang jalan (positif = arah datangnya angkot), v ke samping dari tepi jalan (positif = sisi halte)
+const dj = (s: number, v: number): P2 => ({ x: PLACES.halteKota.x - s, z: -1.55 - v }), naik3 = (p: P2, y: number): P3 => [p.x, walkHeight(p.x, p.z) + y, p.z], j3 = (s: number, y: number, v: number) => naik3(dj(s, v), y);
 /** Kerangka seseorang: `a` ke depannya, `b` ke kirinya. */
 const kerangka = (o: P2, yaw: number) => { const d = (a: number, b: number): P2 => ({ x: o.x + Math.sin(yaw) * a + Math.cos(yaw) * b, z: o.z + Math.cos(yaw) * a - Math.sin(yaw) * b }); return [d, (a: number, y: number, b: number) => naik3(d(a, b), y)] as const; };
-const TURUN = dj(0.3, 2.75), H = PLACES.halteKampung, MAINAN = ((o: P2, k: P2): P3 => { const l = Math.hypot(k.x - o.x, k.z - o.z); return naik3({ x: o.x + ((k.x - o.x) / l) * 0.5, z: o.z + ((k.z - o.z) / l) * 0.6 }, 0.55); })(H, dj(0.5, 0));
-const Y = LETAK.ojek, [dy, y3] = kerangka(Y, Y.yaw);
+const TURUN = dj(0.3, 2.75), H = PLACES.halteKota, MAINAN = ((o: P2, k: P2): P3 => { const l = Math.hypot(k.x - o.x, k.z - o.z); return naik3({ x: o.x + ((k.x - o.x) / l) * 0.5, z: o.z + ((k.z - o.z) / l) * 0.6 }, 0.55); })(H, dj(0.5, 0));
+const Y = LETAK.ojekPasar, [dy, y3] = kerangka(Y, Y.yaw);
 // Mbah menunggu di ujung jembatan kecil di depan rumah
 const MB = { x: PLACES.rumah.x - 0.45, z: LETAK.halaman.z - 0.2, yaw: 0 }, [db, b3] = kerangka(MB, MB.yaw), SAMPAI = db(0.56, 0.02);
 const RT = PLACES.balai, RTY = PUSAT.balai.rot, [dr, r3] = kerangka(RT, RTY), ANTAR = dr(0.86, 0), LARI_DAFA = dr(2.6, -7);
@@ -35,7 +34,7 @@ export const LAKON: Record<string, Lakon> = {
     farel: { di: TURUN, hadap: H }, langsung: true, sepi: true, pemeran: {}, tamu: { Kernet: { look: WARGA.kernet, di: dj(21, 2.7), yaw: 0 } },
     awal: [{ siapa: 'Farel', tampak: false, klip: 'mainGimbot', bawa: 'gimbot' }, { siapa: 'Kernet', klip: 'kernet', mood: 'senang' }],
     babak: [
-      { lama: 4.6, kamera: { dari: [-70, 34, 62], ke: [-46, 20, 40], lihat: [-14, 2, -6], fov: 46, lama: 4.8 } },
+      { lama: 4.6, kamera: { dari: [304, 30, 50], ke: [280, 16, 32], lihat: [250, 2, -12], fov: 46, lama: 4.8 } },
       { siapa: 'Kernet', teks: 'Sukamaju! Sukamaju! Yang turun, yang turun!', lama: 4.4, jeda: 0.2, acara: [[0, 'angkotDatang']], kamera: { dari: j3(-5.6, 1.0, 3.3), ke: j3(-4.4, 1.1, 3.15), lihat: 'Kernet', naik: -0.35, fov: 40, fovKe: 36, lama: 4.6 } },
       // turun, dan angkotnya pergi
       { lama: 2.6, acara: [[1.6, 'angkotPergi']], kamera: { dari: j3(-3.4, 1.0, 3.0), ke: j3(-3.1, 1.0, 3.2), lihat: 'Farel', naik: -0.25, fov: 42, lama: 2.8 },
@@ -47,7 +46,7 @@ export const LAKON: Record<string, Lakon> = {
     ],
   },
   mangkal: {
-    farel: { di: dy(0.75, 1.35), hadap: Y }, pemeran: { 'Mas Yanto': Y }, potong: true, awal: [{ siapa: 'Mas Yanto', mood: 'biasa', lihat: null }, { siapa: 'Farel', lihat: 'Mas Yanto' }],
+    farel: { di: dy(0.75, 1.35), hadap: Y }, pemeran: { 'Mas Yanto': Y }, potong: true, sepi: true, awal: [{ siapa: 'Mas Yanto', mood: 'biasa', lihat: null }, { siapa: 'Farel', lihat: 'Mas Yanto' }],
     babak: [
       { lama: 2.7, kamera: { dari: y3(2.5, 1.25, -0.9), ke: y3(2.3, 1.25, -0.7), lihat: y3(-0.1, 1.05, 0.15), fov: 38, lama: 3 }, isyarat: [{ t: 0.1, siapa: 'Mas Yanto', klip: 'menguap' }, { t: 2.05, siapa: 'Mas Yanto', lihat: 'Farel', mood: 'kaget' }] },
       { siapa: 'Mas Yanto', teks: 'Cucunya Mbah, ya? Ayo naik! Buat kamu, gratis.', jeda: 0.2, kamera: { dari: y3(2.25, 1.35, 1.35), ke: y3(2.0, 1.35, 1.3), lihat: y3(-0.1, 1.05, 0.1), fov: 40, fovKe: 37, lama: 4.4 },

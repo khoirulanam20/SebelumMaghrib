@@ -13,53 +13,66 @@ import { LETAK } from '../tokoh';
 
 const jepit = THREE.MathUtils.clamp;
 /** Obrolan di boncengan: [siapa, kalimat]. */
-export const OBROLAN_OJEK: [string, string][] = [['Farel', 'Mas, rumah Mbah masih jauh, ya?'], ['Mas Yanto', 'Anggap aja bayar utang. Eh... jangan bilang Mbah, ya.']];
+export const OBROLAN_OJEK: [string, string][] = [
+  ['Farel', 'Mas, rumah Mbah masih jauh, ya?'], ['Mas Yanto', 'Lewat sawah, nyeberang kali, baru kampungnya. Tenang, aku hafal semua lubangnya.'],
+  ['Farel', 'Mas kenal Mbahku?'], ['Mas Yanto', 'Sekampung kenal semua. Kalau lagi nggak punya uang, larinya ya ke warung Mbahmu.'],
+  ['Farel', 'Terus, kok aku gratis, Mas?'], ['Mas Yanto', 'Anggap aja bayar utang. Eh... jangan bilang Mbah, ya.'],
+  ['Mas Yanto', 'Nah, ini kampungnya. Ingat, sebelum magrib harus udah pulang. Kalau Mbahmu nyari, sekampung ikut bangun.'],
+];
+/** Kalimat yang menunggu sampai masuk kampung (x lebih kecil dari ini), dan yang diucapkan sambil menaruh telunjuk di bibir. */
+const MASUK = OBROLAN_OJEK.length - 1, GERBANG = 52, RAHASIA = MASUK - 1;
+/** Bidikan tiap kalimat: sudut dari depan motor, jarak, tinggi, tinggi yang dilihat, dan sudut pandang. Yang pertama sebelum ada yang bicara, yang terakhir saat menyeberang jembatan. */
+const BIDIKAN: [sudut: number, jarak: number, tinggi: number, lihat: number, fov: number][] = [[1.5, 3.3, 1.42, 1.18, 42], [1.4, 2.35, 1.42, 1.18, 42], [1.05, 5.6, 1.15, 1.35, 44], [1.15, 2.2, 1.42, 1.2, 40], [0.62, 2.3, 1.42, 1.18, 42], [1.4, 2.2, 1.42, 1.2, 40], [0.62, 2.15, 1.42, 1.18, 42], [0.75, 2.6, 1.5, 1.2, 44], [2.72, 5, 2.3, 1.1, 48]];
 /** Kerasnya mulut 0..1 untuk kalimat yang sedang diucapkan. */
 const mulut = (t: number) => (suaraDialog.sisa() === null ? jepit(0.45 + 0.75 * Math.sin(t * 17) * Math.sin(t * 5.3), 0, 1) : suaraDialog.keras());
-/** Dibonceng Mas Yanto dari halte sampai depan rumah Mbah. */
+/** Dibonceng Mas Yanto dari depan pasar sampai depan rumah Mbah. */
 export const ojek: Buat = (d, usai) => {
-  const titik: P2[] = [], dari = dekatDi(DESA, LETAK.ojek.x, LETAK.ojek.z).s, belok = dekatDi(DESA, MELATI.x[0], MELATI.z[0]).s, rumah = dekatDi(MELATI, PLACES.rumah.x, PLACES.rumah.z).s;
-  // dari tempat mangkal, lalu lajur kiri di jalan desa, lalu Gang Melati sampai jembatan rumah Mbah
-  titik.push({ x: LETAK.ojek.x, z: LETAK.ojek.z }, padaJalan(DESA, dari + 1.6, 2)); for (let s = dari + 5; s < belok - 3; s += 1.5) titik.push(padaJalan(DESA, s, -1.3));
+  const titik: P2[] = [], mulai = LETAK.ojekPasar, ujung = DESA.panjang, belok = dekatDi(DESA, MELATI.x[0], MELATI.z[0]).s, rumah = dekatDi(MELATI, PLACES.rumah.x, PLACES.rumah.z).s;
+  // dari depan gerbang pasar, lajur kiri jalan raya ke barat, lewat jembatan ke jalan desa, lalu Gang Melati sampai jembatan rumah Mbah
+  titik.push({ x: mulai.x, z: mulai.z }, { x: mulai.x - 2.6, z: -1.6 }); for (let x = mulai.x - 8; x > padaJalan(DESA, ujung).x + 1; x -= 3) titik.push({ x, z: 1.3 }); for (let s = ujung; s > belok + 3; s -= 1.5) titik.push(padaJalan(DESA, s, 1.3));
   for (let s = 3; s <= rumah; s += 1.5) titik.push(padaJalan(MELATI, s, -0.4));
-  const jalur = new THREE.CatmullRomCurve3(titik.map((q) => new THREE.Vector3(q.x, 0, q.z)), false, 'centripetal'), panjang = jalur.getLength();
+  const jalur = new THREE.CatmullRomCurve3(titik.map((q) => new THREE.Vector3(q.x, 0, q.z)), false, 'centripetal'); jalur.arcLengthDivisions = 1600; const panjang = jalur.getLength();
   const motor = makeVehicle('motor', 0x2b7a5c, YANTO), { g } = motor, mesin = new Loop('motor', { ref: 5 }); d.scene.add(g);
-  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(); let jauhKini = -1, u = 0, v = 0, y = 0, putar = 0, selesai = false, k = -1, kt = 0, lama = 0, bar = true, t = 0, terakhir = false;
-  const dua = new Pemeran('Farel', p.char, null), dia = new Pemeran('Mas Yanto', motor.orang[0], null), titikKepala = (q: Titik, ke: THREE.Vector3) => (q === 'Farel' ? p.char : motor.orang[0]).kepala(ke); d.hud.lakon(true); dua.mood = 'senang'; dia.mood = 'senang'; let yaw = LETAK.ojek.yaw;
+  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(); let u = 0, v = 0, y = 0, putar = 0, selesai = false, k = -1, kt = 0, lama = 0, bar = true, t = 0, terakhir = false, sela = 0, tahan = 0, shot = 0, gantian = 0;
+  const dua = new Pemeran('Farel', p.char, null), dia = new Pemeran('Mas Yanto', motor.orang[0], null), titikKepala = (q: Titik, ke: THREE.Vector3) => (q === 'Farel' ? p.char : motor.orang[0]).kepala(ke); d.hud.lakon(true); dua.mood = 'senang'; dia.mood = 'senang'; let yaw: number = mulai.yaw;
   if (p.riding) p.toggleBike();
   /** Kalimat berikutnya; sesudah yang terakhir bar hitamnya hilang. */
   const lanjut = () => {
-    k++; kt = 0; const q = OBROLAN_OJEK[k]; if (!q) { bar = false; d.hud.lakon(false); dua.main(null); dia.main(null); dua.lihat = dia.lihat = null; return; }
+    k++; kt = 0; sela = 0; const q = OBROLAN_OJEK[k]; if (!q) { bar = false; d.hud.lakon(false); dua.main(null); dia.main(null); dua.lihat = dia.lihat = null; return; }
     lama = bacaan(q[1]); d.hud.kataLakon(...q);
-    if (k === 0) { dua.main('tunjuk'); dua.lihat = 'Mas Yanto'; }
-    if (k === 1) dia.lihat = 'Farel';
+    shot = k + 1; gantian = 0; dua.lihat = 'Mas Yanto'; dia.lihat = k % 2 || k === MASUK ? 'Farel' : null; if (k === 0) dua.main('tunjuk');
   };
   return {
-    bebas: false, terus: true, get fov() { return bar ? 42 : undefined; },
+    bebas: false, terus: true, arah: -1, get fov() { return bar ? BIDIKAN[shot][4] : undefined; },
     update(dt) {
       t += dt; if (bar) {
-        if (k < 0) { if (u > 7) lanjut(); }
-        else {
+        // ketuk = kalimat berikutnya, tahan = langsung sampai di gang rumah Mbah
+        tahan = d.input.hit('interaksi') || (tahan > 0 && d.input.held('interaksi')) ? tahan + dt : 0; d.hud.lewati(jepit((tahan - 0.15) / 0.65, 0, 1));
+        if (tahan > 0.8) { d.hud.lewati(0); k = OBROLAN_OJEK.length; lanjut(); u = Math.max(u, panjang - 16); v = Math.min(v, 5); jalur.getPointAt(u / panjang, a); jalur.getPointAt((u + 1.2) / panjang, b); yaw = Math.atan2(b.x - a.x, b.z - a.z); y = walkHeight(a.x, a.z); }
+        else if (k < 0) { if (u > 9) lanjut(); }
+        else if (sela > 0) { // tidak ada yang bicara: lihat jalannya sampai masuk kampung
+          sela += dt; if (sela > 1.1 && shot !== BIDIKAN.length - 1) { shot = BIDIKAN.length - 1; gantian = 0; dua.lihat = dia.lihat = null; } if (a.x < GERBANG) lanjut();
+        } else {
           kt += dt; const sisa = suaraDialog.sisa(); if (sisa !== null) lama = Math.min(kt + sisa, suaraDialog.lama(bacaan(OBROLAN_OJEK[k][1])) + 1);
-          if (k === 1 && kt > lama * 0.42 && !terakhir) { terakhir = true; dia.main('telunjuk'); dua.main('angguk'); }
-          if (kt > lama + 0.35 || (kt > 0.3 && d.input.hit('interaksi'))) lanjut();
+          if (k === RAHASIA && kt > lama * 0.42 && !terakhir) { terakhir = true; dia.main('telunjuk'); dua.main('angguk'); }
+          if (kt > lama + 0.35 || (kt > 0.3 && d.input.hit('interaksi'))) { if (k + 1 === MASUK && a.x > GERBANG) { d.hud.kataLakon(null); sela = 0.01; } else lanjut(); }
         }
       }
       // pelan sebelum tikungan: makin tajam belokan di depannya, makin rendah lajunya
       const sisa = panjang - u, arah = (s: number) => { jalur.getPointAt(jepit(s / panjang, 0, 0.998), a); jalur.getPointAt(jepit((s + 1.5) / panjang, 0.002, 1), b); return Math.atan2(b.x - a.x, b.z - a.z); }, tajam = Math.abs(wrap(arah(u + 5) - arah(u + 1))) / 4;
-      const target = Math.min(6.8, Math.sqrt(4.2 / Math.max(tajam, 0.05)), Math.max(0, sisa * 1.4)); v += (target - v) * Math.min(1, dt * (target < v ? 2.4 : 1.3)); u = Math.min(panjang, u + v * dt);
+      const target = Math.min(a.x > 30 ? 10 : 6.8, Math.sqrt(4.2 / Math.max(tajam, 0.05)), Math.max(0, sisa * 1.4)); v += (target - v) * Math.min(1, dt * (target < v ? 2.4 : 1.3)); u = Math.min(panjang, u + v * dt);
       jalur.getPointAt(u / panjang, a); jalur.getPointAt(Math.min(1, (u + 1.2) / panjang), b); const yaw0 = yaw, y0 = y; if (sisa > 1.5) yaw += wrap(Math.atan2(b.x - a.x, b.z - a.z) - yaw) * Math.min(1, dt * 8); if (dt > 0) putar += ((yaw - yaw0) / dt - putar) * Math.min(1, dt * 8);
       y += (walkHeight(a.x, a.z) - y) * Math.min(1, dt * 14); g.position.set(a.x, y, a.z); g.rotation.set(0, yaw, 0); motor.maju(dt, v, { putar, naik: y - y0 }); for (const o of motor.orang) o.detail(1);
-      mesin.atur(0.35 + 0.3 * (v / 6.8), 0.75 + 0.5 * (v / 6.8), g.position);
+      mesin.atur(0.35 + 0.3 * Math.min(1.2, v / 6.8), 0.75 + 0.5 * Math.min(1.25, v / 6.8), g.position); gantian += dt;
       if (!selesai && sisa < 0.5 && !bar) { selesai = true; usai(); }
     },
     akhir(dt) { p.pos.set(a.x, y, a.z); p.yaw = yaw; motor.badan.updateWorldMatrix(true, false); motor.badan.localToWorld(p.char.root.position.set(0, 0.36, -0.47)); motor.badan.getWorldQuaternion(p.char.root.quaternion); p.char.dibonceng();
-      const q = OBROLAN_OJEK[k]?.[0], keras = bar && q ? mulut(t) : -1; dua.update(dt, q === 'Farel' ? keras : -1, titikKepala, bar, a, true); dia.update(dt, q === 'Mas Yanto' ? keras : -1, titikKepala, bar, a, true); if (!bar) { p.char.usaiEkspresi(); motor.orang[0].usaiEkspresi(); }
+      const q = sela > 0 ? '' : OBROLAN_OJEK[k]?.[0], keras = bar && q ? mulut(t) : -1; dua.update(dt, q === 'Farel' ? keras : -1, titikKepala, bar, a, true); dia.update(dt, q === 'Mas Yanto' ? keras : -1, titikKepala, bar, a, true); if (!bar) { p.char.usaiEkspresi(); motor.orang[0].usaiEkspresi(); }
     },
     kamera(c, lihat) {
-      if (bar) { // dekat dari samping depan: wajah keduanya terlihat
-        const s = yaw + (k === 1 ? 0.62 : 1.5) - Math.min(0.25, t * 0.02), l = k < 0 ? 3.3 : k ? 2.15 : 2.35, x = a.x + Math.sin(yaw) * -0.2, z = a.z + Math.cos(yaw) * -0.2;
-        jauhKini = jauhKini < 0 ? l : jauhKini + (l - jauhKini) * 0.05; c.position.set(x + Math.sin(s) * jauhKini, y + 1.42, z + Math.cos(s) * jauhKini); lihat.set(x, y + 1.18, z); return true;
+      if (bar) { // berganti bidikan tiap kalimat, dan di tiap bidikan kameranya masih bergeser pelan
+        const [sudut, l, tinggi, tuju] = BIDIKAN[shot], s = yaw + sudut - Math.min(0.2, gantian * 0.03), x = a.x + Math.sin(yaw) * -0.2, z = a.z + Math.cos(yaw) * -0.2;
+        c.position.set(x + Math.sin(s) * l, y + tinggi, z + Math.cos(s) * l); lihat.set(x, y + tuju, z); return true;
       }
       // pelan-pelan ke belakang motor
       const t1 = Math.min(1, u / panjang), putaran = yaw + THREE.MathUtils.lerp(0.75, 2.75, THREE.MathUtils.smoothstep(t1, 0.1, 0.6)), jauh = 3.9;

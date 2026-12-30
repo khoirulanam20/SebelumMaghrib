@@ -39,6 +39,8 @@ export interface Kegiatan {
   readonly fov?: number;
   /** Jalan raya dikosongkan sebentar. */
   readonly sepi?: boolean;
+  /** Pemain sedang naik kendaraan di jalan raya ke arah ini (1 = timur): lajurnya dikosongkan, dan yang berlawanan mengerem kalau dipotong. */
+  readonly arah?: 1 | -1;
   /** Bersihkan semua yang ditambahkan ke dunia. */
   tutup(): void;
 }

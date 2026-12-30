@@ -32,6 +32,14 @@ Misinya mengalir seperti di RDR: cerita, jalan, kegiatan, dan cerita lagi, tanpa
 
 Jaraknya garis lurus, jadi jalan kakinya sedikit lebih jauh. Yang terpanjang, dari kali ke benteng, sekitar satu setengah menit.
 
+**Isi obrolan di jalan.** Setiap kali mengikuti atau dibonceng orang, selalu ada obrolannya, juga di misi sampingan. Isinya bukan basa-basi, tetapi membawa cerita:
+- **Petunjuk:** hal kecil yang baru masuk akal beberapa hari kemudian, seperti utang, huruf R, atau sandal beda warna.
+- **Gosip:** kata orang tentang tetangga. Boleh salah, dan pemain bisa membuktikannya sendiri.
+- **Sejarah kampung:** siapa membangun pos ronda, kenapa bentengnya di bawah beringin, dulu kalinya seperti apa.
+- **Sesuai orangnya:** Pak RT bergosip sambil menjaga nama baik, Mas Yanto selalu punya alasan, Rizky cerita tempat rahasia, Mbah bicara soal warung dan masa lalu, Rangga menguji nyali.
+- Satu atau dua kalimat tiap giliran, dengan jeda supaya suara kampung terdengar. Jalan yang jauh dibagi beberapa potong.
+- Yang penting untuk misi tidak hanya disebut di sini, karena pemain bisa melewatinya.
+
 Cara kerjanya:
 - Orangnya berjalan lewat jalan kampung di depan Farel dan menyesuaikan langkah: lebih cepat kalau Farel berlari, lebih pelan kalau Farel tertinggal.
 - Kalau Farel tertinggal jauh, ia berhenti, menoleh, dan melambai. Obrolannya ikut berhenti, lalu lanjut saat Farel mendekat.
@@ -55,9 +63,9 @@ Kolom "Lama" adalah perkiraan, dihitung dari panjang rekaman ditambah waktu untu
 
 | No | Adegan | Yang diperlihatkan | Lama |
 |---|---|---|---|
-| 1 | **Turun dari bus** | Kampung dari atas, lalu angkot datang dan kernet berteriak dari pintu. Farel turun, menepuk mainannya, layarnya mati, bahunya turun. Angkot pergi dan ia tinggal sendirian | 18 dtk |
+| 1 | **Turun dari bus** | Pasar dari atas, lalu angkot menepi di halte pasar dan kernet berteriak dari pintu. Farel turun, menepuk mainannya, layarnya mati, bahunya turun. Angkot pergi dan ia tinggal sendirian | 18 dtk |
 | 2 | **Mas Yanto mangkal** | Mas Yanto duduk santai di motornya, menguap, lalu melihat Farel dan melambai. Ia menepuk jok belakang. Farel naik, motornya jalan, dan sambungannya langsung ke perjalanan | 9 dtk |
-| 3 | **Di boncengan** | Farel bertanya dari belakang, Mas Yanto menoleh sedikit. "Jangan bilang Mbah" diucapkan sambil menaruh telunjuk di bibir. Motor tetap berjalan | 8 dtk |
+| 3 | **Di boncengan** | Dari depan pasar, lewat sawah dan jembatan kali, sampai rumah Mbah. Sambil jalan Mas Yanto bercerita soal warung Mbah dan mengingatkan pulang sebelum magrib. "Jangan bilang Mbah" diucapkan sambil menaruh telunjuk di bibir | 45 dtk |
 | 4 | **Bertemu Mbah** | Farel berlari, Mbah membuka tangan lalu memegang pipinya. Mbah menunjuk mainan yang mati, mengambil bungkusan garam, dan menaruhnya di tangan Farel | 30 dtk |
 | 5 | **Dikejar ayam** | Sekilas saja: Farel berhenti di pertigaan dan menggaruk kepala. Ayam menoleh, Farel menoleh, lalu ayamnya lari. Pemain langsung berlari | 5 dtk |
 | 6 | **Garam untuk Pak RT** | Farel terengah-engah penuh bulu dan mengulurkan garam. Pak RT mencabut sehelai bulu dari rambutnya dan melihatnya heran | 11 dtk |
