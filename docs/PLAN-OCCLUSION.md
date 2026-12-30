@@ -4,7 +4,7 @@ Tujuan: benda yang tertutup bangunan tidak ikut digambar, supaya desa 39 rumah d
 
 ## Status (30 Desember 2026)
 
-**Tahap 1 dan 2 sudah jadi.** Cara kerjanya benar, tapi hematnya kecil: waktu per frame tidak berubah secara berarti di komputer uji. Hemat besar harus datang dari tahap 4 dan 5.
+**Tahap 1, 2, dan 5 sudah jadi.** Occlusion (tahap 2) cara kerjanya benar, tapi hematnya kecil. Hemat besar datang dari bayangan (tahap 5) dan nanti dari tahap 4.
 
 Perintah saat `npm run dev`:
 
@@ -15,7 +15,7 @@ Perintah saat `npm run dev`:
 | `?occlusion=mati` | Mematikan occlusion |
 | `?occlusion=lihat` | Menampilkan peta kedalaman dan jumlah benda yang dibuang |
 
-Hasil di peta baru, tanpa > dengan occlusion:
+Hasil tahap 2 di peta baru, sebelum tahap 5, tanpa > dengan occlusion:
 
 | Titik | Draw call | Segitiga (ribu) | Bagian bayangan (ribu) | Waktu per frame (ms) | Biaya culling (ms) |
 |---|---|---|---|---|---|
@@ -40,6 +40,33 @@ Yang berbeda dari rencana di bawah:
 - **Warung tidak menjadi penutup.** Papan dindingnya bercelah, jadi Bu Tini sedikit terlihat dari belakang.
 - **Benda didaftarkan otomatis** dari isi scene saat game mulai, jadi `game.ts`, `vehicles.ts`, `activities.ts`, dan `sky.ts` tidak perlu diubah. Benda yang ditambahkan setelah itu selalu digambar.
 - **Pemeriksa membandingkan gambar jadi**, bukan warna unik, supaya bayangan ikut diperiksa.
+
+### Tahap 5: bayangan (30 Desember 2026)
+
+Segitiga untuk bayangan turun sekitar 50 sampai 70%, dan gambarnya praktis sama. Target "paling banyak sepertiga" tercapai di 8 dari 12 titik. Empat sisanya 36 sampai 38%.
+
+| Titik | Segitiga bayangan (ribu) | Total segitiga (ribu) | Draw call | Porsi bayangan |
+|---|---|---|---|---|
+| Depan rumah | 590 > 276 | 1.041 > 727 | 365 > 244 | 38% |
+| Tengah gang | 609 > 269 | 1.187 > 847 | 456 > 301 | 32% |
+| Mulut gang | 518 > 239 | 945 > 665 | 565 > 406 | 36% |
+| Depan warung | 518 > 234 | 1.090 > 806 | 458 > 297 | 29% |
+| Jalan desa | 520 > 217 | 893 > 590 | 334 > 219 | 37% |
+| Lapangan | 379 > 150 | 622 > 395 | 309 > 160 | 38% |
+| Kali | 304 > 90 | 706 > 492 | 291 > 223 | 18% |
+| Sawah | 253 > 80 | 613 > 440 | 187 > 176 | 18% |
+| Depan mall | 123 > 44 | 307 > 228 | 87 > 147 | 19% |
+| Dalam mall | 120 > 44 | 284 > 208 | 70 > 122 | 21% |
+| Jalan kota | 148 > 40 | 330 > 222 | 84 > 136 | 18% |
+| Ruko | 141 > 38 | 292 > 189 | 60 > 113 | 20% |
+
+- **Benda diam** punya mesh bayangan sendiri (`src/render/bayangan.ts`): hanya posisi, digabung per petak 16 m lintas bahan, dan disederhanakan. Mesh ini hanya ada di layer bayangan. Benda baru yang ditambahkan lewat `Builder` ikut otomatis.
+- **Rumah** memakai model `_jauh` untuk bayangan, juga saat dekat.
+- **Budi** memakai versi sederhana saat bayangan digambar: 66 ribu menjadi 2,4 ribu segitiga.
+- **Benda bergerak setinggi 1,2 m atau kurang** (kepiting, ayam, kucing) tidak membuat bayangan kalau lebih dari 22 m dari kamera.
+- **Kota menambah 50 sampai 60 draw call**, karena petak bayangannya lebih kecil daripada petak kotanya. Totalnya masih jauh di bawah 450.
+- **Waktu muat bertambah sekitar 0,5 detik** untuk menyederhanakan mesh.
+- **Bayangan tersimpan** (hanya diperbarui saat matahari atau pemain bergeser) belum dibuat, karena belum diperlukan.
 
 ## Kesimpulan
 
