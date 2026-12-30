@@ -1,13 +1,20 @@
 // Efek suara sintetis sementara, tanpa file audio.
-let ctx: AudioContext | null = null;
-addEventListener('pointerdown', () => (ctx ??= new AudioContext()));
-addEventListener('keydown', () => (ctx ??= new AudioContext()));
+import { ikuti, setelan } from './setelan';
+
+let ctx: AudioContext | null = null, utama: GainNode, efek: GainNode;
+function nyalakan() {
+  if (ctx) return;
+  ctx = new AudioContext(); utama = ctx.createGain(); efek = ctx.createGain();
+  efek.connect(utama).connect(ctx.destination); utama.gain.value = setelan.volume; efek.gain.value = setelan.efek;
+}
+addEventListener('pointerdown', nyalakan); addEventListener('keydown', nyalakan);
+ikuti((s) => { if (ctx) { utama.gain.value = s.volume; efek.gain.value = s.efek; } });
 function tone(f: number, f2: number, dur: number, type: OscillatorType, vol: number, delay = 0) {
   if (!ctx) return;
   const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur);
+  o.connect(g).connect(efek); o.start(t); o.stop(t + dur);
 }
 function hiss(dur: number, freq: number, vol: number) {
   if (!ctx) return;
@@ -15,7 +22,7 @@ function hiss(dur: number, freq: number, vol: number) {
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
   const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
   s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
-  s.connect(f).connect(g).connect(ctx.destination); s.start();
+  s.connect(f).connect(g).connect(efek); s.start();
 }
 export const sfx = {
   blip: () => tone(520, 640, 0.06, 'triangle', 0.08),

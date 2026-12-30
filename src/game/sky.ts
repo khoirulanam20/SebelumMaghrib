@@ -23,6 +23,11 @@ export class Sky {
     scene.add(this.sun, this.sun.target, this.hemi, this.dome);
     for (const [x, y, z] of [[-5, 2.6, -8], [-22, 2.6, -37], [262, 7.5, -36], [246, 5, -44], [280, 5, -44]]) { const l = new THREE.PointLight(0xffdca0, 0, 26, 1.4); l.position.set(x, y, z); scene.add(l); this.lamps.push(l); }
   }
+  /** Ukuran peta bayangan; 0 mematikan bayangan. */
+  bayangan(n: number) {
+    const s = this.sun.shadow; this.sun.castShadow = n > 0;
+    if (n && s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; }
+  }
   update(h: number, p: THREE.Vector3) {
     let i = 0; while (i < KEY.length - 2 && KEY[i + 1][0] <= h) i++;
     const a = KEY[i], b = KEY[i + 1], t = Math.max(0, Math.min(1, (h - a[0]) / (b[0] - a[0])));

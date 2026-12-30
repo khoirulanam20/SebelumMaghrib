@@ -1,0 +1,145 @@
+import { KALENG, buka, hapus, terakhir, type Kaleng, type Simpanan } from '../core/simpan';
+import { BAWAAN, NAMA_AKSI, UKURAN_TEKS, bolehDipakai, pasangTombol, setelan, tulisanTombol, ubah, type Aksi, type Setelan } from '../core/setelan';
+import { QUESTS, rupiah } from '../game/state';
+import { sfx } from '../core/audio';
+
+/** Yang dibutuhkan menu dari game. */
+export interface Tuan {
+  mulai(k: Kaleng, data: Simpanan | null): void;
+  lanjut(): void;
+  simpan(): boolean;
+  /** Benar kalau tidak sedang di tengah dialog atau minigame, jadi progres boleh disimpan. */
+  readonly aman: boolean;
+}
+
+type Anak = Node | string;
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, kelas = '', ...anak: Anak[]) {
+  const e = document.createElement(tag); if (kelas) e.className = kelas; e.append(...anak); return e;
+}
+function tombol(teks: Anak, klik: () => void, kelas = '') {
+  const b = el('button', kelas, teks); b.type = 'button'; b.onclick = () => { sfx.blip(); klik(); }; return b;
+}
+const lamaMain = (d: number) => { const m = Math.floor(d / 60), j = Math.floor(m / 60); return j ? `${j} jam ${m % 60} menit` : m ? `${m} menit` : 'kurang dari semenit'; };
+const tanggal = (ms: number) => new Date(ms).toLocaleString('id', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+export class Menu {
+  private akar = el('div'); private balik: (() => void) | null = null; private dibuka = 0;
+  private tangkap: ((kode: string) => void) | null = null;
+
+  constructor(private g: Tuan) {
+    this.akar.id = 'menu'; this.akar.hidden = true; document.body.append(this.akar);
+    // ditangkap paling awal supaya Esc yang menutup menu tidak langsung membuka jeda lagi
+    addEventListener('keydown', (e) => {
+      if (this.akar.hidden) return;
+      if (this.tangkap) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) this.tangkap(e.code); return; }
+      if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!e.repeat && performance.now() - this.dibuka > 250) this.balik?.(); }
+      const arah = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0;
+      if (arah) {
+        e.preventDefault(); const f = [...this.akar.querySelectorAll<HTMLElement>('button:not(:disabled), input')], i = f.indexOf(document.activeElement as HTMLElement);
+        f[(i + arah + f.length) % f.length]?.focus();
+      }
+    }, true);
+  }
+  tutup() { this.akar.hidden = true; this.akar.replaceChildren(); this.balik = this.tangkap = null; document.getElementById('hud')!.inert = false; }
+  private tampil(isi: HTMLElement, balik: (() => void) | null, fokus?: HTMLElement) {
+    this.tangkap = null; this.balik = balik; this.akar.replaceChildren(isi); this.akar.hidden = false;
+    document.getElementById('hud')!.inert = true;
+    (fokus ?? isi.querySelector<HTMLElement>('button:not(:disabled), input'))?.focus();
+  }
+  /** Halaman buku tulis dengan judul dan tombol kembali. */
+  private halaman(judul: string, balik: () => void, ...isi: Anak[]) {
+    const h = el('section', 'buku', el('h2', '', judul), ...isi, el('div', 'kaki', tombol('Kembali', balik)));
+    h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', judul); return h;
+  }
+  private tanya(teks: string, ya: string, lakukan: () => void, batal: () => void) {
+    const b = tombol('Batal', batal), h = el('section', 'buku kecil', el('p', '', teks), el('div', 'kaki', tombol(ya, lakukan, 'bahaya'), b));
+    h.setAttribute('role', 'alertdialog'); this.tampil(h, batal, b);
+  }
+
+  utama() {
+    const t = terakhir(), ini = () => this.utama(), isi = el('div', 'judul');
+    const h = el('h1'); h.append('Bocil', el('br'), 'Simulator'); isi.append(h, el('p', '', 'Liburan sekolah, awal 2000-an. Uang jajan pas-pasan, kampung luas, dan magrib harus sudah di rumah.'));
+    if (t) isi.append(tombol('Lanjutkan', () => this.g.mulai(t.k, t.data), 'pokok'), el('small', '', `Kaleng ${t.k} · Hari ${t.data.s.day} · ${QUESTS[t.data.s.quest].title}`));
+    isi.append(tombol('Main Baru', () => this.kaleng('baru', ini), t ? '' : 'pokok'));
+    if (KALENG.some((k) => buka(k).jenis !== 'kosong')) isi.append(tombol('Pilih Kaleng', () => this.kaleng('muat', ini)));
+    isi.append(tombol('Setelan', () => this.setelan(ini)), tombol('Kredit', () => this.kredit(ini)));
+    this.tampil(isi, null);
+  }
+  jeda() {
+    this.dibuka = performance.now();
+    const ini = () => this.jeda(), aman = this.g.aman, kabar = el('p', 'kabar', aman ? '' : 'Selesaikan dulu yang sedang berjalan supaya bisa menyimpan.'); kabar.setAttribute('role', 'status');
+    const s = tombol('Simpan', () => { kabar.textContent = this.g.simpan() ? 'Tersimpan di kaleng.' : 'Gagal menyimpan. Penyimpanan browser penuh atau diblokir.'; }); s.disabled = !aman;
+    // memuat ulang halaman menjamin dunia bersih saat kaleng lain dibuka
+    const keluar = () => {
+      if (aman && this.g.simpan()) return location.reload();
+      this.tanya(aman ? 'Progres gagal disimpan. Tetap keluar?' : 'Yang sedang berjalan belum tersimpan. Kamu akan kembali ke simpanan terakhir. Tetap keluar?', 'Keluar', () => location.reload(), ini);
+    };
+    const lanjut = () => this.g.lanjut();
+    const h = el('section', 'buku kecil', el('h2', '', 'Istirahat Dulu'), el('div', 'daftar', tombol('Lanjut', lanjut, 'pokok'), s, tombol('Setelan', () => this.setelan(ini)), tombol('Keluar ke Menu', keluar)), kabar);
+    h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Jeda'); this.tampil(h, lanjut);
+  }
+
+  private kaleng(mode: 'baru' | 'muat', balik: () => void) {
+    const ini = () => this.kaleng(mode, balik), rak = el('div', 'rak');
+    for (const k of KALENG) {
+      const i = buka(k), d = i.jenis === 'isi' ? i.data : null;
+      const teks = el('span', '', el('b', '', `Kaleng ${k}`));
+      if (d) teks.append(el('span', '', `Hari ${d.s.day} · ${QUESTS[d.s.quest].title} · ${rupiah(d.s.money)}`), el('small', '', `Main ${lamaMain(d.lama)} · ${tanggal(d.waktu)}`));
+      else teks.append(el('span', '', i.jenis === 'rusak' ? i.sebab : 'Kosong'));
+      const b = tombol(teks, () => {
+        if (mode === 'muat') return this.g.mulai(k, d);
+        if (i.jenis === 'kosong') return this.g.mulai(k, null);
+        this.tanya(`Kaleng ${k} sudah ada isinya. Kalau dipakai untuk main baru, isi lamanya hilang dan tidak bisa dikembalikan.`, 'Timpa', () => this.g.mulai(k, null), ini);
+      }, `kaleng ${i.jenis}`);
+      b.disabled = mode === 'muat' && !d;
+      const baris = el('div', 'baris', b);
+      if (mode === 'muat' && i.jenis !== 'kosong') {
+        const x = tombol('Hapus', () => this.tanya(`Hapus isi Kaleng ${k}? Progresnya tidak bisa dikembalikan.`, 'Hapus', () => { hapus(k); if (KALENG.every((n) => buka(n).jenis === 'kosong')) balik(); else ini(); }, ini), 'bahaya');
+        x.setAttribute('aria-label', `Hapus Kaleng ${k}`); baris.append(x);
+      }
+      rak.append(baris);
+    }
+    this.tampil(this.halaman(mode === 'baru' ? 'Main Baru' : 'Pilih Kaleng', balik, el('p', '', mode === 'baru' ? 'Pilih kaleng biskuit untuk menyimpan ceritamu.' : 'Buka kaleng untuk melanjutkan ceritanya.'), rak), balik);
+  }
+
+  private setelan(balik: () => void) {
+    const baris = (nama: string, isi: HTMLElement) => el('div', 'atur', el('span', '', nama), isi);
+    const geser = (nama: string, k: 'volume' | 'efek' | 'sensitivitas', min: number, max: number) => {
+      const i = el('input'), o = el('output'), tulis = () => (o.textContent = `${Math.round(setelan[k] * 100)}%`);
+      i.type = 'range'; i.min = String(min); i.max = String(max); i.step = '0.05'; i.value = String(setelan[k]); i.setAttribute('aria-label', nama);
+      i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k !== 'sensitivitas') i.onchange = () => sfx.coin();
+      tulis(); return baris(nama, el('div', 'geser', i, o));
+    };
+    const pilih = <K extends 'grafis' | 'balikY' | 'teks' | 'hud'>(nama: string, k: K, opsi: [Setelan[K], string][]) => {
+      const g = el('div', 'pilih'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', nama);
+      const tanda = () => opsi.forEach(([v], n) => g.children[n].setAttribute('aria-pressed', String(setelan[k] === v)));
+      opsi.forEach(([v, t]) => g.append(tombol(t, () => { ubah({ [k]: v }); tanda(); }))); tanda(); return baris(nama, g);
+    };
+    const kabar = el('p', 'kabar'); kabar.setAttribute('role', 'status');
+    const kotak = el('div', 'tombol-tombol'), semua = new Map<Aksi, HTMLButtonElement>();
+    const segarkan = () => semua.forEach((b, a) => { b.textContent = tulisanTombol(a); b.setAttribute('aria-label', `${NAMA_AKSI[a]}: ${tulisanTombol(a)}`); });
+    for (const a of Object.keys(NAMA_AKSI) as Aksi[]) {
+      const b = tombol('', () => {
+        segarkan(); b.textContent = 'Tekan...'; kabar.textContent = `Tekan tombol baru untuk ${NAMA_AKSI[a]}. Esc untuk batal.`;
+        this.tangkap = (kode) => {
+          const k = kode === 'ShiftRight' ? 'ShiftLeft' : kode;
+          if (kode !== 'Escape' && !bolehDipakai(k)) { kabar.textContent = 'Tombol itu sudah punya fungsi tetap. Coba yang lain.'; return; }
+          this.tangkap = null; if (kode !== 'Escape') pasangTombol(a, k); segarkan(); kabar.textContent = '';
+        };
+        b.onblur = () => { if (this.tangkap) { this.tangkap = null; segarkan(); kabar.textContent = ''; } };
+      });
+      semua.set(a, b); kotak.append(baris(NAMA_AKSI[a], b));
+    }
+    segarkan();
+    const ulang = () => this.tanya('Kembalikan semua setelan ke awal? Progres ceritamu tidak terpengaruh.', 'Kembalikan', () => { ubah({ ...BAWAAN, tombol: { ...BAWAAN.tombol } }); this.setelan(balik); }, () => this.setelan(balik));
+    this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
+      el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1),
+      el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
+      pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]),
+      el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),
+      el('h3', '', 'Tombol'), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
+  }
+  private kredit(balik: () => void) {
+    this.tampil(this.halaman('Kredit', balik, el('p', '', 'Bocil Simulator, prototipe kampung.'), el('p', '', 'Dibuat dengan Three.js. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.')), balik);
+  }
+}

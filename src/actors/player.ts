@@ -40,7 +40,7 @@ export class Player {
   update(dt: number, input: Input | null, camYaw: number) {
     const a = input ? input.axis() : { x: 0, y: 0 };
     const h0 = walkHeight(this.pos.x, this.pos.z), wet = h0 < -0.3 && this.pos.y < -0.15;
-    const run = !!input?.held('ShiftLeft', 'ShiftRight');
+    const run = !!input?.held('lari');
     let max = this.riding ? (run ? 12 : 8.5) : run ? 6.2 : 3.3;
     if (this.boost > 0) { this.boost -= dt; max *= 1.25; }
     if (wet) max *= this.riding ? 0.25 : h0 < -0.8 ? 0.5 : 0.62;
@@ -56,7 +56,7 @@ export class Player {
     const k = Math.min(1, dt * (this.riding ? (has ? 2.4 : 1.6) : this.grounded ? 12 : 3));
     const tx = has ? (this.riding ? Math.sin(this.yaw) : dx) * max : 0, tz = has ? (this.riding ? Math.cos(this.yaw) : dz) * max : 0;
     this.vel.x += (tx - this.vel.x) * k; this.vel.z += (tz - this.vel.z) * k;
-    if (this.grounded && !this.riding && input?.hit('Space')) { this.vel.y = wet ? 4 : 5.4; this.grounded = false; }
+    if (this.grounded && !this.riding && input?.hit('lompat')) { this.vel.y = wet ? 4 : 5.4; this.grounded = false; }
     this.vel.y -= 15 * dt;
 
     // langkah kecil agar tidak menembus dinding tipis saat ngebut

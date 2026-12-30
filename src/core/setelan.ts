@@ -1,0 +1,63 @@
+// Setelan pemain, disimpan terpisah dari progres supaya berlaku untuk semua kaleng.
+export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'interaksi' | 'putarKiri' | 'putarKanan' | 'jeda';
+export type Grafis = 'rendah' | 'sedang' | 'tinggi';
+export interface Setelan {
+  volume: number; efek: number;
+  grafis: Grafis;
+  sensitivitas: number; balikY: boolean;
+  teks: number; hud: 'lengkap' | 'minimal';
+  tombol: Record<Aksi, string>;
+}
+export const NAMA_AKSI: Record<Aksi, string> = {
+  maju: 'Maju', mundur: 'Mundur', kiri: 'Kiri', kanan: 'Kanan', lari: 'Lari', lompat: 'Lompat',
+  interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', jeda: 'Jeda',
+};
+export const BAWAAN: Setelan = {
+  volume: 0.8, efek: 1, grafis: 'tinggi', sensitivitas: 1, balikY: false, teks: 1, hud: 'lengkap',
+  tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', jeda: 'KeyP' },
+};
+export const MUTU: Record<Grafis, { piksel: number; bayangan: number }> = {
+  rendah: { piksel: 1, bayangan: 0 }, sedang: { piksel: 1.25, bayangan: 1024 }, tinggi: { piksel: 1.75, bayangan: 2048 },
+};
+export const UKURAN_TEKS = [1, 1.15, 1.3];
+
+const KUNCI = 'bocil.setelan';
+const AKSI = Object.keys(NAMA_AKSI) as Aksi[];
+/** Tombol yang boleh dipasang. Panah, Enter, Esc, dan angka punya fungsi tetap; Ctrl, Alt, dan F1-F12 milik browser. */
+export const bolehDipakai = (kode: string) => /^(Key[A-Z]|Space|ShiftLeft|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Backslash|Minus|Equal|Backquote|CapsLock)$/.test(kode);
+
+function baca(): Setelan {
+  const s: Setelan = { ...BAWAAN, tombol: { ...BAWAAN.tombol } };
+  let d: Partial<Setelan> | null = null;
+  try { d = JSON.parse(localStorage.getItem(KUNCI) ?? 'null'); } catch { /* pakai bawaan */ }
+  if (!d || typeof d !== 'object') return s;
+  const angka = (v: unknown, lama: number, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : lama);
+  s.volume = angka(d.volume, s.volume, 0, 1); s.efek = angka(d.efek, s.efek, 0, 1); s.sensitivitas = angka(d.sensitivitas, s.sensitivitas, 0.2, 3);
+  if (typeof d.grafis === 'string' && Object.hasOwn(MUTU, d.grafis)) s.grafis = d.grafis;
+  if (UKURAN_TEKS.includes(d.teks!)) s.teks = d.teks!;
+  if (d.hud === 'minimal') s.hud = d.hud;
+  s.balikY = d.balikY === true;
+  const t = { ...s.tombol };
+  for (const a of AKSI) { const k = d.tombol?.[a]; if (typeof k === 'string' && bolehDipakai(k)) t[a] = k; }
+  if (new Set(Object.values(t)).size === AKSI.length) s.tombol = t; // satu tombol untuk dua aksi: kembali ke bawaan
+  return s;
+}
+
+export const setelan = baca();
+const pendengar: ((s: Setelan) => void)[] = [];
+/** Jalankan sekarang dan setiap kali setelan berubah. */
+export function ikuti(fn: (s: Setelan) => void) { pendengar.push(fn); fn(setelan); }
+export function ubah(d: Partial<Setelan>) {
+  Object.assign(setelan, d);
+  try { localStorage.setItem(KUNCI, JSON.stringify(setelan)); } catch { /* tetap berlaku sampai halaman ditutup */ }
+  for (const fn of pendengar) fn(setelan);
+}
+/** Pasang tombol baru. Kalau sudah dipakai aksi lain, keduanya bertukar. */
+export function pasangTombol(aksi: Aksi, kode: string) {
+  const t = { ...setelan.tombol }, lain = AKSI.find((a) => t[a] === kode);
+  if (lain) t[lain] = t[aksi];
+  t[aksi] = kode; ubah({ tombol: t });
+}
+
+const TULISAN: Record<string, string> = { Space: 'Spasi', ShiftLeft: 'Shift', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\', Minus: '-', Equal: '=', Backquote: '`', CapsLock: 'Caps Lock' };
+export const tulisanTombol = (aksi: Aksi) => { const k = setelan.tombol[aksi]; return TULISAN[k] ?? k.replace('Key', ''); };

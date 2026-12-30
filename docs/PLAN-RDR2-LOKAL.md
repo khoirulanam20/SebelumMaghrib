@@ -1,0 +1,85 @@
+# Plan: RDR 2 Rasa Kampung Indonesia
+
+## Latar
+Game sudah punya kampung, aktivitas dasar, dan cerita utama (`docs/CERITA.md`). Yang belum ada adalah kerangka game dan sistem yang membuat dunia RDR 2 terasa hidup. Plan ini mengambil **fungsi** sistem RDR 2, lalu mengganti bentuknya dengan hal yang dikenal anak Indonesia awal 2000-an.
+
+Keputusan pemilik (30 Desember 2026):
+- **Rasa:** Indonesia netral, tidak menunjuk satu daerah.
+- **Reputasi:** hanya memengaruhi dunia. Alur `CERITA.md` tetap satu jalur.
+- **Dibangun duluan:** kerangka (simpan, menu, jeda, setelan).
+
+**Persetujuan plan ini hanya untuk Paket 1.** Paket 2 sampai 6 adalah arah, dan masing-masing dimulai setelah kamu setuju.
+
+## Aturan rasa lokal
+
+1. **Panggilan umum:** Bu, Pak, Bang, Kak, Dek. Tidak ada nama provinsi.
+2. **Pilih yang dikenal luas:** kelereng, layangan, congklak, gasing, bola bekel, es lilin, angkot, warung.
+3. **Warga beragam** nama, logat, dan agama. Azan magrib tetap jadi penanda pulang sekampung.
+4. **Tidak ada senjata, darah, atau judi uang.** Taruhannya kelereng dan gengsi. Hukuman orang tua lucu, tanpa kekerasan.
+5. **Tidak memakai** nama, logo, musik, atau tampilan khas RDR 2, dan tidak memakai merek asli.
+
+## Adaptasi
+
+### Tokoh dan warga
+| RDR 2 | Versi kita | Cara kerjanya |
+|---|---|---|
+| Honor | **Nama Baik**: Bocil Bandel sampai Anak Teladan | Naik karena salim, membantu, jujur. Turun karena jahil. Mengubah sapaan, julukan, harga, dan titipan yang ditawarkan |
+| Saksi | **Gosip kampung** | Hanya berubah kalau ada yang melihat. Kabarnya baru sampai ke warung esok hari |
+| Wanted dan bounty | **Dilaporin ke Ibu** | Saksi berjalan ke rumahmu. Kamu bisa minta maaf, membujuk, atau sembunyi. Kalau gagal: diomeli, jajan dipotong, atau sepeda disita sehari |
+| Greet, antagonize | **Salim, sapa, ledek** | Tombol saat dekat warga. Warga mengingat perlakuan terakhir |
+| Bank dan toko | **Warung dan buku utang** | Anak yang dipercaya boleh berutang dan membayar nanti |
+
+### Badan dan barang
+| RDR 2 | Versi kita | Cara kerjanya |
+|---|---|---|
+| Health dan stamina core | **Perut dan Tenaga** | Lapar hanya memperlambat pulihnya tenaga, tidak bisa mati. Pulih dengan jajan, makan di rumah, tidur siang |
+| Dead Eye | **Jurus Fokus** | Waktu melambat sebentar saat membidik kelereng, ketapel, atau layangan |
+| Kuda | **Sepeda** | Pompa ban, rawat, hias, boncengkan teman, pasang gelas plastik di jari-jari supaya berbunyi seperti motor |
+| Satchel | **Tas sekolah** | Isi bergambar dengan keterangan lucu |
+| Weapon wheel | **Roda Mainan** | Ketapel, kelereng, layangan, gasing, pistol air |
+| Pakaian | **Lemari** | Seragam, baju bola, sarung, baju Lebaran. Memakai bagian di `wardrobe.ts` |
+
+### Dunia
+| RDR 2 | Versi kita | Cara kerjanya |
+|---|---|---|
+| Camp | **Markas geng** | Kas bersama, hiasan, dan masak-masakan (Bab 3) |
+| Stranger mission | **Titipan warga** | Antar rantang, cari ayam hilang, jaga warung. Yang dibantu datang di Bab 9 |
+| Perampokan | **Operasi Mangga** | Intai jadwal pemilik, bagi tugas geng, ambil mangga, kabur. Bisa juga minta baik-baik |
+| Random encounter | **Kejadian kampung** | Layangan putus, mati listrik, tukang bakso lewat, mobil pengasapan nyamuk, hajatan, layar tancap, kerja bakti |
+| Hunting dan hewan legendaris | **Tangkap-tangkapan** | Ikan, kepiting, capung, belalang. Satu "Lele Mbah" raksasa di pintu air, difoto lalu dilepas |
+| Poker dan domino | **Permainan kampung** | Kelereng, congklak, gambaran, suit, main PS |
+| Kereta dan fast travel | **Angkot** | Sudah ada, ditambah obrolan kenek dan pemandangan jalan |
+| Kartu rokok | **Koleksi** | Kartu gambar, tutup botol, kelereng langka |
+| Challenges | **Tantangan Bocil** | Sembilan jenjang untuk kategori bola, sepeda, kali, dan jajan |
+| Cuaca | **Hujan** | Mandi hujan, jalan becek, disuruh angkat jemuran |
+
+### Tampilan dan penyajian
+| RDR 2 | Versi kita |
+|---|---|
+| Menu utama | Kampung bergerak di latar (sudah ada), menu seperti sampul buku tulis |
+| Save slot | **Kaleng Biskuit**: tiga kaleng, terhubung dengan prolog cerita |
+| Journal | **Buku Tulis**: gambar dan catatan tangan yang terisi sendiri |
+| Peta | Peta gambaran krayon yang bertambah saat tempat baru ditemukan |
+| Core di HUD | Ikon nasi bungkus dan sandal, muncul saat berubah |
+| Cutscene | Bar hitam, kamera berpindah, dan bisa dilewati |
+| Koran | Mading balai desa dan obrolan warung yang menanggapi perbuatanmu |
+| Photo mode | **Tukang Foto Keliling** dengan bingkai dan tanggal cetak foto 2003 |
+| Musik | Gitar kopong, seruling, pianika, kentongan. Sepi saat jelajah, naik saat misi |
+
+## Paket 1: Kerangka
+
+Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis, kamera, ukuran teks, HUD, tombol).
+
+**Selesai kalau:** pemain bisa mulai, menutup browser, lalu melanjutkan dengan quest, uang, hari, dan posisi yang sama, dan semua setelan bertahan setelah muat ulang.
+
+## Paket berikutnya
+
+| Paket | Isi | Selesai kalau |
+|---|---|---|
+| 2. Alat cerita | Misi berbasis data dengan checkpoint dan side quest paralel, cutscene, kamera dialog, kartu bab, Buku Tulis | Quest prototipe pindah ke sistem baru dan simpanan Paket 1 tetap terbaca |
+| 3. Prolog dan Bab 1 | Isi cerita pertama dan kustomisasi karakter | Bab 1 tamat dalam satu kali main |
+| 4. Kampung hidup | Jadwal warga, salim dan ledek, Nama Baik, gosip, lapor Ibu, utang warung | Kejahilan yang dilihat saksi punya akibat esok harinya, yang tidak dilihat tidak |
+| 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan, sepeda, hujan, musik, peta krayon | Satu hari penuh terasa beda antara cerah dan hujan |
+| 6. Isi dunia | Kejadian kampung, titipan, permainan, koleksi, tantangan, markas, mode foto | Ada kegiatan untuk bermain bebas setelah tamat |
+
+Tata letak tahap B dan C harus selesai **sebelum Paket 2**, karena keduanya mengubah `game.ts`, `state.ts`, dan `hud.ts`. Multiplayer menyusul setelah Paket 6, jadi state tetap dipisah dari tampilan.

@@ -3,6 +3,7 @@ import { QUESTS, rupiah, type GameState } from '../game/state';
 import * as L from '../world/layout';
 import type { Input } from '../core/input';
 import { sfx } from '../core/audio';
+import { ikuti, tulisanTombol } from '../core/setelan';
 
 export interface Choice { text: string; run?: () => void }
 type Line = [who: string, text: string];
@@ -15,22 +16,31 @@ export class Hud {
   private toastT = 0; private base = document.createElement('canvas');
   busyFade = false; started = false; private clicked = false;
 
-  constructor(onStart: () => void) {
+  /** Mouse dibutuhkan untuk memilih jawaban. */
+  lepasMouse?: () => void;
+
+  constructor() {
     $('hud').innerHTML = `
       <div id="quest" class="card"><b></b><span></span></div>
       <div id="status"><div id="bag" class="card"></div><div id="clock" class="card"></div><div id="money" class="card"></div></div>
       <canvas id="map" width="180" height="180"></canvas>
-      <div id="keys">WASD jalan · Shift lari · Spasi lompat<br>E interaksi · Mouse putar kamera · Scroll zoom</div>
+      <div id="keys"></div><div id="tersimpan">Tersimpan</div>
       <div id="toast" role="status"></div><div id="prompt" class="card" hidden></div>
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
       <div id="dialog" class="card" hidden></div>
-      <div id="title"><h1>Bocil<br>Simulator</h1><p>Liburan sekolah, awal 2000-an. Uang jajan pas-pasan, kampung luas, dan magrib harus sudah di rumah.</p><button>Main</button></div>
       <div id="fade"></div>`;
-    $('title').querySelector('button')!.onclick = (e) => { (e.target as HTMLElement).blur(); $('title').hidden = true; this.started = true; this.setVisible(true); onStart(); };
     $('dialog').addEventListener('click', () => { if (!this.choices || this.lines.length) this.clicked = true; });
     this.setVisible(false);
+    ikuti((s) => {
+      const T = tulisanTombol, arah = [T('maju'), T('kiri'), T('mundur'), T('kanan')], k = $('keys');
+      k.textContent = `${arah.join(arah.every((x) => x.length === 1) ? '' : ' ')} jalan · ${T('lari')} lari · ${T('lompat')} lompat\n${T('interaksi')} interaksi · Mouse putar kamera · Scroll zoom · Esc jeda`;
+      document.documentElement.style.setProperty('--teks', String(s.teks)); $('hud').classList.toggle('minimal', s.hud === 'minimal');
+      // tulisan tombol yang sedang tampil ikut berganti
+      delete $('prompt').dataset.t; document.querySelectorAll('#hud kbd.aksi').forEach((e) => (e.textContent = T('interaksi')));
+    });
     this.drawBase();
   }
+  mulai() { this.started = true; this.setVisible(true); }
   private setVisible(v: boolean) { for (const i of ['quest', 'status', 'map', 'keys']) $(i).hidden = !v; }
   get blocking() { return !!this.lines.length || !!this.choices || !!this.mini || this.busyFade || !this.started; }
 
@@ -45,18 +55,19 @@ export class Hud {
     if (this.choices) this.choices.forEach((c, i) => {
       const b = document.createElement('button'); b.innerHTML = `<kbd>${i + 1}</kbd>`; b.append(c.text); b.onclick = (e) => { e.stopPropagation(); this.pick(i); }; d.append(b);
     });
-    else { const n = document.createElement('div'); n.className = 'next'; n.innerHTML = '<kbd>E</kbd>lanjut'; d.append(n); }
-    if (this.choices) document.exitPointerLock?.();
+    else { const n = document.createElement('div'); n.className = 'next'; n.append(this.kbd(), 'lanjut'); d.append(n); }
+    if (this.choices) this.lepasMouse?.();
   }
+  private kbd() { const k = document.createElement('kbd'); k.className = 'aksi'; k.textContent = tulisanTombol('interaksi'); return k; }
   private pick(i: number) { const c = this.choices![i]; this.choices = null; $('dialog').hidden = true; c.run?.(); }
 
   timing(text: string, speed: number, width: number, done: (ok: boolean) => void) {
     this.mini = { t: 0, speed, width, zone: 0.2 + Math.random() * (0.72 - width), done };
-    const m = $('mini'); m.hidden = false; m.querySelector('.txt')!.innerHTML = `${text} <kbd style="margin:0 0 0 6px">E</kbd>`;
+    const m = $('mini'); m.hidden = false; m.querySelector('.txt')!.replaceChildren(text + ' ', this.kbd());
     const z = m.querySelector<HTMLElement>('.zone')!; z.style.left = this.mini.zone * 100 + '%'; z.style.width = width * 100 + '%';
   }
   update(dt: number, input: Input) {
-    const ok = input.hit('KeyE', 'Space', 'Enter') || this.clicked; this.clicked = false;
+    const ok = input.hit('interaksi') || input.hitKode('Space', 'Enter') || this.clicked; this.clicked = false;
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) $('toast').classList.remove('on');
     if (this.mini) {
       const m = this.mini; m.t += dt * m.speed;
@@ -65,17 +76,22 @@ export class Hud {
       if (ok && m.t > 0.12) { this.mini = null; $('mini').hidden = true; m.done(x >= m.zone && x <= m.zone + m.width); }
     } else if (this.lines.length) {
       if (ok) { this.lines.shift(); if (this.lines.length) this.render(); else { $('dialog').hidden = true; const a = this.after; this.after = undefined; a?.(); } }
-    } else if (this.choices) for (let i = 0; i < this.choices.length; i++) if (input.hit(`Digit${i + 1}`, `Numpad${i + 1}`)) { this.pick(i); break; }
+    } else if (this.choices) for (let i = 0; i < this.choices.length; i++) if (input.hitKode(`Digit${i + 1}`, `Numpad${i + 1}`)) { this.pick(i); break; }
   }
   toast(t: string, s = 2.6) { $('toast').textContent = t; $('toast').classList.add('on'); this.toastT = s; }
-  prompt(t: string | null) { const p = $('prompt'); p.hidden = !t; if (t && p.dataset.t !== t) { p.dataset.t = t; p.innerHTML = '<kbd>E</kbd>'; p.append(t); } }
+  prompt(t: string | null) { const p = $('prompt'); p.hidden = !t; if (t && p.dataset.t !== t) { p.dataset.t = t; p.replaceChildren(this.kbd(), t); } }
   fade(text: string, mid: () => void) {
     if (this.busyFade) return;
     this.busyFade = true; const f = $('fade'); f.textContent = text; f.classList.add('on');
     setTimeout(() => { mid(); setTimeout(() => { f.classList.remove('on'); this.busyFade = false; }, 1300); }, 500);
   }
+  private kilas(e: HTMLElement, kelas: string, ms: number) {
+    e.classList.add(kelas); clearTimeout(this.jam.get(e)); this.jam.set(e, setTimeout(() => e.classList.remove(kelas), ms));
+  }
+  private jam = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
+  tersimpan() { this.kilas($('tersimpan'), 'on', 1600); }
   status(s: GameState) {
-    const q = QUESTS[s.quest], set = (e: Element, t: string) => { if (e.textContent !== t) e.textContent = t; };
+    const q = QUESTS[s.quest], set = (e: Element, t: string) => { if (e.textContent === t) return; e.textContent = t; const k = e.closest<HTMLElement>('.card')!; if (k.id !== 'clock') this.kilas(k, 'baru', 6000); };
     set($('quest').children[0], q.title); set($('quest').children[1], q.goal(s));
     const h = Math.floor(s.hour), m = Math.floor((s.hour % 1) * 6) * 10;
     set($('clock'), `Hari ${s.day} · ${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`); $('clock').className = 'card' + (s.hour >= 17.5 ? ' late' : '');

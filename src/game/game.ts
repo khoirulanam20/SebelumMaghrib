@@ -10,6 +10,8 @@ import { Villager } from '../actors/villager';
 import { WARGA } from '../actors/warga';
 import { Traffic } from '../actors/vehicles';
 import { Hud } from '../ui/hud';
+import { Menu, type Tuan } from '../ui/menu';
+import { simpan, type Kaleng, type Letak, type Simpanan } from '../core/simpan';
 import { Ball, Cats, Chickens, Crabs, Fishes } from './activities';
 import { Sky } from './sky';
 import { HOME_BY, NEED, PRICE, Q, QUESTS, newState, refresh, rupiah } from './state';
@@ -18,10 +20,15 @@ interface Spot { x: number; z: number; r: number; label: () => string | null; us
 interface Npc { c: Villager; x: number; z: number; yaw: number; pose: Pose; path?: P2[]; i: number; wait: number }
 const GAME_MIN_PER_SEC = 1;
 
-export class Game {
+const SIMPAN_TIAP = 60; // detik
+
+export class Game implements Tuan {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(52, 1, 0.12, 1400);
   s = newState(); input: Input; hud: Hud; player: Player; world; sky: Sky; ball: Ball; crabs: Crabs; fishes: Fishes; chickens: Chickens; cats: Cats; traffic: Traffic;
   private npcs: Npc[] = []; private spots: Spot[] = []; private t = 0; private camDist = 5; private marker = new THREE.Group(); private honkT = 0; private warned = false; private busyPose: Pose | null = null;
+  private menu: Menu; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
+  /** Dunia berhenti selama menu jeda terbuka. */
+  dijeda = false; private mintaJeda = false; private kunciLagi = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.input = new Input(canvas); this.input.yaw = 0.5;
@@ -31,9 +38,53 @@ export class Game {
     this.chickens = new Chickens(this.scene, [[-30, -34.5], [2, -56], [20, -38], [-71, -42]]);
     this.cats = new Cats(this.scene, [[-24.6, -38.2], [-3.4, -28.6]]);
     this.ball = new Ball(this.scene, (east) => this.goal(east));
-    this.hud = new Hud(() => this.hud.toast('Temui Ibu di depan rumah', 3.5));
+    this.hud = new Hud(); this.hud.lepasMouse = () => this.input.lepas();
     const cone = part(this.marker, new THREE.ConeGeometry(0.28, 0.5, 4), 0xf7c93e, 0, 0, 0); cone.rotation.x = Math.PI; cone.castShadow = false; this.scene.add(this.marker);
     this.setupNpcs(); this.setupSpots();
+    this.input.saatLepas = () => { if (this.hud.started && !this.dijeda) this.mintaJeda = this.kunciLagi = true; };
+    addEventListener('visibilitychange', () => { if (document.hidden && this.hud.started) { this.simpanOtomatis(); this.mintaJeda ||= !this.dijeda; } });
+    addEventListener('pagehide', () => this.simpanOtomatis());
+    this.menu = new Menu(this); this.menu.utama();
+  }
+
+  // ---------- simpan, muat, jeda ----------
+  get aman() { return this.hud.started && !this.hud.blocking && !this.busyPose; }
+  mulai(k: Kaleng, d: Simpanan | null) {
+    const p = this.player, bebas = (q: Letak) => !pointBlocked(q.x, walkHeight(q.x, q.z) + 0.5, q.z);
+    this.kaleng = k;
+    if (d) {
+      Object.assign(this.s, d.s); this.lama = d.lama; // objeknya tetap sama karena titik interaksi memegang rujukannya
+      if (bebas(d.sepeda)) p.parkBike(d.sepeda.x, d.sepeda.z, d.sepeda.yaw);
+      // peta bisa berubah sejak disimpan: kalau tempatnya sekarang tertutup bangunan, mulai dari rumah
+      if (bebas(d.pemain)) { p.teleport(d.pemain.x, d.pemain.z); p.yaw = d.pemain.yaw; if (d.naik) p.toggleBike(); }
+      this.input.yaw = p.yaw + Math.PI;
+    }
+    this.menu.tutup(); this.hud.mulai(); this.input.aktif = true;
+    this.hud.toast(QUESTS[this.s.quest].goal(this.s), 3.5);
+    this.simpanOtomatis();
+  }
+  simpan() {
+    if (!this.kaleng || !this.aman) return false;
+    const p = this.player, b = p.bike.root, ok = simpan(this.kaleng, {
+      waktu: Date.now(), lama: Math.round(this.lama), s: this.s, naik: p.riding,
+      pemain: { x: p.pos.x, z: p.pos.z, yaw: p.yaw }, sepeda: { x: b.position.x, z: b.position.z, yaw: b.rotation.y },
+    });
+    this.sejakSimpan = 0; this.tanda = this.tandaKini();
+    return ok;
+  }
+  private tandaKini() { return `${this.s.quest}/${this.s.day}`; }
+  private simpanOtomatis() {
+    if (!this.aman) return; // di tengah dialog atau minigame: simpanan terakhir yang dipakai
+    if (this.simpan()) { this.gagal = false; this.hud.tersimpan(); }
+    else if (!this.gagal) { this.gagal = true; this.hud.toast('Progres gagal disimpan. Penyimpanan browser penuh atau diblokir.', 6); }
+  }
+  private jeda() {
+    this.mintaJeda = false; this.dijeda = true; this.kunciLagi ||= this.input.terkunci;
+    this.input.lepas(); this.input.aktif = false; this.menu.jeda();
+  }
+  lanjut() {
+    this.menu.tutup(); this.dijeda = false; this.input.aktif = true;
+    if (this.kunciLagi) this.input.kunci(); this.kunciLagi = false;
   }
 
   private npc(look: Look, at: P2, yaw: number, pose: Pose = 'diam', path?: P2[]) {
@@ -162,6 +213,10 @@ export class Game {
 
   step(dt: number) {
     const { s, hud, input, player: p } = this;
+    if (this.dijeda) return;
+    // layar yang sedang memudar tidak bisa dijeda, jadi permintaannya ditunggu
+    if (hud.started && !hud.busyFade && (this.mintaJeda || input.hit('jeda'))) return this.jeda();
+    if (hud.started) this.lama += dt;
     this.t += dt;
     // tombol yang menutup dialog tidak boleh sekaligus memicu interaksi baru
     const wasBlocking = hud.blocking; hud.update(dt, input);
@@ -184,6 +239,7 @@ export class Game {
     hud.status(s); hud.map(p.pos.x, p.pos.z, p.yaw, target);
     this.moveCamera(dt); this.sky.update(s.hour, p.pos);
     input.endFrame();
+    this.sejakSimpan += dt; if (this.aman && (this.sejakSimpan > SIMPAN_TIAP || this.tanda !== this.tandaKini())) this.simpanOtomatis();
   }
 
   private interact(free: boolean) {
@@ -202,7 +258,7 @@ export class Game {
       const l = q.label(); if (l) { best = d; label = l; use = q.use; }
     }
     hud.prompt(label);
-    if (use && input.hit('KeyE')) { hud.prompt(null); use(); }
+    if (use && input.hit('interaksi')) { hud.prompt(null); use(); }
   }
 
   private updateNpcs(dt: number) {
@@ -228,7 +284,7 @@ export class Game {
     if (!this.hud.started) { // pemandangan judul
       const a = this.t * 0.03; c.position.set(-52 + Math.sin(a) * 6, 15, 36 + Math.cos(a) * 4); c.lookAt(-6, 2, -18); return;
     }
-    if (input.held('KeyQ')) input.yaw += dt * 2; if (input.held('KeyR')) input.yaw -= dt * 2;
+    if (input.held('putarKiri')) input.yaw += dt * 2; if (input.held('putarKanan')) input.yaw -= dt * 2;
     const want = input.dist + (this.player.riding ? 1.4 : 0), cy = Math.cos(input.pitch), sy = Math.sin(input.pitch);
     const dx = Math.sin(input.yaw) * cy, dz = Math.cos(input.yaw) * cy, ty = p.y + 1.15;
     let d = want;

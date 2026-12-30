@@ -3,6 +3,7 @@ import '@fontsource/baloo-2/800.css';
 import * as THREE from 'three';
 import { Game } from './game/game';
 import { loadAssets } from './core/assets';
+import { MUTU, ikuti, setelan } from './core/setelan';
 
 const loading = document.getElementById('loading')!, bar = loading.querySelector('i')!;
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -23,10 +24,11 @@ if (import.meta.env.DEV && query.has('pratinjau')) {
 function start() {
   const game = new Game(canvas);
   const resize = () => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight, false);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, MUTU[setelan.grafis].piksel)); renderer.setSize(innerWidth, innerHeight, false);
     game.camera.aspect = innerWidth / innerHeight; game.camera.updateProjectionMatrix();
   };
-  addEventListener('resize', resize); resize();
+  addEventListener('resize', resize);
+  let grafis = ''; ikuti((s) => { if (s.grafis !== grafis) { grafis = s.grafis; game.sky.bayangan(MUTU[s.grafis].bayangan); resize(); } });
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
     game.step(Math.min(0.05, Math.max(0.001, (now - last) / 1000))); last = now;
