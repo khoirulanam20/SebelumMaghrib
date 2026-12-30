@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { nightMat, soft } from '../core/materials';
 import { Villager } from './villager';
 import { PENGENDARA, WARGA, type Pengendara } from './warga';
@@ -214,15 +214,21 @@ export function makeVehicle(kind: Kind, warna: number, ke: number | Pengendara =
   const b = new THREE.Mesh(badan, catKendaraan); b.castShadow = b.receiveShadow = true; g.add(b, new THREE.Mesh(lampu, nightMat));
   return { g, roda, orang };
 }
+/** Kendaraan yang diparkir, tanpa pengendara: badan dan roda dalam satu geometri, digambar dengan bahan yang dikembalikan. */
+export function kendaraanParkir(kind: Kind, warna: number) {
+  const m = kind === 'motor' ? null : { angkot: ANGKOT, keluarga: KELUARGA, sedan: SEDAN }[kind], roda = pelek(!m), letak: V3[] = m ? m.roda.flatMap((z) => [-1, 1].map((s): V3 => [s * (m.w / 2 - 0.11), m.r, z])) : [[0, 0.29, 0.62], [0, 0.29, -0.6]];
+  const isi = [m ? bentukMobil(m, warna, kind === 'angkot') : bentukMotor(warna, []), ...letak.map(([x, y, z]) => { const k = m ? m.r / RODA : 1; return roda.clone().scale(k, k, k).translate(x, y, z); })];
+  return { geo: mergeGeometries(isi), mat: catKendaraan };
+}
 
-// Lintasan kendaraan: lengkung jalan desa, lalu lurus lewat jembatan sampai ujung kota.
+// Lintasan kendaraan: lengkung jalan desa, lalu lurus lewat jembatan sampai lewat pasar.
 const LINTASAN: Jalur = (() => {
   const x = [...DESA.x], z = [...DESA.z], s = [...DESA.s], ax = [...DESA.ax], az = [...DESA.az];
   for (let q = Math.ceil(x[x.length - 1]) + 1; q <= 345; q++) { s.push(s[s.length - 1] + q - x[x.length - 1]); x.push(q); z.push(0); ax.push(1); az.push(0); }
   return { nama: 'lintasan', lebar: DESA.lebar, jenis: 'aspal', x, z, s, ax, az, panjang: s[s.length - 1] };
 })();
 const LAJUR = 1.4;
-/** Tinggi permukaan jalan: aspal desa, dek jembatan (x 60,5 sampai 83,5), lalu aspal kota. Peralihannya landai. */
+/** Tinggi permukaan jalan: aspal desa, dek jembatan (x 60,5 sampai 83,5), lalu aspal di timur kali. Peralihannya landai. */
 const tinggiJalan = (x: number) => { const m = THREE.MathUtils.smoothstep; return 0.075 + 0.005 * m(x, 59.5, 60.5) - 0.03 * m(x, 83.5, 84.5); };
 
 export class Traffic {

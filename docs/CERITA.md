@@ -292,7 +292,7 @@ Bus Farel berpapasan dengan rombongan mobil proyek yang masuk ke desa. Seorang p
 | 4 | **Mancing Bareng Rizky** | Hari 4 | Tangkap ikan besar yang selalu lolos | Rizky makin percaya kepada Farel | 0 |
 | 5 | **Barang Hilang** | Hari 5 | Cari kacamata Mbah Karso, yang ada di kepalanya | Ia tahu cerita bapak Rangga | +3 |
 | 6 | **Biji Karet** | Hari 5 | Kumpulkan, lalu adu kuat | Menang jujur atau curang | +3 / −3 |
-| 7 | **Mobil Balap** | Hari 6 | Menabung, lalu beli di mall | Dipinjamkan kepada Rizky atau Rangga | +3 / −3 |
+| 7 | **Mobil Balap** | Hari 6 | Menabung, lalu beli di pasar | Dipinjamkan kepada Rizky atau Rangga | +3 / −3 |
 | 8 | **Mangga Pak RT** | Hari 5, dekat geng | Mencuri mangga tanpa ketahuan | Pak RT lebih curiga saat ditagih | −5 |
 | 9 | **Uji Nyali** | Hari 8, dekat geng | Masuk kebun bambu malam-malam | "Hantunya" ternyata Dafa yang juga ketakutan | −3 |
 | 10 | **Lampu Petromaks** | Hari 8, dekat warga | Cari belut malam-malam bersama Pak RT, Rizky, dan Nabila | Imbangan Uji Nyali untuk jalur jujur | +5 |
@@ -315,7 +315,7 @@ Bus Farel berpapasan dengan rombongan mobil proyek yang masuk ke desa. Seorang p
 | Pangkalan ojek | 6 | Belum ada |
 | Kebun bambu | Uji Nyali | Ada |
 | Halte | 1, 12 | Ada |
-| Mall Ceria | Mobil Balap | Ada |
+| Pasar Sukamaju | Mobil Balap | Ada |
 
 ## Perubahan dari quest prototipe
 

@@ -3,7 +3,7 @@ import { Input } from '../core/input';
 import { jedaDunia, sfx } from '../core/audio';
 import { buildWorld } from '../world/world';
 import { pointBlocked, resolveCircle } from '../world/collision';
-import { DESA, FISHING, MALL, MELATI, NAMA_RUANG, PLACES, TEMPAT, diTapak, jalur, padaJalan, walkHeight, terrainHeight, type NamaRuang, type P2 } from '../world/layout';
+import { DESA, FISHING, MELATI, NAMA_RUANG, PLACES, TEMPAT, diTapak, jalur, padaJalan, walkHeight, terrainHeight, type NamaRuang, type P2 } from '../world/layout';
 import { DENAH, KASUR, Ruang, titikRuang } from '../world/ruang';
 import { Player, wrap } from '../actors/player';
 import { part, type Look, type Pose } from '../actors/character';
@@ -147,7 +147,7 @@ export class Game implements Tuan {
     const W = WARGA;
     this.tokoh = {
       ...Object.fromEntries(Object.entries({ Mbah: W.mbah, Rangga: W.rangga, Rizky: W.rizky, Nabila: W.nabila, Dafa: W.dafa, 'Mas Yanto': W.yanto, 'Pak RT': W.pakrt } satisfies Record<Tokoh, Look>).map(([t, look]) => [t, this.npc(look, { x: 0, z: 0 }, 0)])),
-      'Mas Penjual': this.npc(W.toko, { x: 244, z: -51 }, 0),
+      'Mas Penjual': this.npc(W.toko, PLACES.penjualMainan, 0),
     };
     this.aturTokoh(true);
     this.npc(W.anakRental, diTapak(TEMPAT.rental, 2.2, 4.3), TEMPAT.rental.rot + 0.3).sapa = 'anak';
@@ -159,8 +159,8 @@ export class Game implements Tuan {
     walk(W.anakBola, [{ x: -50, z: 38 }, { x: -44, z: 60 }, { x: -30, z: 64 }], 'anak');
     walk(W.ibu, rute('desa', dekatDi(DESA, -70, 0).s, dekatDi(DESA, 20, 0).s, 3.6), 'Pagi, Bu!');
     walk(W.anakKecil, rute('melati', 30, MELATI.panjang - 40, 1), 'anak');
-    walk(W.orangKota, [{ x: 210, z: -5.2 }, { x: 292, z: -5.2 }]);
-    walk(W.ibuKota, [{ x: 262, z: -16 }, { x: 256, z: -32 }, { x: 272, z: -48 }, { x: 276, z: -28 }]);
+    walk(W.orangKota, [{ x: 214, z: -4.1 }, { x: 292, z: -4.1 }]);
+    walk(W.ibuKota, [{ x: 262, z: -16 }, { x: 262, z: -30.7 }, { x: 238, z: -30.7 }, { x: 261, z: -30.7 }, { x: 261, z: -44 }, { x: 262, z: -30.7 }]);
   }
 
   private setupSpots() {
@@ -196,11 +196,11 @@ export class Game implements Tuan {
       if (this.player.riding) return h.toast('Turun dulu dari sepeda');
       h.ask('Kenek Angkot', `${name}, ${name}! ${rupiah(PRICE.angkot)} aja, Dek!`, [{ text: `Naik (${rupiah(PRICE.angkot)})`, run: () => this.pay(PRICE.angkot, () => h.fade(`Naik angkot ke ${name}...`, () => { s.hour += 0.25; this.player.teleport(to.x, to.z); this.input.yaw = to.x > 100 ? 0 : Math.PI; })) }, { text: 'Nggak jadi' }]);
     };
-    add(PLACES.halteKampung, 2.4, () => 'Naik angkot ke kota', ride({ x: PLACES.halteKota.x, z: -5 }, 'Kota'));
+    add(PLACES.halteKampung, 2.4, () => 'Naik angkot ke pasar', ride({ x: PLACES.halteKota.x, z: -5 }, 'Pasar'));
     add(PLACES.halteKota, 2.4, () => 'Naik angkot ke kampung', ride(PLACES.halteKampung, 'Kampung'));
-    add({ x: 244, z: -47.4 }, 3.2, () => 'Lihat mainan', () => this.toyShop());
-    add({ x: 282, z: -52 }, 3.6, () => `Main ding dong (${rupiah(PRICE.dingdong)})`, () => this.pay(PRICE.dingdong, () => h.timing('Hajar bosnya!', 1.9, 0.16, (ok) => { ok ? sfx.win() : sfx.fail(); h.toast(ok ? 'Tamat! Namamu masuk papan skor' : 'Game over. Koinnya habis...'); })));
-    add({ x: 277.4, z: -30 }, 2.2, () => `Beli es krim (${rupiah(PRICE.esKrim)})`, () => this.pay(PRICE.esKrim, () => { this.player.boost = 90; h.toast('Segar! Larimu lebih cepat sebentar'); }));
+    add(PLACES.tokoMainan, 3.2, () => 'Lihat mainan', () => this.toyShop());
+    add(PLACES.dingdong, 3.6, () => `Main ding dong (${rupiah(PRICE.dingdong)})`, () => this.pay(PRICE.dingdong, () => h.timing('Hajar bosnya!', 1.9, 0.16, (ok) => { ok ? sfx.win() : sfx.fail(); h.toast(ok ? 'Tamat! Namamu masuk papan skor' : 'Game over. Koinnya habis...'); })));
+    add(PLACES.esKrim, 2.2, () => `Beli es krim (${rupiah(PRICE.esKrim)})`, () => this.pay(PRICE.esKrim, () => { this.player.boost = 90; h.toast('Segar! Larimu lebih cepat sebentar'); }));
   }
 
   /** Masuk ke ruangan, atau keluar ke depan pintunya kalau `n` null. */
@@ -579,7 +579,6 @@ export class Game implements Tuan {
     if (!dalam) for (let q = 0.5; q <= want; q += 0.2) if (pointBlocked(p.x + dx * q, ty + sy * q, p.z + dz * q)) { d = Math.max(0.9, q - 0.3); break; }
     this.camDist = d < this.camDist ? d : this.camDist + (d - this.camDist) * Math.min(1, dt * 5);
     const x = p.x + dx * this.camDist, z = p.z + dz * this.camDist; let y = Math.max(ty + sy * this.camDist, Math.max(walkHeight(x, z), -0.1) + 0.3);
-    if (Math.abs(p.x - MALL.x) < MALL.hw && Math.abs(p.z - MALL.z) < MALL.hd + 5) y = Math.min(y, 5);
     c.position.set(x, y, z); this.lihat.set(p.x, ty, p.z); this.kameraDialog(dt); c.lookAt(this.lihat);
     const fov = 52 + (this.player.riding ? Math.min(8, this.player.speed * 0.7) : 0); c.fov += (fov - c.fov) * Math.min(1, dt * 4); c.updateProjectionMatrix();
   }

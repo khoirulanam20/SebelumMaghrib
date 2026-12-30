@@ -6,20 +6,20 @@ import { LAYER_BAYANGAN } from './bayangan';
 export interface Potong { geo: THREE.BufferGeometry; mat: THREE.Material; m: THREE.Matrix4; warna?: THREE.Color }
 type Letak = [THREE.BatchedMesh, number];
 /** `batas` = jarak pergantian ke `jauh` dalam meter. Tanpa versi jauh, benda disembunyikan. */
-export interface Benda { nama: string; x: number; z: number; batas: number; dekat: Potong[]; jauh: Potong[]; bayang: Potong[]; kecil: boolean; box: THREE.Box3; bola: THREE.Sphere; terlihat: boolean; teduh: boolean; tampil: 'dekat' | 'jauh' | 'tidak'; tertutup: boolean; letak: { dekat: Letak[]; jauh: Letak[]; bayang: Letak[] } }
+export interface Benda { nama: string; x: number; z: number; batas: number; hilang: number; dekat: Potong[]; jauh: Potong[]; bayang: Potong[]; kecil: boolean; box: THREE.Box3; bola: THREE.Sphere; terlihat: boolean; teduh: boolean; tampil: 'dekat' | 'jauh' | 'tidak'; tertutup: boolean; letak: { dekat: Letak[]; jauh: Letak[]; bayang: Letak[] } }
 
 /** Semua benda yang digambar lewat BatchedMesh. render/culling.ts membaca daftar ini. */
 export const benda: Benda[] = [];
 /** Benda baru kembali ke versi dekat setelah kamera mendekat sejauh ini dari jarak pergantiannya, supaya tidak berkedip di batas. */
 const SELA = 3;
 
-/** `bayang` = potongan khusus bayangan; tanpa itu bayangannya dibuat bayangan.ts. `kecil` = tidak perlu diperiksa occlusion. */
-export function daftar(nama: string, x: number, z: number, batas: number, dekat: Potong[], jauh: Potong[] = [], { bayang = [] as Potong[], kecil = false } = {}) {
+/** `bayang` = potongan khusus bayangan; tanpa itu bayangannya dibuat bayangan.ts. `kecil` = tidak perlu diperiksa occlusion. `hilang` = jarak sejak benda tidak digambar sama sekali. */
+export function daftar(nama: string, x: number, z: number, batas: number, dekat: Potong[], jauh: Potong[] = [], { bayang = [] as Potong[], kecil = false, hilang = Infinity } = {}) {
   const box = new THREE.Box3(), b = new THREE.Box3();
   for (const p of [...dekat, ...jauh]) { if (!p.geo.boundingBox) p.geo.computeBoundingBox(); box.union(b.copy(p.geo.boundingBox!).applyMatrix4(p.m)); }
   // sisa 0,3 m untuk goyangan angin
   const bola = box.getBoundingSphere(new THREE.Sphere()); bola.radius += 0.3;
-  benda.push({ bola, terlihat: true, teduh: true, nama, x, z, batas, dekat, jauh, bayang, kecil, box, tampil: 'dekat', tertutup: false, letak: { dekat: [], jauh: [], bayang: [] } });
+  benda.push({ bola, terlihat: true, teduh: true, nama, x, z, batas, hilang, dekat, jauh, bayang, kecil, box, tampil: 'dekat', tertutup: false, letak: { dekat: [], jauh: [], bayang: [] } });
 }
 
 /** Satu BatchedMesh per bahan. Tiap bentuk disimpan sekali, lalu kartu grafis menggambarnya di banyak tempat dalam satu perintah. */
@@ -43,8 +43,8 @@ function terapkan(b: Benda) {
 /** Pilih versi dekat atau jauh menurut posisi kamera. */
 export function pilihVersi(p: THREE.Vector3) {
   for (const b of benda) {
-    if (b.batas === Infinity) continue;
-    const d = Math.hypot(p.x - b.x, p.z - b.z), t = d < b.batas - (b.tampil === 'dekat' ? 0 : SELA) ? 'dekat' : b.jauh.length ? 'jauh' : 'tidak';
+    if (b.batas === Infinity && b.hilang === Infinity) continue;
+    const d = Math.hypot(p.x - b.x, p.z - b.z), t = d < b.batas - (b.tampil === 'dekat' ? 0 : SELA) ? 'dekat' : b.jauh.length && d < b.hilang - (b.tampil === 'tidak' ? SELA : 0) ? 'jauh' : 'tidak';
     if (t !== b.tampil) { b.tampil = t; terapkan(b); }
   }
 }

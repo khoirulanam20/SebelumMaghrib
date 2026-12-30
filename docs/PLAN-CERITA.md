@@ -12,7 +12,7 @@ Memindahkan [CERITA.md](CERITA.md) ke game: 12 misi utama, 10 misi sampingan, ti
 | Dialog dan kamera dialog | Sudah ada. Pilihan bernomor sampai 4 muat untuk semua misi |
 | Cutscene (`adegan.ts`), kartu bab, Buku Tulis | Sudah ada, tinggal diisi |
 | Simpan di tiga kaleng | Versi 3 |
-| Mancing, masak, tangkap yuyu, gol, mall, angkot | Sudah ada |
+| Mancing, masak, tangkap yuyu, gol, pasar, angkot | Sudah ada |
 | Pemeriksa `npm run cek-misi` | Lolos semua pada 30 Desember 2026 |
 
 Kalau pemain pulang sekitar pukul 19.00, satu hari di game adalah 25 menit bermain. Empat belas hari penuh berarti sekitar 5 jam 50 menit, belum termasuk dialog dan minigame karena jamnya berhenti saat itu. Pemain bisa tidur lebih cepat, jadi target 5 jam masuk akal tanpa mengubah kecepatan waktu.
