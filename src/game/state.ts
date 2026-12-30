@@ -24,7 +24,7 @@ export const QUESTS: Step[] = [
   { title: 'Anak Lapangan', goal: (s) => `Cetak gol ke gawang timur (${s.goals}/${NEED.gol})`, at: () => ({ x: -3, z: 49 }) },
   { title: 'Anak Lapangan', goal: () => 'Balik ke Udin', at: () => PLACES.udin },
   { title: 'Masak-masakan', goal: () => 'Temui Siti di kebun belakang', at: () => PLACES.siti },
-  { title: 'Masak-masakan', goal: (s) => `Ikan di kali ${Math.min(s.ikan, NEED.ikan)}/${NEED.ikan} · Kepiting di sawah ${Math.min(s.kepiting, NEED.kepiting)}/${NEED.kepiting}`, at: (s) => (s.ikan < NEED.ikan ? FISH_AT : s.kepiting < NEED.kepiting ? CRAB_AT : PLACES.tungku) },
+  { title: 'Masak-masakan', goal: (s) => `Ikan di kali ${Math.min(s.ikan, NEED.ikan)}/${NEED.ikan} · Yuyu di sawah ${Math.min(s.kepiting, NEED.kepiting)}/${NEED.kepiting}`, at: (s) => (s.ikan < NEED.ikan ? FISH_AT : s.kepiting < NEED.kepiting ? CRAB_AT : PLACES.tungku) },
   { title: 'Masak-masakan', goal: () => 'Masak bareng Siti di tungku', at: () => PLACES.tungku },
   { title: 'Pergi ke Kota', goal: (s) => `Beli mobil balap di Mall Ceria (Rp${Math.min(s.money, PRICE.mainan).toLocaleString('id')}/5.000)`, at: () => PLACES.tokoMainan },
   { title: 'Pergi ke Kota', goal: () => 'Pamerkan mobil balapmu ke Udin', at: () => PLACES.udin },

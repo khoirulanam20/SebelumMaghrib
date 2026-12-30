@@ -161,8 +161,8 @@ export class Game implements Tuan {
   }
   private talkSiti() {
     const s = this.s, h = this.hud;
-    if (s.quest === Q.temuiSiti) h.say([['Siti', 'Tungkunya udah jadi, tapi belum ada yang dimasak.'], ['Siti', 'Cariin 2 ikan di kali sama 3 kepiting di sawah, ya. Kepitingnya jangan dikejar lari, nanti kabur. Jalan pelan aja.']], () => { s.quest = Q.cariBahan; refresh(s); });
-    else h.say([['Siti', s.quest === Q.cariBahan ? 'Ikan ada di kali sebelah timur. Kepiting ada di petak sawah yang nggak ada padinya.' : 'Kapan-kapan masak lagi, yuk!']]);
+    if (s.quest === Q.temuiSiti) h.say([['Siti', 'Tungkunya udah jadi, tapi belum ada yang dimasak.'], ['Siti', 'Cariin 2 ikan di kali sama 3 yuyu di sawah, ya. Yuyunya jangan dikejar lari, nanti kabur. Jalan pelan aja.']], () => { s.quest = Q.cariBahan; refresh(s); });
+    else h.say([['Siti', s.quest === Q.cariBahan ? 'Ikan ada di kali sebelah timur. Yuyu ada di petak sawah yang nggak ada padinya.' : 'Kapan-kapan masak lagi, yuk!']]);
   }
   private cook() {
     const s = this.s, h = this.hud, steps = ['Nyalain api', 'Aduk pelan-pelan', 'Angkat sebelum gosong']; let good = 0;
@@ -193,7 +193,7 @@ export class Game implements Tuan {
     if (s.mainan) return h.say([['Mas Penjual', 'Mobil balapnya dirawat, ya. Baterainya jangan lupa dicopot.']]);
     h.ask('Mas Penjual', `Mobil balap 4WD, tinggal satu! ${rupiah(PRICE.mainan)} aja.`, [
       { text: `Beli (${rupiah(PRICE.mainan)})`, run: () => {
-        if (s.money < PRICE.mainan) return h.say([['Mas Penjual', 'Uangnya belum cukup, Dek. Ikan sama kepiting laku dijual di warung, lho.']]);
+        if (s.money < PRICE.mainan) return h.say([['Mas Penjual', 'Uangnya belum cukup, Dek. Ikan sama yuyu laku dijual di warung, lho.']]);
         this.pay(PRICE.mainan, () => { s.mainan = true; if (s.quest === Q.beliMainan) s.quest = Q.pamer; sfx.win(); h.toast('Dapat mobil balap!'); });
       } }, { text: 'Lihat dulu' }]);
   }
@@ -258,7 +258,7 @@ export class Game implements Tuan {
     if (p.riding) { label = 'Turun dari sepeda'; use = () => p.toggleBike(); best = 0.75; }
     else {
       const crab = this.crabs.near(p.pos);
-      if (crab) { label = 'Tangkap kepiting'; best = 0; use = () => { this.crabs.take(crab); this.s.kepiting++; refresh(this.s); sfx.splash(); sfx.coin(); hud.toast('Dapat kepiting!'); }; }
+      if (crab) { label = 'Tangkap yuyu'; best = 0; use = () => { this.crabs.take(crab); this.s.kepiting++; refresh(this.s); sfx.splash(); sfx.coin(); hud.toast('Dapat yuyu!'); }; }
       const b = this.player.bike.root.position, d = Math.hypot(b.x - p.pos.x, b.z - p.pos.z) / 1.4;
       if (d < best) { best = d; label = 'Naik sepeda'; use = () => p.toggleBike(); }
     }

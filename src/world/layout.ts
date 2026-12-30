@@ -242,19 +242,26 @@ export function keSaluran(x: number, z: number) {
 }
 export const SALURAN_DASAR = -0.55, SALURAN_AIR = -0.24;
 
+/** Letak pintu air, dalam jarak dari pangkal saluran. Di sisi kali (s lebih kecil), dasar dan airnya setinggi kali. */
+export const PINTU_AIR = 9;
+/** Dasar mulut saluran di antara kali dan pintu air. null = bukan di sana. */
+function mulut(x: number, z: number, q: number) {
+  if (q > 2.1 || Math.abs(x - riverX(z)) > 24 || dekatDi(SALURAN, x, z).s > PINTU_AIR) return null;
+  const k = Math.max(0, Math.min(1, (2.1 - q) / 1.1)); return -1.2 * k * k * (3 - 2 * k);
+}
 /** Tinggi tanah asli (tanpa jembatan). */
 export function terrainHeight(x: number, z: number) {
   const d = Math.abs(x - riverX(z));
   if (d < 9) {
     const t = Math.min(1, (9 - d) / 4), sungai = RIVER_BED * t * t * (3 - 2 * t), q = keSaluran(x, z);
     // mulut saluran menembus tebing kali, tidak terhalang punggung tanah
-    if (q < 1.7) { const k = Math.max(0, Math.min(1, (1.7 - q) / 1.1)); return Math.min(sungai, SALURAN_DASAR * k * k * (3 - 2 * k)); }
-    return sungai;
+    return Math.min(sungai, mulut(x, z, q) ?? 0);
   }
   const c = paddyCell(x, z);
   if (c) return PADDY_FLOOR * c.depth;
   // saluran: parit berdasar rata dengan tebing landai; di bawah jalan ia masuk gorong-gorong
-  const s = keSaluran(x, z);
+  const s = keSaluran(x, z), m = mulut(x, z, s);
+  if (m !== null) return m;
   if (s < 1.7 && tepiJalan(x, z) > 0.7) { const t = Math.max(0, Math.min(1, (1.7 - s) / 1.1)); return SALURAN_DASAR * t * t * (3 - 2 * t); }
   return 0;
 }

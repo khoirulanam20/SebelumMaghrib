@@ -97,7 +97,7 @@ export class Hud {
     const h = Math.floor(s.hour), m = Math.floor((s.hour % 1) * 6) * 10;
     set($('clock'), `Hari ${s.day} · ${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`); $('clock').className = 'card' + (s.hour >= 17.5 ? ' late' : '');
     set($('money'), rupiah(s.money));
-    const bag = [s.garam && 'Garam', s.ikan && `Ikan ${s.ikan}`, s.kepiting && `Kepiting ${s.kepiting}`, s.mainan && 'Mobil balap'].filter(Boolean).join(' · ');
+    const bag = [s.garam && 'Garam', s.ikan && `Ikan ${s.ikan}`, s.kepiting && `Yuyu ${s.kepiting}`, s.mainan && 'Mobil balap'].filter(Boolean).join(' · ');
     set($('bag'), bag); $('bag').hidden = !bag;
   }
 

@@ -178,6 +178,14 @@ export class Villager extends Rig {
   }
   /** Hemat gambar menurut jarak ke pemain. */
   detail(d: number) { this.far = d > FAR; this.mesh.castShadow = d < 40; }
+  /** Duduk diam di motor: tangan di setang, atau berpegangan pada orang di depannya. */
+  duduk(bonceng = false) {
+    const { j } = this; j.pinggul.set(0); j.dada.set(bonceng ? 0.02 : 0.1); j.leher.set(bonceng ? 0 : -0.08);
+    for (const [n, s] of [['L', 1], ['R', -1]] as const) { j['paha' + n].set(-1.32, 0, s * 0.13); j['lutut' + n].set(1.3); j['kaki' + n].set(0.05); j['lengan' + n].set(bonceng ? -0.75 : -0.98, 0, s * (bonceng ? 0.02 : 0.1)); j['siku' + n].set(bonceng ? -0.75 : -0.22, 0, s * (bonceng ? -0.25 : 0)); }
+  }
+  /** Pusat tempurung kepala di koordinat dunia, untuk memasang helm. */
+  pusatKepala(v: THREE.Vector3) { const l = this.j.leher.bone; return l.getWorldPosition(v).add(new THREE.Vector3(0, 0.19, -0.03).multiplyScalar(this.root.scale.x)); }
+  kedip(dt: number) { this.t += dt; const i = this.t % 3.4 < 0.12 ? 3 : 0; this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE); }
   update(dt: number, pose: Pose, speed = 0) {
     this.move(dt, pose, speed); const { t } = this;
     const i = t % 3.4 < 0.12 ? 3 : pose === 'masak' ? 4 : pose === 'udara' ? 5 : pose === 'diam' ? [0, 0, 1, 0, 2][Math.floor(t / 1.7) % 5] : 0;

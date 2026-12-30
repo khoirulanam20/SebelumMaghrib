@@ -19,7 +19,7 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 
 export const angin = { value: 0 };
 /** Pola yang sudah dibentuk, dan keadaan saat sebuah pola sedang dibentuk. */
-const bentuk = new Map<string, { geo: THREE.BufferGeometry; mat: THREE.Material }[]>(), POHON = new Set(['palm', 'banana', 'tree', 'bamboo', 'pepaya', 'kamboja', 'beringin']);
+const bentuk = new Map<string, { geo: THREE.BufferGeometry; mat: THREE.Material }[]>(), POHON = new Set(['palm', 'banana', 'tree', 'bamboo', 'pepaya', 'kamboja', 'beringin', 'mangga']);
 let pola = '', ringan = false, sudah = false, letak: THREE.Matrix4 | null = null;
 const ICO = [0, 1].map((d) => new THREE.IcosahedronGeometry(1, d).attributes.position.array as Float32Array);
 
@@ -203,8 +203,8 @@ function geo(j: Jala) {
 }
 /** Tanam bentuk di dunia, mengikuti putaran Builder saat ini. Pola yang sama dibedakan oleh putaran dan ukurannya. */
 function tanam(b: Builder, j: Jala, x: number, z: number, rot = 0, skala = 1) {
-  const acak = pola.startsWith('beringin') ? 0.5 : Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1, s = skala * (0.91 + acak * 0.18);
-  const m = (b as unknown as { m: THREE.Matrix4 }).m.clone().multiply(new THREE.Matrix4().makeRotationY(rot + acak * 6.2832).scale(new THREE.Vector3(s, s, s)).setPosition(x, 0, z));
+  const acak = pola.startsWith('mangga') ? NaN : pola.startsWith('beringin') ? 0.5 : Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1, tetap = Number.isNaN(acak), s = tetap ? skala : skala * (0.91 + acak * 0.18);
+  const m = (b as unknown as { m: THREE.Matrix4 }).m.clone().multiply(new THREE.Matrix4().makeRotationY(tetap ? rot : rot + acak * 6.2832).scale(new THREE.Vector3(s, s, s)).setPosition(x, 0, z));
   if (!bentuk.has(pola)) bentuk.set(pola, ([[j, 'kayu'], [j.daun, 'daun']] as const).flatMap(([jala, jenis]) => (jala?.p.length ? [{ geo: geo(jala), mat: bahan()[jenis] }] : [])));
   letak = m; return m;
 }
@@ -309,6 +309,23 @@ export const tree = berpola('tree', 12, (b: Builder, x: number, z: number, seed:
     for (let i = 0; i < 5; i++) { const a = i * 1.26 + r() * 0.6, d = 1.25 + r() * 0.3, y = h0 + 1.0 + r() * 1.5; dahan(a, d * 0.8, y - 0.2); j.gumpal(lean + Math.cos(a) * d, y, Math.sin(a) * d, 1.05 + r() * 0.4, 0.78, geser(TUA), geser(i % 2 ? MUDA : SEDANG), seed + i * 7, 0.55, 1, false, 'gerombol', 1.15); }
   }
   tabrak(tanam(b, j, x, z, r() * 6.28, s), 0.45 * s, 2.4 * s);
+});
+
+/** Pohon mangga tua di lapangan: tajuk lebar berbuah, dengan satu dahan mendatar ke arah +x (setinggi 3,3 m) untuk menggantung ayunan. Tidak diputar acak. */
+export const mangga = berpola('mangga', 3, (b: Builder, x: number, z: number, seed: number) => {
+  const r = rng(seed + 5), j = new Jala(), gelap = C(0x2c5a2c), terangi = C(0x6d9440), buah = C(0xe0a52e), buahHijau = C(0x9fae45);
+  j.tabung([[0, -0.1, 0], [0.02, 0.4, 0], [-0.08, 1.4, 0.05], [0.05, 2.5, 0], [0, 3.4, 0]], 0.62, 0.34, 10, KAYU_GELAP, KAYU);
+  for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.3; j.tabung([[Math.cos(a) * 0.95, -0.12, Math.sin(a) * 0.95], [Math.cos(a) * 0.4, 0.22, Math.sin(a) * 0.4], [0, 0.75, 0]], 0.13, 0.12, 5, KAYU_GELAP, KAYU); }
+  j.tabung([[0.05, 2.5, 0], [0.9, 3.12, 0], [2.3, 3.36, 0], [3.3, 3.75, 0.15]], 0.24, 0.09, 7, KAYU, KAYU);
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.898 + 0.2, d = 2.2 + r() * 0.5, y = 4.5 + r() * 0.9, cx = Math.cos(a) * d, cz = Math.sin(a) * d;
+    j.tabung([[0, 2.7, 0], [cx * 0.45, 3.7, cz * 0.45], [cx * 0.9, y - 0.2, cz * 0.9]], 0.19, 0.06, 5, KAYU, KAYU);
+    j.gumpal(cx, y, cz, 1.45 + r() * 0.35, 0.74, gelap, i % 2 ? terangi : SEDANG, seed + i * 3, 0.5, 1, false, 'gerombol', 1.2);
+    // buah bergantung di tepi bawah tajuk
+    for (let k = 0; k < 4; k++) { const q = a + (r() - 0.5) * 0.9, e = d + 0.3 + r() * 0.8, px = Math.cos(q) * e, pz = Math.sin(q) * e, py = y - 0.95 - r() * 0.3; j.tabung([[px, py + 0.35, pz], [px, py + 0.1, pz]], 0.008, 0.008, 3, KAYU, KAYU, 0.5, 0.5); j.tabung([[px, py + 0.12, pz], [px + 0.01, py + 0.04, pz], [px + 0.02, py - 0.05, pz], [px + 0.03, py - 0.12, pz]], 0.07, 0.035, 6, k % 3 ? buah : buahHijau, k % 3 ? buah : buahHijau, 0.5, 0.5); }
+  }
+  j.gumpal(0, 5.7, 0, 2, 0.75, gelap, terangi, seed + 40, 0.5, 1, false, 'gerombol', 1.2);
+  tabrak(tanam(b, j, x, z), 0.6, 3);
 });
 
 export const bamboo = berpola('bamboo', 4, (b: Builder, x: number, z: number, seed: number, tabrakan: boolean = true) => {

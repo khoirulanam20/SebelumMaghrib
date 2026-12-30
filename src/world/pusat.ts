@@ -78,7 +78,7 @@ function gedung(b: Builder, t: L.Tapak, g: Gaya) {
   return { G, y0, H, w, z0, z1, zc, zt: t.d / 2 - 0.22, teras };
 }
 /** Batang bulat dari titik a ke titik c. */
-const batang = (b: Builder, a: V3, c: V3, r: number, warna: number, seg = 6) => {
+export const batang = (b: Builder, a: V3, c: V3, r: number, warna: number, seg = 6) => {
   const d = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()));
   b.add(new THREE.CylinderGeometry(r, r, d.length(), seg), warna, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2, [e.x, e.y, e.z]);
 };
@@ -200,7 +200,11 @@ export function pusat(b: Builder) {
   {
     const t = P.puskesmas, k = gedung(b, t, { dinding: 'tembok', cat: [1, 1, 0.98], lis: 0x2f9e6b, pintu: 0xf3ead6, papan: 'PUSKESMAS PEMBANTU', bg: '#ffffff', fg: '#2f9e6b', atap: 0x5a9a7c });
     k.G.di(() => {
-      b.box(0.9, 0.3, 0.05, 0, k.y0 + k.H + 0.75, t.d / 2 + 0.25, 0x2f9e6b, [-0.55, 0, 0]); b.box(0.3, 0.9, 0.05, 0, k.y0 + k.H + 0.5, t.d / 2 + 0.42, 0x2f9e6b, [-0.55, 0, 0]);
+      // palang hijau di cakram putih, tegak di tepi atap dan ditopang dua batang besi ke genteng
+      const yc = k.y0 + k.H + 0.66, zc = t.d / 2 + 0.6;
+      for (const [r, d, w] of [[0.6, 0.08, 0x2f9e6b], [0.53, 0.1, 0xfbf7ee]]) b.add(new THREE.CylinderGeometry(r, r, d, 28), w, 0, yc, zc, [Math.PI / 2, 0, 0]);
+      b.box(0.7, 0.22, 0.05, 0, yc - 0.11, zc + 0.06, 0x2f9e6b); b.box(0.22, 0.7, 0.05, 0, yc - 0.35, zc + 0.06, 0x2f9e6b);
+      for (const s of [-0.3, 0.3]) batang(b, [s, yc + 0.2, zc - 0.03], [s, yc + 0.12, zc - 1.6], 0.025, 0x8d9299);
       bangku(b, -2.3, k.y0, k.z1 + 0.4, 1.9, 0xe9e2d2); bangku(b, 2.3, k.y0, k.z1 + 0.4, 1.9, 0xe9e2d2);
       b.box(0.5, 0.7, 0.03, 1.2, k.y0 + 1.3, k.z1 + 0.06, 0xf7e3a1); b.box(0.5, 0.7, 0.03, -1.2, k.y0 + 1.3, k.z1 + 0.06, 0xc7e6f2);
     });

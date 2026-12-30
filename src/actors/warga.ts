@@ -20,3 +20,12 @@ export const WARGA = {
   ibuKota: { skin: SK[1], hair: 0x5b3a2a, shirt: 0xe88aa8, pants: 0x55629a, style: 'bob', skirt: true, adult: true, feet: 0xb5533c, size: 0.97, face: wanita },
 } satisfies Record<string, Look>;
 export type WargaName = keyof typeof WARGA;
+
+/** Pengendara motor di jalan desa, dirakit dengan cara yang sama seperti warga. `bonceng` duduk di belakangnya. */
+export const PENGENDARA: { look: Look; helm: number; bonceng?: { look: Look; helm: number } }[] = [
+  { look: { skin: SK[0], hair: HITAM, shirt: 0x4c8a68, pants: 0x4b5578, style: 'cepak', adult: true, sleeves: true, feet: 0x4a3a32, face: { moustache: true } }, helm: 0xe9e2d0 },
+  { look: { skin: SK[2], hair: HITAM, shirt: 0xb0503f, pants: 0x46506e, style: 'cepak', adult: true, sleeves: true, feet: 0x3a3030 }, helm: 0x2f4470,
+    bonceng: { look: { skin: SK[1], hair: COKELAT, shirt: 0xe39aa8, pants: 0x55629a, style: 'cepak', adult: true, print: 'bunga', printColor: 0xfbe3d8, feet: 0xb5533c, size: 0.96, face: wanita }, helm: 0xf0c9c4 } },
+  { look: { skin: SK[1], hair: HITAM, shirt: 0xd9a441, pants: 0x55525c, style: 'cepak', adult: true, print: 'kotak', printColor: 0x9a6a3c, feet: 0x3a3a44, face: { mood: 'senang' } }, helm: 0xb23a32 },
+  { look: { skin: SK[0], hair: 0x8d8a8c, shirt: 0xefe2c4, pants: 0x5d4a40, style: 'cepak', adult: true, print: 'batik', printColor: 0x9a6a3c, feet: 0x5a3b2c, face: bapak }, helm: 0x33363c },
+];

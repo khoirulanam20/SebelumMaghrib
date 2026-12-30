@@ -6,6 +6,8 @@ import { resolveCircle } from '../world/collision';
 import { Villager } from '../actors/villager';
 import { WARGA } from '../actors/warga';
 import { Critter } from '../actors/critter';
+import { GERAK_IKAN, GERAK_YUYU, bentukIkan, bentukYuyu, type JenisIkan } from '../actors/satwa';
+import { Kawanan, bahanGerak, waktu } from '../core/rakit';
 import { sfx } from '../core/audio';
 
 export class Ball {
@@ -53,74 +55,65 @@ export class Ball {
   }
 }
 
-interface Crab { g: THREE.Group; i: number; j: number; titik: P2[]; dir: number; t: number; gone: number; legs: THREE.Object3D[] }
+interface Crab { g: THREE.Object3D; i: number; j: number; titik: P2[]; dir: number; t: number; gone: number; laju: number }
+/** Yuyu di petak sawah berair. Semuanya digambar dalam satu perintah. */
 export class Crabs {
-  list: Crab[] = [];
+  list: Crab[] = []; private kawanan: Kawanan;
   constructor(scene: THREE.Scene) {
-    // dua kepiting di tiap petak berair tanpa padi
+    // dua yuyu di tiap petak berair tanpa padi
     for (const petak of PETAK_KEPITING) for (let k = 0; k < 2; k++) {
-      const g = new THREE.Group(), c = 0xd9552b, gelap = 0xb23f20, terang = 0xee7f4a, legs: THREE.Object3D[] = [];
-      // cangkang pipih dengan punggung yang lebih gelap
-      const body = part(g, new THREE.SphereGeometry(0.17, 16, 10), c, 0, 0.15, 0); body.scale.set(1.35, 0.5, 0.95);
-      const punggung = part(g, new THREE.SphereGeometry(0.16, 14, 8, 0, 6.2832, 0, 1.15), gelap, 0, 0.158, -0.012, false); punggung.scale.set(1.3, 0.5, 0.9);
-      for (const s of [-1, 1]) {
-        // mata bertangkai
-        part(g, new THREE.CylinderGeometry(0.012, 0.015, 0.1, 6), c, s * 0.07, 0.24, 0.13, false); part(g, new THREE.SphereGeometry(0.028, 8, 6), 0x1d1416, s * 0.07, 0.3, 0.13, false);
-        // capit: lengan, kepalan, dan dua jari yang sedikit terbuka
-        const lengan = part(g, new THREE.CapsuleGeometry(0.03, 0.1, 3, 6), c, s * 0.2, 0.13, 0.13, false); lengan.rotation.set(1.1, 0, -s * 0.9);
-        const kepal = part(g, new THREE.SphereGeometry(0.07, 10, 8), terang, s * 0.27, 0.15, 0.22); kepal.scale.set(0.95, 0.8, 1.25);
-        for (const q of [-1, 1]) { const jari = part(g, new THREE.ConeGeometry(0.03, 0.12, 6), q > 0 ? terang : 0xf6ead8, s * 0.27, 0.15 + q * 0.035, 0.32, false); jari.rotation.x = Math.PI / 2 - q * 0.28; jari.scale.x = 1.3; }
-        // empat kaki beruas di tiap sisi
-        for (let q = 0; q < 4; q++) {
-          const kaki = new THREE.Group(); kaki.position.set(s * 0.18, 0.13, -0.11 + q * 0.065); kaki.rotation.y = -s * (q - 1.5) * 0.3;
-          part(kaki, new THREE.CapsuleGeometry(0.016, 0.1, 3, 6), c, s * 0.06, 0.03, 0, false).rotation.z = -s * 1.1;
-          part(kaki, new THREE.CapsuleGeometry(0.012, 0.12, 3, 6), gelap, s * 0.145, -0.03, 0, false).rotation.z = s * 0.35;
-          g.add(kaki); legs.push(kaki);
-        }
-      }
-      g.scale.setScalar(1.15); scene.add(g);
-      const cr: Crab = { g, i: petak.i, j: petak.j, titik: petak.titik, dir: Math.random() * 6.28, t: 0, gone: 0, legs };
+      const g = new THREE.Object3D(); g.scale.setScalar(1.15 + Math.random() * 0.25); g.rotation.y = Math.random() * 6.28;
+      const cr: Crab = { g, i: petak.i, j: petak.j, titik: petak.titik, dir: Math.random() * 6.28, t: 0, gone: 0, laju: 0 };
       this.place(cr); this.list.push(cr);
     }
+    this.kawanan = new Kawanan(scene, bentukYuyu(), bahanGerak(GERAK_YUYU), this.list.length, true);
   }
   private place(c: Crab) { const q = c.titik[Math.floor(Math.random() * c.titik.length)]; c.g.position.set(q.x, PADDY_FLOOR + 0.08, q.z); }
   near(p: THREE.Vector3) { return this.list.find((c) => !c.gone && Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z) < 1.25) ?? null; }
   take(c: Crab) { c.gone = 25; c.g.visible = false; }
   update(dt: number, p: Player) {
-    for (const c of this.list) {
-      if (c.gone > 0) { if ((c.gone -= dt) <= 0) { c.gone = 0; this.place(c); c.g.visible = true; } continue; }
+    waktu.value += dt; let dekat = false;
+    for (const [n, c] of this.list.entries()) {
+      if (c.gone > 0) { this.kawanan.taruh(n, null); if ((c.gone -= dt) <= 0) { c.gone = 0; this.place(c); c.g.visible = true; } continue; }
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz);
       let v = 0;
-      // lari bikin kepiting kabur; jalan pelan bisa mendekat
+      // lari bikin yuyu kabur; jalan pelan bisa mendekat
       if (d < 6 && p.speed > 2.9) { c.dir = Math.atan2(dx, dz); v = 3; } else if (d < 2.2) { c.dir = Math.atan2(dx, dz) + 0.7; v = 0.9; }
       else { c.t -= dt; if (c.t < 0) { c.t = 1 + Math.random() * 3; c.dir = Math.random() * 6.28; } if (c.t < 1) v = 0.6; }
       // tetap di dasar petaknya sendiri; kalau menabrak pematang, ganti arah
       const nx = q.x + Math.sin(c.dir) * v * dt, nz = q.z + Math.cos(c.dir) * v * dt, sel = paddyCell(nx, nz);
       if (sel && sel.i === c.i && sel.j === c.j && sel.depth > 0.85) { q.x = nx; q.z = nz; } else { c.dir += 2 + Math.random() * 2; c.t = 1; }
-      c.g.rotation.y = c.dir + Math.PI / 2; // kepiting jalan menyamping
-      if (v) c.legs.forEach((l, i) => (l.rotation.x = Math.sin(performance.now() * 0.02 * (0.5 + v) + i * 1.7) * 0.4));
+      c.g.rotation.y += wrap(c.dir + Math.PI / 2 - c.g.rotation.y) * Math.min(1, dt * 8); // yuyu berjalan menyamping
+      c.laju += (Math.min(1.4, v) - c.laju) * Math.min(1, dt * 10); dekat ||= d < 80;
+      c.g.updateMatrix(); this.kawanan.taruh(n, c.g.matrix); this.kawanan.gerak(n, n, c.laju);
     }
+    this.kawanan.mesh.visible = dekat;
   }
 }
 
+/** Ikan kali: nila dan mas berenang sendiri-sendiri, wader bergerombol. Satu perintah gambar per jenis. */
 export class Fishes {
-  private list: { g: THREE.Group; off: number; v: number; ph: number }[] = [];
+  private jenis: { k: Kawanan; ekor: { off: number; v: number; ph: number; z: number; dy: number }[] }[] = []; private o = new THREE.Object3D();
   constructor(scene: THREE.Scene) {
-    for (let i = 0; i < 18; i++) {
-      const g = new THREE.Group(), c = [0xf58a3c, 0xd9dde2, 0xf2c640][i % 3];
-      part(g, new THREE.SphereGeometry(0.16, 12, 8), c, 0, 0, 0, false).scale.set(0.55, 0.8, 1.6);
-      part(g, new THREE.ConeGeometry(0.13, 0.2, 4), c, 0, 0, -0.3, false).rotation.x = Math.PI / 2;
-      g.position.z = -100 + i * 11.7; scene.add(g);
-      this.list.push({ g, off: Math.random() * 7 - 3.5, v: (0.6 + Math.random()) * (i % 2 ? 1 : -1), ph: i });
+    const mat = bahanGerak(GERAK_IKAN);
+    for (const [nama, n] of [['nila', 9], ['mas', 7], ['wader', 20]] as [JenisIkan, number][]) {
+      const k = new Kawanan(scene, bentukIkan(nama), mat, n, true), ekor = Array.from({ length: n }, (_, i) => {
+        const grup = nama === 'wader' ? Math.floor(i / 5) : i, arah = grup % 2 ? 1 : -1, laju = nama === 'wader' ? 0.9 + grup * 0.1 : 0.45 + Math.random() * 0.6;
+        k.gerak(i, i * 1.9, 0.8 + laju * 0.4);
+        return { off: nama === 'wader' ? -4 + grup * 1.6 + Math.random() * 0.9 : Math.random() * 8 - 4, v: laju * arah, ph: grup * 1.7 + (nama === 'wader' ? (i % 5) * 0.12 : 0), z: -100 + ((grup + 0.5) / (nama === 'wader' ? 4 : n)) * 200 + (nama === 'wader' ? Math.random() * 1.6 : 0), dy: Math.random() * 0.05 };
+      });
+      this.jenis.push({ k, ekor });
     }
   }
   update(dt: number, t: number) {
-    for (const f of this.list) {
-      const p = f.g.position; p.z += f.v * dt; if (Math.abs(p.z) > 108) p.z = -Math.sign(p.z) * 107;
-      p.x = riverX(p.z) + f.off + Math.sin(t + f.ph) * 0.4;
-      p.y = RIVER_WATER - 0.12 + Math.max(0, Math.sin(t * 0.7 + f.ph * 2) - 0.96) * 14;
-      f.g.rotation.set(0, (f.v > 0 ? 0 : Math.PI) + Math.sin(t * 8 + f.ph) * 0.2, 0);
-    }
+    const { o } = this;
+    this.jenis.forEach(({ k, ekor }, j) => ekor.forEach((f, i) => {
+      f.z += f.v * dt; if (Math.abs(f.z) > 108) f.z = -Math.sign(f.z) * 107;
+      // sesekali nila dan mas melompat; badannya mengikuti lengkung lompatannya
+      const fase = t * 0.7 + f.ph * 2, lompat = j < 2 ? Math.max(0, Math.sin(fase) - 0.96) * 14 : 0, miring = lompat ? -Math.cos(fase) * 3 : 0, belok = Math.cos(t * 0.6 + f.ph) * 0.3;
+      o.position.set(riverX(f.z) + f.off + Math.sin(t * 0.6 + f.ph) * 0.5, RIVER_WATER - 0.13 - f.dy + lompat, f.z);
+      o.rotation.set(miring, (f.v > 0 ? 0 : Math.PI) + belok * Math.sign(f.v), 0, 'YXZ'); o.updateMatrix(); k.taruh(i, o.matrix);
+    }));
   }
 }
 

@@ -128,12 +128,21 @@ Setiap tahap berakhir dengan game yang bisa dimainkan.
 
 **Selesai kalau:** quest "Disuruh Ibu" bisa dimainkan dari awal sampai akhir dengan semua model baru.
 
-### 5. Lapangan dan pemolesan
+### 5. Lapangan dan pemolesan (dibuat 30 Desember 2026, target segitiga belum tercapai)
 - Lapangan tanah, gawang bambu, pohon mangga dengan ayunan ban, area kelereng.
 - Cahaya pagi, sore, dan malam disetel ulang.
 - Performa dirapikan.
 
 **Selesai kalau:** quest bola dan masak-masakan tetap bisa diselesaikan, dan target performa tercapai.
+
+Hasil:
+
+- Lapangan (`src/world/lapangan.ts`): tanah gundul di tengah dan depan gawang, garis kapur pudar, gawang bambu berjaring, pohon mangga dengan ayunan ban, dan area kelereng. Ukuran gawang tidak berubah.
+- Yuyu (nama lama: kepiting) dan ikan digambar per kawanan: satu perintah gambar untuk semua yuyu dan satu per jenis ikan. Kunci simpanan tetap `kepiting`.
+- Angkot, mobil keluarga, sedan, dan motor bebek dibentuk ulang. Pengendara motor memakai perakit warga (`villager.ts`). Lampu kendaraan menyala saat malam.
+- Beban di lima titik (jendela 1024 x 768): 187 sampai 296 draw call, target 450 tercapai. Segitiga: lapangan 616 ribu, sawah 613 ribu, pusat 714 ribu, gang 775 ribu, kali 903 ribu. Gang dan kali masih di atas target 750 ribu.
+- Uji: bola masuk gawang tercatat gol dan yuyu bisa ditangkap. Quest masak-masakan belum dimainkan sampai selesai.
+- Cahaya pagi, sore, dan malam hanya dilihat, tidak disetel ulang.
 
 ### 6. Fasilitas desa
 - SD Negeri menggantikan sekolah lama di (-92, 20).

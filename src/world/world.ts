@@ -6,6 +6,7 @@ import { colliders } from './collision';
 import * as P from './props';
 import { kampung } from './gang';
 import { BAHU, balok, jalan, pita, simpang } from './jalan';
+import { diLapangan, gundul, lapangan } from './lapangan';
 import { gapura, pusat } from './pusat';
 import * as V from './tumbuhan';
 
@@ -46,7 +47,7 @@ function terrain() {
   g.rotateX(-Math.PI / 2); g.translate((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
   const grassA = new THREE.Color(0x7fa64e), grassB = new THREE.Color(0x678f43), grassC = new THREE.Color(0x9ab25c), sand = new THREE.Color(0xd0b98c), mud = new THREE.Color(0x7a5c3d),
-    dike = new THREE.Color(0x86a84c), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xc8a87a), yardB = new THREE.Color(0xb39068), field = new THREE.Color(0x9cae60), tapak = new THREE.Color(0xd9c096);
+    dike = new THREE.Color(0x86a84c), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xc8a87a), yardB = new THREE.Color(0xb39068), tapak = new THREE.Color(0xd9c096);
   const warna = (x: number, z: number, y: number) => {
     const pc = L.paddyCell(x, z);
     // rumput: tiga rona yang berbaur dalam bercak besar
@@ -57,7 +58,6 @@ function terrain() {
     else if (pc) c.copy(mud).lerp(dike, 1 - halus(0.15, 0.7, pc.depth));
     else if (y < -0.03) c.lerp(sand, 0.8).lerp(mud, Math.min(1, -y / 0.5));
     else if (x > L.CITY_X) c.copy(city);
-    else if (Math.abs(x - L.FIELD.x) < L.FIELD.hw + 1.5 && Math.abs(z - L.FIELD.z) < L.FIELD.hd + 1.5) c.copy(field).lerp(yard, halus(0.35, 0.7, noise(x * 2.1, z * 2.4)));
     else {
       // tanah terbuka: halaman, bahu jalan, dan sekitar rumah. Bobotnya menurun halus ke rumput.
       let t = L.halamanUmum(x, z, 0.4 + goyah * 1.2) ? 1 : 0;
@@ -67,6 +67,8 @@ function terrain() {
       // gang tanah dan jalan setapak: tanah terinjak yang lebih terang, memudar di tepi dan ujungnya
       const jl = L.diJalan(x, z, (j) => j.jenis !== 'aspal' && j.jenis !== 'paving', true);
       if (jl) c.lerp(tapak, (1 - halus(-0.7, 0.35, jl.jarak - jl.jalur.lebar / 2 + goyah * 0.8)) * 0.8);
+      // lapangan: rumput di pinggir, gundul di tengah dan di depan gawang
+      if (diLapangan(x, z)) c.lerp(yardB.clone().lerp(tapak, halus(-0.4, 0.5, n2 + goyah)), gundul(x, z) * 0.95);
     }
     return c;
   };
@@ -202,13 +204,18 @@ export function buildWorld(scene: THREE.Scene) {
   }
   // saluran irigasi: air mengalir di parit, pintu air di pangkalnya, gorong-gorong di bawah jalan
   const S = L.SALURAN;
-  // airnya mulai di tebing kali, bukan menjorok ke atas kali
-  let s0 = 0; while (s0 < 20 && Math.abs(L.padaJalan(S, s0).x - L.riverX(L.padaJalan(S, s0).z)) < 7.4) s0 += 0.25;
-  for (let s = s0; s < S.panjang; s += 30) scene.add(new THREE.Mesh(pita(S, s, Math.min(S.panjang, s + 30), 1.5, [[-1.5, L.SALURAN_AIR], [1.5, L.SALURAN_AIR]], () => [0, 0]), pw));
-  const pa = L.padaJalan(S, 9);
+  // di hulu pintu air, parit setinggi kali dan berdinding semen; air sawah baru mulai di balik pintunya
+  for (let s = L.PINTU_AIR; s < S.panjang; s += 30) scene.add(new THREE.Mesh(pita(S, s, Math.min(S.panjang, s + 30), 1.5, [[-1.5, L.SALURAN_AIR], [1.5, L.SALURAN_AIR]], () => [0, 0]), pw));
+  for (let s = L.PINTU_AIR - 0.5; s > 0; s--) for (const o of [-1.55, 1.55]) {
+    const q = L.padaJalan(S, s, o), t = Math.max(0, Math.min(1, (9 - Math.abs(q.x - L.riverX(q.z))) / 4)), atas = L.RIVER_BED * t * t * (3 - 2 * t) + 0.1;
+    if (atas > -0.72) balok(b, q, 0.72, atas + 1.35, 1.06, -1.35, 0.95);
+  }
+  // tebing penutup di kedua ujung kali
+  for (const z of [T.minZ, T.maxZ]) b.box(24, 1.5, 0.6, L.riverX(z), -1.5, z, 0x8f7a55);
+  const pa = L.padaJalan(S, L.PINTU_AIR);
   b.at(pa.x, 0, pa.z, pa.rot, () => {
-    for (const s of [-1, 1]) { b.box(0.45, 3, 0.6, s * 1.45, -0.7, 0, 0xb9b6ad); b.collide(0.45, 0.6, s * 1.45, 0, 2.3); }
-    b.box(3.5, 0.32, 0.7, 0, 2.2, 0, 0xa9a69d); b.box(2.5, 1.5, 0.1, 0, -0.6, 0, 0x4f6f8a); b.collide(2.5, 0.2, 0, 0, 0.9);
+    for (const s of [-1, 1]) { b.box(0.45, 3.5, 0.6, s * 1.45, -1.2, 0, 0xb9b6ad); b.collide(0.45, 0.6, s * 1.45, 0, 2.3); }
+    b.box(3.5, 0.32, 0.7, 0, 2.2, 0, 0xa9a69d); b.box(2.5, 2.1, 0.1, 0, -1.2, 0, 0x4f6f8a); b.collide(2.5, 0.2, 0, 0, 0.9);
     b.cyl(0.035, 0.035, 2, 0, 0.9, 0, 0x55585c, 6); b.add(new THREE.TorusGeometry(0.32, 0.04, 6, 14).rotateX(Math.PI / 2), 0xb33a2e, 0, 2.95, 0);
   });
   let diBawahJalan = false;
@@ -256,17 +263,7 @@ export function buildWorld(scene: THREE.Scene) {
   }
 
   // lapangan
-  const F = L.FIELD, white = 0xffffff;
-  for (const s of [-1, 1]) {
-    b.box(F.hw * 2, 0.02, 0.14, F.x, 0.01, F.z + s * F.hd, white); b.box(0.14, 0.02, F.hd * 2, F.x + s * F.hw, 0.01, F.z, white);
-    const gx = F.x + s * F.hw;
-    for (const q of [-2.6, 2.6]) { b.cyl(0.08, 0.08, 2.2, gx, 0, F.z + q, 0xc2a35a, 6); b.at(gx, 0, F.z + q, 0, () => b.collide(0.2, 0.2, 0, 0, 2.2)); }
-    b.box(0.14, 0.14, 5.4, gx, 2.15, F.z, 0xc2a35a);
-    for (let i = -5; i <= 5; i++) b.box(0.03, 2.1, 0.03, gx + s * 0.9, 0, F.z + i * 0.5, 0xe8e8e8);
-    for (let i = 0; i < 5; i++) b.box(0.03, 0.03, 5.2, gx + s * 0.9, i * 0.5, F.z, 0xe8e8e8);
-  }
-  b.box(0.14, 0.02, F.hd * 2, F.x, 0.01, F.z, white);
-  b.add(new THREE.RingGeometry(3.9, 4.05, 32).rotateX(-Math.PI / 2), white, F.x, 0.03, F.z);
+  const F = L.FIELD, lap = lapangan(b, scene);
 
   // tungku masak-masakan
   const t = L.PLACES.tungku;
@@ -339,7 +336,9 @@ export function buildWorld(scene: THREE.Scene) {
     if (L.tepiJalan(t.x, t.z) > 1.2 && !L.tertutup(t.x, t.z, 0.5)) V.talas(b, t.x, t.z, i);
   }
   const grass: [number, number, number, number][] = [];
-  for (let i = 0; i < 15000; i++) { const x = -112 + r() * 302, z = -110 + r() * 220; if (free(x, z, 0)) grass.push([x, 0, z, 0.7 + r() * 0.8]); }
+  for (let i = 0; i < 15000; i++) { const x = -112 + r() * 302, z = -110 + r() * 220; if (free(x, z, 0) && !(diLapangan(x, z) && gundul(x, z) > 0.3)) grass.push([x, 0, z, 0.7 + r() * 0.8]); }
+  // rumput pendek di pinggir lapangan, menipis ke arah tanah gundul
+  for (let i = 0; i < 5200; i++) { const x = F.x + (r() * 2 - 1) * (F.hw + 3), z = F.z + (r() * 2 - 1) * (F.hd + 3); if (r() > gundul(x, z) * 2.2 + 0.1 && !L.inYard(x, z) && L.tepiJalan(x, z) > 0.4) grass.push([x, 0, z, 0.35 + r() * 0.4]); }
   // ilalang tumbuh berkelompok di tepi kali, sawah, dan saluran; bunga liar di padang
   for (let i = 0, n = 0; i < 9000 && n < 2200; i++) {
     const x = -112 + r() * 302, z = -110 + r() * 220;
@@ -387,7 +386,7 @@ export function buildWorld(scene: THREE.Scene) {
   return {
     cloudMat: cm, mountainMats: [mt, mt2],
     update(dt: number, eye: THREE.Vector3) {
-      wind.value += dt; V.angin.value = wind.value; pilihVersi(eye); pilihRumput(eye);
+      wind.value += dt; lap.update(wind.value); V.angin.value = wind.value; pilihVersi(eye); pilihRumput(eye);
       for (const c of clouds.children) { c.position.x += dt * 1.5; if (c.position.x > 560) c.position.x = -460; }
     },
   };
