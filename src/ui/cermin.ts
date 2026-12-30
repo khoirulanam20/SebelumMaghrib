@@ -18,7 +18,9 @@ export class Cermin {
       const b = tombol(t, () => this.p.geser(d * 0.35)); b.setAttribute('aria-label', n); putar.append(b);
       b.onpointerdown = () => (this.p.putar = d); b.onpointerup = b.onpointerleave = b.onpointercancel = () => (this.p.putar = 0);
     }
-    kaca.onpointerdown = (e) => { if (e.target === kaca) kaca.setPointerCapture(e.pointerId); }; kaca.onpointermove = (e) => { if (kaca.hasPointerCapture(e.pointerId)) this.p.geser(e.movementX * 0.011); };
+    let jari = -1, x = 0; // dihitung dari letaknya, karena movementX tidak selalu diisi untuk sentuhan
+    kaca.onpointerdown = (e) => { if (e.target === kaca) { kaca.setPointerCapture(e.pointerId); jari = e.pointerId; x = e.clientX; } }; kaca.onpointermove = (e) => { if (e.pointerId === jari) { this.p.geser((e.clientX - x) * 0.011); x = e.clientX; } };
+    kaca.onpointerup = kaca.onpointercancel = (e) => { if (e.pointerId === jari) jari = -1; };
     kaca.append(putar);
     const g = el('div', 'pilih'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Anak laki-laki atau perempuan');
     const tanda = () => [...g.children].forEach((b, i) => b.setAttribute('aria-pressed', String((i ? 'perempuan' : 'laki') === this.a.gender)));

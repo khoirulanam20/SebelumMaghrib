@@ -15,6 +15,8 @@ import { KATA_SOPIR, adeganJalan, adeganPuskesmas, diDalam, diRanjang } from './
 import { dekatDi } from '../world/jalur.ts';
 import { Hud, NARATOR } from '../ui/hud';
 import { Menu, type Tuan } from '../ui/menu';
+import { Sentuh } from '../ui/sentuh';
+import { layar } from '../core/setelan';
 import { simpan, type Kaleng, type Letak, type Simpanan, type LetakSepeda } from '../core/simpan';
 import type { Tunggangan } from '../actors/tunggangan';
 import { SEPEDA_WARGA } from '../world/gang';
@@ -80,7 +82,7 @@ export class Game implements Tuan {
   /** Orang yang sedang diikuti Farel. */
   private pandu: Pemandu | null = null;
   private senter: Senter; private toples: Toples; private angkot: AngkotPembuka | null = null; private titipan: Titipan[] = []; private bulu!: BuluNempel; private sapaan!: Sapaan; private mangkal = motorParkir(0x2b7a5c); /** Yang menggiring bola selama adegan. */ private penggiring: string | null = null; private lawan: string | null = null; private nanti: { t: number; fn: () => void }[] = [];
-  private penanda: P2 | null = null; private menu: Menu; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
+  private penanda: P2 | null = null; private menu: Menu; private sentuh: Sentuh; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
   /** Ruang cermin. Selama ada, ruang ini yang digambar dan dunia berhenti. */
   cermin: Panggung | null = null;
   /** Dunia berhenti selama menu jeda terbuka. */
@@ -94,7 +96,7 @@ export class Game implements Tuan {
     this.chickens = new Chickens(this.scene, [[-30, -34.5], [2, -56], [20, -38], [-71, -42]]);
     this.cats = new Cats(this.scene, [[-24.6, -38.2], [-3.4, -28.6]]);
     this.ball = new Ball(this.scene, (east) => this.goal(east));
-    this.hud = new Hud(); this.hud.lepasMouse = () => this.input.lepas(); this.hud.isi = (t) => sebut(t, this.s.aku);
+    this.hud = new Hud(); this.sentuh = new Sentuh(this.input, this.hud, (tegak) => jedaDunia(tegak || this.dijeda)); this.hud.lepasMouse = () => this.input.lepas(); this.hud.isi = (t) => sebut(t, this.s.aku);
     const cone = part(this.marker, new THREE.ConeGeometry(0.28, 0.5, 4), 0xf7c93e, 0, 0, 0); cone.rotation.x = Math.PI; cone.castShadow = false; this.scene.add(this.marker);
     this.senter = new Senter(this.scene); this.toples = new Toples(this.scene);
     this.mainan = new Mainan(this.scene, this.player, (t, detik) => this.hud.toast(t, detik));
@@ -525,6 +527,7 @@ export class Game implements Tuan {
 
   step(dt: number) {
     const { s, hud, input, player: p } = this;
+    if (this.sentuh.update(dt, this.dijeda || !!this.cermin, !p.riding && !p.aksi && !p.kendali && (!this.giat || !!this.giat.k.bebas))) return; // HP tegak: berhenti dulu
     if (this.cermin) return this.cermin.update(dt);
     if (this.dijeda) return;
     // layar yang sedang memudar tidak bisa dijeda, jadi permintaannya ditunggu
@@ -648,7 +651,7 @@ export class Game implements Tuan {
       const d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z) / q.r * (q.misi?.() ? 0.3 : 1); if (d >= best) continue; // orang yang dituju misi didahulukan
       const l = q.label(); if (l) { best = d; label = l; use = q.use; }
     }
-    hud.prompt(diam && best === 0.75 ? null : label, !!label && this.ajar.hafal(label));
+    hud.prompt(diam && best === 0.75 && !layar.sentuh ? null : label, !!label && this.ajar.hafal(label));
     if (use && input.hit('interaksi')) { hud.prompt(null); this.ajar.pakai(label!); use(); }
   }
 
@@ -702,7 +705,7 @@ export class Game implements Tuan {
     if (!this.hud.started) { // pemandangan judul
       const a = this.t * 0.03; c.position.set(-52 + Math.sin(a) * 6, 15, 36 + Math.cos(a) * 4); c.lookAt(-6, 2, -18); return;
     }
-    if (input.held('putarKiri')) input.yaw += dt * 2; if (input.held('putarKanan')) input.yaw -= dt * 2;
+    if (input.held('putarKiri')) input.yaw += dt * 2; if (input.held('putarKanan')) input.yaw -= dt * 2; input.ikuti(dt, this.player.yaw + Math.PI);
     const dalam = this.ruang.aktif, pitch = dalam ? Math.max(DI_DALAM.pitch, input.pitch) : input.pitch;
     const want = dalam ? Math.min(DI_DALAM.jarak, input.dist) : input.dist + (this.player.riding ? 1.4 : 0), cy = Math.cos(pitch), sy = Math.sin(pitch);
     const dx = Math.sin(input.yaw) * cy, dz = Math.cos(input.yaw) * cy, ty = p.y + 1.15;

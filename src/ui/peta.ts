@@ -43,15 +43,18 @@ export class Peta {
     const c = this.kanvas; this.x = d.pemain.x; this.z = d.pemain.z;
     c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-label', 'Peta kampung. Panah untuk geser, plus dan minus untuk zoom, Enter untuk memasang penanda di tengah.');
     new ResizeObserver(() => { this.w = c.clientWidth; this.h = c.clientHeight; const r = Math.min(devicePixelRatio, 2); c.width = this.w * r; c.height = this.h * r; this.gambar(); }).observe(c);
-    let tekan: { x: number; y: number; geser: boolean } | null = null;
-    c.addEventListener('pointerdown', (e) => { if (e.button) return; this.bidik = false; c.setPointerCapture(e.pointerId); tekan = { x: e.clientX, y: e.clientY, geser: false }; });
+    // satu jari atau mouse menggeser, dua jari mencubit; ketukan tanpa geser memasang penanda
+    const jari = new Map<number, { x: number; y: number }>(); let geser = false;
+    c.addEventListener('pointerdown', (e) => { if (e.button) return; this.bidik = false; c.setPointerCapture(e.pointerId); jari.set(e.pointerId, { x: e.clientX, y: e.clientY }); geser = jari.size > 1; });
     c.addEventListener('pointermove', (e) => {
-      if (!tekan) return;
-      const dx = e.clientX - tekan.x, dy = e.clientY - tekan.y; if (!tekan.geser && Math.hypot(dx, dy) < 5) return;
-      tekan = { x: e.clientX, y: e.clientY, geser: true }; this.geser(-dx, -dy);
+      const j = jari.get(e.pointerId); if (!j) return;
+      const dx = e.clientX - j.x, dy = e.clientY - j.y; if (!geser && Math.hypot(dx, dy) < (e.pointerType === 'mouse' ? 5 : 10)) return;
+      const lain = [...jari.values()].find((q) => q !== j); geser = true; this.geser(-dx / jari.size, -dy / jari.size);
+      if (lain) { const b = c.getBoundingClientRect(), dari = Math.hypot(j.x - lain.x, j.y - lain.y), ke = Math.hypot(e.clientX - lain.x, e.clientY - lain.y); if (dari > 1) this.zoom(ke / dari, (e.clientX + lain.x) / 2 - b.left, (e.clientY + lain.y) / 2 - b.top); }
+      j.x = e.clientX; j.y = e.clientY;
     });
-    c.addEventListener('pointerup', (e) => { if (tekan && !tekan.geser) { const b = c.getBoundingClientRect(); this.tunjuk(e.clientX - b.left, e.clientY - b.top); } tekan = null; });
-    c.addEventListener('pointercancel', () => (tekan = null));
+    c.addEventListener('pointerup', (e) => { if (jari.delete(e.pointerId) && !geser) { const b = c.getBoundingClientRect(); this.tunjuk(e.clientX - b.left, e.clientY - b.top, e.pointerType === 'mouse' ? 14 : 26); } });
+    c.addEventListener('pointercancel', (e) => { jari.delete(e.pointerId); });
     c.addEventListener('wheel', (e) => { e.preventDefault(); const b = c.getBoundingClientRect(); this.zoom(Math.exp(-e.deltaY * 0.0015), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
   }
   get penanda() { return this.d.penanda; }
@@ -64,9 +67,9 @@ export class Peta {
   }
   keSaya() { this.x = this.d.pemain.x; this.z = this.d.pemain.z; this.k = Math.max(this.k, 3.4); this.gambar(); }
   /** Pasang penanda di titik layar; kalau yang ditunjuk penanda lama, hapus. */
-  tunjuk(px = this.w / 2, py = this.h / 2) {
+  tunjuk(px = this.w / 2, py = this.h / 2, dekat = 14) {
     const q = this.d.penanda;
-    if (q && Math.hypot(this.px(q) - px, this.py(q) - py) < 14) return this.pasang(null);
+    if (q && Math.hypot(this.px(q) - px, this.py(q) - py) < dekat) return this.pasang(null);
     const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
     this.pasang({ x: jepit(this.x + (px - this.w / 2) / this.k, TERRAIN.minX, TERRAIN.maxX), z: jepit(this.z + (py - this.h / 2) / this.k, TERRAIN.minZ, TERRAIN.maxZ) });
   }
