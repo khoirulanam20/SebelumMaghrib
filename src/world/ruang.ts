@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { model } from '../core/assets';
 import { kacaRuang, softFrom } from '../core/materials';
 import { pakaiCollider, type Collider } from './collision';
+import { TEMPAT_DUDUK } from './benda';
 import { BUDI, TEMPAT, diTapak, keTapak, type NamaRuang, type P2 } from './layout';
 
 /** Layer yang dilihat kamera selama di dalam ruangan, dan layer untuk bayangannya. Dunia luar ada di layer 0 dan 1 (render/bayangan.ts). */
 export const LAYER_RUANG = 2, LAYER_BAYANGAN_RUANG = 3;
 type Sisi = 'inti' | 'utara' | 'selatan' | 'barat' | 'timur' | 'sekat' | 'langit';
-type Balok = [w: number, d: number, u: number, v: number, h: number];
+type Balok = [w: number, d: number, u: number, v: number, h: number, /** Tinggi dudukan bangku. */ atas?: number];
 interface Denah {
   tapak: { x: number; z: number; rot: number };
   /** Batas ruang dalam koordinat bangunan: setengah lebar, dinding belakang, dinding depan, tinggi lantai dan langit-langit. */
@@ -25,7 +26,7 @@ export const DENAH: Record<NamaRuang, Denah> = {
       [0.12, 3.25, -1.15, -1.42, 2], // sekat
       [1, 2, -2.93, -2.05, 0.6], [0.56, 0.9, -3.17, 0.72, 2], [0.74, 0.44, -2.52, 0.97, 0.8], // kasur, lemari, meja belajar
       [1.07, 0.54, 0.1, -2.75, 1], [0.34, 0.34, -0.82, -2.75, 1.2], // TV, kipas
-      [1.12, 0.7, 1.9, -2.65, 0.9], [0.3, 0.28, 1.65, -1.98, 0.5], [0.3, 0.28, 2.2, -1.98, 0.5], // meja makan dan bangku
+      [1.12, 0.7, 1.9, -2.65, 0.9], [0.3, 0.28, 1.65, -1.98, 0.5, 0.74], [0.3, 0.28, 2.2, -1.98, 0.5, 0.74], // meja makan dan bangku
       [0.54, 0.97, 3.18, -2.45, 0.9], [0.24, 0.3, 3.27, -1.72, 0.5], [0.4, 0.4, 3.22, -0.12, 0.9], [0.34, 0.88, 3.27, 0.68, 1.7], // dapur, jeriken, galon, rak piring
     ],
   },
@@ -45,7 +46,7 @@ export const KASUR = titikRuang('rumah', [-2.05, -1.75]);
 function colliderRuang(n: NamaRuang): Collider[] {
   const { tapak, X, B, D, perabot } = DENAH[n], tebal = 1, m = (B + D) / 2, d = D - B;
   const dinding: Balok[] = [[2 * X + 2, tebal, 0, B - tebal / 2, 6], [2 * X + 2, tebal, 0, D + tebal / 2, 6], [tebal, d + 2, -X - tebal / 2, m, 6], [tebal, d + 2, X + tebal / 2, m, 6]];
-  return [...dinding, ...perabot].map(([w, q, u, v, h]) => ({ ...diTapak(tapak, u, v), hw: w / 2, hd: q / 2, rot: tapak.rot, h, y0: 0 }));
+  return [...dinding, ...perabot].map(([w, q, u, v, h, atas]) => ({ ...diTapak(tapak, u, v), hw: w / 2, hd: q / 2, rot: tapak.rot, h, y0: 0, atas }));
 }
 
 /** Papan tulisan kecil. */
@@ -70,6 +71,7 @@ export class Ruang {
 
   constructor(private scene: THREE.Scene, private camera: THREE.Camera, pemain: THREE.Object3D) {
     this.collider = { rumah: colliderRuang('rumah'), musala: colliderRuang('musala') };
+    for (const n of ['rumah', 'musala'] as const) for (const { atas, ...c } of this.collider[n]) if (atas !== undefined) TEMPAT_DUDUK.push({ x: c.x, z: c.z, rot: c.rot, hw: c.hw, hd: c.hd, atas, depan: c.hd, sandar: false, ruang: n });
     this.bagian = { rumah: this.susun('rumah', ['inti', 'utara', 'selatan', 'barat', 'timur', 'sekat', 'langit']), musala: this.susun('musala', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']) };
     const l = this.lampu, k = l.shadow; l.castShadow = true; k.mapSize.set(1024, 1024); k.bias = -0.0008; k.normalBias = 0.03; k.radius = 3;
     Object.assign(k.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 0.5, far: 20 }); k.camera.layers.set(LAYER_BAYANGAN_RUANG);

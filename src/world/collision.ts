@@ -1,4 +1,4 @@
-export interface Collider { x: number; z: number; hw: number; hd: number; rot: number; h: number; y0: number }
+export interface Collider { x: number; z: number; hw: number; hd: number; rot: number; h: number; y0: number; /** Tinggi permukaan yang bisa dinaiki. */ atas?: number }
 export const colliders: Collider[] = [];
 let aktif = colliders;
 /** Pakai tabrakan milik sebuah ruangan; null = kembali ke dunia luar. */
@@ -9,11 +9,19 @@ function local(c: Collider, x: number, z: number) {
   return { x: k * dx - s * dz, z: s * dx + k * dz };
 }
 
-/** Dorong lingkaran keluar dari semua balok. Mengubah p langsung. */
-export function resolveCircle(p: { x: number; z: number }, r: number) {
+/** Selisih tinggi (m) yang masih dianggap berpijak di atas bangku. */
+const PIJAK = 0.05;
+/** Permukaan bangku di bawah kaki yang setinggi `kaki`; null = tidak ada. */
+export function pijakan(x: number, z: number, kaki: number): number | null {
+  let y: number | null = null;
+  for (const c of aktif) { if (c.atas === undefined || kaki < c.atas - PIJAK || (y !== null && c.atas <= y)) continue; const l = local(c, x, z); if (Math.abs(l.x) < c.hw + 0.08 && Math.abs(l.z) < c.hd + 0.08) y = c.atas; }
+  return y;
+}
+/** Dorong lingkaran keluar dari semua balok. Mengubah p langsung. `kaki` = tinggi telapak: bangku yang sudah di bawahnya tidak menghalangi. `maks` = dorongan terjauh dari bangku, supaya yang turun dari sana tidak terlempar. */
+export function resolveCircle(p: { x: number; z: number }, r: number, kaki = -Infinity, maks = Infinity) {
   let hit = false;
   for (const c of aktif) {
-    if (c.y0 > 1.2) continue;
+    if (c.y0 > 1.2 || (c.atas !== undefined && kaki >= c.atas - PIJAK)) continue;
     const reach = c.hw + c.hd + r;
     if (Math.abs(p.x - c.x) > reach || Math.abs(p.z - c.z) > reach) continue;
     const l = local(c, p.x, p.z);
@@ -28,7 +36,8 @@ export function resolveCircle(p: { x: number; z: number }, r: number) {
     } else if (ox < oz) nx = Math.sign(l.x || 1) * (c.hw + r);
     else nz = Math.sign(l.z || 1) * (c.hd + r);
     const s = Math.sin(c.rot), k = Math.cos(c.rot);
-    p.x = c.x + k * nx + s * nz; p.z = c.z - s * nx + k * nz;
+    const kx = c.x + k * nx + s * nz - p.x, kz = c.z - s * nx + k * nz - p.z, q = c.atas === undefined ? 1 : Math.min(1, maks / (Math.hypot(kx, kz) || 1));
+    p.x += kx * q; p.z += kz * q;
     hit = true;
   }
   return hit;

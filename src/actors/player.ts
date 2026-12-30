@@ -4,7 +4,7 @@ import { Kid } from './kid';
 import { GAYA, JARAK_RODA, REBAH, Sepeda } from './sepeda';
 import { SEPEDA_WARGA } from '../world/gang';
 import { BOUNDS, PLACES, diSelokan, permukaan, tengahSelokan, walkHeight } from '../world/layout';
-import { resolveCircle } from '../world/collision';
+import { pijakan, resolveCircle } from '../world/collision';
 import type { Input } from '../core/input';
 import { BunyiSepeda, sfx, LAJU_JALAN, LAJU_LARI } from '../core/audio';
 
@@ -32,6 +32,8 @@ export class Player {
   bike = this.milik;
   /** Sedang mendekati, menaiki, atau turun dari sepeda. Selama itu tombol gerak tidak berlaku. */
   aksi: { tahap: 'jatuh' | 'dekat' | 'angkat' | 'naik' | 'rem' | 'turun'; u: number; sisi: 1 | -1; dari: THREE.Vector3; lewat: THREE.Vector3; setir: number; berdiri: number; tarik?: { dari: THREE.Vector3; ke: THREE.Vector3 } } | null = null;
+  /** Diisi game/mainan.ts selama Farel duduk, berayun, meluncur, atau memompa: gerak biasa berhenti dan letak badannya diatur dari sana. */
+  kendali: ((dt: number, input: Input | null) => void) | null = null;
   /** Tinggi dan laju tegak tiap roda (depan, belakang), serta pantulan badan di atas sadel. */
   private roda: { y: number; v: number }[] | null = null; private pantul = { o: 0, v: 0, laju: 0 };
   private wasDeep = false; private bunyi = new BunyiSepeda(); private jatuh = 0; private setir = 0; private miring = 0; private macet = 0; private dongak = 0; private kayuh = false; private mundur = false;
@@ -160,7 +162,7 @@ export class Player {
   }
   /** Naik atau turun seketika, misalnya saat permainan dimuat atau hari berganti. */
   toggleBike(b = this.bike) {
-    this.aksi = null;
+    this.aksi = this.kendali = null;
     this.riding = !this.riding;
     if (this.riding) {
       this.bike = b;
@@ -171,10 +173,11 @@ export class Player {
       resolveCircle(this.pos, 0.32);
     }
   }
-  teleport(x: number, z: number) { this.roda = null; if (!this.riding) this.aksi = null; this.pos.set(x, walkHeight(x, z), z); this.vel.set(0, 0, 0); }
+  teleport(x: number, z: number) { this.roda = this.kendali = null; if (!this.riding) this.aksi = null; this.pos.set(x, walkHeight(x, z), z); this.vel.set(0, 0, 0); }
 
   update(dt: number, input: Input | null, camYaw: number) {
     this.sepedaDiam(dt);
+    if (this.kendali) { this.vel.set(0, 0, 0); this.grounded = true; this.jatuh = 0; this.bunyi.update(dt, 0, false, () => 'tanah'); return this.kendali(dt, input); }
     if (this.aksi) {
       input = null; const a = this.aksi;
       if (a.tahap === 'rem' && this.speed < 0.35 && this.bike.turun > 0.97) { a.tahap = 'turun'; a.u = 1; a.setir = this.setir; a.sisi = this.lega(this.bike, 1) || !this.lega(this.bike, -1) ? 1 : -1; }
@@ -203,7 +206,7 @@ export class Player {
     const bx = this.pos.x, bz = this.pos.z; let hantam = 0;
     for (let i = 0; i < n; i++) {
       this.pos.x += (this.vel.x * dt) / n; this.pos.z += (this.vel.z * dt) / n; const mx = this.pos.x, mz = this.pos.z;
-      resolveCircle(this.pos, this.riding ? 0.45 : 0.32);
+      if (this.riding) resolveCircle(this.pos, 0.45); else resolveCircle(this.pos, 0.32, this.pos.y, ((Math.hypot(this.vel.x, this.vel.z) + 1.5) * dt) / n);
       if (this.riding) { const k = this.maju() < -0.05 ? -0.42 : 0.42, ux = Math.sin(this.yaw) * k, uz = Math.cos(this.yaw) * k, q = { x: this.pos.x + ux, z: this.pos.z + uz }; if (resolveCircle(q, 0.26)) { this.pos.x = q.x - ux; this.pos.z = q.z - uz; } } // roda yang di muka arah gerak tidak menembus tembok
       const tx = this.pos.x - mx, tz = this.pos.z - mz, tl = Math.hypot(tx, tz); if (tl > 1e-5) hantam = Math.max(hantam, -(this.vel.x * tx + this.vel.z * tz) / tl);
     }
@@ -217,7 +220,7 @@ export class Player {
       this.vel.y = 0; this.grounded = true; this.jatuh = 0;
       if (this.gelinding(dt, bx, bz)) { this.terlempar(); return this.jalankan(dt); }
     } else {
-    const g = walkHeight(this.pos.x, this.pos.z), diUdara = !this.grounded; if (diUdara) this.jatuh = Math.min(this.jatuh, this.vel.y);
+    const g = Math.max(walkHeight(this.pos.x, this.pos.z), (this.vel.y <= 0 ? pijakan(this.pos.x, this.pos.z, this.pos.y) : null) ?? -9), diUdara = !this.grounded; if (diUdara) this.jatuh = Math.min(this.jatuh, this.vel.y);
     this.pos.y += this.vel.y * dt;
     if (this.pos.y <= g || (this.grounded && this.vel.y <= 0 && this.pos.y - g < 0.35)) {
       this.pos.y = g < this.pos.y ? g : this.pos.y + (g - this.pos.y) * Math.min(1, dt * 18);

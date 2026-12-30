@@ -86,7 +86,7 @@ export class Rig {
 
   protected move(dt: number, pose: Pose, speed: number) {
     this.ruas ??= this.ukur(); this.t += dt;
-    const { j, t } = this, [l1, l2, tinggi] = this.ruas, l = l1 + l2, moving = pose === 'jalan' || pose === 'lari' || pose === 'air', bike = pose === 'sepeda' && !!this.dudukan;
+    const { j, t } = this, [l1, l2, tinggi] = this.ruas, l = l1 + l2, moving = pose === 'jalan' || pose === 'lari' || pose === 'air', bike = (pose === 'sepeda' || pose === 'duduk' || pose === 'main') && !!this.dudukan;
     const mode = bike ? 1 : pose === 'jatuh' ? 2 : 0;
     if (this.tadiSepeda !== null && (this.tadiSepeda !== mode || this.sambungkan)) {
       // letak badan di dunia tidak berubah walaupun acuannya pindah dari sepeda ke tanah atau sebaliknya

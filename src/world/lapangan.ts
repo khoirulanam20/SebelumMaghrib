@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
+import { tempatDuduk } from './benda';
 import type { Builder } from './builder';
 import * as L from './layout';
 import { batang, sandal } from './pusat';
@@ -86,7 +87,7 @@ function dipan(b: Builder, x: number, z: number, rot: number, w = 1.8) {
   b.at(x, 0, z, rot, () => {
     for (let i = 0; i < 5; i++) batang(b, [-w / 2, 0.45, -0.18 + i * 0.09], [w / 2, 0.45, -0.18 + i * 0.09], 0.038, i % 2 ? 0xb79a4e : 0xa88b43);
     for (const s of [-1, 1]) { for (const q of [-0.15, 0.15]) b.cyl(0.04, 0.04, 0.42, s * (w / 2 - 0.2), 0, q, 0x9a7f3e, 7); batang(b, [s * (w / 2 - 0.2), 0.39, -0.2], [s * (w / 2 - 0.2), 0.39, 0.2], 0.035, 0x8d7436); }
-    b.collide(w, 0.45, 0, 0, 0.5);
+    tempatDuduk(b, w, 0.45, 0, 0, 0.488);
   });
 }
 
