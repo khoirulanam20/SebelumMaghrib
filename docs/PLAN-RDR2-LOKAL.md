@@ -66,17 +66,27 @@ Keputusan pemilik (30 Desember 2026):
 | Photo mode | **Tukang Foto Keliling** dengan bingkai dan tanggal cetak foto 2003 |
 | Musik | Gitar kopong, seruling, pianika, kentongan. Sepi saat jelajah, naik saat misi |
 
-## Paket 1: Kerangka
+## Paket 1: Kerangka (selesai 30 Desember 2026)
 
 Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis, kamera, ukuran teks, HUD, tombol).
 
 **Selesai kalau:** pemain bisa mulai, menutup browser, lalu melanjutkan dengan quest, uang, hari, dan posisi yang sama, dan semua setelan bertahan setelah muat ulang.
 
+## Paket 2: Alat cerita (dibuat 30 Desember 2026, menunggu penilaianmu)
+
+- **Misi** adalah data di `src/game/misi.ts`. Awal tiap langkah adalah checkpoint, dan misi sampingan berjalan bersamaan dengan cerita utama. Kalau satu tokoh dibutuhkan dua misi, yang sedang dilacak didahulukan.
+- **Cutscene** adalah daftar bidikan kamera di `src/game/adegan.ts`. Tahan tombol interaksi untuk melewati.
+- **Kamera dialog** pindah ke samping Budi dan lawan bicaranya. Kalau tempatnya sempit, kamera biasa dipakai.
+- **Kartu bab** muncul saat misi utama masuk bab baru. Dua bab sekarang ("Bocil Kampung", "Pergi ke Kota") hanya sementara sampai Paket 3.
+- **Buku Tulis** (tombol B): tugas berjalan yang bisa dilacak, dan catatan yang terisi sendiri setelah misi tamat.
+- **Quest prototipe** sudah pindah semua, ditambah satu misi sampingan dari Pak RT: "Undangan Kerja Bakti".
+- **Simpanan** naik ke versi 2. Simpanan versi 1 dipindahkan otomatis, tetapi kaleng versi 2 tidak bisa dibuka lagi oleh game versi lama.
+- **Pemeriksa:** `npm run cek-misi`.
+
 ## Paket berikutnya
 
 | Paket | Isi | Selesai kalau |
 |---|---|---|
-| 2. Alat cerita | Misi berbasis data dengan checkpoint dan side quest paralel, cutscene, kamera dialog, kartu bab, Buku Tulis | Quest prototipe pindah ke sistem baru dan simpanan Paket 1 tetap terbaca |
 | 3. Prolog dan Bab 1 | Isi cerita pertama dan kustomisasi karakter | Bab 1 tamat dalam satu kali main |
 | 4. Kampung hidup | Jadwal warga, salim dan ledek, Nama Baik, gosip, lapor Ibu, utang warung | Kejahilan yang dilihat saksi punya akibat esok harinya, yang tidak dilihat tidak |
 | 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan, sepeda, hujan, musik, peta krayon (peta dasar dengan tombol M sudah ada) | Satu hari penuh terasa beda antara cerah dan hujan |

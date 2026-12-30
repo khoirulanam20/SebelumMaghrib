@@ -1,7 +1,7 @@
 import { KUALITAS, type Tingkat } from '../render/kualitas';
 
 // Setelan pemain, disimpan terpisah dari progres supaya berlaku untuk semua kaleng.
-export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'interaksi' | 'putarKiri' | 'putarKanan' | 'peta' | 'jeda';
+export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'interaksi' | 'putarKiri' | 'putarKanan' | 'peta' | 'buku' | 'jeda';
 /** Otomatis = mulai dari sedang, lalu turun sendiri kalau game lambat. */
 export type Grafis = 'otomatis' | Tingkat;
 export interface Setelan {
@@ -13,11 +13,11 @@ export interface Setelan {
 }
 export const NAMA_AKSI: Record<Aksi, string> = {
   maju: 'Maju', mundur: 'Mundur', kiri: 'Kiri', kanan: 'Kanan', lari: 'Lari', lompat: 'Lompat',
-  interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', peta: 'Peta', jeda: 'Jeda',
+  interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', peta: 'Peta', buku: 'Buku Tulis', jeda: 'Jeda',
 };
 export const BAWAAN: Setelan = {
   volume: 0.8, efek: 1, suasana: 1, grafis: 'otomatis', sensitivitas: 1, balikY: false, teks: 1, hud: 'lengkap', fps: true,
-  tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', jeda: 'KeyP' },
+  tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', buku: 'KeyB', jeda: 'KeyP' },
 };
 export const UKURAN_TEKS = [1, 1.15, 1.3];
 
