@@ -58,7 +58,7 @@ function angka(v: unknown): number { if (typeof v !== 'number' || !Number.isFini
 const letak = (v: Letak): Letak => ({ x: angka(v.x), z: angka(v.z), yaw: angka(v.yaw) });
 const letakSepeda = (v: LetakSepeda): LetakSepeda => (v.roboh === 1 || v.roboh === -1 ? { ...letak(v), roboh: v.roboh } : letak(v));
 /** Isian yang bentuknya bukan angka, tulisan, atau ya/tidak: dibaca satu per satu. */
-const KHUSUS = new Set(['aku', 'misi', 'tamat', 'pilih', 'hariIni', 'penentuan', 'buku']);
+const KHUSUS = new Set(['aku', 'misi', 'tamat', 'pilih', 'hariIni', 'penentuan', 'buku', 'ajar']);
 const PENENTUAN = ['', 'bela', 'ikut', 'netral', 'damai'] as const;
 /** Isian yang belum ada di simpanan lama memakai nilai awal; isian yang salah jenis dianggap rusak. */
 function bacaState(d: Record<string, unknown>): GameState {
@@ -75,6 +75,7 @@ function bacaState(d: Record<string, unknown>): GameState {
   for (const [id, hari] of isi(d.tamat)) if (Object.hasOwn(MISI, id)) awal.tamat[id] = angka(hari);
   for (const [di, opsi] of isi(d.pilih ?? {})) if (typeof opsi === 'string') awal.pilih[di] = opsi;
   for (const [hari, kalimat] of isi(d.buku ?? {})) if (typeof kalimat === 'string') awal.buku[hari] = kalimat;
+  for (const [n, kali] of isi(d.ajar ?? {})) if (typeof kali === 'number') awal.ajar[n] = angka(kali);
   if (Array.isArray(d.hariIni)) awal.hariIni = d.hariIni.filter((q) => typeof q === 'string');
   awal.penentuan = PENENTUAN.find((q) => q === d.penentuan) ?? '';
   // langkah yang sudah tidak ada: ulangi misinya dari awal, daripada kalengnya tidak bisa dibuka

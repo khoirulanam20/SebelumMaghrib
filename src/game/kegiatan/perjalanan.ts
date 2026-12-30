@@ -107,7 +107,7 @@ export const dikejar: Buat = (d, usai) => {
   const lepas = () => { babak = 3; p.yaw = yaw0; d.input.yaw = yaw0 + Math.PI; d.hud.lakon(false); d.luncur(); hewan('ayam_ribut', q, 1, 9); d.hud.gumam('Farel', 'Eh, eh, ayamnya ngejar! MBAAAH!', 3.6); d.hud.toast('Lari!', 2); };
   if (p.riding) p.toggleBike(); d.hud.lakon(true); aku.main('garuk'); d.hud.lewati(0);
   return {
-    get bebas() { return babak > 2; }, get sepi() { return babak < 3; }, terus: true, get fov() { return babak < 3 ? 38 : undefined; },
+    get bebas() { return babak > 2; }, get sepi() { return babak < 3; }, get ajar() { return babak > 2 && !pulang ? 'lari' as const : undefined; }, terus: true, get fov() { return babak < 3 ? 38 : undefined; },
     update(dt) {
       if (babak < 3) {
         u += dt; q.y = walkHeight(q.x, q.z); c.root.rotation.y = yaw; c.near(4); const g = jepit((u - 2) * 5, 0, 1); c.j.kepala.set(u < 2 ? 0.95 + Math.sin(u * 13) * 0.15 : 0.95 - g * 1.0); c.j.kakiL.set(0); c.j.kakiR.set(0);

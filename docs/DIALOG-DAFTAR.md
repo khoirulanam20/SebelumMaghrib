@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 334 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 338 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -20,8 +20,8 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Pak RT | 20 | 989 |
 | Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
-| Pemeran tambahan | 17 | 759 |
-| **Total** | **334** | **16.457** |
+| Pemeran tambahan | 21 | 881 |
+| **Total** | **338** | **16.579** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -935,3 +935,7 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_02` | [whispers] Sst... itu anaknya datang. | Ibu warga, dekat geng |
 | `warga_um_03` | [quietly] Bang Farel lewat, minggir... | Anak kecil, dekat geng |
 | `warga_um_04` | [cold] Oh. Iya. | Ibu warga, dekat geng |
+| `warga_um_05` | [friendly] Mari, Le. | Bapak warga, disapa |
+| `warga_um_06` | [happy] Eh, Farel! Sini, mampir dulu, Le! | Bapak warga, dekat warga |
+| `warga_um_07` | [cold] Hm. Ya. | Bapak warga, dekat geng |
+| `warga_um_08` | [whispers] Itu dia anaknya. Jangan keras-keras. | Bapak warga, dekat geng |

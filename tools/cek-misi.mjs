@@ -137,7 +137,7 @@ uji('cerita lama tetap ada, tapi tidak dibuka', () => {
   M.hapus(2); assert.equal(M.buka(2).jenis, 'kosong');
 });
 uji('versi 3 pulang pergi', () => {
-  const s = { ...M.newState(), misi: { anakKota: 'tendang' }, tamat: { turunBus: 1 }, goals: 2, lacak: 'anakKota', buku: { 1: 'Capek.' }, bab: 'liburan', timbangan: -100, timbanganPenentuan: -40, penentuan: 'ikut', pilih: { 'a.b': 'c' }, hariIni: ['sapa'], izin: true, terlambat: 2 };
+  const s = { ...M.newState(), misi: { anakKota: 'tendang' }, tamat: { turunBus: 1 }, goals: 2, lacak: 'anakKota', buku: { 1: 'Capek.' }, bab: 'liburan', timbangan: -100, timbanganPenentuan: -40, penentuan: 'ikut', pilih: { 'a.b': 'c' }, hariIni: ['sapa'], izin: true, terlambat: 2, ajar: { jalan: 1, 'e:Sapa': 2 } };
   assert.ok(M.simpan(1, kaleng(s))); assert.deepEqual(M.buka(1).data.s, s);
 });
 uji('angka di luar batas dianggap rusak', () => { for (const x of [{ timbangan: -101 }, { timbangan: 101 }, { money: -1 }, { izin: 1 }]) { M.simpan(1, kaleng({ ...M.newState(), ...x })); assert.equal(M.buka(1).jenis, 'rusak', JSON.stringify(x)); } });

@@ -14,7 +14,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9bd6ef; fon
 #map { position: absolute; bottom: 20px; left: 18px; width: 180px; height: 180px; border-radius: 50%; border: 4px solid var(--ink); box-shadow: 0 4px 0 var(--ink); background: #86c653; }
 #prompt { position: absolute; bottom: 21%; left: 50%; transform: translateX(-50%); padding: 7px 18px 7px 9px; font-size: calc(18px * var(--teks, 1)); white-space: nowrap; }
 kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--paper); border-radius: 7px; padding: 1px 10px; margin-right: 8px; }
-#keys { position: absolute; bottom: 20px; right: 18px; text-align: right; color: #fff; font-size: calc(14px * var(--teks, 1)); text-shadow: 0 1px 3px #0009, 0 0 2px #0009; line-height: 1.5; white-space: pre-line; }
 #toast { position: absolute; top: 19%; left: 50%; transform: translateX(-50%); font-size: calc(26px * var(--teks, 1)); font-weight: 800; color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-align: center; width: 90%; transition: opacity .25s; opacity: 0; }
 #toast.on { opacity: 1; }
 #dialog { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); width: min(600px, 92vw); padding: 20px 24px 14px; font-size: calc(20px * var(--teks, 1)); pointer-events: auto; }
@@ -29,10 +28,13 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #fade { position: absolute; inset: 0; background: #1b1430; color: #fff; display: grid; place-items: center; text-align: center; font-size: calc(28px * var(--teks, 1)); padding: 30px; opacity: 0; transition: opacity .45s; }
 #fade.on { opacity: 1; }
 #dialog:not([hidden]) { z-index: 1; }
-#hud:has(#dialog:not([hidden])) #keys { visibility: hidden; }
-#hud:has(#gumam.on) :is(#keys, #tersimpan) { visibility: hidden; }
+#prompt.ringkas { padding: 6px; } #prompt.ringkas kbd { margin: 0; }
+#ajar { position: absolute; bottom: calc(21% - 58px * var(--teks, 1)); left: 50%; transform: translateX(-50%); padding: 9px 20px 9px 11px; font-size: calc(20px * var(--teks, 1)); white-space: nowrap; animation: ajar .3s ease-out; } #ajar kbd { margin-right: 5px; } #ajar kbd:last-of-type { margin-right: 10px; }
+@keyframes ajar { from { opacity: 0; transform: translate(-50%, 10px); } }
+#hud:has(:is(#dialog, #mini):not([hidden])) #ajar { visibility: hidden; }
+#hud:has(#gumam.on) #tersimpan { visibility: hidden; }
 [hidden] { display: none !important; }
-@media (max-width: 760px) { #keys { display: none; } #map { width: 120px; height: 120px; } #quest { max-width: 52vw; } #status { max-width: 40vw; } #menu h1 { -webkit-text-stroke-width: 9px; } #hud:not(.minimal) #tersimpan { left: 156px; } }
+@media (max-width: 760px) { #map { width: 120px; height: 120px; } #quest { max-width: 52vw; } #status { max-width: 40vw; } #menu h1 { -webkit-text-stroke-width: 9px; } #hud:not(.minimal) #tersimpan { left: 156px; } }
 
 #mini kbd { margin: 0 0 0 6px; }
 #dialog.narasi { font-style: italic; }
@@ -45,7 +47,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #tersimpan.on { opacity: 1; }
 #fps { position: fixed; top: 4px; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none; font-weight: 800; font-size: calc(15px * var(--teks, 1)); font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 3px #000c, 0 0 2px #000c; }
 /* HUD minimal: tugas, uang, dan tas hanya muncul saat berubah; jam hanya menjelang magrib */
-#hud.minimal :is(#map, #keys) { visibility: hidden; }
+#hud.minimal #map { visibility: hidden; }
 #hud.minimal :is(#quest, #bag, #money, #clock) { opacity: 0; transition: opacity .4s; }
 #hud.minimal :is(.baru, #clock.late) { opacity: 1; }
 #hud.minimal #tersimpan { left: 24px; }
@@ -112,7 +114,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 .bar-adegan { position: absolute; left: 0; right: 0; height: 11vh; background: #000; transition: transform .5s; }
 #bar-atas { top: 0; transform: translateY(-101%); } #bar-bawah { bottom: 0; transform: translateY(101%); }
 #hud.adegan .bar-adegan { transform: none; }
-#hud.adegan :is(#quest, #status, #map, #keys, #toast, #kabar, #tersimpan, #prompt) { visibility: hidden; }
+#hud.adegan :is(#quest, #status, #map, #toast, #kabar, #tersimpan, #prompt, #ajar) { visibility: hidden; }
 #hud.adegan #dialog { bottom: calc(11vh + 16px); }
 #lewati { position: absolute; right: 24px; bottom: 3.2vh; display: none; align-items: center; gap: 10px; color: #fff; font-size: calc(15px * var(--teks, 1)); }
 #hud.adegan #lewati { display: flex; } #lewati kbd { background: #fff; color: #000; margin: 0 6px 0 2px; }

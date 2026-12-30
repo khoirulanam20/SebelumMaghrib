@@ -22,6 +22,7 @@ import { Ball, Cats, Chickens, Crabs, Fishes } from './activities';
 import { Sky } from './sky';
 import { Suara } from './suara';
 import { PRICE, rupiah } from './state';
+import { Ajar } from './ajar';
 import { BAB, MISI, TOKOH, awalCerita, babKini, belumBeres, kini, letakTokoh, maju, mulai, obrolan, opsiTerbuka, pengingat, putuskan, ringkas, sedang, segarkan, tawaran, ucap, usai, type Kabar, type Kata, type Obrolan, type Tokoh } from './misi';
 import { hasilMarkas } from './cerita';
 import { kalimatMalam } from './buku';
@@ -95,7 +96,7 @@ export class Game implements Tuan {
     this.senter = new Senter(this.scene); this.toples = new Toples(this.scene);
     this.mainan = new Mainan(this.scene, this.player, (t, detik) => this.hud.toast(t, detik));
     this.sutradara = new Sutradara({ scene: this.scene, camera: this.camera, hud: this.hud, input: this.input, farel: this.player, orang: (n) => this.tokoh[n], tamu: (n, look, di, yaw) => this.tamu(n, look, di, yaw), acara: (n, langsung) => this.acara(n, langsung) });
-    this.bulu = new BuluNempel(this.scene); this.sapaan = new Sapaan({ farel: this.player, hud: this.hud }); this.scene.add(this.mangkal.g);
+    this.bulu = new BuluNempel(this.scene); this.ajar = new Ajar({ s: () => this.s, hud: this.hud, input: this.input, player: this.player }); this.sapaan = new Sapaan({ farel: this.player, hud: this.hud }); this.scene.add(this.mangkal.g);
     this.setupNpcs(); this.jajan = new Penjaja({ scene: this.scene, s: this.s, hud: this.hud, player: this.player, npc: (...a) => this.npc(...a), terlihat: (q) => !this.ruang.aktif && !this.hud.busyFade && this.terlihat(q) }); this.setupSpots();
     this.input.saatLepas = () => { if (this.hud.started && !this.dijeda) this.mintaJeda = this.kunciLagi = true; };
     addEventListener('visibilitychange', () => { if (document.hidden && this.hud.started) { this.simpanOtomatis(); this.mintaJeda ||= !this.dijeda; } });
@@ -504,7 +505,7 @@ export class Game implements Tuan {
     const c = this.camera, dx = q.x - c.position.x, dz = q.z - c.position.z, d = Math.hypot(dx, dz); if (d > 45) return false;
     c.getWorldDirection(this.arahKamera); return d < 6 || (dx * this.arahKamera.x + dz * this.arahKamera.z) / d > 0.3;
   }
-  private arahKamera = new THREE.Vector3();
+  private arahKamera = new THREE.Vector3(); private ajar!: Ajar;
   private sutradara!: Sutradara;
 
   step(dt: number) {
@@ -513,8 +514,8 @@ export class Game implements Tuan {
     if (this.dijeda) return;
     // layar yang sedang memudar tidak bisa dijeda, jadi permintaannya ditunggu
     if (hud.started && this.bisaJeda && !hud.busyFade && (this.mintaJeda || input.hit('jeda'))) return this.jeda();
-    if (this.bisaJeda && this.aman && input.hit('peta')) return this.jeda('peta');
-    if (this.bisaJeda && this.aman && input.hit('buku')) return this.jeda('buku');
+    if (this.bisaJeda && this.aman && input.hit('peta')) { this.ajar.bisa('peta'); return this.jeda('peta'); }
+    if (this.bisaJeda && this.aman && input.hit('buku')) { this.ajar.bisa('buku'); return this.jeda('buku'); }
     if (hud.started) this.lama += dt;
     this.t += dt;
     // tombol yang menutup dialog tidak boleh sekaligus memicu interaksi baru
@@ -546,6 +547,7 @@ export class Game implements Tuan {
     const pandu = this.tokoh[this.pandu?.p.siapa ?? ''], target = pandu ?? ringkas(s).di; // yang diikuti baru ditandai kalau Farel tertinggal
     this.marker.visible = !!target && !(pandu && Math.hypot(pandu.x - p.pos.x, pandu.z - p.pos.z) < 8) && !this.giat && hud.started && !hud.adegan && !hud.pembicara;
     if (target) { this.marker.position.set(target.x, Math.max(0, terrainHeight(target.x, target.z)) + 2.5 + Math.sin(this.t * 3) * 0.14, target.z); this.marker.rotation.y = this.t * 1.6; }
+    this.ajar.update(dt, hud.started && bebas && !hud.blocking && !hud.busyFade && !this.sutradara.aktif && !p.aksi, this.giat?.k.ajar, this.giat || this.ruang.aktif ? null : target);
     hud.status(s); hud.map(p.pos.x, p.pos.z, p.yaw, target, this.penanda);
     if (free && this.penanda && Math.hypot(this.penanda.x - p.pos.x, this.penanda.z - p.pos.z) < SAMPAI) { this.penanda = null; hud.toast('Sampai di penandamu'); }
     this.moveCamera(dt); this.sutradara.luncur(dt); this.sky.update(s.hour, this.adegan ? this.lihat : p.pos); p.char.lepasAlas(!!this.ruang.aktif); this.ruang.update(this.sky.malam, this.sky.cakrawala, p.pos, this.sky.sun.castShadow);
@@ -585,20 +587,20 @@ export class Game implements Tuan {
       const d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z) / q.r * (q.misi?.() ? 0.3 : 1); if (d >= best) continue; // orang yang dituju misi didahulukan
       const l = q.label(); if (l) { best = d; label = l; use = q.use; }
     }
-    hud.prompt(label);
-    if (use && input.hit('interaksi')) { hud.prompt(null); use(); }
+    hud.prompt(label, !!label && this.ajar.hafal(label));
+    if (use && input.hit('interaksi')) { hud.prompt(null); this.ajar.pakai(label!); use(); }
   }
 
   /** Menyapa warga. Balasannya mengikuti cara mereka memandang Farel. */
   private sapa(n: Npc) {
-    tindakan(this.s, 'sapa'); this.tokoh.Warga = n; const c = sikap(this.s), anak = n.sapa === 'anak';
-    const kunci = `Warga ${this.npcs.indexOf(n)}`, jawab = { ...this.sapaan.pilih(kunci, this.s.day, [anak ? (c === 'geng' ? 'Bang Farel lewat, minggir...' : 'Bang, nanti main bareng, ya!') : c === 'jujur' ? 'Eh, Farel! Mampir, Nak!' : c === 'geng' ? 'Oh. Iya.' : 'Mari, Nak.']), siapa: 'Warga', mood: (c === 'geng' ? 'biasa' : 'senang') as Mood };
+    tindakan(this.s, 'sapa'); this.tokoh.Warga = n; const c = sikap(this.s), anak = n.sapa === 'anak', bapak = n.sapa === 'Permisi, Pak!';
+    const kunci = `Warga ${this.npcs.indexOf(n)}`, jawab = { ...this.sapaan.pilih(kunci, this.s.day, [anak ? (c === 'geng' ? 'Bang Farel lewat, minggir...' : 'Bang, nanti main bareng, ya!') : bapak ? (c === 'jujur' ? 'Eh, Farel! Sini, mampir dulu, Le!' : c === 'geng' ? 'Hm. Ya.' : 'Mari, Le.') : c === 'jujur' ? 'Eh, Farel! Mampir, Nak!' : c === 'geng' ? 'Oh. Iya.' : 'Mari, Nak.']), siapa: 'Warga', mood: (c === 'geng' ? 'biasa' : 'senang') as Mood };
     this.sapaan.mulai({ Warga: n }, anak ? [jawab] : [{ siapa: 'Farel', teks: n.sapa!, klip: 'lambai', mood: 'senang' }, jawab]);
   }
   /** Komentar warga saat Farel lewat, sekali sehari, setelah namanya mulai dikenal. */
   private komentar(n: Npc) {
     const c = sikap(this.s); if (c === 'seimbang' || this.hud.blocking || this.giat || this.cari || this.pandu || this.sapaan.aktif) return;
-    const [nama, kata] = n.sapa === 'anak' ? (c === 'geng' ? ['gumamAnak', 'Bang Farel lewat, minggir...'] : ['', '']) : c === 'geng' ? ['gumamWarga', 'Sst... itu anaknya datang.'] : ['gumamWarga', 'Eh, Farel! Mampir, Nak!'];
+    const bapak = n.sapa === 'Permisi, Pak!', [nama, kata] = n.sapa === 'anak' ? (c === 'geng' ? ['gumamAnak', 'Bang Farel lewat, minggir...'] : ['', '']) : c === 'geng' ? ['gumamWarga', bapak ? 'Itu dia anaknya. Jangan keras-keras.' : 'Sst... itu anaknya datang.'] : ['gumamWarga', bapak ? 'Eh, Farel! Sini, mampir dulu, Le!' : 'Eh, Farel! Mampir, Nak!'];
     if (nama && sekaliSehari(this.s, nama, 0)) this.hud.gumam('Warga', kata, 3.5);
   }
   private updateNpcs(dt: number) {

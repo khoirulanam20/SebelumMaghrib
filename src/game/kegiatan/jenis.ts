@@ -1,3 +1,4 @@
+import type { Pelajaran } from '../ajar';
 import type * as THREE from 'three';
 import type { Input } from '../../core/input';
 import type { Look } from '../../actors/character';
@@ -41,6 +42,8 @@ export interface Kegiatan {
   readonly sepi?: boolean;
   /** Pemain sedang naik kendaraan di jalan raya ke arah ini (1 = timur): lajurnya dikosongkan, dan yang berlawanan mengerem kalau dipotong. */
   readonly arah?: 1 | -1;
+  /** Tombol yang perlu dikenalkan sekarang, kalau pemain belum pernah memakainya. */
+  readonly ajar?: Pelajaran;
   /** Bersihkan semua yang ditambahkan ke dunia. */
   tutup(): void;
 }

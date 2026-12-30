@@ -30,8 +30,8 @@ export class Hud {
       <div id="quest" class="card"><b></b><span></span></div>
       <div id="status"><div id="bag" class="card"></div><div id="clock" class="card"></div><div id="money" class="card"></div></div>
       <canvas id="map" width="180" height="180"></canvas>
-      <div id="keys"></div><div id="tersimpan">Tersimpan</div>
-      <div id="toast" role="status"></div><div id="prompt" class="card" hidden></div>
+      <div id="tersimpan">Tersimpan</div>
+      <div id="toast" role="status"></div><div id="prompt" class="card" hidden></div><div id="ajar" class="card" role="status" hidden></div>
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
       <div id="ukur" class="card" hidden><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
       <div id="kabar" role="status"><small></small><b></b><span></span></div>
@@ -42,16 +42,14 @@ export class Hud {
     $('dialog').addEventListener('click', () => { if (!this.choices || this.lines.length) this.clicked = true; });
     this.setVisible(false);
     ikuti((s) => {
-      const T = tulisanTombol, arah = [T('maju'), T('kiri'), T('mundur'), T('kanan')], k = $('keys');
-      k.textContent = `${arah.join(arah.every((x) => x.length === 1) ? '' : ' ')} jalan · ${T('lari')} lari · ${T('lompat')} lompat\n${T('interaksi')} interaksi · Mouse putar kamera · Scroll zoom · ${T('peta')} peta · ${T('buku')} buku · Esc jeda`;
       document.documentElement.style.setProperty('--teks', String(s.teks)); $('hud').classList.toggle('minimal', s.hud === 'minimal');
       // tulisan tombol yang sedang tampil ikut berganti
-      delete $('prompt').dataset.t; document.querySelectorAll('#hud kbd.aksi').forEach((e) => (e.textContent = T('interaksi')));
+      delete $('prompt').dataset.t; document.querySelectorAll('#hud kbd.aksi').forEach((e) => (e.textContent = tulisanTombol('interaksi')));
     });
     this.drawBase();
   }
   mulai() { this.started = true; this.setVisible(true); }
-  private setVisible(v: boolean) { for (const i of ['quest', 'status', 'map', 'keys']) $(i).hidden = !v; }
+  private setVisible(v: boolean) { for (const i of ['quest', 'status', 'map']) $(i).hidden = !v; }
   get blocking() { return !!this.lines.length || !!this.choices || !!this.mini || this.busyFade || this.adegan || !this.started; }
   /** Nama yang sedang berbicara, untuk kamera dialog. */
   get pembicara() { return this.lines.length ? this.lines[0][0] || NARATOR : this.choices ? this.penanya || NARATOR : null; }
@@ -129,7 +127,13 @@ export class Hud {
     } else if (this.choices) for (let i = 0; i < this.choices.length; i++) if (input.hitKode(`Digit${i + 1}`, `Numpad${i + 1}`)) { this.pick(i); break; }
   }
   toast(t: string, s = 2.6) { $('toast').textContent = t; $('toast').classList.add('on'); this.toastT = s; }
-  prompt(t: string | null) { const p = $('prompt'); p.hidden = !t; if (t && p.dataset.t !== t) { p.dataset.t = t; p.replaceChildren(this.kbd(), t); } }
+  /** `ringkas` = pemain sudah hafal, cukup tombolnya. */
+  prompt(t: string | null, ringkas = false) { const p = $('prompt'), k = `${+ringkas}${t}`; p.hidden = !t; if (t && p.dataset.t !== k) { p.dataset.t = k; p.classList.toggle('ringkas', ringkas); p.setAttribute('aria-label', t); p.replaceChildren(this.kbd(), ringkas ? '' : t); } }
+  /** Petunjuk tombol yang sedang dibutuhkan: pasangan tombol dan gunanya. */
+  ajar(isi: [tombol: string, kata: string][] | null) {
+    const a = $('ajar'); a.hidden = !isi; if (!isi) return;
+    a.replaceChildren(...isi.flatMap(([tombol, kata]) => [...(tombol.split(' ').every((q) => q.length === 1) ? tombol.split(' ') : [tombol]).map((q) => { const k = document.createElement('kbd'); k.textContent = q; return k; }), kata]));
+  }
   /** Layar gelap sebentar. `detik` = lama teksnya tampil. */
   fade(text: string, mid: () => void, detik = 1.3) {
     if (this.busyFade) return;

@@ -1,0 +1,64 @@
+import type { Input } from '../core/input';
+import type { Player } from '../actors/player';
+import type { Hud } from '../ui/hud';
+import { inGutter, type P2 } from '../world/layout';
+import { tulisanTombol, type Aksi } from '../core/setelan';
+import { sedang } from './misi';
+import type { GameState } from './state';
+
+// Pengenalan tombol: tiap petunjuk muncul saat tombolnya memang dibutuhkan, dan hilang begitu pemain melakukannya.
+export type Pelajaran = 'jalan' | 'kamera' | 'lari' | 'lompat' | 'peta' | 'buku';
+const T = tulisanTombol, ARAH: Aksi[] = ['maju', 'kiri', 'mundur', 'kanan'];
+const ISI: Record<Pelajaran, () => [tombol: string, kata: string][]> = {
+  jalan: () => [[ARAH.map(T).join(' '), 'jalan']],
+  kamera: () => [['Mouse', 'lihat sekitar']],
+  lari: () => [[T('lari'), 'tahan untuk lari']],
+  lompat: () => [[T('lompat'), 'lompat keluar dari selokan']],
+  peta: () => [[T('peta'), 'buka peta']],
+  buku: () => [[T('buku'), 'buka Buku Tulis']],
+};
+/** Lama pemain harus melakukannya (detik, atau radian untuk kamera) sampai dianggap bisa. */
+const CUKUP: Record<Pelajaran, number> = { jalan: 1.2, kamera: 0.9, lari: 1, lompat: 0.01, peta: 0.01, buku: 0.01 };
+/** Petunjuk yang tidak mendesak menyerah setelah selama ini (detik). */
+const SABAR = 14, TERSESAT = 25;
+/** Setelah dipakai sebanyak ini, tulisan sebuah interaksi tinggal tombolnya. */
+const HAFAL = 2;
+/** Yang menyangkut uang atau mengakhiri hari selalu ditulis lengkap. */
+const PENTING = /Rp|[Tt]idur/;
+
+export class Ajar {
+  private kini: Pelajaran | null = null; private t = 0; private maju = 0; private yaw = 0; private jauh = 0; private dekat = Infinity; private kunciTujuan = '';
+  constructor(private a: { s: () => GameState; hud: Hud; input: Input; player: Player }) {}
+  sudah(p: Pelajaran) { return !!this.a.s().ajar[p]; }
+  bisa(p: Pelajaran) { this.a.s().ajar[p] = 1; if (this.kini === p) this.ganti(null); }
+  private ganti(p: Pelajaran | null) { this.kini = p; this.t = this.maju = 0; this.a.hud.ajar(p && ISI[p]()); }
+
+  /** `bebas` = pemain sedang menggerakkan Farel. `minta` = pelajaran yang diminta kegiatan yang sedang berjalan. */
+  update(dt: number, bebas: boolean, minta: Pelajaran | undefined, tujuan: P2 | null) {
+    const { input, player: p } = this.a, s = this.a.s(), putar = Math.abs(input.yaw - this.yaw); this.yaw = input.yaw;
+    if (!bebas) { if (this.kini) this.ganti(null); return; }
+    const mau = this.pilih(dt, minta, tujuan); if (mau !== this.kini) this.ganti(mau);
+    const k = this.kini; if (!k) return; this.t += dt;
+    const jalan = !p.riding && p.speed > 0.6 && ARAH.some((q) => input.held(q));
+    if (k === 'jalan' || k === 'lari') { if (jalan && (k === 'jalan' || input.held('lari'))) this.maju += dt; } else if (k === 'kamera') this.maju += Math.min(putar, 0.3); else if (k === 'lompat' && input.hit('lompat')) this.maju = 1;
+    if (this.maju >= CUKUP[k]) return this.bisa(k);
+    if ((k === 'kamera' || k === 'peta' || k === 'buku') && this.t > SABAR) s.ajar[k] = 1;
+  }
+  private pilih(dt: number, minta: Pelajaran | undefined, tujuan: P2 | null): Pelajaran | null {
+    const p = this.a.player, s = this.a.s(), perlu = (q: Pelajaran) => !this.sudah(q);
+    if (minta) return perlu(minta) ? minta : null;
+    if (perlu('lompat') && !p.riding && p.pos.y < -0.12 && inGutter(p.pos.x, p.pos.z)) return 'lompat';
+    if (sedang(s, 'turunBus', 'ojek')) return perlu('jalan') ? 'jalan' : perlu('kamera') ? 'kamera' : null;
+    // tersesat: lama sekali tidak bertambah dekat ke tujuan
+    const kunci = JSON.stringify(s.misi); if (kunci !== this.kunciTujuan) { this.kunciTujuan = kunci; this.dekat = Infinity; this.jauh = 0; }
+    if (perlu('peta') && tujuan) {
+      const d = Math.hypot(tujuan.x - p.pos.x, tujuan.z - p.pos.z); if (d < this.dekat - 2) { this.dekat = d; if (this.kini !== 'peta') this.jauh = 0; } else if (d > 25) this.jauh += dt;
+      if (this.jauh > TERSESAT) return 'peta';
+    }
+    return perlu('buku') && !!s.tamat.anakKota ? 'buku' : null;
+  }
+
+  /** Tulisan tombol interaksi sudah hafal, jadi cukup tombolnya. */
+  hafal(label: string) { return !PENTING.test(label) && (this.a.s().ajar[`e:${label}`] ?? 0) >= HAFAL; }
+  pakai(label: string) { const a = this.a.s().ajar, k = `e:${label}`; if (!PENTING.test(label) && (a[k] ?? 0) < HAFAL) a[k] = (a[k] ?? 0) + 1; }
+}
