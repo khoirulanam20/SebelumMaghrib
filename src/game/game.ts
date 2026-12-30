@@ -581,7 +581,7 @@ export class Game implements Tuan {
   /** Kecelakaan yang sedang berjalan: dari jatuhnya sampai keluar dari puskesmas. */
   private celaka: { j: NonNullable<KejadianJalan['tabrak']>; b: Tunggangan | null; mulai: boolean } | null = null; private antar = 0; private mesinAntar = new Loop('mobil');
   private tolong() {
-    const c = this.celaka!, { g, jenis, look, orang } = c.j, m = jenis === 'motor' ? { P: 0.95, L: 0.35 } : { P: MOBIL[jenis].z[1], L: MOBIL[jenis].w }; c.mulai = true; this.hud.prompt(null); this.mainan.berhenti(); this.lepasPandu();
+    const c = this.celaka!, { g, jenis, look, orang } = c.j, m = jenis === 'motor' ? { P: 0.95, L: 0.35 } : { P: MOBIL[jenis].z[1], L: MOBIL[jenis].w }; c.mulai = true; this.hud.prompt(null); this.hud.gumam(null); this.mainan.berhenti(); this.lepasPandu();
     if (orang[0]) orang[0].visible = false; this.sutradara.mulai(adeganJalan(jenis, look, { x: g.position.x, z: g.position.z, yaw: g.rotation.y, ...m }, { x: this.player.pos.x, z: this.player.pos.z }), () => {});
   }
   private kePuskesmas() {
