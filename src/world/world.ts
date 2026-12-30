@@ -5,7 +5,7 @@ import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
 import { cable, kampung } from './gang';
-import { BAHU, balok, jalan, pita, simpang } from './jalan';
+import { BAHU, airSelokan, balok, jalan, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
 import { batang, gapura, pusat } from './pusat';
 import * as V from './tumbuhan';
@@ -227,7 +227,7 @@ export function buildWorld(scene: THREE.Scene) {
 
   // jalan
   jalan(b);
-  scene.add(...tambalan());
+  scene.add(...tambalan(), airSelokan(wind));
   L.ROADS.forEach((s, k) => {
     const y = 0.02 + k * 0.004;
     b.box(s.w, 0.03, s.d, s.x, y, s.z, 0x5f646c);
