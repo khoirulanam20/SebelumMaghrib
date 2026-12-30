@@ -1,5 +1,5 @@
 // Setelan pemain, disimpan terpisah dari progres supaya berlaku untuk semua kaleng.
-export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'interaksi' | 'putarKiri' | 'putarKanan' | 'jeda';
+export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'interaksi' | 'putarKiri' | 'putarKanan' | 'peta' | 'jeda';
 export type Grafis = 'rendah' | 'sedang' | 'tinggi';
 export interface Setelan {
   volume: number; efek: number;
@@ -10,11 +10,11 @@ export interface Setelan {
 }
 export const NAMA_AKSI: Record<Aksi, string> = {
   maju: 'Maju', mundur: 'Mundur', kiri: 'Kiri', kanan: 'Kanan', lari: 'Lari', lompat: 'Lompat',
-  interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', jeda: 'Jeda',
+  interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', peta: 'Peta', jeda: 'Jeda',
 };
 export const BAWAAN: Setelan = {
   volume: 0.8, efek: 1, grafis: 'tinggi', sensitivitas: 1, balikY: false, teks: 1, hud: 'lengkap', fps: true,
-  tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', jeda: 'KeyP' },
+  tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', jeda: 'KeyP' },
 };
 export const MUTU: Record<Grafis, { piksel: number; bayangan: number }> = {
   rendah: { piksel: 1, bayangan: 0 }, sedang: { piksel: 1.25, bayangan: 1024 }, tinggi: { piksel: 1.75, bayangan: 2048 },
@@ -37,8 +37,10 @@ function baca(): Setelan {
   if (UKURAN_TEKS.includes(d.teks!)) s.teks = d.teks!;
   if (d.hud === 'minimal') s.hud = d.hud;
   s.balikY = d.balikY === true; if (typeof d.fps === 'boolean') s.fps = d.fps;
-  const t = { ...s.tombol };
-  for (const a of AKSI) { const k = d.tombol?.[a]; if (typeof k === 'string' && bolehDipakai(k)) t[a] = k; }
+  const t = { ...s.tombol }, baru: Aksi[] = [];
+  for (const a of AKSI) { const k = d.tombol?.[a]; if (typeof k === 'string' && bolehDipakai(k)) t[a] = k; else baru.push(a); }
+  // aksi yang belum ada di setelan lama tidak boleh merebut tombol pilihan pemain: cari huruf yang masih kosong
+  for (const a of baru) if (AKSI.some((b) => b !== a && t[b] === t[a])) t[a] = [...'NBGHJKLTYUIOZXCV'].map((h) => `Key${h}`).find((k) => !Object.values(t).includes(k)) ?? t[a];
   if (new Set(Object.values(t)).size === AKSI.length) s.tombol = t; // satu tombol untuk dua aksi: kembali ke bawaan
   return s;
 }

@@ -17,6 +17,7 @@ import { Sky } from './sky';
 import { HOME_BY, NEED, PRICE, Q, QUESTS, newState, refresh, rupiah } from './state';
 
 const SIMPAN_TIAP = 60; // detik
+const SAMPAI = 4; // penanda peta hilang kalau pemain sudah sedekat ini (m)
 interface Spot { x: number; z: number; r: number; label: () => string | null; use: () => void }
 interface Npc { c: Villager; x: number; z: number; yaw: number; pose: Pose; path?: P2[]; i: number; wait: number }
 const GAME_MIN_PER_SEC = 1;
@@ -26,7 +27,7 @@ export class Game implements Tuan {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(52, 1, 0.12, 1400);
   s = newState(); input: Input; hud: Hud; player: Player; world; sky: Sky; ball: Ball; crabs: Crabs; fishes: Fishes; chickens: Chickens; cats: Cats; traffic: Traffic;
   private npcs: Npc[] = []; private spots: Spot[] = []; private t = 0; private camDist = 5; private marker = new THREE.Group(); private honkT = 0; private warned = false; private busyPose: Pose | null = null;
-  private menu: Menu; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
+  private penanda: P2 | null = null; private menu: Menu; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
   /** Dunia berhenti selama menu jeda terbuka. */
   dijeda = false; /** Dimatikan alat ukur supaya tab yang tersembunyi tidak menghentikan pengukuran. */ bisaJeda = true; private mintaJeda = false; private kunciLagi = false;
 
@@ -53,7 +54,7 @@ export class Game implements Tuan {
     const p = this.player, bebas = (q: Letak) => !pointBlocked(q.x, walkHeight(q.x, q.z) + 0.5, q.z);
     this.kaleng = k;
     if (d) {
-      Object.assign(this.s, d.s); this.lama = d.lama; // objeknya tetap sama karena titik interaksi memegang rujukannya
+      Object.assign(this.s, d.s); this.lama = d.lama; this.penanda = d.penanda; // objeknya tetap sama karena titik interaksi memegang rujukannya
       if (bebas(d.sepeda)) p.parkBike(d.sepeda.x, d.sepeda.z, d.sepeda.yaw);
       // peta bisa berubah sejak disimpan: kalau tempatnya sekarang tertutup bangunan, mulai dari rumah
       if (bebas(d.pemain)) { p.teleport(d.pemain.x, d.pemain.z); p.yaw = d.pemain.yaw; if (d.naik) p.toggleBike(); }
@@ -66,21 +67,26 @@ export class Game implements Tuan {
   simpan() {
     if (!this.kaleng || !this.aman) return false;
     const p = this.player, b = p.bike.root, ok = simpan(this.kaleng, {
-      waktu: Date.now(), lama: Math.round(this.lama), s: this.s, naik: p.riding,
+      waktu: Date.now(), lama: Math.round(this.lama), s: this.s, naik: p.riding, penanda: this.penanda,
       pemain: { x: p.pos.x, z: p.pos.z, yaw: p.yaw }, sepeda: { x: b.position.x, z: b.position.z, yaw: b.rotation.y },
     });
     this.sejakSimpan = 0; this.tanda = this.tandaKini();
     return ok;
   }
-  private tandaKini() { return `${this.s.quest}/${this.s.day}`; }
+  private tandaKini() { return `${this.s.quest}/${this.s.day}/${this.penanda?.x},${this.penanda?.z}`; }
   private simpanOtomatis() {
     if (!this.kaleng || !this.aman) return; // di tengah dialog atau minigame: simpanan terakhir yang dipakai
     if (this.simpan()) { this.gagal = false; this.hud.tersimpan(); }
     else if (!this.gagal) { this.gagal = true; this.hud.toast('Progres gagal disimpan. Penyimpanan browser penuh atau diblokir.', 6); }
   }
-  private jeda() {
+  dataPeta() {
+    const p = this.player, b = p.bike.root.position, q = QUESTS[this.s.quest];
+    return { dasar: this.hud.petaBesar, tugas: q.goal(this.s), pemain: { x: p.pos.x, z: p.pos.z, yaw: p.yaw }, tujuan: q.at(this.s), sepeda: p.riding ? null : { x: b.x, z: b.z }, penanda: this.penanda };
+  }
+  tandai(p: P2 | null) { this.penanda = p; }
+  private jeda(peta = false) {
     this.mintaJeda = false; this.dijeda = true; this.kunciLagi ||= this.input.terkunci;
-    this.input.lepas(); this.input.aktif = false; this.menu.jeda();
+    this.input.lepas(); this.input.aktif = false; peta ? this.menu.peta() : this.menu.jeda();
   }
   lanjut() {
     this.menu.tutup(); this.dijeda = false; this.input.aktif = true;
@@ -216,6 +222,7 @@ export class Game implements Tuan {
     if (this.dijeda) return;
     // layar yang sedang memudar tidak bisa dijeda, jadi permintaannya ditunggu
     if (hud.started && this.bisaJeda && !hud.busyFade && (this.mintaJeda || input.hit('jeda'))) return this.jeda();
+    if (this.bisaJeda && this.aman && input.hit('peta')) return this.jeda(true);
     if (hud.started) this.lama += dt;
     this.t += dt;
     // tombol yang menutup dialog tidak boleh sekaligus memicu interaksi baru
@@ -236,7 +243,8 @@ export class Game implements Tuan {
     const target = QUESTS[s.quest].at(s);
     this.marker.visible = !!target && hud.started;
     if (target) { this.marker.position.set(target.x, Math.max(0, terrainHeight(target.x, target.z)) + 2.5 + Math.sin(this.t * 3) * 0.14, target.z); this.marker.rotation.y = this.t * 1.6; }
-    hud.status(s); hud.map(p.pos.x, p.pos.z, p.yaw, target);
+    hud.status(s); hud.map(p.pos.x, p.pos.z, p.yaw, target, this.penanda);
+    if (free && this.penanda && Math.hypot(this.penanda.x - p.pos.x, this.penanda.z - p.pos.z) < SAMPAI) { this.penanda = null; hud.toast('Sampai di penandamu'); }
     this.moveCamera(dt); this.sky.update(s.hour, p.pos);
     input.endFrame();
     this.sejakSimpan += dt; if (this.aman && (this.sejakSimpan > SIMPAN_TIAP || this.tanda !== this.tandaKini())) this.simpanOtomatis();

@@ -1,0 +1,112 @@
+import { BUDI, DESA, FIELD, HALTE, MALL, MELATI, PLACES, SEKOLAH, TEMPAT, TERRAIN, padaJalan, riverX, type P2 } from '../world/layout';
+import type { Jalur } from '../world/jalur';
+import { setelan } from '../core/setelan';
+
+/** Yang ditampilkan peta besar. Dunia berhenti selama peta terbuka, jadi cukup dibaca sekali. */
+export interface DataPeta {
+  dasar: HTMLCanvasElement; tugas: string;
+  pemain: P2 & { yaw: number }; tujuan: P2 | null; sepeda: P2 | null; penanda: P2 | null;
+}
+type G = CanvasRenderingContext2D;
+const TINTA = '#35231f', KUNING = '#f7c93e', BIRU = '#2466ab', MERAH = '#d9382e';
+
+/** Nama tempat, yang penting lebih dulu: kalau tulisannya bertabrakan, yang belakangan disembunyikan. */
+const NAMA: [string, P2][] = [
+  ['Rumahmu', BUDI], ['Warung Bu Tini', TEMPAT.warung], ['Lapangan', FIELD], ['Mall Ceria', MALL], ['Musala', TEMPAT.musala], ['SD', SEKOLAH],
+  ['Rental PS', TEMPAT.rental], ['Pos ronda', TEMPAT.pos], ['Halte', HALTE], ['Halte kota', PLACES.halteKota],
+];
+const tengah = (j: Jalur, t: number): [P2, number] => { const a = padaJalan(j, j.panjang * t - 2), b = padaJalan(j, j.panjang * t + 2), r = Math.atan2(b.z - a.z, b.x - a.x); return [padaJalan(j, j.panjang * t), Math.abs(r) > Math.PI / 2 ? r + Math.PI : r]; };
+/** Nama jalan dan kali ditulis miring mengikuti arahnya. */
+const ALUR: [string, P2, number][] = [['Gang Melati', ...tengah(MELATI, 0.5)], ['Jalan Desa', ...tengah(DESA, 0.3)], ['Kali', { x: riverX(-70), z: -70 }, Math.PI / 2]];
+
+export function panah(g: G, x: number, y: number, yaw: number, s = 1) {
+  g.save(); g.translate(x, y); g.rotate(Math.PI - yaw); g.scale(s, s);
+  g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.fillStyle = MERAH; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke(); g.restore();
+}
+/** Tujuan quest berbentuk bulat, penanda pemain berbentuk wajik, jadi tidak hanya dibedakan warna. */
+export function tanda(g: G, x: number, y: number, jenis: 'tujuan' | 'penanda', s = 1) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.beginPath();
+  if (jenis === 'tujuan') g.arc(0, 0, 7, 0, 7); else { g.moveTo(0, -9); g.lineTo(8, 0); g.lineTo(0, 9); g.lineTo(-8, 0); g.closePath(); }
+  g.fillStyle = jenis === 'tujuan' ? KUNING : BIRU; g.fill(); g.lineWidth = 3; g.strokeStyle = jenis === 'tujuan' ? TINTA : '#fff'; g.stroke(); g.restore();
+}
+
+const ZOOM_MAKS = 9, W = TERRAIN.maxX - TERRAIN.minX, H = TERRAIN.maxZ - TERRAIN.minZ;
+/** Peta yang bisa digeser dan di-zoom. Digambar ulang hanya saat ada yang berubah. */
+export class Peta {
+  readonly kanvas = document.createElement('canvas');
+  private x: number; private z: number; private k = 3.4; private w = 0; private h = 0;
+  /** Pemain sedang memakai keyboard: tampilkan bidikan di tengah. */
+  bidik = false;
+
+  /** `tandai` dipanggil saat pemain memasang (P2) atau menghapus (null) penanda. */
+  constructor(private d: DataPeta, private tandai: (p: P2 | null) => void) {
+    const c = this.kanvas; this.x = d.pemain.x; this.z = d.pemain.z;
+    c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-label', 'Peta kampung. Panah untuk geser, plus dan minus untuk zoom, Enter untuk memasang penanda di tengah.');
+    new ResizeObserver(() => { this.w = c.clientWidth; this.h = c.clientHeight; const r = Math.min(devicePixelRatio, 2); c.width = this.w * r; c.height = this.h * r; this.gambar(); }).observe(c);
+    let tekan: { x: number; y: number; geser: boolean } | null = null;
+    c.addEventListener('pointerdown', (e) => { if (e.button) return; this.bidik = false; c.setPointerCapture(e.pointerId); tekan = { x: e.clientX, y: e.clientY, geser: false }; });
+    c.addEventListener('pointermove', (e) => {
+      if (!tekan) return;
+      const dx = e.clientX - tekan.x, dy = e.clientY - tekan.y; if (!tekan.geser && Math.hypot(dx, dy) < 5) return;
+      tekan = { x: e.clientX, y: e.clientY, geser: true }; this.geser(-dx, -dy);
+    });
+    c.addEventListener('pointerup', (e) => { if (tekan && !tekan.geser) { const b = c.getBoundingClientRect(); this.tunjuk(e.clientX - b.left, e.clientY - b.top); } tekan = null; });
+    c.addEventListener('pointercancel', () => (tekan = null));
+    c.addEventListener('wheel', (e) => { e.preventDefault(); const b = c.getBoundingClientRect(); this.zoom(Math.exp(-e.deltaY * 0.0015), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
+  }
+  get penanda() { return this.d.penanda; }
+  pasang(p: P2 | null) { this.d.penanda = p; this.tandai(p); this.gambar(); }
+  geser(dx: number, dy: number) { this.x += dx / this.k; this.z += dy / this.k; this.gambar(); }
+  /** Titik di bawah (px, py) tetap di tempatnya saat zoom. */
+  zoom(kali: number, px = this.w / 2, py = this.h / 2) {
+    const k = Math.max(this.zoomMin, Math.min(ZOOM_MAKS, this.k * kali)), dx = px - this.w / 2, dy = py - this.h / 2;
+    this.x += dx / this.k - dx / k; this.z += dy / this.k - dy / k; this.k = k; this.gambar();
+  }
+  keSaya() { this.x = this.d.pemain.x; this.z = this.d.pemain.z; this.k = Math.max(this.k, 3.4); this.gambar(); }
+  /** Pasang penanda di titik layar; kalau yang ditunjuk penanda lama, hapus. */
+  tunjuk(px = this.w / 2, py = this.h / 2) {
+    const q = this.d.penanda;
+    if (q && Math.hypot(this.px(q) - px, this.py(q) - py) < 14) return this.pasang(null);
+    const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+    this.pasang({ x: jepit(this.x + (px - this.w / 2) / this.k, TERRAIN.minX, TERRAIN.maxX), z: jepit(this.z + (py - this.h / 2) / this.k, TERRAIN.minZ, TERRAIN.maxZ) });
+  }
+
+  private get zoomMin() { return Math.min(this.w / W, this.h / H, ZOOM_MAKS); }
+  private px(p: P2) { return this.w / 2 + (p.x - this.x) * this.k; }
+  private py(p: P2) { return this.h / 2 + (p.z - this.z) * this.k; }
+  private gambar() {
+    const { w, h, d } = this, g = this.kanvas.getContext('2d')!; if (!w || !h) return;
+    this.k = Math.max(this.k, this.zoomMin);
+    // jangan geser melewati tepi dunia
+    const pusat = (v: number, a: number, b: number, s: number) => (b - a <= s * 2 ? (a + b) / 2 : Math.max(a + s, Math.min(b - s, v)));
+    this.x = pusat(this.x, TERRAIN.minX, TERRAIN.maxX, w / 2 / this.k); this.z = pusat(this.z, TERRAIN.minZ, TERRAIN.maxZ, h / 2 / this.k);
+    const r = this.kanvas.width / w; g.setTransform(r, 0, 0, r, 0, 0);
+    g.fillStyle = '#20304e'; g.fillRect(0, 0, w, h);
+    g.imageSmoothingQuality = 'high'; g.drawImage(d.dasar, this.px({ x: TERRAIN.minX, z: 0 }), this.py({ x: 0, z: TERRAIN.minZ }), W * this.k, H * this.k);
+
+    const teks = setelan.teks, isi: number[][] = []; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    const muat = (x: number, y: number, l: number, t: number) => { const b = [x - l / 2, y - t / 2, x + l / 2, y + t / 2]; if (isi.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return false; isi.push(b); return true; };
+    const tulis = (t: string, x: number, y: number, warna: string, tepi: string) => { g.lineWidth = 4; g.strokeStyle = tepi; g.strokeText(t, x, y); g.fillStyle = warna; g.fillText(t, x, y); };
+    const u = 15 * teks; g.font = `800 ${u}px "Baloo 2"`;
+    for (const p of [d.pemain, d.tujuan, d.penanda]) if (p) isi.push([this.px(p) - 9, this.py(p) - 9, this.px(p) + 9, this.py(p) + 9]);
+    const nama: [string, P2][] = d.sepeda ? [...NAMA, ['Sepeda', d.sepeda]] : NAMA;
+    for (const [, p] of nama) isi.push([this.px(p) - 5, this.py(p) - 5, this.px(p) + 5, this.py(p) + 5]);
+    for (const [t, p] of nama) {
+      const x = this.px(p), y = this.py(p), l = g.measureText(t).width + 8;
+      g.beginPath(); g.arc(x, y, 4, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = TINTA; g.stroke();
+      const di = [y - u * 0.95, y + u * 1.05].find((v) => muat(x, v, l, u)); if (di !== undefined) tulis(t, x, di, TINTA, '#fff6df');
+    }
+    g.font = `600 ${14 * teks}px "Baloo 2"`;
+    for (const [t, p, a] of ALUR) {
+      const x = this.px(p), y = this.py(p), l = g.measureText(t).width; if (!muat(x, y, Math.abs(Math.cos(a)) * l + 16, Math.abs(Math.sin(a)) * l + 16)) continue;
+      g.save(); g.translate(x, y); g.rotate(a); tulis(t, 0, 0, '#fff', '#3b4350'); g.restore();
+    }
+    if (d.tujuan) tanda(g, this.px(d.tujuan), this.py(d.tujuan), 'tujuan', 1.25);
+    if (d.penanda) tanda(g, this.px(d.penanda), this.py(d.penanda), 'penanda', 1.25);
+    panah(g, this.px(d.pemain), this.py(d.pemain), d.pemain.yaw, 1.3);
+    if (this.bidik) {
+      const x = w / 2, y = h / 2; g.beginPath(); g.moveTo(x - 12, y); g.lineTo(x + 12, y); g.moveTo(x, y - 12); g.lineTo(x, y + 12);
+      g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 2; g.strokeStyle = TINTA; g.stroke();
+    }
+  }
+}

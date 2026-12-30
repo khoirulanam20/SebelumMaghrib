@@ -8,6 +8,8 @@ export interface Simpanan {
   /** Kapan disimpan (ms) dan berapa detik sudah dimainkan. */
   waktu: number; lama: number;
   s: GameState; pemain: Letak; sepeda: Letak; naik: boolean;
+  /** Penanda buatan pemain di peta. */
+  penanda: { x: number; z: number } | null;
 }
 export type Isi = { jenis: 'kosong' } | { jenis: 'isi'; data: Simpanan } | { jenis: 'rusak'; sebab: string };
 
@@ -29,7 +31,7 @@ export function buka(k: Kaleng): Isi {
     const d = JSON.parse(teks);
     if (typeof d.versi !== 'number') throw 0;
     if (d.versi > VERSI) return { jenis: 'rusak', sebab: 'Dibuat oleh versi game yang lebih baru' };
-    return { jenis: 'isi', data: { waktu: angka(d.waktu), lama: angka(d.lama), s: bacaState(d.s), pemain: letak(d.pemain), sepeda: letak(d.sepeda), naik: d.naik === true } };
+    return { jenis: 'isi', data: { waktu: angka(d.waktu), lama: angka(d.lama), s: bacaState(d.s), pemain: letak(d.pemain), sepeda: letak(d.sepeda), naik: d.naik === true, penanda: d.penanda ? { x: angka(d.penanda.x), z: angka(d.penanda.z) } : null } };
   } catch { return { jenis: 'rusak', sebab: 'Isinya rusak dan tidak bisa dibaca' }; }
 }
 /** Kaleng yang terakhir dimainkan. */

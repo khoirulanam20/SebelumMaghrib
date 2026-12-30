@@ -79,7 +79,7 @@ Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis
 | 2. Alat cerita | Misi berbasis data dengan checkpoint dan side quest paralel, cutscene, kamera dialog, kartu bab, Buku Tulis | Quest prototipe pindah ke sistem baru dan simpanan Paket 1 tetap terbaca |
 | 3. Prolog dan Bab 1 | Isi cerita pertama dan kustomisasi karakter | Bab 1 tamat dalam satu kali main |
 | 4. Kampung hidup | Jadwal warga, salim dan ledek, Nama Baik, gosip, lapor Ibu, utang warung | Kejahilan yang dilihat saksi punya akibat esok harinya, yang tidak dilihat tidak |
-| 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan, sepeda, hujan, musik, peta krayon | Satu hari penuh terasa beda antara cerah dan hujan |
+| 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan, sepeda, hujan, musik, peta krayon (peta dasar dengan tombol M sudah ada) | Satu hari penuh terasa beda antara cerah dan hujan |
 | 6. Isi dunia | Kejadian kampung, titipan, permainan, koleksi, tantangan, markas, mode foto | Ada kegiatan untuk bermain bebas setelah tamat |
 
 Tata letak tahap B dan C harus selesai **sebelum Paket 2**, karena keduanya mengubah `game.ts`, `state.ts`, dan `hud.ts`. Multiplayer menyusul setelah Paket 6, jadi state tetap dipisah dari tampilan.
