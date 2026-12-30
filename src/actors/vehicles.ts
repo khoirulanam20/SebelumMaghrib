@@ -27,10 +27,10 @@ function bentuk(jenis: Jenis, warna: number, ragam: number) {
 }
 
 /** Bohlam lampu depan dan belakang yang ikut badan, dan sorotnya di aspal yang tetap rata. Hanya terlihat saat malam (nightMat). */
-function sorot(kiri: number, y: number, z: number, ekor: number) {
+function sorot(kiri: number, y: number, z: number, [ex, ey, ez]: V3) {
   const r = new Rakit(), aspal = new Rakit(), jauh = z + 7.5, lampu: Cat = 0xffe2a0;
   for (const s of kiri ? [-1, 1] : [0]) {
-    r.bola(0.11, s * kiri, y, z + 0.05, lampu, [1, 1, 0.4]); r.bola(kiri ? 0.09 : 0.06, s * (kiri + 0.05), y + 0.06, ekor - 0.04, 0xd01a10, [1, 1, 0.3]);
+    r.bola(0.11, s * kiri, y, z + 0.05, lampu, [1, 1, 0.4]); r.bola(kiri ? 0.09 : 0.06, s * ex, ey, ez - 0.04, 0xd01a10, [1, 1, 0.3]);
     const g = new THREE.CircleGeometry(1, 24, 0, 6.2832).rotateX(-Math.PI / 2), hangat = new THREE.Color(0xffd48a);
     // titik tengah terang, tepinya hitam (tidak menambah cahaya)
     aspal.tambah(g, (x, _y, w, c) => { const t = Math.hypot((x - s * kiri) / 1.3, (w - (z + jauh) / 2) / 3.7); c.copy(hangat).multiplyScalar(0.34 * Math.max(0, 1 - t)); }, [s * kiri, 0.02, (z + jauh) / 2], [0, 0, 0], [1.3, 1, 3.7]);
@@ -74,7 +74,7 @@ class Penunggang extends Villager {
 /** Mas Yanto di motor ojeknya. Rambutnya dipendekkan supaya tidak menembus helm. */
 export const YANTO: Pengendara = { look: { ...WARGA.yanto, style: 'cepak' }, helm: 0xd8483a };
 /** Keadaan jalan pada satu frame. `putar` = laju belok (radian per detik, kiri positif), `lubang(x, z)` = dalamnya lubang di titik kendaraan, `naik` = perubahan tinggi tanah, `lihat` = arah yang dilirik pengendara. */
-export interface Jalan { putar?: number; lubang?: (x: number, z: number) => number; naik?: number; lihat?: number | null; /** Pengendara tidak digerakkan karena terlalu jauh. */ jauh?: boolean }
+export interface Jalan { putar?: number; lubang?: (x: number, z: number) => number; naik?: number; lihat?: number | null; /** Pengendara tidak digerakkan karena terlalu jauh. */ jauh?: boolean; /** Sudut setang dari pemain; kosong = dihitung dari `putar`. */ setir?: number }
 /** Pegas teredam untuk ayunan badan. */
 class Pegas { x = 0; v = 0; constructor(private kaku: number, private redam: number) {} maju(dt: number, ke: number) { const n = Math.ceil(dt / 0.017), h = dt / n; for (let i = 0; i < n; i++) { this.v += (this.kaku * this.kaku * (ke - this.x) - 2 * this.redam * this.kaku * this.v) * h; this.x += this.v * h; } return this.x; } }
 
@@ -83,9 +83,10 @@ export class Kendaraan {
   readonly g = new THREE.Group(); readonly orang: Penunggang[] = [];
   /** Ikut mengayun dan miring. Yang dipasang di sini memakai koordinat kendaraan. */
   readonly badan = new THREE.Group();
-  private tulang: THREE.Bone[]; private rangka: THREE.Skeleton; private roda: V3[]; private motor: boolean; private setang = new THREE.Quaternion();
+  private tulang: THREE.Bone[]; private rangka: THREE.Skeleton; private roda: V3[]; private motor: boolean; /** Putaran setang di sumbu garpunya. */ readonly setang = new THREE.Quaternion();
   private angguk: Pegas; private oleng: Pegas; private lambung: Pegas; private laju: number | null = null; private gas = 0; private belok = 0; private miring = 0; private putar = 0; /** Jarak yang sudah ditempuh. */ private jejak = Math.random() * 90; private t = Math.random() * 9;
-  constructor(readonly jenis: Jenis, warna: number, ke: number | Pengendara = 0) {
+  /** `ke` = pengendaranya; null = tanpa pengendara, untuk motor yang dinaiki pemain. */
+  constructor(readonly jenis: Jenis, warna: number, ke: number | Pengendara | null = 0) {
     const motor = (this.motor = jenis === 'motor'), ragam = typeof ke === 'number' ? ke : 0, geo = bentuk(jenis, warna, motor ? ragam : 0); this.roda = letakRoda(jenis);
     const T = (this.tulang = Array.from({ length: motor ? 5 : 6 }, () => new THREE.Bone())), [akar, badan] = T; this.g.add(akar); akar.add(badan); badan.position.y = AYUN; this.badan.position.y = -AYUN; badan.add(this.badan);
     if (motor) { badan.add(T[2]); T[2].position.set(LEHER.x, LEHER.y - AYUN, LEHER.z); T[2].add(T[3]); T[3].position.set(0, MOTOR.r, MOTOR.depan).sub(LEHER); akar.add(T[4]); T[4].position.set(...this.roda[1]); }
@@ -93,14 +94,14 @@ export class Kendaraan {
     this.angguk = new Pegas(motor ? 9 : 8, 0.3); this.oleng = new Pegas(7.5, 0.28); this.lambung = new Pegas(motor ? 15 : 12, 0.25);
     this.g.updateMatrixWorld(true); this.rangka = new THREE.Skeleton(T); const m = new THREE.SkinnedMesh(geo, catKendaraan()); m.bind(this.rangka, new THREE.Matrix4()); m.castShadow = m.receiveShadow = true; m.boundingSphere = geo.boundingSphere!.clone(); m.boundingSphere.radius += 0.25; this.g.add(m);
     if (motor) {
-      const p = typeof ke === 'number' ? PENGENDARA[ke % PENGENDARA.length] : ke; for (const q of [p, p.bonceng]) if (q) { const v = new Penunggang(q.look, q.helm, q !== p); this.badan.add(v.root); this.orang.push(v); }
-      const [bohlam, cahaya] = sorot(0, 0.95, 0.5, -0.91); badan.add(bohlam); bohlam.position.y = -AYUN; this.g.add(cahaya);
-    } else { const b = MOBIL[jenis], [bohlam, cahaya] = sorot(b.lampu[0], b.lampu[1], b.z[1] - 0.02, b.z[0] - 0.03); badan.add(bohlam); bohlam.position.y = -AYUN; this.g.add(cahaya); }
+      const p = typeof ke === 'number' ? PENGENDARA[ke % PENGENDARA.length] : ke; if (p) for (const q of [p, p.bonceng]) if (q) { const v = new Penunggang(q.look, q.helm, q !== p); this.badan.add(v.root); this.orang.push(v); }
+      const [bohlam, cahaya] = sorot(0, 0.95, 0.5, [0, 0.775, -0.91]); badan.add(bohlam); bohlam.position.y = -AYUN; this.g.add(cahaya);
+    } else { const b = MOBIL[jenis], [bohlam, cahaya] = sorot(b.lampu[0], b.lampu[1], b.z[1] - 0.02, [b.ekor[0], b.ekor[1], b.z[0] - 0.03]); badan.add(bohlam); bohlam.position.y = -AYUN; this.g.add(cahaya); }
     this.maju(0, 0);
   }
   /** Lupakan gerakan sebelumnya, misalnya setelah dipindah jauh. */
   mulai() { this.laju = null; }
-  maju(dt: number, laju: number, { putar = 0, lubang, naik = 0, lihat = null, jauh = false }: Jalan = {}) {
+  maju(dt: number, laju: number, { putar = 0, lubang, naik = 0, lihat = null, jauh = false, setir }: Jalan = {}) {
     const T = this.tulang, motor = this.motor, [, badan] = T, r = this.roda[0][1]; this.t += dt;
     const a = dt > 0 && this.laju !== null ? jepit((laju - this.laju) / dt, -12, 7) : 0; this.laju = laju; this.jejak += laju * dt; this.gas = dekati(this.gas, a, 14, dt); this.putar = (this.putar + (laju * dt) / r) % (Math.PI * 2);
     // lubang di bawah tiap roda, dilebihkan sedikit supaya terlihat dari jauh, ditambah aspal yang bergelombang halus
@@ -110,6 +111,7 @@ export class Kendaraan {
     const lambung = jepit(this.lambung.maju(dt, -(depan + belakang) / 2 - (motor ? Math.max(0, -this.gas) * 0.001 : 0)), -0.055, 0.05) + Math.sin(this.t * 61) * getar * (1 - cepat * 0.6);
     // roda depan berbelok sesuai lingkarannya, dan motor rebah ke dalam tikungan
     this.belok = dekati(this.belok, laju > 0.4 ? jepit(Math.atan((jarak * putar) / Math.max(laju, 1.2)) * (motor ? 1.5 : 2), -0.55, 0.55) : this.belok, 9, dt); this.miring = dekati(this.miring, motor ? jepit(Math.atan(samping / 9.8) * 1.35, -0.46, 0.46) : 0, 7, dt);
+    if (setir !== undefined) this.belok = setir;
     T[0].rotation.z = -this.miring; badan.position.y = AYUN + lambung; badan.rotation.set(angguk, 0, oleng);
     if (motor) {
       T[2].quaternion.copy(this.setang.setFromAxisAngle(SUMBU, this.belok));

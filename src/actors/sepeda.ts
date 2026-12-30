@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Rakit } from '../core/rakit';
 import { soft } from '../core/materials';
 import type { Dudukan } from './rig';
+import type { Fisik, Tunggangan } from './tunggangan';
 
 // Sepeda anak di gambar desain. Ukuran dalam meter, depan = +z, kiri = +x; rantai ada di sisi kanan.
 const KROM = 0xc4cad0, KARET = 0x2b2b2e, BESI = 0x6b7076;
@@ -140,7 +141,7 @@ const BALIK = new THREE.Matrix4().makeRotationX(SUDUT).setPosition(0, SETANG_Y, 
 const m4 = new THREE.Matrix4(), o3 = { y: 0, z: 0, a: 0 };
 
 /** Keadaan sepeda dari pemain: laju maju (m/detik), sudut setang (positif = kiri), dan miring badan sepeda (negatif = kiri). */
-export interface Gowes { laju: number; kayuh: boolean; ngebut: boolean; setir: number; miring: number; berhenti: boolean; tanahKiri: number; /** Naik turun badan karena jalan tidak rata (m). */ guncang?: number }
+export interface Gowes { laju: number; kayuh: boolean; ngebut: boolean; setir: number; miring: number; berhenti: boolean; tanahKiri: number; /** Naik turun badan karena jalan tidak rata (m). */ guncang?: number; /** Laju belok (radian per detik, kiri positif). */ belok?: number }
 
 /** Bagian yang sama dipakai bersama oleh semua sepeda dengan gaya yang sama. */
 const bagian = new Map<Gaya, { rangka: THREE.BufferGeometry; setang: THREE.BufferGeometry; roda: THREE.BufferGeometry; diam?: THREE.BufferGeometry }>();
@@ -150,8 +151,11 @@ function mata() { const r = new Rakit(); for (const s of [1, -1]) r.kotak(0.003,
 /** Panjang satu dorongan kaki saat mundur (m), dan bagian putarannya yang menapak. */
 const AYUN = 0.26, NAPAK = 0.6;
 
-export class Sepeda {
-  root = new THREE.Group();
+const FISIK: Fisik = { depan: POROS_D.z, belakang: POROS_B.z, sela: 0, laju: [8.5, 12], gas: [1.9, 3.2, 1.6], setir: 0.7, genggam: 13, geser: 1.8, miring: 0.75, badan: [[0.42, 0.12], [0, 0.22], [-0.4, 0.12]], kotak: [], berat: false, berdiri: 0.24, zNaik: -0.02, turunSeketika: 0.7 };
+
+export class Sepeda implements Tunggangan {
+  readonly jenis = 'sepeda'; readonly fisik = FISIK;
+  root = new THREE.Group(); readonly acuan = this.root;
   /** Bagian yang bergerak, hanya digambar saat dipakai. Saat diparkir semuanya diganti satu mesh, supaya banyak sepeda tetap ringan. */
   private isi = new THREE.Group(); private diam: THREE.Mesh;
   /** Tempat duduk, pedal, dan setang untuk badan pengendara, di koordinat sepeda. */
