@@ -53,7 +53,7 @@ export const ojek: Buat = (d, usai) => {
       mesin.atur(0.35 + 0.3 * (v / 6.8), 0.75 + 0.5 * (v / 6.8), g.position);
       if (!selesai && sisa < 0.5 && !bar) { selesai = true; usai(); }
     },
-    akhir(dt) { p.pos.set(a.x, y, a.z); p.yaw = yaw; motor.badan.updateWorldMatrix(true, false); motor.badan.localToWorld(p.char.root.position.set(0, 0.24, -0.52)); motor.badan.getWorldQuaternion(p.char.root.quaternion); p.char.dibonceng();
+    akhir(dt) { p.pos.set(a.x, y, a.z); p.yaw = yaw; motor.badan.updateWorldMatrix(true, false); motor.badan.localToWorld(p.char.root.position.set(0, 0.36, -0.47)); motor.badan.getWorldQuaternion(p.char.root.quaternion); p.char.dibonceng();
       const q = OBROLAN_OJEK[k]?.[0], keras = bar && q ? mulut(t) : -1; dua.update(dt, q === 'Farel' ? keras : -1, titikKepala, bar, a, true); dia.update(dt, q === 'Mas Yanto' ? keras : -1, titikKepala, bar, a, true); if (!bar) { p.char.usaiEkspresi(); motor.orang[0].usaiEkspresi(); }
     },
     kamera(c, lihat) {

@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 327 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 329 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -15,13 +15,13 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Rangga | 50 | 2.529 |
 | Rizky | 33 | 1.559 |
 | Nabila | 31 | 1.602 |
-| Dafa | 32 | 1.599 |
+| Dafa | 34 | 1.729 |
 | Bu Tejo | 12 | 615 |
 | Pak RT | 20 | 989 |
 | Mas Yanto | 11 | 552 |
 | Mbah Karso | 5 | 351 |
 | Pemeran tambahan | 17 | 759 |
-| **Total** | **327** | **15.970** |
+| **Total** | **329** | **16.100** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -663,6 +663,8 @@ Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, ch
 | `dafa_um_01` | [mischievously] Cepetan, anak kota! | Mengejek |
 | `dafa_um_02` | [scared] Itu suara apa? Itu suara APA? | Malam di markas |
 | `dafa_um_03` | [excited] Gedein! Gedein! | Radio menyala |
+| `dafa_um_04` | [laughs] Sandalnya diikat pakai karet, biar nggak terbang lagi! | Menyapa, sebelum ke markas |
+| `dafa_um_05` | [mischievously] Petasan baru. Yang ini bunyinya dua kali. Kayaknya. | Menyapa, sesudah ke markas |
 
 ---
 
