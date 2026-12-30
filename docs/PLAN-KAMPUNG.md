@@ -120,7 +120,7 @@ Setiap tahap berakhir dengan game yang bisa dimainkan.
 
 **Selesai kalau:** pemain bisa berkeliling dari rumah ke warung, pos ronda, dan musala tanpa tersangkut.
 
-### 4. Warga
+### 4. Warga (selesai 30 Desember 2026)
 - Udin, Siti, Ibu, penjaga warung, Pak RT, dan pejalan kaki memakai kerangka baru.
 - Usulan dari lembar "Friends / NPC": **Udin** = anak bertopi terbalik, **Siti** = anak berbando kuning, **Raka** = anak berkacamata (dipakai nanti).
 - Ayam dan kucing kampung menggantikan ayam yang sekarang.
@@ -166,6 +166,15 @@ Setelah tahap 3 (1400 x 800, RTX 3050), **target belum tercapai**. Bangunan jauh
 | Tengah gang, menghadap jalan besar | 819 | 871 ribu | 7,8 ms |
 | Gang dekat rumah Tipe C | 757 | 1.020 ribu | 8,1 ms |
 | Gang barat (terberat) | 1.075 | 1.177 ribu | 8,0 ms |
+
+Setelah tahap 3 dan 4 digabung (1400 x 800, titik ukur bisa sedikit berbeda dari tabel di atas): draw call di depan rumah sudah memenuhi target, sisanya belum. Lanjutannya ada di `PLAN-OCCLUSION.md`.
+
+| Titik | Draw call | Segitiga |
+|---|---|---|
+| Depan rumah | 291 | 775 ribu |
+| Tengah gang (-14, -34), menghadap jalan besar | 556 | 925 ribu |
+| Gang (-10, -34), ke timur | 553 | 1.125 ribu |
+| Gang barat (-80, -34), ke timur | 773 | 1.239 ribu |
 
 Target di titik yang sama: **paling banyak 450 draw call dan 750 ribu segitiga**. Draw call bisa turun karena satu karakter sekarang terdiri dari puluhan potongan terpisah. Total unduhan model dan tekstur area ini ditargetkan di bawah 15 MB.
 

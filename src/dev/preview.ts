@@ -3,8 +3,11 @@ import { Kid } from '../actors/kid';
 import type { Pose } from '../actors/character';
 import { model, partOf, type ModelName } from '../core/assets';
 import { softFrom } from '../core/materials';
+import { Villager } from '../actors/villager';
+import { WARGA, type WargaName } from '../actors/warga';
+import { Critter, type CritterName } from '../actors/critter';
 
-/** Lembar pratinjau: ?pratinjau=budi&pose=lari&t=1.2&ekspresi=senang&naik=40 (kamera dari atas), atau ?pratinjau=kampung&benda=rumah. Hanya saat pengembangan. */
+/** Lembar pratinjau: ?pratinjau=budi&pose=lari&t=1.2&ekspresi=senang&naik=40 (kamera dari atas), ?pratinjau=udin,siti,ibu (nama di warga.ts, dipisah koma, dari sudut &sudut=30), ?pratinjau=kucing&pose=diam,jalan, atau ?pratinjau=kampung&benda=rumah. Hanya saat pengembangan. */
 export function preview(renderer: THREE.WebGLRenderer, q: URLSearchParams) {
   const name = q.get('pratinjau')!, scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4ece6);
   const sun = new THREE.DirectionalLight(0xfff1dd, 1.75); sun.position.set(-3, 6, 5); sun.castShadow = true;
@@ -14,14 +17,18 @@ export function preview(renderer: THREE.WebGLRenderer, q: URLSearchParams) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.16 }));
   floor.receiveShadow = true; scene.add(floor);
   const poses = (q.get('pose') ?? 'diam').split(',') as Pose[], moods = q.get('ekspresi')?.split(',') as Kid['mood'][] | undefined;
-  const time = Number(q.get('t') ?? 0.4), zoom = Number(q.get('zoom') ?? 1), at = q.get('y'), kid = name === 'budi';
-  const many = Math.max(poses.length, moods?.length ?? 0);
+  const time = Number(q.get('t') ?? 0.4), zoom = Number(q.get('zoom') ?? 1), at = q.get('y'), names = name.split(','), kid = name === 'budi', folk = names[0] in WARGA, pet = ['jago', 'babon', 'kucing'].includes(names[0]);
+  const many = Math.max(poses.length, moods?.length ?? 0, names.length);
   const angles = q.get('sudut')?.split(',').map(Number) ?? (many > 1 ? Array<number>(many).fill(30) : [0, 45, 90, 180]);
   const items: THREE.Object3D[] = []; let H = 1.5;
   angles.forEach((a, i) => {
     let o: THREE.Object3D;
-    if (kid) {
-      const k = new Kid(); Object.assign(k, { t: 0.5 }); const pose = poses[i % poses.length]; if (moods) k.mood = moods[i % moods.length];
+    if (pet) {
+      const c = new Critter(names[i % names.length] as CritterName), walk = poses[i % poses.length] === 'jalan' ? 1 : 0; o = c.root; H = 0.62;
+      if (c.j.ekor1) c.cat(1 - walk, walk, time * 6, time); else if (poses[i % poses.length] === 'masak') { c.j.badan.set(0.42); c.j.kepala.set(1.15); c.j.kakiL.set(-0.42); c.j.kakiR.set(-0.42); } else { c.j.kakiL.set(walk * 0.45); c.j.kakiR.set(-walk * 0.45); }
+    } else if (kid || folk) {
+      const k = kid ? new Kid() : new Villager(WARGA[names[i % names.length] as WargaName]); Object.assign(k, { t: 0.5 }); const pose = poses[i % poses.length]; if (moods && k instanceof Kid) k.mood = moods[i % moods.length];
+      if (folk) H = 1.9;
       const speed = { lari: 6, jalan: 3, sepeda: 5 }[pose as string] ?? 0;
       for (let n = 0; n < time * 60; n++) k.update(1 / 60, pose, speed);
       o = k.root;
@@ -33,7 +40,7 @@ export function preview(renderer: THREE.WebGLRenderer, q: URLSearchParams) {
     }
     o.rotation.y = (a * Math.PI) / 180; items.push(o); scene.add(o);
   });
-  const gap = kid ? 0.86 : H * 1.1;
+  const gap = kid ? 0.86 : folk ? 0.95 : H * 1.1;
   items.forEach((o, i) => (o.position.x = (i - (angles.length - 1) / 2) * gap));
   const cam = new THREE.OrthographicCamera(); const up = (Number(q.get('naik') ?? 0) * Math.PI) / 180, H0 = () => (at ? Number(at) : H * 0.46);
   cam.position.set(0, H0() + Math.sin(up) * 20, Math.cos(up) * 20); cam.lookAt(0, H0(), 0);
