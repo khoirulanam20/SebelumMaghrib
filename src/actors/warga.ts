@@ -25,6 +25,14 @@ export const WARGA = {
   anakBola: { skin: SK[2], hair: HITAM, shirt: 0xf0bd45, pants: 0xb5402f, style: 'topi', extras: [{ part: 'topi', color: 0xc8402f, second: 0x9c2f22 }], feet: 0x35508c },
   orangKota: { skin: SK[0], hair: HITAM, shirt: 0xf4efe6, pants: 0x414862, style: 'pendek', adult: true, feet: 0x3a2f2c },
   ibuKota: { skin: SK[1], hair: 0x5b3a2a, shirt: 0xe88aa8, pants: 0x55629a, style: 'bob', skirt: true, adult: true, feet: 0xb5533c, size: 0.97, face: wanita },
+  // penjual jajanan (game/jajan.ts)
+  penjualCilok: { skin: SK[2], hair: HITAM, shirt: 0xc8593a, pants: 0x4b5578, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0x2f6fb0, second: 0x24548a }], print: 'garis', printColor: 0xf3dcc0, feet: 0x4a3a32, face: { mood: 'senang' } },
+  pakDe: { skin: SK[0], hair: 0x8d8a8c, shirt: 0xf4efe6, pants: 0x3c4260, style: 'cepak', adult: true, extras: [{ part: 'peci', color: 0x2c2a30 }], feet: 0x4a3a32, size: 1.02, face: { lines: true, moustache: true, mood: 'senang' } },
+  penjualTelur: { skin: SK[1], hair: COKELAT, shirt: 0xd8793a, pants: 0x6b4636, style: 'kerudung', skirt: true, adult: true, veil: 0xf2d37a, skirtPrint: 'batik', skirtColor: 0xc49a6a, feet: 0x7a4f3a, size: 0.96, face: wanita },
+  penjualGulali: { skin: SK[2], hair: 0xb5b0ae, shirt: 0x7fb7a8, pants: 0x6b5a48, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0xd9b45c, second: 0xa87f45 }], sleeves: true, feet: 0x5a3b2c, size: 0.96, face: bapak },
+  penjualEs: { skin: SK[2], hair: HITAM, shirt: 0xf2d25a, pants: 0x55629a, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0x2fa88f, second: 0x1f7f6c }], feet: 0xb5402f, size: 0.98, face: { mood: 'senang' } },
+  penjualSiomay: { skin: SK[0], hair: HITAM, shirt: 0x6fae7f, pants: 0x46506e, style: 'pendek', adult: true, print: 'kotak', printColor: 0xe4f0d8, feet: 0x3a3030, face: { smirk: true } },
+  penjualEsKrim: { skin: SK[1], hair: HITAM, shirt: 0xf4efe6, pants: 0x3a5a8c, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0xf4efe6, second: 0xe5678c }], feet: 0x3a3030, face: { mood: 'senang' } },
 } satisfies Record<string, Look>;
 export type WargaName = keyof typeof WARGA;
 

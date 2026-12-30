@@ -6,6 +6,7 @@ import { colliders } from './collision';
 import * as P from './props';
 import { cable, kampung } from './gang';
 import { aspal } from './aspal';
+import { gerobakJajan } from './gerobak';
 import { BAHU, airSelokan, balok, jalan, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
 import { pasar, tanahPasar } from './pasar';
@@ -383,6 +384,7 @@ export function buildWorld(scene: THREE.Scene) {
     g.position.set(-400 + r() * 900, 95 + r() * 60, -420 + r() * 840); clouds.add(g);
   }
   scene.add(clouds);
+  gerobakJajan(b);
   b.finish(scene);
 
   return {

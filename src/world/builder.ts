@@ -18,7 +18,7 @@ export const rng = (seed: number) => () => {
 
 const CHUNK = 60, DETAIL_FAR = 40, LOD_FAR = 30;
 /** Perabot kecil: disembunyikan kalau jauh dari kamera. */
-const DETAIL = /^(rumput|pot\d|semak|sepeda|ban$|pompa|telepon|gerobak|jemuran)/;
+const DETAIL = /^(rumput|pot\d|semak|sepeda|ban$|pompa|telepon|jemuran)/;
 /** Alas yang tidak perlu membuat bayangan. */
 const FLAT = /^(gang|jalan|rumput)/;
 /** Warna cat menurut nama bahan, dikalikan dengan teksturnya. */

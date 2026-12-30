@@ -1,0 +1,170 @@
+import * as THREE from 'three';
+import { sfx } from '../core/audio';
+import { soft } from '../core/materials';
+import { Rakit } from '../core/rakit';
+import type { Player } from '../actors/player';
+import type { Look, Pose } from '../actors/character';
+import type { Villager } from '../actors/villager';
+import { WARGA } from '../actors/warga';
+import type { Hud } from '../ui/hud';
+import { GEROBAK, depanGerobak, type NamaJajan } from '../world/gerobak';
+import { diTapak, type P2 } from '../world/layout';
+import { JAM } from './hari';
+import { PRICE, rupiah, type GameState } from './state';
+
+// Jajanan kampung: penjual di tiap gerobak, membeli, dan Farel memakannya. Letak gerobaknya di world/gerobak.ts.
+
+/** Jam penjual mulai berjualan dan pulang. */
+const BUKA = JAM.bangun, TUTUP = JAM.magrib;
+interface Jajan {
+  /** Nama jajanan di tombol, dan nama penjualnya di dialog. */
+  nama: string; penjual: string; look: Look; pose?: Pose;
+  /** Lama larinya lebih cepat setelah makan (detik). */
+  segar: number; efek: string;
+  tawar: string; kurang: string; makasih: string;
+}
+const JAJAN: Record<NamaJajan, Jajan> = {
+  cilok: { nama: 'cilok', penjual: 'Mang Ujang', look: WARGA.penjualCilok, segar: 50, efek: 'Kenyal, pedas, manis. Larimu lebih cepat sebentar',
+    tawar: 'Cilok, cilok! Masih ngebul, Dek. Bumbu kacangnya mau banyak?', kurang: 'Wah, duitnya kurang, Dek. Nggak apa-apa, nanti balik lagi, ya.', makasih: 'Nih, awas panas. Ditiup dulu!' },
+  bakso: { nama: 'bakso', penjual: 'Pak De', look: WARGA.pakDe, pose: 'masak', segar: 80, efek: 'Kenyang dan hangat. Larimu lebih cepat sebentar',
+    tawar: 'Baksonya, Le? Ada yang urat, ada yang halus. Kuahnya Pak De tambahin.', kurang: 'Uangnya belum cukup, Le. Simpan dulu, besok ke sini lagi.', makasih: 'Mangkuknya nanti taruh di sini lagi, ya, Le.' },
+  telurGulung: { nama: 'telur gulung', penjual: 'Teh Euis', look: WARGA.penjualTelur, pose: 'masak', segar: 65, efek: 'Gurih! Larimu lebih cepat sebentar',
+    tawar: 'Telur gulung, Dek! Baru diangkat, masih renyah.', kurang: 'Aduh, uangnya kurang, Dek. Telur lagi mahal, nih.', makasih: 'Saosnya udah Teteh kasih. Hati-hati tusuknya, ya!' },
+  gulali: { nama: 'gulali', penjual: 'Pak Karta', look: WARGA.penjualGulali, segar: 30, efek: 'Manis banget! Larimu lebih cepat sebentar',
+    tawar: 'Gulali, gulali! Yang merah jambu paling manis, Cu.', kurang: 'Seratus aja, Cu. Coba cari lagi di sakumu.', makasih: 'Jangan lupa sikat gigi nanti malam, ya!' },
+  esLilin: { nama: 'es lilin', penjual: 'Kang Asep', look: WARGA.penjualEs, segar: 60, efek: 'Segar! Larimu lebih cepat sebentar',
+    tawar: 'Es lilin, es lilin! Habis main bola enaknya yang dingin-dingin.', kurang: 'Uangnya kurang, Dek. Esnya nggak bisa diutang, keburu cair!', makasih: 'Gigit ujung plastiknya, terus sedot. Mantap!' },
+  siomay: { nama: 'siomay', penjual: 'Mang Dadang', look: WARGA.penjualSiomay, segar: 65, efek: 'Bumbu kacangnya mantap! Larimu lebih cepat sebentar',
+    tawar: 'Siomay Bandung asli, Dek! Pakai kol sama kentang?', kurang: 'Belum cukup uangnya, Dek. Cari dulu kembaliannya, saya tungguin.', makasih: 'Jeruk nipisnya udah diperas. Selamat makan!' },
+  esKrim: { nama: 'es krim', penjual: 'Mas Bagus', look: WARGA.penjualEsKrim, segar: 90, efek: 'Segar! Larimu lebih cepat sebentar',
+    tawar: 'Es krim, Dek! Dua tingkat, stroberi sama vanila.', kurang: 'Uangnya kurang, Dek. Seribu satu contong.', makasih: 'Cepat dimakan, ya, nanti meleleh!' },
+};
+const NAMA = Object.keys(JAJAN) as NamaJajan[];
+
+// ---------- benda di tangan ----------
+type V3 = [number, number, number];
+/** Yang dipegang tangan kanan, dan wadah di tangan kiri kalau ada. Isi `gigit` hilang satu per satu selama dimakan. Asalnya di telapak tangan. */
+interface Benda { kanan: THREE.Group; kiri: THREE.Group; gigit: THREE.Mesh[]; /** Yang di ujung tusuk atau sendok; terlihat hanya saat disuapkan. */ suap: THREE.Mesh | null }
+const cat = soft({ vertexColors: true });
+const jadi = (isi: (r: Rakit) => void) => { const r = new Rakit(); isi(r); const m = new THREE.Mesh(r.jadi(), cat); m.receiveShadow = true; return m; };
+const TUSUK = 0xe0c28c, silinder = (r: Rakit, r0: number, r1: number, h: number, p: V3, c: number, seg = 14) => r.tambah(new THREE.CylinderGeometry(r1, r0, h, seg), c, p);
+
+/** Plastik bening berisi bulatan bersaus, dimakan dengan tusuk. */
+function plastik(isi: number[], saus: number): Benda {
+  const kiri = new THREE.Group(), kanan = new THREE.Group();
+  const bening = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.045, 0.15, 14, 1, true).translate(0, 0.03, 0.02), BENING); kiri.add(bening, jadi((r) => silinder(r, 0.043, 0.05, 0.03, [0, -0.03, 0.02], saus)));
+  const gigit = isi.map((c, i) => { const a = i * 1.7, m = jadi((r) => r.bola(0.03, 0, 0, 0, c)); m.position.set(Math.cos(a) * 0.03, 0.005 + i * 0.013, 0.02 + Math.sin(a) * 0.03); kiri.add(m); return m; });
+  const suap = jadi((r) => r.bola(0.028, 0, 0.13, 0, isi[0])); kanan.add(jadi((r) => silinder(r, 0.004, 0.004, 0.17, [0, 0.06, 0], TUSUK, 5)), suap);
+  return { kanan, kiri, gigit: gigit.reverse(), suap };
+}
+const BENING = new THREE.MeshPhysicalMaterial({ color: 0xf2f8fa, transparent: true, opacity: 0.32, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+/** Jajanan bertusuk atau berbungkus yang digigit dari atas. `isi` diurut dari ujung atas. */
+function batang(pegangan: (r: Rakit) => void, isi: ((r: Rakit) => void)[]): Benda {
+  const kanan = new THREE.Group(), gigit = isi.map(jadi); kanan.add(jadi(pegangan), ...gigit); return { kanan, kiri: new THREE.Group(), gigit, suap: null };
+}
+const BUAT: Record<NamaJajan, () => Benda> = {
+  cilok: () => plastik([0xe9dcc4, 0xe4d3b6, 0xeadfc9, 0xe1cfae, 0xe9dcc4], 0x9a4a24),
+  siomay: () => plastik([0xe8d8b0, 0xd9c48c, 0xb9cf8a, 0xe8d8b0, 0xdcc79a], 0x7a4524),
+  bakso: () => {
+    const kiri = new THREE.Group(), kanan = new THREE.Group();
+    kiri.add(jadi((r) => { silinder(r, 0.05, 0.1, 0.07, [0, 0.035, 0.05], 0xf7f4ee, 20); silinder(r, 0.1015, 0.1015, 0.01, [0, 0.062, 0.05], 0xc8382e, 20); silinder(r, 0.035, 0.035, 0.012, [0, 0, 0.05], 0xe4e0d6); silinder(r, 0.09, 0.09, 0.004, [0, 0.0705, 0.05], 0xc58f4c, 20); for (let i = 0; i < 7; i++) r.ruas([-0.06 + i * 0.018, 0.072, 0.02 + (i % 3) * 0.012], [-0.05 + i * 0.016, 0.073, 0.08 + (i % 2) * 0.02], 0.004, 0xf0cc58, 4); }));
+    const gigit = [[-0.035, 0.03], [0.035, 0.035], [0, 0.085], [-0.045, 0.075], [0.048, 0.08]].map(([x, z]) => { const m = jadi((r) => r.bola(0.024, 0, 0, 0, 0xa88a78)); m.position.set(x, 0.08, z); kiri.add(m); return m; });
+    const suap = jadi((r) => r.bola(0.022, 0, 0.115, 0.01, 0xa88a78)); kanan.add(jadi((r) => { silinder(r, 0.005, 0.005, 0.13, [0, 0.04, 0], 0xc9cfd2, 6); r.bola(0.02, 0, 0.11, 0, 0xd5dadc, [1, 1.3, 0.35]); }), suap);
+    return { kanan, kiri, gigit, suap };
+  },
+  telurGulung: () => batang((r) => silinder(r, 0.005, 0.005, 0.26, [0, 0.07, 0], TUSUK, 5), [0.19, 0.155, 0.12, 0.085].map((y, i) => (r: Rakit) => { r.bola(0.032, 0, y, 0, i % 2 ? 0xe8a834 : 0xf2c445, [1, 0.75, 1]); r.ruas([-0.014, y - 0.012, 0.028], [0.012, y + 0.012, 0.028], 0.005, 0xc8321f, 4); })),
+  gulali: () => batang((r) => silinder(r, 0.006, 0.006, 0.2, [0, 0.03, 0], TUSUK, 5), [[0.27, 0.045], [0.22, 0.07], [0.16, 0.075], [0.115, 0.05]].map(([y, R], i) => (r: Rakit) => { for (let k = 0; k < 5; k++) r.bola(R * 0.72, Math.cos(k * 1.257 + i) * R * 0.45, y, Math.sin(k * 1.257 + i) * R * 0.45, k % 2 ? 0xf8b2cc : 0xf59abf); })),
+  esLilin: () => batang((r) => { silinder(r, 0.017, 0.02, 0.08, [0, 0.02, 0], 0xf08fb0); silinder(r, 0.004, 0.016, 0.03, [0, -0.035, 0], 0xf6dfe8, 8); }, [0.16, 0.12, 0.08].map((y, i) => (r: Rakit) => { silinder(r, 0.02, 0.02, 0.042, [0, y, 0], i ? 0xf08fb0 : 0xf6a9c2); if (!i) r.bola(0.02, 0, y + 0.02, 0, 0xf6a9c2, [1, 0.6, 1]); })),
+  esKrim: () => batang((r) => { silinder(r, 0.012, 0.045, 0.14, [0, 0.03, 0], 0xd9a35c); silinder(r, 0.047, 0.047, 0.02, [0, 0.1, 0], 0xc98f48); }, [(r) => { r.bola(0.012, 0.02, 0.235, 0.01, 0xd8322c); r.bola(0.036, 0, 0.2, 0, 0xfaf0dc); }, (r) => r.bola(0.042, 0, 0.165, 0, 0xfaf0dc), (r) => r.bola(0.05, 0, 0.125, 0, 0xf6b8cc)]),
+};
+
+// ---------- gerak makan ----------
+/** Sudut satu lengan: [lengan ke depan, terbuka, siku, ke dalam]. Dicari supaya telapaknya sampai di mulut, dada, atau atas wadah. */
+type Lengan = [number, number, number, number];
+const TURUN: Lengan = [0, 0.05, -0.15, 0], DEPAN: Lengan = [-0.5, -0.3, -1.2, -0.2], MULUT: Lengan = [-1.4, -0.4, -0.9, -0.2], AMBIL: Lengan = [-1.3, 0, -0.2, -1], WADAH: Lengan = [-0.6, -0.2, -0.8, -0.6];
+/** Lama satu gigitan, dan lama tangan naik ke depan sebelum gigitan pertama (detik). */
+const GIGIT = 1.5, SIAP = 0.45;
+const halus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const campur = (a: Lengan, b: Lengan, t: number) => a.map((v, i) => v + (b[i] - v) * t) as Lengan;
+
+interface Penjual extends P2 { c: Villager; pergi?: boolean }
+/** Yang diperlukan dari game.ts. */
+export interface DuniaJajan {
+  scene: THREE.Scene; s: GameState; hud: Hud; player: Player;
+  npc: (look: Look, at: P2, yaw: number, pose?: Pose) => Penjual;
+  terlihat: (q: P2) => boolean;
+}
+export interface TitikJajan extends P2 { r: number; label: () => string; use: () => void }
+
+export class Penjaja {
+  private orang = {} as Record<NamaJajan, Penjual>; private terpal = {} as Record<NamaJajan, THREE.Group>;
+  private makanan: { b: Benda; t: number } | null = null; private v = new THREE.Vector3();
+  constructor(private d: DuniaJajan) {
+    const kain = soft({ color: 0x2f6aa8, side: THREE.DoubleSide });
+    for (const n of NAMA) {
+      const g = GEROBAK[n], j = JAJAN[n], p = (this.orang[n] = d.npc(j.look, diTapak(g, ...g.penjual), g.rot, j.pose));
+      kecilkan(p.c); const t = (this.terpal[n] = new THREE.Group()); t.add(new THREE.Mesh(bentukTerpal(...g.terpal), kain)); t.position.set(g.x, 0, g.z); t.rotation.y = g.rot; t.children[0].receiveShadow = true; t.visible = false; d.scene.add(t);
+    }
+  }
+  /** Titik beli di depan tiap gerobak. */
+  titik(): TitikJajan[] {
+    return NAMA.map((n) => ({ ...depanGerobak(GEROBAK[n]), r: 1.9, label: () => (this.orang[n].pergi ? `Gerobak ${JAJAN[n].nama} (tutup)` : `Beli ${JAJAN[n].nama} (${rupiah(PRICE[n])})`), use: () => this.beli(n) }));
+  }
+  private beli(n: NamaJajan) {
+    const { s, hud, player: p } = this.d, j = JAJAN[n], harga = PRICE[n], g = GEROBAK[n];
+    if (this.orang[n].pergi) return hud.toast(s.hour < BUKA ? `${j.penjual} belum datang.` : `${j.penjual} sudah pulang. Besok pagi jualan lagi.`, 3);
+    if (this.makanan) return hud.toast('Habiskan dulu yang di tangan');
+    p.yaw = Math.atan2(g.x - p.pos.x, g.z - p.pos.z);
+    hud.ask(j.penjual, j.tawar, [{ text: `Beli (${rupiah(harga)})`, run: () => {
+      if (s.money < harga) { sfx.fail(); return hud.say([[j.penjual, j.kurang]]); }
+      s.money -= harga; sfx.coin(); this.makan(n); hud.gumam(j.penjual, j.makasih, 4);
+    } }, { text: 'Nggak jadi' }]);
+  }
+  /** Farel memegang dan memakannya. Efeknya mulai terasa sejak gigitan pertama. */
+  makan(n: NamaJajan) {
+    this.berhenti(); const { player: p, hud } = this.d, b = BUAT[n](), j = JAJAN[n];
+    this.makanan = { b, t: 0 }; p.char.root.add(b.kanan, b.kiri); p.char.mood = 'senang';
+    p.boost = Math.max(p.boost, j.segar); hud.toast(j.efek);
+  }
+  private berhenti() {
+    const m = this.makanan; if (!m) return; this.makanan = null; this.d.player.char.mood = null;
+    for (const g of [m.b.kanan, m.b.kiri]) { g.removeFromParent(); g.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); }
+  }
+  /** Buka atau tutup gerobak menurut jam. Yang sedang terlihat pemain menunggu sampai tidak dilihat, kecuali `langsung`. */
+  atur(langsung = false) {
+    const h = this.d.s.hour, tutup = h < BUKA || h >= TUTUP;
+    for (const n of NAMA) { const p = this.orang[n]; if (!!p.pergi !== tutup && (langsung || !this.d.terlihat(p))) p.pergi = tutup; this.terpal[n].visible = !!p.pergi; }
+  }
+  /** Dipanggil setelah pemain dan mainan bergerak. `bebas` false = tangannya dipakai hal lain, jadi jajanannya dianggap habis. */
+  update(dt: number, bebas: boolean) {
+    this.atur(); const m = this.makanan, p = this.d.player; if (!m) return;
+    if (!bebas || p.riding || p.aksi || p.kendali) return this.berhenti();
+    const { b } = m, n = b.gigit.length, u = (m.t += dt) - SIAP, i = Math.floor(u / GIGIT), f = u / GIGIT - i, wadah = b.suap !== null;
+    if (i >= n && u - n * GIGIT > SIAP) return this.berhenti();
+    // satu gigitan: ambil dari wadah (kalau ada), naik ke mulut, lalu turun sambil mengunyah
+    const masuk = halus(0, SIAP, m.t) * (1 - halus(0, SIAP, u - n * GIGIT)), naik = i < 0 || i >= n ? 0 : halus(0.18, 0.45, f) * (1 - halus(0.6, 0.85, f)), habis = i < 0 ? 0 : i + (f > 0.52 ? 1 : 0);
+    const ambil = wadah && i >= 0 && i < n ? i + (f > 0.12 ? 1 : 0) : habis;
+    b.gigit.forEach((g, k) => { g.visible = k >= (wadah ? ambil : habis); }); if (b.suap) b.suap.visible = i >= 0 && i < n && f > 0.12 && f < 0.52;
+    // jajanan yang masih panjang dipegang lebih rendah supaya ujungnya yang sampai di mulut
+    const tinggi = wadah ? 0.7 : 0.5 + 0.35 * (Math.max(0, i) / n);
+    p.char.lengan('R', ...campur(TURUN, campur(wadah ? AMBIL : DEPAN, MULUT, naik * tinggi), masuk)); if (wadah) p.char.lengan('L', ...campur(TURUN, WADAH, masuk));
+    const taruh = (g: THREE.Group, sisi: 'L' | 'R', rx: number, rz: number) => { p.char.root.worldToLocal(p.char.telapak(sisi, this.v)); g.position.copy(this.v); g.rotation.set(rx, 0, rz); };
+    p.char.root.updateWorldMatrix(true, false);
+    if (wadah) { taruh(b.kiri, 'L', 0, 0); taruh(b.kanan, 'R', 2.8 + (-0.75 - 2.8) * naik, -0.35); } else taruh(b.kanan, 'R', 0.25 - 0.75 * naik, -0.45 * naik);
+  }
+}
+
+/** Tekstur penjual cukup setengahnya, seperti pedagang di pasar.ts. */
+function kecilkan(v: Villager) {
+  const peta = (v.mesh.material as THREE.MeshToonMaterial).map!, c = document.createElement('canvas'); c.width = c.height = 512;
+  c.getContext('2d')!.drawImage(peta.image as HTMLCanvasElement, 0, 0, 512, 512); peta.image = c;
+}
+/** Terpal biru yang diselimutkan ke gerobak: tepi bawahnya bergelombang dan sedikit melebar. */
+function bentukTerpal(w: number, h: number, d: number, y: number, x: number) {
+  const g = new THREE.BoxGeometry(w, h, d, 14, 5, 8), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const a = p.getX(i), b = p.getY(i) / h + 0.5, c = p.getZ(i), k = (1 - b) * (0.05 + 0.03 * Math.sin(a * 17 + c * 13)), l = Math.hypot(a, c) || 1;
+    p.setXYZ(i, a + (a / l) * k + x, y + b * h + (b > 0.9 ? Math.sin(a * 5 + c * 7) * 0.02 : b < 0.1 ? Math.sin(a * 9 + c * 11) * 0.03 : 0), c + (c / l) * k);
+  }
+  g.computeVertexNormals(); return g;
+}
