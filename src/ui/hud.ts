@@ -129,7 +129,7 @@ export class Hud {
     c.width = (T.maxX - T.minX) * SC; c.height = (T.maxZ - T.minZ) * SC;
     g.scale(SC, SC); g.translate(-T.minX, -T.minZ);
     const r = (x: number, z: number, w: number, d: number, f: string) => { g.fillStyle = f; g.fillRect(x - w / 2, z - d / 2, w, d); };
-    r(110, 0, 600, 400, '#86c653'); r(L.CITY_X + 100, 0, 200, 400, '#d3cfc4');
+    r(110, 0, 600, 400, '#86c653'); r(L.PASAR.x, L.PASAR.z, L.PASAR.hw * 2, L.PASAR.hd * 2, '#d8bd8a');
     g.strokeStyle = '#4bb7d8'; g.lineWidth = 13; g.beginPath(); for (let z = -130; z <= 130; z += 4) g.lineTo(L.riverX(z), z); g.stroke();
     for (const p of L.PADDIES) for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) r(p.x0 + i * 14 + 7.5, p.z0 + j * 14 + 7.5, 12.6, 12.6, '#c5dc58');
     g.fillStyle = '#c5dc58'; for (const h of L.HAMPARAN) { g.beginPath(); h.forEach(([x, z]) => g.lineTo(x, z)); g.fill(); }
@@ -145,7 +145,7 @@ export class Hud {
     const kotak = (t: L.Tapak, f: string) => { g.save(); g.translate(t.x, t.z); g.rotate(-t.rot); g.fillStyle = f; g.fillRect(-t.w / 2, -t.d / 2, t.w, t.d); g.restore(); };
     r(72, 0, 24, 8, '#a9adb3');
     for (const h of L.HOUSES) kotak(h, h.kind === 'rumah' ? '#d9382e' : '#c4552f');
-    kotak(L.TEMPAT.warung, '#f7c93e'); kotak(L.TEMPAT.rental, '#4a55b8'); kotak(L.TEMPAT.pos, '#8a6a4a'); for (const q of Object.values(L.PUSAT)) kotak(q, q === L.SEKOLAH ? '#b8443a' : '#e9e2d2'); kotak(L.TEMPAT.musala, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
+    kotak(L.TEMPAT.warung, '#f7c93e'); kotak(L.TEMPAT.rental, '#4a55b8'); kotak(L.TEMPAT.pos, '#8a6a4a'); for (const q of Object.values(L.PUSAT)) kotak(q, q === L.SEKOLAH ? '#b8443a' : '#e9e2d2'); kotak(L.TEMPAT.musala, '#2f9e6b'); for (const [x, z] of [[244, -25], [244, -36.4], [281, -24], [282, -40], [244, -52], [280, -58]]) r(x, z, 24, 5, '#d9762e');
   }
   map(x: number, z: number, yaw: number, target: L.P2 | null, penanda: L.P2 | null) {
     const g = $<HTMLCanvasElement>('map').getContext('2d')!, k = 1.35, T = L.TERRAIN;

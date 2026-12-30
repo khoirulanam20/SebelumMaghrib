@@ -1,4 +1,4 @@
-import { BUDI, DESA, FIELD, HALTE, MALL, MELATI, PLACES, PUSAT, TEMPAT, TERRAIN, padaJalan, riverX, type P2 } from '../world/layout';
+import { BUDI, DESA, FIELD, HALTE, MELATI, PASAR, PLACES, PUSAT, TEMPAT, TERRAIN, padaJalan, riverX, type P2 } from '../world/layout';
 import type { Jalur } from '../world/jalur';
 import { setelan } from '../core/setelan';
 
@@ -12,8 +12,8 @@ const TINTA = '#35231f', KUNING = '#f7c93e', BIRU = '#2466ab', MERAH = '#d9382e'
 
 /** Nama tempat, yang penting lebih dulu: kalau tulisannya bertabrakan, yang belakangan disembunyikan. */
 const NAMA: [string, P2][] = [
-  ['Rumahmu', BUDI], ['Warung Bu Tini', TEMPAT.warung], ['Lapangan', FIELD], ['Mall Ceria', MALL], ['Balai desa', PUSAT.balai], ['Musala', TEMPAT.musala], ['SD Negeri', PUSAT.sd], ['Warnet', PUSAT.warnet],
-  ['Rental PS', TEMPAT.rental], ['Pos ronda', TEMPAT.pos], ['Halte', HALTE], ['Puskesmas', PUSAT.puskesmas], ['TK Melati', PUSAT.tk], ['KUD', PUSAT.kud], ['Rumah Engkong', PUSAT.engkong], ['Halte kota', PLACES.halteKota],
+  ['Rumahmu', BUDI], ['Warung Bu Tini', TEMPAT.warung], ['Lapangan', FIELD], ['Pasar Sukamaju', PASAR], ['Balai desa', PUSAT.balai], ['Musala', TEMPAT.musala], ['SD Negeri', PUSAT.sd], ['Warnet', PUSAT.warnet],
+  ['Rental PS', TEMPAT.rental], ['Pos ronda', TEMPAT.pos], ['Halte', HALTE], ['Puskesmas', PUSAT.puskesmas], ['TK Melati', PUSAT.tk], ['KUD', PUSAT.kud], ['Rumah Engkong', PUSAT.engkong], ['Halte pasar', PLACES.halteKota],
 ];
 const tengah = (j: Jalur, t: number): [P2, number] => { const a = padaJalan(j, j.panjang * t - 2), b = padaJalan(j, j.panjang * t + 2), r = Math.atan2(b.z - a.z, b.x - a.x); return [padaJalan(j, j.panjang * t), Math.abs(r) > Math.PI / 2 ? r + Math.PI : r]; };
 /** Nama jalan dan kali ditulis miring mengikuti arahnya. */

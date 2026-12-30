@@ -12,7 +12,7 @@ const PUTIH: V3 = [1, 1, 1], KACA = 0x8fd0e8, GELAP = 0x4a3324;
 const W = (h: number): V3 => new THREE.Color(h).toArray() as V3;
 
 /** Satu bangunan: semua ukuran dalam koordinat bangunan (x ke kanan, z ke depan). */
-class Gedung {
+export class Gedung {
   private M: THREE.Matrix4;
   constructor(readonly b: Builder, readonly t: L.Tapak) { this.M = new THREE.Matrix4().makeRotationY(t.rot).setPosition(t.x, 0, t.z); }
   private kirim(g: THREE.BufferGeometry, bahan: string, cat: V3) {

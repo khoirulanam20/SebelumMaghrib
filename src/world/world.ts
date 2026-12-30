@@ -5,9 +5,11 @@ import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
 import { cable, kampung } from './gang';
+import { aspal } from './aspal';
 import { BAHU, balok, jalan, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
-import { batang, gapura, pusat } from './pusat';
+import { pasar, tanahPasar } from './pasar';
+import { Gedung, batang, gapura, pusat } from './pusat';
 import * as V from './tumbuhan';
 
 const wind = { value: 0 };
@@ -47,7 +49,7 @@ function terrain() {
   g.rotateX(-Math.PI / 2); g.translate((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
   const grassA = new THREE.Color(0x7fa64e), grassB = new THREE.Color(0x678f43), grassC = new THREE.Color(0x9ab25c), sand = new THREE.Color(0xd0b98c), mud = new THREE.Color(0x7a5c3d),
-    dike = new THREE.Color(0x86a84c), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xc8a87a), yardB = new THREE.Color(0xb39068), tapak = new THREE.Color(0xd9c096);
+    dike = new THREE.Color(0x86a84c), becek = new THREE.Color(0x7d6549), yard = new THREE.Color(0xc8a87a), yardB = new THREE.Color(0xb39068), tapak = new THREE.Color(0xd9c096);
   const warna = (x: number, z: number, y: number) => {
     const pc = L.paddyCell(x, z);
     // rumput: tiga rona yang berbaur dalam bercak besar
@@ -57,13 +59,15 @@ function terrain() {
     if (rd < 11.5) c.lerp(sand, 1 - halus(9, 11.5, rd + goyah)).lerp(mud, rd < 9.5 ? Math.min(1, -y / 1.2) : 0);
     else if (pc) c.copy(mud).lerp(dike, 1 - halus(0.15, 0.7, pc.depth));
     else if (y < -0.03) c.lerp(sand, 0.8).lerp(mud, Math.min(1, -y / 0.5));
-    else if (x > L.CITY_X) c.copy(city);
     else {
       // tanah terbuka: halaman, bahu jalan, dan sekitar rumah. Bobotnya menurun halus ke rumput.
       let t = L.halamanUmum(x, z, 0.4 + goyah * 1.2) ? 1 : 0;
+      if (x > 84) t = Math.max(t, 1 - halus(0.5, 1.9, Math.abs(z) - L.RAYA.lebar / 2 + goyah));
+      const ps = x > L.CITY_X ? tanahPasar(x, z, goyah) : null; if (ps) t = Math.max(t, ps.tanah);
       t = Math.max(t, 1 - halus(0.5, 1.9, L.tepiJalan(x, z) + goyah), 1 - halus(2.2, 3.6, L.tepiMelati(x, z) + goyah), (1 - halus(1.2, 2.8, L.keSaluran(x, z) + goyah)) * 0.7);
       if (t < 1) for (const h of L.HOUSES) { const q = L.diTapak(h, 0, 2), dd = Math.hypot(x - q.x, (z - q.z) * 1.05); if (dd < 9) { t = Math.max(t, 1 - halus(5.6, 8, dd - goyah * 2)); if (t >= 1) break; } }
       if (t > 0) c.lerp(yardB.clone().lerp(yard, halus(-0.3, 0.4, n1)), t);
+      if (ps) c.lerp(becek, ps.becek);
       // gang tanah dan jalan setapak: tanah terinjak yang lebih terang, memudar di tepi dan ujungnya
       const jl = L.diJalan(x, z, (j) => j.jenis !== 'aspal' && j.jenis !== 'paving', true);
       if (jl) c.lerp(tapak, (1 - halus(-0.7, 0.35, jl.jarak - jl.jalur.lebar / 2 + goyah * 0.8)) * 0.8);
@@ -142,7 +146,7 @@ function tuft(blades: number, h: number, w: number, spread: number, ringan = fal
   return g;
 }
 /** Petak rumput dan padi, lengkap dan ringan. Letak helainya dipakai bersama. */
-const PETAK = 40, RUMPUT_JAUH = 18, hamparan: { x: number; z: number; dekat: THREE.Object3D; jauh: THREE.Object3D }[] = [];
+const PETAK = 40, RUMPUT_JAUH = 18, hamparan: { x: number; z: number; dekat: THREE.Object3D; jauh: THREE.Object3D; hilang: number }[] = [];
 function scatter(scene: THREE.Scene, bentuk: Parameters<typeof tuft>, pts: [number, number, number, number][], colors: number[], amount: number) {
   // dipisah per petak agar bagian yang tidak terlihat tidak digambar
   const groups = new Map<string, typeof pts>(), lengkap = tuft(...bentuk), ringan = tuft(bentuk[0], bentuk[1], bentuk[2], bentuk[3], true);
@@ -156,12 +160,12 @@ function scatter(scene: THREE.Scene, bentuk: Parameters<typeof tuft>, pts: [numb
     });
     const jauh = new THREE.InstancedMesh(ringan, mat, 0); jauh.count = list.length; jauh.instanceMatrix = im.instanceMatrix; jauh.instanceColor = im.instanceColor;
     for (const q of [im, jauh]) { q.receiveShadow = true; q.computeBoundingSphere(); scene.add(q); }
-    const [px, pz] = k.split(',').map((v) => (Number(v) + 0.5) * PETAK); hamparan.push({ x: px, z: pz, dekat: im, jauh });
+    const [px, pz] = k.split(',').map((v) => (Number(v) + 0.5) * PETAK); hamparan.push({ x: px, z: pz, dekat: im, jauh, hilang: bentuk[1] < 0.5 ? 120 : 260 });
   }
 }
-/** Rumput lengkap hanya di petak yang berjarak kurang dari RUMPUT_JAUH dari kamera. */
+/** Rumput lengkap hanya di petak yang berjarak kurang dari RUMPUT_JAUH dari kamera. Lebih jauh dari `hilang`, helainya lebih kecil dari satu piksel dan tidak digambar. */
 function pilihRumput(p: THREE.Vector3) {
-  for (const h of hamparan) { const d = Math.hypot(Math.max(0, Math.abs(p.x - h.x) - PETAK / 2), Math.max(0, Math.abs(p.z - h.z) - PETAK / 2)); h.dekat.visible = d < RUMPUT_JAUH; h.jauh.visible = !h.dekat.visible; }
+  for (const h of hamparan) { const d = Math.hypot(Math.max(0, Math.abs(p.x - h.x) - PETAK / 2), Math.max(0, Math.abs(p.z - h.z) - PETAK / 2)); h.dekat.visible = d < RUMPUT_JAUH; h.jauh.visible = !h.dekat.visible && d < h.hilang; }
 }
 
 export function buildWorld(scene: THREE.Scene) {
@@ -226,16 +230,12 @@ export function buildWorld(scene: THREE.Scene) {
   }
 
   // jalan
-  jalan(b);
+  jalan(b); aspal(scene);
   scene.add(...tambalan());
-  L.ROADS.forEach((s, k) => {
-    const y = 0.02 + k * 0.004;
-    b.box(s.w, 0.03, s.d, s.x, y, s.z, 0x5f646c);
-    const along = s.w > s.d, len = along ? s.w : s.d;
-    for (let t = -len / 2 + 3; t < len / 2; t += 7) b.box(along ? 2.6 : 0.16, 0.01, along ? 0.16 : 2.6, s.x + (along ? t : 0), y + 0.03, s.z + (along ? 0 : t), 0xf5f0dc);
-  });
   // jembatan
-  b.box(23, 0.35, 8.6, 72, -0.27, 0, 0x8d9299);
+  b.box(23, 0.35, 8.6, 72, -0.27, 0, 0x6f6c66);
+  // dek beton per petak; celah gelap di antaranya adalah siar muai
+  const dek = new Gedung(b, { x: 72, z: 0, rot: 0, w: 1, d: 1 }); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) dek.kotak('semen', 5.68, 0.02, 4.24, -8.625 + i * 5.75, 0.07, s * 2.14, [0.86 + (i % 2) * 0.06, 0.83 + (i % 2) * 0.05, 0.77], 3.1 + i * 0.4);
   for (const s of [-1, 1]) {
     b.box(23, 0.14, 0.2, 72, 1, s * 4.2, 0xe8534f); b.box(23, 0.12, 0.16, 72, 0.55, s * 4.2, 0xffffff);
     for (let x = 61; x <= 83; x += 2.2) b.box(0.24, 1.1, 0.24, x, 0, s * 4.2, 0xffffff);
@@ -246,7 +246,7 @@ export function buildWorld(scene: THREE.Scene) {
   // kampung
   kampung(b);
   pusat(b);
-  P.halte(b, L.HALTE.x, L.HALTE.z, L.HALTE.rot, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'HALTE MALL CERIA');
+  P.halte(b, L.HALTE.x, L.HALTE.z, L.HALTE.rot, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'PASAR SUKAMAJU');
   // gapura
   const gp = L.padaJalan(L.MELATI, 6.5);
   gapura(b, gp.x, gp.z, gp.rot + Math.PI);
@@ -278,15 +278,8 @@ export function buildWorld(scene: THREE.Scene) {
   // krat di teras rumah tokoh utama
   b.model('krat', -19.2, 0.3, -40.9, 0.2); b.at(-19.2, 0, -40.9, 0.2, () => b.collide(0.48, 0.38, 0, 0, 0.7));
 
-  // kota
-  P.mall(b, L.MALL.x, L.MALL.z);
-  const names = ['WARNET GALAXY', 'WARTEL MAJU', 'TOKO KASET', 'FOTO KILAT', 'APOTEK SEHAT', 'BAKSO PAK DE', 'SALON AYU', 'TOKO BUKU', 'ELEKTRONIK 99', 'SEPATU MURAH', 'PLAY VCD', 'ROTI ENAK'];
-  const cols = [0xf6c6a8, 0xbfe0d2, 0xf7e3a1, 0xc7cdee, 0xf2b7bd, 0xdfe8b6];
-  for (let i = 0; i < 12; i++) P.ruko(b, 207 + i * 7.6, 12.5, Math.PI, names[i], cols[i % 6], i);
-  for (let i = 0; i < 3; i++) P.ruko(b, 308.5 + i * 7.6, -12.5, 0, ['MARTABAK 88', 'TOKO MAS', 'OPTIK JELAS'][i], cols[(i + 2) % 6], i + 1);
-  for (const [x, z, w, h, d, c] of [[215, 38, 14, 24, 14, 0xe8b48f], [238, 42, 18, 34, 14, 0x9fc4d8], [264, 38, 16, 20, 16, 0xf0d9a4], [285, 44, 14, 42, 16, 0xb8b5dc], [318, 42, 18, 28, 16, 0xe9a9a0], [220, 78, 20, 40, 16, 0x9ccfc0], [250, 80, 18, 26, 18, 0xe8c9b0], [280, 82, 18, 50, 18, 0x93b4d6], [320, 80, 18, 36, 18, 0xf0d9a4], [214, -84, 16, 30, 16, 0xd6b6dc], [242, -86, 18, 44, 16, 0xe9b38f], [272, -84, 20, 32, 18, 0x9ccfc0], [320, -45, 18, 38, 20, 0x9fc4d8], [320, -84, 18, 26, 18, 0xf2b7bd]])
-    P.building(b, x, z, w, h, d, c, x + z);
-  for (let i = 0; i < 12; i++) { const x = 206 + i * 7.6; if (Math.abs(x - 262) > 9 && Math.abs(x - 244) > 4) P.tree(b, x, -10, i + 90, 0.75); }
+  // pasar kecamatan di timur
+  const ps = pasar(b, scene);
 
   // tiang listrik & kabel
   const tiang: { x: number; z: number; rot: number }[] = [];
@@ -296,7 +289,7 @@ export function buildWorld(scene: THREE.Scene) {
     if (simpang(L.DESA, q.x, q.z, 1.5) || Math.hypot(q.x - L.HALTE.x, q.z - L.HALTE.z) < 5) q = L.padaJalan(L.DESA, s + 6, L.DESA.lebar / 2 + 2.25);
     tiang.push(q);
   }
-  for (let x = 94; x < 335; x += 24) if (Math.abs(x - 300) > 5 && Math.abs(x - 198) > 5) tiang.push({ x, z: 5, rot: Math.PI / 2 });
+  for (let x = 94; x < 335; x += 24) tiang.push({ x, z: 5, rot: Math.PI / 2 });
   tiang.forEach((q, i) => {
     b.at(q.x, 0, q.z, q.rot + Math.PI / 2, () => P.pole(b, 0, 0));
     const o = tiang[i - 1]; if (!o) return;
@@ -352,6 +345,7 @@ export function buildWorld(scene: THREE.Scene) {
     if (Math.abs(x - L.riverX(z)) < 15 || dekatSawah(x, z, 2.5) || L.keSaluran(x, z) < 4.5 || noise(x * 0.6, z * 0.6 + 30) > 0.72) n++, grass.push([x, 0, z, 2.1 + r() * 1.1]);
   }
   for (let i = 0, n = 0; i < 6000 && n < 260; i++) { const x = -112 + r() * 302, z = -110 + r() * 220; if (noise(x * 0.9 - 20, z * 0.8) > 0.35 && bebas(x, z, 0.6) && L.tepiJalan(x, z) > 1.6) { V.bunga(b, x, z, i); n++; } }
+  grass.push(...ps.rumput);
   scatter(scene, [7, 0.3, 0.022, 0.13], grass, [0x7a9f48, 0x93ad58, 0x66893f, 0xa3a85c], 0.22);
 
   const rice: typeof grass = [], gold: typeof grass = [];
@@ -392,7 +386,7 @@ export function buildWorld(scene: THREE.Scene) {
   return {
     cloudMat: cm, mountainMats: [mt, mt2],
     update(dt: number, eye: THREE.Vector3) {
-      wind.value += dt; lap.update(wind.value); V.angin.value = wind.value; pilihVersi(eye); pilihRumput(eye);
+      wind.value += dt; lap.update(wind.value); ps.update(dt, eye); V.angin.value = wind.value; pilihVersi(eye); pilihRumput(eye);
       for (const c of clouds.children) { c.position.x += dt * 1.5; if (c.position.x > 560) c.position.x = -460; }
     },
   };

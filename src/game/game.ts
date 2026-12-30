@@ -138,8 +138,8 @@ export class Game implements Tuan {
     walk(W.bapak, rute('melati', 12, MELATI.panjang - 12, -1));
     walk(W.ibuPasar, rute('kebon', 4, jalur('kebon').panjang - 4, 0.3));
     walk(W.anakBola, [{ x: -50, z: 38 }, { x: -44, z: 60 }, { x: -30, z: 64 }]);
-    walk(W.orangKota, [{ x: 210, z: -5.2 }, { x: 292, z: -5.2 }]);
-    walk(W.ibuKota, [{ x: 262, z: -16 }, { x: 256, z: -32 }, { x: 272, z: -48 }, { x: 276, z: -28 }]);
+    walk(W.orangKota, [{ x: 214, z: -4.1 }, { x: 292, z: -4.1 }]);
+    walk(W.ibuKota, [{ x: 262, z: -16 }, { x: 262, z: -30.7 }, { x: 238, z: -30.7 }, { x: 261, z: -30.7 }, { x: 261, z: -44 }, { x: 262, z: -30.7 }]);
   }
 
   private setupSpots() {

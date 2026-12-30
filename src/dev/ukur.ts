@@ -5,7 +5,7 @@ import { benda, meshUji } from '../render/kumpulan';
 import { occluders } from '../render/occlusion';
 import type { NamaRuang } from '../world/layout';
 import { DENAH, titikRuang } from '../world/ruang';
-import { DESA, FIELD, LURUS, MALL, MELATI, PLACES, padaJalan, riverX, type P2 } from '../world/layout';
+import { DESA, FIELD, LURUS, MELATI, PASAR, PLACES, padaJalan, riverX, type P2 } from '../world/layout';
 
 type Titik = [P2, number, number, NamaRuang?];
 /** Titik uji tetap: tempat pemain, arah kamera (yaw), kemiringannya, dan ruangannya kalau di dalam. */
@@ -14,7 +14,7 @@ const titik = (): Record<string, Titik> => {
   return {
     'depan rumah': [{ x: PLACES.rumah.x, z: PLACES.rumah.z + 2 }, 0, 0.25], 'tengah gang': [j, Math.PI / 2, 0.25], 'mulut gang': [m, Math.PI, 0.25],
     'depan warung': [PLACES.warung, 0.4, 0.25], 'jalan desa': [d, Math.PI / 2, 0.25], lapangan: [{ x: FIELD.x + 14, z: FIELD.z - 16 }, Math.PI, 0.3], kali: [{ x: riverX(26) - 7, z: 26 }, -Math.PI / 2, 0.25],
-    sawah: [{ x: 90, z: 3 }, -Math.PI / 2, 0.25], 'depan mall': [{ x: 244, z: -5 }, 0, 0.2], 'dalam mall': [{ x: MALL.x, z: MALL.z + 8 }, 0, 0.2], 'jalan kota': [{ x: 215, z: 0 }, -Math.PI / 2, 0.2], ruko: [{ x: 230, z: 4 }, Math.PI, 0.2],
+    sawah: [{ x: 90, z: 3 }, -Math.PI / 2, 0.25], 'depan pasar': [{ x: 244, z: -5 }, 0, 0.2], 'dalam pasar': [{ x: PASAR.x, z: -30.5 }, 0, 0.2], 'jalan pasar': [{ x: 215, z: 0 }, -Math.PI / 2, 0.2], ruko: [{ x: 230, z: 4 }, Math.PI, 0.2],
     'dalam rumah': [titikRuang('rumah', [0, -0.6]), DENAH.rumah.tapak.rot, 0.3, 'rumah'], 'dalam musala': [titikRuang('musala', [0, 0]), DENAH.musala.tapak.rot, 0.3, 'musala'],
   };
 };

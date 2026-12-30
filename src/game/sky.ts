@@ -41,7 +41,7 @@ export class Sky {
     this.dome.renderOrder = -1;
     scene.fog = new THREE.Fog(0xffffff, 110, 520);
     scene.add(this.sun, this.sun.target, this.hemi, this.dome);
-    for (const [x, y, z] of [[PLACES.warung.x, 2.6, PLACES.warung.z], [-22, 2.6, -37], [262, 7.5, -36], [246, 5, -44], [280, 5, -44]]) { const l = new THREE.PointLight(0xffdca0, 0, 26, 1.4); l.position.set(x, y, z); scene.add(l); this.lamps.push(l); }
+    for (const [x, y, z] of [[PLACES.warung.x, 2.6, PLACES.warung.z], [-22, 2.6, -37], [262, 3.2, -30], [244, 2.6, -47], [282, 2.6, -53]]) { const l = new THREE.PointLight(0xffdca0, 0, 26, 1.4); l.position.set(x, y, z); scene.add(l); this.lamps.push(l); }
   }
   /** Ukuran peta bayangan; 0 mematikan bayangan. */
   bayangan(n: number) {
@@ -65,6 +65,6 @@ export class Sky {
     this.w.cloudMat.color.set(0xffffff).lerp(this.u.bot.value, 0.15 + night * 0.65);
     this.w.mountainMats.forEach((m, k) => m.color.set(k ? 0xa9cbe2 : 0x8fb7d6).lerp(this.u.bot.value, 0.15 + k * 0.2).multiplyScalar(1 - night * 0.45));
     this.hemi.color.set(0xffffff).lerp(new THREE.Color(0x8ea6ff), night * 0.6);
-    this.lamps.forEach((l, k) => (l.intensity = k > 1 ? 26 : night * 30));
+    this.lamps.forEach((l, k) => (l.intensity = night * (k > 1 ? 18 : 30)));
   }
 }

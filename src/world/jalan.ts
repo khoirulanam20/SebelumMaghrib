@@ -33,7 +33,7 @@ function potong(s0: number, s1: number, fn: (a: number, b: number, x: number, z:
   const n = Math.max(1, Math.ceil((s1 - s0) / 20));
   for (let i = 0; i < n; i++) { const a = s0 + ((s1 - s0) * i) / n, b = s0 + ((s1 - s0) * (i + 1)) / n, m = L.padaJalan(j, (a + b) / 2); fn(a, b, m.x, m.z); }
 }
-/** Pita berwarna polos (tanah, aspal, air). */
+/** Pita berwarna polos (air). */
 function polos(b: Builder, j: Jalur, s0: number, s1: number, profil: Titik[], warna: number, langkah = 1) {
   potong(s0, s1, (a, c, x, z) => b.add(pita(j, a, c, langkah, profil, () => [0, 0]).translate(-x, 0, -z), warna, x, 0, z), j);
 }
@@ -51,24 +51,15 @@ export function balok(b: Builder, p: { x: number; z: number; rot: number }, leba
 
 /** Tambalan tanah di tepi selokan, dalam koordinat dunia. */
 export const BAHU: THREE.BufferGeometry[] = [];
-const AIR = 0x6fa9ad, ASPAL = 0x5f646c, GARIS = 0xf5f0dc;
+const AIR = 0x6fa9ad;
 /** Ada jalan lain di titik ini: di situ kanstin dan rumput tepi jalan terputus. */
 export const simpang = (j: Jalur, x: number, z: number, lebih = 0.3) => L.JALUR.some((o) => o !== j && (L.diJalan(x, z, (q) => q === o)?.jarak ?? 99) < o.lebar / 2 + lebih);
 
-/** Semua jalan kampung: aspal jalan desa, paving dan selokan Gang Melati, serta gang tanah. */
-export function jalan(b: Builder) {
-  for (const j of L.JALUR) {
-    const h = j.lebar / 2, y = L.TINGGI_JALAN[j.jenis];
-    if (j.jenis === 'aspal') {
-      // berhenti di jembatan; dari sana disambung jalan kota
-      const akhir = j.s[j.x.findIndex((x) => x > 65)] ?? j.panjang;
-      polos(b, j, 0, akhir, [[-h, y - 0.005], [h, y - 0.005]], ASPAL);
-      for (let s = 3; s < akhir - 2; s += 7) { const p = L.padaJalan(j, s); b.at(p.x, 0, p.z, p.rot, () => b.box(0.16, 0.01, 2.6, 0, y, 0, GARIS)); }
-    }
-    // gang tanah dan jalan setapak tidak punya pita sendiri: warnanya dilukis ke tanah (world.ts) supaya tepi dan ujungnya membaur
-  }
-  melati(b);
-}
+/**
+ * Jalan kampung yang bermodel: paving dan selokan Gang Melati. Aspal jalan desa ada di aspal.ts.
+ * Gang tanah dan jalan setapak tidak punya pita sendiri: warnanya dilukis ke tanah (world.ts) supaya tepi dan ujungnya membaur.
+ */
+export function jalan(b: Builder) { melati(b); }
 
 function melati(b: Builder) {
   const j = L.MELATI, h = j.lebar / 2, S = L.SELOKAN, LR = L.LURUS;
