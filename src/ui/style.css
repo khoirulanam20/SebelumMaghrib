@@ -66,7 +66,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #menu .kaki { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 14px; }
 #menu .daftar, #menu .rak { display: flex; flex-direction: column; gap: 9px; }
 #menu .baris { display: flex; gap: 9px; } #menu .kaleng { flex: 1; text-align: left; }
-#menu .kaleng > span, #menu .kaleng > span > * { display: block; } #menu .kaleng b { font-weight: 800; color: var(--blue); } #menu .kaleng.rusak b { color: #a3221a; }
+#menu .kaleng > span, #menu .kaleng > span > * { display: block; } #menu .kaleng b { font-weight: 800; color: var(--blue); } #menu .kaleng.rusak b { color: #a3221a; } #menu .kaleng.lama b { color: #7a5c3e; }
 #menu .gulung { overflow-y: auto; min-height: 0; padding: 4px 8px 4px 4px; }
 #menu .atur { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 3px 0; flex-wrap: wrap; }
 #menu .atur button { padding: 2px 12px; border-width: 2px; border-radius: 9px; }

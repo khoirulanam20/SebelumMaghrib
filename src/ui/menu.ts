@@ -1,7 +1,7 @@
 import { KALENG, buka, hapus, terakhir, type Kaleng, type Simpanan } from '../core/simpan';
 import { BAWAAN, NAMA_AKSI, UKURAN_TEKS, bolehDipakai, pasangTombol, setelan, tulisanTombol, ubah, type Aksi, type Setelan } from '../core/setelan';
 import { rupiah, type GameState } from '../game/state';
-import { MISI, berjalan, langkah, ringkas, tawaran, type Tokoh } from '../game/misi';
+import { MISI, TOKOH, berjalan, catatan, ringkas, tawaran, tugasKini } from '../game/misi';
 import { el, tombol, type Anak } from './elemen';
 import { Cermin } from './cermin';
 import type { Panggung } from './panggung';
@@ -70,7 +70,7 @@ export class Menu {
 
   utama() {
     const t = terakhir(), ini = () => this.utama(), isi = el('div', 'judul');
-    const h = el('h1'); h.append('Bocil', el('br'), 'Simulator'); isi.append(h, el('p', '', 'Liburan sekolah, awal 2000-an. Uang jajan pas-pasan, kampung luas, dan magrib harus sudah di rumah.'));
+    const h = el('h1'); h.append('Sebelum', el('br'), 'Magrib'); isi.append(h, el('p', '', 'Liburan sekolah, awal 2000-an. Uang jajan pas-pasan, kampung luas, dan magrib harus sudah di rumah.'));
     if (t) isi.append(tombol('Lanjutkan', () => this.g.mulai(t.k, t.data), 'pokok'), el('small', '', `Kaleng ${t.k} · Hari ${t.data.s.day} · ${ringkas(t.data.s).judul}`));
     isi.append(tombol('Main Baru', () => this.kaleng('baru', ini), t ? '' : 'pokok'));
     if (KALENG.some((k) => buka(k).jenis !== 'kosong')) isi.append(tombol('Pilih Kaleng', () => this.kaleng('muat', ini)));
@@ -125,14 +125,14 @@ export class Menu {
       const semua = berjalan(s), dilacak = semua[0];
       for (const id of semua) {
         const m = MISI[id], b = tombol(id === dilacak ? 'Dilacak' : 'Lacak', () => { this.g.lacak(id); this.buku(balik); }); b.setAttribute('aria-pressed', String(id === dilacak)); b.setAttribute('aria-label', `Lacak ${m.judul}`);
-        isi.append(el('div', 'tugas', el('div', '', el('h3', '', m.judul), el('small', '', m.bab ? 'Cerita utama' : 'Sampingan'), el('p', '', langkah(s, id)!.tugas(s))), b));
+        isi.append(el('div', 'tugas', el('div', '', el('h3', '', m.judul), el('small', '', m.bab ? 'Cerita utama' : 'Sampingan'), el('p', '', tugasKini(s, id).tugas)), b));
       }
       if (!semua.length) isi.append(el('p', '', 'Tidak ada tugas. Main sepuasnya!'));
-      const minta = (['Ibu', 'Udin', 'Siti', 'Bu Tini', 'Pak RT'] as Tokoh[]).filter((t) => tawaran(s, t));
+      const minta = TOKOH.filter((t) => tawaran(s, t));
       if (minta.length) isi.append(el('p', 'bisik', `${minta.join(' dan ')} sepertinya butuh bantuan. Coba disapa.`));
     } else {
       const c = Object.entries(s.tamat).reverse();
-      for (const [id, hari] of c) isi.append(el('article', 'catatan', coretan(MISI[id].gambar), el('div', '', el('h3', '', `Hari ${hari}: ${MISI[id].judul}`), el('p', 'tangan', MISI[id].catatan))));
+      for (const [id, hari] of c) isi.append(el('article', 'catatan', coretan(MISI[id].gambar), el('div', '', el('h3', '', `Hari ${hari}: ${MISI[id].judul}`), el('p', 'tangan', catatan(s, id)))));
       if (!c.length) isi.append(el('p', 'tangan', 'Masih kosong. Nanti kuisi kalau ada yang seru.'));
     }
     const h = this.halaman('Buku Tulis', balik, pilih, isi); h.classList.add('tulis');
@@ -153,12 +153,12 @@ export class Menu {
       const i = buka(k), d = i.jenis === 'isi' ? i.data : null;
       const teks = el('span', '', el('b', '', `Kaleng ${k}`));
       if (d) teks.append(el('span', '', `Hari ${d.s.day} · ${ringkas(d.s).judul} · ${rupiah(d.s.money)}`), el('small', '', `Main ${lamaMain(d.lama)} · ${tanggal(d.waktu)}`));
-      else teks.append(el('span', '', i.jenis === 'rusak' ? i.sebab : 'Kosong'));
+      else teks.append(el('span', '', 'sebab' in i ? i.sebab : 'Kosong'));
       const b = tombol(teks, () => {
         if (mode === 'muat') return this.g.mulai(k, d);
         const baru = () => this.cermin(BAWAAN_AKU.laki, (a) => this.g.mulai(k, null, a), ['Kembali', ini]);
         if (i.jenis === 'kosong') return baru();
-        this.tanya(`Kaleng ${k} sudah ada isinya. Kalau dipakai untuk main baru, isi lamanya hilang dan tidak bisa dikembalikan.`, 'Timpa', baru, ini);
+        this.tanya(`Kaleng ${k} ${i.jenis === 'lama' ? 'berisi cerita lama' : 'sudah ada isinya'}. Kalau dipakai untuk main baru, isi lamanya hilang dan tidak bisa dikembalikan.`, 'Timpa', baru, ini);
       }, `kaleng ${i.jenis}`);
       b.disabled = mode === 'muat' && !d;
       const baris = el('div', 'baris', b);
@@ -209,6 +209,6 @@ export class Menu {
       el('h3', '', 'Tombol'), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
   }
   private kredit(balik: () => void) {
-    this.tampil(this.halaman('Kredit', balik, el('p', '', 'Bocil Simulator, prototipe kampung.'), el('p', '', 'Dibuat dengan Three.js. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.'), el('p', '', 'Efek suara dibuat dengan ElevenLabs. Rekaman adzan oleh 3bagbrew di Freesound, lisensi CC0.')), balik);
+    this.tampil(this.halaman('Kredit', balik, el('p', '', 'Sebelum Magrib, prototipe kampung.'), el('p', '', 'Dibuat dengan Three.js. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.'), el('p', '', 'Efek suara dibuat dengan ElevenLabs. Rekaman adzan oleh 3bagbrew di Freesound, lisensi CC0.')), balik);
   }
 }

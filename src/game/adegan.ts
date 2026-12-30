@@ -1,12 +1,12 @@
 import { BUDI, DESA, MALL, PLACES, TEMPAT, padaJalan } from '../world/layout';
-import type { Kata } from './misi';
+import type { Ucapan } from './misi';
 
 // Cutscene sebagai data: tiap bidikan bergerak dari `dari` ke `ke` sambil melihat ke `lihat`.
 export type P3 = [x: number, y: number, z: number];
 export interface Bidikan {
   dari: P3; ke?: P3; lihat: P3; lihatKe?: P3;
   /** Lama gerakan kamera (detik). Kalau ada `kata`, bidikan menunggu sampai semuanya dibaca. */
-  lama: number; kata?: Kata[];
+  lama: number; kata?: Ucapan;
 }
 const d = padaJalan(DESA, DESA.panjang * 0.3), w = TEMPAT.warung, u = PLACES.udin, i = PLACES.ibu, r = PLACES.rumah;
 export const ADEGAN: Record<string, Bidikan[]> = {

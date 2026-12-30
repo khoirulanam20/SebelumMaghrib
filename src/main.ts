@@ -23,7 +23,10 @@ const query = new URLSearchParams(location.search);
 if (import.meta.env.DEV && query.has('pratinjau')) {
   if (query.get('pratinjau') === 'peta') (await import('./dev/peta')).peta(); else if (query.get('pratinjau') === 'suara') (await import('./dev/suara')).suara(); else { const { preview } = await import('./dev/preview'); preview(renderer, query); }
   loading.remove(); document.getElementById('hud')!.hidden = true;
-} else start();
+} else {
+  if (import.meta.env.DEV && query.get('cerita') === 'contoh') (await import('./dev/contoh')).pasangContoh();
+  start();
+}
 
 function start() {
   const game = new Game(canvas), culling = new Culling(game.scene, game.sky.sun, [game.player.char.root]);

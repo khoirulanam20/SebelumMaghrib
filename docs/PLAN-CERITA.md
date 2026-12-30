@@ -2,7 +2,7 @@
 
 Memindahkan [CERITA.md](CERITA.md) ke game: 12 misi utama, 10 misi sampingan, timbangan, dan 3 ending. Menggantikan Paket 3 di [PLAN-RDR2-LOKAL.md](PLAN-RDR2-LOKAL.md).
 
-**Status:** rencana, belum ada kode yang ditulis. Setiap tahap dimulai setelah kamu setuju.
+**Status:** Tahap 1 selesai dibuat (30 Desember 2026), menunggu penilaianmu. Setiap tahap dimulai setelah kamu setuju.
 
 ## Yang sudah bisa dipakai
 
@@ -11,7 +11,7 @@ Memindahkan [CERITA.md](CERITA.md) ke game: 12 misi utama, 10 misi sampingan, ti
 | Misi berbasis data (`misi.ts`) | Langkah lurus, misi sampingan, tugas, penanda, checkpoint |
 | Dialog dan kamera dialog | Sudah ada. Pilihan bernomor sampai 4 muat untuk semua misi |
 | Cutscene (`adegan.ts`), kartu bab, Buku Tulis | Sudah ada, tinggal diisi |
-| Simpan di tiga kaleng | Versi 2 |
+| Simpan di tiga kaleng | Versi 3 |
 | Mancing, masak, tangkap yuyu, gol, mall, angkot | Sudah ada |
 | Pemeriksa `npm run cek-misi` | Lolos semua pada 30 Desember 2026 |
 
@@ -85,6 +85,13 @@ Asal setiap rekaman dicatat di `public/suara/SUMBER.md`.
 - jalan, lari, belok, berhenti, tanjakan, dan semua permukaan sudah dicoba di browser dan disetujui.
 
 ## Tahap 1: Sistem cerita
+
+**Status: selesai dibuat.** Mencobanya: buka `http://localhost:5180/?cerita=contoh`. Misi contoh memakai kaleng terpisah, jadi kaleng pemain tidak tersentuh, dan tidak ikut ke versi rilis.
+
+- Aturannya ada di `timbangan.ts`, `hari.ts`, `tokoh.ts`, dan `misi.ts`; misi contohnya di `dev/contoh.ts`.
+- Cerita di permainan biasa masih quest prototipe. Quest itu tidak punya hari, jadi tanggalnya selalu maju.
+- Yang memanggil dan mencari Farel masih Ibu. Gantinya satu baris (`ORANG_RUMAH`) saat Mbah dibuat di Tahap 2.
+- Dicari dengan senter baru berupa pilihan dialog. Adegannya, warga lain yang ikut pulang, dan Mbah yang menunggu di pintu dibuat di Tahap 2.
 
 Tanpa cerita baru dulu. Semua aturan ditulis sebagai data dan fungsi murni tanpa Three.js, supaya bisa diperiksa tanpa browser dan nanti dipakai multiplayer.
 

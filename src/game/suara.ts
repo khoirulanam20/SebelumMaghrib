@@ -3,8 +3,8 @@ import type { Player } from '../actors/player';
 import { FIELD, PINTU_AIR, RIVER_WATER, SALURAN, SALURAN_AIR, TEMPAT, diTapak, paddyCell, riverX } from '../world/layout';
 import { dekatDi, titikPada } from '../world/jalur.ts';
 
-/** Jam adzan. Hari bermain hanya sampai HOME_BY, jadi Subuh dan Isya belum terdengar. */
-export const JADWAL = { Subuh: 4.5, Dzuhur: 11.9, Ashar: 15.2, Magrib: 17.85, Isya: 19.05 };
+/** Jam adzan. Hari bermain dari 06.30 sampai 23.00 (hari.ts), jadi Subuh tidak terdengar. */
+export const JADWAL = { Subuh: 4.5, Dzuhur: 11.9, Ashar: 15.2, Magrib: 17.75, Isya: 19.05 };
 /** Lompatan jam yang masih memicu adzan: main PS (0,5) dan naik angkot (0,25). */
 const LOMPATAN = 0.6;
 const TOA = { ...diTapak(TEMPAT.musala, 5.35, -3.3), y: 6.55 };

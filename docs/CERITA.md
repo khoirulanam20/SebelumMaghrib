@@ -1,4 +1,4 @@
-# Bocil Simulator, Chapter 1: Liburan di Rumah Mbah
+# Sebelum Magrib, Chapter 1: Liburan di Rumah Mbah
 
 Naskah acuan Chapter 1. Cerita sebelumnya tersimpan di [arsip/CERITA-LAMA.md](arsip/CERITA-LAMA.md).
 
