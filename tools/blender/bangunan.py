@@ -794,10 +794,15 @@ def tembok_rendah(r, L=3.0, h=1.0, seed=0):
     nu, z = int(L / .3), .09
     r.lempeng((-L / 2, 0, z), (L / 2, 0, z), (L / 2, h, z), (-L / 2, h, z), nu, 5, 'bata', uv)
     r.lempeng((L / 2, 0, -z), (-L / 2, 0, -z), (-L / 2, h, -z), (L / 2, h, -z), nu, 5, 'bata', uv)
-    for s in (-1, 1):
-        r.kotak((s * (L / 2 - .02), h / 2 + .02, 0), (.24, h + .1, .25), 'bata', 1.0, .02, skala=4)
-        r.kotak((s * (L / 2 - .02), h + .11, 0), (.32, .09, .33), 'semen', 1.05, .025)
+    # satu pilar saja, di ujung kiri: pilar kanan milik tembok sebelahnya. Dua pilar yang bertumpuk membuat permukaannya berkedip
+    pilar_tembok(r, -L / 2, h)
     r.kotak((0, h + .03, 0), (L - .2, .08, .26), 'semen', 1.02, .025)
+
+
+def pilar_tembok(r, x=0.0, h=1.0):
+    """Pilar tembok rendah. Dipasang sendiri di ujung kanan deretan tembok."""
+    r.kotak((x, h / 2 + .02, 0), (.24, h + .1, .25), 'bata', 1.0, .02, skala=4)
+    r.kotak((x, h + .11, 0), (.32, .09, .33), 'semen', 1.05, .025)
 
 
 def tiang_listrik(r, lampu=True):

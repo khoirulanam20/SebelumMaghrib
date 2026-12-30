@@ -47,6 +47,7 @@ function yards(b: Builder) {
       if (h.x === -22 && !north) continue; // seberang rumah Budi diatur sendiri
       if (!north && kind !== 1) for (const d of [3.5, 6.5]) {
         b.prop(d > 4 ? 'tembok2' : 'tembok', h.x + s * d, 0, z); b.at(h.x + s * d, 0, z, 0, () => b.collide(3, 0.26, 0, 0, 1.05));
+        if (d > 4) b.prop('tembok_ujung', h.x + (s > 0 ? 8 : -2), 0, z);
       } else { const a = h.x + s * 1.9, c = h.x + s * 6.7; fence(b, kind === 2 ? BAMBU : KAYU, Math.min(a, c), z, Math.max(a, c), z); }
       b.prop(i % 2 ? 'pot2' : 'pot1', h.x + s * 2.3, 0, z + (north ? 0.36 : -0.36), i, 1.05); b.prop('pot3', h.x + s * 5, 0, z + (north ? 0.36 : -0.36), i * 2);
     }
@@ -60,6 +61,7 @@ function yardBudi(b: Builder) {
     b.prop(Math.round(x) % 2 ? 'tembok' : 'tembok2', x, 0, -31.35);
     b.at(x, 0, -31.35, 0, () => b.collide(3, 0.26, 0, 0, 1.05));
   }
+  for (const x of [-23.9, -11.1]) b.prop('tembok_ujung', x, 0, -31.35);
   const pots: [string, number, number, number][] = [
     ['pot1', -30.4, -31.03, 1], ['pot2', -30.0, -31.0, 1], ['pot3', -26.6, -31.72, 1], ['pot2', -26.15, -31.74, 1.05], ['pot1', -17.4, -31.74, 1],
     ['pot2', -17.0, -31.72, 0.9], ['pot3', -13.8, -31.72, 0.95], ['pot2', -24.2, -36.9, 1], ['pot3', -19.75, -36.9, 0.9], ['pot1', -33.0, -31.72, 1.1],

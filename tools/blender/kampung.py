@@ -247,6 +247,7 @@ else:
     buat('pagar_kayu', pagar_kayu, ao=0, ringan=True)
     buat('tembok', tembok_rendah, 3.0, 1.0, 0)
     buat('tembok2', tembok_rendah, 3.0, .95, 1)
+    buat('tembok_ujung', pilar_tembok)
     for i, (j, c, s) in enumerate(((0, '#5b97c4', 1.2), (1, '#d4574a', 1.1), (2, '#e3b13e', 1.35))):
         buat(f'pot{i + 1}', pot, j, c, s)
 

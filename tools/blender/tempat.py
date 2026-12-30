@@ -222,7 +222,9 @@ def rumah_c(r):
     r.pada((X + .03, LT, -1.55), lambda: pintu(r, .84, 1.85, False, False), np.pi / 2)
     r.pada((-X - .03, LT + 1.25, -.9), lambda: jendela(r, .85, 1.0, .1), -np.pi / 2)
     # tangga samping
-    a, b = V(0, y0 * .2, 2.45), V(0, LT - .04, -.75)
+    # alas semen di bawah tangga, sedikit lebih rendah dari lantai supaya permukaannya tidak bertumpuk
+    r.kotak((X + .825, y0 / 2 - .045, .3), (.65, y0 + .05, 5.3), 'semen', .9)
+    a, b = V(0, y0 - .02, 2.45), V(0, LT - .04, -.75)
     for x in (X + .14, X + .98):
         r.balok(a + V(x, 0, 0), b + V(x, 0, 0), .2, .06, 'kayu', .82)
         r.balok(a + V(x, .85, 0), b + V(x, .85, 0), .06, .07, 'kayu', .9)
