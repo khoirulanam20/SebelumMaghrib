@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Builder } from './builder';
-import { BUDI, HOUSES, LURUS, MELATI, POTONGAN, SELOKAN, TEMPAT, TUTUP, diTapak, padaJalan, tepiJalan, tertutup, type HouseDef } from './layout';
-import { dekatDi } from './jalur.ts';
+import { BUDI, HOUSES, JALUR, LURUS, MELATI, POTONGAN, SELOKAN, TEMPAT, TUTUP, diTapak, padaJalan, tepiJalan, tertutup, type HouseDef } from './layout';
+import { terdekat } from './jalur.ts';
 import * as P from './props';
 import { simpang } from './jalan';
 
@@ -45,23 +45,25 @@ function house(b: Builder, h: HouseDef, i: number) {
   });
 }
 
-/** Kaveling rumah di Gang Melati: pagar depan yang mengikuti lengkung gang dan berbeda tiap rumah, serta kebun di belakang. */
+/** Kaveling tiap rumah: pagar depan yang mengikuti lengkung jalannya dan berbeda tiap rumah, serta kebun di belakang. */
 function kaveling(b: Builder) {
-  const j = MELATI, h = j.lebar / 2, kosong = (x: number, z: number, m: number) => tepiJalan(x, z) > m && !tertutup(x, z, m);
-  // letak pintu tiap rumah di sepanjang gang, dan di sisi mana
-  const depan = HOUSES.map((q, i) => { const d = diTapak(q, 0, q.d / 2 + 1), m = dekatDi(j, d.x, d.z), p = padaJalan(j, m.s); return { i, s: m.s, kanan: (d.x - p.x) * p.nx + (d.z - p.z) * p.nz > 0, dekat: m.jarak < 13 }; }).filter((q) => q.dekat);
+  const kosong = (x: number, z: number, m: number) => tepiJalan(x, z) > m && !tertutup(x, z, m);
+  // jalan di depan tiap rumah, letak pintunya di sepanjang jalan itu, dan di sisi mana
+  const depan = HOUSES.map((q, i) => { const d = diTapak(q, 0, q.d / 2 + 1), m = terdekat(JALUR, d.x, d.z), p = padaJalan(m.jalur, m.s); return { i, j: m.jalur, s: m.s, kanan: (d.x - p.x) * p.nx + (d.z - p.z) * p.nz > 0, dekat: m.jarak < 13 && m.jalur.jenis !== 'aspal' }; }).filter((q) => q.dekat);
   for (const r of depan) {
+    const j = r.j, h = j.lebar / 2, gang = j === MELATI;
     // rumah Budi dan dua rumah di seberangnya sudah punya pagar sendiri (yardBudi)
-    if (r.i === 0 || (!r.kanan && r.s > LURUS.dari - 3 && r.s < LURUS.sampai + 3)) continue;
-    const tetangga = depan.filter((o) => o !== r && o.kanan === r.kanan), batas = (arah: number) => Math.min(6.6, ...tetangga.filter((o) => (o.s - r.s) * arah > 0).map((o) => Math.abs(o.s - r.s) / 2));
-    const sisi = r.kanan ? SELOKAN.luar + 0.35 : -h - 0.65, jenis = r.i % 5, L = jenis === 1 ? 3 : 2.4;
+    if (r.i === 0 || (gang && !r.kanan && r.s > LURUS.dari - 3 && r.s < LURUS.sampai + 3)) continue;
+    const tetangga = depan.filter((o) => o !== r && o.j === j && o.kanan === r.kanan), batas = (arah: number) => Math.min(6.6, arah > 0 ? j.panjang - r.s - 1 : r.s - 1, ...tetangga.filter((o) => (o.s - r.s) * arah > 0).map((o) => Math.abs(o.s - r.s) / 2));
+    // di gang tanah tidak ada tembok: pagarnya bambu, kayu, atau tanaman
+    const sisi = gang && r.kanan ? SELOKAN.luar + 0.35 : (r.kanan ? 1 : -1) * (h + 0.65), jenis = gang ? r.i % 5 : [0, 3, 2, 4, 3][r.i % 5], L = jenis === 1 ? 3 : 2.4, ke = r.kanan ? 1 : -1;
     for (const arah of [-1, 1]) {
       // dua ruas pagar, masing-masing mulai dari tepi pintu pagar
       const n = jenis === 4 ? 0 : Math.floor((batas(arah) - 1.4) / L);
       let ujung: ReturnType<typeof padaJalan> | null = null;
       for (let k = 0; k < n; k++) {
         const a = padaJalan(j, r.s + arah * (1.4 + k * L), sisi), c = padaJalan(j, r.s + arah * (1.4 + (k + 1) * L), sisi), x = (a.x + c.x) / 2, z = (a.z + c.z) / 2;
-        if (simpang(j, x, z, 1) || simpang(j, c.x, c.z, 0.6) || tertutup(x, z, 0.5)) break;
+        if (simpang(j, x, z, 1) || simpang(j, c.x, c.z, 0.6) || tertutup(x, z, 0.5) || tertutup(c.x, c.z, 0.3)) break;
         if (jenis === 1) {
           const rot = -Math.atan2(c.z - a.z, c.x - a.x);
           b.prop(k % 2 ? 'tembok2' : 'tembok', x, 0, z, rot); b.at(x, 0, z, rot, () => b.collide(L, 0.26, 0, 0, 1.05)); ujung = c;
@@ -69,7 +71,7 @@ function kaveling(b: Builder) {
         else fence(b, jenis === 0 ? BAMBU : ['pagar_kayu'], a.x, a.z, c.x, c.z);
       }
       if (ujung) b.prop('tembok_ujung', ujung.x, 0, ujung.z);
-      const pot = padaJalan(j, r.s + arah * 1.75, sisi + (r.kanan ? 0.45 : -0.45));
+      const pot = padaJalan(j, r.s + arah * 1.75, sisi + ke * 0.45);
       if (kosong(pot.x, pot.z, 0.3)) b.prop(['pot1', 'pot2', 'pot3'][(r.i + (arah > 0 ? 1 : 0)) % 3], pot.x, 0.02, pot.z, r.i * 1.7, 1.05);
     }
   }
@@ -81,7 +83,7 @@ function kaveling(b: Builder) {
   });
   // penanda di belokan: pohon besar di sisi luar tikungan
   for (const [s, o] of [[30, -1], [84, 1], [103, -1], [122, 1], [141, -1]]) {
-    const p = padaJalan(j, s, o * (h + 3.4)); if (!kosong(p.x, p.z, 1.6)) continue;
+    const p = padaJalan(MELATI, s, o * (MELATI.lebar / 2 + 3.4)); if (!kosong(p.x, p.z, 1.6)) continue;
     b.prop('pohon', p.x, 0, p.z, s, 1.55); b.at(p.x, 0, p.z, 0, () => b.collide(0.85, 0.85, 0, 0, 2));
   }
 }

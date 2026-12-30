@@ -105,9 +105,11 @@ const tapak = (nama: string): Tapak => { const b = D.bangunan.find((q) => q.nama
 export type HouseKind = 'rumah' | 'rumah_a' | 'rumah_a2' | 'rumah_b' | 'rumah_b2' | 'rumah_c';
 export interface HouseDef extends Tapak { kind: HouseKind }
 export const BUDI: HouseDef = { ...tapak('Rumah Budi'), kind: 'rumah' };
-// Baru rumah di Gang Melati (Warga 1 sampai 13) yang berdiri. Kaveling lain menyusul di tahap D.
+// Warga 1 sampai 13 di Gang Melati, sisanya di gang tembus, Gang Kebon, jalan ke kali, dan Dusun Kidul.
 const JENIS: HouseKind[] = ['rumah_a2', 'rumah_b', 'rumah_c', 'rumah_a', 'rumah_b2', 'rumah_c', 'rumah_a', 'rumah_b', 'rumah_a2', 'rumah_c', 'rumah_b2', 'rumah_a', 'rumah_b'];
-export const HOUSES: HouseDef[] = [BUDI, ...JENIS.map((kind, i) => ({ ...tapak(`Warga ${i + 1}`), kind }))];
+const LAIN: HouseKind[] = ['rumah_a', 'rumah_b2', 'rumah_a2', 'rumah_b', 'rumah_c', 'rumah_a2', 'rumah_b', 'rumah_a', 'rumah_b2'];
+const WARGA = D.bangunan.filter((q) => q.nama.startsWith('Warga ')).length;
+export const HOUSES: HouseDef[] = [BUDI, ...Array.from({ length: WARGA }, (_, i): HouseDef => ({ ...tapak(`Warga ${i + 1}`), kind: JENIS[i] ?? LAIN[(i - JENIS.length) % LAIN.length] }))];
 export const TEMPAT = { warung: tapak('Warung Bu Tini'), rental: tapak('Rental PS'), pos: tapak('Pos ronda'), musala: tapak('Musala Al-Ikhlas') };
 /** SD masih di tempat lama sampai pusat desa ditata (tahap F). */
 export const SEKOLAH: Tapak = { x: -92, z: 20, rot: Math.PI, w: 28, d: 9 };
