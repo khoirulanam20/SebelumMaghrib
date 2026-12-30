@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, rng, toon } from './builder';
 import { colliders } from './collision';
-import { keSaluran, paddyCell } from './layout';
+import { HOUSES, PUSAT, TEMPAT, keSaluran, keTapak, paddyCell, tepiJalan, walkHeight } from './layout';
 
 /**
  * Tumbuhan kampung. Tiap pohon dibentuk dari tiga bahan dasar: tabung (batang), gumpal (tajuk), dan pelepah (daun panjang).
@@ -211,6 +211,12 @@ function basah(b: Builder, x: number, z: number) {
   const p = new THREE.Vector3(x, 0, z).applyMatrix4((b as unknown as { m: THREE.Matrix4 }).m);
   return !!paddyCell(p.x, p.z) || keSaluran(p.x, p.z) < 1.9;
 }
+/** Semak dan rumpun tidak boleh menutupi jalan masuk: jalur dari pintu ke pagar, anak tangga, penutup selokan, teras, dan tepi jalan. */
+function menghalangi(b: Builder, x: number, z: number, r: number) {
+  const p = new THREE.Vector3(x, 0, z).applyMatrix4((b as unknown as { m: THREE.Matrix4 }).m);
+  for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) if (Math.abs(walkHeight(p.x + dx, p.z + dz)) > 0.04 || tepiJalan(p.x + dx, p.z + dz) < 0.15) return true;
+  return [...HOUSES, ...Object.values(TEMPAT), ...Object.values(PUSAT)].some((t) => { const { u, v } = keTapak(t, p.x, p.z); return Math.abs(u) < 1.25 + r && v > t.d / 2 - 0.3 && v < t.d / 2 + 6.5; });
+}
 const tabrak = (m: THREE.Matrix4, r: number, h: number) => colliders.push({ x: m.elements[12], z: m.elements[14], hw: r, hd: r, rot: 0, h, y0: 0 });
 
 /** Gabungkan semua tumbuhan yang sudah ditanam. Dipanggil sekali setelah dunia selesai disusun. */
@@ -314,8 +320,10 @@ export function bamboo(b: Builder, x: number, z: number, seed: number, tabrakan 
 const BUNGA = [0xe8483f, 0xf6c83c, 0xf08fb0, 0xffffff, 0xb46fd6].map(C);
 export function bush(b: Builder, x: number, z: number, seed: number) {
   const r = rng(seed), j = new Jala(), gelap = [TUA, C(0x35602f), C(0x45642c)][seed % 3], muda = [MUDA, C(0x6f9f45), C(0x93a850)][seed % 3];
+  if (menghalangi(b, x, z, 0.55)) return;
   for (let i = 0; i < 3; i++) {
-    const px = r() * 1.1 - 0.55, pz = r() * 1.1 - 0.55, rad = 0.36 + r() * 0.34;
+    // rumpunnya rapat supaya tidak meluber melewati pagar di sebelahnya
+    const px = r() * 0.7 - 0.35, pz = r() * 0.7 - 0.35, rad = 0.3 + r() * 0.26;
     j.gumpal(px, rad * 0.45, pz, rad, 0.8, gelap, muda, seed + i, 0.35, 0, true, 'gerombol', 1.3);
     if (seed % 4 === 0) for (let k = 0; k < 3; k++) { const a = r() * 6.28, e = 0.3 + r() * 0.8, n: V3 = [Math.cos(a) * Math.sin(e), Math.cos(e), Math.sin(a) * Math.sin(e)]; j.daun!.kartu([px + n[0] * rad, rad * 0.45 + n[1] * rad * 0.85, pz + n[2] * rad], n, 0.5, 0.5, 'bunga', BUNGA[(seed >> 2) % 5], terang(BUNGA[(seed >> 2) % 5], 1.15), 0.4, r() * 6); }
   }
@@ -349,6 +357,7 @@ export function talas(b: Builder, x: number, z: number, seed: number) {
 
 /** Rumpun rumput liar: lembar-lembar tegak yang bersilangan. */
 export function rumpun(b: Builder, x: number, z: number, seed: number, s = 1) {
+  if (menghalangi(b, x, z, 0.2)) return;
   const r = rng(seed), j = new Jala();
   for (let i = 0; i < 3; i++) {
     const a = i * 1.05 + r() * 0.5, w = 0.55 + r() * 0.25, h = 0.38 + r() * 0.3, cx = Math.cos(a) * w * 0.5, cz = Math.sin(a) * w * 0.5, lx = -cz * 0.3 * (r() - 0.5), lz = cx * 0.3 * (r() - 0.5);
