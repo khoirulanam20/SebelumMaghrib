@@ -18,6 +18,7 @@ export const PANJANG = 28;
 const NOL: Sikap = {};
 /** Dada dan kepala condong bersama, dengan kepala sedikit melawan supaya tatapannya tidak jatuh. */
 const tolak: Lengan = [-0.75, 0, 0.5, -1.25, -0.2], pinggang: Lengan = [0.45, 0.75, 0.75, -1.75, -0.35], lipatL: Lengan = [-0.72, 0, 0.12, -1.5, -1.15], lipatR: Lengan = [-0.62, 0, 0.12, -1.5, -1.2];
+const gimbot: Lengan = [-0.4, 0, 0.06, -1.35, -0.95], lutut: Lengan = [-0.95, 0, 0.12, -0.2, -0.1], tali: Lengan = [-0.35, 0, 0.3, -2.15, -0.35];
 export const KLIP = {
   // ---------- mengiringi bicara ----------
   bicaraA: { lama: 1.7, kunci: [[0, NOL], [0.35, { R: [-0.55, 0, 0.32, -1.25, 0.15], dada: [0.03, 0.08, 0] }], [0.75, { R: [-0.7, 0, 0.5, -0.95, 0.35], dada: [0.05, 0.1, 0.02], leher: [0.05, 0, 0.05] }], [1.2, { R: [-0.5, 0, 0.3, -1.15, 0.1] }], [1.7, NOL]] },
@@ -66,6 +67,35 @@ export const KLIP = {
   siul: { lama: 1.35, kunci: [[0, NOL], [0.3, { R: [-1.25, 0, 0.2, -2.25, -0.55], dada: [-0.08, 0, 0], leher: [-0.1, 0, 0] }], [1, { R: [-1.25, 0, 0.2, -2.25, -0.55], dada: [0.04, 0, 0], leher: [0.02, 0, 0] }], [1.35, NOL]] },
   /** Condong ke depan, bicara pelan. */
   rahasia: { lama: 1.6, ulang: true, kunci: [[0, { dada: [0.2, 0, 0], leher: [-0.05, 0, 0.04], R: [-0.6, 0, 0.25, -1.4, 0] }], [0.8, { dada: [0.23, 0, 0.02], leher: [-0.05, 0, -0.03], R: [-0.75, 0, 0.35, -1.15, 0.15] }], [1.6, { dada: [0.2, 0, 0], leher: [-0.05, 0, 0.04], R: [-0.6, 0, 0.25, -1.4, 0] }]] },
+  // ---------- hari 1 ----------
+  /** Main gimbot dengan dua tangan. */
+  mainGimbot: { lama: 1, ulang: true, kunci: [[0, { L: gimbot, R: gimbot, leher: [0.34, 0, 0], dada: [0.06, 0, 0] }], [1, { L: gimbot, R: gimbot, leher: [0.34, 0, 0], dada: [0.06, 0, 0] }]] },
+  /** Mengetuk-ngetuk gimbot yang mati. */
+  ketukGimbot: { lama: 1.5, kunci: [[0, { L: gimbot, R: gimbot, leher: [0.36, 0, 0] }], [0.22, { L: gimbot, R: [-0.6, 0, 0.12, -1.6, -0.8], leher: [0.38, 0, 0.05] }], [0.34, { L: gimbot, R: gimbot, leher: [0.42, 0, 0.05] }], [0.56, { L: gimbot, R: [-0.6, 0, 0.12, -1.6, -0.8], leher: [0.38, 0, -0.05] }], [0.68, { L: gimbot, R: gimbot, leher: [0.42, 0, -0.05] }], [0.9, { L: gimbot, R: [-0.65, 0, 0.12, -1.65, -0.8], leher: [0.38, 0, 0] }], [1.02, { L: gimbot, R: gimbot, leher: [0.44, 0, 0] }], [1.5, { L: gimbot, R: gimbot, leher: [0.36, 0, 0] }]] },
+  /** Bahunya turun, menghela napas. */
+  lesu: { lama: 2.6, ulang: true, kunci: [[0, { dada: [0.2, 0, 0], leher: [0.34, 0, 0.05], L: [-0.02, 0, 0.02, -0.08, 0], R: [-0.02, 0, 0.02, -0.08, 0], jongkok: 0.05 }], [0.9, { dada: [0.1, 0, 0], leher: [0.24, 0, 0.05], L: [-0.02, 0, 0.05, -0.12, 0], R: [-0.02, 0, 0.05, -0.12, 0] }], [2.6, { dada: [0.2, 0, 0], leher: [0.34, 0, 0.05], L: [-0.02, 0, 0.02, -0.08, 0], R: [-0.02, 0, 0.02, -0.08, 0], jongkok: 0.05 }]] },
+  /** Menguap lebar: tangan kanan menutup mulut, yang kiri meregang. */
+  menguap: { lama: 2.5, kunci: [[0, NOL], [0.6, { R: [-1.3, 0, 0.2, -2.2, -0.5], L: [-1.9, 0, 0.7, -1.2, 0], dada: [-0.12, 0, 0.03], leher: [-0.2, 0, 0.05] }], [1.4, { R: [-1.35, 0, 0.2, -2.2, -0.5], L: [-2.6, 0, 0.6, -0.4, 0], dada: [-0.22, 0, 0.05], leher: [-0.34, 0, 0.08] }], [2, { R: [-0.7, 0, 0.3, -1.4, -0.2], L: [-1.2, 0, 0.7, -0.8, 0], dada: [0, 0, 0], leher: [0.05, 0, 0] }], [2.5, NOL]] },
+  /** Menepuk-nepuk jok di belakangnya. */
+  tepukJok: { lama: 1.8, kunci: [[0, NOL], [0.35, { L: [0.7, 0, 0.3, -0.7, 0], dada: [0, 0.3, 0] }], [0.5, { L: [0.8, 0, 0.18, -0.25, 0], dada: [0, 0.34, 0.03] }], [0.68, { L: [0.7, 0, 0.3, -0.7, 0], dada: [0, 0.32, 0] }], [0.84, { L: [0.8, 0, 0.18, -0.25, 0], dada: [0, 0.34, 0.03] }], [1.02, { L: [0.7, 0, 0.3, -0.7, 0], dada: [0, 0.32, 0] }], [1.2, { L: [0.8, 0, 0.18, -0.25, 0], dada: [0, 0.3, 0.03] }], [1.8, NOL]] },
+  /** Telunjuk di bibir. */
+  telunjuk: { lama: 2, kunci: [[0, NOL], [0.3, { R: [-1.3, 0, 0.12, -2.15, -0.5], leher: [0.06, 0, 0] }], [1.5, { R: [-1.28, 0, 0.12, -2.18, -0.5], leher: [0.1, 0, 0.04] }], [2, NOL]] },
+  /** Dua tangan di lutut, terengah-engah. */
+  terengah: { lama: 0.62, ulang: true, kunci: [[0, { dada: [0.62, 0, 0], leher: [-0.32, 0, 0], L: lutut, R: lutut, jongkok: 0.24 }], [0.31, { dada: [0.5, 0, 0], leher: [-0.26, 0, 0], L: lutut, R: lutut, jongkok: 0.2 }], [0.62, { dada: [0.62, 0, 0], leher: [-0.32, 0, 0], L: lutut, R: lutut, jongkok: 0.24 }]] },
+  /** Mengulurkan barang di tangan kanan. */
+  beri: { lama: 1, ulang: true, kunci: [[0, { R: [-1.15, 0, 0.06, -0.5, -0.12], dada: [0.1, 0.16, 0] }], [1, { R: [-1.15, 0, 0.06, -0.5, -0.12], dada: [0.1, 0.16, 0] }]] },
+  /** Dua telapak menengadah. */
+  terima: { lama: 1, ulang: true, kunci: [[0, { L: [-0.75, 0, 0.08, -0.95, -0.3], R: [-0.8, 0, 0.08, -0.9, -0.25], dada: [0.05, 0, 0], leher: [0.08, 0, 0] }], [1, { L: [-0.75, 0, 0.08, -0.95, -0.3], R: [-0.8, 0, 0.08, -0.9, -0.25], dada: [0.05, 0, 0], leher: [0.08, 0, 0] }]] },
+  /** Orang dewasa menerima barang dari anak: badannya condong, tangannya rendah. */
+  terimaRendah: { lama: 1, ulang: true, kunci: [[0, { L: [-0.62, 0, 0.06, -0.35, -0.3], R: [-0.66, 0, 0.06, -0.3, -0.25], dada: [0.26, 0, 0], leher: [0.1, 0, 0], jongkok: 0.1 }], [1, { L: [-0.62, 0, 0.06, -0.35, -0.3], R: [-0.66, 0, 0.06, -0.3, -0.25], dada: [0.26, 0, 0], leher: [0.1, 0, 0], jongkok: 0.1 }]] },
+  /** Dua tangan memegang tali tas di depan bahu. */
+  taliTas: { lama: 1, ulang: true, kunci: [[0, { L: tali, R: tali, leher: [0.06, 0, 0] }], [1, { L: tali, R: tali, leher: [0.06, 0, 0] }]] },
+  /** Melihat benda kecil di depan mata. */
+  amati: { lama: 1.8, ulang: true, kunci: [[0, { R: [-1.15, 0, 0.1, -1.55, -0.4], leher: [0.12, 0, 0.08] }], [0.9, { R: [-1.22, 0, 0.16, -1.5, -0.25], leher: [0.1, 0, -0.06] }], [1.8, { R: [-1.15, 0, 0.1, -1.55, -0.4], leher: [0.12, 0, 0.08] }]] },
+  /** Orang dewasa merendah supaya sejajar dengan anak. */
+  merendah: { lama: 1, ulang: true, kunci: [[0, { dada: [0.3, 0, 0], leher: [-0.06, 0, 0], jongkok: 0.16 }], [1, { dada: [0.3, 0, 0], leher: [-0.06, 0, 0], jongkok: 0.16 }]] },
+  /** Berdiri di pintu angkot: tangan kiri berpegangan, yang kanan melambai ke jalan. */
+  kernet: { lama: 1.3, ulang: true, kunci: [[0, { L: [-2.35, 0, 0.35, -0.55, 0], R: [-0.9, 0, 0.75, -0.3, 0], dada: [0.08, 0, -0.1] }], [0.65, { L: [-2.35, 0, 0.35, -0.55, 0], R: [-1.35, 0, 0.6, -0.75, 0], dada: [0.12, 0, -0.12] }], [1.3, { L: [-2.35, 0, 0.35, -0.55, 0], R: [-0.9, 0, 0.75, -0.3, 0], dada: [0.08, 0, -0.1] }]] },
 } satisfies Record<string, Klip>;
 export type NamaKlip = keyof typeof KLIP;
 

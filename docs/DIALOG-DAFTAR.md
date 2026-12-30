@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 300 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 320 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,18 +10,18 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 68 | 2.786 |
-| Mbah | 40 | 2.261 |
-| Rangga | 48 | 2.424 |
-| Rizky | 29 | 1.337 |
-| Nabila | 28 | 1.448 |
-| Dafa | 28 | 1.439 |
+| Farel | 69 | 2.816 |
+| Mbah | 45 | 2.528 |
+| Rangga | 50 | 2.529 |
+| Rizky | 33 | 1.559 |
+| Nabila | 31 | 1.602 |
+| Dafa | 29 | 1.464 |
 | Bu Tejo | 12 | 615 |
 | Pak RT | 18 | 881 |
 | Mas Yanto | 11 | 552 |
 | Mbah Karso | 5 | 351 |
-| Pemeran tambahan | 13 | 558 |
-| **Total** | **300** | **14.652** |
+| Pemeran tambahan | 17 | 759 |
+| **Total** | **320** | **15.656** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -72,6 +72,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_04_01` | [excited] Dapat! Rizky, aku dapat ikan! | Pertama kali memancing |
 | `farel_04_02` | [impressed] Wah... ini benteng siapa yang bikin? | Melihat benteng beringin |
 | `farel_04_03` | Nggak apa-apa, Riz. Aku juga pasti takut. | Rizky minta maaf |
+| `farel_04_04` | [curious] Siapa aja yang tahu? | Berjalan ke benteng |
 
 ### Misi 5: Markas Pos Ronda
 
@@ -201,12 +202,15 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_03_04` | Jaga warung sebentar, ya. Mbah ke belakang dulu. | Meninggalkan Farel |
 | `mbah_03_05` | [warm] Orang jujur itu tidurnya nyenyak, Le. | Kalau uang dikembalikan |
 | `mbah_03_06` | [thoughtful] Kok uangnya lebih, ya? Ya sudah... mungkin Mbah salah hitung. | Kalau uang disimpan |
+| `mbah_03_07` | [warm] Ayo, ikut Mbah ke warung. | Mengajak ke warung |
+| `mbah_03_08` | [warm] Warungnya kecil, Le. Tapi yang datang tetangga semua. | Berjalan ke warung |
 
 ### Misi 5: Markas Pos Ronda
 
 | File | Teks | Situasi |
 |---|---|---|
 | `mbah_05_01` | [thoughtful] Permennya kok tinggal sedikit, ya, Le? | Malamnya, kalau permen diambil |
+| `mbah_05_02` | [puzzled] Aneh, Le. Permennya berkurang, tapi ada uang lima ratus di bawah toples. | Malamnya, kalau permennya dibayar |
 
 ### Misi 6: Buku Utang Mbah
 
@@ -271,6 +275,8 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_06` | Makanannya udah dingin. Mbah angetin dulu. | Farel sudah sering pulang malam |
 | `mbah_um_07` | Izin boleh. Tapi jangan lewat jam sembilan, ya. | Farel pamit dulu |
 | `mbah_um_08` | Mau jajan apa, Le? | Di warung |
+| `mbah_um_09` | [chuckles] Walah, iya. Mata Mbah ini, lho. Makasih, ya, Le. | Farel mengembalikan kelebihan kembalian |
+| `mbah_um_10` | [warm] Udah sore, mandi dulu sana! | Sore di halaman |
 
 ---
 
@@ -381,6 +387,8 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 | `rangga_um_01` | Woi, Rel! Sini! | Memanggil |
 | `rangga_um_02` | [mischievously] Udah magrib, takut dicari Mbah? | Farel mau pulang |
 | `rangga_um_03` | [laughs] Tuh kan, malam lebih seru! | Farel ikut nongkrong malam |
+| `rangga_um_04` | [chuckles] Tendanganmu masih jelek. Tapi datang terus aja. | Menyapa, sebelum ke markas |
+| `rangga_um_05` | [relaxed] Duduk mana aja. Anak pos ronda bebas. | Di markas |
 
 ---
 
@@ -409,6 +417,10 @@ Indonesian village boy, about 10 years old, gentle and innocent voice, a little 
 | `rizky_04_03` | [happy] Tuh, kan! Kamu bisa! | Farel dapat ikan |
 | `rizky_04_04` | [amused] Ada huruf R-nya, lho. Kayak namaku. Kebetulan banget, ya? | Di benteng |
 | `rizky_04_05` | [ashamed] Kemarin aku mau belain. Tapi mulutku nggak mau kebuka. | Meminta maaf |
+| `rizky_04_06` | [excited] Wah, Farel jago! Padahal baru pertama main di sini. | Farel menang kelereng |
+| `rizky_04_07` | [excited] Ayo ikut. Ada yang harus kamu lihat. | Mengajak ke benteng |
+| `rizky_04_08` | [shyly] Tempatnya rahasia. [chuckles] Eh, nggak rahasia-rahasia banget, sih. | Berjalan ke benteng |
+| `rizky_04_09` | [happy] Aku sama Nabila. Sekarang kamu. | Berjalan ke benteng |
 
 ### Misi 8: Beringin Direbut
 
@@ -493,6 +505,8 @@ Indonesian girl, about 11 years old, clear and sharp voice, smart, assertive, fa
 | `nabila_04_01` | [suspicious] Kamu yang dibelain Rangga, ya? Hm. | Berkenalan |
 | `nabila_04_02` | [proud] Ini tempat kita. Peraturannya satu: kelereng yang kalah harus ikhlas. | Menunjukkan beringin |
 | `nabila_04_03` | [annoyed] Jangan main curang. Aku lihat, lho. | Main kelereng |
+| `nabila_04_04` | [reluctantly impressed] Hm. Boleh juga. Besok aku balas. | Farel menang kelereng |
+| `nabila_04_05` | [teasing] Nggak nangis. Lulus. | Farel kalah kelereng |
 
 ### Misi 8: Beringin Direbut
 
@@ -552,6 +566,7 @@ Indonesian girl, about 11 years old, clear and sharp voice, smart, assertive, fa
 |---|---|---|
 | `nabila_um_01` | Rel, sini bentar. | Memanggil |
 | `nabila_um_02` | [firm] Aku pulang. Kamu juga harusnya pulang. | Menjelang malam |
+| `nabila_um_03` | [matter-of-fact] Kalau mau main kelereng lagi, gacukmu bawa sendiri. | Menyapa |
 
 ---
 
@@ -642,6 +657,7 @@ Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, ch
 |---|---|---|
 | `dafa_um_01` | [mischievously] Cepetan, anak kota! | Mengejek |
 | `dafa_um_02` | [scared] Itu suara apa? Itu suara APA? | Malam di markas |
+| `dafa_um_03` | [excited] Gedein! Gedein! | Radio menyala |
 
 ---
 
@@ -862,6 +878,7 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 |---|---|---|
 | `warga_03_01` | Beli gula setengah kilo, Dek. Ini uangnya. | Ibu pembeli |
 | `warga_03_02` | [warm] Eh, jujur banget. Makasih, ya, Nak. | Ibu pembeli, uang dikembalikan |
+| `warga_03_03` | [chuckles] Bukan yang itu, Dek. Gula. | Ibu pembeli, barangnya salah |
 
 ### Misi 9: Siapa yang Merusak?
 
@@ -881,6 +898,8 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | File | Teks | Situasi |
 |---|---|---|
 | `warga_sq07_01` | [cheerful] Mobil balap, tinggal satu! Lima ribu aja, Dek. | Penjual mainan di mall |
+| `warga_sq07_02` | [friendly] Mobil balapnya dirawat, ya. Baterainya jangan lupa dicopot. | Penjual mainan, sudah dibeli |
+| `warga_sq07_03` | [friendly] Uangnya belum cukup, Dek. Ikan sama yuyu laku dijual di warung, lho. | Penjual mainan, uang kurang |
 
 ### Sampingan 6: Biji Karet
 
@@ -901,3 +920,4 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_01` | [happy] Eh, Farel! Mampir, Nak! | Ibu warga, dekat warga |
 | `warga_um_02` | [whispers] Sst... itu anaknya datang. | Ibu warga, dekat geng |
 | `warga_um_03` | [quietly] Bang Farel lewat, minggir... | Anak kecil, dekat geng |
+| `warga_um_04` | [cold] Oh. Iya. | Ibu warga, dekat geng |

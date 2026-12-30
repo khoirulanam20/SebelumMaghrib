@@ -10,7 +10,7 @@ type Permen = 'ambil' | 'bayar' | 'tolak';
 const TERAKHIR = Math.max(...Object.values(MISI).map((m) => (m.bab && m.hari) || 0));
 const BOBOT: Record<Permen, number> = { ambil: -8, bayar: -4, tolak: 8 };
 
-const JUDUL: Record<string, string> = { sandalTerbang: 'Hari 1: sandal terbang', dipanggil: 'Hari 4: dipanggil Rangga', tantangan: 'Hari 4: tantangan di markas' };
+const JUDUL: Record<string, string> = { pembuka: 'Hari 1: turun dari bus', mangkal: 'Hari 1: Mas Yanto mangkal', bertemuMbah: 'Hari 1: bertemu Mbah', garam: 'Hari 1: garam untuk Pak RT', bolehIkut: 'Hari 1: boleh ikut main?', sandalTerbang: 'Hari 1: sandal terbang', dipanggil: 'Hari 4: dipanggil Rangga', tantangan: 'Hari 4: tantangan di markas' };
 /** Tulisan pilihan dalam sebuah adegan, diambil dari misinya. */
 const jawaban = (adegan: string) => Object.fromEntries(Object.values(MISI).flatMap((m) => Object.values(m.langkah)).filter((l) => l.tiba?.adegan === adegan).flatMap((l) => Object.entries(l.tiba!.pilih?.opsi ?? {}).map(([n, o]) => [n, o.teks])));
 /** Selesaikan misi utama hari ini seolah sudah dimainkan. Warungnya selalu jujur, dan `permen` = jawaban di markas. */

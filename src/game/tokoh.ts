@@ -12,6 +12,8 @@ export interface Tempat extends P2 {
   yaw: number; masak?: boolean;
   /** Duduk di bangku setinggi ini (m). */
   duduk?: number;
+  /** Duduk di motor yang diparkir di titik ini. */
+  motor?: boolean;
   /** Titik pemain berdiri saat mengajak bicara, kalau bukan di tempat tokohnya (misalnya di depan meja warung). */
   bicara?: P2;
 }
@@ -20,17 +22,20 @@ export const hadap = (dari: P2, ke: P2): Tempat => ({ ...dari, yaw: Math.atan2(k
 const di = (p: P2, dx: number, dz: number): P2 => ({ x: p.x + dx, z: p.z + dz });
 
 const L = PLACES.lapangan, M = TEMPAT.markas, B = TEMPAT.benteng;
-const halte = dekatDi(DESA, HALTE.x, HALTE.z).s, ojek = padaJalan(DESA, halte + 5.5, 4);
+const halte = dekatDi(DESA, HALTE.x, HALTE.z).s, ojek = padaJalan(DESA, halte + 6.5, 4.3), jalanOjek = padaJalan(DESA, halte + 8, 0);
 export const LETAK = {
   halaman: { ...PLACES.ibu, yaw: 0 }, teras: { ...DENAH_MBAH.bangku, yaw: 0, duduk: 0.42 },
   warung: { x: TEMPAT.warung.x, z: TEMPAT.warung.z, yaw: TEMPAT.warung.rot, bicara: PLACES.warung },
   /** Mbah menata rak di ujung, dekat toples permen. */
   rak: { ...diTapak(TEMPAT.warung, 1.3, -0.95), yaw: TEMPAT.warung.rot, bicara: PLACES.warung },
-  ojek: { ...ojek, yaw: Math.atan2(HALTE.x - ojek.x, HALTE.z - ojek.z) },
+  /** Mangkal di tepi jalan, motornya menghadap ke jalan. */
+  ojek: { ...ojek, yaw: Math.atan2(jalanOjek.x - ojek.x, jalanOjek.z - ojek.z), motor: true },
   balai: { ...PLACES.balai, yaw: 0 }, pos: { ...PLACES.pakRt, yaw: TEMPAT.pos.rot },
   mancing: { ...di(PLACES.mancing, 0.4, 1.6), yaw: 1.4 },
   /** Setengah lingkaran di lapangan, menghadap pemain. */
   mainBola: { Rangga: hadap(di(L, 0.2, -2.6), L), Dafa: hadap(di(L, 1.9, -2.2), L), Rizky: hadap(di(L, -1.9, -2.1), L), Nabila: hadap(di(L, -2.7, -1.1), L) },
+  /** Di depan balai, tempat Dafa mengambil bola, dan ujung larinya di lapangan. */
+  ambilBola: { ...di(PLACES.balai, 1.9, -2.6), yaw: 0 }, bawaBola: { ...di(L, 1.6, 0.4), yaw: 0 },
   markas: { Rangga: hadap(diTapak(M, 0.5, 2.1), PLACES.markas), Dafa: hadap(diTapak(M, -1.1, 2.3), PLACES.markas) },
   benteng: { Nabila: hadap(diTapak(B, 0.9, 1.9), PLACES.kelereng), Rizky: hadap(diTapak(B, -1.6, 3), PLACES.kelereng) },
   depanRumah: hadap(PLACES.panggil, PLACES.rumah),

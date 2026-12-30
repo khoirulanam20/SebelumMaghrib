@@ -3,13 +3,17 @@ import type { Input } from '../../core/input';
 import type { Look } from '../../actors/character';
 import type { Player } from '../../actors/player';
 import type { Villager } from '../../actors/villager';
+import type { Dudukan } from '../../actors/rig';
 import type { P2 } from '../../world/layout';
 import type { Hud } from '../../ui/hud';
 import type { Ball, Chickens } from '../activities';
 import type { GameState } from '../state';
 
 /** Warga yang ditaruh di dunia. `bebas` = letaknya diatur kegiatan, bukan oleh game. */
-export interface Orang { c: Villager; x: number; z: number; yaw: number; pergi?: boolean; /** Arah hadapnya dipegang kegiatan: tidak menoleh sendiri ke pemain. */ patuh?: boolean; /** Berjalan ke titik ini, lalu diam. */ ke?: P2; /** `ke` ditempuh dengan melangkah mundur. */ mundur?: boolean }
+export interface Orang { c: Villager; x: number; z: number; yaw: number; pergi?: boolean; /** Arah hadapnya dipegang kegiatan: tidak menoleh sendiri ke pemain. */ patuh?: boolean; /** Berjalan ke titik ini, lalu diam. */ ke?: P2; /** `ke` ditempuh dengan melangkah mundur. */ mundur?: boolean; /** Menempel di kendaraan: letak dan arahnya mengikuti `g`. Dengan `dudukan` ia duduk, tanpa itu berdiri. */ tempel?: Tempel }
+export interface Tempel { g: THREE.Object3D; di: THREE.Vector3; yaw: number; dudukan?: Dudukan }
+/** Benda yang terus bergerak setelah kegiatannya selesai, sampai `update` mengembalikan false. */
+export interface Titipan { update(dt: number): boolean; buang(): void }
 /** Yang boleh dipakai sebuah kegiatan. */
 export interface Dunia {
   scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; hud: Hud; input: Input; player: Player; ball: Ball; chickens: Chickens;
@@ -17,6 +21,9 @@ export interface Dunia {
   /** Tambah orang sementara, yang bisa disorot kamera saat berbicara. */
   tamu(nama: string, look: Look, di: P2, yaw: number): Orang;
   pamitkan(nama: string): void;
+  titip(t: Titipan): void;
+  /** Kamera meluncur halus dari tempatnya sekarang ke belakang Farel. */
+  luncur(): void;
 }
 export interface Kegiatan {
   /** Pemain tetap bergerak sendiri dan jam terus berjalan. */
@@ -28,6 +35,10 @@ export interface Kegiatan {
   akhir?(dt: number): void;
   /** Kamera sendiri. Mengembalikan false = pakai kamera biasa. */
   kamera?(c: THREE.PerspectiveCamera, lihat: THREE.Vector3, dt: number): boolean;
+  /** Sudut pandang kamera sendiri; kosong = 50. */
+  readonly fov?: number;
+  /** Jalan raya dikosongkan sebentar. */
+  readonly sepi?: boolean;
   /** Bersihkan semua yang ditambahkan ke dunia. */
   tutup(): void;
 }

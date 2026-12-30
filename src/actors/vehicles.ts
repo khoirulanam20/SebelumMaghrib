@@ -166,8 +166,10 @@ const tinggiJalan = (x: number) => { const m = THREE.MathUtils.smoothstep; retur
 const AKHIR = LINTASAN.x[LINTASAN.x.length - 1];
 function lubangJalan(s: number, sisi: number) { return s < ASPAL[0].sampai ? dalamLubang(0, s, sisi, ASPAL[0].zebra) : dalamLubang(1, AKHIR - (LINTASAN.panjang - s) - RAYA.x[0], sisi, ASPAL[1].zebra); }
 
-interface Mobilitas { k: Kendaraan; motor: boolean; dir: number; u: number; v: number; max: number; len: number; mesin: Loop; nada: number; yaw: number | null; putar: number; fase: number }
+interface Mobilitas { k: Kendaraan; motor: boolean; dir: number; u: number; v: number; max: number; len: number; mesin: Loop; nada: number; yaw: number | null; putar: number; fase: number; hilang?: boolean }
 export class Traffic {
+  /** Jalan dikosongkan selama adegan pembuka; kendaraannya muncul lagi setelah jauh dari pemain. */
+  sepi = false;
   private cars: Mobilitas[] = [];
   constructor(scene: THREE.Scene) {
     let motor = 0; const list: [Jenis, number, number, number][] = [['angkot', 0x2f9e6b, -60, 1], ['motor', 0xd8322c, -10, 1], ['keluarga', 0xe4e2da, 90, 1], ['angkot', 0x3f7fd0, 210, 1], ['motor', 0x2d5fb5, 290, 1], ['motor', 0x3b3e46, 20, -1], ['angkot', 0x2f9e6b, 130, -1], ['sedan', 0xa52f2a, 230, -1], ['motor', 0xe88b2c, 300, -1]];
@@ -186,7 +188,7 @@ export class Traffic {
     const pp = dekatDi(LINTASAN, p.x, p.z), pt = titikPada(LINTASAN, pp.s), sisi = (p.x - pp.x) * -pt.az + (p.z - pp.z) * pt.ax, dekat = pp.jarak < 8;
     for (const c of this.cars) {
       const { g } = c.k, lajur = -c.dir * LAJUR, ahead = (pp.s - c.u) * c.dir;
-      let blocked = dekat && Math.abs(sisi - lajur) < 1.7 && ahead > -1 && ahead < 9;
+      if (this.sepi) c.hilang = true; let blocked = !c.hilang && dekat && Math.abs(sisi - lajur) < 1.7 && ahead > -1 && ahead < 9;
       if (blocked && c.v > 4) honk = { pos: g.position, motor: c.motor };
       for (const o of this.cars) if (o !== c && o.dir === c.dir) { const a = (o.u - c.u) * c.dir; if (a > 0 && a < c.len + o.len + 3) blocked = true; }
       // tarikannya pelan dan remnya kuat tapi bertahap, supaya badannya sempat mengangguk
@@ -197,16 +199,16 @@ export class Traffic {
       const liuk = c.motor ? 0.24 : 0.05, w = c.motor ? 0.11 : 0.05, x = lajur + liuk * Math.sin(c.u * w + c.fase), serong = liuk * w * Math.cos(c.u * w + c.fase);
       const t = titikPada(LINTASAN, c.u), nx = -t.az, nz = t.ax, px = t.x + nx * x, pz = t.z + nz * x, jauh = Math.hypot(px - p.x, pz - p.z), yaw = Math.atan2((t.ax + nx * serong) * c.dir, (t.az + nz * serong) * c.dir);
       if (c.yaw === null) { c.k.mulai(); c.putar = 0; } else if (dt > 0) c.putar = dekati(c.putar, jepit(putaran(yaw - c.yaw) / dt, -2, 2), 8, dt); c.yaw = yaw;
-      g.position.set(px, tinggiJalan(t.x), pz); g.visible = jauh < 170 || p.z > 900; g.rotation.y = yaw;
+      g.position.set(px, tinggiJalan(t.x), pz); if (jauh > 80 && !this.sepi) c.hilang = false; g.visible = !c.hilang && (jauh < 170 || p.z > 900); g.rotation.y = yaw;
       if (g.visible) {
         const arah = putaran(Math.atan2(p.x - px, p.z - pz) - yaw); for (const v of c.k.orang) v.detail(jauh);
         c.k.maju(dt, c.v, { putar: c.putar, lubang: jauh < 60 ? (lx, lz) => lubangJalan(c.u + lz * c.dir, x - lx * c.dir) : undefined, lihat: c.motor && jauh < 11 && Math.abs(arah) < 1.6 ? jepit(arah, -0.9, 0.9) : null, jauh: jauh > 60 && dt > 0 });
       }
       // mesin terdengar di bawah 70 m; di luar itu sumbernya dilepas
-      const gas = c.v / c.max; c.mesin.atur((c.motor ? 0.9 : 0.8) * (0.55 + 0.45 * gas) * Math.max(0, Math.min(1, (72 - jauh) / 15)), (0.75 + 0.5 * gas) * c.nada, g.position);
+      const gas = c.v / c.max; c.mesin.atur((c.hilang ? 0 : 1) * (c.motor ? 0.9 : 0.8) * (0.55 + 0.45 * gas) * Math.max(0, Math.min(1, (72 - jauh) / 15)), (0.75 + 0.5 * gas) * c.nada, g.position);
       // pemain tidak bisa menembus badan kendaraan: didorong ke samping
       const dx = pp.s - c.u, dz = sisi - x, hw = c.len + 0.3, hd = c.len > 2 ? 1.2 : 0.6;
-      if (dekat && Math.abs(dx) < hw && Math.abs(dz) < hd) { const geser = x + (Math.sign(dz) || 1) * hd - sisi; p.x += pt.az * -geser; p.z += pt.ax * geser; }
+      if (dekat && !c.hilang && Math.abs(dx) < hw && Math.abs(dz) < hd) { const geser = x + (Math.sign(dz) || 1) * hd - sisi; p.x += pt.az * -geser; p.z += pt.ax * geser; }
     }
     return honk;
   }

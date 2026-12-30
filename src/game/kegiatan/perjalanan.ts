@@ -1,44 +1,83 @@
 import * as THREE from 'three';
-import { Loop, hewan, sfx } from '../../core/audio';
+import { Loop, hewan, sfx, suaraDialog } from '../../core/audio';
 import { Critter } from '../../actors/critter';
 import { wrap } from '../../actors/player';
 import { YANTO, makeVehicle } from '../../actors/vehicles';
-import { resolveCircle } from '../../world/collision';
-import { DESA, HALTE, MELATI, PLACES, padaJalan, walkHeight, type P2 } from '../../world/layout';
+import { pointBlocked, resolveCircle } from '../../world/collision';
+import { DESA, MELATI, PLACES, padaJalan, walkHeight, type P2 } from '../../world/layout';
 import { dekatDi } from '../../world/jalur.ts';
 import { Taburan, bersihkan, sandal } from './benda';
 import type { Buat } from './jenis';
+import { Pemeran, bacaan, type Titik } from '../pemeran';
+import { LETAK } from '../tokoh';
 
 const jepit = THREE.MathUtils.clamp;
+/** Obrolan di boncengan: [siapa, kalimat]. */
+export const OBROLAN_OJEK: [string, string][] = [['Farel', 'Mas, rumah Mbah masih jauh, ya?'], ['Mas Yanto', 'Anggap aja bayar utang. Eh... jangan bilang Mbah, ya.']];
+/** Kerasnya mulut 0..1 untuk kalimat yang sedang diucapkan. */
+const mulut = (t: number) => (suaraDialog.sisa() === null ? jepit(0.45 + 0.75 * Math.sin(t * 17) * Math.sin(t * 5.3), 0, 1) : suaraDialog.keras());
 /** Dibonceng Mas Yanto dari halte sampai depan rumah Mbah. */
 export const ojek: Buat = (d, usai) => {
-  const titik: P2[] = [], dari = dekatDi(DESA, HALTE.x, HALTE.z).s, belok = dekatDi(DESA, MELATI.x[0], MELATI.z[0]).s, rumah = dekatDi(MELATI, PLACES.rumah.x, PLACES.rumah.z).s;
-  // lajur kiri di jalan desa, lalu Gang Melati sampai jembatan rumah Mbah
-  for (let s = dari; s < belok - 3; s += 1.5) titik.push(padaJalan(DESA, s, -1.3));
+  const titik: P2[] = [], dari = dekatDi(DESA, LETAK.ojek.x, LETAK.ojek.z).s, belok = dekatDi(DESA, MELATI.x[0], MELATI.z[0]).s, rumah = dekatDi(MELATI, PLACES.rumah.x, PLACES.rumah.z).s;
+  // dari tempat mangkal, lalu lajur kiri di jalan desa, lalu Gang Melati sampai jembatan rumah Mbah
+  titik.push({ x: LETAK.ojek.x, z: LETAK.ojek.z }, padaJalan(DESA, dari + 1.6, 2)); for (let s = dari + 5; s < belok - 3; s += 1.5) titik.push(padaJalan(DESA, s, -1.3));
   for (let s = 3; s <= rumah; s += 1.5) titik.push(padaJalan(MELATI, s, -0.4));
   const jalur = new THREE.CatmullRomCurve3(titik.map((q) => new THREE.Vector3(q.x, 0, q.z)), false, 'centripetal'), panjang = jalur.getLength();
   const motor = makeVehicle('motor', 0x2b7a5c, YANTO), { g } = motor, mesin = new Loop('motor', { ref: 5 }); d.scene.add(g);
-  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(); let u = 0, v = 0, y = 0, putar = 0, selesai = false, bicara = false, yaw = Math.atan2(titik[1].x - titik[0].x, titik[1].z - titik[0].z);
+  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(); let jauhKini = -1, u = 0, v = 0, y = 0, putar = 0, selesai = false, k = -1, kt = 0, lama = 0, bar = true, t = 0, terakhir = false;
+  const dua = new Pemeran('Farel', p.char, null), dia = new Pemeran('Mas Yanto', motor.orang[0], null), titikKepala = (q: Titik, ke: THREE.Vector3) => (q === 'Farel' ? p.char : motor.orang[0]).kepala(ke); d.hud.lakon(true); dua.mood = 'senang'; dia.mood = 'senang'; let yaw = LETAK.ojek.yaw;
   if (p.riding) p.toggleBike();
+  /** Kalimat berikutnya; sesudah yang terakhir bar hitamnya hilang. */
+  const lanjut = () => {
+    k++; kt = 0; const q = OBROLAN_OJEK[k]; if (!q) { bar = false; d.hud.lakon(false); dua.main(null); dia.main(null); dua.lihat = dia.lihat = null; return; }
+    lama = bacaan(q[1]); d.hud.kataLakon(...q);
+    if (k === 0) { dua.main('tunjuk'); dua.lihat = 'Mas Yanto'; }
+    if (k === 1) dia.lihat = 'Farel';
+  };
   return {
-    bebas: false, terus: true,
+    bebas: false, terus: true, get fov() { return bar ? 42 : undefined; },
     update(dt) {
+      t += dt; if (bar) {
+        if (k < 0) { if (u > 7) lanjut(); }
+        else {
+          kt += dt; const sisa = suaraDialog.sisa(); if (sisa !== null) lama = Math.min(kt + sisa, suaraDialog.lama(bacaan(OBROLAN_OJEK[k][1])) + 1);
+          if (k === 1 && kt > lama * 0.42 && !terakhir) { terakhir = true; dia.main('telunjuk'); dua.main('angguk'); }
+          if (kt > lama + 0.35 || (kt > 0.3 && d.input.hit('interaksi'))) lanjut();
+        }
+      }
       // pelan sebelum tikungan: makin tajam belokan di depannya, makin rendah lajunya
       const sisa = panjang - u, arah = (s: number) => { jalur.getPointAt(jepit(s / panjang, 0, 0.998), a); jalur.getPointAt(jepit((s + 1.5) / panjang, 0.002, 1), b); return Math.atan2(b.x - a.x, b.z - a.z); }, tajam = Math.abs(wrap(arah(u + 5) - arah(u + 1))) / 4;
       const target = Math.min(6.8, Math.sqrt(4.2 / Math.max(tajam, 0.05)), Math.max(0, sisa * 1.4)); v += (target - v) * Math.min(1, dt * (target < v ? 2.4 : 1.3)); u = Math.min(panjang, u + v * dt);
       jalur.getPointAt(u / panjang, a); jalur.getPointAt(Math.min(1, (u + 1.2) / panjang), b); const yaw0 = yaw, y0 = y; if (sisa > 1.5) yaw += wrap(Math.atan2(b.x - a.x, b.z - a.z) - yaw) * Math.min(1, dt * 8); if (dt > 0) putar += ((yaw - yaw0) / dt - putar) * Math.min(1, dt * 8);
       y += (walkHeight(a.x, a.z) - y) * Math.min(1, dt * 14); g.position.set(a.x, y, a.z); g.rotation.set(0, yaw, 0); motor.maju(dt, v, { putar, naik: y - y0 }); for (const o of motor.orang) o.detail(1);
       mesin.atur(0.35 + 0.3 * (v / 6.8), 0.75 + 0.5 * (v / 6.8), g.position);
-      if (!bicara && u > 9) { bicara = true; d.hud.say([['Farel', 'Mas, rumah Mbah masih jauh, ya?'], ['Mas Yanto', 'Anggap aja bayar utang. Eh... jangan bilang Mbah, ya.']]); }
-      if (!selesai && sisa < 0.6 && !d.hud.pembicara) { selesai = true; d.hud.fade('', () => { usai(); p.teleport(PLACES.rumah.x, PLACES.rumah.z + 1.4); p.yaw = Math.PI; d.input.yaw = 0.35; }); }
+      if (!selesai && sisa < 0.5 && !bar) { selesai = true; usai(); }
     },
-    akhir() { p.pos.set(a.x, y, a.z); p.yaw = yaw; motor.badan.updateWorldMatrix(true, false); motor.badan.localToWorld(p.char.root.position.set(0, 0.24, -0.52)); motor.badan.getWorldQuaternion(p.char.root.quaternion); p.char.dibonceng(); },
+    akhir(dt) { p.pos.set(a.x, y, a.z); p.yaw = yaw; motor.badan.updateWorldMatrix(true, false); motor.badan.localToWorld(p.char.root.position.set(0, 0.24, -0.52)); motor.badan.getWorldQuaternion(p.char.root.quaternion); p.char.dibonceng();
+      const q = OBROLAN_OJEK[k]?.[0], keras = bar && q ? mulut(t) : -1; dua.update(dt, q === 'Farel' ? keras : -1, titikKepala, bar, a, true); dia.update(dt, q === 'Mas Yanto' ? keras : -1, titikKepala, bar, a, true); if (!bar) { p.char.usaiEkspresi(); motor.orang[0].usaiEkspresi(); }
+    },
     kamera(c, lihat) {
-      // mula-mula dari samping depan, lalu pelan-pelan ke belakang motor
-      const t = Math.min(1, u / panjang), putaran = yaw + THREE.MathUtils.lerp(0.75, 2.75, THREE.MathUtils.smoothstep(t, 0.05, 0.6)), jauh = 3.9;
+      if (bar) { // dekat dari samping depan: wajah keduanya terlihat
+        const s = yaw + (k === 1 ? 0.62 : 1.5) - Math.min(0.25, t * 0.02), l = k < 0 ? 3.3 : k ? 2.15 : 2.35, x = a.x + Math.sin(yaw) * -0.2, z = a.z + Math.cos(yaw) * -0.2;
+        jauhKini = jauhKini < 0 ? l : jauhKini + (l - jauhKini) * 0.05; c.position.set(x + Math.sin(s) * jauhKini, y + 1.42, z + Math.cos(s) * jauhKini); lihat.set(x, y + 1.18, z); return true;
+      }
+      // pelan-pelan ke belakang motor
+      const t1 = Math.min(1, u / panjang), putaran = yaw + THREE.MathUtils.lerp(0.75, 2.75, THREE.MathUtils.smoothstep(t1, 0.1, 0.6)), jauh = 3.9;
       c.position.set(a.x + Math.sin(putaran) * jauh, y + 1.75, a.z + Math.cos(putaran) * jauh); lihat.set(a.x, y + 0.95, a.z); return true;
     },
-    tutup() { mesin.henti(); motor.buang(); },
+    tutup() {
+      if (bar) d.hud.lakon(false); p.char.usaiEkspresi(); motor.orang[0].usaiEkspresi(); p.teleport(PLACES.rumah.x, PLACES.rumah.z + 2.2);
+      if (!selesai) { mesin.henti(); return motor.buang(); }
+      // Farel sudah turun: Mas Yanto melanjutkan jalannya sampai jauh
+      let s = rumah, v = 0, tunggu = 1.6; const sampai = Math.min(MELATI.panjang - 3, rumah + 60);
+      d.titip({
+        update(dt) {
+          tunggu -= dt; if (tunggu < 0) v = Math.min(6.5, v + dt * 2); s += v * dt; const q = padaJalan(MELATI, s, -0.4), r = padaJalan(MELATI, s + 1.2, -0.4), lalu = g.rotation.y; g.position.set(q.x, walkHeight(q.x, q.z), q.z); if (v > 0.1) g.rotation.y += wrap(Math.atan2(r.x - q.x, r.z - q.z) - lalu) * Math.min(1, dt * 8);
+          motor.maju(dt, v, { putar: dt > 0 ? wrap(g.rotation.y - lalu) / dt : 0 }); mesin.atur(0.35 + 0.3 * (v / 6.8), 0.75 + 0.5 * (v / 6.8), g.position); return s < sampai;
+        },
+        buang() { mesin.henti(); motor.buang(); },
+      });
+    },
   };
 };
 
@@ -47,11 +86,22 @@ export const dikejar: Buat = (d, usai) => {
   const c = new Critter('jago'), q = c.root.position, p = d.player, bulu = new Taburan(d.scene, new THREE.PlaneGeometry(0.05, 0.1), 0xf3e6d0, 40, 2.4), rumah = { x: 0, z: 0 };
   // muncul di samping depan, supaya terlihat datangnya
   const arah = p.yaw + 0.9; q.set(p.pos.x + Math.sin(arah) * 7, 0, p.pos.z + Math.cos(arah) * 7); resolveCircle(q, 0.25); Object.assign(rumah, { x: q.x, z: q.z }); d.scene.add(c.root);
-  let t = 0, patuk = 0, jeda = 0.6, pulang = 0, yaw = arah + Math.PI;
-  hewan('jago', q, 1, 9); d.hud.gumam('Farel', 'Eh, eh, ayamnya ngejar! MBAAAH!', 3.6); d.hud.toast('Lari!', 2);
+  let t = 0, patuk = 0, jeda = 0.4, pulang = 0, yaw = arah + 0.6;
+  // sekilas dulu: Farel bingung di jalan, ayamnya menoleh, lalu mengejar
+  let u = 0, babak = 0; const yaw0 = p.yaw, aku = new Pemeran('Farel', p.char, null), titik = (_: Titik, ke: THREE.Vector3) => ke.set(q.x, q.y + 0.4, q.z), P0 = p.pos.clone(), kepala = new THREE.Vector3();
+  /** Tempat kamera di sekitar `o`, dimajukan kalau ada tembok. */
+  const tempat = (c: THREE.PerspectiveCamera, o: { x: number; y: number; z: number }, sudut: number, l: number, y: number) => { while (l > 0.9 && pointBlocked(o.x + Math.sin(sudut) * l, o.y + y, o.z + Math.cos(sudut) * l)) l -= 0.15; c.position.set(o.x + Math.sin(sudut) * l, o.y + y, o.z + Math.cos(sudut) * l); };
+  const lepas = () => { babak = 3; p.yaw = yaw0; d.input.yaw = yaw0 + Math.PI; d.hud.lakon(false); d.luncur(); hewan('ayam_ribut', q, 1, 9); d.hud.gumam('Farel', 'Eh, eh, ayamnya ngejar! MBAAAH!', 3.6); d.hud.toast('Lari!', 2); };
+  if (p.riding) p.toggleBike(); d.hud.lakon(true); aku.main('garuk'); d.hud.lewati(0);
   return {
-    bebas: true,
+    get bebas() { return babak > 2; }, get sepi() { return babak < 3; }, terus: true, get fov() { return babak < 3 ? 38 : undefined; },
     update(dt) {
+      if (babak < 3) {
+        u += dt; q.y = walkHeight(q.x, q.z); c.root.rotation.y = yaw; c.near(4); const g = jepit((u - 2) * 5, 0, 1); c.j.kepala.set(u < 2 ? 0.95 + Math.sin(u * 13) * 0.15 : 0.95 - g * 1.0); c.j.kakiL.set(0); c.j.kakiR.set(0);
+        if (babak === 0 && u > 1.75) { babak = 1; } if (u > 2) yaw += wrap(arah + Math.PI - yaw) * Math.min(1, dt * 7);
+        if (babak === 1 && u > 3) { babak = 2; hewan('jago', q, 1, 9); aku.main('kaget'); aku.mood = 'kaget'; aku.lihat = 'ayam'; } if (babak === 2) p.yaw += wrap(arah - p.yaw) * Math.min(1, dt * 7);
+        if (u > 4.3 || (u > 0.4 && d.input.hit('interaksi'))) lepas(); return;
+      }
       t += dt; jeda -= dt; bulu.update(dt);
       const ke = pulang ? rumah : p.pos, dx = ke.x - q.x, dz = ke.z - q.z, l = Math.hypot(dx, dz) || 1, laju = pulang ? 2.4 : jeda > 0 ? 0.6 : Math.min(5.2, 3.9 + t * 0.12);
       if (l > 0.45) { q.x += (dx / l) * laju * dt; q.z += (dz / l) * laju * dt; } resolveCircle(q, 0.2); q.y = walkHeight(q.x, q.z) + Math.abs(Math.sin(t * 17)) * 0.12;
@@ -64,7 +114,14 @@ export const dikejar: Buat = (d, usai) => {
       if (!pulang && (t > 11 || l > 15)) { pulang = t; d.hud.toast(patuk ? 'Ayamnya bosan sendiri. Bajumu penuh bulu.' : 'Ayamnya nyerah! Tapi bulunya nempel semua.', 3.2); }
       if (pulang && t > pulang + 2.4) usai();
     },
-    tutup() { c.root.removeFromParent(); bulu.buang(); },
+    akhir(dt) { if (babak < 3) aku.update(dt, -1, titik, true, q); else if (t < 1) { aku.update(dt, -1, titik, false, q); p.char.usaiEkspresi(); } },
+    kamera(c, lihat) {
+      if (babak > 2) return false; p.char.kepala(kepala);
+      if (babak === 1) { tempat(c, q, arah + Math.PI + 0.35 - (u - 1.75) * 0.08, 1.15, 0.34); lihat.set(q.x, q.y + 0.3, q.z); }
+      else { tempat(c, P0, yaw0 + (babak ? 0.55 : 0.3), babak ? 1.5 : 2.3 - u * 0.12, 1.02); lihat.set(kepala.x, kepala.y - 0.16, kepala.z); }
+      return true;
+    },
+    tutup() { if (babak < 3) d.hud.lakon(false); p.char.usaiEkspresi(); c.root.removeFromParent(); bulu.buang(); },
   };
 };
 

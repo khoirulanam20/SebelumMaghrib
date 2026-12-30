@@ -1,5 +1,4 @@
-import { DESA, HALTE, PLACES, TEMPAT, diTapak, padaJalan, walkHeight, type P2 } from '../world/layout';
-import { dekatDi } from '../world/jalur.ts';
+import { PLACES, TEMPAT, diTapak, walkHeight, type P2 } from '../world/layout';
 import type { Ucapan } from './misi';
 import { LETAK } from './tokoh';
 
@@ -18,19 +17,11 @@ const muka = (n: P2 & { yaw: number }, jauh: number, samping: number, kata: Ucap
   const f = (j: number, s: number): P2 => ({ x: n.x + Math.sin(n.yaw) * j + Math.cos(n.yaw) * s, z: n.z + Math.cos(n.yaw) * j - Math.sin(n.yaw) * s });
   return { dari: p3(f(jauh, samping), y + 0.15), ke: p3(f(jauh * 0.86, samping * 0.8), y + 0.08), lihat: p3(n, y - 0.05), lama, kata };
 };
-const H = PLACES.halteKampung, halte = dekatDi(DESA, HALTE.x, HALTE.z).s, seberang = padaJalan(DESA, halte - 5, -3.4);
+
 const L = PLACES.lapangan, F: P2 = { x: L.x, z: L.z + 0.5 }, bola = LETAK.mainBola, farel = (di: P2, ke: P2) => ({ ...di, yaw: Math.atan2(ke.x - di.x, ke.z - di.z) });
 const B = TEMPAT.benteng, depan = PLACES.benteng, tiang = diTapak(B, -0.98, 1.22), dekatTiang = diTapak(B, -0.75, 2.5), jauhB = diTapak(B, 3.4, 7.2);
 const NABILA = farel(LETAK.benteng.Nabila, depan); // selama adegan ia menghadap Farel
 export const ADEGAN: Record<string, Adegan> = {
-  pembuka: {
-    farel: { di: H, hadap: seberang },
-    bidikan: [
-      { dari: [-70, 34, 62], ke: [-46, 20, 40], lihat: [-14, 2, -6], lama: 4.5 },
-      { dari: p3(seberang, 1.9), ke: p3(padaJalan(DESA, halte - 3.4, -3.1), 1.6), lihat: p3(HALTE, 1.1), lama: 2.6, kata: [['Kernet', 'Sukamaju! Sukamaju! Yang turun, yang turun!']] },
-      muka(farel(H, seberang), 2.2, -1.1, [['Farel', 'Akhirnya sampai juga. Yah... baterainya habis.']], 3),
-    ],
-  },
   sandalTerbang: {
     farel: { di: F, hadap: bola.Rangga }, sandal: true,
     bidikan: [

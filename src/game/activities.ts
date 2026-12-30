@@ -25,12 +25,22 @@ export class Ball {
   }
   /** Dipanggil saat pemain menendang. */
   saatTendang?: () => void;
-  taruh(x: number, z: number) { this.pos.set(x, walkHeight(x, z) + 0.17, z); this.vel.set(0, 0, 0); this.rest = 0; }
+  taruh(x: number, z: number) { this.pos.set(x, walkHeight(x, z) + 0.17, z); this.vel.set(0, 0, 0); this.rest = 0; this.gulirKe = null; }
+  private gulirKe: { a: THREE.Vector3; b: THREE.Vector3; t: number; lama: number } | null = null; private digiring = false;
+  /** Menggelinding sendiri ke satu titik selama adegan. */
+  gulir(dari: { x: number; z: number }, ke: { x: number; z: number }, lama: number) { const p = (q: { x: number; z: number }) => new THREE.Vector3(q.x, walkHeight(q.x, q.z) + 0.17, q.z); this.gulirKe = { a: p(dari), b: p(ke), t: 0, lama }; this.vel.set(0, 0, 0); }
+  /** Digiring orang: dipanggil tiap frame selama digiring. */
+  giring(x: number, z: number) { this.digiring = true; this.gulirKe = null; this.vel.set(0, 0, 0); this.pos.x = x; this.pos.z = z; }
+  private putar(dx: number, dz: number) { this.mesh.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), -dx / 0.17); this.mesh.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), dz / 0.17); }
   /** Tendangan yang meleset: bolanya cuma menggelinding. */
   lemah() { this.vel.multiplyScalar(0.18); this.vel.y = 0; }
   reset() { this.pos.set(FIELD.x, 0.17, FIELD.z); this.vel.set(0, 0, 0); this.rest = 0; }
   update(dt: number, p: Player) {
-    this.cool -= dt;
+    this.cool -= dt; const G = this.gulirKe;
+    if (G || this.digiring) {
+      const l = this.mesh.position, x = l.x, z = l.z; if (G) { G.t += dt; const u = Math.min(1, G.t / G.lama); this.pos.lerpVectors(G.a, G.b, 1 - (1 - u) ** 2.2); if (u >= 1) this.gulirKe = null; }
+      this.digiring = false; this.pos.y = walkHeight(this.pos.x, this.pos.z) + 0.17; l.copy(this.pos); this.putar(l.x - x, l.z - z); this.cool = 0.4; this.rest = 0; return;
+    }
     const dx = this.pos.x - p.pos.x, dz = this.pos.z - p.pos.z, d = Math.hypot(dx, dz);
     if (d < 0.62 && this.pos.y - p.pos.y < 0.8 && this.cool <= 0 && p.speed > 0.5) {
       const f = 4.5 + p.speed * 2, nx = Math.sin(p.yaw) * 0.8 + (dx / (d || 1)) * 0.2, nz = Math.cos(p.yaw) * 0.8 + (dz / (d || 1)) * 0.2;

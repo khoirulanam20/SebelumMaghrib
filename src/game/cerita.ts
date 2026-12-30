@@ -23,22 +23,22 @@ export const MISI: Record<string, Misi> = {
     judul: 'Turun dari Bus', bab: 'liburan', hari: 1, buka: () => true, gambar: 'garam',
     catatan: 'Baterai habis, dikejar ayam, tapi garamnya sampai. Rumah Mbah jauh dari mana-mana.',
     langkah: {
-      ojek: { tugas: () => 'Temui tukang ojek di dekat halte', di: () => 'Mas Yanto', letak: { Mbah: LETAK.halaman, 'Pak RT': LETAK.balai }, bicara: { 'Mas Yanto': { label: 'Tanya rumah Mbah', kata: [['Mas Yanto', 'Cucunya Mbah, ya? Ayo naik! Buat kamu, gratis.']] } } },
+      ojek: { tugas: () => 'Temui tukang ojek di dekat halte', di: () => 'Mas Yanto', letak: { Mbah: LETAK.halaman, 'Pak RT': LETAK.balai }, tiba: { r: 3.8, adegan: 'mangkal', kata: [] } },
       dibonceng: { tugas: () => 'Naik ojek ke rumah Mbah', di: () => PLACES.rumah, letak: { Mbah: LETAK.halaman, 'Pak RT': LETAK.balai, 'Mas Yanto': null }, kegiatan: { nama: 'ojek', r: Infinity } },
       sampai: {
         tugas: () => 'Temui Mbah di depan rumah', di: () => 'Mbah', letak: { Mbah: LETAK.halaman, 'Pak RT': LETAK.balai },
-        tiba: { r: 4, kata: [['Farel', 'Mbah! Farel datang!'], ['Mbah', 'Walah, Le... udah gede sekarang. Sini, Mbah lihat dulu.'], ['Mbah', 'Mainannya mati? Ya syukur. Berarti kamu bisa lihat jalan.'], ['Mbah', 'Tolong antar garam ini ke Pak RT, ya. Rumahnya dekat balai.'], ['Mbah', 'Pelan-pelan aja, Le. Di sini nggak ada yang ngejar. Kecuali ayam.']], efek: (s) => { s.garam = true; } },
+        tiba: { r: Infinity, adegan: 'bertemuMbah', kata: [], efek: (s) => { s.garam = true; } },
       },
       nyasar: { tugas: () => 'Antar garam ke Pak RT di balai desa', di: () => 'Pak RT', letak: { Mbah: LETAK.halaman, 'Pak RT': LETAK.balai }, tiba: { r: 62, gumam: true, kata: [['Farel', 'Garam. Pak RT. Garam. Pak RT. Oke... ini belok mana, ya?']] } },
       ayam: { tugas: () => 'Antar garam ke Pak RT di balai desa', di: () => 'Pak RT', letak: { 'Pak RT': LETAK.balai }, kegiatan: { nama: 'dikejar', r: 46 } },
-      antarGaram: { tugas: () => 'Antar garam ke Pak RT di balai desa', di: () => 'Pak RT', letak: { 'Pak RT': LETAK.balai }, bicara: { 'Pak RT': { hadiah: 1000, kata: [['Farel', 'Permisi, Pak. Ini... garam dari Mbah.'], ['Pak RT', 'Lho, garamnya diantar cucunya Mbah? Kok penuh bulu ayam begitu?']], efek: (s) => { s.garam = false; } } } },
+      antarGaram: { tugas: () => 'Antar garam ke Pak RT di balai desa', di: () => 'Pak RT', letak: { 'Pak RT': LETAK.balai }, tiba: { r: 5, adegan: 'garam', hadiah: 1000, kata: [], efek: (s) => { s.garam = false; } } },
     },
   },
   anakKota: {
     judul: 'Anak Kota', bab: 'liburan', hari: 1, buka: (s) => 'turunBus' in s.tamat, gambar: 'bola',
     catatan: 'Sandalku terbang di depan semua orang. Yang nolongin namanya Rangga. Sandalnya beda warna, kiri biru kanan kuning. Belum sempat kutanya.',
     langkah: {
-      keLapangan: { sampai: [17.4, 'Lapangannya sudah sepi.'], tugas: () => 'Ada yang main bola. Lihat ke lapangan', di: () => PLACES.lapangan, letak: LETAK.mainBola, tiba: { r: 3.2, kata: [['Farel', 'Boleh ikut main, nggak?'], ['', 'Mereka saling lihat. Lalu bolanya digulirkan ke depan kakimu.']] } },
+      keLapangan: { sampai: [17.4, 'Lapangannya sudah sepi.'], tugas: () => 'Ikuti anak yang membawa bola', di: () => PLACES.lapangan, letak: LETAK.mainBola, pandu: { siapa: 'Dafa', dari: LETAK.ambilBola, ke: LETAK.bawaBola, kata: [], bola: true }, tiba: { r: 9, adegan: 'bolehIkut', kata: [] } },
       tendang: { tugas: () => 'Lari dan tendang bolanya', di: () => PLACES.bola, letak: LETAK.mainBola, kegiatan: { nama: 'tendang', r: Infinity } },
       dibela: { tugas: () => 'Kenalan sama Rangga', di: () => PLACES.lapangan, letak: LETAK.mainBola, tiba: { r: Infinity, adegan: 'sandalTerbang', kata: [] } },
     },

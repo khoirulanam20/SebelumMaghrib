@@ -11,7 +11,7 @@ import type { Tokoh } from './tokoh';
 
 // Seseorang yang berjalan di depan dan diikuti Farel. Tidak ada gagal: kalau Farel tertinggal, ia menunggu dan melambai.
 export interface Panduan {
-  siapa: Tokoh; dari: P2; ke: P2;
+  siapa: Tokoh; dari: P2; ke: P2; /** Sambil menggiring bola. */ bola?: boolean;
   /** Obrolan sambil jalan: [jeda sebelumnya (detik), siapa, kalimat]. */ kata: [jeda: number, siapa: string, teks: string][];
 }
 /** Jarak (m) Farel dianggap tertinggal, jarak ia dianggap menyusul lagi, dan jarak yang dijaga orang di depan. */

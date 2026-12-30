@@ -3,9 +3,12 @@ import { soft } from '../core/materials';
 import { makeVehicle } from '../actors/vehicles';
 import { TEMPAT, DESA, HALTE, diTapak, padaJalan, walkHeight } from '../world/layout';
 import { dekatDi } from '../world/jalur.ts';
-import { kotak, rakit, silinder } from './kegiatan/benda';
+import { helaiBulu, kotak, rakit, silinder } from './kegiatan/benda';
+import type { Titipan } from './kegiatan/jenis';
+import type { Rig } from '../actors/rig';
+import { Loop } from '../core/audio';
 
-// Benda cerita yang muncul dan hilang menurut keadaan: senter Mbah, toples permen, papan tutup, dan angkot pembuka.
+// Benda cerita yang muncul dan hilang menurut keadaan: senter Mbah, toples permen, papan tutup, bulu ayam, dan angkot pembuka.
 
 /** Senter Mbah: berkas cahaya dan lingkaran terang di tanah. Tanpa lampu sungguhan, supaya tidak memberatkan. */
 export class Senter {
@@ -47,15 +50,34 @@ export class Toples {
 /** Letak toples di warung: u, tinggi, v. */
 export const LETAK_TOPLES: [number, number, number] = [0.98, 1.115, 1.08];
 
-/** Angkot yang menurunkan Farel, lalu pergi ke arah kota. */
-export class AngkotPembuka {
-  private k = makeVehicle('angkot', 0x2f7fc4); private s = dekatDi(DESA, HALTE.x, HALTE.z).s + 1; private v = 0; private yaw = 0;
-  constructor(scene: THREE.Scene) { this.taruh(); scene.add(this.k.g); }
-  private taruh() { const p = padaJalan(DESA, this.s, 1.4), q = padaJalan(DESA, this.s + 0.5, 1.4), g = this.k.g; g.position.set(p.x, walkHeight(p.x, p.z), p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
-  /** Mengembalikan false kalau sudah jauh dan boleh dibuang. */
-  update(dt: number, jalan: boolean) {
-    const g = this.k.g, yaw = g.rotation.y, y = g.position.y; if (jalan) this.v = Math.min(9, this.v + dt * 2.6); this.s += this.v * dt; this.taruh();
-    if (dt > 0) this.yaw += ((g.rotation.y - yaw) / dt - this.yaw) * Math.min(1, dt * 8); this.k.maju(dt, this.v, { putar: this.yaw, naik: g.position.y - y }); return this.s < DESA.panjang - 6 && this.v < 9 + 1;
+/** Angkot yang menurunkan Farel: datang dari arah kota, berhenti dengan pintunya di depan halte, lalu melanjutkan ke dalam kampung. */
+export class AngkotPembuka implements Titipan {
+  private k = makeVehicle('angkot', 0x2f7fc4); private mesin = new Loop('angkot', { ref: 6 }); private s: number; private v = 8; private berangkat = false; private putar = 0;
+  constructor(scene: THREE.Scene) { this.s = BERHENTI + 21; this.taruh(); scene.add(this.k.g); }
+  get g() { return this.k.g; }
+  pergi() { this.berangkat = true; }
+  private taruh() { const p = padaJalan(DESA, this.s, 1.75), q = padaJalan(DESA, this.s - 0.5, 1.75), g = this.k.g; g.position.set(p.x, walkHeight(p.x, p.z), p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
+  update(dt: number) {
+    const g = this.k.g, yaw = g.rotation.y, y = g.position.y;
+    this.v = this.berangkat ? Math.min(9, this.v + dt * 2.6) : Math.min(this.v, Math.sqrt(Math.max(0, 2 * 2.7 * (this.s - BERHENTI)))); this.s -= this.v * dt; this.taruh();
+    if (dt > 0) this.putar += (Math.atan2(Math.sin(g.rotation.y - yaw), Math.cos(g.rotation.y - yaw)) / dt - this.putar) * Math.min(1, dt * 8);
+    this.k.maju(dt, this.v, { putar: this.putar, naik: g.position.y - y }); this.mesin.atur(0.4 + this.v * 0.05, 0.8 + this.v * 0.05, g.position); return this.s > 40;
   }
-  buang() { this.k.buang(); }
+  buang() { this.mesin.henti(); this.k.buang(); }
 }
+const BERHENTI = dekatDi(DESA, HALTE.x, HALTE.z).s;
+
+/** Bulu ayam yang menempel di rambut dan bahu Farel. */
+export class BuluNempel {
+  private g = new THREE.Group(); private letak = [[0.05, 0.13, 0.05, 0.5], [-0.09, 0.09, 0.03, -0.9], [0.02, 0.15, -0.07, 0.2]].map(([x, y, z, r]) => ({ m: helaiBulu(), di: new THREE.Vector3(x, y, z), r })); private bahu = (['L', 'R'] as const).map((n) => ({ m: helaiBulu(), n })); private dicabut = false;
+  constructor(scene: THREE.Scene) { this.g.add(...this.letak.map((q) => q.m), ...this.bahu.map((q) => q.m)); this.g.visible = false; scene.add(this.g); }
+  /** Yang paling depan diambil orang. */
+  cabut() { this.dicabut = true; }
+  /** Dipanggil setelah badan Farel digerakkan. */
+  update(c: Rig, tampak: boolean) {
+    this.g.visible = tampak; if (!tampak) { this.dicabut = false; return; } const y = c.root.rotation.y;
+    for (const { m, di, r } of this.letak) { c.kepala(m.position).add(V.copy(di).applyAxisAngle(ATAS, y)); m.rotation.set(0.25, y + r * 1.6, r, 'YXZ'); }
+    this.letak[0].m.visible = !this.dicabut; for (const { m, n } of this.bahu) { c.bahu(n, m.position); m.position.y += 0.045; m.rotation.set(-0.7, y + (n === 'L' ? 0.8 : -1.1), n === 'L' ? 0.6 : -0.4, 'YXZ'); }
+  }
+}
+const V = new THREE.Vector3(), ATAS = new THREE.Vector3(0, 1, 0);

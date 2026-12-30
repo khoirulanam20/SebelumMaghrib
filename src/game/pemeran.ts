@@ -15,9 +15,10 @@ const V = new THREE.Vector3(), W = new THREE.Vector3(), U = new THREE.Vector3();
 export type Badan = Rig & { ekspresi(m: Mood, b: Bibir, l: -1 | 0 | 1, k: boolean): void; usaiEkspresi(): void };
 /** Satu orang yang badannya digerakkan adegan atau obrolan: tubuh, wajah, mulut, dan tatapan. */
 export class Pemeran {
-  readonly pegas = new Pegas(); mood: Mood = 'biasa'; lihat: Titik | null = null; raih = 0; raihKe = 0; /** Yang dituju tangan kanan; kosong = benda adegan. */ tuju: ((v: THREE.Vector3) => THREE.Vector3) | null = null; private klip: NamaKlip | null = null; private t = 0; private umur = Math.random() * 20; private kedip = 1 + Math.random() * 3; private ke = new Float32Array(PANJANG);
+  readonly pegas = new Pegas(); mood: Mood = 'biasa'; lihat: Titik | null = null; raih = 0; raihKe = 0; /** Yang dituju tangan kanan; kosong = benda adegan. */ tuju: ((v: THREE.Vector3) => THREE.Vector3) | null = null; /** Yang dituju tangan kiri. */ tujuKiri: ((v: THREE.Vector3) => THREE.Vector3) | null = null; private raihKiri = 0; private klip: NamaKlip | null = null; private t = 0; private umur = Math.random() * 20; private kedip = 1 + Math.random() * 3; private ke = new Float32Array(PANJANG);
   private giliran = Math.floor(Math.random() * 3); private bibir: Bibir = 0; private bibirT = 0; private maju = Math.random() * 6;
   constructor(readonly nama: string, readonly rig: Badan, readonly orang: Orang | null) {}
+  private akhirKiri = new THREE.Vector3();
   main(k: NamaKlip | null) { this.klip = k; this.t = 0; }
   /** `keras` = kerasnya suara 0..1 kalau sedang bicara, atau -1. `jalan` = kakinya sedang melangkah, jadi badannya tidak ikut bergoyang. */
   update(dt: number, keras: number, titik: (q: Titik, ke: THREE.Vector3) => THREE.Vector3, aktif: boolean, sandal: THREE.Vector3, jalan = false) {
@@ -38,6 +39,7 @@ export class Pemeran {
     }
     this.pegas.update(dt, ke); rig.lakon(this.pegas.v);
     this.raih += (this.raihKe - this.raih) * Math.min(1, dt * 7); if (this.raih > 0.01) rig.raih('R', this.tuju ? this.tuju(U) : sandal, this.raih);
+    this.raihKiri += ((this.tujuKiri && aktif ? 1 : 0) - this.raihKiri) * Math.min(1, dt * 7); if (this.raihKiri > 0.01) { if (this.tujuKiri) this.tujuKiri(this.akhirKiri); rig.raih('L', this.akhirKiri, this.raihKiri); }
     if (!aktif) return;
     if ((this.kedip -= dt) < -0.11) this.kedip = 1.6 + Math.random() * 3.2;
     if ((this.bibirT -= dt) <= 0) { const b: Bibir = !bicara ? 0 : keras > 0.5 ? 2 : keras > 0.12 ? 1 : 0; if (b !== this.bibir) { this.bibir = b; this.bibirT = 0.07; } }

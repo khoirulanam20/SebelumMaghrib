@@ -26,6 +26,17 @@ export function petasan() {
   const b: [THREE.BufferGeometry, number][] = [[-0.024, 0], [0.024, 0], [0, 0.04], [0, -0.04]].flatMap(([x, z], i): [THREE.BufferGeometry, number][] => [[silinder(0.02, 0.02, 0.13, x, 0.05, z), i % 2 ? 0xd83a2c : 0xc22f24], [silinder(0.003, 0.003, 0.05, x, 0.135, z, 5), 0x6b5a3a]]);
   return rakit([...b, [silinder(0.058, 0.058, 0.02, 0, 0.05, 0, 14), 0xf0c84a]]);
 }
+/** Gimbot milik Farel, baterainya habis. Layarnya menghadap +z. */
+export function gimbot() {
+  return rakit([[kotak(0.074, 0.122, 0.024), 0xb9bcc4], [kotak(0.052, 0.04, 0.003, 0, -0.028, -0.0125), 0x8d909b], [kotak(0.056, 0.006, 0.003, 0, 0.03, -0.0125), 0x8d909b], [kotak(0.058, 0.05, 0.004, 0, 0.026, 0.0125), 0x565b6e], [kotak(0.042, 0.036, 0.003, 0, 0.026, 0.0145), 0x5f6b4a], [kotak(0.024, 0.008, 0.006, -0.018, -0.022, 0.013), 0x24252b], [kotak(0.008, 0.024, 0.006, -0.018, -0.022, 0.013), 0x24252b],
+    [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.012, -0.027, 0.014), 0xa02c50], [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.026, -0.018, 0.014), 0xa02c50]]);
+}
+/** Sebungkus garam, plastiknya diikat karet. */
+export function garam() {
+  return rakit([[new THREE.SphereGeometry(0.056, 14, 10).scale(1, 0.95, 0.8).translate(0, 0.012, 0), 0xf6f5f0], [silinder(0.012, 0.024, 0.045, 0, 0.082, 0, 8), 0xe6eaec], [silinder(0.015, 0.015, 0.01, 0, 0.068, 0, 8), 0xc8322a]]);
+}
+/** Sehelai bulu ayam, batangnya di titik nol. */
+export function helaiBulu() { return rakit([[new THREE.SphereGeometry(0.03, 8, 6).scale(0.62, 2.2, 0.14).translate(0, 0.07, 0), 0xfaf0dc], [silinder(0.0025, 0.0025, 0.05, 0, 0, 0, 5), 0xd8c49a]]); }
 /** Sapu lidi. Pegangannya di titik nol, ujungnya ke bawah. */
 export function sapuLidi() {
   const bagian: [THREE.BufferGeometry, number][] = [[silinder(0.02, 0.02, 0.22, 0, -0.02, 0, 8), 0x7a4a2a]];
