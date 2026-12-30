@@ -237,6 +237,10 @@ Tiap tahap berhenti di titik yang bisa langsung kamu mainkan.
 
 Tombol pengembang **J** diubah menjadi daftar adegan, supaya tiap adegan bisa ditonton langsung tanpa main dari awal.
 
+**Pengenalan tombol.** Tidak ada daftar tombol di layar. Tombol baru dikenalkan sekali, saat pertama kali dibutuhkan, dan petunjuknya hilang begitu pemain melakukannya. Berlaku juga untuk permainan di hari berikutnya.
+
+Perbaikan benda di tangan, baju, dan kendaraan ada di [PLAN-VISUAL.md](PLAN-VISUAL.md).
+
 ## Selesai kalau
 
 - Ke-20 momen berjalan sampai habis tanpa menekan tombol, kecuali pilihan dan bagian yang memang dimainkan.
