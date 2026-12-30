@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { nightMat } from '../core/materials';
 
 const KEY: [number, number, number, number, number, number][] = [
   // jam, langit atas, langit bawah, matahari, kuat matahari, ambient
@@ -11,7 +12,7 @@ export class Sky {
   private dome: THREE.Mesh; private lamps: THREE.PointLight[] = [];
   constructor(private scene: THREE.Scene, private w: { glowMat: THREE.MeshBasicMaterial; cloudMat: THREE.MeshBasicMaterial; mountainMats: THREE.MeshBasicMaterial[] }) {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.09;
-    Object.assign(this.sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 220 });
+    Object.assign(this.sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 220 });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(850, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.u,
       vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
@@ -33,7 +34,8 @@ export class Sky {
     const px = Math.round(p.x * 4) / 4, pz = Math.round(p.z * 4) / 4;
     this.sun.target.position.set(px, 0, pz); this.sun.position.set(px + Math.cos(ang) * 80, 28 + Math.sin(ang) * 65, pz + 38);
     this.dome.position.set(p.x, 0, p.z);
-    this.w.glowMat.color.setScalar(0.72 + night * 0.4); this.w.cloudMat.color.set(0xffffff).lerp(this.u.bot.value, 0.15 + night * 0.65);
+    this.w.glowMat.color.setScalar(0.72 + night * 0.4); nightMat.color.setScalar(night * 0.85); nightMat.visible = night > 0.02;
+    this.w.cloudMat.color.set(0xffffff).lerp(this.u.bot.value, 0.15 + night * 0.65);
     this.w.mountainMats.forEach((m, k) => m.color.set(k ? 0xa9cbe2 : 0x8fb7d6).lerp(this.u.bot.value, 0.15 + k * 0.2).multiplyScalar(1 - night * 0.45));
     this.hemi.color.set(0xffffff).lerp(new THREE.Color(0x8ea6ff), night * 0.6);
     this.lamps.forEach((l, k) => (l.intensity = k > 1 ? 26 : night * 30));

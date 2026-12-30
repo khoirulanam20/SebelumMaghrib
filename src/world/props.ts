@@ -1,72 +1,8 @@
 import * as THREE from 'three';
 import { Builder, rng } from './builder';
-import type { HouseDef } from './layout';
 
-const WOOD = 0x8a5a35, DARK = 0x5b3b26, CREAM = 0xfff4dc, GLASS = 0x8fd0e8;
 
-export function house(b: Builder, h: HouseDef) {
-  const r = rng(h.seed + 11);
-  b.at(h.x, 0, h.z, h.rot, () => {
-    // badan rumah 9 x 6, teras 9 x 2.2 di depan (+z)
-    b.box(9.6, 0.18, 8.8, 0, 0, 0, 0xcfc5b4);
-    b.box(9, 3, 6, 0, 0.1, -1.2, h.wall);
-    b.box(9.06, 0.75, 6.06, 0, 0.12, -1.2, [0x9c4f3d, 0x4f7f77, 0x6d6a8c][h.seed % 3]);
-    b.collide(9, 6, 0, -1.2, 3.6);
-    b.box(9, 0.03, 2.2, 0, 0.18, 2.9, 0xb5563f);
-    for (let i = -3; i <= 3; i++) b.box(0.04, 0.035, 2.2, i * 1.28, 0.18, 2.9, 0xd98a6c);
-    // pintu dan jendela kayu
-    b.box(1.25, 2.15, 0.1, -1.2, 0.18, 1.83, CREAM);
-    b.box(1, 2, 0.14, -1.2, 0.18, 1.85, WOOD);
-    b.box(0.09, 0.09, 0.12, -0.84, 1.1, 1.94, 0xf2c64b);
-    for (const x of [1.6, 3.2, -3.4]) {
-      b.box(1.25, 1.25, 0.1, x, 1.2, 1.83, CREAM);
-      b.light(1.02, 1.02, 0.12, x, 1.31, 1.84, 0xffdf95);
-      b.box(0.07, 1.05, 0.16, x, 1.3, 1.85, WOOD);
-      b.box(1.05, 0.07, 0.16, x, 1.8, 1.85, WOOD);
-    }
-    for (const s of [-1, 1]) { b.box(0.1, 1.1, 1.1, s * 4.5, 1.2, -1.5, CREAM); b.box(0.14, 0.9, 0.9, s * 4.5, 1.3, -1.5, GLASS); }
-    for (const x of [-4.3, 4.3]) { b.box(0.24, 2.9, 0.24, x, 0.1, 3.75, CREAM); b.collide(0.24, 0.24, x, 3.75, 3); }
-    // genteng
-    if (h.seed % 2) b.roof(10.6, 9.6, 2.3, 4.2, 0, 3.02, 0, h.roof);
-    else {
-      b.roof(10.4, 9.6, 2.3, 10.4, 0, 3.02, 0, h.roof);
-      b.box(10.5, 0.16, 0.3, 0, 5.24, 0, 0x8a3d28);
-    }
-    for (let i = 1; i < 5; i++) for (const s of [-1, 1]) {
-      const t = i / 5, w = h.seed % 2 ? 10.6 - 6.4 * t : 10.4;
-      b.box(w, 0.07, 0.12, 0, 3.02 + 2.3 * t, s * 4.8 * (1 - t), 0x9e452c);
-    }
-    // antena TV di tiang bambu
-    const ax = r() > 0.5 ? 3.6 : -3.6;
-    b.cyl(0.05, 0.04, 7, ax, 0, -4.4, 0xb9a45c, 5);
-    b.box(1.6, 0.04, 0.04, ax, 6.8, -4.4, 0xc7ccd1);
-    for (let i = -3; i <= 3; i++) b.box(0.03, 0.03, 0.9 - Math.abs(i) * 0.08, ax + i * 0.24, 6.82, -4.4, 0xc7ccd1);
-    // perabot teras
-    b.box(1.5, 0.12, 0.5, 2.6, 0.6, 2.4, 0xc98d4e); b.box(1.5, 0.55, 0.08, 2.6, 0.75, 2.16, 0xc98d4e);
-    for (const x of [2, 3.2]) b.box(0.1, 0.45, 0.45, x, 0.18, 2.4, DARK);
-    for (const x of [-4, -3.3, 4]) {
-      b.cyl(0.16, 0.24, 0.36, x, 0.18, 3.6, 0xc65f3c, 7);
-      b.blob(0.32, x, 0.8, 3.6, r() > 0.4 ? 0x3f9b4a : 0xe2587a);
-    }
-    // jemuran
-    if (h.seed % 3 !== 1) {
-      const jx = 5.9;
-      for (const z of [-3, 1]) b.cyl(0.05, 0.05, 1.8, jx, 0, z, 0xb9a45c, 5);
-      b.box(0.03, 0.03, 4, jx, 1.72, -1, 0x4d6fae);
-      const c = [0xe8534f, 0x3f8fd9, 0xffffff, 0xf4c542, 0x58b368];
-      for (let i = 0; i < 4; i++) b.box(0.04, 0.6 + r() * 0.4, 0.65, jx, 0.85, -2.4 + i * 0.95, c[Math.floor(r() * 5)]);
-    }
-  });
-}
-
-export function fence(b: Builder, x0: number, z0: number, x1: number, z1: number, color = 0xf3ead6) {
-  const L = Math.hypot(x1 - x0, z1 - z0);
-  b.at((x0 + x1) / 2, 0, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0), () => {
-    b.box(L, 0.08, 0.06, 0, 0.3, 0, color); b.box(L, 0.08, 0.06, 0, 0.72, 0, color);
-    for (let x = -L / 2 + 0.2; x < L / 2; x += 0.42) b.box(0.13, 0.95, 0.07, x, 0, 0.04, color);
-    b.collide(L, 0.2, 0, 0, 1);
-  });
-}
+const DARK = 0x5b3b26, GLASS = 0x8fd0e8;
 
 const leaf = (w: number, l: number, droop: number) => {
   const g = new THREE.PlaneGeometry(w, l, 2, 5);
@@ -142,56 +78,6 @@ export function pole(b: Builder, x: number, z: number) {
   b.at(x, 0, z, 0, () => b.collide(0.3, 0.3, 0, 0, 3));
 }
 
-export function warung(b: Builder, x: number, z: number) {
-  b.at(x, 0, z, 0, () => {
-    b.box(7, 0.18, 6.4, 0, 0, 0, 0xcfc5b4);
-    b.box(7, 2.8, 0.2, 0, 0.1, -3, 0x7fc7b2);
-    for (const s of [-1, 1]) { b.box(0.2, 2.8, 4.4, s * 3.4, 0.1, -0.9, 0x7fc7b2); b.box(0.16, 2.5, 0.16, s * 3.4, 0.1, 3, WOOD); }
-    b.collide(7, 4.6, 0, -0.8, 3);
-    b.box(6.4, 1, 0.8, 0, 0.15, 1.1, 0xc98d4e); b.box(6.7, 0.1, 1, 0, 1.12, 1.1, DARK);
-    b.roof(8.2, 8, 1.3, 8.2, 0, 2.9, 0, 0x9aa3ab);
-    const c = [0xe8534f, 0xf4c542, 0x3f8fd9, 0x58b368, 0xff8a3c, 0xd66bd0];
-    for (let r = 0; r < 3; r++) {
-      b.box(6.2, 0.07, 0.6, 0, 0.8 + r * 0.7, -2.6, WOOD);
-      for (let i = 0; i < 14; i++) b.box(0.3, 0.3 + ((i * 7) % 3) * 0.08, 0.3, -2.8 + i * 0.43, 0.87 + r * 0.7, -2.55, c[(i + r * 2) % 6]);
-    }
-    // renceng jajanan gantung, toples, kaleng kerupuk
-    for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) b.box(0.22, 0.2, 0.03, -2.7 + i * 0.68, 2.55 - k * 0.23, 1.5, c[(i * 2) % 6]);
-    for (let i = 0; i < 5; i++) { b.cyl(0.17, 0.17, 0.35, -2.4 + i * 0.5, 1.22, 1.1, [0xf7d9a0, 0xe88f9e, 0xcfe8a0][i % 3], 9); b.cyl(0.18, 0.18, 0.07, -2.4 + i * 0.5, 1.57, 1.1, 0xd9433b, 9); }
-    b.box(0.6, 0.7, 0.5, 2.2, 1.22, 1.1, 0x4f7fc0); b.box(0.45, 0.45, 0.04, 2.2, 1.36, 1.36, 0xf6dfb0);
-    b.box(2.4, 0.1, 0.45, -1.6, 0.6, 2.7, 0xc98d4e); for (const q of [-2.6, -0.6]) b.box(0.1, 0.5, 0.4, q, 0.1, 2.7, DARK);
-    b.sign('WARUNG BU TINI', 5.2, 0.85, 0, 3.05, 4.05, '#f7d046', '#b3261e');
-    b.sign('Jual Es Lilin · Garam · Pulsa', 3, 0.4, 0, 0.7, 1.52, '#ffffff', '#1d5fa8');
-  });
-}
-
-export function rental(b: Builder, x: number, z: number) {
-  b.at(x, 0, z, 0, () => {
-    b.box(8, 0.18, 7, 0, 0, 0, 0xcfc5b4);
-    b.box(7.6, 3.1, 5, 0, 0.1, -0.8, 0x6f8fd6); b.collide(7.6, 5, 0, -0.8, 3.4);
-    b.roof(8.8, 8, 1.4, 8.8, 0, 3.15, 0, 0x8c4a3a);
-    b.box(1.1, 2.1, 0.1, 2.4, 0.18, 1.72, 0x3e3a55);
-    b.light(3.6, 1.5, 0.1, -1.2, 1, 1.72, 0x9fe8ff);
-    for (let i = 0; i < 3; i++) { b.box(0.8, 0.62, 0.14, -2.4 + i * 1.2, 1.05, 1.76, 0x33343c); b.light(0.6, 0.42, 0.16, -2.4 + i * 1.2, 1.15, 1.78, [0x69e07a, 0xff9a5a, 0xf56fb1][i]); }
-    b.sign('RENTAL PS 1 & 2', 4.8, 0.8, 0, 2.95, 4.05, '#24245c', '#ffe14d');
-  });
-}
-
-export function musala(b: Builder, x: number, z: number, rot: number) {
-  b.at(x, 0, z, rot, () => {
-    b.box(12, 0.4, 12, 0, 0, 0, 0xe9e4d6);
-    b.box(9, 3.6, 8.5, 0, 0.4, -0.8, 0xf8fbf4); b.collide(9, 8.5, 0, -0.8, 6);
-    b.box(9.1, 0.35, 8.6, 0, 3.3, -0.8, 0x2f9e6b);
-    b.roof(11, 11, 1.8, 0, 0, 4, 0, 0x2f9e6b);
-    b.add(new THREE.SphereGeometry(1.5, 14, 9, 0, 6.3, 0, 1.9), 0xf0c64c, 0, 6.3, 0);
-    b.cyl(0.05, 0.02, 1, 0, 7.7, 0, 0xf0c64c, 5);
-    for (const q of [-3, 0, 3]) { b.box(1.4, 2.2, 0.12, q, 0.45, 3.5, 0x2f9e6b); b.light(1.1, 1.9, 0.14, q, 0.5, 3.52, 0xffe6a8); }
-    b.box(1.6, 9, 1.6, 5.2, 0, -4, 0xf8fbf4); b.roof(2.2, 2.2, 1.6, 0, 5.2, 9, -4, 0x2f9e6b); b.collide(1.6, 1.6, 5.2, -4, 9);
-    for (const s of [-1, 1]) b.cyl(0.1, 0.42, 0.5, 5.2 + s, 7.8, -4, 0xaeb6bd, 9, [0, 0, -s * 1.57]);
-    b.sign('MUSALA AL-IKHLAS', 4, 0.55, 0, 3.05, 3.58, '#1f7a50', '#ffffff');
-  });
-}
-
 export function school(b: Builder, x: number, z: number, rot: number) {
   b.at(x, 0, z, rot, () => {
     b.box(28, 0.25, 9, 0, 0, 0, 0xcfc5b4);
@@ -205,16 +91,6 @@ export function school(b: Builder, x: number, z: number, rot: number) {
     }
     b.cyl(0.06, 0.05, 8, 0, 0, 9, 0xe5e8eb, 6); b.box(1.8, 0.55, 0.04, 0.95, 7.4, 9, 0xe5322d); b.box(1.8, 0.55, 0.04, 0.95, 6.85, 9, 0xffffff);
     b.sign('SD NEGERI 01 SUKAMAJU', 8, 0.8, 0, 3.6, 5.1, '#b8443a', '#ffffff');
-  });
-}
-
-export function posRonda(b: Builder, x: number, z: number, rot: number) {
-  b.at(x, 0, z, rot, () => {
-    for (const p of [-1.4, 1.4]) for (const q of [-1.1, 1.1]) b.box(0.15, 2.6, 0.15, p, 0, q, DARK);
-    b.box(3.1, 0.14, 2.5, 0, 0.55, 0, 0xc98d4e); b.box(3, 0.8, 0.08, 0, 0.7, -1.15, 0xb9a45c); b.collide(3, 2.4, 0, 0, 2.8);
-    b.roof(4, 3.4, 1.2, 1.4, 0, 2.6, 0, 0xc4552f);
-    b.cyl(0.16, 0.16, 0.8, 1.1, 1.5, 1.2, 0x7a4b2a, 8);
-    b.sign('POS RONDA', 1.9, 0.36, 0, 2.3, 1.3, '#f3ead6', '#8a3d28');
   });
 }
 

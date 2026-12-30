@@ -1,18 +1,31 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 /** Semua model buatan `tools/blender`. Tambah nama di sini supaya ikut dimuat di layar awal. */
-const MODELS = ['budi', 'krat', 'kampung'] as const;
+const MODELS = ['budi', 'krat', 'kampung', 'kampung_rumah', 'kampung_tempat'] as const;
 export type ModelName = (typeof MODELS)[number];
 const store = new Map<ModelName, THREE.Group>();
 
 export async function loadAssets(onProgress: (t: number) => void) {
-  const loader = new GLTFLoader(); let done = 0;
+  const loader = new GLTFLoader(), draco = new DRACOLoader().setDecoderPath(`${import.meta.env.BASE_URL}draco/`); let done = 0;
+  loader.setDRACOLoader(draco);
   await Promise.all(MODELS.map(async (n) => {
     const g = await loader.loadAsync(`${import.meta.env.BASE_URL}models/${n}.glb`);
     store.set(n, g.scene); onProgress(++done / MODELS.length);
   }));
+  draco.dispose();
+  shareMaterials(['kampung', 'kampung_rumah', 'kampung_tempat']);
+}
+/** File pertama membawa tekstur; bahan bernama sama di file lain diganti dengan miliknya. */
+function shareMaterials(names: ModelName[]) {
+  const mats = new Map<string, THREE.Material>();
+  for (const n of names) store.get(n)!.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const mat = m.material as THREE.Material, first = mats.get(mat.name);
+    if (first) m.material = first; else mats.set(mat.name, mat);
+  });
 }
 /** Salinan model, atau satu benda di dalamnya. Geometri dan tekstur tetap dipakai bersama. */
 export function model(name: ModelName, part?: string) {
@@ -22,3 +35,5 @@ export function model(name: ModelName, part?: string) {
   if (!src) throw new Error(`Benda "${part}" tidak ada di model "${name}"`);
   return clone(src) as THREE.Group;
 }
+/** File yang berisi benda kampung bernama `part`. */
+export const partOf = (part: string): ModelName | undefined => (['kampung', 'kampung_rumah', 'kampung_tempat'] as const).find((n) => store.get(n)?.getObjectByName(part));

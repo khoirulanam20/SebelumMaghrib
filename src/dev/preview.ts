@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Kid } from '../actors/kid';
 import type { Pose } from '../actors/character';
-import { model, type ModelName } from '../core/assets';
+import { model, partOf, type ModelName } from '../core/assets';
 import { softFrom } from '../core/materials';
 
 /** Lembar pratinjau: ?pratinjau=budi&pose=lari&t=1.2&ekspresi=senang&naik=40 (kamera dari atas), atau ?pratinjau=kampung&benda=rumah. Hanya saat pengembangan. */
@@ -26,7 +26,7 @@ export function preview(renderer: THREE.WebGLRenderer, q: URLSearchParams) {
       for (let n = 0; n < time * 60; n++) k.update(1 / 60, pose, speed);
       o = k.root;
     } else {
-      o = model(name as ModelName, q.get('benda') ?? undefined);
+      o = model(q.has('benda') ? partOf(q.get('benda')!)! : (name as ModelName), q.get('benda') ?? undefined);
       o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = softFrom(m.material as THREE.MeshStandardMaterial, !!m.geometry.attributes.color); m.castShadow = m.receiveShadow = true; } });
       H = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).length();
       Object.assign(sun.shadow.camera, { left: -H * 3, right: H * 3, top: H * 3, bottom: -H * 3 }); sun.shadow.camera.far = 80; sun.position.set(-12, 24, 20);

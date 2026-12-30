@@ -113,7 +113,7 @@ Setiap tahap berakhir dengan game yang bisa dimainkan.
 
 **Selesai kalau:** tangkapan layar dari depan rumah terasa satu gaya dengan "In-Game Environment Preview". **Di sini kamu menilai gayanya sebelum dilanjutkan ke seluruh gang**, karena mengubahnya masih murah.
 
-### 3. Seluruh gang
+### 3. Seluruh gang (dibuat 30 Desember 2026)
 - Rumah tetangga: Tipe A, B, dan C dari komponen tahap 2, dengan warna cat dan isi teras berbeda. Tangga Tipe C hanya hiasan dulu.
 - Warung, rental PS, pos ronda, dan musala.
 - Properti: gerobak cilok, telepon umum, pompa air, tangki dan antena, tempat sampah ban, sepeda.
@@ -157,6 +157,15 @@ Angka sekarang diukur di dua titik dalam game, layar 1024 x 768:
 | Tengah gang, menghadap jalan besar | 790 | 604 ribu |
 
 Setelah tahap 2 (layar 1400 x 800): depan rumah 430 draw call dan 632 ribu segitiga, tengah gang 749 dan 656 ribu. Draw call di gang turun lagi saat warga diganti di tahap 4.
+
+Setelah tahap 3 (1400 x 800, RTX 3050), **target belum tercapai**. Bangunan jauh sudah memakai versi ringan (`_jauh`) dan perabot kecil disembunyikan dari jauh.
+
+| Titik | Draw call | Segitiga | Waktu per frame |
+|---|---|---|---|
+| Depan rumah | 532 | 761 ribu | 6,8 ms |
+| Tengah gang, menghadap jalan besar | 819 | 871 ribu | 7,8 ms |
+| Gang dekat rumah Tipe C | 757 | 1.020 ribu | 8,1 ms |
+| Gang barat (terberat) | 1.075 | 1.177 ribu | 8,0 ms |
 
 Target di titik yang sama: **paling banyak 450 draw call dan 750 ribu segitiga**. Draw call bisa turun karena satu karakter sekarang terdiri dari puluhan potongan terpisah. Total unduhan model dan tekstur area ini ditargetkan di bawah 15 MB.
 

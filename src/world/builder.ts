@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { colliders } from './collision';
-import { model, type ModelName } from '../core/assets';
-import { soft, softFrom } from '../core/materials';
+import { model, partOf, type ModelName } from '../core/assets';
+import { nightMat, soft, softFrom } from '../core/materials';
 
 export const toon = soft;
 
@@ -13,12 +13,20 @@ export const rng = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-const CHUNK = 60;
+const CHUNK = 60, DETAIL_CHUNK = 24, DETAIL_FAR = 36, LOD_FAR = 30;
+/** Perabot kecil: disembunyikan kalau jauh dari kamera. */
+const DETAIL = /^(rumput|pot\d|semak|sepeda|ban$|pompa|telepon|gerobak|jemuran)/;
+/** Alas yang tidak perlu membuat bayangan. */
+const FLAT = /^(gang|jalan|rumput)/;
+type Bucket = Map<string, { mat: THREE.Material; cast: boolean; list: THREE.BufferGeometry[] }>;
 /** Mengumpulkan ribuan bentuk kecil lalu menggabungkannya per petak supaya draw call sedikit. */
 export class Builder {
   private solid = new Map<string, THREE.BufferGeometry[]>();
   private glow = new Map<string, THREE.BufferGeometry[]>();
-  private textured = new Map<string, { mat: THREE.Material; list: THREE.BufferGeometry[] }>();
+  private textured: Bucket = new Map();
+  private detail: Bucket = new Map();
+  private lods: { x: number; z: number; near: Bucket; far: Bucket }[] = [];
+  private switches: { x: number; z: number; far: number; near: THREE.Object3D[]; other: THREE.Object3D[] }[] = [];
   private m = new THREE.Matrix4();
   private rot = 0;
   private signs: THREE.Object3D[] = [];
@@ -46,21 +54,46 @@ export class Builder {
     map.get(key)!.push(g);
   }
 
-  /** Model GLB lengkap dengan teksturnya, digabung per petak dan per bahan. */
-  model(name: ModelName, x: number, y: number, z: number, rotY = 0, scale = 1, part?: string) {
+  private collect(into: Bucket, chunk: number, name: ModelName, x: number, y: number, z: number, rotY: number, scale: number, part?: string) {
     const top = model(name, part); top.position.set(x, y, z); top.rotation.y = rotY; top.scale.setScalar(scale); top.updateMatrixWorld(true);
     top.traverse((o) => {
       const mesh = o as THREE.Mesh; if (!mesh.isMesh) return;
       const m = this.m.clone().multiply(mesh.matrixWorld), g = mesh.geometry.clone().applyMatrix4(m);
-      const mat = softFrom(mesh.material as THREE.MeshStandardMaterial, !!g.attributes.color);
-      const key = `${mat.uuid},${Math.floor(m.elements[12] / CHUNK)},${Math.floor(m.elements[14] / CHUNK)}`;
-      if (!this.textured.has(key)) this.textured.set(key, { mat, list: [] });
-      this.textured.get(key)!.list.push(g);
+      const src = mesh.material as THREE.MeshStandardMaterial, mat = softFrom(src, !!g.attributes.color);
+      // daun: bayangannya diwakili inti tajuk. genteng: diwakili papan di bawahnya
+      const cast = mat !== nightMat && mat.side !== THREE.DoubleSide && src.name !== 'genteng' && !(part && FLAT.test(part));
+      const key = `${mat.uuid},${cast},${Math.floor(m.elements[12] / chunk)},${Math.floor(m.elements[14] / chunk)}`;
+      if (!into.has(key)) into.set(key, { mat, cast, list: [] });
+      into.get(key)!.list.push(g);
     });
   }
+  /** Model GLB lengkap dengan teksturnya, digabung per petak dan per bahan. */
+  model(name: ModelName, x: number, y: number, z: number, rotY = 0, scale = 1, part?: string) { this.collect(this.textured, CHUNK, name, x, y, z, rotY, scale, part); }
 
-  /** Benda dari kampung.glb. */
-  prop(part: string, x: number, y: number, z: number, rotY = 0, scale = 1) { this.model('kampung', x, y, z, rotY, scale, part); }
+  /** Benda kampung menurut namanya. Yang punya kembaran "_jauh" berganti sendiri menurut jarak kamera. */
+  prop(part: string, x: number, y: number, z: number, rotY = 0, scale = 1) {
+    const far = part + '_jauh', add = (into: Bucket, chunk: number, p: string) => this.collect(into, chunk, partOf(p)!, x, y, z, rotY, scale, p);
+    if (partOf(far)) {
+      const c = new THREE.Vector3(x, 0, z).applyMatrix4(this.m), lod = { x: c.x, z: c.z, near: new Map() as Bucket, far: new Map() as Bucket };
+      add(lod.near, 1e6, part); add(lod.far, 1e6, far); this.lods.push(lod);
+    } else if (DETAIL.test(part)) add(this.detail, DETAIL_CHUNK, part);
+    else add(this.textured, CHUNK, part);
+  }
+  private build(scene: THREE.Scene, bucket: Bucket) {
+    return [...bucket.values()].map(({ mat, cast, list }) => {
+      const mesh = new THREE.Mesh(mergeGeometries(list), mat); mesh.receiveShadow = true; mesh.castShadow = cast;
+      scene.add(mesh); return mesh;
+    });
+  }
+  /** Tampilkan versi dekat atau jauh menurut posisi kamera. */
+  updateDetail(p: THREE.Vector3) {
+    for (const s of this.switches) {
+      const near = Math.hypot(p.x - s.x, p.z - s.z) < s.far;
+      if (s.near[0]?.visible === near) continue;
+      for (const o of s.near) o.visible = near;
+      for (const o of s.other) o.visible = !near;
+    }
+  }
 
   /** Balok, y = sisi bawah. */
   box(w: number, h: number, d: number, x: number, y: number, z: number, color: number, r: [number, number, number] = [0, 0, 0]) {
@@ -114,10 +147,14 @@ export class Builder {
         mesh.castShadow = mesh.receiveShadow = shadow;
         scene.add(mesh);
       }
-    for (const { mat: material, list } of this.textured.values()) {
-      const mesh = new THREE.Mesh(mergeGeometries(list), material); mesh.receiveShadow = true;
-      mesh.castShadow = material.side !== THREE.DoubleSide; // daun: bayangannya diwakili inti tajuk
-      scene.add(mesh);
+    this.build(scene, this.textured);
+    for (const mesh of this.build(scene, this.detail)) {
+      mesh.geometry.computeBoundingSphere(); const c = mesh.geometry.boundingSphere!.center;
+      this.switches.push({ x: c.x, z: c.z, far: DETAIL_FAR, near: [mesh], other: [] });
+    }
+    for (const l of this.lods) {
+      const other = this.build(scene, l.far); other.forEach((o) => (o.visible = false));
+      this.switches.push({ x: l.x, z: l.z, far: LOD_FAR, near: this.build(scene, l.near), other });
     }
     scene.add(...this.signs);
   }

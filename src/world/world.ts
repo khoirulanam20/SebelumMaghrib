@@ -3,7 +3,7 @@ import { Builder, rng, toon } from './builder';
 import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
-import { gangMelati } from './gang';
+import { kampung } from './gang';
 
 const wind = { value: 0 };
 const noise = (x: number, z: number) => Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11 + Math.sin(x * 0.07));
@@ -24,6 +24,7 @@ function terrain() {
     else if (pc) c.copy(pc.depth > 0.5 ? mud : dike);
     else if (x > L.CITY_X) c.copy(city);
     else if (Math.abs(x - L.FIELD.x) < L.FIELD.hw + 1.5 && Math.abs(z - L.FIELD.z) < L.FIELD.hd + 1.5) c.copy(noise(x * 2.1, z * 2.4) > 0.55 ? yard : field);
+    else if (L.PUBLIC_YARDS.some((q) => Math.hypot(Math.max(0, Math.abs(x - q.x) - q.hw), Math.max(0, Math.abs(z - q.z) - q.hd)) < 0.6 + noise(x * 5, z * 5) * 0.8)) c.copy(yard);
     else for (const h of L.HOUSES) if (Math.hypot(x - h.x, (z - h.z - Math.cos(h.rot) * 2) * 1.05) < 7 + noise(x * 4, z * 4)) { c.copy(yard); break; }
     c.toArray(col, i * 3);
   }
@@ -109,18 +110,11 @@ export function buildWorld(scene: THREE.Scene) {
   }
 
   // jalan
-  const strips = L.ROADS.flatMap((s) => {
-    if (s.z !== L.GANG.z || s.w < 100) return [s];
-    // potongan di depan rumah Budi memakai model baru
-    const a = s.x - s.w / 2, b0 = L.GANG.x - L.GANG.hw, b1 = L.GANG.x + L.GANG.hw, c = s.x + s.w / 2;
-    return [{ ...s, x: (a + b0) / 2, w: b0 - a }, { ...s, x: (b1 + c) / 2, w: c - b1 }];
-  });
-  strips.forEach((s, k) => {
+  L.ROADS.filter((s) => s.kind === 'aspal').forEach((s, k) => {
     const y = 0.02 + k * 0.004;
-    b.box(s.w, 0.03, s.d, s.x, y, s.z, s.kind === 'aspal' ? 0x5f646c : 0xc9b79c);
+    b.box(s.w, 0.03, s.d, s.x, y, s.z, 0x5f646c);
     const along = s.w > s.d, len = along ? s.w : s.d;
-    if (s.kind === 'aspal') for (let t = -len / 2 + 3; t < len / 2; t += 7) b.box(along ? 2.6 : 0.16, 0.01, along ? 0.16 : 2.6, s.x + (along ? t : 0), y + 0.03, s.z + (along ? 0 : t), 0xf5f0dc);
-    else for (let t = -len / 2 + 1; t < len / 2; t += 2) b.box(along ? 0.06 : s.w, 0.01, along ? s.d : 0.06, s.x + (along ? t : 0), y + 0.028, s.z + (along ? 0 : t), 0xb09d82);
+    for (let t = -len / 2 + 3; t < len / 2; t += 7) b.box(along ? 2.6 : 0.16, 0.01, along ? 0.16 : 2.6, s.x + (along ? t : 0), y + 0.03, s.z + (along ? 0 : t), 0xf5f0dc);
   });
   // jembatan
   b.box(23, 0.35, 8.6, 72, -0.27, 0, 0x8d9299);
@@ -132,10 +126,8 @@ export function buildWorld(scene: THREE.Scene) {
   }
 
   // kampung
-  L.HOUSES.forEach((h) => { if (!h.budi) P.house(b, h); });
-  gangMelati(b);
-  P.warung(b, -5, -12); P.rental(b, -22, -12);
-  P.school(b, -92, 20, Math.PI); P.musala(b, -58, 15, Math.PI); P.posRonda(b, -28, 9, Math.PI);
+  kampung(b);
+  P.school(b, -92, 20, Math.PI);
   P.halte(b, L.PLACES.halteKampung.x, 6.2, Math.PI, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'HALTE MALL CERIA');
   // gapura
   for (const s of [-1, 1]) { b.box(0.9, 4.6, 0.9, 10 + s * 2.7, 0, -4.7, 0xe5322d); b.box(0.92, 2.2, 0.92, 10 + s * 2.7, 2.4, -4.7, 0xffffff); b.at(10 + s * 2.7, 0, -4.7, 0, () => b.collide(0.9, 0.9, 0, 0, 4.6)); }
@@ -178,7 +170,7 @@ export function buildWorld(scene: THREE.Scene) {
 
   // tiang listrik & kabel
   let last: number | null = null;
-  for (let x = -106; x < 335; x += 24) {
+  for (let x = -98; x < 335; x += 24) {
     if (Math.abs(x - 72) < 13 || Math.abs(x - 300) < 5 || Math.abs(x - 198) < 5) continue;
     P.pole(b, x, 5);
     if (last !== null) for (const s of [-0.9, 0.9]) b.box(x - last, 0.04, 0.04, (x + last) / 2, 6.95, 5 + s, 0x34373c);
@@ -234,8 +226,8 @@ export function buildWorld(scene: THREE.Scene) {
 
   return {
     glowMat: b.glowMat, cloudMat: cm, mountainMats: [mt, mt2],
-    update(dt: number) {
-      wind.value += dt;
+    update(dt: number, eye: THREE.Vector3) {
+      wind.value += dt; b.updateDetail(eye);
       for (const c of clouds.children) { c.position.x += dt * 1.5; if (c.position.x > 560) c.position.x = -460; }
     },
   };

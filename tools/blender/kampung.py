@@ -1,4 +1,6 @@
-"""Semua benda kampung dalam satu file GLB, supaya tekstur dan bahannya dipakai bersama. Tiap objek bernama dipasang sendiri-sendiri di game."""
+"""Semua benda kampung, dibagi ke tiga file GLB yang dibuat bersamaan: kampung (gang, perabot, dan semua tekstur), kampung_rumah, kampung_tempat.
+
+Tiap objek bernama dipasang sendiri-sendiri di game. Bahan dengan nama yang sama dipakai bersama."""
 import json
 import os
 import sys
@@ -13,9 +15,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
 # ---------- rumah Budi, mengikuti lembar turnaround ----------
-def rumah(nama='rumah', jenis='budi', mat='tembok', cat=(1, 1, 1), palet=None):
+def rumah(nama='rumah', jenis='budi', mat='tembok', cat=(1, 1, 1), palet=None, jauh=False):
     """jenis 'budi' = lembar rumah tokoh, 'A' dan 'B' = rumah warga dengan jumlah segitiga lebih sedikit."""
-    r = Rakit(jenis != 'budi')
+    r = Rakit(jenis != 'budi', jauh)
     y0 = .3
     X, BLK, DPN, TERAS = 3.45, -3.05, 1.2, 3.2  # setengah lebar, dinding belakang, dinding depan, tepi teras
     BUB = (-.92, 5.05)
@@ -123,7 +125,7 @@ def rumah(nama='rumah', jenis='budi', mat='tembok', cat=(1, 1, 1), palet=None):
     # sandal di tangga
     for i, x in enumerate((.42, .56)):
         r.kotak((x, .155, TERAS + .3 + i * .03), (.085, .02, .23), 'polos', '#c8504a', .008)
-    r.jadi(nama, sinar=20 if jenis == 'budi' else 12)
+    r.jadi(nama, sinar=20 if jenis == 'budi' and not jauh else 12)
 
 
 # ---------- gang, ukurannya dibaca dari data yang sama dengan game ----------
@@ -203,47 +205,51 @@ def jalan(g):
     r.jadi(g['nama'], ao=0)
 
 
-def buat(nama, fn, *a, ao=.35, ringan=False, **k):
-    r = Rakit(ringan)
+def buat(nama, fn, *a, ao=.35, ringan=False, jauh=False, **k):
+    r = Rakit(ringan, jauh)
     fn(r, *a, **k)
     r.jadi(nama, ao=ao, sinar=12)
 
 
 TUA = ('#b8674a', '#a95a40', '#c27656', '#9d5038', '#b26246')
-rumah()
-rumah('rumah_a', 'A', 'tembok', (1.02, .93, .86))
-rumah('rumah_a2', 'A', 'tembok_biru', (.9, .97, 1.03), TUA)
-rumah('rumah_b', 'B', 'tembok_merah', (1.03, 1.03, 1.08))
-rumah('rumah_b2', 'B', 'tembok', (1.03, .98, .8), TUA)
-buat('rumah_c', rumah_c, ringan=True)
-buat('warung', warung, ringan=True)
-buat('rental', rental, ringan=True)
-buat('pos_ronda', pos_ronda, ringan=True)
-buat('musala', musala, ringan=True)
-for g in DATA['melintang']:
-    gang(g)
-for g in DATA['membujur']:
-    jalan(g)
-buat('gerobak', gerobak)
-buat('telepon', telepon_umum)
-buat('pompa', pompa)
-buat('ban', tong_ban)
-buat('toren', toren, ringan=True)
-buat('antena', antena, ao=0)
-buat('sepeda', sepeda, ao=0)
-buat('pagar_kayu', pagar_kayu, ao=0, ringan=True)
-buat('pagar', pagar_bambu, 2.4, 1, ao=0)
-buat('pagar2', pagar_bambu, 2.4, 2, ao=0)
-buat('tembok', tembok_rendah, 3.0, 1.0, 0)
-buat('tembok2', tembok_rendah, 3.0, .95, 1)
-buat('tiang', tiang_listrik)
-buat('jemuran', jemuran, ao=0)
-buat('pohon', pohon, ao=0)
-buat('semak', semak, 1, ao=0)
-buat('semak_bunga', semak, 2, '#e8a5b0', ao=0)
-buat('rumput', rumput, 4, ao=0)
-for i, (j, c, s) in enumerate(((0, '#5b97c4', 1.2), (1, '#d4574a', 1.1), (2, '#e3b13e', 1.35))):
-    buat(f'pot{i + 1}', pot, j, c, s)
+BAGIAN = os.path.splitext(os.path.basename(sys.argv[-1]))[0]
+PAKAI_TEKSTUR[0] = BAGIAN == 'kampung'
+
+# tiap bangunan punya kembaran "_jauh" yang dipakai game saat pemain jauh darinya
+if BAGIAN == 'kampung_rumah':
+    for jauh in (False, True):
+        t = '_jauh' if jauh else ''
+        rumah('rumah' + t, jauh=jauh)
+        rumah('rumah_a' + t, 'A', 'tembok', (1.02, .93, .86), jauh=jauh)
+        rumah('rumah_a2' + t, 'A', 'tembok_biru', (.9, .97, 1.03), TUA, jauh=jauh)
+        rumah('rumah_b' + t, 'B', 'tembok_merah', (1.03, 1.03, 1.08), jauh=jauh)
+        rumah('rumah_b2' + t, 'B', 'tembok', (1.03, .98, .8), TUA, jauh=jauh)
+elif BAGIAN == 'kampung_tempat':
+    for nama, fn in (('rumah_c', rumah_c), ('warung', warung), ('rental', rental), ('pos_ronda', pos_ronda), ('musala', musala)):
+        buat(nama, fn, ringan=True)
+        if nama != 'pos_ronda':
+            buat(nama + '_jauh', fn, jauh=True)
+else:
+    # contoh semua bahan, supaya tekstur untuk dua file lain ikut tersimpan di sini
+    r = Rakit()
+    for i, m in enumerate([*TEKSTUR, 'polos', 'daun', 'cahaya']):
+        r.lempeng((i, 0, 0), (i + .1, 0, 0), (i + .1, .1, 0), (i, .1, 0), 1, 1, m, lambda p: (p[0], p[1]))
+    r.jadi('bahan', ao=0)
+    for g in DATA['melintang']:
+        gang(g)
+    for g in DATA['membujur']:
+        jalan(g)
+    for nama, fn in (('gerobak', gerobak), ('telepon', telepon_umum), ('pompa', pompa), ('ban', tong_ban), ('toren', toren), ('tiang', tiang_listrik)):
+        buat(nama, fn, ringan=nama == 'toren')
+    for nama, fn, a in (('antena', antena, ()), ('sepeda', sepeda, ()), ('pagar', pagar_bambu, (2.4, 1)), ('pagar2', pagar_bambu, (2.4, 2)), ('jemuran', jemuran, ()), ('pohon', pohon, ()), ('semak', semak, (1,)), ('semak_bunga', semak, (2, '#e8a5b0')), ('rumput', rumput, (4,))):
+        buat(nama, fn, *a, ao=0)
+    buat('pohon_jauh', pohon, ao=0, rapat=.3)
+    buat('pagar_kayu', pagar_kayu, ao=0, ringan=True)
+    buat('tembok', tembok_rendah, 3.0, 1.0, 0)
+    buat('tembok2', tembok_rendah, 3.0, .95, 1)
+    for i, (j, c, s) in enumerate(((0, '#5b97c4', 1.2), (1, '#d4574a', 1.1), (2, '#e3b13e', 1.35))):
+        buat(f'pot{i + 1}', pot, j, c, s)
 
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format='GLB', export_animations=False, export_yup=True, export_image_format='JPEG', export_jpeg_quality=88,
-                          export_vertex_color='ACTIVE', export_all_vertex_colors=False)
+                          export_vertex_color='ACTIVE', export_all_vertex_colors=False,
+                          export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6, export_draco_position_quantization=16, export_draco_normal_quantization=10, export_draco_texcoord_quantization=16, export_draco_color_quantization=10)

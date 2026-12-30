@@ -170,7 +170,7 @@ export class Game {
     if (this.busyPose) p.char.update(dt, this.busyPose);
     this.honkT -= dt; if (this.traffic.update(dt, p.pos) && this.honkT < 0) { this.honkT = 2; sfx.honk(); }
     resolveCircle(p.pos, 0.3);
-    this.ball.update(dt, p); this.crabs.update(dt, p); this.fishes.update(dt, this.t); this.chickens.update(dt, p, this.t); this.world.update(dt);
+    this.ball.update(dt, p); this.crabs.update(dt, p); this.fishes.update(dt, this.t); this.chickens.update(dt, p, this.t); this.world.update(dt, this.camera.position);
     this.updateNpcs(dt);
     this.interact(free);
     const target = QUESTS[s.quest].at(s);
@@ -203,6 +203,7 @@ export class Game {
   private updateNpcs(dt: number) {
     const p = this.player.pos;
     for (const n of this.npcs) {
+      n.c.root.visible = Math.hypot(n.x - this.camera.position.x, n.z - this.camera.position.z) < 60;
       const dx = p.x - n.x, dz = p.z - n.z, d = Math.hypot(dx, dz); let pose = n.pose, want = n.yaw;
       if (n.path) {
         const q = n.path[n.i], ex = q.x - n.x, ez = q.z - n.z, l = Math.hypot(ex, ez);

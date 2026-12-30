@@ -46,9 +46,9 @@ def seng(r, z0, y0, z1, y1, x0, x1, ombak=.17):
 
 def terpal(r, z0, y0, z1, y1, x0, x1, w, w2=None, gelombang=.24):
     """Tenda terpal yang sedikit melendut, tepi depannya bergelombang."""
-    n = 24
-    x, t = np.linspace(x0, x1, n + 1), np.linspace(0, 1, 5)
-    warna_x = np.array([W(w2) if w2 and int(i / n * 12) % 2 else W(w) for i in range(n + 1)])
+    n = 23
+    x, t = np.repeat(np.linspace(x0, x1, 13), 2)[1:-1] + np.tile([.002, -.002], 12), np.linspace(0, 1, 5)
+    warna_x = np.array([W(w2) if w2 and (i // 2) % 2 else W(w) for i in range(n + 1)])
     G = np.array([[(q, y0 + (y1 - y0) * k - .07 * np.sin(k * np.pi) * (1 + .3 * np.sin(q * 5)), z0 + (z1 - z0) * k) for q in x] for k in t])
     lembar(r, G, w=np.broadcast_to(warna_x, (5, n + 1, 3)).copy())
     turun = .13 + .06 * np.abs(np.sin((x - x0) / gelombang * np.pi / 2))
@@ -261,25 +261,25 @@ def warung(r):
         r.kotak((0, atap(z) - .16, z), (2 * X + .3, .14, .14), 'kayu', .82)
     # samping dan belakang: papan di bawah, gedek di atas
     for a, b in (((X, D), (X, B)), ((X, B), (-X, B)), ((-X, B), (-X, D))):
-        papan_dinding(r, a, b, y0, 1.05, .22, .88)
+        papan_dinding(r, a, b, y0, 1.05, .22, 1.15)
         dinding(r, a, b, lambda q: atap(q[1]) - .1, 1.05, 'anyaman', lapis=2, skala=1.0)
         r.balok((a[0], 1.08, a[1]), (b[0], 1.08, b[1]), .1, .12, 'kayu', .8)
     for s in (-1, 1):
         r.kotak((s * X, 1.9, -.6), (.1, 1.6, .1), 'kayu', .8)
-    ruang(r, -X + .04, X - .04, y0, 2.75, B + .06, D)
+    ruang(r, -X + .04, X - .04, y0, 2.75, B + .06, D, w=1.0)
     r.lempeng((-X, y0 + .005, D), (X, y0 + .005, D), (X, y0 + .005, B), (-X, y0 + .005, B), 4, 3, 'semen', lambda p: (p[0] / 2, p[2] / 2), .75)
     # muka atas dan papan nama (tulisannya dipasang di game)
-    papan_dinding(r, (-X, D), (X, D), 2.62, atap(D) - .1, .2, .95)
+    papan_dinding(r, (-X, D), (X, D), 2.62, atap(D) - .1, .2, 1.3)
     r.kotak((0, 3.08, D + .06), (2.9, .62, .05), 'kayu', 1.25)
     for s in (-1, 1):
         r.kotak((0, 3.08 + s * .32, D + .08), (3.0, .05, .07), 'kayu', .75)
-    terpal(r, D + .02, 2.72, 2.75, 2.28, -2.95, 2.95, '#3f78b8')
+    terpal(r, D + .02, 2.8, 2.5, 2.5, -2.95, 2.95, '#3f78b8')
     for x in (-2.7, 2.7):
-        r.balok((x, 2.02, D), (x, 2.27, 2.66), .06, .06, 'kayu', .85)
+        r.balok((x, 2.1, D), (x, 2.46, 2.42), .06, .06, 'kayu', .85)
     # meja depan
     r.kotak((-.75, .62, D - .02), (3.7, .86, .1), 'kayu', .85)
     for i in range(12):
-        r.kotak((-2.45 + i * .309, .62, D + .04), (.295, .84, .03), 'kayu', acak.uniform(.88, 1.05))
+        r.kotak((-2.45 + i * .309, .62, D + .04), (.295, .84, .03), 'kayu', acak.uniform(1.1, 1.3))
     r.kotak((-.75, 1.08, D - .05), (3.8, .07, .55), 'kayu', 1.05)
     for i, (c, t) in enumerate((('#d9a45c', '#d8463c'), ('#e9c46a', '#d8463c'), ('#c98548', '#d8463c'), ('#e8d3a0', '#3f86c9'), ('#d58f6a', '#3f86c9'), ('#8a5a35', '#e3b13e'))):
         toples(r, -2.35 + i * .29, 1.115, D + .04, c, t)
@@ -379,7 +379,9 @@ def rental(r):
         poster(r, x, 2.05, B + .1, w, h, a, b)
     for i in range(7):
         renceng(r, 1.35 + i * .16, 2.42, D - .12, 3 + i % 3, JAJAN[(i * 3) % 8])
-    cahaya(r, (0, 1.55, B + .11), 2 * X - .2, 2.6, '#33507a')
+    cahaya(r, (0, 1.55, B + .11), 2 * X - .2, 2.6, '#4a5566')
+    for s in (-1, 1):
+        r.pada((s * (X - .08), 1.55, (B + D) / 2), lambda: cahaya(r, (0, 0, 0), D - B - .1, 2.6, '#4a5566'), -s * np.pi / 2)
     # teras
     r.pada((-2.0, y0, 2.5), lambda: bangku_kecil(r, 1.7))
     r.pada((X + .35, 0, .3), lambda: bangku_kecil(r, 1.7), np.pi / 2)
@@ -565,7 +567,7 @@ def musala(r):
         def toa():
             r.silinder((0, 0, .7), (0, 0, .86), .04, n=6, w='#7f888c')
             r.putaran((0, 0, .8), (0, 0, 1.25), [(0, .09, '#8d979b'), (.3, .1, '#a9b2b5'), (.75, .2, '#b9c1c4'), (1, .33, '#cfd5d7')], 14, ujung=False)
-            r.putaran((0, 0, 1.24), (0, 0, .9), [(0, .325, '#8b9498'), (1, .06, '#4d5559')], 14, ujung=False)
+            r.putaran((0, 0, 1.24), (0, 0, .9), [(0, .325, '#8b9498'), (1, .06, '#4d5559')], 14, ujung=False, dalam=True)
         r.pada((mx, 6.55, mz), toa, k * np.pi / 2)
     r.putaran((mx, 7.45, mz), (mx, 9.4, mz), [(0, .5, '#458d53'), (.06, .62, '#4f9a5c'), (.2, .7, '#57a565'), (.36, .6, '#57a565'), (.5, .34, '#4f9a5c'), (.6, .1, '#4f9a5c'), (.68, .07, perak), (1, .015, perak)], 14)
     # tempat wudu

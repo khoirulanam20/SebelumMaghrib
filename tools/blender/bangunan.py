@@ -191,6 +191,7 @@ def tekstur_anyaman(n=512):
 
 TEKSTUR = {'tembok_biru': lambda: tekstur_tembok(768, '#8fb0c2'), 'tembok_merah': lambda: tekstur_tembok(768, '#b9705a'), 'tembok_bata': lambda: tekstur_tembok(768, None, .42), 'plester': lambda: tekstur_tembok(768, None), 'seng': tekstur_seng, 'anyaman': tekstur_anyaman, 'kayu': tekstur_kayu, 'tembok': tekstur_tembok, 'bata': tekstur_bata, 'semen': tekstur_semen, 'paving': tekstur_paving, 'ubin': tekstur_ubin, 'genteng': tekstur_genteng}
 _bahan = {}
+PAKAI_TEKSTUR = [True]  # file selain kampung.glb hanya menyebut nama bahannya; teksturnya diambil game dari kampung.glb
 
 
 def bahan(nama):
@@ -198,7 +199,7 @@ def bahan(nama):
         return _bahan[nama]
     m = _bahan[nama] = bpy.data.materials.new(nama)
     m.use_backface_culling = nama != 'daun'
-    if nama in TEKSTUR:
+    if nama in TEKSTUR and PAKAI_TEKSTUR[0]:
         a = np.clip(TEKSTUR[nama](), 0, 1)
         h, w = a.shape[:2]
         img = bpy.data.images.new(nama, w, h)
@@ -218,11 +219,16 @@ def putar(sumbu, sudut):
     return np.eye(3) + np.sin(sudut) * k + (1 - np.cos(sudut)) * k @ k
 
 
+# warna rata-rata tekstur, untuk versi jauh
+RATA = {'kayu': '#a56d41', 'genteng': '#ededed', 'semen': '#ada694', 'ubin': '#d3c6a6', 'seng': '#a3a5a2', 'anyaman': '#cfaa6c', 'plester': '#e6d8b6'}
+
+
 class Rakit:
     """Mengumpulkan bentuk jadi satu objek. `pada` menggeser dan memutar semua yang ditambahkan di dalamnya."""
 
-    def __init__(self, ringan=False):
-        self.ringan = ringan
+    def __init__(self, ringan=False, jauh=False):
+        """ringan = balok tanpa rusuk tumpul. jauh = versi untuk dilihat dari jauh: bagian kecil dilewati, hampir semua bahan jadi warna polos."""
+        self.ringan, self.jauh = ringan or jauh, jauh
         self.P, self.N, self.T, self.C, self.F, self.B, self.A = [], [], [], [], [], [], []
         self.n, self.R, self.O = 0, np.eye(3), np.zeros(3)
 
@@ -234,6 +240,11 @@ class Rakit:
         self.R, self.O = R, O
 
     def muka(self, P, F, N, T, C, mat, ao=True):
+        if self.jauh:
+            if mat == 'daun':
+                return
+            if mat in RATA:
+                C, mat = np.asarray(C, float) * warna(RATA[mat]), 'polos'
         P, N = np.asarray(P, float), np.asarray(N, float)
         self.P.append(P @ self.R.T + self.O)
         self.N.append(N @ self.R.T)
@@ -247,6 +258,8 @@ class Rakit:
     # balok dengan rusuk tumpul: normal tiap titik mengikuti sisi utamanya, jadi rusuknya terlihat halus
     def kotak(self, c, s, mat='kayu', w=1.0, tumpul=.012, rot=None, skala=None):
         c, h = np.asarray(c, float), np.asarray(s, float) / 2
+        if self.jauh and (np.sort(h)[1] < .036 or h.max() < .16):
+            return
         tumpul = 0 if self.ringan else tumpul
         t = min(tumpul, h.min() * .6)
         P, N, T, F, idx = [], [], [], [], {}
@@ -301,8 +314,12 @@ class Rakit:
         z = unit(np.cross(x, atas))
         self.kotak((a + b) / 2, (np.linalg.norm(b - a), tebal, lebar), mat, w, tumpul, np.stack([x, np.cross(z, x), z], 1))
 
-    def putaran(self, a, b, profil, n=10, mat='polos', w=1.0, ujung=True, uv=1.0):
-        """Benda putar sepanjang a ke b. profil: (jarak 0..1, jari-jari[, warna])."""
+    def putaran(self, a, b, profil, n=10, mat='polos', w=1.0, ujung=True, uv=1.0, dalam=False):
+        """Benda putar sepanjang a ke b. profil: (jarak 0..1, jari-jari[, warna]). dalam = yang terlihat sisi dalamnya."""
+        if self.jauh:
+            if max(p[1] for p in profil) < .3:
+                return
+            n, ujung = 8, False
         a, b = np.asarray(a, float), np.asarray(b, float)
         L = np.linalg.norm(b - a)
         x = unit(b - a)
@@ -324,6 +341,8 @@ class Rakit:
             for k in range(n):
                 q = i * (n + 1) + k
                 F.append((q, q + 1, q + n + 2, q + n + 1)[::1])
+        if dalam:
+            F, N = [f[::-1] for f in F], [-q for q in N]
         self.muka(P, F, N, T, np.array(C), mat)
         if ujung:
             for i, arah in ((0, -1), (len(profil) - 1, 1)):
@@ -338,6 +357,8 @@ class Rakit:
         self.putaran(a, b, [(0, r0), (1, r0 if r1 is None else r1)], n, mat, w, True, uv)
 
     def pipa(self, titik, r, n=6, mat='polos', w=1.0, ao=True):
+        if self.jauh:
+            return
         p = np.asarray(titik, float)
         d = np.gradient(p, axis=0)
         P, N, F = [], [], []
@@ -356,9 +377,9 @@ class Rakit:
                 F.append((i * n + k, i * n + k2, (i + 1) * n + k2, (i + 1) * n + k))
         self.muka(P, F, N, np.zeros((len(P), 2)), W(w), mat, ao)
 
-    def bambu(self, a, b, r, w='#cfa55c', n=7):
+    def bambu(self, a, b, r, w='#cfa55c', n=7, jarak=.34):
         L = np.linalg.norm(np.asarray(b, float) - np.asarray(a, float))
-        ruas = max(1, round(L / .34))
+        ruas = max(1, round(L / jarak))
         dasar = W(w) * acak.uniform(.88, 1.1)
         pr = [(0, r, dasar)]
         for i in range(1, ruas):
@@ -407,7 +428,7 @@ class Rakit:
     def genteng(self, profil, x0, x1, lebar=.25, baris=.31, melebar=0.0, seed=1, palet=None, batas=None):
         """Genteng mengikuti profil (z, y) dari bubungan ke tepi bawah. melebar = tambahan lebar di tepi bawah. batas = setengah lebar menurut jarak 0..1, untuk atap limas."""
         if self.ringan:
-            lebar, baris = lebar * 1.2, baris * 1.15
+            lebar, baris = (lebar * 1.6, baris * 1.5) if self.jauh else (lebar * 1.2, baris * 1.15)
         r = np.random.default_rng(seed)
         g = np.asarray(profil, float)
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(g, axis=0), axis=1))])
@@ -420,6 +441,8 @@ class Rakit:
         terang = [.8, 1, 1.08, 1, .8]
         if self.ringan:
             us, tinggi, miring, terang = us[::2], tinggi[::2], miring[::2] * .8, terang[::2]
+        if self.jauh:
+            us, tinggi, miring, terang = us[::2], tinggi[::2], miring[::2] * 0, [1, 1]
         m = len(us)
         tengah = (x0 + x1) / 2
         P, N, T, C, F = [], [], [], [], []
@@ -460,11 +483,14 @@ class Rakit:
                 for i in range(m - 1):
                     f1 = (o + i, o + i + 1, o + m + 1 + i, o + m + i)
                     f2 = (o + 3 * m + i, o + 3 * m + 1 + i, o + 2 * m + 1 + i, o + 2 * m + i)
-                    F += [f1[::-1], f2[::-1]] if hadap > 0 else [f1, f2]
+                    f = [f1] if self.jauh else [f1, f2]
+                    F += [q[::-1] for q in f] if hadap > 0 else f
         self.muka(P, F, N, T, np.array(C), 'genteng', False)
 
     def bubungan(self, a, b, r=.12, mat='genteng', w='#c55c36'):
         a, b = np.asarray(a, float), np.asarray(b, float)
+        if self.jauh:
+            return self.balok(a, b, r * 1.8, r * 1.8, mat, w, (0, 1, 0))
         n = max(1, round(np.linalg.norm(b - a) / .42))
         for i in range(n):
             p, q = a + (b - a) * i / n, a + (b - a) * (i + 1.12) / n
@@ -559,6 +585,8 @@ def kisi(r, c, w, h, n):
 
 def daun_jendela(r, w, h):
     """Daun jendela berbilah, engsel di x = 0, membuka ke +x."""
+    if r.jauh:
+        return r.kotak((w / 2, 0, 0), (w, h, .08), 'kayu', .7)
     for x in (.03, w - .03):
         r.kotak((x, 0, 0), (.06, h, .035), 'kayu', KUSEN)
     for y in (-h / 2 + .035, -.08, h / 2 - .035):
@@ -753,8 +781,7 @@ def pagar_bambu(r, L=2.4, seed=0):
     for i in range(n):
         x = -L / 2 + (i + .5) * L / n
         h = 1.0 + a.uniform(-.06, .07)
-        r.bambu((x, -.03, .012), (x + a.uniform(-.012, .012), h, .012), .021, '#d2a95e', 5)
-        r.putaran((x, h - .012, .012), (x, h + .012, .012), [(0, .021), (1, .012)], 5, w='#a67d3f')
+        r.bambu((x, -.03, .012), (x + a.uniform(-.012, .012), h, .012), .021, '#d2a95e', 4, .5)
     r.bambu((-L / 2, -.03, -.09), (-L / 2, 1.16, -.09), .036, '#c4974e')
     for y in (.32, .78):
         r.putaran((-L / 2 - .05, y, -.06), (-L / 2 + .05, y, -.06), [(0, .048), (1, .048)], 8, w='#6f5332')
@@ -788,10 +815,11 @@ def tiang_listrik(r, lampu=True):
         r.putaran((0, 5.37, -1.12), (0, 5.27, -1.12), [(0, .12, '#fff3cf'), (.6, .1, '#fff3cf'), (1, .03, '#fff3cf')], 10)
 
 
-def pohon(r, H=4.4, seed=3):
+def pohon(r, H=4.4, seed=3, rapat=1.0):
     """Pohon rindang: gumpalan daun bertulang, normalnya mengikuti bentuk tajuk supaya cahayanya lembut."""
     a = np.random.default_rng(seed)
     kulit = W('#7c5a3e')
+    besar = rapat ** -.5
     batang = mulus([(0, -.05, 0), (.06, .7, .02), (-.05, 1.5, .05), (.04, 2.3, 0)], 5)
     for i in range(len(batang) - 1):
         t = i / (len(batang) - 1)
@@ -810,8 +838,8 @@ def pohon(r, H=4.4, seed=3):
     tengah = V(0, H * .72, 0)
     P, N, C, F = [], [], [], []
     for c, j in zip(pusat, jari):
-        for i in range(int(95 * j)):
-            y = 1 - 2 * (i + .5) / int(95 * j)
+        for i in range(int(95 * j * rapat)):
+            y = 1 - 2 * (i + .5) / int(95 * j * rapat)
             t = i * 2.4
             n = V(np.sqrt(1 - y * y) * np.cos(t), y, np.sqrt(1 - y * y) * np.sin(t))
             q = c + n * j * V(1, .86, 1) * a.uniform(.86, 1.04)
@@ -825,7 +853,7 @@ def pohon(r, H=4.4, seed=3):
                 s = k / 5 * 6.2832 + a.uniform(-.2, .2)
                 d = np.cos(s) * t1 + np.sin(s) * t2
                 e = np.cross(n, d)
-                L = a.uniform(.24, .34)
+                L = a.uniform(.24, .34) * besar
                 o = len(P)
                 P += [q + n * .03, q + d * L * .5 + e * L * .2 + n * .05, q + d * L - n * .1, q + d * L * .5 - e * L * .2 + n * .05]
                 N += [nn, unit(nn + e * .35), unit(nn + d * .3), unit(nn - e * .35)]

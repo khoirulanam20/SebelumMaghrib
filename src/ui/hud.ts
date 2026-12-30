@@ -95,8 +95,8 @@ export class Hud {
     r(L.FIELD.x, L.FIELD.z, 54, 38, '#b5d971');
     for (const s of L.ROADS) r(s.x, s.z, s.w, s.d, s.kind === 'aspal' ? '#6a6f78' : '#e3cfa8');
     r(72, 0, 24, 8, '#a9adb3');
-    for (const h of L.HOUSES) r(h.x, h.z, 9, 8, '#c4552f');
-    r(-22, -43.5, 9, 8, '#d9382e'); r(-5, -12, 7, 6, '#f7c93e'); r(-22, -12, 8, 7, '#4a55b8'); r(-92, 20, 28, 9, '#b8443a'); r(-58, 15, 12, 12, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
+    for (const h of L.HOUSES) r(h.x, h.z, 8, 7, h.kind === 'rumah' ? '#d9382e' : '#c4552f');
+    r(-5, -12, 6.4, 5.5, '#f7c93e'); r(-22, -12, 7, 6.4, '#4a55b8'); r(-92, 20, 28, 9, '#b8443a'); r(-58, 15, 10, 10, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
   }
   map(x: number, z: number, yaw: number, target: L.P2 | null) {
     const g = $<HTMLCanvasElement>('map').getContext('2d')!, k = 1.35, T = L.TERRAIN;
