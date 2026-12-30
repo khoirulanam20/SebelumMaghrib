@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { colliders } from './collision';
 import { material, model, partOf, type ModelName } from '../core/assets';
 import { cahaya, nightMat, soft, softFrom, type Cahaya } from '../core/materials';
+import { bayanganDiam } from '../render/bayangan';
 import { occluders } from '../render/occlusion';
 
 export const toon = soft;
@@ -87,7 +88,7 @@ export class Builder {
   }
   private build(scene: THREE.Scene, bucket: Bucket, jenis: string) {
     return [...bucket.values()].map(({ mat, cast, list }) => {
-      const mesh = new THREE.Mesh(mergeGeometries(list), mat); mesh.receiveShadow = true; mesh.castShadow = cast; mesh.name = jenis;
+      const mesh = new THREE.Mesh(mergeGeometries(list), mat); mesh.receiveShadow = true; mesh.name = jenis;
       scene.add(mesh); return mesh;
     });
   }
@@ -152,11 +153,14 @@ export class Builder {
   }
 
   finish(scene: THREE.Scene) {
+    // bayangan punya mesh sendiri; rumah memakai model jauhnya
+    const cast = (q: Bucket) => [...q.values()].flatMap((v) => (v.cast ? v.list : []));
+    bayanganDiam(scene, [...this.solid.values()].flat(), [...cast(this.textured), ...cast(this.detail), ...this.lods.flatMap((l) => cast(l.far))]);
     const mat = toon({ vertexColors: true });
     for (const [map, shadow] of [[this.solid, true], [this.glow, false]] as const)
       for (const [key, list] of map) {
         const mesh = new THREE.Mesh(mergeGeometries(list), shadow ? mat : cahaya[key.split(',')[0] as Cahaya]);
-        mesh.castShadow = mesh.receiveShadow = shadow;
+        mesh.receiveShadow = shadow;
         scene.add(mesh);
       }
     this.build(scene, this.textured, 'tekstur');

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { LAYER_BAYANGAN } from './bayangan';
 import { OcclusionBuffer, TERTUTUP, occluders } from './occlusion';
 
-/** Layer 0 = kamera, layer 1 = hanya bayangan. Benda tertutup dilepas dari layer 0, jadi bayangannya tetap ada. */
-const BAYANGAN = 1;
-interface Unit { root: THREE.Object3D; meshes: THREE.Mesh[]; box: THREE.Box3; moves: boolean; hidden: boolean }
+/** Benda setinggi ini atau kurang tidak membuat bayangan kalau lebih jauh dari `JAUH` meter dari kamera. */
+const KECIL = 1.2, JAUH = 22;
+interface Unit { root: THREE.Object3D; meshes: THREE.Mesh[]; box: THREE.Box3; moves: boolean; hidden: boolean; kecil: boolean }
 
 /** Melewati benda yang ada di dalam pandangan tetapi tertutup bangunan. Benda yang tidak terdaftar selalu digambar. */
 export class Culling {
@@ -13,25 +14,26 @@ export class Culling {
 
   /** `skip` = benda yang tidak boleh dibuang, misalnya tokoh pemain. */
   constructor(scene: THREE.Scene, sun: THREE.DirectionalLight, skip: THREE.Object3D[]) {
-    sun.shadow.camera.layers.enable(BAYANGAN); scene.updateMatrixWorld(true);
+    scene.updateMatrixWorld(true);
+    // kamera bayangan hanya melihat layer 1. Benda tertutup dilepas dari layer 0, jadi bayangannya tetap ada
+    sun.shadow.camera.layers.set(LAYER_BAYANGAN); scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.layers.enable(LAYER_BAYANGAN); });
     for (const o of scene.children) {
-      if (skip.includes(o)) continue;
+      if (skip.includes(o) || !o.layers.isEnabled(0)) continue;
       const mesh = o as THREE.Mesh, meshes: THREE.Mesh[] = [];
       if (mesh.isMesh) {
         if ((mesh.material as THREE.Material).type === 'ShaderMaterial') continue; // kubah langit
         const im = mesh as THREE.InstancedMesh, box = new THREE.Box3();
         if (im.isInstancedMesh) { im.computeBoundingBox(); box.copy(im.boundingBox!).expandByScalar(0.3); /* goyangan angin */ }
         else { mesh.geometry.computeBoundingBox(); box.copy(mesh.geometry.boundingBox!); }
-        this.units.push({ root: o, meshes: [mesh], box: box.applyMatrix4(mesh.matrixWorld), moves: false, hidden: false });
+        this.units.push({ root: o, meshes: [mesh], box: box.applyMatrix4(mesh.matrixWorld), moves: false, hidden: false, kecil: false });
       } else {
         // tokoh, hewan, kendaraan: grup dengan bayangan. Kotaknya berlaku untuk semua arah hadap, dengan sisa untuk ayunan tangan dan kaki.
         let cast = false; o.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh) { meshes.push(m); cast ||= m.castShadow; } });
         if (!cast) continue;
         const b = new THREE.Box3().setFromObject(o), p = o.position, r = Math.hypot(Math.max(b.max.x - p.x, p.x - b.min.x), Math.max(b.max.z - p.z, p.z - b.min.z)) + 0.3;
-        this.units.push({ root: o, meshes, box: new THREE.Box3(new THREE.Vector3(-r, b.min.y - p.y - 0.2, -r), new THREE.Vector3(r, b.max.y - p.y + 0.3, r)), moves: true, hidden: false });
+        this.units.push({ root: o, meshes, box: new THREE.Box3(new THREE.Vector3(-r, b.min.y - p.y - 0.2, -r), new THREE.Vector3(r, b.max.y - p.y + 0.3, r)), moves: true, hidden: false, kecil: b.max.y - b.min.y <= KECIL });
       }
     }
-    for (const u of this.units) for (const m of u.meshes) m.layers.enable(BAYANGAN);
   }
 
   private set(u: Unit, hidden: boolean) {
@@ -42,6 +44,7 @@ export class Culling {
   /** Panggil setelah kamera bergerak dan sebelum menggambar. */
   update(camera: THREE.PerspectiveCamera) {
     this.stats.hidden = 0;
+    for (const u of this.units) if (u.kecil) { const near = u.root.position.distanceToSquared(camera.position) < JAUH * JAUH; for (const m of u.meshes) near ? m.layers.enable(LAYER_BAYANGAN) : m.layers.disable(LAYER_BAYANGAN); }
     if (!this.enabled) { for (const u of this.units) this.set(u, false); this.stats.ms = 0; return; }
     const t = performance.now(), b = this.buffer; camera.updateMatrixWorld();
     b.draw(occluders, this.vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, camera.position);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { model } from '../core/assets';
 import { soft } from '../core/materials';
 import type { Pose } from './character';
+import { bayanganRingan } from '../render/bayangan';
 import { Joint, Rig } from './rig';
 import { BUDI, drawFace, drawHair, drawPants, drawShirt, paintSleeves, type Mood, type Outfit } from './wardrobe';
 
@@ -24,7 +25,7 @@ export class Kid extends Rig {
       if ((n as THREE.Bone).isBone) this.j[n.name] = new Joint(n, this.root);
       const s = n as THREE.SkinnedMesh; if (!s.isSkinnedMesh) return;
       const mat = soft({ vertexColors: true, shadowSide: THREE.FrontSide, ...colors[s.name] });
-      s.material = mat; s.castShadow = s.receiveShadow = true; s.frustumCulled = false;
+      s.material = mat; s.castShadow = s.receiveShadow = true; s.frustumCulled = false; bayanganRingan(s, 0.01);
       if (s.name === 'kepala') this.head = mat;
       if (s.name === 'kaus') paintSleeves(mat, o);
       if (s.name === 'tas') s.visible = o.bag !== null;
