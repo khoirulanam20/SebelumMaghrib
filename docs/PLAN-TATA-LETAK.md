@@ -4,7 +4,7 @@ Tujuan: desa terasa tumbuh sendiri selama puluhan tahun, bukan digambar dengan p
 
 ![Peta desa baru](peta-desa.png)
 
-Garis krem di tiap bangunan adalah sisi depannya. Koordinat lengkap ada di [peta-desa.json](peta-desa.json). Pohon dan garis petak sawah di gambar hanya ilustrasi, tidak ada di JSON.
+Garis krem di tiap bangunan adalah sisi depannya. Koordinat lengkap ada di [desa.json](../src/world/desa.json). Pohon dan garis petak sawah di gambar hanya ilustrasi, tidak ada di JSON.
 
 ## Kenapa yang sekarang terasa kaku
 
@@ -101,7 +101,7 @@ Masalah dasarnya: `layout.ts` hanya mengenal persegi yang sejajar sumbu. Memutar
 
 Tiap tahap berakhir dengan game yang bisa dimainkan.
 
-### A. Data dan pemeriksa
+### A. Data dan pemeriksa (selesai 30 Desember 2026)
 - Buat `desa.json`, `jalur.ts`, dan `npm run cek-peta` yang memeriksa tabrakan, sambungan jalan, dan jarak quest.
 - Mode pratinjau peta dari atas: `?pratinjau=peta`.
 

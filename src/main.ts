@@ -16,7 +16,8 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const query = new URLSearchParams(location.search);
 if (import.meta.env.DEV && query.has('pratinjau')) {
-  const { preview } = await import('./dev/preview'); preview(renderer, query); loading.remove(); document.getElementById('hud')!.hidden = true;
+  if (query.get('pratinjau') === 'peta') (await import('./dev/peta')).peta(); else { const { preview } = await import('./dev/preview'); preview(renderer, query); }
+  loading.remove(); document.getElementById('hud')!.hidden = true;
 } else start();
 
 function start() {
