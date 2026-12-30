@@ -123,6 +123,8 @@ Tiap tahap berakhir dengan game yang bisa dimainkan.
 
 **Selesai kalau:** quest "Disuruh Ibu" selesai dari awal sampai akhir. **Di sini kamu menilai rasanya sebelum dilanjutkan.**
 
+**Catatan hasil (30 Desember 2026):** bangunan sudah pindah di tahap B. Di tahap ini tiap rumah Gang Melati mendapat pagar depan yang mengikuti lengkung gang (bambu, tembok, kayu, tanaman, atau tanpa pagar), kebun pisang dan kelapa di belakang, dan pohon besar di belokan. Quest tidak diuji ulang karena ceritanya akan diubah. Menunggu penilaianmu.
+
 ### D. Kaveling dan dusun lain
 - Halaman, pagar, sumur, jemuran, kebun, dan kandang per kaveling.
 - Gang Kebon, jalan ke kali, Dusun Kidul.
