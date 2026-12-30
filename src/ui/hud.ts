@@ -1,0 +1,113 @@
+import './style.css';
+import { QUESTS, rupiah, type GameState } from '../game/state';
+import * as L from '../world/layout';
+import type { Input } from '../core/input';
+import { sfx } from '../core/audio';
+
+export interface Choice { text: string; run?: () => void }
+type Line = [who: string, text: string];
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const SC = 2;
+
+export class Hud {
+  private lines: Line[] = []; private choices: Choice[] | null = null; private after?: () => void;
+  private mini: { t: number; speed: number; zone: number; width: number; done: (ok: boolean) => void } | null = null;
+  private toastT = 0; private base = document.createElement('canvas');
+  busyFade = false; started = false; private clicked = false;
+
+  constructor(onStart: () => void) {
+    $('hud').innerHTML = `
+      <div id="quest" class="card"><b></b><span></span></div>
+      <div id="status"><div id="bag" class="card"></div><div id="clock" class="card"></div><div id="money" class="card"></div></div>
+      <canvas id="map" width="180" height="180"></canvas>
+      <div id="keys">WASD jalan · Shift lari · Spasi lompat<br>E interaksi · Mouse putar kamera · Scroll zoom</div>
+      <div id="toast" role="status"></div><div id="prompt" class="card" hidden></div>
+      <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
+      <div id="dialog" class="card" hidden></div>
+      <div id="title"><h1>Bocil<br>Simulator</h1><p>Liburan sekolah, awal 2000-an. Uang jajan pas-pasan, kampung luas, dan magrib harus sudah di rumah.</p><button>Main</button></div>
+      <div id="fade"></div>`;
+    $('title').querySelector('button')!.onclick = (e) => { (e.target as HTMLElement).blur(); $('title').hidden = true; this.started = true; this.setVisible(true); onStart(); };
+    $('dialog').addEventListener('click', () => { if (!this.choices || this.lines.length) this.clicked = true; });
+    this.setVisible(false);
+    this.drawBase();
+  }
+  private setVisible(v: boolean) { for (const i of ['quest', 'status', 'map', 'keys']) $(i).hidden = !v; }
+  get blocking() { return !!this.lines.length || !!this.choices || !!this.mini || this.busyFade || !this.started; }
+
+  say(lines: Line[], after?: () => void) { this.lines = [...lines]; this.after = after; this.choices = null; this.render(); }
+  ask(who: string, text: string, choices: Choice[]) { this.lines = []; this.choices = choices; this.after = undefined; this.render([who, text]); }
+  private render(l: Line = this.lines[0]) {
+    const d = $('dialog');
+    d.hidden = !l; if (!l) return;
+    sfx.blip(); d.replaceChildren();
+    const who = document.createElement('div'); who.className = 'who'; who.textContent = l[0];
+    const p = document.createElement('div'); p.textContent = l[1]; d.append(who, p);
+    if (this.choices) this.choices.forEach((c, i) => {
+      const b = document.createElement('button'); b.innerHTML = `<kbd>${i + 1}</kbd>`; b.append(c.text); b.onclick = (e) => { e.stopPropagation(); this.pick(i); }; d.append(b);
+    });
+    else { const n = document.createElement('div'); n.className = 'next'; n.innerHTML = '<kbd>E</kbd>lanjut'; d.append(n); }
+    if (this.choices) document.exitPointerLock?.();
+  }
+  private pick(i: number) { const c = this.choices![i]; this.choices = null; $('dialog').hidden = true; c.run?.(); }
+
+  timing(text: string, speed: number, width: number, done: (ok: boolean) => void) {
+    this.mini = { t: 0, speed, width, zone: 0.2 + Math.random() * (0.72 - width), done };
+    const m = $('mini'); m.hidden = false; m.querySelector('.txt')!.innerHTML = `${text} <kbd style="margin:0 0 0 6px">E</kbd>`;
+    const z = m.querySelector<HTMLElement>('.zone')!; z.style.left = this.mini.zone * 100 + '%'; z.style.width = width * 100 + '%';
+  }
+  update(dt: number, input: Input) {
+    const ok = input.hit('KeyE', 'Space', 'Enter') || this.clicked; this.clicked = false;
+    if (this.toastT > 0 && (this.toastT -= dt) <= 0) $('toast').classList.remove('on');
+    if (this.mini) {
+      const m = this.mini; m.t += dt * m.speed;
+      const x = 1 - Math.abs((m.t % 2) - 1);
+      $('mini').querySelector<HTMLElement>('.pin')!.style.left = x * 100 + '%';
+      if (ok && m.t > 0.12) { this.mini = null; $('mini').hidden = true; m.done(x >= m.zone && x <= m.zone + m.width); }
+    } else if (this.lines.length) {
+      if (ok) { this.lines.shift(); if (this.lines.length) this.render(); else { $('dialog').hidden = true; const a = this.after; this.after = undefined; a?.(); } }
+    } else if (this.choices) for (let i = 0; i < this.choices.length; i++) if (input.hit(`Digit${i + 1}`, `Numpad${i + 1}`)) { this.pick(i); break; }
+  }
+  toast(t: string, s = 2.6) { $('toast').textContent = t; $('toast').classList.add('on'); this.toastT = s; }
+  prompt(t: string | null) { const p = $('prompt'); p.hidden = !t; if (t && p.dataset.t !== t) { p.dataset.t = t; p.innerHTML = '<kbd>E</kbd>'; p.append(t); } }
+  fade(text: string, mid: () => void) {
+    if (this.busyFade) return;
+    this.busyFade = true; const f = $('fade'); f.textContent = text; f.classList.add('on');
+    setTimeout(() => { mid(); setTimeout(() => { f.classList.remove('on'); this.busyFade = false; }, 1300); }, 500);
+  }
+  status(s: GameState) {
+    const q = QUESTS[s.quest], set = (e: Element, t: string) => { if (e.textContent !== t) e.textContent = t; };
+    set($('quest').children[0], q.title); set($('quest').children[1], q.goal(s));
+    const h = Math.floor(s.hour), m = Math.floor((s.hour % 1) * 6) * 10;
+    set($('clock'), `Hari ${s.day} · ${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`); $('clock').className = 'card' + (s.hour >= 17.5 ? ' late' : '');
+    set($('money'), rupiah(s.money));
+    const bag = [s.garam && 'Garam', s.ikan && `Ikan ${s.ikan}`, s.kepiting && `Kepiting ${s.kepiting}`, s.mainan && 'Mobil balap'].filter(Boolean).join(' · ');
+    set($('bag'), bag); $('bag').hidden = !bag;
+  }
+
+  private drawBase() {
+    const T = L.TERRAIN, c = this.base, g = c.getContext('2d')!;
+    c.width = (T.maxX - T.minX) * SC; c.height = (T.maxZ - T.minZ) * SC;
+    g.scale(SC, SC); g.translate(-T.minX, -T.minZ);
+    const r = (x: number, z: number, w: number, d: number, f: string) => { g.fillStyle = f; g.fillRect(x - w / 2, z - d / 2, w, d); };
+    r(110, 0, 600, 400, '#86c653'); r(L.CITY_X + 100, 0, 200, 400, '#d3cfc4');
+    g.strokeStyle = '#4bb7d8'; g.lineWidth = 13; g.beginPath(); for (let z = -130; z <= 130; z += 4) g.lineTo(L.riverX(z), z); g.stroke();
+    for (const p of L.PADDIES) for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) r(p.x0 + i * 14 + 7.5, p.z0 + j * 14 + 7.5, 12.6, 12.6, p.x0 < 50 && L.isFallow(i, j) ? '#8fc9c9' : '#c5dc58');
+    r(L.FIELD.x, L.FIELD.z, 54, 38, '#b5d971');
+    for (const s of L.ROADS) r(s.x, s.z, s.w, s.d, s.kind === 'aspal' ? '#6a6f78' : '#e3cfa8');
+    r(72, 0, 24, 8, '#a9adb3');
+    for (const h of L.HOUSES) r(h.x, h.z, 9, 8, '#c4552f');
+    r(-22, -43.5, 9, 8, '#d9382e'); r(-5, -12, 7, 6, '#f7c93e'); r(-22, -12, 8, 7, '#4a55b8'); r(-92, 20, 28, 9, '#b8443a'); r(-58, 15, 12, 12, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
+  }
+  map(x: number, z: number, yaw: number, target: L.P2 | null) {
+    const g = $<HTMLCanvasElement>('map').getContext('2d')!, k = 1.35, T = L.TERRAIN;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#86c653'; g.fillRect(0, 0, 180, 180);
+    g.drawImage(this.base, 90 - (x - T.minX) * k, 90 - (z - T.minZ) * k, (this.base.width * k) / SC, (this.base.height * k) / SC);
+    if (target) {
+      let dx = (target.x - x) * k, dz = (target.z - z) * k; const d = Math.hypot(dx, dz);
+      if (d > 76) { dx *= 76 / d; dz *= 76 / d; }
+      g.beginPath(); g.arc(90 + dx, 90 + dz, 7, 0, 7); g.fillStyle = '#f7c93e'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#35231f'; g.stroke();
+    }
+    g.translate(90, 90); g.rotate(Math.PI - yaw);
+    g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.fillStyle = '#d9382e'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
+  }
+}

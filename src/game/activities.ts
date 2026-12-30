@@ -1,0 +1,133 @@
+import * as THREE from 'three';
+import { part } from '../actors/character';
+import type { Player } from '../actors/player';
+import { FIELD, PADDIES, CELL, PADDY_FLOOR, RIVER_WATER, isFallow, riverX, walkHeight } from '../world/layout';
+import { resolveCircle } from '../world/collision';
+import { Character } from '../actors/character';
+import { sfx } from '../core/audio';
+
+export class Ball {
+  pos = new THREE.Vector3(FIELD.x, 0.17, FIELD.z); private vel = new THREE.Vector3(); private cool = 0; private rest = 0;
+  private mesh: THREE.Group;
+  keeper = new Character({ skin: 0xb97a4e, hair: 0x1f1716, shirt: 0x58b368, pants: 0x333a55, style: 'cepak' });
+  private kz = FIELD.z;
+  constructor(scene: THREE.Scene, private onGoal: (east: boolean) => void) {
+    this.mesh = new THREE.Group();
+    part(this.mesh, new THREE.SphereGeometry(0.17, 18, 14), 0xffffff);
+    for (const v of [[0, 1, 0], [0, -1, 0], [1, 0.3, 0], [-1, -0.3, 0], [0, 0.3, 1], [0, -0.3, -1]]) {
+      const n = new THREE.Vector3(v[0], v[1], v[2]).normalize().multiplyScalar(0.125); part(this.mesh, new THREE.SphereGeometry(0.06, 8, 6), 0x25262a, n.x, n.y, n.z, false);
+    }
+    scene.add(this.mesh, this.keeper.root);
+  }
+  reset() { this.pos.set(FIELD.x, 0.17, FIELD.z); this.vel.set(0, 0, 0); this.rest = 0; }
+  update(dt: number, p: Player) {
+    this.cool -= dt;
+    const dx = this.pos.x - p.pos.x, dz = this.pos.z - p.pos.z, d = Math.hypot(dx, dz);
+    if (d < 0.62 && this.pos.y - p.pos.y < 0.8 && this.cool <= 0 && p.speed > 0.5) {
+      const f = 4.5 + p.speed * 2, nx = Math.sin(p.yaw) * 0.8 + (dx / (d || 1)) * 0.2, nz = Math.cos(p.yaw) * 0.8 + (dz / (d || 1)) * 0.2;
+      this.vel.set(nx * f, p.speed > 4 ? 3.2 : 1.2, nz * f); this.cool = 0.35; sfx.kick();
+    }
+    // kiper cuma menjaga gawang timur
+    const kx = FIELD.x + FIELD.hw - 0.9, tz = Math.max(FIELD.z - 2.1, Math.min(FIELD.z + 2.1, this.pos.z)), mv = Math.max(-1.1 * dt, Math.min(1.1 * dt, tz - this.kz));
+    this.kz += mv;
+    this.keeper.root.position.set(kx, 0, this.kz); this.keeper.root.rotation.y = -Math.PI / 2; this.keeper.update(dt, Math.abs(mv) > 0.004 ? 'jalan' : 'diam', 1.7);
+    if (Math.hypot(this.pos.x - kx, this.pos.z - this.kz) < 0.42 && this.pos.y < 1.1 && this.vel.x > 0) { this.vel.x *= -0.5; this.vel.z += (Math.random() - 0.5) * 4; sfx.kick(); }
+
+    const px = this.pos.x;
+    this.vel.y -= 13 * dt; this.pos.addScaledVector(this.vel, dt);
+    const g = walkHeight(this.pos.x, this.pos.z) + 0.17;
+    if (this.pos.y < g) { this.pos.y = g; this.vel.y = Math.abs(this.vel.y) > 1 ? -this.vel.y * 0.55 : 0; const fr = Math.exp(-1.1 * dt); this.vel.x *= fr; this.vel.z *= fr; }
+    const bx = this.pos.x, bz = this.pos.z;
+    if (resolveCircle(this.pos, 0.17)) { if (Math.abs(this.pos.x - bx) > 1e-4) this.vel.x *= -0.6; if (Math.abs(this.pos.z - bz) > 1e-4) this.vel.z *= -0.6; }
+    this.mesh.position.copy(this.pos);
+    this.mesh.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), (-this.vel.x * dt) / 0.17); this.mesh.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), (this.vel.z * dt) / 0.17);
+    for (const s of [-1, 1]) {
+      const gx = FIELD.x + s * FIELD.hw;
+      if ((px - gx) * s < 0 && (this.pos.x - gx) * s >= 0 && Math.abs(this.pos.z - FIELD.z) < 2.6 && this.pos.y < 2.2) { this.onGoal(s > 0); this.reset(); return; }
+    }
+    const out = Math.abs(this.pos.x - FIELD.x) > FIELD.hw + 7 || Math.abs(this.pos.z - FIELD.z) > FIELD.hd + 7;
+    this.rest = out ? this.rest + dt : 0;
+    if (this.rest > 3) this.reset();
+  }
+}
+
+interface Crab { g: THREE.Group; x0: number; z0: number; dir: number; t: number; gone: number; legs: THREE.Object3D[] }
+export class Crabs {
+  list: Crab[] = [];
+  constructor(scene: THREE.Scene) {
+    const p = PADDIES[0];
+    for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) if (isFallow(i, j)) for (let k = 0; k < 2; k++) {
+      const g = new THREE.Group(), c = 0xe0592f, legs: THREE.Object3D[] = [];
+      const body = part(g, new THREE.SphereGeometry(0.17, 14, 10), c, 0, 0.17, 0); body.scale.set(1.25, 0.6, 0.9);
+      for (const s of [-1, 1]) {
+        part(g, new THREE.SphereGeometry(0.04, 8, 6), 0x1d1416, s * 0.07, 0.31, 0.1, false); part(g, new THREE.SphereGeometry(0.075, 10, 8), 0xf07a44, s * 0.24, 0.2, 0.17);
+        for (let q = 0; q < 3; q++) { const l = part(g, new THREE.CapsuleGeometry(0.018, 0.15, 3, 6), c, s * 0.24, 0.1, -0.08 + q * 0.08, false); l.rotation.z = s * 0.9; legs.push(l); }
+      }
+      g.scale.setScalar(1.15); scene.add(g);
+      const cr: Crab = { g, x0: p.x0 + i * CELL + 2.5, z0: p.z0 + j * CELL + 2.5, dir: Math.random() * 6.28, t: 0, gone: 0, legs };
+      this.place(cr); this.list.push(cr);
+    }
+  }
+  private place(c: Crab) { c.g.position.set(c.x0 + Math.random() * 10, PADDY_FLOOR + 0.08, c.z0 + Math.random() * 10); }
+  near(p: THREE.Vector3) { return this.list.find((c) => !c.gone && Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z) < 1.25) ?? null; }
+  take(c: Crab) { c.gone = 25; c.g.visible = false; }
+  update(dt: number, p: Player) {
+    for (const c of this.list) {
+      if (c.gone > 0) { if ((c.gone -= dt) <= 0) { c.gone = 0; this.place(c); c.g.visible = true; } continue; }
+      const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz);
+      let v = 0;
+      // lari bikin kepiting kabur; jalan pelan bisa mendekat
+      if (d < 6 && p.speed > 2.9) { c.dir = Math.atan2(dx, dz); v = 3; } else if (d < 2.2) { c.dir = Math.atan2(dx, dz) + 0.7; v = 0.9; }
+      else { c.t -= dt; if (c.t < 0) { c.t = 1 + Math.random() * 3; c.dir = Math.random() * 6.28; } if (c.t < 1) v = 0.6; }
+      q.x = Math.max(c.x0, Math.min(c.x0 + 10, q.x + Math.sin(c.dir) * v * dt)); q.z = Math.max(c.z0, Math.min(c.z0 + 10, q.z + Math.cos(c.dir) * v * dt));
+      c.g.rotation.y = c.dir + Math.PI / 2; // kepiting jalan menyamping
+      if (v) c.legs.forEach((l, i) => (l.rotation.x = Math.sin(performance.now() * 0.02 * (0.5 + v) + i * 1.7) * 0.4));
+    }
+  }
+}
+
+export class Fishes {
+  private list: { g: THREE.Group; off: number; v: number; ph: number }[] = [];
+  constructor(scene: THREE.Scene) {
+    for (let i = 0; i < 18; i++) {
+      const g = new THREE.Group(), c = [0xf58a3c, 0xd9dde2, 0xf2c640][i % 3];
+      part(g, new THREE.SphereGeometry(0.16, 12, 8), c, 0, 0, 0, false).scale.set(0.55, 0.8, 1.6);
+      part(g, new THREE.ConeGeometry(0.13, 0.2, 4), c, 0, 0, -0.3, false).rotation.x = Math.PI / 2;
+      g.position.z = -100 + i * 11.7; scene.add(g);
+      this.list.push({ g, off: Math.random() * 7 - 3.5, v: (0.6 + Math.random()) * (i % 2 ? 1 : -1), ph: i });
+    }
+  }
+  update(dt: number, t: number) {
+    for (const f of this.list) {
+      const p = f.g.position; p.z += f.v * dt; if (Math.abs(p.z) > 108) p.z = -Math.sign(p.z) * 107;
+      p.x = riverX(p.z) + f.off + Math.sin(t + f.ph) * 0.4;
+      p.y = RIVER_WATER - 0.12 + Math.max(0, Math.sin(t * 0.7 + f.ph * 2) - 0.96) * 14;
+      f.g.rotation.set(0, (f.v > 0 ? 0 : Math.PI) + Math.sin(t * 8 + f.ph) * 0.2, 0);
+    }
+  }
+}
+
+export class Chickens {
+  private list: { g: THREE.Group; head: THREE.Object3D; dir: number; t: number; hx: number; hz: number }[] = [];
+  constructor(scene: THREE.Scene, spots: [number, number][]) {
+    for (const [hx, hz] of spots) for (let i = 0; i < 2; i++) {
+      const g = new THREE.Group(), c = i ? 0xffffff : 0xb5622e;
+      part(g, new THREE.SphereGeometry(0.17, 12, 10), c, 0, 0.27, 0).scale.set(0.85, 0.9, 1.2);
+      part(g, new THREE.ConeGeometry(0.1, 0.25, 6), i ? 0xe6e2da : 0x2f4a40, 0, 0.38, -0.22).rotation.x = -0.9;
+      const head = new THREE.Group(); head.position.set(0, 0.45, 0.17); g.add(head);
+      part(head, new THREE.SphereGeometry(0.085, 10, 8), c); part(head, new THREE.ConeGeometry(0.03, 0.08, 5), 0xf2a62e, 0, 0, 0.1, false).rotation.x = Math.PI / 2; part(head, new THREE.SphereGeometry(0.04, 8, 6), 0xd9382e, 0, 0.09, 0, false);
+      for (const s of [-1, 1]) part(g, new THREE.CylinderGeometry(0.013, 0.013, 0.16, 4), 0xf2a62e, s * 0.06, 0.08, 0, false);
+      g.position.set(hx + i, 0, hz); scene.add(g); this.list.push({ g, head, dir: i * 3, t: 0, hx, hz });
+    }
+  }
+  update(dt: number, p: Player, t: number) {
+    for (const c of this.list) {
+      const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z; let v = 0;
+      if (Math.hypot(dx, dz) < 1.9) { c.dir = Math.atan2(dx, dz); v = 3.4; c.t = 1; }
+      else { c.t -= dt; if (c.t < 0) { c.t = 2 + Math.random() * 3; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 4 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; } if (c.t < 1.2) v = 0.6; }
+      q.x += Math.sin(c.dir) * v * dt; q.z += Math.cos(c.dir) * v * dt; resolveCircle(q, 0.2);
+      c.g.rotation.y = c.dir; q.y = v > 2 ? Math.abs(Math.sin(t * 18)) * 0.13 : 0;
+      c.head.rotation.x = v ? 0 : Math.max(0, Math.sin(t * 5 + c.hx)) * 1; c.head.position.y = v ? 0.45 : 0.45 - Math.max(0, Math.sin(t * 5 + c.hx)) * 0.22;
+    }
+  }
+}

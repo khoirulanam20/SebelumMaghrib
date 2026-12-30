@@ -1,0 +1,223 @@
+import * as THREE from 'three';
+import { Builder, rng, toon } from './builder';
+import * as L from './layout';
+import { colliders } from './collision';
+import * as P from './props';
+
+const wind = { value: 0 };
+const noise = (x: number, z: number) => Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11 + Math.sin(x * 0.07));
+
+function terrain() {
+  const { minX, maxX, minZ, maxZ } = L.TERRAIN, w = maxX - minX, d = maxZ - minZ;
+  const g = new THREE.PlaneGeometry(w, d, w, d);
+  g.rotateX(-Math.PI / 2); g.translate((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
+  const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
+  const grassA = new THREE.Color(0x86c653), grassB = new THREE.Color(0x6fb548), sand = new THREE.Color(0xd9b878), mud = new THREE.Color(0x8a6844),
+    dike = new THREE.Color(0x9cc052), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xd3ae76), field = new THREE.Color(0xa3cb5c);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), y = L.terrainHeight(x, z), pc = L.paddyCell(x, z);
+    p.setY(i, y);
+    c.copy(grassA).lerp(grassB, noise(x, z) > 0.1 ? 1 : 0);
+    const rd = Math.abs(x - L.riverX(z));
+    if (rd < 9.5) c.copy(sand).lerp(mud, Math.min(1, -y / 1.2));
+    else if (pc) c.copy(pc.depth > 0.5 ? mud : dike);
+    else if (x > L.CITY_X) c.copy(city);
+    else if (Math.abs(x - L.FIELD.x) < L.FIELD.hw + 1.5 && Math.abs(z - L.FIELD.z) < L.FIELD.hd + 1.5) c.copy(noise(x * 2.1, z * 2.4) > 0.55 ? yard : field);
+    else for (const h of L.HOUSES) if (Math.hypot(x - h.x, (z - h.z - Math.cos(h.rot) * 2) * 1.05) < 7 + noise(x * 4, z * 4)) { c.copy(yard); break; }
+    c.toArray(col, i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, toon({ vertexColors: true }));
+  m.receiveShadow = true;
+  return m;
+}
+
+function sway(mat: THREE.Material, amount: number) {
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.uWind = wind;
+    s.vertexShader = 'uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec3 ip = instanceMatrix[3].xyz;
+      transformed.x += sin(uWind * 1.8 + ip.x * 0.35 + ip.z * 0.2) * ${amount.toFixed(3)} * position.y;`);
+  };
+  return mat;
+}
+function tuft(blades: number, h: number, w: number, spread: number) {
+  const pos: number[] = [], nor: number[] = [];
+  for (let i = 0; i < blades; i++) {
+    const a = (i / blades) * 6.28, x = Math.cos(a) * spread * 0.4, z = Math.sin(a) * spread * 0.4, tx = Math.cos(a) * spread, tz = Math.sin(a) * spread, px = -Math.sin(a) * w, pz = Math.cos(a) * w;
+    pos.push(x - px, 0, z - pz, x + px, 0, z + pz, tx, h, tz);
+    nor.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
+}
+function scatter(scene: THREE.Scene, geo: THREE.BufferGeometry, pts: [number, number, number, number][], colors: number[], amount: number) {
+  // dipisah per petak 60 m agar bagian yang tidak terlihat tidak digambar
+  const groups = new Map<string, typeof pts>();
+  for (const q of pts) { const k = `${Math.floor(q[0] / 60)},${Math.floor(q[2] / 60)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(q); }
+  const mat = sway(toon({ side: THREE.DoubleSide }), amount), m = new THREE.Matrix4(), c = new THREE.Color();
+  for (const list of groups.values()) {
+    const im = new THREE.InstancedMesh(geo, mat, list.length);
+    list.forEach(([x, y, z, s], i) => {
+      m.makeRotationY(x * 7 + z * 3).scale(new THREE.Vector3(s, s, s)).setPosition(x, y, z);
+      im.setMatrixAt(i, m); im.setColorAt(i, c.set(colors[Math.floor(Math.abs(Math.sin(x * 12.9 + z * 78.2)) * colors.length)]));
+    });
+    im.receiveShadow = true; im.computeBoundingSphere();
+    scene.add(im);
+  }
+}
+
+export function buildWorld(scene: THREE.Scene) {
+  const b = new Builder(), r = rng(7);
+  scene.add(terrain());
+
+  // tanah luar + air
+  const outer = toon({ color: 0x79bb4c });
+  const T = L.TERRAIN;
+  for (const [x, z, w, d] of [[110, T.minZ - 200, 1400, 400], [110, T.maxZ + 200, 1400, 400], [T.minX - 230, 0, 460, 260], [T.maxX + 230, 0, 460, 260]]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), outer); m.position.set(x, -0.02, z); scene.add(m);
+  }
+  const water = new THREE.MeshToonMaterial({ color: 0x4bb7d8, transparent: true, opacity: 0.78 });
+  water.onBeforeCompile = (s) => {
+    s.uniforms.uWind = wind;
+    s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position,1.)).xyz;');
+    s.fragmentShader = 'varying vec3 vW; uniform float uWind;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      float w = sin(vW.x*1.7 + sin(vW.z*.9+uWind)*1.3) * sin(vW.z*1.1 - uWind*1.6 + sin(vW.x*.8)*1.2);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86,.97,1.), smoothstep(.82,.9,w));`);
+  };
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(36, 260).rotateX(-Math.PI / 2), water);
+  river.position.set(72, L.RIVER_WATER, 0); scene.add(river);
+  const pw = water.clone(); pw.onBeforeCompile = water.onBeforeCompile; pw.color.set(0x7fb9b4); pw.opacity = 0.6;
+  for (const p of L.PADDIES) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(p.nx * L.CELL, p.nz * L.CELL).rotateX(-Math.PI / 2), pw);
+    m.position.set(p.x0 + (p.nx * L.CELL) / 2 + 0.5, L.PADDY_WATER, p.z0 + (p.nz * L.CELL) / 2 + 0.5); scene.add(m);
+  }
+
+  // jalan
+  L.ROADS.forEach((s, k) => {
+    const y = 0.02 + k * 0.004;
+    b.box(s.w, 0.03, s.d, s.x, y, s.z, s.kind === 'aspal' ? 0x5f646c : 0xc9b79c);
+    const along = s.w > s.d, len = along ? s.w : s.d;
+    if (s.kind === 'aspal') for (let t = -len / 2 + 3; t < len / 2; t += 7) b.box(along ? 2.6 : 0.16, 0.01, along ? 0.16 : 2.6, s.x + (along ? t : 0), y + 0.03, s.z + (along ? 0 : t), 0xf5f0dc);
+    else for (let t = -len / 2 + 1; t < len / 2; t += 2) b.box(along ? 0.06 : s.w, 0.01, along ? s.d : 0.06, s.x + (along ? t : 0), y + 0.028, s.z + (along ? 0 : t), 0xb09d82);
+  });
+  // jembatan
+  b.box(23, 0.35, 8.6, 72, -0.27, 0, 0x8d9299);
+  for (const s of [-1, 1]) {
+    b.box(23, 0.14, 0.2, 72, 1, s * 4.2, 0xe8534f); b.box(23, 0.12, 0.16, 72, 0.55, s * 4.2, 0xffffff);
+    for (let x = 61; x <= 83; x += 2.2) b.box(0.24, 1.1, 0.24, x, 0, s * 4.2, 0xffffff);
+    b.at(72, 0, s * 4.3, 0, () => b.collide(23, 0.25, 0, 0, 1.1));
+    b.box(0.9, 1.4, 0.9, 68, -1.5, s * 3, 0x7d828a); b.box(0.9, 1.4, 0.9, 76, -1.5, s * 3, 0x7d828a);
+  }
+
+  // kampung
+  L.HOUSES.forEach((h) => P.house(b, h));
+  P.warung(b, -5, -12); P.rental(b, -22, -12);
+  P.school(b, -92, 20, Math.PI); P.musala(b, -58, 15, Math.PI); P.posRonda(b, -28, 9, Math.PI);
+  P.halte(b, L.PLACES.halteKampung.x, 6.2, Math.PI, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'HALTE MALL CERIA');
+  P.fence(b, -29, -37.2, -28, -37.2); P.fence(b, -17, -37.2, -15.5, -37.2);
+  // gapura
+  for (const s of [-1, 1]) { b.box(0.9, 4.6, 0.9, 10 + s * 2.7, 0, -4.7, 0xe5322d); b.box(0.92, 2.2, 0.92, 10 + s * 2.7, 2.4, -4.7, 0xffffff); b.at(10 + s * 2.7, 0, -4.7, 0, () => b.collide(0.9, 0.9, 0, 0, 4.6)); }
+  b.box(6.6, 0.9, 0.5, 10, 4.5, -4.7, 0xe5322d); b.sign('DIRGAHAYU RI · GANG MELATI', 6.2, 0.75, 10, 4.95, -4.43, '#e5322d', '#ffffff');
+  // bendera segitiga di gang
+  const flags = [0xe5322d, 0xffffff, 0xf4c542, 0x3f8fd9, 0x58b368];
+  for (let z = -10; z > -60; z -= 8) for (let i = 0; i < 10; i++) b.add(new THREE.ConeGeometry(0.17, 0.35, 3), flags[(i - z) % 5], 7.6 + i * 0.53, 3.9 - Math.sin((i / 9) * 3.14) * 0.5, z, [Math.PI, 0, 0], [1, 1, 0.2]);
+
+  // lapangan
+  const F = L.FIELD, white = 0xffffff;
+  for (const s of [-1, 1]) {
+    b.box(F.hw * 2, 0.02, 0.14, F.x, 0.01, F.z + s * F.hd, white); b.box(0.14, 0.02, F.hd * 2, F.x + s * F.hw, 0.01, F.z, white);
+    const gx = F.x + s * F.hw;
+    for (const q of [-2.6, 2.6]) { b.cyl(0.08, 0.08, 2.2, gx, 0, F.z + q, 0xc2a35a, 6); b.at(gx, 0, F.z + q, 0, () => b.collide(0.2, 0.2, 0, 0, 2.2)); }
+    b.box(0.14, 0.14, 5.4, gx, 2.15, F.z, 0xc2a35a);
+    for (let i = -5; i <= 5; i++) b.box(0.03, 2.1, 0.03, gx + s * 0.9, 0, F.z + i * 0.5, 0xe8e8e8);
+    for (let i = 0; i < 5; i++) b.box(0.03, 0.03, 5.2, gx + s * 0.9, i * 0.5, F.z, 0xe8e8e8);
+  }
+  b.box(0.14, 0.02, F.hd * 2, F.x, 0.01, F.z, white);
+  b.add(new THREE.RingGeometry(3.9, 4.05, 32).rotateX(-Math.PI / 2), white, F.x, 0.03, F.z);
+
+  // tungku masak-masakan
+  const t = L.PLACES.tungku;
+  b.box(3, 0.04, 2.2, t.x + 1.8, 0.01, t.z + 0.6, 0x4f7fc0); b.box(2.6, 0.045, 1.8, t.x + 1.8, 0.012, t.z + 0.6, 0xf4c542);
+  for (let i = 0; i < 3; i++) b.box(0.36, 0.28, 0.2, t.x + Math.cos(i * 2.1) * 0.34, 0, t.z + Math.sin(i * 2.1) * 0.34, 0xb8553a, [0, -i * 2.1, 0]);
+  b.cyl(0.2, 0.32, 0.26, t.x, 0.28, t.z, 0x3b3d42, 12); b.light(0.25, 0.14, 0.25, t.x, 0.04, t.z, 0xff8a2c);
+
+  // kota
+  P.mall(b, L.MALL.x, L.MALL.z);
+  const names = ['WARNET GALAXY', 'WARTEL MAJU', 'TOKO KASET', 'FOTO KILAT', 'APOTEK SEHAT', 'BAKSO PAK DE', 'SALON AYU', 'TOKO BUKU', 'ELEKTRONIK 99', 'SEPATU MURAH', 'PLAY VCD', 'ROTI ENAK'];
+  const cols = [0xf6c6a8, 0xbfe0d2, 0xf7e3a1, 0xc7cdee, 0xf2b7bd, 0xdfe8b6];
+  for (let i = 0; i < 12; i++) P.ruko(b, 207 + i * 7.6, 12.5, Math.PI, names[i], cols[i % 6], i);
+  for (let i = 0; i < 3; i++) P.ruko(b, 308.5 + i * 7.6, -12.5, 0, ['MARTABAK 88', 'TOKO MAS', 'OPTIK JELAS'][i], cols[(i + 2) % 6], i + 1);
+  for (const [x, z, w, h, d, c] of [[215, 38, 14, 24, 14, 0xe8b48f], [238, 42, 18, 34, 14, 0x9fc4d8], [264, 38, 16, 20, 16, 0xf0d9a4], [285, 44, 14, 42, 16, 0xb8b5dc], [318, 42, 18, 28, 16, 0xe9a9a0], [220, 78, 20, 40, 16, 0x9ccfc0], [250, 80, 18, 26, 18, 0xe8c9b0], [280, 82, 18, 50, 18, 0x93b4d6], [320, 80, 18, 36, 18, 0xf0d9a4], [214, -84, 16, 30, 16, 0xd6b6dc], [242, -86, 18, 44, 16, 0xe9b38f], [272, -84, 20, 32, 18, 0x9ccfc0], [320, -45, 18, 38, 20, 0x9fc4d8], [320, -84, 18, 26, 18, 0xf2b7bd]])
+    P.building(b, x, z, w, h, d, c, x + z);
+  for (let i = 0; i < 12; i++) { const x = 206 + i * 7.6; if (Math.abs(x - 262) > 9 && Math.abs(x - 244) > 4) P.tree(b, x, -10, i + 90, 0.75); }
+
+  // tiang listrik & kabel
+  let last: number | null = null;
+  for (let x = -106; x < 335; x += 24) {
+    if (Math.abs(x - 72) < 13 || Math.abs(x - 300) < 5 || Math.abs(x - 198) < 5) continue;
+    P.pole(b, x, 5);
+    if (last !== null) for (const s of [-0.9, 0.9]) b.box(x - last, 0.04, 0.04, (x + last) / 2, 6.95, 5 + s, 0x34373c);
+    last = x;
+  }
+
+  // tumbuhan: hindari jalan, bangunan, sawah, kali, lapangan
+  const free = (x: number, z: number, m: number) => {
+    if (L.paddyCell(x, z) || Math.abs(x - L.riverX(z)) < 9.5 || x > L.CITY_X - 2) return false;
+    if (Math.abs(x - F.x) < F.hw + 3 && Math.abs(z - F.z) < F.hd + 3) return false;
+    if (L.ROADS.some((s) => Math.abs(x - s.x) < s.w / 2 + m && Math.abs(z - s.z) < s.d / 2 + m)) return false;
+    if (Object.values(L.PLACES).some((q) => Math.hypot(q.x - x, q.z - z) < 3 + m)) return false;
+    return !colliders.some((c) => Math.abs(x - c.x) < c.hw + m + 0.8 && Math.abs(z - c.z) < c.hd + m + 0.8);
+  };
+  P.tree(b, -14, -61.5, 3, 1.3);
+  const kinds = [P.palm, P.palm, P.tree, P.banana, P.bamboo, P.tree];
+  for (let i = 0, n = 0; i < 1500 && n < 125; i++) {
+    const x = -110 + r() * 298, z = -108 + r() * 216;
+    if (free(x, z, 1.7)) kinds[n++ % 6](b, x, z, i);
+  }
+  for (let i = 0; i < 420; i++) { const x = -110 + r() * 298, z = -108 + r() * 216; if (free(x, z, 0.5)) P.bush(b, x, z, i); }
+  const grass: [number, number, number, number][] = [];
+  for (let i = 0; i < 15000; i++) { const x = -112 + r() * 302, z = -110 + r() * 220; if (free(x, z, 0)) grass.push([x, 0, z, 0.7 + r() * 0.8]); }
+  scatter(scene, tuft(5, 0.34, 0.035, 0.16), grass, [0x7cc44e, 0x9bd45f, 0x5fae45], 0.25);
+
+  const rice: typeof grass = [], gold: typeof grass = [];
+  L.PADDIES.forEach((p, k) => {
+    for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) {
+      if (isDry(k, i, j)) continue;
+      const out = (i * 2 + j + k) % 5 === 0 ? gold : rice;
+      for (let u = 2; u <= 13; u += 0.85) for (let v = 2; v <= 13; v += 0.85) out.push([p.x0 + i * L.CELL + u + r() * 0.15, L.PADDY_FLOOR, p.z0 + j * L.CELL + v + r() * 0.15, 0.85 + r() * 0.3]);
+    }
+  });
+  scatter(scene, tuft(6, 0.85, 0.05, 0.28), rice, [0x6cc04a, 0x7fce52, 0x59b045], 0.16);
+  scatter(scene, tuft(6, 0.95, 0.055, 0.34), gold, [0xe9c653, 0xdcb545, 0xf2d56b], 0.16);
+  // gubuk & orang-orangan sawah
+  b.at(121, 0, 22, 0, () => P.gubuk(b));
+  for (const [x, z] of [[118, -30], [150, 40], [36, 50]]) { b.cyl(0.06, 0.06, 2, x, -0.3, z, 0x8a5a35, 5); b.box(1.5, 0.1, 0.1, x, 1.2, z, 0x8a5a35); b.box(0.7, 0.8, 0.25, x, 0.7, z, 0xe8534f); b.blob(0.24, x, 1.75, z, 0xf0d9a4); b.cyl(0.5, 0.02, 0.35, x, 1.85, z, 0xd9b45c, 9); }
+
+  // gunung & awan
+  const mt = new THREE.MeshBasicMaterial({ color: 0x8fb7d6, fog: false }), mt2 = new THREE.MeshBasicMaterial({ color: 0xa9cbe2, fog: false });
+  for (const [x, z, rad, h, m] of [[-420, -260, 210, 190, mt], [-250, -470, 230, 150, mt2], [-60, -520, 260, 210, mt], [180, -540, 200, 110, mt2], [-520, 40, 200, 120, mt2], [-440, 330, 230, 150, mt]] as const) {
+    const g = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 9, 1), m); g.position.set(x, h / 2 - 4, z); g.rotation.y = x; scene.add(g);
+  }
+  const clouds = new THREE.Group(), cm = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), cg = new THREE.IcosahedronGeometry(1, 2);
+  for (let i = 0; i < 16; i++) {
+    const g = new THREE.Group();
+    for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(cg, cm); const s = 9 + r() * 9; m.scale.set(s * 1.4, s * 0.55, s); m.position.set((k - 2) * 12, r() * 4, r() * 8); g.add(m); }
+    g.position.set(-400 + r() * 900, 95 + r() * 60, -420 + r() * 840); clouds.add(g);
+  }
+  scene.add(clouds);
+  b.finish(scene);
+
+  return {
+    glowMat: b.glowMat, cloudMat: cm, mountainMats: [mt, mt2],
+    update(dt: number) {
+      wind.value += dt;
+      for (const c of clouds.children) { c.position.x += dt * 1.5; if (c.position.x > 560) c.position.x = -460; }
+    },
+  };
+}
+/** Petak tanpa padi. Hanya sawah dekat kampung (indeks 0) yang punya kepiting. */
+const isDry = (k: number, i: number, j: number) => k === 0 && L.isFallow(i, j);

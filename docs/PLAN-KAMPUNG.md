@@ -1,0 +1,140 @@
+# Plan: Kampung di Sekitar Rumah Budi
+
+Tujuan: area kecil di sekitar rumah tokoh utama terlihat seperti gambar di folder `design/`, dan quest yang sudah ada tetap bisa dimainkan di dalamnya.
+
+## Batas area
+
+Area inti sekitar 85 x 70 meter: Gang Melati, dari rumah tokoh utama sampai jalan besar.
+
+| Masuk tahap ini | Tidak disentuh dulu |
+|---|---|
+| Rumah Budi dan rumah tetangga di gang | Kota dan Mall Ceria |
+| Warung | Sawah dan kali |
+| Musala Al-Ikhlas | Sekolah |
+| Pos ronda | Interior rumah |
+| Gang, selokan, pagar, tiang listrik | Menu kustomisasi karakter |
+| Tokoh utama dan warga di area ini | Quest baru dari `CERITA.md` |
+| Lapangan dan pohon mangga (tahap terakhir) | Multiplayer |
+
+Bagian di luar area tetap memakai model lama, jadi untuk sementara gayanya akan terlihat berbeda.
+
+## Yang dibaca dari desain
+
+| Hal | Di desain | Di game sekarang |
+|---|---|---|
+| Karakter | Bentuk halus, sekitar 2,5 kepala, rambut jabrik, mata besar, ekspresi jelas | Susunan bola dan kapsul, garis tepi hitam tebal, wajah hampir diam |
+| Bangunan | Genteng bergelombang, plester kusam, kayu, anyaman bambu | Kotak berwarna polos tanpa tekstur |
+| Suasana gang | Rapat dan teduh: selokan, pagar bambu, pot kaleng, kabel melintang | Rumput terbuka, jarak antarrumah lebar |
+| Warna | Terakota, krem, hijau lumut, cokelat kayu | Hijau dan merah yang sangat terang |
+
+Perbedaan paling besar ada di kepadatan gang dan tekstur. Model rumah yang bagus tetap akan terasa kosong kalau gangnya masih hamparan rumput.
+
+### Acuan kalau gambarnya berbeda
+
+- **Tokoh utama:** lembar "Character Sheet" (kaus raglan merah, mobil oranye, tas biru). Di lembar kustomisasi mobilnya biru dan tidak ada tas.
+- **Rumah, warung, musala:** lembar turnaround masing-masing, karena ada tampak depan, samping, dan belakang.
+- **Properti kecil:** lembar "Asset Kit" nomor 01 sampai 17.
+- **Garis tepi:** tidak dipakai. Lembar karakter dan turnaround warung tidak memakainya, dan bentuk halus lebih cocok tanpa garis.
+
+## Cara membuatnya
+
+**Model dibuat di Blender lewat skrip, lalu dimuat ke Three.js sebagai file GLB.** Blender 5.3.1 sudah terpasang di komputer ini, dan ekspor GLB tanpa membuka aplikasinya sudah dites berhasil.
+
+- Skrip disimpan di `tools/blender/`, hasilnya di `public/models/`. Kalau ukuran atau warna perlu diubah, skripnya dijalankan ulang.
+- Kalau nanti ada model buatan artis, file GLB-nya tinggal diganti selama nama bagiannya sama.
+- Tekstur (genteng, kayu, plester, anyaman, paving, seng) dibuat sendiri, bukan dipotong dari gambar desain. Gambar itu sudah berisi bayangan dan sudut pandang.
+
+**Karakter memakai satu kerangka dengan bagian yang bisa ditukar:** badan, rambut, wajah, baju, celana, alas kaki, aksesori. Menu kustomisasi nanti tinggal memilih bagian. Gerakan jalan, lari, dan bersepeda yang sekarang dipindahkan ke kerangka baru.
+
+**Logika game tidak dibongkar.** Antarmuka `Look` dan `Pose` di `character.ts` dipertahankan dan hanya ditambah, jadi quest dan NPC tetap jalan.
+
+## Tata letak
+
+Posisi rumah tokoh utama, gang, dan jalan besar tetap. Yang berubah:
+
+1. **Musala pindah ke gang**, dari (-58, 15) di seberang jalan besar ke sekitar (-58, -43.5), menggantikan satu rumah. Kubah dan menaranya jadi terlihat dari depan rumah, seperti di gambar preview.
+2. **Ukuran bangunan mengecil** mengikuti proporsi desain:
+
+   | Bangunan | Sekarang | Rencana |
+   |---|---|---|
+   | Rumah | 9,6 x 8,8 m | sekitar 7,5 x 6,5 m |
+   | Warung | 7 x 6,4 m | sekitar 4,6 x 3,8 m, digeser mendekati jalan |
+   | Musala | 12 x 12 m | sekitar 8 x 8 m, di luar menara dan tempat wudu |
+
+3. **Ruang kosong diisi** dengan pagar bambu, tembok rendah, halaman tanah, pot kaleng, jemuran, dan pohon.
+4. **Selokan terbuka di tepi gang**, dengan jembatan semen di depan tiap rumah. Ini juga dibutuhkan misi "kelereng jatuh ke got" di Bab 1.
+
+## Tahapan
+
+Setiap tahap berakhir dengan game yang bisa dimainkan.
+
+### 0. Fondasi
+- Simpan kondisi sekarang dengan git. Proyek ini belum punya riwayat, jadi perubahan besar belum bisa dibatalkan.
+- Pemuat GLB, layar loading, dan dukungan tekstur. `Builder` sekarang membuang data tekstur dari setiap bentuk.
+- Mode pratinjau (hanya saat pengembangan): satu aset dilihat dari depan, samping, belakang, dan 3/4, sama seperti turnaround.
+- Bahan dan cahaya baru yang lebih lembut, dengan palet dari desain.
+
+**Selesai kalau:** satu kubus bertekstur dari Blender tampil di game dan di mode pratinjau.
+
+### 1. Tokoh utama
+- Budi lengkap: rambut jabrik, kaus raglan, celana kargo, sandal jepit, tas.
+- Ekspresi awal: biasa, senang, kaget, kesal, plus kedipan.
+- Semua gerakan lama: diam, jalan, lari, lompat, sepeda, di air, masak.
+
+**Selesai kalau:** tampilannya cocok dengan empat sudut di Character Sheet, dan semua gerakan jalan tanpa bagian tubuh yang tembus parah.
+
+### 2. Rumah Budi dan potongan gang di depannya
+- Rumah sesuai turnaround, termasuk pintu belakang, sangkar burung, meteran listrik, bangku, dan jemuran.
+- Sekitar 25 meter gang: paving, selokan, jembatan, pagar, pot, tiang, kabel.
+
+**Selesai kalau:** tangkapan layar dari depan rumah terasa satu gaya dengan "In-Game Environment Preview". **Di sini kamu menilai gayanya sebelum dilanjutkan ke seluruh gang**, karena mengubahnya masih murah.
+
+### 3. Seluruh gang
+- Rumah tetangga: 3 variasi dari komponen yang sama, dengan warna, atap, dan isi teras berbeda.
+- Warung, pos ronda, dan musala.
+- Properti: gerobak, telepon umum, pompa air, tangki dan antena, tempat sampah ban, sepeda.
+
+**Selesai kalau:** pemain bisa berkeliling dari rumah ke warung, pos ronda, dan musala tanpa tersangkut.
+
+### 4. Warga
+- Udin, Siti, Ibu, penjaga warung, Pak RT, dan pejalan kaki memakai kerangka baru.
+- Usulan dari lembar "Friends / NPC": **Udin** = anak bertopi terbalik, **Siti** = anak berbando kuning, **Raka** = anak berkacamata (dipakai nanti).
+- Orang dewasa belum ada di desain. Aku turunkan dari gaya yang sama kecuali kamu menambah gambarnya.
+
+**Selesai kalau:** quest "Disuruh Ibu" bisa dimainkan dari awal sampai akhir dengan semua model baru.
+
+### 5. Lapangan dan pemolesan
+- Lapangan tanah, gawang bambu, pohon mangga dengan ayunan ban, area kelereng.
+- Cahaya pagi, sore, dan malam disetel ulang.
+- Performa dirapikan.
+
+**Selesai kalau:** quest bola dan masak-masakan tetap bisa diselesaikan, dan target performa tercapai.
+
+## Performa
+
+Angka sekarang diukur di dua titik dalam game, layar 1024 x 768:
+
+| Titik | Draw call | Segitiga |
+|---|---|---|
+| Depan rumah | 565 | 541 ribu |
+| Tengah gang, menghadap jalan besar | 790 | 604 ribu |
+
+Target di titik yang sama: **paling banyak 450 draw call dan 750 ribu segitiga**. Draw call bisa turun karena satu karakter sekarang terdiri dari puluhan potongan terpisah. Total unduhan model dan tekstur area ini ditargetkan di bawah 15 MB.
+
+## Risiko
+
+| Risiko | Penanganan |
+|---|---|
+| Karakter buatan skrip kurang luwes dibanding gambar | Dikerjakan paling awal. Kalau hasilnya kurang, model diganti buatan artis tanpa mengubah kode game |
+| Pindah posisi merusak quest dan tabrakan | Lantai, titik interaksi, rute NPC, dan minimap diperbarui bersama. Quest dites ulang tiap tahap |
+| Selokan membuat pemain tersangkut | Selokan dangkal, bisa dilompati, dan selalu ada jembatan di depan pintu |
+| Gang rapat membuat kamera terhalang | Pagar dan properti kecil diabaikan kamera. Jarak kamera dites di gang |
+
+## Yang perlu kamu putuskan
+
+Kalau tidak ada jawaban, aku pakai usulannya.
+
+1. **Nama warung.** Desain menulis "Warung Bu Siti", cerita menulis "Warung Bu Tini". Usulan: **Bu Tini**, karena Siti sudah jadi nama teman satu geng.
+2. **Tokoh utama.** Desain: Budi, 8 tahun, Semarang. Cerita: sekitar 10 tahun, nama dipilih pemain, kampung Sukamaju. Usulan: **Budi jadi nama dan tampilan bawaan**, umur dan lokasi mengikuti cerita.
+3. **Tabung gas hijau 3 kg.** Tabung ini baru dibagikan mulai 2007, sedangkan cerita berlatar 2003. Usulan: ganti dengan **jeriken dan drum minyak tanah**.
+4. **Judul.** Desain memakai "Si Bocil: Kampung Kecil, Seribu Cerita", game memakai "Bocil Simulator". Tidak menghambat tahap mana pun, jadi judul lama dibiarkan sampai kamu memilih.
