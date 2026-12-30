@@ -10,6 +10,7 @@ import { Critter, type CritterName } from '../actors/critter';
 
 /** Lembar pratinjau: ?pratinjau=budi&pose=lari&t=1.2&ekspresi=senang&naik=40 (kamera dari atas), ?pratinjau=udin,siti,ibu (nama di warga.ts, dipisah koma, dari sudut &sudut=30), ?pratinjau=kucing&pose=diam,jalan, atau ?pratinjau=kampung&benda=rumah. Tambahkan &urut=0.04&jumlah=8 untuk melihat gerakan berurutan dari samping. Hanya saat pengembangan. */
 export function preview(renderer: THREE.WebGLRenderer, q: URLSearchParams) {
+  if (q.get('pratinjau') === 'kendaraan') return void import('./kendaraan').then((m) => m.kendaraan(renderer, q));
   const name = q.get('pratinjau')!, scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4ece6);
   const sun = new THREE.DirectionalLight(0xfff1dd, 1.75); sun.position.set(-3, 6, 5); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.02; sun.shadow.bias = -0.0004;

@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { Loop, hewan, sfx } from '../../core/audio';
 import { Critter } from '../../actors/critter';
 import { wrap } from '../../actors/player';
-import { YANTO, makeVehicle, rodaMotor } from '../../actors/vehicles';
+import { YANTO, makeVehicle } from '../../actors/vehicles';
 import { resolveCircle } from '../../world/collision';
 import { DESA, HALTE, MELATI, PLACES, padaJalan, walkHeight, type P2 } from '../../world/layout';
 import { dekatDi } from '../../world/jalur.ts';
 import { Taburan, bersihkan, sandal } from './benda';
 import type { Buat } from './jenis';
 
+const jepit = THREE.MathUtils.clamp;
 /** Dibonceng Mas Yanto dari halte sampai depan rumah Mbah. */
 export const ojek: Buat = (d, usai) => {
   const titik: P2[] = [], dari = dekatDi(DESA, HALTE.x, HALTE.z).s, belok = dekatDi(DESA, MELATI.x[0], MELATI.z[0]).s, rumah = dekatDi(MELATI, PLACES.rumah.x, PLACES.rumah.z).s;
@@ -16,26 +17,28 @@ export const ojek: Buat = (d, usai) => {
   for (let s = dari; s < belok - 3; s += 1.5) titik.push(padaJalan(DESA, s, -1.3));
   for (let s = 3; s <= rumah; s += 1.5) titik.push(padaJalan(MELATI, s, -0.4));
   const jalur = new THREE.CatmullRomCurve3(titik.map((q) => new THREE.Vector3(q.x, 0, q.z)), false, 'centripetal'), panjang = jalur.getLength();
-  const { g, roda, orang } = makeVehicle('motor', 0x2b7a5c, YANTO), putar = rodaMotor(g, roda), mesin = new Loop('motor', { ref: 5 }); d.scene.add(g);
-  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(); let u = 0, v = 0, y = 0, selesai = false, bicara = false, yaw = Math.atan2(titik[1].x - titik[0].x, titik[1].z - titik[0].z);
+  const motor = makeVehicle('motor', 0x2b7a5c, YANTO), { g } = motor, mesin = new Loop('motor', { ref: 5 }); d.scene.add(g);
+  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(); let u = 0, v = 0, y = 0, putar = 0, selesai = false, bicara = false, yaw = Math.atan2(titik[1].x - titik[0].x, titik[1].z - titik[0].z);
   if (p.riding) p.toggleBike();
   return {
     bebas: false, terus: true,
     update(dt) {
-      const sisa = panjang - u; v += (Math.min(6.8, Math.max(0, sisa * 1.4)) - v) * Math.min(1, dt * 1.3); u = Math.min(panjang, u + v * dt);
-      jalur.getPointAt(u / panjang, a); jalur.getPointAt(Math.min(1, (u + 1.2) / panjang), b); if (sisa > 1.5) yaw += wrap(Math.atan2(b.x - a.x, b.z - a.z) - yaw) * Math.min(1, dt * 8);
-      y += (walkHeight(a.x, a.z) - y) * Math.min(1, dt * 14); g.position.set(a.x, y, a.z); g.rotation.set(0, yaw, 0); putar(v * dt); for (const o of orang) { o.detail(1); o.kedip(dt); }
+      // pelan sebelum tikungan: makin tajam belokan di depannya, makin rendah lajunya
+      const sisa = panjang - u, arah = (s: number) => { jalur.getPointAt(jepit(s / panjang, 0, 0.998), a); jalur.getPointAt(jepit((s + 1.5) / panjang, 0.002, 1), b); return Math.atan2(b.x - a.x, b.z - a.z); }, tajam = Math.abs(wrap(arah(u + 5) - arah(u + 1))) / 4;
+      const target = Math.min(6.8, Math.sqrt(4.2 / Math.max(tajam, 0.05)), Math.max(0, sisa * 1.4)); v += (target - v) * Math.min(1, dt * (target < v ? 2.4 : 1.3)); u = Math.min(panjang, u + v * dt);
+      jalur.getPointAt(u / panjang, a); jalur.getPointAt(Math.min(1, (u + 1.2) / panjang), b); const yaw0 = yaw, y0 = y; if (sisa > 1.5) yaw += wrap(Math.atan2(b.x - a.x, b.z - a.z) - yaw) * Math.min(1, dt * 8); if (dt > 0) putar += ((yaw - yaw0) / dt - putar) * Math.min(1, dt * 8);
+      y += (walkHeight(a.x, a.z) - y) * Math.min(1, dt * 14); g.position.set(a.x, y, a.z); g.rotation.set(0, yaw, 0); motor.maju(dt, v, { putar, naik: y - y0 }); for (const o of motor.orang) o.detail(1);
       mesin.atur(0.35 + 0.3 * (v / 6.8), 0.75 + 0.5 * (v / 6.8), g.position);
       if (!bicara && u > 9) { bicara = true; d.hud.say([['Farel', 'Mas, rumah Mbah masih jauh, ya?'], ['Mas Yanto', 'Anggap aja bayar utang. Eh... jangan bilang Mbah, ya.']]); }
       if (!selesai && sisa < 0.6 && !d.hud.pembicara) { selesai = true; d.hud.fade('', () => { usai(); p.teleport(PLACES.rumah.x, PLACES.rumah.z + 1.4); p.yaw = Math.PI; d.input.yaw = 0.35; }); }
     },
-    akhir() { p.pos.set(a.x, y, a.z); p.yaw = yaw; p.char.root.position.copy(g.position).add(b.set(0, 0.24, -0.62).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw)); p.char.root.rotation.set(0, yaw, 0); p.char.dibonceng(); },
+    akhir() { p.pos.set(a.x, y, a.z); p.yaw = yaw; motor.badan.updateWorldMatrix(true, false); motor.badan.localToWorld(p.char.root.position.set(0, 0.24, -0.52)); motor.badan.getWorldQuaternion(p.char.root.quaternion); p.char.dibonceng(); },
     kamera(c, lihat) {
       // mula-mula dari samping depan, lalu pelan-pelan ke belakang motor
       const t = Math.min(1, u / panjang), putaran = yaw + THREE.MathUtils.lerp(0.75, 2.75, THREE.MathUtils.smoothstep(t, 0.05, 0.6)), jauh = 3.9;
       c.position.set(a.x + Math.sin(putaran) * jauh, y + 1.75, a.z + Math.cos(putaran) * jauh); lihat.set(a.x, y + 0.95, a.z); return true;
     },
-    tutup() { mesin.henti(); g.removeFromParent(); },
+    tutup() { mesin.henti(); motor.buang(); },
   };
 };
 
