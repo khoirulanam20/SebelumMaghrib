@@ -127,24 +127,27 @@ export class Menu {
         const m = MISI[id], b = tombol(id === dilacak ? 'Dilacak' : 'Lacak', () => { this.g.lacak(id); this.buku(balik); }); b.setAttribute('aria-pressed', String(id === dilacak)); b.setAttribute('aria-label', `Lacak ${m.judul}`);
         isi.append(el('div', 'tugas', el('div', '', el('h3', '', m.judul), el('small', '', m.bab ? 'Cerita utama' : 'Sampingan'), el('p', '', tugasKini(s, id).tugas)), b));
       }
-      if (!semua.length) isi.append(el('p', '', 'Tidak ada tugas. Main sepuasnya!'));
+      if (!semua.length) isi.append(el('p', '', `${ringkas(s).tugas} Kalau sudah puas, pulang dan tidur di rumah.`));
       const minta = TOKOH.filter((t) => tawaran(s, t));
       if (minta.length) isi.append(el('p', 'bisik', `${minta.join(' dan ')} sepertinya butuh bantuan. Coba disapa.`));
     } else {
-      const c = Object.entries(s.tamat).reverse();
-      for (const [id, hari] of c) isi.append(el('article', 'catatan', coretan(MISI[id].gambar), el('div', '', el('h3', '', `Hari ${hari}: ${MISI[id].judul}`), el('p', 'tangan', catatan(s, id)))));
-      if (!c.length) isi.append(el('p', 'tangan', 'Masih kosong. Nanti kuisi kalau ada yang seru.'));
+      // tiap hari: kalimat malamnya dulu, lalu cerita hari itu
+      const c = Object.entries(s.tamat).reverse(), malam = new Set(Object.keys(s.buku)), tulisMalam = (hari: string) => { if (malam.delete(hari)) isi.append(el('article', 'catatan', el('div', '', el('small', '', `Malam hari ${hari}`), el('p', 'tangan', s.buku[hari])))); };
+      const terbaru = [...malam].sort((a, b) => +b - +a);
+      for (const [id, hari] of c) { for (const h of terbaru) if (+h >= hari) tulisMalam(h); isi.append(el('article', 'catatan', coretan(MISI[id].gambar), el('div', '', el('h3', '', `Hari ${hari}: ${MISI[id].judul}`), el('p', 'tangan', catatan(s, id))))); }
+      for (const h of terbaru) tulisMalam(h);
+      if (!c.length && !terbaru.length) isi.append(el('p', 'tangan', 'Masih kosong. Nanti kuisi kalau ada yang seru.'));
     }
     const h = this.halaman('Buku Tulis', balik, pilih, isi); h.classList.add('tulis');
     this.tampil(h, balik, pilih.children[lembar === 'tugas' ? 0 : 1] as HTMLElement);
     this.khusus = (e) => { if (e.code !== setelan.tombol.buku) return false; if (!e.repeat) balik(); return true; };
   }
 
-  /** Layar cermin: nama dan penampilan pemain. */
+  /** Layar cermin: penampilan Farel. */
   cermin(awal: Aku, selesai: (a: Aku) => void, [teks, balik]: [string, () => void]) {
     const tutup = (lalu: () => void) => () => { this.g.tutupPanggung(); lalu(); }, batal = tutup(balik);
     const c = new Cermin(awal, (a, bingkai) => this.g.panggung(a, bingkai), (a) => tutup(() => selesai(a))(), [teks, batal]);
-    this.tampil(c.akar, batal, c.nama); c.nama.select(); this.khusus = (e) => c.tekan(e);
+    this.tampil(c.akar, batal); this.khusus = (e) => c.tekan(e);
   }
 
   private kaleng(mode: 'baru' | 'muat', balik: () => void) {
@@ -173,7 +176,7 @@ export class Menu {
 
   private setelan(balik: () => void) {
     const baris = (nama: string, isi: HTMLElement) => el('div', 'atur', el('span', '', nama), isi);
-    const geser = (nama: string, k: 'volume' | 'efek' | 'suasana' | 'sensitivitas', min: number, max: number) => {
+    const geser = (nama: string, k: 'volume' | 'efek' | 'suasana' | 'dialog' | 'sensitivitas', min: number, max: number) => {
       const i = el('input'), o = el('output'), tulis = () => (o.textContent = `${Math.round(setelan[k] * 100)}%`);
       i.type = 'range'; i.min = String(min); i.max = String(max); i.step = '0.05'; i.value = String(setelan[k]); i.setAttribute('aria-label', nama);
       i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k !== 'sensitivitas') i.onchange = () => sfx.coin();
@@ -202,7 +205,7 @@ export class Menu {
     segarkan();
     const ulang = () => this.tanya('Kembalikan semua setelan ke awal? Progres ceritamu tidak terpengaruh.', 'Kembalikan', () => { ubah({ ...BAWAAN, tombol: { ...BAWAAN.tombol } }); this.setelan(balik); }, () => this.setelan(balik));
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
-      el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1),
+      el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1),
       el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
       pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),

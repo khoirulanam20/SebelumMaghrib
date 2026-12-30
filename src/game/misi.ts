@@ -1,9 +1,10 @@
-import { PLACES, type P2 } from '../world/layout';
-import { CRAB_AT, FISH_AT, NEED, PRICE, newState, type GameState } from './state';
+import type { P2 } from '../world/layout';
+import { BAB, MISI } from './cerita';
+import { newState, type GameState } from './state';
 import { geser } from './timbangan';
-import { KELUAR, SEHARI_HARI, type Tempat, type Tokoh } from './tokoh';
+import { SEHARI_HARI, type Tempat, type Tokoh } from './tokoh';
 
-// Misi sebagai data, tanpa Three.js dan tanpa tampilan. Menambah misi = menambah satu isian di MISI.
+// Aturan misi, tanpa Three.js dan tanpa tampilan. Menambah misi = menambah satu isian di cerita.ts.
 // Nama misi dan langkah tersimpan di kaleng pemain: jangan diganti tanpa memindahkan simpanan lama di simpan.ts.
 export type Kata = [siapa: string, teks: string];
 /** Ucapan tetap, atau yang bergantung pada pilihan sebelumnya dan timbangan. */
@@ -40,7 +41,11 @@ export interface Obrolan {
   bayar?: number; kurang?: Kata[];
   efek?: (s: GameState) => void;
 }
+/** Yang dimainkan sendiri oleh pemain, di game/kegiatan. */
+export type NamaKegiatan = 'ojek' | 'dikejar' | 'tendang' | 'sapu' | 'ayam' | 'jaga' | 'pancing' | 'kelereng' | 'permen';
 export interface Langkah {
+  /** Hanya bisa dikerjakan sampai jam ini, dan alasannya. Setelahnya menunggu besok pagi. */
+  sampai?: [jam: number, alasan: string];
   tugas: (s: GameState) => string;
   /** Tempat yang ditunjuk penanda. Nama tokoh = ikuti tokohnya. */
   di: (s: GameState) => P2 | Tokoh | null;
@@ -55,6 +60,10 @@ export interface Langkah {
   /** Langkah berikutnya kalau bukan yang tertulis setelahnya. */
   lanjut?: (s: GameState) => string;
   bicara?: Partial<Record<Tokoh, Obrolan>>;
+  /** Obrolan yang mulai sendiri begitu pemain sedekat `r` meter dari `di`. `adegan` = diputar sebagai cutscene. `gumam` = tampil sambil pemain tetap bergerak. */
+  tiba?: Obrolan & { r: number; adegan?: string; gumam?: boolean };
+  /** Kegiatan yang memajukan langkah. Tanpa `label` mulai sendiri dalam `r` meter; dengan `label` lewat tombol interaksi. Hasilnya tersimpan di `s.pilih`. */
+  kegiatan?: { nama: NamaKegiatan; r: number; label?: string };
   /** Pengingat dari tokoh lain, tidak memajukan apa pun. */
   ingat?: Partial<Record<Tokoh, Ucapan>>;
   /** Dijalankan saat langkah dimulai atau diulang dari checkpoint. */
@@ -77,68 +86,7 @@ export interface Misi {
   catatan: string | ((s: GameState) => string); gambar: string;
 }
 export interface Bab { nomor: string; judul: string; adegan?: string }
-export const BAB: Record<string, Bab> = {
-  liburan: { nomor: 'Liburan sekolah, 2003', judul: 'Bocil Kampung', adegan: 'pembuka' },
-  kota: { nomor: 'Uang jajan terkumpul', judul: 'Pergi ke Kota', adegan: 'kota' },
-};
-
-const bahanCukup = (s: GameState) => s.ikan >= NEED.ikan && s.kepiting >= NEED.kepiting;
-export const MISI: Record<string, Misi> = {
-  disuruhIbu: {
-    judul: 'Disuruh Ibu', bab: 'liburan', buka: () => true, gambar: 'garam',
-    catatan: 'Hari ini disuruh beli garam. Kembaliannya boleh buat aku! Besok-besok mau deh disuruh lagi.',
-    langkah: {
-      temuiIbu: { tugas: () => 'Temui Ibu di depan rumah', di: () => 'Ibu', bicara: { Ibu: { hadiah: 1000, kata: [['Ibu', 'Mumpung libur, tolong beliin garam di warung Bu Tini, ya.'], ['Ibu', 'Ini uangnya seribu. Jangan mampir main PS dulu!']] } } },
-      beliGaram: {
-        tugas: () => 'Beli garam di Warung Bu Tini', di: () => 'Bu Tini', ingat: { Ibu: [['Ibu', 'Garamnya mana? Warungnya di pinggir jalan besar itu, lho.']] },
-        bicara: { 'Bu Tini': { label: `Beli garam (Rp${PRICE.garam})`, bayar: PRICE.garam, kata: [['Bu Tini', 'Garam satu, ya. Salam buat ibumu!']], kurang: [['Bu Tini', 'Uangnya kurang, ya? Ya udah, bawa dulu garamnya. Nanti bilang ibumu.']], efek: (s) => { s.garam = true; } } },
-      },
-      antarGaram: { tugas: () => 'Antar garam ke Ibu', di: () => 'Ibu', bicara: { Ibu: { kata: [['Ibu', 'Nah, pinter. Kembaliannya buat kamu.'], ['Ibu', 'Tadi Udin nyariin, katanya di lapangan. Magrib pulang, ya!']], efek: (s) => { s.garam = false; } } } },
-    },
-  },
-  anakLapangan: {
-    judul: 'Anak Lapangan', bab: 'liburan', buka: (s) => 'disuruhIbu' in s.tamat, gambar: 'bola',
-    catatan: 'Nyetak 3 gol ke gawang adiknya Udin! Dikasih dua ribu. Kakiku bau rumput.',
-    langkah: {
-      temuiUdin: { tugas: () => 'Temui Udin di lapangan bola', di: () => 'Udin', bicara: { Udin: { kata: [['Udin', 'Akhirnya datang juga! Adikku lagi jadi kiper di gawang timur.'], ['Udin', 'Kalau kamu bisa cetak 3 gol, hadiah lomba dari Pak RT buat kamu. Lari sambil tendang biar kencang!']] } } },
-      cetakGol: {
-        tugas: (s) => `Cetak gol ke gawang timur (${Math.min(s.goals, NEED.gol)}/${NEED.gol})`, di: () => ({ x: -3, z: 49 }), masuk: (s) => { s.goals = 0; }, selesai: (s) => s.goals >= NEED.gol,
-        ingat: { Udin: [['Udin', 'Gawang yang timur, yang ada kipernya. Yang barat itu gawang kita!']] },
-      },
-      laporUdin: { tugas: () => 'Balik ke Udin', di: () => 'Udin', bicara: { Udin: { hadiah: 2000, kata: [['Udin', 'Gila, jago juga kamu! Nih, hadiahnya dua ribu.'], ['Udin', 'Oh iya, Siti ngajak masak-masakan di kebun belakang rumahmu.']] } } },
-    },
-  },
-  masakMasakan: {
-    judul: 'Masak-masakan', bab: 'liburan', buka: (s) => 'anakLapangan' in s.tamat, gambar: 'wajan',
-    catatan: 'Masak ikan sama yuyu bareng Siti. Asapnya kena mata terus. Tapi laku dijual, lho!',
-    langkah: {
-      temuiSiti: { tugas: () => 'Temui Siti di kebun belakang', di: () => 'Siti', bicara: { Siti: { kata: [['Siti', 'Tungkunya udah jadi, tapi belum ada yang dimasak.'], ['Siti', 'Cariin 2 ikan di kali sama 3 yuyu di sawah, ya. Yuyunya jangan dikejar lari, nanti kabur. Jalan pelan aja.']] } } },
-      cariBahan: {
-        tugas: (s) => `Ikan di kali ${Math.min(s.ikan, NEED.ikan)}/${NEED.ikan} · Yuyu di sawah ${Math.min(s.kepiting, NEED.kepiting)}/${NEED.kepiting}`, di: (s) => (s.ikan < NEED.ikan ? FISH_AT : s.kepiting < NEED.kepiting ? CRAB_AT : PLACES.tungku), selesai: bahanCukup,
-        ingat: { Siti: [['Siti', 'Ikan ada di kali sebelah timur. Yuyu ada di petak sawah yang nggak ada padinya.']] },
-      },
-      masak: { tugas: () => 'Masak bareng Siti di tungku', di: () => PLACES.tungku, perlu: 'Siti', mundur: { kalau: (s) => !bahanCukup(s), ke: 'cariBahan' } },
-    },
-  },
-  mobilBalap: {
-    judul: 'Mobil Balap', bab: 'kota', buka: (s) => 'masakMasakan' in s.tamat, gambar: 'mobil',
-    catatan: 'Punya mobil balap sendiri!! Udin sampai melongo. Baterainya jangan lupa dicopot.',
-    langkah: {
-      beliMainan: { tugas: (s) => `Beli mobil balap di Mall Ceria (Rp${Math.min(s.money, PRICE.mainan).toLocaleString('id')}/5.000)`, di: () => PLACES.tokoMainan, selesai: (s) => s.mainan },
-      pamer: { tugas: () => 'Pamerkan mobil balapmu ke Udin', di: () => 'Udin', bicara: { Udin: { kata: [['Udin', 'WAH! Mobil balap beneran?! Pinjem dong, sekali aja!'], ['Udin', 'Besok kita bikin lintasan di pos ronda. Kamu juaranya kampung ini!']] } } },
-    },
-  },
-  undangan: {
-    judul: 'Undangan Kerja Bakti', buka: (s) => 'disuruhIbu' in s.tamat, gambar: 'surat',
-    tawaran: { dari: 'Pak RT', kata: 'Kebetulan. Minggu pagi ada kerja bakti. Bisa bantu Bapak antar undangannya?', terima: 'Siap, Pak!' },
-    catatan: 'Bantu Pak RT antar undangan kerja bakti. Katanya aku kurir paling cepat sekampung.',
-    langkah: {
-      keWarung: { tugas: () => 'Antar undangan ke Bu Tini', di: () => 'Bu Tini', ingat: { 'Pak RT': [['Pak RT', 'Undangan pertama buat Bu Tini di warung, ya.']] }, bicara: { 'Bu Tini': { label: 'Kasih undangan Pak RT', kata: [['Bu Tini', 'Kerja bakti lagi? Bilang Pak RT, gorengannya dari Ibu. Tapi piringnya dibalikin!']] } } },
-      keUdin: { tugas: () => 'Antar undangan ke Udin', di: () => 'Udin', ingat: { 'Pak RT': [['Pak RT', 'Tinggal rumah Udin. Anaknya pasti lagi di lapangan.']] }, bicara: { Udin: { kata: [['Udin', 'Yah, kerja bakti... Pulangnya boleh main bola, kan? Ya udah, nanti kukasih Bapak.']] } } },
-      lapor: { tugas: () => 'Balik ke Pak RT', di: () => 'Pak RT', bicara: { 'Pak RT': { hadiah: 1000, kata: [['Pak RT', 'Cepat sekali! Nih, buat jajan. Hari Minggu kamu ikut juga, ya.']] } } },
-    },
-  },
-};
+export { BAB, MISI };
 
 export type Kabar = { jenis: 'mulai' | 'maju' | 'mundur' | 'tamat'; id: string };
 const langkahKe = (id: string, n: number) => Object.keys(MISI[id].langkah)[n];
@@ -155,7 +103,8 @@ export function awalCerita(): GameState { const s = { ...newState(), ...AWAL }; 
 const hariLangkah = (s: GameState, id: string) => langkah(s, id)?.hari ?? MISI[id].hari ?? 0;
 /** Langkahnya baru untuk hari berikutnya. */
 export const menungguHari = (s: GameState, id: string) => hariLangkah(s, id) > s.day;
-const menunggu = (s: GameState, id: string) => menungguHari(s, id) || (langkah(s, id)?.jam ?? 0) > s.hour;
+const lewat = (s: GameState, l?: Langkah) => !!l?.sampai && (s.hour >= l.sampai[0] || s.hour < 5);
+const menunggu = (s: GameState, id: string) => { const l = langkah(s, id); return menungguHari(s, id) || (l?.jam ?? 0) > s.hour || lewat(s, l ?? undefined); };
 const terbuka = (s: GameState, id: string) => !(id in s.misi) && !(id in s.tamat) && (MISI[id].hari ?? 0) <= s.day && MISI[id].buka(s);
 /** Misi utama yang menahan tanggal cerita: jatuh hari ini atau sebelumnya, dan belum selesai. */
 export const belumBeres = (s: GameState) => Object.keys(s.misi).filter((id) => MISI[id].bab && MISI[id].hari !== undefined && !menungguHari(s, id));
@@ -200,6 +149,13 @@ export function berjalan(s: GameState): string[] {
   return Object.keys(s.misi).sort((a, b) => nilai(a) - nilai(b));
 }
 const aktif = (s: GameState) => berjalan(s).filter((id) => !menunggu(s, id));
+/** Langkah pertama yang bisa dikerjakan dan punya `apa`. */
+export function kini<K extends 'tiba' | 'kegiatan'>(s: GameState, apa: K): { id: string; isi: NonNullable<Langkah[K]>; di: P2 | null } | null {
+  for (const id of aktif(s)) { const l = langkah(s, id)!, isi = l[apa]; if (isi) return { id, isi, di: tugasKini(s, id).di }; }
+  return null;
+}
+/** Kegiatan selesai: catat hasilnya, lalu majukan misinya. */
+export function usai(s: GameState, id: string, hasil?: string): Kabar { if (hasil) s.pilih[`${id}.${s.misi[id]}`] = hasil; return maju(s, id); }
 export function obrolan(s: GameState, t: Tokoh): { id: string; o: Obrolan } | null {
   for (const id of aktif(s)) { const o = langkah(s, id)!.bicara?.[t]; if (o) return { id, o }; }
   return null;
@@ -213,13 +169,14 @@ export const tawaran = (s: GameState, t: Tokoh) => Object.keys(MISI).find((id) =
 /** Tempat tokoh sekarang; null = sudah pulang atau tidak ada di luar. Misi yang berjalan menang atas kebiasaan sehari-hari. */
 export function letakTokoh(s: GameState, t: Tokoh): Tempat | null {
   for (const id of aktif(s)) { const l = langkah(s, id)!.letak; if (l && t in l) return l[t]!; }
-  const q = SEHARI_HARI[t]; return s.hour >= KELUAR && s.hour < (q.pulang ?? 24) ? q : null;
+  return SEHARI_HARI[t](s);
 }
 export const jamTeks = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}.${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 /** Tulisan tugas dan tempatnya untuk satu misi, termasuk saat harus menunggu. */
 export function tugasKini(s: GameState, id: string): { tugas: string; di: P2 | null } {
   const l = langkah(s, id)!, di = l.di(s), siapa = typeof di === 'string' ? di : l.perlu;
   if (menungguHari(s, id)) return { tugas: 'Lanjut besok. Tidur dulu di rumah.', di: null };
+  if (lewat(s, l)) return { tugas: `${l.sampai![1]} Lanjut besok.`, di: null };
   if ((l.jam ?? 0) > s.hour) return { tugas: `${l.tugas(s)} (mulai jam ${jamTeks(l.jam!)})`, di: null };
   const q = siapa && letakTokoh(s, siapa);
   if (siapa && !q) return { tugas: `${siapa} sudah pulang. Temui lagi besok.`, di: null };
@@ -228,7 +185,7 @@ export function tugasKini(s: GameState, id: string): { tugas: string; di: P2 | n
 /** Yang tampil di HUD, peta, dan kaleng. */
 export function ringkas(s: GameState): { judul: string; tugas: string; di: P2 | null } {
   const id = berjalan(s)[0];
-  return id ? { judul: MISI[id].judul, ...tugasKini(s, id) } : { judul: 'Hari Bebas', tugas: 'Main sepuasnya di kampung!', di: null };
+  return id ? { judul: MISI[id].judul, ...tugasKini(s, id) } : { judul: 'Hari Bebas', tugas: s.hour >= 17 ? 'Udah sore. Pulang dan tidur di rumah.' : (Object.keys(MISI).some((id) => MISI[id].bab && !(id in s.tamat)) ? 'Main sepuasnya. Besok ada cerita lagi.' : 'Main sepuasnya. Cerita berikutnya menyusul.'), di: null };
 }
 export const catatan = (s: GameState, id: string) => { const c = MISI[id].catatan; return typeof c === 'function' ? c(s) : c; };
 /** Bab dari misi utama yang sedang berjalan. */

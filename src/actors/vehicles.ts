@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { nightMat, soft } from '../core/materials';
 import { Villager } from './villager';
-import { PENGENDARA } from './warga';
+import { PENGENDARA, WARGA, type Pengendara } from './warga';
 import { Kawanan, Rakit, type Cat } from '../core/rakit';
 import { DESA } from '../world/layout';
 import { dekatDi, titikPada, type Jalur } from '../world/jalur.ts';
@@ -190,11 +190,18 @@ function pelek(motor: boolean) {
 }
 
 const catKendaraan = soft({ vertexColors: true });
+/** Mas Yanto di motor ojeknya. */
+export const YANTO: Pengendara = { look: { ...WARGA.yanto }, helm: 0xd8483a };
+/** Roda untuk satu motor di luar lalu lintas. Mengembalikan fungsi yang memutarnya sejauh `m` meter. */
+export function rodaMotor(g: THREE.Group, roda: V3[]) {
+  const geo = pelek(true), r = roda.map(([x, y, z]) => { const m = new THREE.Mesh(geo, catKendaraan); m.position.set(x, y, z); g.add(m); return m; });
+  return (m: number) => { for (const q of r) q.rotation.x += m / q.position.y; };
+}
 /** Satu kendaraan = satu mesh badan, ditambah lampu yang hanya digambar saat malam. `roda` = letak pelek [x, jari-jari, z]. */
-export function makeVehicle(kind: Kind, warna: number, ke = 0) {
+export function makeVehicle(kind: Kind, warna: number, ke: number | Pengendara = 0) {
   const g = new THREE.Group(), roda: V3[] = [], orang: Villager[] = []; let badan: THREE.BufferGeometry, lampu: THREE.BufferGeometry;
   if (kind === 'motor') {
-const p = PENGENDARA[ke % PENGENDARA.length], kepala: [THREE.Vector3, number][] = [];
+    const p = typeof ke === 'number' ? PENGENDARA[ke % PENGENDARA.length] : ke, kepala: [THREE.Vector3, number][] = [];
     for (const [q, z] of [[p, DUDUK.depan], [p.bonceng, DUDUK.belakang]] as const) {
       if (!q) continue;
       const v = new Villager(q.look), belakang = z === DUDUK.belakang; v.duduk(belakang); v.root.position.set(0, DUDUK.y + (belakang ? 0.07 : 0), z); g.add(v.root); g.updateMatrixWorld(true); orang.push(v); kepala.push([v.pusatKepala(new THREE.Vector3()), q.helm]);

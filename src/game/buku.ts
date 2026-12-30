@@ -1,0 +1,21 @@
+import { hasilMarkas } from './cerita';
+import type { GameState } from './state';
+import { condong, type Condong } from './timbangan';
+
+// Satu kalimat Buku Tulis setiap malam. Yang terjadi hari itu lebih dulu; kalau tidak ada, menurut timbangannya. Tanpa Three.js.
+const BIASA: Record<Condong, string[]> = {
+  jujur: ['Tadi Bu RT nyapa duluan. Aku jadi berasa punya kampung.', 'Hari ini nggak ngapa-ngapain, tapi hatiku enteng.', 'Mbah bilang aku makin mirip Bapak waktu kecil. Aku senyum sampai tidur.'],
+  seimbang: ['Jangkriknya berisik banget. Tapi aku mulai hafal suaranya.', 'Aku belum tahu mau jadi anak yang kayak gimana.', 'Hari ini biasa aja. Ternyata biasa aja juga enak.'],
+  geng: ['Anak-anak kecil minggir waktu aku lewat. Seru. Tapi kok sepi, ya.', 'Rangga ketawa sama leluconku. Itu yang paling penting hari ini. Kayaknya.', 'Mbah nanya aku dari mana. Aku jawab, tapi nggak semuanya.'],
+};
+/** Kalimat malam ini. Dipanggil sebelum tanggalnya maju. */
+export function kalimatMalam(s: GameState): string {
+  const hariIni = (id: string) => s.tamat[id] === s.day, h = hasilMarkas(s);
+  if (hariIni('markas')) return { ambil: 'Permennya manis. Aku habiskan cepat-cepat supaya nggak kepikiran.', bayar: 'Aku bayar, tapi aku bilang nyuri. Bohongnya jadi kebalik.', tolak: 'Kata Rangga aku tamu. Padahal tadi aku pengin banget megang radionya.' }[h ?? 'tolak'];
+  if (s.hariIni.includes('sembunyi')) return 'Senter Mbah lewat di depanku. Aku diam. Kenapa aku diam?';
+  if (s.hariIni.includes('pulangTelat')) return s.terlambat > 1 ? 'Telat lagi. Nasinya diangetin lagi. Mbah nggak marah, itu yang bikin susah tidur.' : 'Mbah nyariin aku malam-malam. Kakinya pasti pegal.';
+  if (hariIni('temanPertama')) return 'Aku punya teman. Dua! Kukuku masih ada tanahnya.';
+  if (hariIni('pagiMbah')) return s.pilih['pagiMbah.jaga'] === 'kembalikan' ? 'Lima ratusnya kubalikin. Kata Mbah tidurku bakal nyenyak. Kita lihat aja.' : 'Lima ratusnya kutaruh di bawah bantal. Kok kayak ada batunya, ya.';
+  if (hariIni('anakKota')) return 'Hari pertama. Aku dikejar ayam, sandalku terbang, dan ada yang bela aku.';
+  const p = BIASA[condong(s)]; return p[s.day % p.length];
+}

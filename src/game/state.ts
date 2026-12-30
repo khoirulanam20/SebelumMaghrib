@@ -31,9 +31,11 @@ export interface GameState {
   izin: boolean;
   /** Berapa hari Farel pulang telat. */
   terlambat: number;
+  /** Kalimat Buku Tulis yang ditulis Farel tiap malam: tanggal cerita ke kalimatnya. */
+  buku: Record<string, string>;
 }
 /** State kosong. Untuk permainan baru pakai `awalCerita` di misi.ts, yang sekalian memulai misi pertama. */
-export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 7, day: 1, money: 500, ikan: 0, kepiting: 0, garam: false, mainan: false, goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, hariIni: [], izin: false, terlambat: 0 });
+export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 8, day: 1, money: 500, ikan: 0, kepiting: 0, garam: false, mainan: false, goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, hariIni: [], izin: false, terlambat: 0, buku: {} });
 
 export const NEED = { ikan: 2, kepiting: 3, gol: 3 };
 export const PRICE = { garam: 500, esLilin: 200, ikan: 500, kepiting: 300, angkot: 500, ps: 500, mainan: 5000, esKrim: 1000, dingdong: 500 };

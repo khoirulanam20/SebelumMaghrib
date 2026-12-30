@@ -1,23 +1,56 @@
-import { PLACES, TEMPAT, type P2 } from '../world/layout';
+import { DENAH_MBAH, DESA, HALTE, PLACES, TEMPAT, diTapak, padaJalan, type P2 } from '../world/layout';
+import { dekatDi } from '../world/jalur.ts';
+import type { GameState } from './state';
 
-// Daftar tokoh yang bisa diajak bicara, dan tempatnya sehari-hari. Tanpa Three.js.
-export const TOKOH = ['Ibu', 'Udin', 'Siti', 'Bu Tini', 'Pak RT'] as const;
+// Daftar tokoh cerita dan tempatnya sehari-hari. Tanpa Three.js.
+export const TOKOH = ['Mbah', 'Rangga', 'Rizky', 'Nabila', 'Dafa', 'Mas Yanto', 'Pak RT'] as const;
 export type Tokoh = (typeof TOKOH)[number];
 /** Yang memanggil, mencari, dan memberi izin main malam. */
-export const ORANG_RUMAH: Tokoh = 'Ibu';
+export const ORANG_RUMAH: Tokoh = 'Mbah';
 
 export interface Tempat extends P2 {
   yaw: number; masak?: boolean;
+  /** Duduk di bangku setinggi ini (m). */
+  duduk?: number;
   /** Titik pemain berdiri saat mengajak bicara, kalau bukan di tempat tokohnya (misalnya di depan meja warung). */
   bicara?: P2;
 }
-/** Tempat biasa, dan jam pulangnya. Langkah misi boleh memindahkan tokoh lewat `letak`. */
-export const SEHARI_HARI: Record<Tokoh, Tempat & { pulang?: number }> = {
-  Ibu: { ...PLACES.ibu, yaw: 0 },
-  Udin: { ...PLACES.udin, yaw: 0.2, pulang: 17.75 },
-  Siti: { ...PLACES.siti, yaw: -2.2, masak: true, pulang: 17.75 },
-  'Bu Tini': { x: TEMPAT.warung.x, z: TEMPAT.warung.z, yaw: TEMPAT.warung.rot, bicara: PLACES.warung, pulang: 17.75 },
-  'Pak RT': { ...PLACES.pakRt, yaw: TEMPAT.pos.rot, pulang: 17.75 },
+/** Menghadap ke sebuah titik. */
+export const hadap = (dari: P2, ke: P2): Tempat => ({ ...dari, yaw: Math.atan2(ke.x - dari.x, ke.z - dari.z) });
+const di = (p: P2, dx: number, dz: number): P2 => ({ x: p.x + dx, z: p.z + dz });
+
+const L = PLACES.lapangan, M = TEMPAT.markas, B = TEMPAT.benteng;
+const halte = dekatDi(DESA, HALTE.x, HALTE.z).s, ojek = padaJalan(DESA, halte + 5.5, 4);
+export const LETAK = {
+  halaman: { ...PLACES.ibu, yaw: 0 }, teras: { ...DENAH_MBAH.bangku, yaw: 0, duduk: 0.42 },
+  warung: { x: TEMPAT.warung.x, z: TEMPAT.warung.z, yaw: TEMPAT.warung.rot, bicara: PLACES.warung },
+  /** Mbah menata rak di ujung, dekat toples permen. */
+  rak: { ...diTapak(TEMPAT.warung, 1.3, -0.95), yaw: TEMPAT.warung.rot, bicara: PLACES.warung },
+  ojek: { ...ojek, yaw: Math.atan2(HALTE.x - ojek.x, HALTE.z - ojek.z) },
+  balai: { ...PLACES.balai, yaw: 0 }, pos: { ...PLACES.pakRt, yaw: TEMPAT.pos.rot },
+  mancing: { ...di(PLACES.mancing, 0.4, 1.6), yaw: 1.4 },
+  /** Setengah lingkaran di lapangan, menghadap pemain. */
+  mainBola: { Rangga: hadap(di(L, 0.2, -2.6), L), Dafa: hadap(di(L, 1.9, -2.2), L), Rizky: hadap(di(L, -1.9, -2.1), L), Nabila: hadap(di(L, -2.7, -1.1), L) },
+  markas: { Rangga: hadap(diTapak(M, 0.5, 2.1), PLACES.markas), Dafa: hadap(diTapak(M, -1.1, 2.3), PLACES.markas) },
+  benteng: { Nabila: hadap(diTapak(B, 0.9, 1.9), PLACES.kelereng), Rizky: hadap(diTapak(B, -1.6, 3), PLACES.kelereng) },
+  depanRumah: hadap(PLACES.panggil, PLACES.rumah),
+} satisfies Record<string, Tempat | Partial<Record<Tokoh, Tempat>>>;
+
+/** Jam pagi saat semua orang keluar rumah, dan jam mereka pulang. */
+export const KELUAR = 5.5, PULANG = 17.75, BUBAR = 22;
+/** Jam Mbah menutup warung dan pulang ke rumah. */
+export const WARUNG_TUTUP = 17;
+const siang = (s: GameState) => s.hour >= KELUAR && s.hour < PULANG;
+/** Farel sudah kenal markas, jadi gengnya berkumpul di sana sampai malam. */
+const kenalMarkas = (s: GameState) => 'markas' in s.tamat;
+/** Tempat biasa menurut hari dan jam; null = tidak ada di luar. Langkah misi boleh memindahkan tokoh lewat `letak`. */
+export const SEHARI_HARI: Record<Tokoh, (s: GameState) => Tempat | null> = {
+  // yang sudah sering telat ditunggu Mbah sambil duduk di teras
+  Mbah: (s) => (s.hour >= 8 && s.hour < WARUNG_TUTUP ? LETAK.warung : s.hour >= 19 ? LETAK.teras : LETAK.halaman),
+  Rangga: (s) => (kenalMarkas(s) && s.hour >= 13 && s.hour < BUBAR ? LETAK.markas.Rangga : siang(s) ? LETAK.mainBola.Rangga : null),
+  Dafa: (s) => (kenalMarkas(s) && s.hour >= 13 && s.hour < BUBAR ? LETAK.markas.Dafa : siang(s) ? LETAK.mainBola.Dafa : null),
+  Rizky: (s) => (!siang(s) ? null : s.hour >= 15 && 'temanPertama' in s.tamat ? LETAK.benteng.Rizky : LETAK.mancing),
+  Nabila: (s) => (siang(s) ? LETAK.benteng.Nabila : null),
+  'Mas Yanto': (s) => (s.hour >= KELUAR && s.hour < 21 ? LETAK.ojek : null),
+  'Pak RT': (s) => (siang(s) ? LETAK.pos : null),
 };
-/** Jam pagi saat semua orang keluar rumah. */
-export const KELUAR = 5.5;

@@ -1,4 +1,4 @@
-// Tokoh pemain: nama dan penampilan. Murni data, ikut tersimpan di kaleng. Gambarnya ada di actors/wardrobe.ts.
+// Tokoh pemain: penampilannya bisa diganti, namanya tetap. Murni data, ikut tersimpan di kaleng. Gambarnya ada di actors/wardrobe.ts.
 interface Opsi { nama: string; /** Warna contoh di layar cermin. */ warna?: string }
 /** Nama pilihan tersimpan di kaleng: jangan diganti. Pilihan yang tidak dikenal kembali ke bawaan. */
 export const PILIHAN = {
@@ -20,25 +20,21 @@ export type Aku = { nama: string; gender: Gender } & { [K in Bagian]: keyof (typ
 export const BAGIAN = Object.keys(PILIHAN) as Bagian[];
 export const opsi = (b: Bagian) => Object.entries(PILIHAN[b]) as [string, Opsi][];
 
+/** Nama tokohnya tetap, karena dialognya direkam dengan nama ini. */
+export const NAMA = 'Farel';
 export const BAWAAN_AKU: Record<Gender, Aku> = {
-  laki: { nama: 'Budi', gender: 'laki', kulit: 'k2', rambut: 'jabrik', warnaRambut: 'cokelat', mata: 'biasa', alis: 'biasa', mulut: 'terbuka', baju: 'mobil', bawahan: 'hijau', alas: 'sandalBiru', aksesori: 'tanpa', tas: 'biru' },
-  perempuan: { nama: 'Ani', gender: 'perempuan', kulit: 'k2', rambut: 'kuncir', warnaRambut: 'cokelat', mata: 'lentik', alis: 'tipis', mulut: 'terbuka', baju: 'bunga', bawahan: 'rokMerahMuda', alas: 'sandalMerah', aksesori: 'tanpa', tas: 'merah' },
+  laki: { nama: NAMA, gender: 'laki', kulit: 'k2', rambut: 'jabrik', warnaRambut: 'cokelat', mata: 'biasa', alis: 'biasa', mulut: 'terbuka', baju: 'mobil', bawahan: 'hijau', alas: 'sandalBiru', aksesori: 'tanpa', tas: 'biru' },
+  perempuan: { nama: NAMA, gender: 'perempuan', kulit: 'k2', rambut: 'kuncir', warnaRambut: 'cokelat', mata: 'lentik', alis: 'tipis', mulut: 'terbuka', baju: 'bunga', bawahan: 'rokMerahMuda', alas: 'sandalMerah', aksesori: 'tanpa', tas: 'merah' },
 };
-export const NAMA_MAKS = 12;
-/** Rapikan nama ketikan pemain. Kosong = nama bawaan. */
-export function rapikanNama(v: unknown, g: Gender) {
-  const n = typeof v === 'string' ? [...v.replace(/[^\p{L}\p{M}\p{N} '.-]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, NAMA_MAKS).join('').trim() : '';
-  return /\p{L}/u.test(n) ? n : BAWAAN_AKU[g].nama;
-}
 /** Baca dari kaleng. Isian yang hilang atau tidak dikenal diganti bawaan, jadi kalengnya tetap bisa dibuka. */
 export function bacaAku(v: unknown): Aku {
   const d = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, g: Gender = d.gender === 'perempuan' ? 'perempuan' : 'laki';
-  const a = { ...BAWAAN_AKU[g], nama: rapikanNama(d.nama, g) } as Record<string, string>;
+  const a = { ...BAWAAN_AKU[g] } as Record<string, string>;
   for (const b of BAGIAN) { const x = d[b]; if (typeof x === 'string' && Object.hasOwn(PILIHAN[b], x)) a[b] = x; }
   return a as unknown as Aku;
 }
 
-/** Nama yang diteriakkan dari jauh: Budi menjadi BUDIII, Agus menjadi AGUUUS. */
+/** Nama yang diteriakkan dari jauh: Farel menjadi FAREEEL, Agus menjadi AGUUUS. */
 export function teriak(nama: string) { const n = nama.split(' ')[0].toUpperCase(), i = Math.max(...[...'AIUEO'].map((v) => n.lastIndexOf(v))); return i < 0 ? n : n.slice(0, i) + n[i].repeat(3) + n.slice(i + 1); }
 /** Isi {nama} dan {TERIAK} di teks dialog. */
 export const sebut = (teks: string, a: Aku) => teks.replaceAll('{nama}', a.nama).replaceAll('{TERIAK}', teriak(a.nama));

@@ -110,7 +110,7 @@ const JENIS: HouseKind[] = ['rumah_a2', 'rumah_b', 'rumah_c', 'rumah_a', 'rumah_
 const LAIN: HouseKind[] = ['rumah_a', 'rumah_b2', 'rumah_a2', 'rumah_b', 'rumah_c', 'rumah_a2', 'rumah_b', 'rumah_a', 'rumah_b2'];
 const WARGA = D.bangunan.filter((q) => q.nama.startsWith('Warga ')).length;
 export const HOUSES: HouseDef[] = [BUDI, ...Array.from({ length: WARGA }, (_, i): HouseDef => ({ ...tapak(`Warga ${i + 1}`), kind: JENIS[i] ?? LAIN[(i - JENIS.length) % LAIN.length] }))];
-export const TEMPAT = { warung: tapak('Warung Bu Tini'), rental: tapak('Rental PS'), pos: tapak('Pos ronda'), musala: tapak('Musala Al-Ikhlas') };
+export const TEMPAT = { warung: tapak('Warung Mbah'), rental: tapak('Rental PS'), pos: tapak('Pos ronda'), musala: tapak('Musala Al-Ikhlas'), markas: tapak('Markas'), benteng: tapak('Benteng') };
 /** Bangunan yang bisa dimasuki (world/ruang.ts). Namanya tersimpan di kaleng pemain. */
 export const NAMA_RUANG = ['rumah', 'musala'] as const;
 export type NamaRuang = (typeof NAMA_RUANG)[number];
@@ -129,15 +129,21 @@ export function dalamPoligon(p: number[][], x: number, z: number) {
 const dekatHalte = dekatDi(DESA, D.tempat.halteKampung[0], D.tempat.halteKampung[1]), arahHalte = padaJalan(DESA, dekatHalte.s), selatan = arahHalte.nz > 0 ? 1 : -1;
 export const HALTE = { ...padaJalan(DESA, dekatHalte.s, selatan * (DESA.lebar / 2 + 2.7)), rot: Math.atan2(-selatan * arahHalte.nx, -selatan * arahHalte.nz) };
 
+/** Jari-jari lingkaran kelereng di depan benteng (m). */
+export const LINGKARAN = 1.15;
 const t = (nama: string): P2 => ({ x: D.tempat[nama][0], z: D.tempat[nama][1] });
 export const PLACES = {
   rumah: t('rumah'), ibu: t('ibu'), sepeda: t('sepeda'), udin: t('udin'), siti: t('siti'), tungku: t('tungku'),
   warung: diTapak(TEMPAT.warung, 0, 4.4), rental: diTapak(TEMPAT.rental, 0, 4.6), pakRt: diTapak(TEMPAT.pos, 0.4, 2.7),
-  halteKampung: diTapak(HALTE, 0, 0.8),
+  halteKampung: diTapak(HALTE, 0, 0.8), markas: diTapak(TEMPAT.markas, 0, 3), benteng: diTapak(TEMPAT.benteng, 0, 2.3), kelereng: diTapak(TEMPAT.benteng, 0.4, 4.6),
   balai: diTapak(PUSAT.balai, 0, PUSAT.balai.d / 2 + 1.5), sd: diTapak(PUSAT.sd, 0, PUSAT.sd.d / 2 + 2), engkong: diTapak(PUSAT.engkong, 0, PUSAT.engkong.d / 2 + 1.5), warnet: diTapak(PUSAT.warnet, 0, PUSAT.warnet.d / 2 + 1.2),
+  mancing: t('mancing'), lapangan: { x: -34, z: 38 }, bola: { x: -34, z: 41 }, /** Tempat Rangga memanggil dari gang. */ panggil: { x: -24.6, z: -33.4 }, sapu: { x: -22, z: -38.3 }, ayam: { x: -30, z: -34.3 },
   halteKota: { x: 244, z: -6 },
   tokoMainan: { x: 244, z: -44 },
 } satisfies Record<string, P2>;
+
+/** Teras rumah Mbah: letak bangku kayu di samping pintu. */
+export const DENAH_MBAH = { bangku: diTapak(BUDI, -1.85, 1.66) };
 
 // ---------- selokan Gang Melati ----------
 /** Potongan gang lurus di depan rumah Budi. Modelnya dibuat Blender dari data yang sama; sisanya dibentuk di game. */
@@ -184,6 +190,8 @@ function polisiTidur(x: number, z: number) {
 const dalam = (t: Tapak, x: number, z: number, sisi: number, depan: number, belakang = sisi) => { const { u, v } = keTapak(t, x, z); return Math.abs(u) < t.w / 2 + sisi && v < t.d / 2 + depan && v > -t.d / 2 - belakang; };
 /** Halaman tanah di depan warung, rental, pos ronda, dan musala. `lebih` = tambahan meter ke segala arah. */
 export const halamanUmum = (x: number, z: number, lebih = 0) => [...Object.values(TEMPAT), ...Object.values(PUSAT)].some((q) => dalam(q, x, z, 1.6 + lebih, 4 + lebih, 1 + lebih));
+/** Beringin tua: titik paling lapang di antara balai desa, SD, dan TK. */
+export const BERINGIN: P2 = { x: -92, z: 16 };
 /** Halaman dan jalan: tanah bersih, tanpa rumput dan pohon acak. */
 export const inYard = (x: number, z: number) => (x > -29.4 && x < -14.8 && z > -53 && z < -31)
   || HOUSES.some((h) => dalam(h, x, z, 1.5, 1.8)) || halamanUmum(x, z) || tepiJalan(x, z) < 0.5 || tepiMelati(x, z) < 2.4;

@@ -3,7 +3,7 @@ import { rupiah, type GameState } from '../game/state';
 import { ringkas } from '../game/misi';
 import * as L from '../world/layout';
 import type { Input } from '../core/input';
-import { sfx } from '../core/audio';
+import { sfx, suaraDialog } from '../core/audio';
 import { ikuti, tulisanTombol } from '../core/setelan';
 import { panah, tanda } from './peta';
 
@@ -11,6 +11,8 @@ export interface Choice { text: string; run?: () => void }
 type Line = [who: string, text: string];
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const SKALA = 2;
+/** Pembicara untuk kalimat tanpa nama. */
+export const NARATOR = 'Narator';
 
 export class Hud {
   private lines: Line[] = []; private choices: Choice[] | null = null; private after?: () => void;
@@ -31,6 +33,7 @@ export class Hud {
       <div id="keys"></div><div id="tersimpan">Tersimpan</div>
       <div id="toast" role="status"></div><div id="prompt" class="card" hidden></div>
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
+      <div id="ukur" class="card" hidden><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
       <div id="kabar" role="status"><small></small><b></b><span></span></div>
       <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="lewati"><i></i><span></span></div>
       <div id="kartu"><small></small><b></b></div>
@@ -51,12 +54,12 @@ export class Hud {
   private setVisible(v: boolean) { for (const i of ['quest', 'status', 'map', 'keys']) $(i).hidden = !v; }
   get blocking() { return !!this.lines.length || !!this.choices || !!this.mini || this.busyFade || this.adegan || !this.started; }
   /** Nama yang sedang berbicara, untuk kamera dialog. */
-  get pembicara() { return this.lines[0]?.[0] ?? (this.choices ? this.penanya : null); }
+  get pembicara() { return this.lines.length ? this.lines[0][0] || NARATOR : this.choices ? this.penanya || NARATOR : null; }
   private penanya: string | null = null; private _adegan = false;
   /** Cutscene: bar hitam, dan hanya dialog yang tampil. */
   get adegan() { return this._adegan; }
   set adegan(v: boolean) {
-    this._adegan = v; $('hud').classList.toggle('adegan', v); if (!v) { this.lines = []; this.after = undefined; $('dialog').hidden = true; }
+    this._adegan = v; $('hud').classList.toggle('adegan', v); if (!v) { this.lines = []; this.after = undefined; $('dialog').hidden = true; suaraDialog.henti(); }
     $('lewati').lastElementChild!.replaceChildren('Tahan ', this.kbd(), 'untuk lewati'); this.lewati(0);
   }
   /** Isi lingkar tombol lewati, 0..1. */
@@ -70,8 +73,8 @@ export class Hud {
   private render(l: Line = this.lines[0]) {
     const d = $('dialog');
     d.hidden = !l; if (!l) return;
-    sfx.blip(); d.replaceChildren();
-    const who = document.createElement('div'); who.className = 'who'; who.textContent = l[0];
+    this.gumam(null); if (!suaraDialog.ucap(l[1])) sfx.blip(); d.replaceChildren(); d.classList.toggle('narasi', !l[0]);
+    const who = document.createElement('div'); who.className = 'who'; who.textContent = l[0]; who.hidden = !l[0];
     const p = document.createElement('div'); p.textContent = this.isi(l[1]); d.append(who, p);
     if (this.choices) this.choices.forEach((c, i) => {
       const b = document.createElement('button'); b.innerHTML = `<kbd>${i + 1}</kbd>`; b.append(c.text); b.onclick = (e) => { e.stopPropagation(); this.pick(i); }; d.append(b);
@@ -80,7 +83,15 @@ export class Hud {
     if (this.choices) this.lepasMouse?.();
   }
   private kbd() { const k = document.createElement('kbd'); k.className = 'aksi'; k.textContent = tulisanTombol('interaksi'); return k; }
-  private pick(i: number) { const c = this.choices![i]; this.choices = null; $('dialog').hidden = true; c.run?.(); }
+  private pick(i: number) { const c = this.choices![i]; this.choices = null; $('dialog').hidden = true; suaraDialog.henti(); c.run?.(); }
+  /** Ucapan yang lewat begitu saja: tampil di bawah layar tanpa menghentikan permainan. */
+  gumam(siapa: string | null, teks = '', detik = 3.5) {
+    const g = $('gumam'); if (siapa === null) { g.classList.remove('on'); this.gumamT = 0; return; }
+    g.children[0].textContent = siapa; g.children[1].textContent = this.isi(teks); g.classList.add('on'); this.gumamT = detik; suaraDialog.ucap(teks);
+  }
+  private gumamT = 0;
+  /** Batang kemajuan kegiatan, 0..1. null = sembunyikan. */
+  ukur(v: number | null, teks = '') { const u = $('ukur'); u.hidden = v === null; if (v === null) return; u.children[0].textContent = teks; (u.children[1].firstElementChild as HTMLElement).style.width = `${Math.max(0, Math.min(1, v)) * 100}%`; }
 
   timing(text: string, speed: number, width: number, done: (ok: boolean) => void) {
     this.mini = { t: 0, speed, width, zone: 0.2 + Math.random() * (0.72 - width), done };
@@ -90,21 +101,23 @@ export class Hud {
   update(dt: number, input: Input) {
     const ok = input.hit('interaksi') || input.hitKode('Space', 'Enter') || this.clicked; this.clicked = false;
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) $('toast').classList.remove('on');
+    if (this.gumamT > 0 && (this.gumamT -= dt) <= 0) this.gumam(null);
     if (this.mini) {
       const m = this.mini; m.t += dt * m.speed;
       const x = 1 - Math.abs((m.t % 2) - 1);
       $('mini').querySelector<HTMLElement>('.pin')!.style.left = x * 100 + '%';
       if (ok && m.t > 0.12) { this.mini = null; $('mini').hidden = true; m.done(x >= m.zone && x <= m.zone + m.width); }
     } else if (this.lines.length) {
-      if (ok) { this.lines.shift(); if (this.lines.length) this.render(); else { $('dialog').hidden = true; const a = this.after; this.after = undefined; a?.(); } }
+      if (ok) { this.lines.shift(); if (this.lines.length) this.render(); else { $('dialog').hidden = true; suaraDialog.henti(); const a = this.after; this.after = undefined; a?.(); } }
     } else if (this.choices) for (let i = 0; i < this.choices.length; i++) if (input.hitKode(`Digit${i + 1}`, `Numpad${i + 1}`)) { this.pick(i); break; }
   }
   toast(t: string, s = 2.6) { $('toast').textContent = t; $('toast').classList.add('on'); this.toastT = s; }
   prompt(t: string | null) { const p = $('prompt'); p.hidden = !t; if (t && p.dataset.t !== t) { p.dataset.t = t; p.replaceChildren(this.kbd(), t); } }
-  fade(text: string, mid: () => void) {
+  /** Layar gelap sebentar. `detik` = lama teksnya tampil. */
+  fade(text: string, mid: () => void, detik = 1.3) {
     if (this.busyFade) return;
     this.busyFade = true; const f = $('fade'); f.textContent = text; f.classList.add('on');
-    setTimeout(() => { mid(); setTimeout(() => { f.classList.remove('on'); this.busyFade = false; }, 1300); }, 500);
+    setTimeout(() => { mid(); setTimeout(() => { f.classList.remove('on'); this.busyFade = false; }, detik * 1000); }, 500);
   }
   private kilas(e: HTMLElement, kelas: string, ms: number) {
     e.classList.add(kelas); clearTimeout(this.jam.get(e)); this.jam.set(e, setTimeout(() => e.classList.remove(kelas), ms));
@@ -145,7 +158,7 @@ export class Hud {
     const kotak = (t: L.Tapak, f: string) => { g.save(); g.translate(t.x, t.z); g.rotate(-t.rot); g.fillStyle = f; g.fillRect(-t.w / 2, -t.d / 2, t.w, t.d); g.restore(); };
     r(72, 0, 24, 8, '#a9adb3');
     for (const h of L.HOUSES) kotak(h, h.kind === 'rumah' ? '#d9382e' : '#c4552f');
-    kotak(L.TEMPAT.warung, '#f7c93e'); kotak(L.TEMPAT.rental, '#4a55b8'); kotak(L.TEMPAT.pos, '#8a6a4a'); for (const q of Object.values(L.PUSAT)) kotak(q, q === L.SEKOLAH ? '#b8443a' : '#e9e2d2'); kotak(L.TEMPAT.musala, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
+    kotak(L.TEMPAT.warung, '#f7c93e'); kotak(L.TEMPAT.rental, '#4a55b8'); kotak(L.TEMPAT.pos, '#8a6a4a'); kotak(L.TEMPAT.markas, '#8a6a4a'); kotak(L.TEMPAT.benteng, '#b5762f'); for (const q of Object.values(L.PUSAT)) kotak(q, q === L.SEKOLAH ? '#b8443a' : '#e9e2d2'); kotak(L.TEMPAT.musala, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
   }
   map(x: number, z: number, yaw: number, target: L.P2 | null, penanda: L.P2 | null) {
     const g = $<HTMLCanvasElement>('map').getContext('2d')!, k = 1.35, T = L.TERRAIN;

@@ -1,5 +1,6 @@
 // Semua bunyi game: berkasnya di public/suara (asalnya di SUMBER.md).
 import type { Permukaan } from '../world/layout';
+import REKAMAN from '../game/rekaman.json';
 import { ikuti, setelan } from './setelan';
 
 interface Titik { x: number; y: number; z: number }
@@ -28,12 +29,12 @@ function nyalakan() {
   ctx = new AudioContext(); const buat = (ke: AudioNode, v: number) => { const g = ctx!.createGain(); g.gain.value = v; g.connect(ke); return g; };
   utama = buat(ctx.destination, setelan.volume); efek = buat(utama, setelan.efek); suasana = buat(utama, setelan.suasana);
   gerbang = { efek: buat(efek, dijeda ? 0 : 1), suasana: buat(suasana, dijeda ? 0 : 1) };
-  adzan.siapkan(); void muatSuara();
+  adzan.siapkan(); suaraDialog.siapkan(); void muatSuara();
 }
 addEventListener('pointerdown', nyalakan); addEventListener('keydown', nyalakan);
-ikuti((s) => { if (ctx) { utama.gain.value = s.volume; efek.gain.value = s.efek; suasana.gain.value = s.suasana; } });
+ikuti((s) => { if (ctx) { utama.gain.value = s.volume; efek.gain.value = s.efek; suasana.gain.value = s.suasana; suaraDialog.g!.gain.value = s.dialog; } });
 // loop gambar berhenti di tab tersembunyi, jadi suara dihentikan dari sini, bukan dari game.step
-addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) void ctx.suspend(); else void ctx.resume(); adzan.sesuaikan(); });
+addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) void ctx.suspend(); else void ctx.resume(); adzan.sesuaikan(); suaraDialog.sesuaikan(); });
 
 /** Mencampur ujung rekaman ke awalnya supaya sambungannya tidak terdengar. Tepinya dibuang sedikit karena MP3 menambah hening di sana. */
 function sambung(b: AudioBuffer, detik: number) {
@@ -63,7 +64,7 @@ export function pendengar(q: Titik, yaw: number) {
   l.positionX.value = q.x; l.positionY.value = q.y + 1.1; l.positionZ.value = q.z; l.forwardX.value = -Math.sin(yaw); l.forwardY.value = 0; l.forwardZ.value = -Math.cos(yaw);
 }
 /** Bisukan suara dunia selama menu terbuka. */
-export function jedaDunia(ya: boolean) { dijeda = ya; if (ctx) for (const g of Object.values(gerbang)) halus(g.gain, ya ? 0 : 1, 0.05); adzan.sesuaikan(); }
+export function jedaDunia(ya: boolean) { dijeda = ya; if (ctx) for (const g of Object.values(gerbang)) halus(g.gain, ya ? 0 : 1, 0.05); adzan.sesuaikan(); suaraDialog.sesuaikan(); }
 
 export interface Opsi { pos?: Titik; vol?: number; laju?: number; /** Jarak (m) saat volumenya penuh. */ ref?: number; bus?: Bus; /** Bunyi menu: tetap terdengar saat jeda. */ menu?: boolean; selesai?: () => void }
 /** Bunyikan suara pendek sekali, memilih variasi yang berbeda dari sebelumnya. Mengembalikan false kalau belum siap. */
@@ -130,6 +131,22 @@ export const adzan = {
   },
 };
 
+/** Rekaman dialog, dicari menurut teksnya. Hanya satu yang berbunyi; kalimat tanpa rekaman cukup terbaca. */
+export const suaraDialog = {
+  el: null as HTMLAudioElement | null, g: null as GainNode | null, jalan: false,
+  siapkan() {
+    const el = (this.el = new Audio()); el.onended = () => { this.jalan = false; };
+    this.g = ctx!.createGain(); this.g.gain.value = setelan.dialog; ctx!.createMediaElementSource(el).connect(this.g).connect(utama);
+  },
+  /** Mengembalikan true kalau kalimatnya punya rekaman. */
+  ucap(teks: string) {
+    this.henti(); const kode = (REKAMAN as Record<string, string>)[teks]; if (!kode) return false;
+    if (this.el) { this.el.src = alamat(`dialog/${kode}`); this.jalan = true; this.sesuaikan(); } return true;
+  },
+  henti() { this.jalan = false; this.el?.pause(); },
+  sesuaikan() { if (!this.el || !this.jalan) return; if (dijeda || document.hidden) this.el.pause(); else this.el.play().catch(() => { this.jalan = false; }); },
+};
+
 type Alas = 'keras' | 'keramik' | 'tanah' | 'rumput' | 'lumpur' | 'air';
 const PIJAK: Record<Permukaan, [Alas, number, number]> = { // suara, volume, nada
   aspal: ['keras', 0.75, 0.92], paving: ['keras', 0.8, 1], beton: ['keras', 0.8, 1.1], keramik: ['keramik', 0.7, 1], tanah: ['tanah', 0.8, 1], rumput: ['rumput', 0.6, 1], lumpur: ['lumpur', 0.9, 1], air: ['air', 0.9, 1],
@@ -158,6 +175,12 @@ export const sfx = {
   win: () => { mainkan('menang', { menu: true, vol: 0.45 }); },
   fail: () => { mainkan('gagal', { menu: true, vol: 0.4 }); },
   kick: () => { mainkan('tendang', { vol: 0.9, laju: 0.95 + Math.random() * 0.1 }); },
+  /** Sapuan lidi di tanah. */
+  sapu: () => { mainkan('langkah_rumput_lari', { vol: 0.5, laju: 0.7 + Math.random() * 0.12 }); },
+  /** Segenggam jagung jatuh ke tanah. */
+  tabur: () => { mainkan('langkah_rumput_jalan', { vol: 0.7, laju: 1.6 }); },
+  /** Dua kelereng beradu. */
+  kelereng: (keras: number) => { mainkan('klik', { vol: 0.25 + 0.6 * Math.min(1, keras), laju: 1.7 + Math.random() * 0.3 }); },
   splash: () => { mainkan('cebur', { vol: 0.6 }); },
   bell: () => { mainkan('bel', { vol: 0.45 }); },
   /** Sepeda jatuh ke tanah: gedebuk, lalu belnya ikut berdenting. */

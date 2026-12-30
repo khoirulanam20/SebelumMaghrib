@@ -1,4 +1,4 @@
-import { BAGIAN, BAWAAN_AKU, NAMA_MAKS, opsi, rapikanNama, type Aku, type Bagian, type Gender } from '../game/aku';
+import { BAGIAN, BAWAAN_AKU, opsi, type Aku, type Bagian, type Gender } from '../game/aku';
 import { sfx } from '../core/audio';
 import { el, tombol } from './elemen';
 import type { Panggung } from './panggung';
@@ -10,7 +10,7 @@ const acak = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 /** Isian layar cermin. `buat` dipanggil setelah bingkainya ada, karena kamera mengikuti ukuran bingkai itu. */
 export class Cermin {
-  readonly akar = el('section', 'cermin'); readonly nama = el('input'); private a: Aku; private lain: Partial<Record<Gender, Aku>> = {}; private lembar = 0; private isi = el('div', 'gulung'); private arah = 1; private p: Panggung;
+  readonly akar = el('section', 'cermin'); private a: Aku; private lain: Partial<Record<Gender, Aku>> = {}; private lembar = 0; private isi = el('div', 'gulung'); private arah = 1; private p: Panggung;
   constructor(awal: Aku, buat: (a: Aku, bingkai: HTMLElement) => Panggung, selesai: (a: Aku) => void, batal: [string, () => void]) {
     this.a = { ...awal };
     const kaca = el('div', 'kaca'), putar = el('div', 'putar');
@@ -20,8 +20,6 @@ export class Cermin {
     }
     kaca.onpointerdown = (e) => { if (e.target === kaca) kaca.setPointerCapture(e.pointerId); }; kaca.onpointermove = (e) => { if (kaca.hasPointerCapture(e.pointerId)) this.p.geser(e.movementX * 0.011); };
     kaca.append(putar);
-    const n = this.nama; n.type = 'text'; n.maxLength = NAMA_MAKS; n.value = this.a.nama; n.autocomplete = 'off'; n.spellcheck = false; n.oninput = () => (this.a.nama = n.value); n.onblur = () => { n.value = this.a.nama = rapikanNama(n.value, this.a.gender); };
-    const nama = el('label', 'atur', el('span', '', 'Nama'), n);
     const g = el('div', 'pilih'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Anak laki-laki atau perempuan');
     const tanda = () => [...g.children].forEach((b, i) => b.setAttribute('aria-pressed', String((i ? 'perempuan' : 'laki') === this.a.gender)));
     for (const [k, t] of [['laki', 'Laki-laki'], ['perempuan', 'Perempuan']] as const) g.append(tombol(t, () => { this.ganti(k); tanda(); }));
@@ -29,9 +27,8 @@ export class Cermin {
     const tab = el('div', 'pilih tab'); tab.setAttribute('role', 'group'); tab.setAttribute('aria-label', 'Bagian yang diganti');
     LEMBAR.forEach(([t], i) => tab.append(tombol(t, () => { this.lembar = i; pilihTab(); this.gambar(); })));
     const pilihTab = () => [...tab.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === this.lembar))); pilihTab();
-    const kembali = tombol(batal[0], batal[1]), jadi = tombol('Selesai', () => { this.a.nama = rapikanNama(this.a.nama, this.a.gender); selesai(this.a); }, 'pokok');
-    n.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); jadi.focus(); } };
-    const panel = el('div', 'buku', el('h2', '', 'Siapa kamu?'), nama, el('div', 'atur', el('span', '', 'Anak'), g), tab, this.isi, el('div', 'kaki', tombol('Acak', () => this.acak()), kembali, jadi));
+    const kembali = tombol(batal[0], batal[1]), jadi = tombol('Selesai', () => { selesai(this.a); }, 'pokok');
+    const panel = el('div', 'buku', el('h2', '', 'Penampilan Farel'), el('div', 'atur', el('span', '', 'Anak'), g), tab, this.isi, el('div', 'kaki', tombol('Acak', () => this.acak()), kembali, jadi));
     this.akar.append(kaca, panel); this.akar.setAttribute('role', 'dialog'); this.akar.setAttribute('aria-label', 'Cermin');
     this.p = buat(this.a, kaca); this.gambar();
   }
@@ -47,9 +44,8 @@ export class Cermin {
   private ganti(g: Gender) {
     if (g === this.a.gender) return;
     const dari = this.a, bawaan = BAWAAN_AKU[g]; this.lain[dari.gender] = { ...dari };
-    const namaSendiri = rapikanNama(dari.nama, dari.gender) !== BAWAAN_AKU[dari.gender].nama;
-    this.a = { ...(this.lain[g] ?? { ...bawaan, kulit: dari.kulit, warnaRambut: dari.warnaRambut }), nama: namaSendiri ? dari.nama : bawaan.nama };
-    this.nama.value = this.a.nama; this.p.pakai(this.a); this.p.gaya(); this.gambar();
+    this.a = { ...(this.lain[g] ?? { ...bawaan, kulit: dari.kulit, warnaRambut: dari.warnaRambut }) };
+    this.p.pakai(this.a); this.p.gaya(); this.gambar();
   }
   private acak() { for (const b of BAGIAN) (this.a as Record<string, string>)[b] = acak(opsi(b))[0]; this.p.pakai(this.a); this.p.gaya(); this.gambar(); }
   private gambar(fokus?: Bagian) {

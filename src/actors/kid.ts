@@ -6,7 +6,7 @@ import type { Pose } from './character';
 import { LAYER_BAYANGAN, bayanganRingan } from '../render/bayangan';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
 import { Joint, Rig } from './rig';
-import { bagianWarga } from './villager';
+import { bagianWarga, dudukMotor } from './villager';
 import { dandan, drawFace, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, type Mood, type Outfit } from './wardrobe';
 
 /** Sedikit merah dari dalam supaya sisi gelap kulit tetap hangat. */
@@ -65,6 +65,19 @@ export class Kid extends Rig {
     this.stride = o.skirt ? 0.85 : 1; this.armOut = o.skirt ? 0.12 : 0;
   }
 
+  /** Dibonceng motor; dipanggil setelah `update`. */
+  dibonceng() { dudukMotor(this.j, true); this.body.position.set(0, 0, 0); this.body.quaternion.identity(); }
+  /** Pose satu lengan, dipanggil setelah `update`. */
+  lengan(n: 'L' | 'R', x: number, z: number, siku: number, dalam = 0) { const s = n === 'L' ? 1 : -1; this.j['lengan' + n].set(x, 0, z * s); this.j['siku' + n].set(siku, 0, dalam * s); }
+  /** Letak telapak tangan di dunia, sesudah semua sendi diatur. */
+  telapak(n: 'L' | 'R', v: THREE.Vector3) { const b = this.tulang.get('siku' + n)!; b.updateWorldMatrix(true, false); return v.set(n === 'L' ? 0.028 : -0.028, -0.215, 0.04).applyMatrix4(b.matrixWorld); }
+  bungkuk(x: number) { this.j.dada.set(x); this.j.leher.set(-x * 0.5); }
+  /** Sandal kirinya terlepas: hanya yang kanan yang digambar. */
+  sandalSebelah(ya: boolean) {
+    const m = this.asli.get('sandal')!, g = m.geometry as THREE.BufferGeometry & { userData: { utuh?: THREE.BufferAttribute; kanan?: THREE.BufferAttribute } }, u = g.userData;
+    if (!u.utuh) { u.utuh = g.index!; const p = g.attributes.position, i = u.utuh.array; u.kanan = u.utuh.clone(); u.kanan.array.forEach((_, n) => { if (p.getX(i[n - (n % 3)]) > 0) u.kanan!.array[n] = i[0]; }); } // segitiga sisi kiri diciutkan jadi satu titik
+    g.setIndex(ya ? u.kanan! : u.utuh);
+  }
   /** Sandal atau sepatunya dilepas, misalnya di dalam rumah. */
   lepasAlas(ya: boolean) { this.asli.get('sandal')!.visible = !ya && !this.outfit.shoes; for (const t of this.tambahan) if (t.name === 'anak_sepatu') t.visible = !ya; }
   /** Buang tekstur dan bagian milik penampilan sekarang dari memori kartu grafis. */

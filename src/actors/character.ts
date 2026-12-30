@@ -9,7 +9,7 @@ export interface Look {
   extras?: { part: string; color: number; second?: number }[];
   /** Motif baju dan rok beserta warnanya. */
   print?: 'bintang' | 'nomor' | 'garis' | 'kotak' | 'bunga' | 'batik'; printColor?: number; skirtPrint?: Look['print']; skirtColor?: number;
-  veil?: number; sleeves?: boolean; feet?: number; shoes?: boolean; size?: number;
+  veil?: number; sleeves?: boolean; feet?: number; /** Warna alas kaki kanan kalau berbeda dari kiri. */ feet2?: number; shoes?: boolean; size?: number;
   face?: { mood?: 'biasa' | 'senang' | 'kaget' | 'kesal'; lash?: boolean; moustache?: boolean; lines?: boolean; smirk?: boolean };
 }
 export type Pose = 'diam' | 'jalan' | 'lari' | 'sepeda' | 'udara' | 'air' | 'masak' | 'jatuh';

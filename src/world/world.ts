@@ -8,6 +8,7 @@ import { cable, kampung } from './gang';
 import { BAHU, balok, jalan, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
 import { batang, gapura, pusat } from './pusat';
+import { benteng, markas } from './tempat';
 import * as V from './tumbuhan';
 
 const wind = { value: 0 };
@@ -246,6 +247,7 @@ export function buildWorld(scene: THREE.Scene) {
   // kampung
   kampung(b);
   pusat(b);
+  benteng(b); markas(b);
   P.halte(b, L.HALTE.x, L.HALTE.z, L.HALTE.rot, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'HALTE MALL CERIA');
   // gapura
   const gp = L.padaJalan(L.MELATI, 6.5);

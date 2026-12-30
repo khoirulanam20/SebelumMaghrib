@@ -14,6 +14,12 @@ export const arah = (n: number): Condong => (n > CONDONG ? 'jujur' : n < -CONDON
 export const condong = (s: GameState) => arah(s.timbangan);
 export function geser(s: GameState, n: number) { s.timbangan = Math.max(-BATAS, Math.min(BATAS, s.timbangan + n)); }
 
+/** Bagaimana warga memperlakukan Farel. Di hari-hari awal timbangannya masih kecil, jadi pilihan di markas yang bicara. */
+export function sikap(s: GameState): Condong {
+  const c = condong(s); if (c !== 'seimbang' || !('markas' in s.tamat)) return c;
+  return s.pilih['markas.tantangan'] === 'tolak' || s.pilih['markas.permen'] === 'tolak' ? 'jujur' : s.pilih['markas.permen'] === 'ambil' ? 'geng' : 'seimbang';
+}
+
 /** Bobot yang hanya boleh terjadi sekali per hari cerita, di luar jatah tindakan kecil. */
 export function sekaliSehari(s: GameState, nama: string, n: number): boolean {
   if (s.hariIni.includes(nama)) return false;

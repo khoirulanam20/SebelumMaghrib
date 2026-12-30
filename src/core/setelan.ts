@@ -5,7 +5,7 @@ export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'i
 /** Otomatis = mulai dari sedang, lalu turun sendiri kalau game lambat. */
 export type Grafis = 'otomatis' | Tingkat;
 export interface Setelan {
-  volume: number; efek: number; suasana: number;
+  volume: number; efek: number; suasana: number; dialog: number;
   grafis: Grafis;
   sensitivitas: number; balikY: boolean;
   teks: number; hud: 'lengkap' | 'minimal'; fps: boolean;
@@ -16,7 +16,7 @@ export const NAMA_AKSI: Record<Aksi, string> = {
   interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', peta: 'Peta', buku: 'Buku Tulis', jeda: 'Jeda',
 };
 export const BAWAAN: Setelan = {
-  volume: 0.8, efek: 1, suasana: 1, grafis: 'otomatis', sensitivitas: 1, balikY: false, teks: 1, hud: 'lengkap', fps: true,
+  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', sensitivitas: 1, balikY: false, teks: 1, hud: 'lengkap', fps: true,
   tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', buku: 'KeyB', jeda: 'KeyP' },
 };
 export const UKURAN_TEKS = [1, 1.15, 1.3];
@@ -32,7 +32,7 @@ function baca(): Setelan {
   try { d = JSON.parse(localStorage.getItem(KUNCI) ?? 'null'); } catch { /* pakai bawaan */ }
   if (!d || typeof d !== 'object') return s;
   const angka = (v: unknown, lama: number, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : lama);
-  s.volume = angka(d.volume, s.volume, 0, 1); s.efek = angka(d.efek, s.efek, 0, 1); s.suasana = angka(d.suasana, s.suasana, 0, 1); s.sensitivitas = angka(d.sensitivitas, s.sensitivitas, 0.2, 3);
+  s.volume = angka(d.volume, s.volume, 0, 1); s.efek = angka(d.efek, s.efek, 0, 1); s.suasana = angka(d.suasana, s.suasana, 0, 1); s.dialog = angka(d.dialog, s.dialog, 0, 1); s.sensitivitas = angka(d.sensitivitas, s.sensitivitas, 0.2, 3);
   if (typeof d.grafis === 'string' && (d.grafis === 'otomatis' || Object.hasOwn(KUALITAS, d.grafis))) s.grafis = d.grafis;
   if (UKURAN_TEKS.includes(d.teks!)) s.teks = d.teks!;
   if (d.hud === 'minimal') s.hud = d.hud;

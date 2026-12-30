@@ -2,7 +2,7 @@
 
 Memindahkan [CERITA.md](CERITA.md) ke game: 12 misi utama, 10 misi sampingan, timbangan, dan 3 ending. Menggantikan Paket 3 di [PLAN-RDR2-LOKAL.md](PLAN-RDR2-LOKAL.md).
 
-**Status:** Tahap 1 selesai dibuat (30 Desember 2026), menunggu penilaianmu. Setiap tahap dimulai setelah kamu setuju.
+**Status:** Tahap 1 dan Tahap 2 selesai dibuat (30 Desember 2026). Tahap 2 menunggu penilaianmu. Setiap tahap dimulai setelah kamu setuju.
 
 ## Yang sudah bisa dipakai
 
@@ -89,9 +89,6 @@ Asal setiap rekaman dicatat di `public/suara/SUMBER.md`.
 **Status: selesai dibuat.** Mencobanya: buka `http://localhost:5180/?cerita=contoh`. Misi contoh memakai kaleng terpisah, jadi kaleng pemain tidak tersentuh, dan tidak ikut ke versi rilis.
 
 - Aturannya ada di `timbangan.ts`, `hari.ts`, `tokoh.ts`, dan `misi.ts`; misi contohnya di `dev/contoh.ts`.
-- Cerita di permainan biasa masih quest prototipe. Quest itu tidak punya hari, jadi tanggalnya selalu maju.
-- Yang memanggil dan mencari Farel masih Ibu. Gantinya satu baris (`ORANG_RUMAH`) saat Mbah dibuat di Tahap 2.
-- Dicari dengan senter baru berupa pilihan dialog. Adegannya, warga lain yang ikut pulang, dan Mbah yang menunggu di pintu dibuat di Tahap 2.
 
 Tanpa cerita baru dulu. Semua aturan ditulis sebagai data dan fungsi murni tanpa Three.js, supaya bisa diperiksa tanpa browser dan nanti dipakai multiplayer.
 
@@ -109,6 +106,12 @@ Tanpa cerita baru dulu. Semua aturan ditulis sebagai data dan fungsi murni tanpa
 **Selesai kalau:** misi contoh bercabang bisa dimainkan, disimpan, dan dilanjutkan dengan timbangan negatif, dan `cek-misi` lolos.
 
 ## Tahap 2: Hari 1 sampai 4
+
+**Status: selesai dibuat, menunggu penilaianmu.** Mencobanya: mulai permainan baru di `http://localhost:5180/`.
+
+- Ceritanya ada di `cerita.ts`, kegiatannya di folder `game/kegiatan/`, cutscene di `adegan.ts`, dan kalimat Buku Tulis di `buku.ts`.
+- 296 rekaman dialog dipasang lewat `rekaman.json`. Kalau naskah berubah, `npm run dialog -- --cek` memberi tahu.
+- Nama tokoh tetap Farel, jadi isian nama di Cermin dilepas.
 
 Misi 1 sampai 5, dari turun bus sampai Markas Pos Ronda. **Ini ujian terpenting:** apakah Rangga terasa seru dan menolaknya terasa sulit.
 
@@ -140,6 +143,11 @@ Misi 8 sampai 12.
 - **Benteng:** punya tiga keadaan, yaitu utuh, roboh, dan dibangun lagi.
 - **Malam petasan dan malam tahun baru:** cutscene dengan suara dan kembang api.
 - **Pertandingan bola:** tim kecil dengan lawan sederhana, 3 gol menang.
+  - Tempatnya tetap di lapangan yang sekarang, tidak dipindah.
+  - Kontrol: lari, oper, dan tendang. Tombol tendang ditahan lebih lama, tendangannya makin kencang.
+  - Kalau menendang terlalu keras, sesekali sandalnya ikut terbang.
+  - Aturan kampung: bola yang masuk got diambil yang menendang, dan pertandingan bubar saat azan magrib.
+  - Jaring gawang yang masih bolong dibetulkan, supaya bola tertahan di dalamnya.
 - **Perang lumpur:** ketapel, berlindung, dan rebut bendera di sawah kosong. Ini bagian terbesar dari seluruh plan.
 - **Tiga ending,** versi jalan damai, dan adegan mobil proyek.
 

@@ -16,7 +16,7 @@ const SHIRT: Box = [0, 684, 680, 240], BOTTOM: Box = [686, 684, 338, 338], HAIR:
 /** Rok dibungkus keliling badan; ujung kanan kotaknya mengulang bagian kiri supaya sambungannya tidak terlihat. */
 const WRAP = 1.12;
 
-interface Part { name: string; color?: number; second?: number; box?: Box; wrap?: boolean; skin?: boolean }
+interface Part { name: string; color?: number; second?: number; /** Warna sisi kanan badan. */ kanan?: number; box?: Box; wrap?: boolean; skin?: boolean }
 const WHITE = 0xffffff, HAIR_PART = { pendek: 'pendek', bob: 'bob', kuncir: 'kuncir', cepak: 'cepak', topi: 'cepak', kerudung: 'kerudung' } as const;
 
 function partsOf(l: Look): Part[] {
@@ -28,7 +28,7 @@ function partsOf(l: Look): Part[] {
   for (const e of l.extras ?? []) list.push({ name: e.part, color: e.color, second: e.second });
   const feet = l.feet ?? 0x6b4a35;
   if (body === 'anak') list.push({ name: 'anak_kulit', color: l.skin, skin: true }, { name: 'anak_kaus', box: SHIRT }, l.skirt ? { name: 'anak_rok', box: BOTTOM, wrap: true } : { name: 'anak_celana', box: BOTTOM },
-    l.shoes ? { name: 'anak_sepatu', color: feet, second: 0xf4efe6 } : { name: 'anak_sandal', color: feet });
+    l.shoes ? { name: 'anak_sepatu', color: feet, second: 0xf4efe6 } : { name: 'anak_sandal', color: feet, kanan: l.feet2 });
   else {
     list.push({ name: 'dewasa_lengan', color: l.skin, skin: true }, { name: 'dewasa_kaki', color: l.skin, skin: true }, { name: 'dewasa_sandal', color: feet });
     list.push({ name: l.skirt ? 'blus' : 'kemeja', box: SHIRT }, l.skirt ? { name: 'rok_panjang', box: BOTTOM, wrap: true } : { name: 'celana_panjang', box: BOTTOM });
@@ -57,18 +57,18 @@ function assemble(parts: Part[], skeleton: THREE.Skeleton, adult: boolean) {
   const n = list.reduce((a, q) => a + q.g.attributes.position.count, 0), ni = list.reduce((a, q) => a + q.g.index!.count, 0);
   const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), uv = new Uint16Array(n * 2), col = new Uint16Array(n * 4), ji = new Uint8Array(n * 4), jw = new Uint8Array(n * 4), hi = new Uint32Array(ni);
   const slot = new Map(skeleton.bones.map((b, i) => [b.name, i])), neck = adult ? jointAt(skeleton, 'leher') : null;
-  const a = new THREE.Color(), b = new THREE.Color(); let v = 0, f = 0;
+  const a = new THREE.Color(), b = new THREE.Color(), a2 = new THREE.Color(); let v = 0, f = 0;
   for (const { p, m, g } of list) {
     const { position: P, normal: N, uv: T, color: C, skinIndex: J, skinWeight: W } = g.attributes, bones = m.skeleton.bones.map((q) => slot.get(q.name.replace('2', ''))!);
     const child = !m.skeleton.bones[0].name.endsWith('2'), from = adult && child ? jointAt(m.skeleton, 'leher') : null;
-    const [x, y, w, h] = p.box ?? PLAIN; a.set(p.box ? WHITE : p.color!); b.set(p.second ?? p.color ?? WHITE); // di memori warna sudah linear
+    const [x, y, w, h] = p.box ?? PLAIN; a.set(p.box ? WHITE : p.color!); b.set(p.second ?? p.color ?? WHITE); a2.set(p.kanan ?? p.color ?? WHITE); // di memori warna sudah linear
     for (let i = 0; i < P.count; i++) {
       const k = v + i, q = [P.getX(i), P.getY(i), P.getZ(i)];
       if (from && neck) { q[0] = (q[0] - from.x) * HEAD_SCALE + neck.x; q[1] = (q[1] - from.y) * HEAD_SCALE + neck.y; q[2] = (q[2] - from.z) * HEAD_SCALE + neck.z; }
       pos.set(q, k * 3); nor.set([N.getX(i) * 127, N.getY(i) * 127, N.getZ(i) * 127], k * 4);
       let s = 0.5, t = 0.5; if (p.box && T) { s = T.getX(i) * 2.5 - 0.5; t = T.getY(i) * 2.5 - 0.5; if (p.wrap) s /= WRAP; } // lihat hemat.py
       uv.set([((x + s * w) / SIZE) * 65535, ((y + t * h) / SIZE) * 65535].map((u) => Math.max(0, Math.min(65535, u))), k * 2);
-      const mix = C.getW(i), c = (u: number, base: 'r' | 'g' | 'b') => Math.min(65535, u * (b[base] + (a[base] - b[base]) * mix) * 65535);
+      const mix = C.getW(i), kanan = p.kanan !== undefined && q[0] < 0, utama = kanan ? a2 : a, kedua = kanan ? a2 : b, c = (u: number, base: 'r' | 'g' | 'b') => Math.min(65535, u * (kedua[base] + (utama[base] - kedua[base]) * mix) * 65535);
       col.set([c(C.getX(i), 'r'), c(C.getY(i), 'g'), c(C.getZ(i), 'b'), p.skin ? 65535 : 0], k * 4);
       ji.set([bones[J.getX(i)], bones[J.getY(i)], bones[J.getZ(i)], bones[J.getW(i)]], k * 4);
       jw.set([W.getX(i) * 255, W.getY(i) * 255, W.getZ(i) * 255, W.getW(i) * 255].map(Math.round), k * 4);
@@ -159,6 +159,18 @@ function material(map: THREE.Texture, cell: THREE.Vector2) {
   m.customProgramCacheKey = () => 'warga'; return m;
 }
 
+type Sendi = Record<string, Joint>;
+/** Duduk diam di motor: tangan di setang, atau berpegangan pada orang di depannya. */
+export function dudukMotor(j: Sendi, bonceng = false) {
+  j.pinggul.set(0); j.dada.set(bonceng ? 0.02 : 0.1); j.leher.set(bonceng ? 0 : -0.08);
+  for (const [n, s] of [['L', 1], ['R', -1]] as const) { j['paha' + n].set(-1.32, 0, s * 0.13); j['lutut' + n].set(1.3); j['kaki' + n].set(0.05); j['lengan' + n].set(bonceng ? -0.75 : -0.98, 0, s * (bonceng ? 0.02 : 0.1)); j['siku' + n].set(bonceng ? -0.75 : -0.22, 0, s * (bonceng ? -0.25 : 0)); }
+}
+/** Duduk santai di bangku: tangan di pangkuan, badan sedikit membungkuk. */
+export function dudukBangku(j: Sendi, t: number) {
+  j.pinggul.set(0.04); j.dada.set(0.12 + Math.sin(t * 1.8) * 0.012); j.leher.set(0.06, Math.sin(t * 0.45) * 0.22, 0);
+  for (const [n, s] of [['L', 1], ['R', -1]] as const) { j['paha' + n].set(-1.42, 0, s * 0.05); j['lutut' + n].set(1.45); j['kaki' + n].set(0); j['lengan' + n].set(-0.45, 0, s * 0.02); j['siku' + n].set(-0.8, 0, s * -0.4); }
+}
+
 /** Warga kampung, anak maupun dewasa. Cara pakainya sama dengan `Kid`. */
 export class Villager extends Rig {
   readonly mesh: THREE.SkinnedMesh; private cell = new THREE.Vector2(); private far = false;
@@ -180,11 +192,9 @@ export class Villager extends Rig {
   }
   /** Hemat gambar menurut jarak ke pemain. */
   detail(d: number) { this.far = d > FAR; this.mesh.castShadow = d < 40; }
-  /** Duduk diam di motor: tangan di setang, atau berpegangan pada orang di depannya. */
-  duduk(bonceng = false) {
-    const { j } = this; j.pinggul.set(0); j.dada.set(bonceng ? 0.02 : 0.1); j.leher.set(bonceng ? 0 : -0.08);
-    for (const [n, s] of [['L', 1], ['R', -1]] as const) { j['paha' + n].set(-1.32, 0, s * 0.13); j['lutut' + n].set(1.3); j['kaki' + n].set(0.05); j['lengan' + n].set(bonceng ? -0.75 : -0.98, 0, s * (bonceng ? 0.02 : 0.1)); j['siku' + n].set(bonceng ? -0.75 : -0.22, 0, s * (bonceng ? -0.25 : 0)); }
-  }
+  duduk(bonceng = false) { dudukMotor(this.j, bonceng); }
+  /** Duduk di bangku; dipanggil tiap frame sebagai ganti `update`. */
+  santai(dt: number) { this.kedip(dt); dudukBangku(this.j, this.t); }
   /** Pusat tempurung kepala di koordinat dunia, untuk memasang helm. */
   pusatKepala(v: THREE.Vector3) { const l = this.j.leher.bone; return l.getWorldPosition(v).add(new THREE.Vector3(0, 0.19, -0.03).multiplyScalar(this.root.scale.x)); }
   kedip(dt: number) { this.t += dt; const i = this.t % 3.4 < 0.12 ? 3 : 0; this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE); }

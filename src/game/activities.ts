@@ -23,13 +23,18 @@ export class Ball {
     }
     scene.add(this.mesh, this.keeper.root);
   }
+  /** Dipanggil saat pemain menendang. */
+  saatTendang?: () => void;
+  taruh(x: number, z: number) { this.pos.set(x, walkHeight(x, z) + 0.17, z); this.vel.set(0, 0, 0); this.rest = 0; }
+  /** Tendangan yang meleset: bolanya cuma menggelinding. */
+  lemah() { this.vel.multiplyScalar(0.18); this.vel.y = 0; }
   reset() { this.pos.set(FIELD.x, 0.17, FIELD.z); this.vel.set(0, 0, 0); this.rest = 0; }
   update(dt: number, p: Player) {
     this.cool -= dt;
     const dx = this.pos.x - p.pos.x, dz = this.pos.z - p.pos.z, d = Math.hypot(dx, dz);
     if (d < 0.62 && this.pos.y - p.pos.y < 0.8 && this.cool <= 0 && p.speed > 0.5) {
       const f = 4.5 + p.speed * 2, nx = Math.sin(p.yaw) * 0.8 + (dx / (d || 1)) * 0.2, nz = Math.cos(p.yaw) * 0.8 + (dz / (d || 1)) * 0.2;
-      this.vel.set(nx * f, p.speed > 4 ? 3.2 : 1.2, nz * f); this.cool = 0.35; sfx.kick();
+      this.vel.set(nx * f, p.speed > 4 ? 3.2 : 1.2, nz * f); this.cool = 0.35; sfx.kick(); this.saatTendang?.();
     }
     // kiper cuma menjaga gawang timur
     const kx = FIELD.x + FIELD.hw - 0.9, tz = Math.max(FIELD.z - 2.1, Math.min(FIELD.z + 2.1, this.pos.z)), mv = Math.max(-1.1 * dt, Math.min(1.1 * dt, tz - this.kz));
@@ -127,18 +132,22 @@ export class Chickens {
       g.position.set(hx + i, 0, hz); scene.add(g); this.list.push({ c, g, dir: i * 3, t: 0, hx, hz, peck: 0, jago: !i, bunyi: 3 + Math.random() * 20, kaget: 0 });
     }
   }
+  /** Jagung di tanah: ayam di sekitarnya mendatangi dan tidak takut lagi. */
+  umpan: P2 | null = null;
   update(dt: number, p: Player, t: number, jam: number) {
-    for (const c of this.list) {
+    for (const [n, c] of this.list.entries()) {
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz); let v = 0;
+      const u = this.umpan, lapar = !!u && Math.hypot(c.hx - u.x, c.hz - u.z) < 16; if (lapar) c.kaget = 5;
       c.bunyi -= dt; c.kaget -= dt;
-      if (d < 1.9 && c.kaget < 0) { hewan('ayam_ribut', q, 0.8, 3, c.jago ? 0.85 : 1.05); c.bunyi = Math.max(c.bunyi, 6); }
+      if (!lapar && d < 1.9 && c.kaget < 0) { hewan('ayam_ribut', q, 0.8, 3, c.jago ? 0.85 : 1.05); c.bunyi = Math.max(c.bunyi, 6); }
       if (d < 1.9) c.kaget = 5;
       if (c.bunyi < 0) {
         // jago berkokok jauh lebih sering di pagi hari
         c.bunyi = c.jago ? (jam > 5 && jam < 9 ? 14 + Math.random() * 22 : 50 + Math.random() * 60) : 7 + Math.random() * 15;
         if (d < (c.jago ? 110 : 25)) hewan(c.jago ? 'jago' : 'babon', q, c.jago ? 0.9 : 0.45, c.jago ? 9 : 2.5);
       }
-      if (d < 1.9) { c.dir = Math.atan2(dx, dz); v = 3.4; c.t = 1; }
+      if (lapar) { const a = n * 2.4, ux = u.x + Math.cos(a) * 0.55 - q.x, uz = u.z + Math.sin(a) * 0.55 - q.z; if (Math.hypot(ux, uz) > 0.25) { c.dir = Math.atan2(ux, uz); v = 2.8; } else c.dir = a + Math.PI; }
+      else if (d < 1.9) { c.dir = Math.atan2(dx, dz); v = 3.4; c.t = 1; }
       else { c.t -= dt; if (c.t < 0) { c.t = 2 + Math.random() * 3; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 4 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; } if (c.t < 1.2) v = 0.6; }
       q.x += Math.sin(c.dir) * v * dt; q.z += Math.cos(c.dir) * v * dt; resolveCircle(q, 0.2);
       c.g.rotation.y += wrap(c.dir - c.g.rotation.y) * Math.min(1, dt * 9); q.y = walkHeight(q.x, q.z) + (v > 2 ? Math.abs(Math.sin(t * 18)) * 0.13 : 0);

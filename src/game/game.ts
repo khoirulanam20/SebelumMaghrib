@@ -3,25 +3,31 @@ import { Input } from '../core/input';
 import { jedaDunia, sfx } from '../core/audio';
 import { buildWorld } from '../world/world';
 import { pointBlocked, resolveCircle } from '../world/collision';
-import { FISHING, MALL, MELATI, NAMA_RUANG, PLACES, TEMPAT, diTapak, jalur, padaJalan, walkHeight, terrainHeight, type NamaRuang, type P2 } from '../world/layout';
+import { DESA, FISHING, MALL, MELATI, NAMA_RUANG, PLACES, TEMPAT, diTapak, jalur, padaJalan, walkHeight, terrainHeight, type NamaRuang, type P2 } from '../world/layout';
 import { DENAH, KASUR, Ruang, titikRuang } from '../world/ruang';
 import { Player, wrap } from '../actors/player';
 import { part, type Look, type Pose } from '../actors/character';
 import { Villager } from '../actors/villager';
 import { WARGA } from '../actors/warga';
 import { Traffic } from '../actors/vehicles';
-import { Hud } from '../ui/hud';
+import { dekatDi } from '../world/jalur.ts';
+import { Hud, NARATOR } from '../ui/hud';
 import { Menu, type Tuan } from '../ui/menu';
 import { simpan, type Kaleng, type Letak, type Simpanan, type LetakSepeda } from '../core/simpan';
 import type { Sepeda } from '../actors/sepeda';
 import { Ball, Cats, Chickens, Crabs, Fishes } from './activities';
 import { Sky } from './sky';
 import { Suara } from './suara';
-import { NEED, PRICE, rupiah } from './state';
-import { BAB, MISI, TOKOH, awalCerita, babKini, belumBeres, letakTokoh, maju, mulai, obrolan, opsiTerbuka, pengingat, putuskan, ringkas, sedang, segarkan, tawaran, ucap, type Kabar, type Tokoh } from './misi';
-import { ORANG_RUMAH } from './tokoh';
+import { PRICE, rupiah } from './state';
+import { BAB, MISI, TOKOH, awalCerita, babKini, belumBeres, kini, letakTokoh, maju, mulai, obrolan, opsiTerbuka, pengingat, putuskan, ringkas, segarkan, tawaran, ucap, usai, type Kabar, type Kata, type Obrolan, type Tokoh } from './misi';
+import { hasilMarkas } from './cerita';
+import { kalimatMalam } from './buku';
+import { KEGIATAN, type Dunia, type Kegiatan, type Orang } from './kegiatan';
+import { AngkotPembuka, Senter, Toples } from './peraga';
+import { sekaliSehari, sikap, tindakan } from './timbangan';
+import { LETAK, ORANG_RUMAH } from './tokoh';
 import { DENDA, JAM, akhiriHari, berizin, lewatJam, sembunyi, type Kejadian } from './hari';
-import { ADEGAN, type Bidikan } from './adegan';
+import { ADEGAN, type Adegan } from './adegan';
 import { sebut, type Aku } from './aku';
 import { Panggung } from '../ui/panggung';
 
@@ -29,21 +35,33 @@ const SIMPAN_TIAP = 60; // detik
 const TAHAN_LEWATI = 0.8; // detik menahan tombol untuk melewati cutscene
 const SAMPAI = 4; // penanda peta hilang kalau pemain sudah sedekat ini (m)
 const DI_DALAM = { jarak: 4.2, pitch: 0.1 }; // batas kamera di dalam ruangan
-interface Spot { x: number; z: number; r: number; ruang: NamaRuang | null; label: () => string | null; use: () => void }
-interface Npc { c: Villager; x: number; z: number; yaw: number; pose: Pose; path?: P2[]; bicara?: P2; i: number; wait: number; /** Tidak ada di luar: sudah pulang. */ pergi?: boolean }
+interface Spot { x: number; z: number; r: number; ruang: NamaRuang | null; label: () => string | null; use: () => void; misi?: () => boolean }
+interface Npc extends Orang { pose: Pose; path?: P2[]; bicara?: P2; duduk?: number; i: number; wait: number; laju?: number;
+  /** Warga biasa yang bisa disapa, dan sapaan Farel kepadanya. */ sapa?: 'Pagi, Bu!' | 'Permisi, Pak!' | 'anak'; }
+/** Jam warga biasa keluar rumah dan pulang. */
+const WARGA_KELUAR = 5.5, WARGA_PULANG = 17.9;
+/** Bagian jauh untuk benda yang tidak boleh dianggap ada di dekat jalan. */
+const JAUH = new THREE.Vector3(9999, 0, 9999);
 /** Sama dengan RDR 2: satu hari 48 menit, jadi satu jam di game = 2 menit sungguhan. */
 const GAME_MIN_PER_SEC = 24 / 48;
+/** Sejak jam ini Mbah sudah di rumah dan bisa menyambut. */
+const WARUNG_LEWAT = 17;
 
 
 export class Game implements Tuan {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(52, 1, 0.12, 1400);
   s = awalCerita(); input: Input; hud: Hud; player: Player; world; sky: Sky; ball: Ball; crabs: Crabs; fishes: Fishes; chickens: Chickens; cats: Cats; traffic: Traffic; ruang: Ruang;
   suara = new Suara();
-  private npcs: Npc[] = []; private spots: Spot[] = []; private t = 0; private camDist = 5; private marker = new THREE.Group(); private honkT = 0; private jamLalu = this.s.hour; private busyPose: Pose | null = null;
+  private npcs: Npc[] = []; private spots: Spot[] = []; private t = 0; private camDist = 5; private marker = new THREE.Group(); private honkT = 0; private jamLalu = this.s.hour;
   /** Tokoh yang bisa disorot kamera saat berbicara. */
   private tokoh: Record<string, Npc> = {};
-  private adegan: { b: Bidikan[]; i: number; t: number; tahan: number; usai: () => void } | null = null;
+  private adegan: { a: Adegan; i: number; t: number; tahan: number; usai: () => void } | null = null;
   private sorot: { siapa: string; pos: THREE.Vector3; lihat: THREE.Vector3 } | null = null; private dekat = 0; private lihat = new THREE.Vector3();
+  /** Kegiatan yang sedang dimainkan. */
+  private giat: { id: string; k: Kegiatan } | null = null;
+  /** Mbah berkeliling membawa senter mencari Farel. */
+  private cari: { t: number; panggil: number; jauh: number } | null = null;
+  private senter: Senter; private toples: Toples; private angkot: AngkotPembuka | null = null; private lawan: string | null = null; private nanti: { t: number; fn: () => void }[] = [];
   private penanda: P2 | null = null; private menu: Menu; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
   /** Ruang cermin. Selama ada, ruang ini yang digambar dan dunia berhenti. */
   cermin: Panggung | null = null;
@@ -60,6 +78,7 @@ export class Game implements Tuan {
     this.ball = new Ball(this.scene, (east) => this.goal(east));
     this.hud = new Hud(); this.hud.lepasMouse = () => this.input.lepas(); this.hud.isi = (t) => sebut(t, this.s.aku);
     const cone = part(this.marker, new THREE.ConeGeometry(0.28, 0.5, 4), 0xf7c93e, 0, 0, 0); cone.rotation.x = Math.PI; cone.castShadow = false; this.scene.add(this.marker);
+    this.senter = new Senter(this.scene); this.toples = new Toples(this.scene);
     this.setupNpcs(); this.setupSpots();
     this.input.saatLepas = () => { if (this.hud.started && !this.dijeda) this.mintaJeda = this.kunciLagi = true; };
     addEventListener('visibilitychange', () => { if (document.hidden && this.hud.started) { this.simpanOtomatis(); this.mintaJeda ||= !this.dijeda; } });
@@ -68,7 +87,7 @@ export class Game implements Tuan {
   }
 
   // ---------- simpan, muat, jeda ----------
-  get aman() { return this.hud.started && !this.hud.blocking && !this.busyPose; }
+  get aman() { return this.hud.started && !this.hud.blocking && !this.adegan && !this.cari && (!this.giat || this.giat.k.bebas); }
   mulai(k: Kaleng, d: Simpanan | null, aku?: Aku) {
     const p = this.player, bebas = (q: Letak) => !pointBlocked(q.x, walkHeight(q.x, q.z) + 0.5, q.z);
     this.kaleng = k;
@@ -80,12 +99,12 @@ export class Game implements Tuan {
       if (d.ruang) { this.ruang.masuk(d.ruang); p.teleport(d.pemain.x, d.pemain.z); p.yaw = d.pemain.yaw; }
       else if (bebas(d.pemain)) { p.teleport(d.pemain.x, d.pemain.z); p.yaw = d.pemain.yaw; if (d.naik) p.toggleBike(p.warga[d.pinjam] ?? p.milik); }
       this.input.yaw = p.yaw + Math.PI;
-    }
+    } else if (this.s.day === 1) { const h = PLACES.halteKampung; p.teleport(h.x, h.z); p.yaw = LETAK.ojek.yaw + Math.PI; this.input.yaw = p.yaw + Math.PI; }
     this.jamLalu = this.s.hour; this.aturTokoh(true); this.suara.lupakanJam(); jedaDunia(false);
     if (aku) this.s.aku = { ...aku };
     p.char.pakai(this.s.aku); this.menu.tutup(); this.hud.mulai(); this.input.aktif = true;
     this.simpanOtomatis();
-    if (babKini(this.s) === this.s.bab || !babKini(this.s)) this.hud.toast(ringkas(this.s).tugas, 3.5);
+    if (d && (babKini(this.s) === this.s.bab || !babKini(this.s))) this.hud.toast(ringkas(this.s).tugas, 3.5);
   }
   simpan() {
     if (!this.kaleng || !this.aman) return false;
@@ -96,7 +115,7 @@ export class Game implements Tuan {
     this.sejakSimpan = 0; this.tanda = this.tandaKini();
     return ok;
   }
-  private tandaKini() { const s = this.s; return `${JSON.stringify([s.aku, s.misi, s.tamat, s.lacak, s.bab, s.pilih, s.penentuan, s.timbangan, s.hariIni, s.izin])}/${s.day}/${this.penanda?.x},${this.penanda?.z}`; }
+  private tandaKini() { const s = this.s; return `${JSON.stringify([s.aku, s.misi, s.tamat, s.lacak, s.bab, s.pilih, s.penentuan, s.timbangan, s.hariIni, s.izin, s.buku])}/${s.day}/${this.penanda?.x},${this.penanda?.z}`; }
   private simpanOtomatis() {
     if (!this.kaleng || !this.aman) return; // di tengah dialog atau minigame: simpanan terakhir yang dipakai
     if (this.simpan()) { this.gagal = false; this.hud.tersimpan(); }
@@ -127,17 +146,19 @@ export class Game implements Tuan {
   private setupNpcs() {
     const W = WARGA;
     this.tokoh = {
-      ...Object.fromEntries(Object.entries({ Ibu: W.ibu, Udin: W.udin, Siti: W.siti, 'Bu Tini': W.warung, 'Pak RT': W.pakrt } satisfies Record<Tokoh, Look>).map(([t, look]) => [t, this.npc(look, { x: 0, z: 0 }, 0)])),
+      ...Object.fromEntries(Object.entries({ Mbah: W.mbah, Rangga: W.rangga, Rizky: W.rizky, Nabila: W.nabila, Dafa: W.dafa, 'Mas Yanto': W.yanto, 'Pak RT': W.pakrt } satisfies Record<Tokoh, Look>).map(([t, look]) => [t, this.npc(look, { x: 0, z: 0 }, 0)])),
       'Mas Penjual': this.npc(W.toko, { x: 244, z: -51 }, 0),
     };
     this.aturTokoh(true);
-    this.npc(W.anakRental, diTapak(TEMPAT.rental, 2.2, 4.3), TEMPAT.rental.rot + 0.3);
-    const walk = (look: Look, path: P2[]) => this.npc(look, path[0], 0, 'jalan', path);
+    this.npc(W.anakRental, diTapak(TEMPAT.rental, 2.2, 4.3), TEMPAT.rental.rot + 0.3).sapa = 'anak';
+    const walk = (look: Look, path: P2[], sapa?: Npc['sapa']) => { this.npc(look, path[0], 0, 'jalan', path).sapa = sapa; };
     // warga berjalan bolak-balik mengikuti lengkung gang
     const rute = (nama: string, dari: number, sampai: number, sisi: number): P2[] => { const j = jalur(nama), pergi: P2[] = []; for (let s = dari; s <= sampai; s += 5) pergi.push(padaJalan(j, s, sisi)); return [...pergi, ...pergi.slice(1, -1).reverse()]; };
-    walk(W.bapak, rute('melati', 12, MELATI.panjang - 12, -1));
-    walk(W.ibuPasar, rute('kebon', 4, jalur('kebon').panjang - 4, 0.3));
-    walk(W.anakBola, [{ x: -50, z: 38 }, { x: -44, z: 60 }, { x: -30, z: 64 }]);
+    walk(W.bapak, rute('melati', 12, MELATI.panjang - 12, -1), 'Permisi, Pak!');
+    walk(W.ibuPasar, rute('kebon', 4, jalur('kebon').panjang - 4, 0.3), 'Pagi, Bu!');
+    walk(W.anakBola, [{ x: -50, z: 38 }, { x: -44, z: 60 }, { x: -30, z: 64 }], 'anak');
+    walk(W.ibu, rute('desa', dekatDi(DESA, -70, 0).s, dekatDi(DESA, 20, 0).s, 3.6), 'Pagi, Bu!');
+    walk(W.anakKecil, rute('melati', 30, MELATI.panjang - 40, 1), 'anak');
     walk(W.orangKota, [{ x: 210, z: -5.2 }, { x: 292, z: -5.2 }]);
     walk(W.ibuKota, [{ x: 262, z: -16 }, { x: 256, z: -32 }, { x: 272, z: -48 }, { x: 276, z: -28 }]);
   }
@@ -146,19 +167,29 @@ export class Game implements Tuan {
     const s = this.s, h = this.hud, add = (p: P2, r: number, label: () => string | null, use: () => void, ruang: NamaRuang | null = null) => this.spots.push({ ...p, r, label, use, ruang });
     /** Titik bicara yang ikut ke mana pun tokohnya pindah, dan hilang kalau orangnya sudah pulang. */
     const orang = (t: Tokoh, r: number, label: () => string | null, biasa: () => void) => {
-      const n = this.tokoh[t]; this.spots.push({ get x() { return n.bicara?.x ?? n.x; }, get z() { return n.bicara?.z ?? n.z; }, r, ruang: null, label: () => (n.pergi ? null : label()), use: () => this.ngobrol(t, biasa) });
+      const n = this.tokoh[t]; this.spots.push({ get x() { return n.bicara?.x ?? n.x; }, get z() { return n.bicara?.z ?? n.z; }, r, ruang: null, misi: () => !!obrolan(s, t), label: () => (n.pergi ? null : label()), use: () => this.ngobrol(t, biasa) });
     };
-    orang('Ibu', 2, () => 'Ngobrol sama Ibu', () => this.pamit());
-    orang('Udin', 2, () => 'Ngobrol sama Udin', () => h.say([['Udin', 'Kapan-kapan main bola lagi, yuk.']]));
-    orang('Siti', 1.8, () => (sedang(s, 'masakMasakan', 'masak') ? null : 'Ngobrol sama Siti'), () => h.say([['Siti', 'masakMasakan' in s.tamat ? 'Kapan-kapan masak lagi, yuk!' : 'Lagi bikin tungku, nih. Nanti kalau udah jadi kuajak, ya.']]));
-    add(PLACES.tungku, 2.4, () => (sedang(s, 'masakMasakan', 'masak') && !this.tokoh.Siti.pergi ? 'Mulai masak' : null), () => this.cook());
-    orang('Pak RT', 2, () => 'Sapa Pak RT', () => h.say([['Pak RT', 'Main yang jauh boleh, tapi magrib pulang, ya. Nanti ibumu teriak sekampung.']]));
+    const geng = () => hasilMarkas(s), kata = (...k: Kata[]) => h.say(k);
+    orang('Mbah', 2.6, () => obrolan(s, 'Mbah')?.o.label ?? (this.warungBuka ? 'Jajan di warung' : 'Ngobrol sama Mbah'), () => (this.warungBuka ? this.warung() : this.pamit()));
+    orang('Rangga', 2, () => 'Ngobrol sama Rangga', () => {
+      if (!('markas' in s.tamat)) return kata(['Rangga', 'Tendanganmu masih jelek. Tapi datang terus aja.']);
+      if (s.hour >= 18) return kata(['Rangga', 'Tuh kan, malam lebih seru!']);
+      kata(['Rangga', geng() === 'tolak' ? 'Ya udah, kamu tamu. Tapi tamu nggak boleh megang radio.' : 'Woi, Rel! Sini!'], ...(geng() === 'tolak' ? [['', 'Tapi dia menggeser duduknya sedikit, memberi tempat.'] as Kata] : [['Rangga', 'Duduk mana aja. Anak pos ronda bebas.'] as Kata]));
+    });
+    orang('Dafa', 2, () => 'Ngobrol sama Dafa', () => kata(['Dafa', geng() === 'tolak' ? 'Cieee, cucu kesayangan Mbah!' : 'markas' in s.tamat ? 'Petasan baru. Yang ini bunyinya dua kali. Kayaknya.' : 'Sandalnya diikat pakai karet, biar nggak terbang lagi!']));
+    orang('Rizky', 2, () => 'Ngobrol sama Rizky', () => kata(...('temanPertama' in s.tamat ? [['Rizky', 'Rel! Mancing, yuk!']] as Kata[] : [['', 'Anak itu menunduk, pura-pura sibuk dengan umpannya.']] as Kata[])));
+    orang('Nabila', 1.8, () => 'Ngobrol sama Nabila', () => kata(...('temanPertama' in s.tamat ? [['Nabila', 'Kalau mau main kelereng lagi, gacukmu bawa sendiri.']] as Kata[] : [['', 'Dia melirikmu sebentar, lalu lanjut menyusun kelereng.']] as Kata[])));
+    orang('Mas Yanto', 2.2, () => obrolan(s, 'Mas Yanto')?.o.label ?? 'Sapa Mas Yanto', () => kata(['Mas Yanto', 'Ojek, ojek! Eh, Farel!']));
+    orang('Pak RT', 2, () => 'Sapa Pak RT', () => { tindakan(s, 'sapa'); kata(['Pak RT', sikap(s) === 'geng' ? 'Hm. Mau ke mana kamu?' : 'Pagi, Farel! Rajin sekali.']); });
+    add(PLACES.kelereng, 2, () => ('temanPertama' in s.tamat && !this.tokoh.Rizky.pergi && !this.tokoh.Nabila.pergi && Math.hypot(this.tokoh.Rizky.x - PLACES.kelereng.x, this.tokoh.Rizky.z - PLACES.kelereng.z) < 5 ? 'Main kelereng' : null), () => this.mulaiGiat('', 'kelereng'));
+    add(PLACES.markas, 2.2, () => ('markas' in s.tamat && !this.tokoh.Rangga.pergi ? 'Nyalakan radio' : null), () => (geng() === 'tolak'
+      ? kata(['Rangga', 'Ya udah, kamu tamu. Tapi tamu nggak boleh megang radio.'], ['Dafa', 'Cieee, cucu kesayangan Mbah!'])
+      : kata(['', 'Kresek... kresek... lalu lagu dangdut lama, setengahnya ketutup suara semut. Rangga mengangguk-angguk mengikuti.'], ['Dafa', 'Gedein! Gedein!'])));
     for (const n of NAMA_RUANG) {
       add(titikRuang(n, DENAH[n].luar), 1.1, () => `Masuk ${n}`, () => this.pindahRuang(n));
       add(titikRuang(n, [0, DENAH[n].D - 0.35]), 0.95, () => 'Keluar', () => this.pindahRuang(null), n);
     }
     add(KASUR, 1, () => 'Tidur sampai besok', () => h.ask('Rumah', belumBeres(s).length ? 'Urusan hari ini belum selesai, jadi besok dilanjutkan lagi. Tetap tidur?' : 'Tidur sampai besok pagi?', [{ text: 'Tidur', run: () => this.sleep('Zzz...') }, { text: 'Nanti dulu' }]), 'rumah');
-    orang('Bu Tini', 2.6, () => obrolan(s, 'Bu Tini')?.o.label ?? 'Jajan di warung', () => this.warung());
     add(PLACES.rental, 1.9, () => `Main PS 30 menit (${rupiah(PRICE.ps)})`, () => this.pay(PRICE.ps, () => h.fade('Main PS... satu ronde lagi... satu ronde lagi...', () => { s.hour += 0.5; h.toast('Menang 3-2 lawan anak gang sebelah!'); })));
     for (const f of FISHING) add(f, 3, () => 'Nangkep ikan', () => this.fish());
     const ride = (to: P2, name: string) => () => {
@@ -196,13 +227,18 @@ export class Game implements Tuan {
     const kabar = [...awal, ...segarkan(this.s)], tamat = kabar.find((k) => k.jenis === 'tamat'), baru = kabar.find((k) => k.jenis === 'mulai' && !MISI[k.id].bab);
     if (tamat) { sfx.win(); this.hud.kabar('Tugas selesai', MISI[tamat.id].judul, 'Tercatat di Buku Tulis'); }
     else if (baru) this.hud.kabar('Tugas baru', MISI[baru.id].judul, ringkas({ ...this.s, lacak: baru.id }).tugas);
-    if (tamat && MISI[tamat.id].bab && Object.keys(MISI).every((id) => !MISI[id].bab || id in this.s.tamat)) this.hud.toast('Semua quest prototipe selesai!', 5);
   }
   /** Obrolan misi lebih dulu, lalu pengingat, lalu tawaran misi sampingan, lalu obrolan biasa. */
   private ngobrol(t: Tokoh, biasa: () => void) {
     const s = this.s, h = this.hud, ada = obrolan(s, t);
-    if (ada) {
-      const { id, o } = ada; let kata = ucap(o.kata, s);
+    if (ada) return this.jalankan(ada.id, ada.o);
+    const ingat = pengingat(s, t); if (ingat) return h.say(ingat);
+    const id = tawaran(s, t); if (!id) return biasa();
+    const m = MISI[id].tawaran!;
+    h.ask(t, m.kata, [{ text: m.terima, run: () => this.periksa(mulai(s, id)) }, { text: 'Nanti ya' }]);
+  }
+  private jalankan(id: string, o: Obrolan) {
+      const s = this.s, h = this.hud; let kata = ucap(o.kata, s);
       if (o.bayar) { if (s.money >= o.bayar) { s.money -= o.bayar; sfx.coin(); } else kata = o.kurang ?? kata; }
       const p = o.pilih; if (!p) return h.say(kata, () => { o.efek?.(s); this.periksa(maju(s, id)); if (o.hadiah) this.earn(o.hadiah); });
       const tanya = () => h.ask(...p.tanya, opsiTerbuka(s, p).map(([nama, q]) => ({ text: q.teks, run: () => {
@@ -210,12 +246,35 @@ export class Game implements Tuan {
         q.kata ? h.say(ucap(q.kata, s), beres) : beres();
       } })));
       return kata.length ? h.say(kata, tanya) : tanya();
-    }
-    const ingat = pengingat(s, t); if (ingat) return h.say(ingat);
-    const id = tawaran(s, t); if (!id) return biasa();
-    const m = MISI[id].tawaran!;
-    h.ask(t, m.kata, [{ text: m.terima, run: () => this.periksa(mulai(s, id)) }, { text: 'Nanti ya' }]);
   }
+  /** Bagian cerita yang mulai sendiri: obrolan saat pemain sampai, dan kegiatan tanpa tombol. */
+  private ceritaJalan() {
+    const s = this.s, p = this.player, sampai = (di: P2 | null, r: number) => r === Infinity || (!this.ruang.aktif && !!di && Math.hypot(di.x - p.pos.x, di.z - p.pos.z) <= r);
+    const t = kini(s, 'tiba');
+    if (t && sampai(t.di, t.isi.r)) {
+      const { id, isi } = t, lanjut = () => { isi.efek?.(s); this.periksa(maju(s, id)); };
+      if (isi.gumam) { const [siapa, teks] = ucap(isi.kata, s)[0]; this.hud.gumam(siapa, teks, 5); return lanjut(); }
+      this.aturTokoh(true); if (p.riding) p.toggleBike();
+      return isi.adegan ? this.putar(isi.adegan, lanjut) : this.jalankan(id, isi);
+    }
+    const k = kini(s, 'kegiatan'); if (k && !k.isi.label && sampai(k.di, k.isi.r)) this.mulaiGiat(k.id, k.isi.nama);
+  }
+  /** `id` kosong = main ulang di luar misi. */
+  private mulaiGiat(id: string, nama: keyof typeof KEGIATAN) {
+    if (this.giat) return; this.hud.prompt(null); this.aturTokoh(true);
+    const k = KEGIATAN[nama](this.dunia, (hasil) => {
+      this.tutupGiat(); if (id) this.periksa(usai(this.s, id, hasil));
+      if (nama === 'jaga' && hasil === 'kembalikan') this.hud.toast('Kembaliannya pas. Uang lebihnya sudah balik.', 2.6);
+    });
+    this.giat = { id, k };
+  }
+  private tutupGiat() { this.giat?.k.tutup(); this.giat = null; this.camDist = Math.min(this.camDist, 3); }
+  private get dunia(): Dunia {
+    const { scene, camera, s, hud, input, player, ball, chickens } = this;
+    return { scene, camera, s, hud, input, player, ball, chickens, orang: (n) => this.tokoh[n], tamu: (n, look, di, yaw) => this.tamu(n, look, di, yaw), pamitkan: (n) => this.pamitkan(n) };
+  }
+  private tamu(nama: string, look: Look, di: P2, yaw: number) { this.pamitkan(nama); const n = this.npc(look, di, yaw); n.c.root.rotation.y = yaw; return (this.tokoh[nama] = n); }
+  private pamitkan(nama: string) { const n = this.tokoh[nama]; if (!n) return; n.c.root.removeFromParent(); this.npcs = this.npcs.filter((q) => q !== n); delete this.tokoh[nama]; }
 
   // ---------- cutscene dan kamera dialog ----------
   /** Bab baru: putar adegannya, lalu tampilkan kartunya. Ditandai setelah selesai, jadi kalau game ditutup di tengah jalan adegannya diulang. */
@@ -225,39 +284,51 @@ export class Game implements Tuan {
     bab.adegan ? this.putar(bab.adegan, usai) : usai();
   }
   putar(nama: string, usai: () => void) {
-    this.hud.prompt(null); this.hud.adegan = true; this.adegan = { b: ADEGAN[nama], i: -1, t: 0, tahan: 0, usai }; this.bidikan();
+    const a = ADEGAN[nama], p = this.player; this.hud.prompt(null); this.hud.gumam(null); this.hud.adegan = true; this.aturTokoh(true);
+    if (a.farel) { if (p.riding) p.toggleBike(); p.teleport(a.farel.di.x, a.farel.di.z); p.yaw = Math.atan2(a.farel.hadap.x - a.farel.di.x, a.farel.hadap.z - a.farel.di.z); this.input.yaw = p.yaw + Math.PI; }
+    p.char.sandalSebelah(!!a.sandal);
+    if (nama === 'pembuka') { this.angkot ??= new AngkotPembuka(this.scene); const h = padaJalan(DESA, dekatDi(DESA, PLACES.halteKampung.x, PLACES.halteKampung.z).s - 1.6, 3); this.tamu('Kernet', WARGA.kernet, h, 0).yaw = Math.atan2(PLACES.halteKampung.x - h.x, PLACES.halteKampung.z - h.z); }
+    this.adegan = { a, i: -1, t: 0, tahan: 0, usai: () => { p.char.sandalSebelah(false); if (nama === 'pembuka') this.input.yaw = Math.atan2(p.pos.x - LETAK.ojek.x, p.pos.z - LETAK.ojek.z); usai(); } }; this.bidikan();
   }
   private bidikan() {
     const a = this.adegan!; a.i++; a.t = 0;
-    if (a.i >= a.b.length) { this.adegan = null; this.hud.adegan = false; return a.usai(); }
-    const k = a.b[a.i].kata; if (k) this.hud.say(ucap(k, this.s));
+    if (a.i >= a.a.bidikan.length) { this.adegan = null; this.hud.adegan = false; return a.usai(); }
+    const k = a.a.bidikan[a.i].kata; if (k) this.hud.say(ucap(k, this.s));
   }
   private jalanAdegan(dt: number) {
     const a = this.adegan!; a.t += dt;
     a.tahan = this.input.held('interaksi') ? a.tahan + dt : 0; this.hud.lewati(Math.min(1, a.tahan / TAHAN_LEWATI));
-    if (a.tahan >= TAHAN_LEWATI) a.i = a.b.length;
-    if (a.i >= a.b.length || (a.t >= a.b[a.i].lama && !this.hud.pembicara)) this.bidikan();
+    if (a.tahan >= TAHAN_LEWATI) a.i = a.a.bidikan.length;
+    if (a.i >= a.a.bidikan.length || (a.t >= a.a.bidikan[a.i].lama && !this.hud.pembicara)) this.bidikan();
   }
   private kameraAdegan() {
-    const a = this.adegan!, b = a.b[a.i], q = Math.min(1, a.t / b.lama), e = q * q * (3 - 2 * q), c = this.camera, L = THREE.MathUtils.lerp;
+    const a = this.adegan!, b = a.a.bidikan[a.i], q = Math.min(1, a.t / b.lama), e = q * q * (3 - 2 * q), c = this.camera, L = THREE.MathUtils.lerp;
     const di = (m: number[], n: number[] = m) => [0, 1, 2].map((i) => L(m[i], n[i], e)) as [number, number, number], p = di(b.dari, b.ke);
     p[1] = Math.max(p[1], walkHeight(p[0], p[2]) + 0.4);
     c.position.set(...p); this.lihat.set(...di(b.lihat, b.lihatKe)); c.lookAt(this.lihat); c.fov = 46; c.updateProjectionMatrix(); this.dekat = 0; this.sorot = null;
   }
   /** Geser kamera ke samping pemain dan lawan bicaranya. Kalau tempatnya sempit, kamera biasa dipakai. */
   private kameraDialog(dt: number) {
-    const siapa = this.hud.pembicara, n = siapa ? this.tokoh[siapa] : undefined, p = this.player, c = this.camera;
-    if (n && siapa !== this.sorot?.siapa) this.sorot = this.cariSorot(siapa!, n);
+    const siapa = this.hud.pembicara, p = this.player, c = this.camera, sendiri = siapa === 'Farel' || siapa === NARATOR;
+    if (!siapa) this.lawan = null; else if (!sendiri) this.lawan = siapa; else if (!this.lawan || !this.tokoh[this.lawan]) this.lawan = this.terdekat();
+    const n = siapa && this.lawan && (!this.ruang.aktif) ? this.tokoh[this.lawan] : undefined, kunci = siapa === 'Farel' ? 'Farel' : siapa === NARATOR ? this.sorot?.siapa ?? this.lawan : siapa;
+    if (n && kunci !== this.sorot?.siapa) this.sorot = this.cariSorot(kunci!, n);
     const aktif = !!n && !!this.sorot;
-    if (n && !p.riding) p.yaw += wrap(Math.atan2(n.x - p.pos.x, n.z - p.pos.z) - p.yaw) * Math.min(1, dt * 8);
+    if (n && !p.riding && Math.hypot(n.x - p.pos.x, n.z - p.pos.z) < 9) p.yaw += wrap(Math.atan2(n.x - p.pos.x, n.z - p.pos.z) - p.yaw) * Math.min(1, dt * 8);
     this.dekat = Math.max(0, Math.min(1, this.dekat + (aktif ? dt : -dt) * 2.2));
     if (!this.sorot) return;
     if (!this.dekat) { this.sorot = null; return; }
     const e = this.dekat * this.dekat * (3 - 2 * this.dekat); c.position.lerp(this.sorot.pos, e); this.lihat.lerp(this.sorot.lihat, e);
   }
+  /** Tokoh terdekat yang bisa jadi lawan bicara Farel. */
+  private terdekat() {
+    const p = this.player.pos; let nama: string | null = null, dekat = 6;
+    for (const [t, n] of Object.entries(this.tokoh)) { const d = n.pergi ? 99 : Math.hypot(n.x - p.x, n.z - p.z); if (d < dekat) { dekat = d; nama = t; } }
+    return nama;
+  }
   private cariSorot(siapa: string, n: Npc) {
     const p = this.player.pos, dx = n.x - p.x, dz = n.z - p.z, l = Math.hypot(dx, dz); if (l > 6 || l < 0.1) return null;
-    const ux = dx / l, uz = dz / l, mx = (p.x + n.x) / 2, mz = (p.z + n.z) / 2, y = p.y + 1.1, jauh = 2.3 + l * 0.45, c = this.camera.position;
+    const b = siapa === 'Farel' ? -1 : 1, ux = (dx / l) * b, uz = (dz / l) * b, mx = (p.x + n.x) / 2, mz = (p.z + n.z) / 2, y = p.y + 1.1, jauh = 2.3 + l * 0.45, c = this.camera.position;
     const calon = [1, -1].map((s) => ({ x: mx - uz * s * jauh * 0.82 - ux * jauh * 0.57, z: mz + ux * s * jauh * 0.82 - uz * jauh * 0.57 })).sort((a, b) => Math.hypot(a.x - c.x, a.z - c.z) - Math.hypot(b.x - c.x, b.z - c.z));
     for (const q of calon) {
       let bebas = true;
@@ -266,24 +337,22 @@ export class Game implements Tuan {
     }
     return null;
   }
-  private cook() {
-    const s = this.s, h = this.hud, steps = ['Nyalain api', 'Aduk pelan-pelan', 'Angkat sebelum gosong']; let good = 0;
-    this.busyPose = 'masak';
-    const next = (i: number) => h.timing(steps[i], 1.1 + i * 0.25, 0.26 - i * 0.03, (ok) => {
-      if (ok) good++; ok ? sfx.coin() : sfx.fail();
-      if (i < 2) return next(i + 1);
-      this.busyPose = null;
-      h.say([['Siti', good === 3 ? 'Enak banget! Kayak masakan restoran!' : good ? 'Lumayan! Agak gosong dikit, tapi enak.' : 'Gosong semua... tapi seru, sih.'], ['Siti', 'Tetangga pada beli, nih. Bagianmu tiga ribu.'], ['Siti', 'Di Mall Ceria ada mobil balap baru, lho. Ke kota bisa naik angkot atau sepeda.']], () => { s.ikan -= NEED.ikan; s.kepiting -= NEED.kepiting; this.periksa(maju(s, 'masakMasakan')); this.earn(3000); });
-    });
-    next(0);
-  }
+  private get warungBuka() { const n = this.tokoh.Mbah; return !n.pergi && n.z === LETAK.warung.z && n.x === LETAK.warung.x; }
   private warung() {
     const s = this.s, h = this.hud;
     const sell = s.ikan * PRICE.ikan + s.kepiting * PRICE.kepiting;
-    h.ask('Bu Tini', 'Mau apa, Dek?', [
-      { text: `Es lilin, lari lebih cepat (${rupiah(PRICE.esLilin)})`, run: () => this.pay(PRICE.esLilin, () => { this.player.boost = 60; h.toast('Segar!'); }) },
+    h.ask('Mbah', 'Mau jajan apa, Le?', [
+      { text: `Es lilin, lari lebih cepat (${rupiah(PRICE.esLilin)})`, run: () => this.pay(PRICE.esLilin, () => { this.player.boost = 60; h.toast('Segar!'); this.kembalian(); }) },
       ...(sell ? [{ text: `Jual semua tangkapan (${rupiah(sell)})`, run: () => { s.ikan = s.kepiting = 0; this.periksa(); this.earn(sell); } }] : []),
       { text: 'Lihat-lihat aja' },
+    ]);
+  }
+  /** Sekali sehari Mbah salah menghitung kembalian. */
+  private kembalian() {
+    const s = this.s, h = this.hud, LEBIH = 500; if (s.day < 3 || !sekaliSehari(s, 'salahHitung', 0)) return;
+    h.ask('', `Kembaliannya kelebihan ${rupiah(LEBIH)}. Mbah sudah sibuk lagi dengan kaleng kerupuknya.`, [
+      { text: 'Mbah, ini kelebihan', run: () => { tindakan(s, 'kembalikanUang'); h.say([['Mbah', 'Walah, iya. Mata Mbah ini, lho. Makasih, ya, Le.']]); } },
+      { text: 'Simpan saja', run: () => { tindakan(s, 'simpanUang'); s.money += LEBIH; h.say([['', 'Kamu masukkan ke saku. Bunyinya seperti lebih keras dari biasanya.']]); } },
     ]);
   }
   private toyShop() {
@@ -305,44 +374,80 @@ export class Game implements Tuan {
   private goal(east: boolean) {
     if (!east) { sfx.fail(); return this.hud.toast('Itu gawang sendiri!'); }
     sfx.win(); this.hud.toast('GOOOL!');
-    if (sedang(this.s, 'anakLapangan', 'cetakGol')) { this.s.goals++; this.periksa(); }
   }
   // ---------- hari dan malam ----------
   private get diRumah() { const p = this.player.pos; return this.ruang.aktif === 'rumah' || Math.hypot(p.x - PLACES.rumah.x, p.z - PLACES.rumah.z) < 14; }
   private pamit() {
     const s = this.s, h = this.hud, O = ORANG_RUMAH;
-    if (s.hour < JAM.pamit || s.hour >= JAM.khawatir || berizin(s)) return h.say([[O, berizin(s) && s.hour >= JAM.pamit ? 'Mainnya jangan jauh-jauh, ya. Hati-hati kalau gelap.' : s.hour >= JAM.khawatir ? 'Nah, udah di rumah. Makan dulu, terus tidur.' : 'Main boleh, asal magrib udah di rumah.']]);
-    h.ask(O, 'Udah sore, mandi dulu sana!', [{ text: 'Pamit main sampai malam', run: () => { s.izin = true; h.say([[O, 'Ya udah, boleh. Tapi jangan sampai larut, ya.']]); } }, { text: 'Iya, sebentar lagi' }]);
+    if (s.hour < JAM.pamit || s.hour >= JAM.khawatir || berizin(s)) return h.say([[O, berizin(s) && s.hour >= JAM.pamit ? 'Mainnya jangan jauh-jauh, ya. Hati-hati kalau gelap.' : s.hour >= JAM.khawatir ? 'Nah, udah di rumah. Makan dulu, terus tidur.' : 'Main boleh, Le. Asal magrib udah di rumah.']]);
+    h.ask(O, 'Udah sore, mandi dulu sana!', [{ text: 'Pamit main sampai malam', run: () => { s.izin = true; h.say([['Farel', 'Mbah, aku main dulu, ya! Pulangnya agak malam.'], [O, 'Izin boleh. Tapi jangan lewat jam sembilan, ya.']]); } }, { text: 'Iya, sebentar lagi' }]);
   }
   private alami(k: Kejadian) {
-    const s = this.s, h = this.hud, O = ORANG_RUMAH;
-    if (k === 'dipanggil') h.toast(`${O}: "${sebut('{TERIAK}! Pulang, udah mau magrib!', s.aku)}"`, 5);
-    else if (k === 'khawatir') h.toast('Udah malam. Lampu depan rumah masih nyala, nungguin kamu.', 5);
-    else if (k === 'dicari') h.ask(O, `{TERIAK}! Kamu di mana? (${O} keliling bawa senter, nanya ke Pak RT.)`, [
-      { text: 'Samperin dan minta maaf', run: () => h.fade('Kamu pulang bareng, pelan-pelan, ngikutin cahaya senter.', () => { if (this.player.riding) this.player.toggleBike(); this.ruang.keluar(); this.player.teleport(PLACES.rumah.x, PLACES.rumah.z); }) },
-      { text: 'Sembunyi', run: () => { sembunyi(s); h.toast('Kamu nahan napas sampai cahaya senternya menjauh.', 4); } },
-    ]);
-    else this.sleep(k === 'tertidur' ? 'Udah larut. Matamu nggak kuat lagi.' : 'Kamu ketiduran di jalan, lalu dijemput naik motor.', k === 'dijemput' ? DENDA : 0);
+    const h = this.hud, O = ORANG_RUMAH;
+    if (k === 'dipanggil') {
+      h.gumam(O, 'Rel! Pulang, udah mau magrib!', 5); const t = this.terdekat(), kata = { Rangga: 'Udah magrib, takut dicari Mbah?', Rizky: 'Udah magrib. Aku pulang dulu, ya.', Nabila: 'Aku pulang. Kamu juga harusnya pulang.' }[t ?? ''];
+      if (kata) this.nanti.push({ t: 5.5, fn: () => h.gumam(t, kata, 4) });
+    } else if (k === 'khawatir') h.toast('Udah malam. Lampu depan rumah masih nyala, nungguin kamu.', 5);
+    else if (k === 'dicari') this.mulaiCari();
+    else if (k === 'tertidur') this.sleep('Udah larut. Matamu nggak kuat lagi.');
+    else h.say([['Mas Yanto', 'Ayo naik. Udah jam sebelas, Rel. Mbahmu belum tidur.']], () => this.sleep('Kamu dibonceng pulang. Mas Yanto tidak bertanya apa-apa.', DENDA));
+  }
+  /** Mbah keluar mencari sambil membawa senter, mulai dari jalan yang tidak terlalu jauh. */
+  private mulaiCari() {
+    const p = this.player.pos, n = this.tokoh.Mbah, calon: P2[] = [];
+    if (this.ruang.aktif) return this.hud.toast('Dari luar terdengar Mbah memanggil namamu.', 5);
+    for (const j of [DESA, MELATI]) { const s = dekatDi(j, p.x, p.z).s; for (const k of [-34, -28, -20, 0, 20, 28, 34]) if (s + k > 4 && s + k < j.panjang - 4) calon.push(padaJalan(j, s + k, 0)); }
+    const jarak = (q: P2) => Math.abs(Math.hypot(q.x - p.x, q.z - p.z) - 30), q = calon.sort((a, b) => jarak(a) - jarak(b))[0] ?? PLACES.rumah;
+    Object.assign(n, { x: q.x, z: q.z, pergi: false, patuh: true, duduk: undefined, bicara: undefined, laju: 1.9 }); this.cari = { t: 0, panggil: 0.5, jauh: Math.max(48, Math.hypot(q.x - p.x, q.z - p.z) + 18) }; this.hud.toast('Ada cahaya senter di jalan.', 4);
+  }
+  private jalanCari(dt: number, free: boolean) {
+    const c = this.cari!, s = this.s, h = this.hud, p = this.player, n = this.tokoh.Mbah, d = Math.hypot(n.x - p.pos.x, n.z - p.pos.z);
+    const beres = () => { this.cari = null; n.patuh = false; n.ke = undefined; n.laju = undefined; this.aturTokoh(true); };
+    this.senter.update(true, n.x, n.z, n.c.root.rotation.y, this.t); if (!free) return;
+    if (this.diRumah) return beres();
+    c.t += dt; n.ke = d > 2.4 ? { x: p.pos.x, z: p.pos.z } : undefined;
+    if ((c.panggil -= dt) < 0) { c.panggil = 11; h.gumam(ORANG_RUMAH, 'Farel! Le! Kamu di mana?', 4); }
+    if (d < 3) {
+      if (p.riding) p.toggleBike(); n.ke = undefined; sekaliSehari(s, 'disambut', 0);
+      return h.say([[ORANG_RUMAH, 'Ya Allah, Le... Mbah cariin ke mana-mana.'], ['Farel', 'Maaf, Mbah. Tadi keasyikan main.'], ...this.kataTelat()], () => h.fade('Kalian pulang bareng, pelan-pelan, mengikuti cahaya senter.', () => { beres(); p.teleport(PLACES.rumah.x, PLACES.rumah.z); p.yaw = Math.PI; }, 2.6));
+    }
+    if (c.t > 75 || d > c.jauh) { sembunyi(s); beres(); h.toast('Cahaya senternya menjauh. Suara Mbah masih memanggil, makin pelan.', 5); }
+  }
+  private kataTelat(): Kata[] { return [[ORANG_RUMAH, 'Mbah nggak marah, Le. Mbah cuma takut.'], ...(this.s.terlambat > 1 ? [[ORANG_RUMAH, 'Makanannya udah dingin. Mbah angetin dulu.'] as Kata] : [])]; }
+  /** Yang dikatakan Mbah saat Farel sampai rumah sore atau malam hari. Sekali untuk tiap kejadian. */
+  private sambut() {
+    const s = this.s, h = this.hud, n = this.tokoh.Mbah, O = ORANG_RUMAH; if (s.hour < WARUNG_LEWAT || n.pergi || this.ruang.aktif || Math.hypot(n.x - this.player.pos.x, n.z - this.player.pos.z) > 5) return;
+    if (s.hariIni.includes('pulangTelat') && sekaliSehari(s, 'disambut', 0)) return h.say([['Farel', 'Maaf, Mbah. Tadi keasyikan main.'], ...this.kataTelat()]);
+    const m = hasilMarkas(s);
+    if (m && m !== 'tolak' && 'markas' in s.tamat && !s.pilih['markas.malam']) {
+      s.pilih['markas.malam'] = 'ya';
+      return h.say(m === 'ambil' ? [[O, 'Permennya kok tinggal sedikit, ya, Le?'], ['', 'Kamu memandangi jempol kakimu. Mbah tidak bertanya lagi.']] : [[O, 'Aneh, Le. Permennya berkurang, tapi ada uang lima ratus di bawah toples.'], ['', 'Mbah tertawa sendiri. Kamu ingin cerita, tapi tidak jadi.']]);
+    }
+    if (s.hour >= JAM.dipanggil && s.hour < JAM.khawatir && !berizin(s) && sekaliSehari(s, 'disambutSore', 0)) h.say([[O, 'Nah, gitu. Sana mandi, terus makan.']]);
   }
   private sleep(text: string, fine = 0) {
-    this.hud.fade(text, () => {
-      const s = this.s; s.money = Math.max(0, s.money - fine); const { maju, kabar } = akhiriHari(s); this.jamLalu = s.hour; this.suara.lupakanJam();
+    const s = this.s, tulis = belumBeres(s).length ? '' : `\n\nBuku Tulis, hari ${s.day}\n"${kalimatMalam(s)}"`;
+    this.hud.fade(text + tulis, () => {
+      s.money = Math.max(0, s.money - fine); const { maju, kabar } = akhiriHari(s); this.jamLalu = s.hour; this.suara.lupakanJam();
+      if (this.giat) this.tutupGiat(); if (this.cari) { this.cari = null; Object.assign(this.tokoh.Mbah, { patuh: false, ke: undefined, laju: undefined }); } this.nanti = [];
+      const saku = maju ? (hasilMarkas(s) === 'tolak' && 'markas' in s.tamat ? 1000 : 500) : 0; s.money += saku;
       if (this.player.riding) this.player.toggleBike();
       this.ruang.masuk('rumah'); this.player.teleport(KASUR.x, KASUR.z); this.player.yaw = Math.PI / 2; this.input.yaw = 0.6; this.aturTokoh(true);
-      this.hud.toast(fine ? `Uang jajan dipotong ${rupiah(fine)}` : maju ? 'Selamat pagi!' : 'Selamat pagi! Urusan kemarin belum selesai.', 3.5); this.periksa(...kabar);
-    });
+      this.hud.toast(fine ? `Ongkos ojek ${rupiah(fine)} dipotong dari uang jajan` : saku > 500 ? `Uang jajan ${rupiah(saku)}. "Buat cucu Mbah yang jujur."` : maju ? `Selamat pagi! Uang jajan ${rupiah(saku)}` : 'Selamat pagi! Urusan kemarin belum selesai.', 3.8); this.periksa(...kabar);
+    }, tulis ? 5 : 1.3);
   }
   /** Pindahkan tokoh ke tempatnya sekarang. Yang sedang terlihat pemain menunggu sampai tidak dilihat. */
   private aturTokoh(langsung = false) {
     for (const t of TOKOH) {
+      if (t === 'Mbah' && this.cari) continue;
       const n = this.tokoh[t], q = letakTokoh(this.s, t);
       if (q ? !n.pergi && n.x === q.x && n.z === q.z : n.pergi) continue;
       if (!langsung && !this.ruang.aktif && !this.hud.busyFade && ((!n.pergi && this.terlihat(n)) || (q && this.terlihat(q)))) continue;
-      n.pergi = !q; if (q) { n.x = q.x; n.z = q.z; n.yaw = q.yaw; n.pose = q.masak ? 'masak' : 'diam'; n.bicara = q.bicara; n.c.root.rotation.y = q.yaw; }
+      n.pergi = !q; if (q) { n.x = q.x; n.z = q.z; n.yaw = q.yaw; n.pose = q.masak ? 'masak' : 'diam'; n.bicara = q.bicara; n.duduk = q.duduk; n.c.root.rotation.y = q.yaw; }
     }
   }
   private terlihat(q: P2) {
-    const c = this.camera, dx = q.x - c.position.x, dz = q.z - c.position.z, d = Math.hypot(dx, dz); if (d > 60) return false;
+    const c = this.camera, dx = q.x - c.position.x, dz = q.z - c.position.z, d = Math.hypot(dx, dz); if (d > 45) return false;
     c.getWorldDirection(this.arahKamera); return d < 6 || (dx * this.arahKamera.x + dz * this.arahKamera.z) / d > 0.3;
   }
   private arahKamera = new THREE.Vector3();
@@ -360,17 +465,24 @@ export class Game implements Tuan {
     // tombol yang menutup dialog tidak boleh sekaligus memicu interaksi baru
     const wasBlocking = hud.blocking; hud.update(dt, input);
     if (this.adegan) this.jalanAdegan(dt); else if (!wasBlocking) this.bukaBab();
-    const free = !wasBlocking && !hud.blocking;
-    if (free) {
+    const free = !wasBlocking && !hud.blocking && !this.adegan, bebas = free && (!this.giat || this.giat.k.bebas);
+    if (free) { for (const q of this.nanti) q.t -= dt; const [siap] = this.nanti.filter((q) => q.t <= 0); if (siap) { this.nanti = this.nanti.filter((q) => q !== siap); siap.fn(); } }
+    if (bebas) {
       s.hour += (dt * GAME_MIN_PER_SEC) / 60;
       if (!p.aksi) { const k = lewatJam(s, this.jamLalu, this.diRumah).pop(); this.jamLalu = s.hour; if (k) this.alami(k); }
     }
-    this.aturTokoh(); p.update(dt, free ? input : null, input.yaw);
-    if (this.busyPose) p.char.update(dt, this.busyPose);
+    if (free && !this.giat && !this.cari && !p.aksi && !hud.blocking) this.ceritaJalan();
+    if (this.giat && !this.adegan && hud.started && (free || this.giat.k.terus) && !(hud.busyFade && !this.giat.k.terus)) this.giat.k.update(dt);
+    this.aturTokoh(); p.update(dt, bebas && !hud.blocking && (!this.giat || this.giat.k.bebas) ? input : null, input.yaw);
+    if (this.cari) this.jalanCari(dt, free); else this.senter.update(false, 0, 0, 0, 0);
+    if (free && !this.giat && !this.cari && !hud.blocking) this.sambut();
+    if (this.angkot && !this.angkot.update(dt, !this.adegan)) { this.angkot.buang(); this.angkot = null; } if (!this.adegan && this.tokoh.Kernet && !this.terlihat(this.tokoh.Kernet)) this.pamitkan('Kernet');
+    this.toples.update(hasilMarkas(s) === 'ambil', !this.ruang.aktif && s.hour >= WARUNG_LEWAT);
     if (!this.ruang.aktif) this.duniaLuar(dt); else this.traffic.senyap();
-    this.interact(free);
+    this.giat?.k.akhir?.(dt);
+    this.interact(free && !this.giat && !hud.blocking);
     const target = ringkas(s).di;
-    this.marker.visible = !!target && hud.started && !hud.adegan && !hud.pembicara;
+    this.marker.visible = !!target && !this.giat && hud.started && !hud.adegan && !hud.pembicara;
     if (target) { this.marker.position.set(target.x, Math.max(0, terrainHeight(target.x, target.z)) + 2.5 + Math.sin(this.t * 3) * 0.14, target.z); this.marker.rotation.y = this.t * 1.6; }
     hud.status(s); hud.map(p.pos.x, p.pos.z, p.yaw, target, this.penanda);
     if (free && this.penanda && Math.hypot(this.penanda.x - p.pos.x, this.penanda.z - p.pos.z) < SAMPAI) { this.penanda = null; hud.toast('Sampai di penandamu'); }
@@ -383,14 +495,15 @@ export class Game implements Tuan {
   /** Lalu lintas, hewan, bola, dan warga. Berhenti selama pemain di dalam ruangan. */
   private duniaLuar(dt: number) {
     const p = this.player;
-    this.honkT -= dt; const rem = this.traffic.update(dt, p.pos); if (rem && this.honkT < 0) { this.honkT = 2; sfx.honk(rem.pos, rem.motor); }
-    resolveCircle(p.pos, 0.3);
+    this.honkT -= dt; const rem = this.traffic.update(dt, this.giat && !this.giat.k.bebas ? JAUH : p.pos); if (rem && this.honkT < 0) { this.honkT = 2; sfx.honk(rem.pos, rem.motor); }
+    if (!this.giat || this.giat.k.bebas) resolveCircle(p.pos, 0.3);
     this.ball.update(dt, p); this.crabs.update(dt, p); this.fishes.update(dt, this.t, p); this.chickens.update(dt, p, this.t, this.s.hour); this.cats.update(dt, p, this.t); this.world.update(dt, this.camera.position);
     this.updateNpcs(dt);
   }
 
   private interact(free: boolean) {
     const p = this.player, { hud, input } = this;
+    if (this.giat && !this.giat.k.bebas) return; // tulisan tombolnya milik kegiatan
     if (!free || p.aksi) return hud.prompt(null);
     let label: string | null = null, use: (() => void) | null = null, best = 1;
     if (p.riding) { label = 'Turun dari sepeda'; use = () => p.naikTurun(); best = 0.75; }
@@ -400,37 +513,60 @@ export class Game implements Tuan {
       const { b, d } = p.sepedaDekat();
       if (d / 1.4 < best) { best = d / 1.4; label = b === p.milik ? 'Naik sepeda' : `Pinjam ${b.gaya.nama}`; use = () => p.naikTurun(b); }
     }
+    const k = kini(this.s, 'kegiatan');
+    if (k?.isi.label && k.di && !this.ruang.aktif && !p.riding && Math.hypot(k.di.x - p.pos.x, k.di.z - p.pos.z) < k.isi.r) { best = 0; label = k.isi.label; use = () => this.mulaiGiat(k.id, k.isi.nama); }
+    if (!this.ruang.aktif && !p.riding) for (const n of this.npcs) if (n.sapa && !n.pergi) { const d = Math.hypot(n.x - p.pos.x, n.z - p.pos.z) / 2; if (d < best) { best = d; label = 'Sapa'; use = () => this.sapa(n); } }
     for (const q of this.spots) {
       if (q.ruang !== this.ruang.aktif) continue;
-      const d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z) / q.r; if (d >= best) continue;
+      const d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z) / q.r * (q.misi?.() ? 0.3 : 1); if (d >= best) continue; // orang yang dituju misi didahulukan
       const l = q.label(); if (l) { best = d; label = l; use = q.use; }
     }
     hud.prompt(label);
     if (use && input.hit('interaksi')) { hud.prompt(null); use(); }
   }
 
+  /** Menyapa warga. Balasannya mengikuti cara mereka memandang Farel. */
+  private sapa(n: Npc) {
+    tindakan(this.s, 'sapa'); this.tokoh.Warga = n; const c = sikap(this.s), anak = n.sapa === 'anak';
+    this.hud.say(anak ? [['Warga', c === 'geng' ? 'Bang Farel lewat, minggir...' : 'Bang, nanti main bareng, ya!']]
+      : [['Farel', n.sapa!], ['Warga', c === 'jujur' ? 'Eh, Farel! Mampir, Nak!' : c === 'geng' ? 'Oh. Iya.' : 'Mari, Nak.']]);
+  }
+  /** Komentar warga saat Farel lewat, sekali sehari, setelah namanya mulai dikenal. */
+  private komentar(n: Npc) {
+    const c = sikap(this.s); if (c === 'seimbang' || this.hud.blocking || this.giat || this.cari) return;
+    const [nama, kata] = n.sapa === 'anak' ? (c === 'geng' ? ['gumamAnak', 'Bang Farel lewat, minggir...'] : ['', '']) : c === 'geng' ? ['gumamWarga', 'Sst... itu anaknya datang.'] : ['gumamWarga', 'Eh, Farel! Mampir, Nak!'];
+    if (nama && sekaliSehari(this.s, nama, 0)) this.hud.gumam('Warga', kata, 3.5);
+  }
   private updateNpcs(dt: number) {
-    const p = this.player.pos;
+    const p = this.player.pos, jam = this.s.hour, tidur = jam >= WARGA_PULANG || jam < WARGA_KELUAR;
+    this.ball.keeper.root.visible &&= !tidur;
     for (const n of this.npcs) {
+      if (n.sapa && !!n.pergi !== tidur && !this.terlihat(n)) n.pergi = tidur;
       if (n.pergi) { n.c.root.visible = false; continue; }
       const dx = p.x - n.x, dz = p.z - n.z, d = Math.hypot(dx, dz); let pose = n.pose, want = n.yaw;
+      if (n.sapa && d < 4.5 && this.hud.started) this.komentar(n);
+      if (n.ke) {
+        const ex = n.ke.x - n.x, ez = n.ke.z - n.z, l = Math.hypot(ex, ez), v = n.laju ?? 1.5; if (l < 0.12) n.ke = undefined;
+        else { pose = 'jalan'; const k = Math.min(l, v * dt); n.x += (ex / l) * k; n.z += (ez / l) * k; if (n === this.tokoh.Mbah) resolveCircle(n, 0.25); want = n.yaw = Math.atan2(ex, ez); }
+      }
       if (n.path) {
         const q = n.path[n.i], ex = q.x - n.x, ez = q.z - n.z, l = Math.hypot(ex, ez);
         if (l < 0.3) { n.i = (n.i + 1) % n.path.length; n.wait = 1 + Math.random() * 3; }
         n.wait -= dt;
         if (n.wait > 0 || d < 1.3) pose = 'diam'; else { n.x += (ex / l) * 1.4 * dt; n.z += (ez / l) * 1.4 * dt; want = n.yaw = Math.atan2(ex, ez); }
       }
-      if (d < 3.2 && pose !== 'jalan') want = Math.atan2(dx, dz);
+      if (d < 3.2 && pose !== 'jalan' && !n.patuh && !n.duduk) want = Math.atan2(dx, dz);
       const r = n.c.root; r.rotation.y += wrap(want - r.rotation.y) * Math.min(1, dt * 7);
-      r.position.set(n.x, walkHeight(n.x, n.z), n.z);
-      r.visible = Math.hypot(n.x - this.camera.position.x, n.z - this.camera.position.z) < 60; n.c.detail(d); if (r.visible) n.c.update(dt, pose, 1.4);
-      if (d < 0.5 && d > 0.01) { p.x += (dx / d) * (0.5 - d); p.z += (dz / d) * (0.5 - d); }
+      r.position.set(n.x, walkHeight(n.x, n.z) + (n.duduk ? n.duduk - 0.42 : 0), n.z);
+      r.visible = Math.hypot(n.x - this.camera.position.x, n.z - this.camera.position.z) < 60; n.c.detail(d); if (r.visible) n.duduk && !n.ke ? n.c.santai(dt) : n.c.update(dt, pose, n.laju ?? 1.4);
+      if (d < 0.5 && d > 0.01 && !(this.giat && !this.giat.k.bebas)) { p.x += (dx / d) * (0.5 - d); p.z += (dz / d) * (0.5 - d); }
     }
   }
 
   private moveCamera(dt: number) {
     const p = this.player.pos, { input } = this, c = this.camera;
     if (this.adegan) return this.kameraAdegan();
+    if (this.giat?.k.kamera?.(c, this.lihat, dt)) { c.lookAt(this.lihat); this.sorot = null; this.dekat = 0; c.fov += (50 - c.fov) * Math.min(1, dt * 4); c.updateProjectionMatrix(); return; }
     if (!this.hud.started) { // pemandangan judul
       const a = this.t * 0.03; c.position.set(-52 + Math.sin(a) * 6, 15, 36 + Math.cos(a) * 4); c.lookAt(-6, 2, -18); return;
     }

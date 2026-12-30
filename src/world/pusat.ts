@@ -274,12 +274,8 @@ export function pusat(b: Builder) {
     const p = L.diTapak(t, -t.w / 2 - 3.5, -1); tree(b, p.x, p.z, 4, 1.25);
   }
 
-  // --- beringin: titik paling lapang di antara balai desa, SD, dan TK ---
-  let ber = { x: -86, z: 24, nilai: -1 };
-  for (let x = -94; x <= -70; x += 1) for (let z = 14; z <= 36; z += 1) {
-    const nilai = Math.min(L.tepiJalan(x, z), L.keSaluran(x, z) - 2, ...Object.values(P).map((q) => { const { u, v } = L.keTapak(q, x, z); return Math.hypot(Math.max(0, Math.abs(u) - q.w / 2), Math.max(0, Math.abs(v) - q.d / 2)); }), 9);
-    if (nilai > ber.nilai) ber = { x, z, nilai };
-  }
+  // --- beringin, dengan bibir batu ---
+  const ber = L.BERINGIN;
   beringin(b, ber.x, ber.z, 3);
   b.at(ber.x, 0, ber.z, 0, () => { for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832; b.box(1.5, 0.42, 0.34, Math.cos(a) * 2.35, 0, Math.sin(a) * 2.35, 0xcfc8ba, [0, -a + Math.PI / 2, 0]); } b.cyl(2.3, 2.3, 0.3, 0, 0, 0, 0x8a6844, 10); });
 
