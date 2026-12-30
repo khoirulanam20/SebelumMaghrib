@@ -83,6 +83,11 @@ Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis
 - **Simpanan** naik ke versi 2. Simpanan versi 1 dipindahkan otomatis, tetapi kaleng versi 2 tidak bisa dibuka lagi oleh game versi lama.
 - **Pemeriksa:** `npm run cek-misi`.
 
+## Paket 3 (berjalan)
+
+- **Kustomisasi karakter, selesai:** layar cermin saat Main Baru dan di menu jeda. Nama, laki-laki atau perempuan, wajah, rambut, pakaian, aksesori. Pilihannya ada di `src/game/aku.ts`, gambarnya di `src/actors/wardrobe.ts`. Budi tetap bawaan, dan kaleng lama terbuka sebagai Budi. Bentuk hidung dan badan di lembar desain belum ada.
+- **Belum:** prolog 2026, Bab 1, akhir bab.
+
 ## Paket berikutnya
 
 | Paket | Isi | Selesai kalau |

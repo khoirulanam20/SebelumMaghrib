@@ -2,6 +2,10 @@ import { KALENG, buka, hapus, terakhir, type Kaleng, type Simpanan } from '../co
 import { BAWAAN, NAMA_AKSI, UKURAN_TEKS, bolehDipakai, pasangTombol, setelan, tulisanTombol, ubah, type Aksi, type Setelan } from '../core/setelan';
 import { rupiah, type GameState } from '../game/state';
 import { MISI, berjalan, langkah, ringkas, tawaran, type Tokoh } from '../game/misi';
+import { el, tombol, type Anak } from './elemen';
+import { Cermin } from './cermin';
+import type { Panggung } from './panggung';
+import { BAWAAN_AKU, type Aku } from '../game/aku';
 import { coretan } from './coretan';
 import { sfx } from '../core/audio';
 import type { P2 } from '../world/layout';
@@ -9,7 +13,7 @@ import { Peta, type DataPeta } from './peta';
 
 /** Yang dibutuhkan menu dari game. */
 export interface Tuan {
-  mulai(k: Kaleng, data: Simpanan | null): void;
+  mulai(k: Kaleng, data: Simpanan | null, aku?: Aku): void;
   lanjut(): void;
   simpan(): boolean;
   /** Benar kalau tidak sedang di tengah dialog atau minigame, jadi progres boleh disimpan. */
@@ -18,15 +22,12 @@ export interface Tuan {
   tandai(p: P2 | null): void;
   readonly s: GameState;
   lacak(id: string): void;
+  /** Buka ruang cermin; `null` menutupnya. */
+  panggung(a: Aku, bingkai: HTMLElement): Panggung;
+  tutupPanggung(): void;
+  gantiAku(a: Aku): void;
 }
 
-type Anak = Node | string;
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, kelas = '', ...anak: Anak[]) {
-  const e = document.createElement(tag); if (kelas) e.className = kelas; e.append(...anak); return e;
-}
-function tombol(teks: Anak, klik: () => void, kelas = '') {
-  const b = el('button', kelas, teks); b.type = 'button'; b.onclick = () => { sfx.blip(); klik(); }; return b;
-}
 const lamaMain = (d: number) => { const m = Math.floor(d / 60), j = Math.floor(m / 60); return j ? `${j} jam ${m % 60} menit` : m ? `${m} menit` : 'kurang dari semenit'; };
 const tanggal = (ms: number) => new Date(ms).toLocaleString('id', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -86,7 +87,7 @@ export class Menu {
       this.tanya(aman ? 'Progres gagal disimpan. Tetap keluar?' : 'Yang sedang berjalan belum tersimpan. Kamu akan kembali ke simpanan terakhir. Tetap keluar?', 'Keluar', () => location.reload(), ini);
     };
     const lanjut = () => this.g.lanjut();
-    const h = el('section', 'buku kecil', el('h2', '', 'Istirahat Dulu'), el('div', 'daftar', tombol('Lanjut', lanjut, 'pokok'), tombol('Peta', () => this.peta(ini)), tombol('Buku Tulis', () => this.buku(ini)), s, tombol('Setelan', () => this.setelan(ini)), tombol('Keluar ke Menu', keluar)), kabar);
+    const h = el('section', 'buku kecil', el('h2', '', 'Istirahat Dulu'), el('div', 'daftar', tombol('Lanjut', lanjut, 'pokok'), tombol('Peta', () => this.peta(ini)), tombol('Buku Tulis', () => this.buku(ini)), tombol('Cermin', () => this.cermin(this.g.s.aku, (a) => { this.g.gantiAku(a); ini(); }, ['Batal', ini])), s, tombol('Setelan', () => this.setelan(ini)), tombol('Keluar ke Menu', keluar)), kabar);
     h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Jeda'); this.tampil(h, lanjut);
   }
 
@@ -139,6 +140,13 @@ export class Menu {
     this.khusus = (e) => { if (e.code !== setelan.tombol.buku) return false; if (!e.repeat) balik(); return true; };
   }
 
+  /** Layar cermin: nama dan penampilan pemain. */
+  cermin(awal: Aku, selesai: (a: Aku) => void, [teks, balik]: [string, () => void]) {
+    const tutup = (lalu: () => void) => () => { this.g.tutupPanggung(); lalu(); }, batal = tutup(balik);
+    const c = new Cermin(awal, (a, bingkai) => this.g.panggung(a, bingkai), (a) => tutup(() => selesai(a))(), [teks, batal]);
+    this.tampil(c.akar, batal, c.nama); c.nama.select(); this.khusus = (e) => c.tekan(e);
+  }
+
   private kaleng(mode: 'baru' | 'muat', balik: () => void) {
     const ini = () => this.kaleng(mode, balik), rak = el('div', 'rak');
     for (const k of KALENG) {
@@ -148,8 +156,9 @@ export class Menu {
       else teks.append(el('span', '', i.jenis === 'rusak' ? i.sebab : 'Kosong'));
       const b = tombol(teks, () => {
         if (mode === 'muat') return this.g.mulai(k, d);
-        if (i.jenis === 'kosong') return this.g.mulai(k, null);
-        this.tanya(`Kaleng ${k} sudah ada isinya. Kalau dipakai untuk main baru, isi lamanya hilang dan tidak bisa dikembalikan.`, 'Timpa', () => this.g.mulai(k, null), ini);
+        const baru = () => this.cermin(BAWAAN_AKU.laki, (a) => this.g.mulai(k, null, a), ['Kembali', ini]);
+        if (i.jenis === 'kosong') return baru();
+        this.tanya(`Kaleng ${k} sudah ada isinya. Kalau dipakai untuk main baru, isi lamanya hilang dan tidak bisa dikembalikan.`, 'Timpa', baru, ini);
       }, `kaleng ${i.jenis}`);
       b.disabled = mode === 'muat' && !d;
       const baris = el('div', 'baris', b);

@@ -18,6 +18,8 @@ export class Hud {
   private toastT = 0; private base = document.createElement('canvas');
   busyFade = false; started = false; private clicked = false;
 
+  /** Mengisi nama pemain di teks dialog. */
+  isi = (t: string) => t;
   /** Mouse dibutuhkan untuk memilih jawaban. */
   lepasMouse?: () => void;
 
@@ -70,7 +72,7 @@ export class Hud {
     d.hidden = !l; if (!l) return;
     sfx.blip(); d.replaceChildren();
     const who = document.createElement('div'); who.className = 'who'; who.textContent = l[0];
-    const p = document.createElement('div'); p.textContent = l[1]; d.append(who, p);
+    const p = document.createElement('div'); p.textContent = this.isi(l[1]); d.append(who, p);
     if (this.choices) this.choices.forEach((c, i) => {
       const b = document.createElement('button'); b.innerHTML = `<kbd>${i + 1}</kbd>`; b.append(c.text); b.onclick = (e) => { e.stopPropagation(); this.pick(i); }; d.append(b);
     });

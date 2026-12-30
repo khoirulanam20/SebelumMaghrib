@@ -1,4 +1,5 @@
 import { newState, type GameState } from '../game/state';
+import { bacaAku } from '../game/aku';
 import { MISI, babKini, segarkan } from '../game/misi';
 
 // Tiga "kaleng biskuit" tempat progres disimpan. Tanpa Three.js.
@@ -49,10 +50,11 @@ const letak = (v: Letak): Letak => ({ x: angka(v.x), z: angka(v.z), yaw: angka(v
 function bacaState(d: Record<string, unknown>, versi: number): GameState {
   const awal = newState(), s = awal as unknown as Record<string, unknown>;
   for (const k of Object.keys(s)) {
-    if (k === 'misi' || k === 'tamat' || !(k in d)) continue;
+    if (k === 'aku' || k === 'misi' || k === 'tamat' || !(k in d)) continue;
     if (typeof d[k] !== typeof s[k] || (typeof d[k] === 'number' && !(angka(d[k]) >= 0))) throw 0;
     s[k] = d[k];
   }
+  awal.aku = bacaAku(d.aku); // kaleng dari sebelum ada cermin: Budi
   awal.misi = {};
   if (versi < 2) {
     if (typeof d.quest !== 'string' || !Object.hasOwn(QUEST_LAMA, d.quest)) throw 0;

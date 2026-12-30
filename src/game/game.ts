@@ -17,6 +17,8 @@ import { Sky } from './sky';
 import { HOME_BY, NEED, PRICE, newState, rupiah } from './state';
 import { BAB, MISI, babKini, maju, mulai, obrolan, pengingat, ringkas, sedang, segarkan, tawaran, type Kabar, type Kata, type Tokoh } from './misi';
 import { ADEGAN, type Bidikan } from './adegan';
+import { sebut, type Aku } from './aku';
+import { Panggung } from '../ui/panggung';
 
 const SIMPAN_TIAP = 60; // detik
 const TAHAN_LEWATI = 0.8; // detik menahan tombol untuk melewati cutscene
@@ -36,6 +38,8 @@ export class Game implements Tuan {
   private adegan: { b: Bidikan[]; i: number; t: number; tahan: number; usai: () => void } | null = null;
   private sorot: { siapa: string; pos: THREE.Vector3; lihat: THREE.Vector3 } | null = null; private dekat = 0; private lihat = new THREE.Vector3();
   private penanda: P2 | null = null; private menu: Menu; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
+  /** Ruang cermin. Selama ada, ruang ini yang digambar dan dunia berhenti. */
+  cermin: Panggung | null = null;
   /** Dunia berhenti selama menu jeda terbuka. */
   dijeda = false; /** Dimatikan alat ukur supaya tab yang tersembunyi tidak menghentikan pengukuran. */ bisaJeda = true; private mintaJeda = false; private kunciLagi = false;
 
@@ -47,7 +51,7 @@ export class Game implements Tuan {
     this.chickens = new Chickens(this.scene, [[-30, -34.5], [2, -56], [20, -38], [-71, -42]]);
     this.cats = new Cats(this.scene, [[-24.6, -38.2], [-3.4, -28.6]]);
     this.ball = new Ball(this.scene, (east) => this.goal(east));
-    this.hud = new Hud(); this.hud.lepasMouse = () => this.input.lepas();
+    this.hud = new Hud(); this.hud.lepasMouse = () => this.input.lepas(); this.hud.isi = (t) => sebut(t, this.s.aku);
     const cone = part(this.marker, new THREE.ConeGeometry(0.28, 0.5, 4), 0xf7c93e, 0, 0, 0); cone.rotation.x = Math.PI; cone.castShadow = false; this.scene.add(this.marker);
     this.setupNpcs(); this.setupSpots();
     this.input.saatLepas = () => { if (this.hud.started && !this.dijeda) this.mintaJeda = this.kunciLagi = true; };
@@ -58,7 +62,7 @@ export class Game implements Tuan {
 
   // ---------- simpan, muat, jeda ----------
   get aman() { return this.hud.started && !this.hud.blocking && !this.busyPose; }
-  mulai(k: Kaleng, d: Simpanan | null) {
+  mulai(k: Kaleng, d: Simpanan | null, aku?: Aku) {
     const p = this.player, bebas = (q: Letak) => !pointBlocked(q.x, walkHeight(q.x, q.z) + 0.5, q.z);
     this.kaleng = k;
     if (d) {
@@ -68,7 +72,8 @@ export class Game implements Tuan {
       if (bebas(d.pemain)) { p.teleport(d.pemain.x, d.pemain.z); p.yaw = d.pemain.yaw; if (d.naik) p.toggleBike(); }
       this.input.yaw = p.yaw + Math.PI;
     }
-    this.menu.tutup(); this.hud.mulai(); this.input.aktif = true;
+    if (aku) this.s.aku = { ...aku };
+    p.char.pakai(this.s.aku); this.menu.tutup(); this.hud.mulai(); this.input.aktif = true;
     this.simpanOtomatis();
     if (babKini(this.s) === this.s.bab || !babKini(this.s)) this.hud.toast(ringkas(this.s).tugas, 3.5);
   }
@@ -81,7 +86,7 @@ export class Game implements Tuan {
     this.sejakSimpan = 0; this.tanda = this.tandaKini();
     return ok;
   }
-  private tandaKini() { const s = this.s; return `${JSON.stringify([s.misi, s.tamat, s.lacak, s.bab])}/${s.day}/${this.penanda?.x},${this.penanda?.z}`; }
+  private tandaKini() { const s = this.s; return `${JSON.stringify([s.aku, s.misi, s.tamat, s.lacak, s.bab])}/${s.day}/${this.penanda?.x},${this.penanda?.z}`; }
   private simpanOtomatis() {
     if (!this.kaleng || !this.aman) return; // di tengah dialog atau minigame: simpanan terakhir yang dipakai
     if (this.simpan()) { this.gagal = false; this.hud.tersimpan(); }
@@ -92,6 +97,9 @@ export class Game implements Tuan {
     return { dasar: this.hud.petaBesar, tugas: q.tugas, pemain: { x: p.pos.x, z: p.pos.z, yaw: p.yaw }, tujuan: q.di, sepeda: p.riding ? null : { x: b.x, z: b.z }, penanda: this.penanda };
   }
   tandai(p: P2 | null) { this.penanda = p; }
+  panggung(a: Aku, bingkai: HTMLElement) { this.tutupPanggung(); return (this.cermin = new Panggung(a, bingkai)); }
+  tutupPanggung() { this.cermin?.tutup(); this.cermin = null; }
+  gantiAku(a: Aku) { this.s.aku = { ...a }; this.player.char.pakai(a); }
   lacak(id: string) { this.s.lacak = id; }
   private jeda(buka: 'jeda' | 'peta' | 'buku' = 'jeda') {
     this.mintaJeda = false; this.dijeda = true; this.kunciLagi ||= this.input.terkunci;
@@ -278,6 +286,7 @@ export class Game implements Tuan {
 
   step(dt: number) {
     const { s, hud, input, player: p } = this;
+    if (this.cermin) return this.cermin.update(dt);
     if (this.dijeda) return;
     // layar yang sedang memudar tidak bisa dijeda, jadi permintaannya ditunggu
     if (hud.started && this.bisaJeda && !hud.busyFade && (this.mintaJeda || input.hit('jeda'))) return this.jeda();
