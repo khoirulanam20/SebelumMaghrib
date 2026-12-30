@@ -11,29 +11,28 @@ import * as V from './tumbuhan';
 const wind = { value: 0 };
 const noise = (x: number, z: number) => Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11 + Math.sin(x * 0.07));
 
-/** Tekstur sapuan kuas untuk tanah: saluran merah untuk rumput, hijau untuk tanah dan pasir. Nilainya di sekitar abu-abu tengah. */
+/** Tekstur butiran untuk tanah: saluran merah berisi helai rumput halus, saluran hijau berisi butir tanah dan kerikil. Nilainya di sekitar abu-abu tengah. */
 function sapuan() {
   const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
-  const g = c.getContext('2d')!, r = rng(91);
-  g.fillStyle = 'rgb(128,128,0)'; g.fillRect(0, 0, N, N);
-  g.globalCompositeOperation = 'lighter';
-  const ulang = (x: number, y: number, fn: (x: number, y: number) => void) => { for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) fn(x + dx, y + dy); };
-  // rumput: goresan pendek miring, terang dan gelap
-  for (let i = 0; i < 900; i++) {
-    const x = r() * N, y = r() * N, l = 16 + r() * 34, a = -1.2 + r() * 0.7, v = Math.floor(8 + r() * 44), terang = r() < 0.55;
-    g.globalCompositeOperation = terang ? 'lighter' : 'difference'; g.strokeStyle = `rgb(${v},0,0)`; g.lineWidth = 3 + r() * 6; g.lineCap = 'round';
+  const g = c.getContext('2d')!, r = rng(91), img = g.createImageData(N, N);
+  for (let i = 0; i < N * N; i++) { img.data[i * 4] = 128 + (r() - 0.5) * 26; img.data[i * 4 + 1] = 128 + (r() - 0.5) * 44; img.data[i * 4 + 2] = 0; img.data[i * 4 + 3] = 255; }
+  g.putImageData(img, 0, 0);
+  const ulang = (x: number, y: number, fn: (x: number, y: number) => void) => { for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) if (x + dx > -40 && x + dx < N + 40 && y + dy > -40 && y + dy < N + 40) fn(x + dx, y + dy); };
+  // rumput: ribuan helai pendek, sebagian besar tegak
+  for (let i = 0; i < 7000; i++) {
+    const x = r() * N, y = r() * N, l = 5 + r() * 12, a = -1.57 + (r() - 0.5) * 1.5, v = Math.floor(10 + r() * 50);
+    g.globalCompositeOperation = r() < 0.5 ? 'lighter' : 'difference'; g.strokeStyle = `rgb(${v},0,0)`; g.lineWidth = 0.8 + r() * 1.1; g.lineCap = 'round';
     ulang(x, y, (px, py) => { g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); g.stroke(); });
   }
-  // tanah: bercak lembut dan kerikil
-  for (let i = 0; i < 260; i++) {
-    const x = r() * N, y = r() * N, rad = 8 + r() * 34, v = Math.floor(8 + r() * 30), terang = r() < 0.5;
-    g.globalCompositeOperation = terang ? 'lighter' : 'difference'; g.fillStyle = `rgba(0,${v},0,0.8)`;
+  // tanah: bercak lembap, kerikil, dan retakan halus
+  for (let i = 0; i < 300; i++) {
+    const x = r() * N, y = r() * N, rad = 6 + r() * 30, v = Math.floor(5 + r() * 16);
+    g.globalCompositeOperation = r() < 0.5 ? 'lighter' : 'difference'; g.fillStyle = `rgba(0,${v},0,0.7)`;
     ulang(x, y, (px, py) => { g.beginPath(); g.ellipse(px, py, rad, rad * (0.5 + r() * 0.4), r() * 3, 0, 6.3); g.fill(); });
   }
-  for (let i = 0; i < 420; i++) {
-    const x = r() * N, y = r() * N, v = Math.floor(30 + r() * 50);
-    g.globalCompositeOperation = r() < 0.6 ? 'difference' : 'lighter'; g.fillStyle = `rgb(0,${v},0)`;
-    ulang(x, y, (px, py) => { g.beginPath(); g.arc(px, py, 1.5 + r() * 2.5, 0, 6.3); g.fill(); });
+  for (let i = 0; i < 900; i++) {
+    const x = r() * N, y = r() * N, v = Math.floor(25 + r() * 60), rad = 1 + r() * 3;
+    ulang(x, y, (px, py) => { g.globalCompositeOperation = 'difference'; g.fillStyle = `rgb(0,${v},0)`; g.beginPath(); g.arc(px + 0.6, py + 0.8, rad, 0, 6.3); g.fill(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgb(0,${v},0)`; g.beginPath(); g.arc(px, py, rad * 0.8, 0, 6.3); g.fill(); });
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace;
   return t;
@@ -45,8 +44,8 @@ function terrain() {
   const g = new THREE.PlaneGeometry(w, d, w, d);
   g.rotateX(-Math.PI / 2); g.translate((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-  const grassA = new THREE.Color(0x8fbb58), grassB = new THREE.Color(0x76a64c), grassC = new THREE.Color(0xa9c765), sand = new THREE.Color(0xdcbd80), mud = new THREE.Color(0x86633f),
-    dike = new THREE.Color(0x93b950), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xd6b27a), yardB = new THREE.Color(0xc79f68), field = new THREE.Color(0xa9bd66);
+  const grassA = new THREE.Color(0x7fa64e), grassB = new THREE.Color(0x678f43), grassC = new THREE.Color(0x9ab25c), sand = new THREE.Color(0xd0b98c), mud = new THREE.Color(0x7a5c3d),
+    dike = new THREE.Color(0x86a84c), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xc8a87a), yardB = new THREE.Color(0xb39068), field = new THREE.Color(0x9cae60);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), y = L.terrainHeight(x, z), pc = L.paddyCell(x, z);
     p.setY(i, y);
@@ -77,10 +76,10 @@ function terrain() {
     sh.uniforms.uKuas = kuas;
     sh.vertexShader = 'varying vec3 vDunia;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDunia = position;');
     sh.fragmentShader = 'varying vec3 vDunia; uniform sampler2D uKuas;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      vec2 kd = texture2D(uKuas, vDunia.xz * 0.085).rg, kj = texture2D(uKuas, vDunia.zx * 0.021 + 0.37).rg;
+      vec2 kd = texture2D(uKuas, vDunia.xz * 0.31).rg, kj = texture2D(uKuas, vDunia.zx * 0.037 + 0.37).rg;
       float hijau = smoothstep(0.0, 0.12, diffuseColor.g - diffuseColor.r);
       float k = mix(kd.g, kd.r, hijau) - 0.5, kb = mix(kj.g, kj.r, hijau) - 0.5;
-      diffuseColor.rgb *= 1.0 + k * mix(0.55, 0.75, hijau) + kb * 0.5;`);
+      diffuseColor.rgb *= 1.0 + k * mix(0.75, 0.95, hijau) + kb * mix(0.5, 0.7, hijau);`);
   };
   for (let i = 0; i < ix.count; i += 3) {
     const v = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)], x = v.reduce((s, q) => s + p.getX(q), 0) / 3, z = v.reduce((s, q) => s + p.getZ(q), 0) / 3;
@@ -109,9 +108,13 @@ function sway(mat: THREE.Material, amount: number) {
 function tuft(blades: number, h: number, w: number, spread: number) {
   const pos: number[] = [], nor: number[] = [], col: number[] = [];
   for (let i = 0; i < blades; i++) {
-    const a = (i / blades) * 6.28, x = Math.cos(a) * spread * 0.4, z = Math.sin(a) * spread * 0.4, tx = Math.cos(a) * spread, tz = Math.sin(a) * spread, px = -Math.sin(a) * w, pz = Math.cos(a) * w;
-    pos.push(x - px, 0, z - pz, x + px, 0, z + pz, tx, h, tz);
-    nor.push(0, 1, 0, 0, 1, 0, 0, 1, 0); col.push(0.62, 0.72, 0.55, 0.62, 0.72, 0.55, 1.12, 1.1, 0.9);
+    // helai melengkung ke luar: pangkal, tengah, ujung
+    const a = (i / blades) * 6.28 + Math.sin(i * 7.3) * 0.5, tinggi = h * (0.65 + 0.35 * Math.abs(Math.sin(i * 3.1))), cx = Math.cos(a), cz = Math.sin(a), px = -cz * w, pz = cx * w;
+    const x = cx * spread * 0.35, z = cz * spread * 0.35, mx = cx * spread * 0.6, mz = cz * spread * 0.6, tx = cx * spread * 1.15, tz = cz * spread * 1.15, my = tinggi * 0.6;
+    pos.push(x - px, 0, z - pz, x + px, 0, z + pz, mx + px * 0.7, my, mz + pz * 0.7, x - px, 0, z - pz, mx + px * 0.7, my, mz + pz * 0.7, mx - px * 0.7, my, mz - pz * 0.7, mx - px * 0.7, my, mz - pz * 0.7, mx + px * 0.7, my, mz + pz * 0.7, tx, tinggi, tz);
+    for (let k = 0; k < 9; k++) nor.push(0, 1, 0);
+    const d = [0.5, 0.6, 0.45], m = [0.85, 0.92, 0.7], t = [1.15, 1.12, 0.85];
+    col.push(...d, ...d, ...m, ...d, ...m, ...m, ...m, ...m, ...t);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -145,22 +148,25 @@ export function buildWorld(scene: THREE.Scene) {
   for (const [x, z, w, d] of [[110, T.minZ - 200, 1400, 400], [110, T.maxZ + 200, 1400, 400], [T.minX - 230, 0, 460, 260], [T.maxX + 230, 0, 460, 260]]) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), outer); m.position.set(x, -0.02, z); scene.add(m);
   }
-  const water = new THREE.MeshToonMaterial({ color: 0x3fa9c9, transparent: true, opacity: 0.8 });
+  const water = new THREE.MeshToonMaterial({ color: 0x2f7f8c, transparent: true, opacity: 0.72 });
   water.onBeforeCompile = (s) => {
     s.uniforms.uWind = wind;
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position,1.)).xyz;');
     s.fragmentShader = 'varying vec3 vW; uniform float uWind;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      // riak memanjang searah arus, ditambah kilau kecil yang berkedip
-      float w = sin(vW.x*2.3 + sin(vW.z*.55+uWind*.7)*1.6) * sin(vW.z*.42 - uWind*1.3 + sin(vW.x*.9)*1.1);
-      float w2 = sin(vW.x*5.1 - uWind*.9 + sin(vW.z*1.3)*2.) * sin(vW.z*1.9 - uWind*2.1);
-      diffuseColor.rgb *= 1. + .1 * sin(vW.x*.6 + vW.z*.23 + uWind*.4);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8,.95,1.), smoothstep(.86,.93,w) * .85);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), smoothstep(.93,.97,w2) * .7);
-      diffuseColor.a = mix(diffuseColor.a, .95, smoothstep(.86,.93,w));`);
+      // permukaan beriak: makin landai sudut pandangnya, makin banyak langit yang terpantul
+      vec3 V = normalize(cameraPosition - vW); vec2 q = vW.xz; float t = uWind;
+      float dx = .09*cos(q.x*1.9 + t*1.1 + sin(q.y*.7)*1.3) + .06*cos(q.x*4.3 - t*1.7 + q.y*1.1) + .035*cos(q.x*9.1 + q.y*3.3 + t*2.3);
+      float dz = .09*cos(q.y*1.3 - t*1.4 + sin(q.x*.9)*1.1) + .06*cos(q.y*3.7 + t*1.2 - q.x*1.7) + .035*cos(q.y*8.3 - q.x*2.9 - t*2.1);
+      vec3 N = normalize(vec3(dx, 1., dz));
+      float fres = pow(1. - max(dot(N, V), 0.), 4.);
+      diffuseColor.rgb *= .85 + 1.2 * (dx + dz);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.52, .72, .88), clamp(fres * 1.1 + .05, 0., .62));
+      diffuseColor.rgb += vec3(1., .97, .88) * smoothstep(.988, .998, dot(reflect(-V, N), normalize(vec3(.45, .72, .3)))) * .55;
+      diffuseColor.a = mix(diffuseColor.a, .93, clamp(fres * 1.4, 0., 1.));`);
   };
   const river = new THREE.Mesh(new THREE.PlaneGeometry(36, 260).rotateX(-Math.PI / 2), water);
   river.position.set(72, L.RIVER_WATER, 0); scene.add(river);
-  const pw = water.clone(); pw.onBeforeCompile = water.onBeforeCompile; pw.color.set(0x86bdb0); pw.opacity = 0.55;
+  const pw = water.clone(); pw.onBeforeCompile = water.onBeforeCompile; pw.color.set(0x6f8f74); pw.opacity = 0.5;
   for (const p of L.PADDIES) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(p.nx * L.CELL, p.nz * L.CELL).rotateX(-Math.PI / 2), pw);
     m.position.set(p.x0 + (p.nx * L.CELL) / 2 + 0.5, L.PADDY_WATER, p.z0 + (p.nz * L.CELL) / 2 + 0.5); scene.add(m);
@@ -319,7 +325,7 @@ export function buildWorld(scene: THREE.Scene) {
     if (Math.abs(x - L.riverX(z)) < 15 || dekatSawah(x, z, 2.5) || L.keSaluran(x, z) < 4.5 || noise(x * 0.6, z * 0.6 + 30) > 0.72) n++, grass.push([x, 0, z, 2.1 + r() * 1.1]);
   }
   for (let i = 0, n = 0; i < 6000 && n < 260; i++) { const x = -112 + r() * 302, z = -110 + r() * 220; if (noise(x * 0.9 - 20, z * 0.8) > 0.35 && bebas(x, z, 0.6) && L.tepiJalan(x, z) > 1.6) { V.bunga(b, x, z, i); n++; } }
-  scatter(scene, tuft(5, 0.34, 0.035, 0.16), grass, [0x86b24f, 0xa3c263, 0x6f9c48], 0.25);
+  scatter(scene, tuft(7, 0.3, 0.022, 0.13), grass, [0x7a9f48, 0x93ad58, 0x66893f, 0xa3a85c], 0.22);
 
   const rice: typeof grass = [], gold: typeof grass = [];
   // sawah kampung: padi mengikuti petak, petak kepiting dibiarkan berair saja

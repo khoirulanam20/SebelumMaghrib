@@ -4,6 +4,7 @@ import { BUDI, HOUSES, JALUR, LURUS, MELATI, POTONGAN, SELOKAN, TEMPAT, TUTUP, d
 import { terdekat } from './jalur.ts';
 import * as P from './props';
 import { simpang } from './jalan';
+import { bush, rumpun, tree } from './tumbuhan';
 
 /** Kabel melengkung di antara dua titik. */
 function cable(a: THREE.Vector3, b: THREE.Vector3, sag: number) {
@@ -40,9 +41,9 @@ function house(b: Builder, h: HouseDef, i: number) {
     if (i % 2 === 1 && ok(-5.2, -1.6)) { b.prop('pompa', -5.2, 0, -1.6, 0.4); b.collide(1.3, 1.3, -5.2, -1.6, 0.9); }
     if (i % 4 === 2 && ok(5.3, -2.4)) { b.prop('toren', 5.3, 0, -2.4); b.collide(1.3, 1.3, 5.3, -2.4, 4.6); }
     if (i % 3 === 2 && ok(-4.3, 1.2)) b.prop('sepeda', -4.3, 0, 1.2, 0.3);
-    if (ok(-4.4, 3.2)) b.prop('semak', -4.4, 0, 3.2, i, 1.1);
-    if (ok(4.7, 2.9)) b.prop(i % 2 ? 'semak_bunga' : 'semak', 4.7, 0, 2.9, i * 2, 1.05);
-    if (ok(4.3, -2.6)) b.prop('semak', 4.3, 0, -2.6, i * 3, 1.2);
+    if (ok(-4.4, 3.2)) bush(b, -4.4, 3.2, i * 4 + 1);
+    if (ok(4.7, 2.9)) bush(b, 4.7, 2.9, i % 2 ? i * 4 : i * 4 + 2);
+    if (ok(4.3, -2.6)) bush(b, 4.3, -2.6, i * 4 + 3);
   });
 }
 
@@ -68,7 +69,7 @@ function kaveling(b: Builder) {
         if (jenis === 1) {
           const rot = -Math.atan2(c.z - a.z, c.x - a.x);
           b.prop(k % 2 ? 'tembok2' : 'tembok', x, 0, z, rot); b.at(x, 0, z, rot, () => b.collide(L, 0.26, 0, 0, 1.05)); ujung = c;
-        } else if (jenis === 3) for (const t of [0.25, 0.75]) b.prop(k % 2 ? 'semak' : 'semak_bunga', a.x + (c.x - a.x) * t, 0, a.z + (c.z - a.z) * t, k * 2.3 + t, 1.15);
+        } else if (jenis === 3) for (const t of [0.25, 0.75]) bush(b, a.x + (c.x - a.x) * t, a.z + (c.z - a.z) * t, k % 2 ? k * 4 + 1 : k * 4);
         else fence(b, jenis === 0 ? BAMBU : ['pagar_kayu'], a.x, a.z, c.x, c.z);
       }
       if (ujung) b.prop('tembok_ujung', ujung.x, 0, ujung.z);
@@ -85,7 +86,7 @@ function kaveling(b: Builder) {
   // penanda di belokan: pohon besar di sisi luar tikungan
   for (const [s, o] of [[30, -1], [84, 1], [103, -1], [122, 1], [141, -1]]) {
     const p = padaJalan(MELATI, s, o * (MELATI.lebar / 2 + 3.4)); if (!kosong(p.x, p.z, 1.6)) continue;
-    b.prop('pohon', p.x, 0, p.z, s, 1.55); b.at(p.x, 0, p.z, 0, () => b.collide(0.85, 0.85, 0, 0, 2));
+    tree(b, p.x, p.z, Math.round(s) * 4 + (Math.round(s) % 2), 1.5);
   }
 }
 
@@ -105,7 +106,7 @@ function yardBudi(b: Builder) {
   pots.forEach(([n, x, z, s], i) => b.prop(n, x, 0.02, z, i * 1.7, s));
   b.prop('jemuran', -16.9, 0, -42.4, Math.PI / 2); b.at(-16.9, 0, -42.4, 0, () => { b.collide(0.2, 0.2, 0, -1.3, 1.8); b.collide(0.2, 0.2, 0, 1.3, 1.8); });
   const plants: [number, number, number][] = [[-28.2, -38, 1], [-27.7, -37.7, 0.8], [-16, -37.9, 1], [-28.2, -41.5, 1.2], [-28.1, -44, 1], [-15.9, -45, 1.1], [-34.8, -37.6, 1.1], [-33.6, -37.8, 0.9], [-31.2, -37.7, 1], [-13.4, -37.7, 1], [-24.4, -30.7, 0.9], [-19.7, -30.6, 1], [-33, -30.4, 1.1], [-14.6, -30.5, 1]];
-  plants.forEach(([x, z, s], i) => b.prop(i % 3 === 1 ? 'semak_bunga' : 'semak', x, 0, z, i * 2.1, s));
+  plants.forEach(([x, z], i) => bush(b, x, z, i % 3 === 1 ? i * 4 : i * 4 + 1));
 }
 
 /** Rumput liar, pohon, tiang listrik, dan perabot di sepanjang Gang Melati. */
@@ -114,11 +115,11 @@ function street(b: Builder) {
   for (let i = 0; i < 300; i++) {
     const s = 5 + ((i * 7.31) % (j.panjang - 10)), sisi = [-h - 0.92, -h - 0.38, h + 1.12, h + 1.5][i % 4] + Math.sin(i * 3.7) * 0.06, q = padaJalan(j, s, sisi);
     if (simpang(j, q.x, q.z, 1) || pintu.some((d) => Math.hypot(d.x - q.x, d.z - q.z) < 2.4) || (sisi > 0 && TUTUP.some(([t, w]) => Math.abs(t - s) < w + 0.4))) continue;
-    b.prop('rumput', q.x, 0, q.z, i, 0.75 + (i % 4) * 0.18);
+    rumpun(b, q.x, q.z, i, 0.75 + (i % 4) * 0.18);
   }
   const kosong = (x: number, z: number, m: number) => tepiJalan(x, z) > m && !tertutup(x, z, m);
   const trees: [number, number, number][] = [[-28.2, -29.6, 1], [-16.2, -39.3, 0.85], [-31.6, -40.2, 1.05], [-67, -39.5, 1.05], [-49, -29, 1], [-84, -28.5, 0.95], [2.6, -28.6, 0.95], [-12.6, -40.6, 0.8], [18, -39.8, 1.05], [36, -39.6, 0.95], [20, -28.4, 0.9], [52, -29, 1.05], [-33.5, -14, 1], [3.8, -16.5, 0.9]];
-  trees.forEach(([x, z, s], i) => { if (!kosong(x, z, 1.2)) return; b.prop('pohon', x, 0, z, i * 1.7, s); b.at(x, 0, z, 0, () => b.collide(0.55 * s, 0.55 * s, 0, 0, 2)); });
+  trees.forEach(([x, z, s], i) => { if (!kosong(x, z, 1.2)) return; tree(b, x, z, i * 4 + (i % 2), s); });
 
   // tiang listrik di sisi tanpa selokan, kabelnya mengikuti lengkung gang
   const wires: THREE.BufferGeometry[] = [], poles: ReturnType<typeof padaJalan>[] = [];

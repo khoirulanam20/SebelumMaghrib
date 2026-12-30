@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { Game } from './game/game';
 import { loadAssets } from './core/assets';
 import { Culling } from './render/culling';
+import { Efek } from './render/efek';
+import { KUALITAS, Penjaga, bacaTingkat, type Tingkat } from './render/kualitas';
 
 const loading = document.getElementById('loading')!, bar = loading.querySelector('i')!;
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -12,7 +14,7 @@ await Promise.all([loadAssets((t) => (bar.style.width = `${t * 100}%`)), ...['60
   loading.querySelector('p')!.textContent = 'Gagal memuat game. Coba muat ulang halaman ini.';
   throw err;
 });
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', outputBufferType: THREE.HalfFloatType });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const query = new URLSearchParams(location.search);
@@ -23,18 +25,22 @@ if (import.meta.env.DEV && query.has('pratinjau')) {
 
 function start() {
   const game = new Game(canvas), culling = new Culling(game.scene, game.sky.sun, [game.player.char.root, game.player.bike.root]);
+  const efek = new Efek(renderer), pilihan = bacaTingkat(query.get('grafis')); let tingkat: Tingkat = pilihan ?? 'sedang';
   const resize = () => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight, false);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, KUALITAS[tingkat].rasioPiksel)); renderer.setSize(innerWidth, innerHeight, false);
     game.camera.aspect = innerWidth / innerHeight; game.camera.updateProjectionMatrix();
   };
-  addEventListener('resize', resize); resize();
+  const grafis = (t: Tingkat) => { tingkat = t; efek.pasang(KUALITAS[t].efek, KUALITAS[t].pendar); game.sky.pendar = KUALITAS[t].pendar > 0; game.sky.ukuranBayangan(KUALITAS[t].bayangan); resize(); };
+  addEventListener('resize', resize); grafis(tingkat);
+  const penjaga = pilihan ? null : new Penjaga(grafis);
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
-    game.step(Math.min(0.05, Math.max(0.001, (now - last) / 1000))); last = now;
-    culling.update(game.camera); renderer.render(game.scene, game.camera);
+    const dt = (now - last) / 1000; last = now;
+    game.step(Math.min(0.05, Math.max(0.001, dt))); if (document.hasFocus()) penjaga?.catat(dt, tingkat); // browser memperlambat jendela yang tidak aktif
+    efek.update(game.s.hour); culling.update(game.camera); renderer.render(game.scene, game.camera);
   });
   if (import.meta.env.DEV) {
-    Object.assign(window, { game, renderer, culling }); culling.enabled = query.get('occlusion') !== 'mati';
+    Object.assign(window, { game, renderer, culling, efek, grafis }); culling.enabled = query.get('occlusion') !== 'mati';
     if (query.has('ukur') || query.get('occlusion') === 'lihat') void import('./dev/ukur').then((m) => m.ukur(game, renderer, culling, query));
   }
   loading.remove();

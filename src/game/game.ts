@@ -16,7 +16,8 @@ import { HOME_BY, NEED, PRICE, Q, QUESTS, newState, refresh, rupiah } from './st
 
 interface Spot { x: number; z: number; r: number; label: () => string | null; use: () => void }
 interface Npc { c: Villager; x: number; z: number; yaw: number; pose: Pose; path?: P2[]; i: number; wait: number }
-const GAME_MIN_PER_SEC = 1;
+/** Sama dengan RDR 2: satu hari 48 menit, jadi satu jam di game = 2 menit sungguhan. */
+const GAME_MIN_PER_SEC = 24 / 48;
 
 export class Game {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(52, 1, 0.12, 1400);
