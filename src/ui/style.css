@@ -80,3 +80,26 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #menu .kunci-peta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: calc(15px * var(--teks, 1)); } #menu .kunci-peta span { margin-left: auto; }
 #menu .kunci-peta i { width: 13px; height: 13px; border: 2px solid var(--ink); border-radius: 50%; background: var(--sun); } #menu .kunci-peta .penanda { margin-left: 10px; border-radius: 1px; background: var(--blue); transform: rotate(45deg) scale(.85); }
 #menu .peta .kaki { margin: 0; } #menu .peta .kabar { margin: 0 auto 0 0; align-self: center; font-size: calc(15px * var(--teks, 1)); }
+/* Buku Tulis */
+#menu .tulis { height: min(640px, 100%); } #menu .tulis .gulung { flex: 1; margin-top: 10px; }
+#menu .tugas { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; } #menu .tugas button { flex: none; padding: 2px 14px; border-width: 2px; }
+#menu .tugas :is(h3, p) { margin: 0; }
+#menu .bisik { color: #5b4a44; }
+#menu .catatan { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; } #menu .catatan h3 { margin: 0; }
+#menu .tangan { color: #24408e; font-style: italic; transform: rotate(-.6deg); margin: 0 !important; }
+#menu .coretan { flex: none; width: 76px; fill: none; stroke: #24408e; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-4deg); }
+/* cutscene */
+.bar-adegan { position: absolute; left: 0; right: 0; height: 11vh; background: #000; transition: transform .5s; }
+#bar-atas { top: 0; transform: translateY(-101%); } #bar-bawah { bottom: 0; transform: translateY(101%); }
+#hud.adegan .bar-adegan { transform: none; }
+#hud.adegan :is(#quest, #status, #map, #keys, #toast, #kabar, #tersimpan, #prompt) { visibility: hidden; }
+#hud.adegan #dialog { bottom: calc(11vh + 16px); }
+#lewati { position: absolute; right: 24px; bottom: 3.2vh; display: none; align-items: center; gap: 10px; color: #fff; font-size: calc(15px * var(--teks, 1)); }
+#hud.adegan #lewati { display: flex; } #lewati kbd { background: #fff; color: #000; margin: 0 6px 0 2px; }
+#lewati i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(#fff calc(var(--isi, 0) * 1turn), #fff4 0); }
+/* kartu bab dan kabar misi */
+#kartu { position: absolute; left: 7vw; bottom: 30%; color: #fff; opacity: 0; transition: opacity .7s; line-height: 1; }
+#kartu.on { opacity: 1; } #hud:has(#dialog:not([hidden])) #kartu { opacity: 0; } #kartu :is(small, b) { display: block; paint-order: stroke fill; -webkit-text-stroke: 6px var(--ink); }
+#kartu small { font-size: calc(20px * var(--teks, 1)); margin-bottom: 8px; } #kartu b { font-size: clamp(40px, 7vw, 88px); font-weight: 800; color: var(--sun); -webkit-text-stroke-width: 11px; }
+#kabar { position: absolute; left: 18px; top: 112px; padding: 6px 16px 8px; background: var(--blue); color: #fff; border: 3px solid var(--ink); border-radius: 14px; max-width: 340px; opacity: 0; transform: translateX(-20px); transition: opacity .3s, transform .3s; }
+#kabar.on { opacity: 1; transform: none; } #kabar > * { display: block; } #kabar :is(small, span) { font-size: calc(14px * var(--teks, 1)); } #kabar b { font-weight: 800; font-size: calc(20px * var(--teks, 1)); }

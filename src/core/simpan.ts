@@ -1,4 +1,5 @@
-import { Q, newState, type GameState } from '../game/state';
+import { newState, type GameState } from '../game/state';
+import { MISI, babKini, segarkan } from '../game/misi';
 
 // Tiga "kaleng biskuit" tempat progres disimpan. Tanpa Three.js.
 export const KALENG = [1, 2, 3] as const;
@@ -13,13 +14,14 @@ export interface Simpanan {
 }
 export type Isi = { jenis: 'kosong' } | { jenis: 'isi'; data: Simpanan } | { jenis: 'rusak'; sebab: string };
 
-const VERSI = 1;
+const VERSI = 2;
 const kunci = (k: Kaleng) => `bocil.kaleng.${k}`;
-const NAMA_QUEST = Object.fromEntries(Object.entries(Q).map(([nama, n]) => [n, nama])) as Record<number, string>;
+/** Versi 1 menyimpan satu nama quest. Urutannya sama dengan urutan langkah misi utama; `selesai` berarti semuanya tamat. */
+const QUEST_LAMA: Record<string, string | null> = { temuiIbu: 'disuruhIbu', beliGaram: 'disuruhIbu', antarGaram: 'disuruhIbu', temuiUdin: 'anakLapangan', cetakGol: 'anakLapangan', laporUdin: 'anakLapangan', temuiSiti: 'masakMasakan', cariBahan: 'masakMasakan', masak: 'masakMasakan', beliMainan: 'mobilBalap', pamer: 'mobilBalap', selesai: null };
+const UTAMA_LAMA = ['disuruhIbu', 'anakLapangan', 'masakMasakan', 'mobilBalap'];
 
 export function simpan(k: Kaleng, d: Simpanan): boolean {
-  // quest disimpan sebagai nama, jadi simpanan lama tetap cocok kalau urutan quest berubah
-  try { localStorage.setItem(kunci(k), JSON.stringify({ versi: VERSI, ...d, s: { ...d.s, quest: NAMA_QUEST[d.s.quest] } })); return true; } catch { return false; }
+  try { localStorage.setItem(kunci(k), JSON.stringify({ versi: VERSI, ...d })); return true; } catch { return false; }
 }
 export function hapus(k: Kaleng) { try { localStorage.removeItem(kunci(k)); } catch { /* penyimpanan diblokir: memang tidak ada isinya */ } }
 
@@ -31,7 +33,7 @@ export function buka(k: Kaleng): Isi {
     const d = JSON.parse(teks);
     if (typeof d.versi !== 'number') throw 0;
     if (d.versi > VERSI) return { jenis: 'rusak', sebab: 'Dibuat oleh versi game yang lebih baru' };
-    return { jenis: 'isi', data: { waktu: angka(d.waktu), lama: angka(d.lama), s: bacaState(d.s), pemain: letak(d.pemain), sepeda: letak(d.sepeda), naik: d.naik === true, penanda: d.penanda ? { x: angka(d.penanda.x), z: angka(d.penanda.z) } : null } };
+    return { jenis: 'isi', data: { waktu: angka(d.waktu), lama: angka(d.lama), s: bacaState(d.s, d.versi), pemain: letak(d.pemain), sepeda: letak(d.sepeda), naik: d.naik === true, penanda: d.penanda ? { x: angka(d.penanda.x), z: angka(d.penanda.z) } : null } };
   } catch { return { jenis: 'rusak', sebab: 'Isinya rusak dan tidak bisa dibaca' }; }
 }
 /** Kaleng yang terakhir dimainkan. */
@@ -44,14 +46,26 @@ export function terakhir(): { k: Kaleng; data: Simpanan } | null {
 function angka(v: unknown): number { if (typeof v !== 'number' || !Number.isFinite(v)) throw 0; return v; }
 const letak = (v: Letak): Letak => ({ x: angka(v.x), z: angka(v.z), yaw: angka(v.yaw) });
 /** Isian yang belum ada di simpanan lama memakai nilai awal; isian yang salah jenis dianggap rusak. */
-function bacaState(d: Record<string, unknown>): GameState {
-  const s = newState() as unknown as Record<string, unknown>;
+function bacaState(d: Record<string, unknown>, versi: number): GameState {
+  const awal = newState(), s = awal as unknown as Record<string, unknown>;
   for (const k of Object.keys(s)) {
-    if (k === 'quest' || !(k in d)) continue;
+    if (k === 'misi' || k === 'tamat' || !(k in d)) continue;
     if (typeof d[k] !== typeof s[k] || (typeof d[k] === 'number' && !(angka(d[k]) >= 0))) throw 0;
     s[k] = d[k];
   }
-  if (typeof d.quest !== 'string' || !Object.hasOwn(Q, d.quest)) throw 0;
-  s.quest = Q[d.quest as keyof typeof Q];
-  return s as unknown as GameState;
+  awal.misi = {};
+  if (versi < 2) {
+    if (typeof d.quest !== 'string' || !Object.hasOwn(QUEST_LAMA, d.quest)) throw 0;
+    const m = QUEST_LAMA[d.quest];
+    for (const id of UTAMA_LAMA) { if (id === m) break; awal.tamat[id] = awal.day; }
+    if (m) awal.misi[m] = d.quest;
+    segarkan(awal); awal.bab = babKini(awal) ?? ''; // pemain lama tidak perlu melihat pembukaan lagi
+    return awal;
+  }
+  const isi = (v: unknown) => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw 0; return Object.entries(v); };
+  for (const [id, hari] of isi(d.tamat)) if (Object.hasOwn(MISI, id)) awal.tamat[id] = angka(hari);
+  // langkah yang sudah tidak ada: ulangi misinya dari awal, daripada kalengnya tidak bisa dibuka
+  for (const [id, l] of isi(d.misi)) if (Object.hasOwn(MISI, id) && !(id in awal.tamat)) awal.misi[id] = typeof l === 'string' && Object.hasOwn(MISI[id].langkah, l) ? l : Object.keys(MISI[id].langkah)[0];
+  segarkan(awal);
+  return awal;
 }

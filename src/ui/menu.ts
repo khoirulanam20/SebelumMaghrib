@@ -1,6 +1,8 @@
 import { KALENG, buka, hapus, terakhir, type Kaleng, type Simpanan } from '../core/simpan';
 import { BAWAAN, NAMA_AKSI, UKURAN_TEKS, bolehDipakai, pasangTombol, setelan, tulisanTombol, ubah, type Aksi, type Setelan } from '../core/setelan';
-import { QUESTS, rupiah } from '../game/state';
+import { rupiah, type GameState } from '../game/state';
+import { MISI, berjalan, langkah, ringkas, tawaran, type Tokoh } from '../game/misi';
+import { coretan } from './coretan';
 import { sfx } from '../core/audio';
 import type { P2 } from '../world/layout';
 import { Peta, type DataPeta } from './peta';
@@ -14,6 +16,8 @@ export interface Tuan {
   readonly aman: boolean;
   dataPeta(): DataPeta;
   tandai(p: P2 | null): void;
+  readonly s: GameState;
+  lacak(id: string): void;
 }
 
 type Anak = Node | string;
@@ -66,7 +70,7 @@ export class Menu {
   utama() {
     const t = terakhir(), ini = () => this.utama(), isi = el('div', 'judul');
     const h = el('h1'); h.append('Bocil', el('br'), 'Simulator'); isi.append(h, el('p', '', 'Liburan sekolah, awal 2000-an. Uang jajan pas-pasan, kampung luas, dan magrib harus sudah di rumah.'));
-    if (t) isi.append(tombol('Lanjutkan', () => this.g.mulai(t.k, t.data), 'pokok'), el('small', '', `Kaleng ${t.k} · Hari ${t.data.s.day} · ${QUESTS[t.data.s.quest].title}`));
+    if (t) isi.append(tombol('Lanjutkan', () => this.g.mulai(t.k, t.data), 'pokok'), el('small', '', `Kaleng ${t.k} · Hari ${t.data.s.day} · ${ringkas(t.data.s).judul}`));
     isi.append(tombol('Main Baru', () => this.kaleng('baru', ini), t ? '' : 'pokok'));
     if (KALENG.some((k) => buka(k).jenis !== 'kosong')) isi.append(tombol('Pilih Kaleng', () => this.kaleng('muat', ini)));
     isi.append(tombol('Setelan', () => this.setelan(ini)), tombol('Kredit', () => this.kredit(ini)));
@@ -82,7 +86,7 @@ export class Menu {
       this.tanya(aman ? 'Progres gagal disimpan. Tetap keluar?' : 'Yang sedang berjalan belum tersimpan. Kamu akan kembali ke simpanan terakhir. Tetap keluar?', 'Keluar', () => location.reload(), ini);
     };
     const lanjut = () => this.g.lanjut();
-    const h = el('section', 'buku kecil', el('h2', '', 'Istirahat Dulu'), el('div', 'daftar', tombol('Lanjut', lanjut, 'pokok'), tombol('Peta', () => this.peta(ini)), s, tombol('Setelan', () => this.setelan(ini)), tombol('Keluar ke Menu', keluar)), kabar);
+    const h = el('section', 'buku kecil', el('h2', '', 'Istirahat Dulu'), el('div', 'daftar', tombol('Lanjut', lanjut, 'pokok'), tombol('Peta', () => this.peta(ini)), tombol('Buku Tulis', () => this.buku(ini)), s, tombol('Setelan', () => this.setelan(ini)), tombol('Keluar ke Menu', keluar)), kabar);
     h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Jeda'); this.tampil(h, lanjut);
   }
 
@@ -110,12 +114,37 @@ export class Menu {
     };
   }
 
+  /** Buku Tulis: tugas yang berjalan dan catatan yang terisi sendiri setelah misi tamat. */
+  buku(balik: () => void = () => this.g.lanjut(), lembar: 'tugas' | 'catatan' = 'tugas') {
+    this.dibuka = performance.now();
+    const s = this.g.s, isi = el('div', 'gulung'), pilih = el('div', 'pilih');
+    pilih.setAttribute('role', 'group'); pilih.setAttribute('aria-label', 'Lembar buku');
+    for (const [k, t] of [['tugas', 'Tugas'], ['catatan', 'Catatan']] as const) { const b = tombol(t, () => this.buku(balik, k)); b.setAttribute('aria-pressed', String(k === lembar)); pilih.append(b); }
+    if (lembar === 'tugas') {
+      const semua = berjalan(s), dilacak = semua[0];
+      for (const id of semua) {
+        const m = MISI[id], b = tombol(id === dilacak ? 'Dilacak' : 'Lacak', () => { this.g.lacak(id); this.buku(balik); }); b.setAttribute('aria-pressed', String(id === dilacak)); b.setAttribute('aria-label', `Lacak ${m.judul}`);
+        isi.append(el('div', 'tugas', el('div', '', el('h3', '', m.judul), el('small', '', m.bab ? 'Cerita utama' : 'Sampingan'), el('p', '', langkah(s, id)!.tugas(s))), b));
+      }
+      if (!semua.length) isi.append(el('p', '', 'Tidak ada tugas. Main sepuasnya!'));
+      const minta = (['Ibu', 'Udin', 'Siti', 'Bu Tini', 'Pak RT'] as Tokoh[]).filter((t) => tawaran(s, t));
+      if (minta.length) isi.append(el('p', 'bisik', `${minta.join(' dan ')} sepertinya butuh bantuan. Coba disapa.`));
+    } else {
+      const c = Object.entries(s.tamat).reverse();
+      for (const [id, hari] of c) isi.append(el('article', 'catatan', coretan(MISI[id].gambar), el('div', '', el('h3', '', `Hari ${hari}: ${MISI[id].judul}`), el('p', 'tangan', MISI[id].catatan))));
+      if (!c.length) isi.append(el('p', 'tangan', 'Masih kosong. Nanti kuisi kalau ada yang seru.'));
+    }
+    const h = this.halaman('Buku Tulis', balik, pilih, isi); h.classList.add('tulis');
+    this.tampil(h, balik, pilih.children[lembar === 'tugas' ? 0 : 1] as HTMLElement);
+    this.khusus = (e) => { if (e.code !== setelan.tombol.buku) return false; if (!e.repeat) balik(); return true; };
+  }
+
   private kaleng(mode: 'baru' | 'muat', balik: () => void) {
     const ini = () => this.kaleng(mode, balik), rak = el('div', 'rak');
     for (const k of KALENG) {
       const i = buka(k), d = i.jenis === 'isi' ? i.data : null;
       const teks = el('span', '', el('b', '', `Kaleng ${k}`));
-      if (d) teks.append(el('span', '', `Hari ${d.s.day} · ${QUESTS[d.s.quest].title} · ${rupiah(d.s.money)}`), el('small', '', `Main ${lamaMain(d.lama)} · ${tanggal(d.waktu)}`));
+      if (d) teks.append(el('span', '', `Hari ${d.s.day} · ${ringkas(d.s).judul} · ${rupiah(d.s.money)}`), el('small', '', `Main ${lamaMain(d.lama)} · ${tanggal(d.waktu)}`));
       else teks.append(el('span', '', i.jenis === 'rusak' ? i.sebab : 'Kosong'));
       const b = tombol(teks, () => {
         if (mode === 'muat') return this.g.mulai(k, d);
