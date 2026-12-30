@@ -47,5 +47,5 @@ export class Taburan {
   buang() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); }
 }
 /** Menaruh pemain tepat di satu titik, termasuk badannya, walau di situ ada benda padat. */
-export function berdiri(p: Player, x: number, z: number, yaw: number) { p.pos.set(x, walkHeight(x, z), z); p.yaw = yaw; p.char.root.position.copy(p.pos); p.char.root.rotation.set(0, yaw, 0); }
+export function berdiri(p: Player, x: number, z: number, yaw: number) { p.pos.set(x, walkHeight(x, z), z); p.yaw = yaw; p.terpaku = true; p.char.root.position.copy(p.pos); p.char.root.rotation.set(0, yaw, 0); }
 export const bersihkan = (...m: THREE.Mesh[]) => { for (const q of m) { q.removeFromParent(); q.geometry.dispose(); } };

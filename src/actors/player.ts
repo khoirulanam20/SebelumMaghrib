@@ -34,6 +34,8 @@ export class Player {
   aksi: { tahap: 'jatuh' | 'dekat' | 'angkat' | 'naik' | 'rem' | 'turun'; u: number; sisi: 1 | -1; dari: THREE.Vector3; lewat: THREE.Vector3; setir: number; berdiri: number; tarik?: { dari: THREE.Vector3; ke: THREE.Vector3 } } | null = null;
   /** Diisi game/mainan.ts selama Farel duduk, berayun, meluncur, atau memompa: gerak biasa berhenti dan letak badannya diatur dari sana. */
   kendali: ((dt: number, input: Input | null) => void) | null = null;
+  /** Sedang ditaruh kegiatan di satu titik (lihat `berdiri`): satu frame tidak didorong benda padat, jadi tidak dikira berlari. */
+  terpaku = false;
   /** Tinggi dan laju tegak tiap roda (depan, belakang), serta pantulan badan di atas sadel. */
   private roda: { y: number; v: number }[] | null = null; private pantul = { o: 0, v: 0, laju: 0 };
   private wasDeep = false; private bunyi = new BunyiSepeda(); private jatuh = 0; private setir = 0; private miring = 0; private macet = 0; private dongak = 0; private kayuh = false; private mundur = false;
@@ -178,6 +180,7 @@ export class Player {
   update(dt: number, input: Input | null, camYaw: number) {
     this.sepedaDiam(dt);
     if (this.kendali) { this.vel.set(0, 0, 0); this.grounded = true; this.jatuh = 0; this.bunyi.update(dt, 0, false, () => 'tanah'); return this.kendali(dt, input); }
+    if (this.terpaku) { this.terpaku = false; this.vel.set(0, 0, 0); this.speed = 0; this.grounded = true; this.jatuh = 0; this.kayuh = false; this.bunyi.update(dt, 0, false, () => 'tanah'); this.pose = 'diam'; return this.sync(dt); }
     if (this.aksi) {
       input = null; const a = this.aksi;
       if (a.tahap === 'rem' && this.speed < 0.35 && this.bike.turun > 0.97) { a.tahap = 'turun'; a.u = 1; a.setir = this.setir; a.sisi = this.lega(this.bike, 1) || !this.lega(this.bike, -1) ? 1 : -1; }

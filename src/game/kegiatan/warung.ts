@@ -20,7 +20,7 @@ const ANTRE: Pembeli[] = [
 /** Menjaga warung sendirian: ambilkan barangnya, hitung kembaliannya. Pembeli terakhir uangnya kelebihan. */
 export const jaga: Buat = (d, usai) => {
   const p = d.player, h = d.hud, datang = diTapak(W, 1.6, 9), balik = diTapak(W, -5, 8.5), kabur = diTapak(W, 0.02, 0.3); let n: Orang | null = null, ke = -1, jeda = 0.8, bicara = false, pulang = false;
-  if (p.riding) p.toggleBike(); p.teleport(kabur.x, kabur.z); p.yaw = W.rot;
+  if (p.riding) p.toggleBike(); p.teleport(kabur.x, kabur.z); berdiri(p, kabur.x, kabur.z, W.rot);
   const pergi = () => { n!.ke = balik; pulang = true; bicara = false; jeda = 2.2; }, kata = (u: Kata[], lalu: () => void) => h.say(u, lalu);
   const hitung = (q: Pembeli) => h.ask('', `Uangnya ${rupiah(q.uang)}, belanjanya ${rupiah(q.harga)}. Kembaliannya berapa?`, q.kembali!.map((k) => ({ text: rupiah(k), run: () => {
     if (k === q.uang - q.harga) { sfx.coin(); return kata([['Pembeli', q.pas!]], pergi); }
