@@ -1,76 +1,9 @@
-import * as THREE from 'three';
 import { Builder, rng } from './builder';
 
 
 const DARK = 0x5b3b26, GLASS = 0x8fd0e8;
 
-const leaf = (w: number, l: number, droop: number) => {
-  const g = new THREE.PlaneGeometry(w, l, 2, 5);
-  g.rotateX(-Math.PI / 2); g.translate(0, 0, l / 2);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const t = p.getZ(i) / l, side = p.getX(i);
-    p.setX(i, side * Math.sin(Math.PI * Math.min(0.98, t * 0.85 + 0.12)));
-    p.setY(i, Math.sin(t * 1.4) * l * 0.22 - t * t * droop - Math.abs(side) * 0.55);
-  }
-  g.computeVertexNormals();
-  // sisi bawah supaya terlihat dari kedua arah
-  const back = g.toNonIndexed(), q = back.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < q.count; i += 3) {
-    const a = new THREE.Vector3().fromBufferAttribute(q, i), c = new THREE.Vector3().fromBufferAttribute(q, i + 2);
-    q.setXYZ(i, c.x, c.y, c.z); q.setXYZ(i + 2, a.x, a.y, a.z);
-  }
-  back.computeVertexNormals();
-  return [g, back];
-};
-const PALM = leaf(1.1, 3.4, 2), BANANA = leaf(0.9, 2.1, 0.9);
-
-export function palm(b: Builder, x: number, z: number, seed: number) {
-  const r = rng(seed), H = 6 + r() * 3.5, bend = 0.5 + r() * 1.4;
-  b.at(x, 0, z, r() * 6.28, () => {
-    const N = 7;
-    for (let i = 0; i < N; i++) {
-      const t = i / N;
-      b.cyl(0.26 - t * 0.1, 0.23 - t * 0.1, H / N + 0.08, bend * t * t, t * H, 0, i % 2 ? 0x9b7a54 : 0x8c6c49, 7, [0, 0, -(bend / H) * 2 * t]);
-    }
-    for (let i = 0; i < 9; i++) for (const g of PALM) b.add(g, i % 2 ? 0x4aa84a : 0x3b9346, bend, H, 0, [0, (i / 9) * 6.28 + r() * 0.3, 0]);
-    for (let i = 0; i < 4; i++) b.blob(0.22, bend + Math.cos(i * 1.6) * 0.32, H - 0.25, Math.sin(i * 1.6) * 0.32, 0x8fae3c);
-    b.collide(0.5, 0.5, 0, 0, 5);
-  });
-}
-export function banana(b: Builder, x: number, z: number, seed: number) {
-  const r = rng(seed);
-  for (let k = 0; k < 3; k++) b.at(x + r() * 1.6 - 0.8, 0, z + r() * 1.6 - 0.8, r() * 6, () => {
-    const H = 1.6 + r() * 1.2;
-    b.cyl(0.18, 0.12, H, 0, 0, 0, 0x9dbb5a, 7);
-    for (let i = 0; i < 6; i++) for (const g of BANANA) b.add(g, i % 2 ? 0x6cc24a : 0x58ad42, 0, H - 0.05, 0, [-0.35, (i / 6) * 6.28, 0]);
-  });
-  b.at(x, 0, z, 0, () => b.collide(0.8, 0.8, 0, 0, 2));
-}
-export function tree(b: Builder, x: number, z: number, seed: number, s = 1) {
-  const r = rng(seed), g = [0x3f9447, 0x4fa64a, 0x5cb553];
-  b.at(x, 0, z, r() * 6, () => {
-    b.cyl(0.34 * s, 0.22 * s, 2.6 * s, 0, 0, 0, 0x7d5636, 7);
-    b.blob(1.7 * s, 0, 3.9 * s, 0, g[0], 0.85);
-    for (let i = 0; i < 4; i++) b.blob((1 + r() * 0.5) * s, Math.cos(i * 1.57 + r()) * 1.3 * s, (3.3 + r() * 1.5) * s, Math.sin(i * 1.57) * 1.3 * s, g[i % 3], 0.85);
-    b.collide(0.6 * s, 0.6 * s, 0, 0, 2.4 * s);
-  });
-}
-export function bamboo(b: Builder, x: number, z: number, seed: number) {
-  const r = rng(seed);
-  b.at(x, 0, z, 0, () => {
-    for (let i = 0; i < 9; i++) {
-      const a = r() * 6.28, d = r() * 0.8, H = 5 + r() * 3, tx = Math.cos(a) * 0.16, tz = Math.sin(a) * 0.16;
-      b.cyl(0.08, 0.05, H, Math.cos(a) * d + (tx * H) / 2, 0, Math.sin(a) * d + (tz * H) / 2, i % 2 ? 0xa9bf55 : 0x8cab4a, 5, [tz, 0, -tx]);
-      b.blob(0.8, Math.cos(a) * d + tx * H, H * 0.92, Math.sin(a) * d + tz * H, i % 2 ? 0x7dbb4b : 0x69a844, 0.7);
-    }
-    b.collide(1.4, 1.4, 0, 0, 4);
-  });
-}
-export const bush = (b: Builder, x: number, z: number, seed: number) => {
-  const r = rng(seed), c = [0x4fa64a, 0x67b84f, 0x3f9447][seed % 3];
-  for (let i = 0; i < 3; i++) b.blob(0.35 + r() * 0.35, x + r() - 0.5, 0.25, z + r() - 0.5, c, 0.8);
-};
+export { palm, banana, tree, bamboo, bush } from './tumbuhan';
 
 export function pole(b: Builder, x: number, z: number) {
   b.cyl(0.14, 0.1, 7.5, x, 0, z, 0x8d9299, 7);

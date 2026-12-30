@@ -1,0 +1,243 @@
+import * as THREE from 'three';
+import { Builder, rng } from './builder';
+import * as L from './layout';
+import { bamboo, beringin, bush, kamboja, tree } from './tumbuhan';
+
+/**
+ * Pusat desa dan tempat cerita (tahap F): balai desa, SD, TK, puskesmas, KUD, warnet, rumah Engkong, beringin, makam, kebun bambu.
+ * Dinding, lantai, dan atapnya memakai bahan bertekstur yang sama dengan rumah warga supaya tidak terlihat asing.
+ */
+type V3 = [number, number, number];
+const PUTIH: V3 = [1, 1, 1], KACA = 0x8fd0e8, GELAP = 0x4a3324;
+const W = (h: number): V3 => new THREE.Color(h).toArray() as V3;
+
+/** Satu bangunan: semua ukuran dalam koordinat bangunan (x ke kanan, z ke depan). */
+class Gedung {
+  private M: THREE.Matrix4;
+  constructor(readonly b: Builder, readonly t: L.Tapak) { this.M = new THREE.Matrix4().makeRotationY(t.rot).setPosition(t.x, 0, t.z); }
+  private kirim(g: THREE.BufferGeometry, bahan: string, cat: V3) {
+    const n = g.attributes.position.count, c = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) c.set(cat, i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.applyMatrix4(this.M);
+    this.b.shape(g, bahan, this.t.x, this.t.z);
+  }
+  /** Balok bertekstur, y = sisi bawah. Teksturnya diulang tiap `skala` meter. */
+  kotak(bahan: string, w: number, h: number, d: number, x: number, y: number, z: number, cat: V3 = PUTIH, skala = 2) {
+    const yb = y;
+    const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.translate(x, y + h / 2, z);
+    const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      if (Math.abs(n.getY(i)) > 0.5) uv.setXY(i, p.getX(i) / skala, p.getZ(i) / skala);
+      else if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, p.getZ(i) / skala, (p.getY(i) - yb) / skala);
+      else uv.setXY(i, p.getX(i) / skala, (p.getY(i) - yb) / skala);
+    }
+    this.kirim(g, bahan, cat);
+  }
+  /** Atap limas bergenteng. `ridge` = panjang bubungan. Di bawahnya ada plafon polos yang juga membuat bayangan. */
+  atap(w: number, d: number, h: number, ridge: number, y: number, z = 0, warna = 0xc8603a, skala = 1.6) {
+    const cat = W(warna);
+    const a = w / 2, e = d / 2, r = ridge / 2, sd = Math.hypot(h, e), ss = Math.hypot(h, a - r), pos: number[] = [], uv: number[] = [];
+    const f = (pts: number[][], uvs: number[][]) => { for (const i of pts.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { pos.push(pts[i][0], pts[i][1] + y, pts[i][2] + z); uv.push(uvs[i][0] / skala, uvs[i][1] / skala); } };
+    f([[-a, 0, e], [a, 0, e], [r, h, 0], [-r, h, 0]], [[-a, 0], [a, 0], [r, sd], [-r, sd]]);
+    f([[a, 0, -e], [-a, 0, -e], [-r, h, 0], [r, h, 0]], [[-a, 0], [a, 0], [r, sd], [-r, sd]]);
+    f([[a, 0, e], [a, 0, -e], [r, h, 0]], [[-e, 0], [e, 0], [0, ss]]);
+    f([[-a, 0, -e], [-a, 0, e], [-r, h, 0]], [[-e, 0], [e, 0], [0, ss]]);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+    this.kirim(g, 'genteng', cat);
+    this.di(() => { this.b.roof(w - 0.08, d - 0.08, h * 0.98, ridge, 0, y - 0.07, z, GELAP); this.b.box(Math.max(0.3, ridge + 0.3), 0.14, 0.3, 0, y + h - 0.05, z, 0xb5502f); });
+  }
+  di(fn: () => void) { this.b.at(this.t.x, 0, this.t.z, this.t.rot, fn); }
+}
+
+interface Gaya {
+  dinding: string; cat?: V3; lis: number; atap?: number; pintu: number; papan: string; bg: string; fg: string;
+  /** Dalam teras depan. */
+  teras?: number; tinggi?: number; pintuDi?: number[]; jendelaDi?: number[]; atapTinggi?: number;
+}
+/** Bangunan desa umum: lantai ubin, badan bertembok, teras bertiang, atap limas, dan papan nama. Mengembalikan ukuran pentingnya. */
+function gedung(b: Builder, t: L.Tapak, g: Gaya) {
+  const G = new Gedung(b, t), teras = g.teras ?? 1.9, H = g.tinggi ?? 3.1, y0 = 0.25, w = t.w - 0.9, z0 = -t.d / 2 + 0.35, z1 = t.d / 2 - teras, d = z1 - z0, zc = (z0 + z1) / 2;
+  G.kotak('ubin', t.w, y0, t.d, 0, 0, 0, [0.95, 0.93, 0.9], 1.2);
+  G.kotak(g.dinding, w, H, d, 0, y0, zc, g.cat, H);
+  G.atap(t.w + 1.3, t.d + 1.3, g.atapTinggi ?? 2.1, Math.max(0.8, t.w - t.d + 0.6), y0 + H, 0, g.atap);
+  G.di(() => {
+    b.box(w - 0.1, H - 0.1, d - 0.1, 0, y0, zc, 0xe9e2d2); // pembuat bayangan di dalam dinding
+    b.box(w + 0.06, 0.85, d + 0.06, 0, y0, zc, g.lis); b.collide(w, d, 0, zc, H + 1);
+    const zf = z1 + 0.04, pintu = g.pintuDi ?? [0], jendela = g.jendelaDi ?? [-w / 4 - 0.4, w / 4 + 0.4];
+    for (const x of pintu) { b.box(1.3, 2.25, 0.08, x, y0, zf - 0.02, 0xf3ead6); b.box(1.05, 2.1, 0.1, x, y0, zf, g.pintu); b.box(0.06, 0.16, 0.06, x + 0.38, y0 + 1, zf + 0.06, 0xd9b45c); }
+    for (const x of jendela) { b.box(1.7, 1.3, 0.08, x, y0 + 1.05, zf - 0.02, 0xf3ead6); b.box(1.5, 1.1, 0.1, x, y0 + 1.15, zf, KACA); b.box(0.06, 1.1, 0.12, x, y0 + 1.15, zf, 0xf3ead6); b.box(1.5, 0.06, 0.12, x, y0 + 1.67, zf, 0xf3ead6); }
+    // tiang teras dan balok di atasnya
+    const n = Math.max(2, Math.round(t.w / 2.8)), zt = t.d / 2 - 0.22;
+    for (let i = 0; i <= n; i++) { const x = -t.w / 2 + 0.22 + (i / n) * (t.w - 0.44); b.box(0.2, H, 0.2, x, y0, zt, 0xf3ead6); b.box(0.3, 0.5, 0.3, x, y0, zt, g.lis); b.collide(0.2, 0.2, x, zt, H); }
+    b.box(t.w - 0.2, 0.22, 0.24, 0, y0 + H - 0.22, zt, 0xf3ead6);
+    b.sign(g.papan, Math.min(t.w * 0.62, 6.5), 0.62, 0, y0 + H - 0.52, zt + 0.13, g.bg, g.fg);
+    // anak tangga
+    for (const x of pintu) b.box(1.8, 0.13, 0.35, x, 0, t.d / 2 + 0.17, 0xbdb7aa);
+  });
+  return { G, y0, H, w, z0, z1, zc, zt: t.d / 2 - 0.22, teras };
+}
+const tiangBendera = (b: Builder, x: number, z: number, h = 7) => {
+  b.cyl(0.06, 0.045, h, x, 0, z, 0xe5e8eb, 6); b.box(0.5, 0.3, 0.5, x, 0, z, 0xbdb7aa); b.collide(0.3, 0.3, x, z, 3);
+  b.box(1.5, 0.48, 0.03, x + 0.8, h - 0.6, z, 0xe5322d); b.box(1.5, 0.48, 0.03, x + 0.8, h - 1.08, z, 0xffffff);
+};
+const bangku = (b: Builder, x: number, y: number, z: number, w = 1.6, c = 0x8a5a35) => { b.box(w, 0.07, 0.36, x, y + 0.4, z, c); for (const s of [-1, 1]) b.box(0.07, 0.4, 0.32, x + s * (w / 2 - 0.12), y, z, c); };
+/** Titik bebas di depan bangunan: tidak di jalan, tidak di bangunan lain. */
+const bebas = (t: L.Tapak, u: number, v: number, m = 0.6) => { const p = L.diTapak(t, u, v); return L.tepiJalan(p.x, p.z) > m && !L.tertutup(p.x, p.z, m, t) && L.keSaluran(p.x, p.z) > 2 + m; };
+
+export function pusat(b: Builder) {
+  const P = L.PUSAT;
+
+  // --- balai desa: pendopo terbuka di depan, kantor di belakang ---
+  {
+    const t = P.balai, k = gedung(b, t, { dinding: 'tembok', cat: [1, 0.97, 0.88], lis: 0x7a4a2c, pintu: 0x6b4226, papan: 'BALAI DESA SUKAMAJU', bg: '#7a4a2c', fg: '#f6e7b8', teras: 3.4, atapTinggi: 1.5, atap: 0xa84e30 });
+    // atap tumpang di tengah seperti joglo
+    k.G.atap(t.w * 0.55, t.d * 0.55, 1.9, 0.9, k.y0 + k.H + 1.05, 0, 0xb5502f);
+    k.G.kotak('kayu', t.w * 0.5, 0.75, t.d * 0.5, 0, k.y0 + k.H + 0.45, 0, [0.8, 0.7, 0.6]);
+    k.G.di(() => {
+      for (const x of [-2.4, 2.4]) { b.box(0.26, k.H, 0.26, x, k.y0, k.z1 + 1.5, 0x7a4a2c); b.collide(0.26, 0.26, x, k.z1 + 1.5, k.H); }
+      bangku(b, -3.2, k.y0, k.z1 + 0.6, 2); bangku(b, 3.2, k.y0, k.z1 + 0.6, 2);
+      // papan pengumuman dan kentongan
+      if (bebas(t, -t.w / 2 - 1.2, t.d / 2 + 0.8)) { const x = -t.w / 2 - 1.2, z = t.d / 2 + 0.8; for (const s of [-0.7, 0.7]) b.box(0.08, 1.9, 0.08, x + s, 0, z, 0x6b4226); b.box(1.6, 1, 0.06, x, 0.9, z, 0x2f6b4a); for (let i = 0; i < 5; i++) b.box(0.3, 0.38, 0.02, x - 0.55 + (i % 3) * 0.5, 1 + Math.floor(i / 3) * 0.45, z + 0.04, [0xffffff, 0xf7e3a1, 0xf2b7bd][i % 3]); b.box(1.8, 0.08, 0.3, x, 1.9, z, 0xb5502f); b.collide(1.6, 0.2, x, z, 2); }
+      b.cyl(0.11, 0.11, 0.8, t.w / 2 - 0.7, k.y0 + 1.6, k.zt - 0.5, 0x8a5a35, 7); b.box(0.03, 0.5, 0.03, t.w / 2 - 0.7, k.y0 + 2.4, k.zt - 0.5, 0x33373c);
+      if (bebas(t, 0, t.d / 2 + 3.2)) tiangBendera(b, 0, t.d / 2 + 3.2);
+    });
+  }
+
+  // --- SD: tiga kelas berderet ---
+  {
+    const t = P.sd, k = gedung(b, t, { dinding: 'tembok', cat: [1, 0.97, 0.84], lis: 0xb8443a, pintu: 0xb8443a, papan: 'SD NEGERI 01 SUKAMAJU', bg: '#b8443a', fg: '#ffffff', teras: 2, pintuDi: [-6.6, -1.1, 4.4], jendelaDi: [-4.3, 1.2, 6.7], atap: 0xc4552f });
+    k.G.di(() => {
+      for (const [x, n] of [[-5.5, 'I-II'], [0, 'III-IV'], [5.5, 'V-VI']] as const) b.sign('KELAS ' + n, 1.5, 0.3, x, k.y0 + 2.62, k.z1 + 0.08, '#fdf3d0', '#7a2c24');
+      bangku(b, -2.8, k.y0, k.z1 + 0.35, 1.8); bangku(b, 2.9, k.y0, k.z1 + 0.35, 1.8);
+      // lonceng dari pelek
+      b.box(0.06, 0.5, 0.06, t.w / 2 - 0.6, k.y0 + 2.1, k.zt - 0.3, 0x33373c); b.cyl(0.2, 0.2, 0.08, t.w / 2 - 0.6, k.y0 + 1.75, k.zt - 0.3, 0x8d9299, 10, [Math.PI / 2, 0, 0]);
+      if (bebas(t, 0, t.d / 2 + 4)) tiangBendera(b, 0, t.d / 2 + 4, 8);
+      for (const x of [-6, 6]) if (bebas(t, x, t.d / 2 + 1.6, 0.3)) { b.cyl(0.4, 0.5, 0.45, x, 0, t.d / 2 + 1.6, 0xb8553a, 8); b.blob(0.5, x, 0.75, t.d / 2 + 1.6, 0x4fa64a, 0.8); }
+    });
+  }
+
+  // --- TK: cat warna-warni dan mainan di halaman ---
+  {
+    const t = P.tk, k = gedung(b, t, { dinding: 'tembok', cat: [1, 0.95, 0.75], lis: 0x3f8fd9, pintu: 0xe8534f, papan: 'TK MELATI', bg: '#3f8fd9', fg: '#fff7d6', atap: 0xd0683c });
+    k.G.di(() => {
+      const warna = [0xe8534f, 0xf4c542, 0x58b368, 0x3f8fd9, 0xf08fb0];
+      for (let i = 0; i < 9; i++) b.box(0.5, 0.5, 0.03, -k.w / 2 + 0.6 + i * ((k.w - 1.2) / 8), k.y0 + 0.1 + (i % 2) * 0.12, k.z1 + 0.05, warna[i % 5], [0, 0, 0.78]);
+      const zh = t.d / 2 + 2.4;
+      if (bebas(t, -2.2, zh, 1)) { // ayunan
+        const x = -2.2; for (const s of [-1.1, 1.1]) for (const q of [-0.5, 0.5]) b.box(0.08, 2.1, 0.08, x + s, 0, zh + q, 0x3f8fd9, [q * 0.5, 0, 0]);
+        b.box(2.4, 0.08, 0.08, x, 2, zh, 0xe8534f); for (const s of [-0.5, 0.5]) { b.box(0.02, 1.5, 0.02, x + s - 0.18, 0.5, zh, 0x55585c); b.box(0.02, 1.5, 0.02, x + s + 0.18, 0.5, zh, 0x55585c); b.box(0.45, 0.04, 0.2, x + s, 0.48, zh, 0xf4c542); }
+        b.collide(0.2, 1.2, x - 1.1, zh, 2); b.collide(0.2, 1.2, x + 1.1, zh, 2);
+      }
+      if (bebas(t, 2.2, zh, 1)) { // perosotan
+        const x = 2.2; b.box(0.9, 1.3, 0.9, x, 0, zh - 0.9, 0x58b368); b.box(0.7, 0.06, 2.4, x, 0.62, zh + 0.6, 0xf4c542, [0.52, 0, 0]); for (const s of [-0.38, 0.38]) b.box(0.05, 0.2, 2.4, x + s, 0.68, zh + 0.6, 0xe8534f, [0.52, 0, 0]);
+        b.collide(0.9, 0.9, x, zh - 0.9, 1.3); b.collide(0.8, 2, x, zh + 0.6, 0.7);
+      }
+    });
+  }
+
+  // --- puskesmas ---
+  {
+    const t = P.puskesmas, k = gedung(b, t, { dinding: 'tembok', cat: [1, 1, 0.98], lis: 0x2f9e6b, pintu: 0xf3ead6, papan: 'PUSKESMAS PEMBANTU', bg: '#ffffff', fg: '#2f9e6b', atap: 0x5a9a7c });
+    k.G.di(() => {
+      b.box(0.9, 0.3, 0.05, 0, k.y0 + k.H + 0.75, t.d / 2 + 0.25, 0x2f9e6b, [-0.55, 0, 0]); b.box(0.3, 0.9, 0.05, 0, k.y0 + k.H + 0.5, t.d / 2 + 0.42, 0x2f9e6b, [-0.55, 0, 0]);
+      bangku(b, -2.3, k.y0, k.z1 + 0.4, 1.9, 0xe9e2d2); bangku(b, 2.3, k.y0, k.z1 + 0.4, 1.9, 0xe9e2d2);
+      b.box(0.5, 0.7, 0.03, 1.2, k.y0 + 1.3, k.z1 + 0.06, 0xf7e3a1); b.box(0.5, 0.7, 0.03, -1.2, k.y0 + 1.3, k.z1 + 0.06, 0xc7e6f2);
+    });
+  }
+
+  // --- KUD: gudang dengan pintu geser dan tumpukan karung ---
+  {
+    const t = P.kud, k = gedung(b, t, { dinding: 'plester', cat: [1, 0.95, 0.8], lis: 0x58763a, pintu: 0x58763a, papan: 'KUD TANI MAKMUR', bg: '#f4c542', fg: '#3d5226', pintuDi: [-2.3], jendelaDi: [-0.4], tinggi: 3.4 });
+    k.G.kotak('seng', 2.6, 2.5, 0.1, 2, k.y0, k.z1 + 0.05, [0.75, 0.82, 0.8], 1.2);
+    k.G.di(() => {
+      const r = rng(5);
+      for (let i = 0; i < 9; i++) { const lay = Math.floor(i / 4); b.add(new THREE.SphereGeometry(0.34, 8, 6), i % 3 ? 0xe6dcc3 : 0xd9c9a0, -0.6 + (i % 4) * 0.62 + lay * 0.3, k.y0 + 0.16 + lay * 0.3, k.z1 + 0.75 + r() * 0.1, [0, r(), 0], [1, 0.42, 0.62]); }
+      b.box(0.5, 0.9, 0.4, 3.3, k.y0, k.z1 + 0.7, 0x4f7fc0); b.box(0.7, 0.05, 0.5, 3.3, k.y0 + 0.9, k.z1 + 0.7, 0x8d9299); // timbangan
+    });
+  }
+
+  // --- warnet ---
+  {
+    const t = P.warnet, k = gedung(b, t, { dinding: 'tembok_biru', lis: 0x2b4f8a, pintu: 0x2b4f8a, papan: 'WARNET KAMPUNG.NET', bg: '#1f3a6b', fg: '#7fe3ff', pintuDi: [-1.9], jendelaDi: [], atap: 0x7f8fb0 });
+    k.G.di(() => {
+      // kaca lebar, dari luar terlihat deretan layar
+      b.box(3.4, 1.6, 0.08, 1, k.y0 + 0.85, k.z1 + 0.02, 0xf3ead6); b.box(3.2, 1.4, 0.1, 1, k.y0 + 0.95, k.z1 + 0.04, 0x2a3f5c);
+      for (let i = 0; i < 4; i++) b.light(0.5, 0.36, 0.02, -0.2 + i * 0.8, k.y0 + 1.25, k.z1 + 0.1, 0x7fd8ff);
+      b.sign('Rp2.000 / JAM', 1.9, 0.34, 1, k.y0 + 0.42, k.z1 + 0.08, '#f4c542', '#1f3a6b');
+      // parabola di atap
+      b.cyl(0.04, 0.04, 1.1, k.w / 2 - 0.8, k.y0 + k.H + 1.1, -0.6, 0x8d9299, 5); b.add(new THREE.SphereGeometry(0.7, 12, 5, 0, 6.2832, 0, 0.9), 0xdfe3e6, k.w / 2 - 0.8, k.y0 + k.H + 2.75, -0.6, [2.5, 0, 0.3]);
+      for (let i = 0; i < 4; i++) b.box(0.12, 0.05, 0.28, -2.6 + i * 0.3, k.y0, k.z1 + 0.5 + (i % 2) * 0.2, [0x3f8fd9, 0xe8534f, 0x33373c, 0x58b368][i], [0, i * 0.4, 0]);
+      bangku(b, 2.4, k.y0, k.z1 + 0.45, 1.5);
+    });
+  }
+
+  // --- rumah Engkong: rumah tua berdinding papan di tengah sawah ---
+  {
+    const t = P.engkong, k = gedung(b, t, { dinding: 'kayu', cat: [0.72, 0.62, 0.52], lis: 0x4a3324, pintu: 0x3d2a1c, papan: 'MAHMUD', bg: '#4a3324', fg: '#d9c9a0', teras: 2.3, atap: 0x8a5a42, atapTinggi: 2.5 });
+    k.G.di(() => {
+      // kursi goyang, lampu minyak, dan sangkar burung
+      const x = -2, z = k.z1 + 1; b.box(0.6, 0.06, 0.55, x, k.y0 + 0.42, z, 0x6b4226); b.box(0.6, 0.75, 0.06, x, k.y0 + 0.42, z - 0.27, 0x6b4226, [-0.18, 0, 0]); for (const s of [-0.27, 0.27]) b.box(0.05, 0.05, 0.95, x + s, k.y0 + 0.02, z, 0x6b4226);
+      b.cyl(0.07, 0.05, 0.16, 2.6, k.y0 + 2.2, k.zt - 0.3, 0x8d6b2c, 6); b.light(0.07, 0.12, 0.07, 2.6, k.y0 + 2.36, k.zt - 0.3, 0xffc36b);
+      b.cyl(0.2, 0.2, 0.34, 0.9, k.y0 + 2.1, k.zt - 0.2, 0xc9a84e, 8); b.cyl(0.02, 0.2, 0.14, 0.9, k.y0 + 2.44, k.zt - 0.2, 0xc9a84e, 8);
+      // pagar bambu yang sudah miring
+      for (let i = -6; i <= 6; i++) if (Math.abs(i) > 1 && bebas(t, i * 0.9, t.d / 2 + 2.6, 0.2)) b.box(0.07, 0.95 + (i % 3) * 0.08, 0.07, i * 0.9, 0, t.d / 2 + 2.6, 0xc9a84e, [0, 0, ((i * 7) % 5) * 0.03 - 0.06]);
+      for (const s of [-1, 1]) b.box(4.2, 0.06, 0.05, s * 3.3, 0.6, t.d / 2 + 2.6, 0xb8963f);
+    });
+    const p = L.diTapak(t, -t.w / 2 - 3.5, -1); tree(b, p.x, p.z, 4, 1.25);
+  }
+
+  // --- beringin: titik paling lapang di antara balai desa, SD, dan TK ---
+  let ber = { x: -86, z: 24, nilai: -1 };
+  for (let x = -94; x <= -70; x += 1) for (let z = 14; z <= 36; z += 1) {
+    const nilai = Math.min(L.tepiJalan(x, z), L.keSaluran(x, z) - 2, ...Object.values(P).map((q) => { const { u, v } = L.keTapak(q, x, z); return Math.hypot(Math.max(0, Math.abs(u) - q.w / 2), Math.max(0, Math.abs(v) - q.d / 2)); }), 9);
+    if (nilai > ber.nilai) ber = { x, z, nilai };
+  }
+  beringin(b, ber.x, ber.z, 3);
+  b.at(ber.x, 0, ber.z, 0, () => { for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832; b.box(1.5, 0.42, 0.34, Math.cos(a) * 2.35, 0, Math.sin(a) * 2.35, 0xcfc8ba, [0, -a + Math.PI / 2, 0]); } b.cyl(2.3, 2.3, 0.3, 0, 0, 0, 0x8a6844, 10); });
+
+  // --- makam: tembok rendah, nisan berjajar menghadap utara, kamboja ---
+  {
+    const M = L.MAKAM, cx = M.reduce((s, q) => s + q[0], 0) / M.length, cz = M.reduce((s, q) => s + q[1], 0) / M.length, masuk = L.jalur('makam'), ujung = { x: masuk.x[masuk.x.length - 1], z: masuk.z[masuk.z.length - 1] };
+    M.forEach((p, i) => {
+      const q = M[(i + 1) % M.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), rot = Math.atan2(q[0] - p[0], q[1] - p[1]);
+      for (let s = 0.6; s < len; s += 1.2) {
+        const x = p[0] + ((q[0] - p[0]) * s) / len, z = p[1] + ((q[1] - p[1]) * s) / len;
+        if (Math.hypot(x - ujung.x, z - ujung.z) < 1.7) continue; // pintu masuk di ujung jalan setapak
+        b.at(x, 0, z, rot, () => { b.box(0.22, 0.6, 1.22, 0, 0, 0, 0xe9e5da); b.box(0.28, 0.08, 1.24, 0, 0.6, 0, 0xcfcabb); b.collide(0.22, 1.22, 0, 0, 0.9); });
+      }
+      b.at(p[0], 0, p[1], 0, () => b.box(0.34, 0.85, 0.34, 0, 0, 0, 0xe9e5da));
+    });
+    const r = rng(11);
+    for (let x = cx - 8; x <= cx + 8; x += 1.9) for (let z = cz - 7; z <= cz + 7; z += 2.7) {
+      if (!L.dalamPoligon(M, x - 1.1, z - 1.5) || !L.dalamPoligon(M, x + 1.1, z + 1.5) || !L.dalamPoligon(M, x + 1.1, z - 1.5) || !L.dalamPoligon(M, x - 1.1, z + 1.5) || Math.hypot(x - ujung.x, z - ujung.z) < 2.6) continue;
+      const tua = r() < 0.4, c = tua ? 0x9a978c : 0xe4e1d6;
+      b.at(x, 0, z, r() * 0.12 - 0.06, () => {
+        b.box(0.75, 0.16, 1.8, 0, 0, 0, tua ? 0x86705a : 0x9a7c58); b.box(0.9, 0.07, 1.95, 0, 0, 0, c);
+        for (const s of [-1, 1]) { b.box(0.3, 0.5 + (s < 0 ? 0.12 : 0), 0.09, 0, 0.14, s * 0.75, c); b.cyl(0.15, 0.15, 0.09, 0, 0.6 + (s < 0 ? 0.12 : 0), s * 0.75, c, 8, [Math.PI / 2, 0, 0]); }
+        if (!tua) b.blob(0.14, 0.2, 0.2, 0.2, [0xf08fb0, 0xffffff, 0xf6c83c][Math.floor(r() * 3)], 0.5);
+      });
+    }
+    for (const [dx, dz, s] of [[-5.5, -1, 1], [4.5, -4.5, 2], [1, 3.6, 3]]) if (L.dalamPoligon(M, cx + dx, cz + dz)) kamboja(b, cx + dx, cz + dz, s);
+  }
+
+  // --- kebun bambu: rumpun rapat dengan lapangan kecil di tengahnya (markas, Bab 3) ---
+  {
+    const K = L.KEBUN_BAMBU, cx = K.reduce((s, q) => s + q[0], 0) / K.length, cz = K.reduce((s, q) => s + q[1], 0) / K.length, r = rng(23);
+    for (let x = cx - 14, i = 0; x <= cx + 14; x += 3.1) for (let z = cz - 22; z <= cz + 22; z += 3.1, i++) {
+      const px = x + r() * 1.6 - 0.8, pz = z + r() * 1.6 - 0.8;
+      if (!L.dalamPoligon(K, px, pz) || Math.hypot(px - cx, pz - cz) < 4.2 || L.tepiJalan(px, pz) < 1.6 || L.keSaluran(px, pz) < 3) continue;
+      bamboo(b, px, pz, 300 + i);
+    }
+    // markas: tikar, peti, dan batang bambu untuk duduk
+    b.at(cx, 0, cz, 0.4, () => { b.box(2.2, 0.03, 1.6, 0, 0.01, 0, 0xc9a84e); b.box(0.7, 0.45, 0.5, 1.5, 0, -0.9, 0x6b4226); b.box(0.74, 0.06, 0.54, 1.5, 0.45, -0.9, 0x4a3324); b.collide(0.7, 0.5, 1.5, -0.9, 0.5); b.cyl(0.09, 0.09, 2.2, -1.6, 0.09, 0.4, 0xa9bf55, 6, [Math.PI / 2, 0, 0.5]); });
+    for (let i = 0; i < 6; i++) bush(b, cx + Math.cos(i) * 5, cz + Math.sin(i) * 5, 40 + i);
+  }
+
+  // --- rumah jaga pintu air (Bab 7) ---
+  {
+    const q = L.padaJalan(L.SALURAN, 13, -4.2), t: L.Tapak = { x: q.x, z: q.z, rot: q.rot + Math.PI / 2, w: 3, d: 2.6 }, G = new Gedung(b, t);
+    G.kotak('semen', 3, 0.2, 2.6, 0, 0, 0); G.kotak('plester', 2.6, 2.2, 2.2, 0, 0.2, 0, [0.9, 0.93, 0.88], 2.2); G.atap(3.8, 3.4, 1, 0.6, 2.4, 0, 0x9a7a66);
+    G.di(() => { b.box(2.5, 2.1, 2.1, 0, 0.2, 0, 0xd9d6c8); b.box(0.8, 1.8, 0.06, 0, 0.2, 1.12, 0x4f6f8a); b.collide(2.6, 2.2, 0, 0, 3); b.sign('PINTU AIR', 1.6, 0.3, 0, 2.15, 1.13, '#4f6f8a', '#ffffff'); });
+  }
+}
