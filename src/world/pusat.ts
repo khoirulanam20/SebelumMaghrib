@@ -63,7 +63,7 @@ function gedung(b: Builder, t: L.Tapak, g: Gaya) {
   G.atap(t.w + 1.3, t.d + 1.3, g.atapTinggi ?? 2.1, Math.max(0.8, t.w - t.d + 0.6), y0 + H, 0, g.atap);
   G.di(() => {
     b.box(w - 0.1, H - 0.1, d - 0.1, 0, y0, zc, 0xe9e2d2); // pembuat bayangan di dalam dinding
-    b.box(w + 0.06, 0.85, d + 0.06, 0, y0, zc, g.lis); b.collide(w, d, 0, zc, H + 1);
+    b.box(w + 0.06, 0.85, d + 0.06, 0, y0, zc, g.lis); b.collide(w, d, 0, zc, H + 1); b.occlude(w - 0.2, d - 0.2, 0, zc, y0 + H - 0.1, y0);
     const zf = z1 + 0.04, pintu = g.pintuDi ?? [0], jendela = g.jendelaDi ?? [-w / 4 - 0.4, w / 4 + 0.4];
     for (const x of pintu) { b.box(1.3, 2.25, 0.08, x, y0, zf - 0.02, 0xf3ead6); b.box(1.05, 2.1, 0.1, x, y0, zf, g.pintu); b.box(0.06, 0.16, 0.06, x + 0.38, y0 + 1, zf + 0.06, 0xd9b45c); }
     for (const x of jendela) { b.box(1.7, 1.3, 0.08, x, y0 + 1.05, zf - 0.02, 0xf3ead6); b.box(1.5, 1.1, 0.1, x, y0 + 1.15, zf, KACA); b.box(0.06, 1.1, 0.12, x, y0 + 1.15, zf, 0xf3ead6); b.box(1.5, 0.06, 0.12, x, y0 + 1.67, zf, 0xf3ead6); }

@@ -43,28 +43,30 @@ Yang berbeda dari rencana di bawah:
 
 ### Tahap 5: bayangan (30 Desember 2026)
 
-Segitiga untuk bayangan turun sekitar 50 sampai 70%, dan gambarnya praktis sama. Target "paling banyak sepertiga" tercapai di 8 dari 12 titik. Empat sisanya 36 sampai 38%.
+Segitiga untuk bayangan turun 56 sampai 73%, dan gambarnya praktis sama. Target "paling banyak sepertiga" tercapai di 9 dari 12 titik. Tiga sisanya 34 sampai 37%. Diukur dengan tata letak tahap F dan tumbuhan baru, occlusion menyala, sebelum > sesudah:
 
 | Titik | Segitiga bayangan (ribu) | Total segitiga (ribu) | Draw call | Porsi bayangan |
 |---|---|---|---|---|
-| Depan rumah | 590 > 276 | 1.041 > 727 | 365 > 244 | 38% |
-| Tengah gang | 609 > 269 | 1.187 > 847 | 456 > 301 | 32% |
-| Mulut gang | 518 > 239 | 945 > 665 | 565 > 406 | 36% |
-| Depan warung | 518 > 234 | 1.090 > 806 | 458 > 297 | 29% |
-| Jalan desa | 520 > 217 | 893 > 590 | 334 > 219 | 37% |
-| Lapangan | 379 > 150 | 622 > 395 | 309 > 160 | 38% |
-| Kali | 304 > 90 | 706 > 492 | 291 > 223 | 18% |
-| Sawah | 253 > 80 | 613 > 440 | 187 > 176 | 18% |
-| Depan mall | 123 > 44 | 307 > 228 | 87 > 147 | 19% |
-| Dalam mall | 120 > 44 | 284 > 208 | 70 > 122 | 21% |
-| Jalan kota | 148 > 40 | 330 > 222 | 84 > 136 | 18% |
-| Ruko | 141 > 38 | 292 > 189 | 60 > 113 | 20% |
+| Depan rumah | 618 > 269 | 1.078 > 729 | 395 > 326 | 37% |
+| Tengah gang | 631 > 272 | 1.229 > 873 | 481 > 392 | 31% |
+| Mulut gang | 550 > 234 | 1.020 > 697 | 629 > 482 | 34% |
+| Depan warung | 538 > 230 | 1.160 > 852 | 506 > 376 | 27% |
+| Jalan desa | 529 > 216 | 933 > 620 | 395 > 304 | 35% |
+| Lapangan | 392 > 150 | 695 > 453 | 377 > 221 | 33% |
+| Kali | 321 > 103 | 902 > 684 | 341 > 278 | 15% |
+| Sawah | 313 > 105 | 823 > 615 | 226 > 256 | 17% |
+| Depan mall | 129 > 48 | 335 > 254 | 107 > 169 | 19% |
+| Dalam mall | 120 > 46 | 285 > 211 | 84 > 136 | 22% |
+| Jalan kota | 150 > 41 | 335 > 226 | 114 > 167 | 18% |
+| Ruko | 139 > 43 | 332 > 236 | 87 > 145 | 18% |
 
 - **Benda diam** punya mesh bayangan sendiri (`src/render/bayangan.ts`): hanya posisi, digabung per petak 16 m lintas bahan, dan disederhanakan. Mesh ini hanya ada di layer bayangan. Benda baru yang ditambahkan lewat `Builder` ikut otomatis.
+- **Tumbuhan** (`tumbuhan.ts`): batang dan tajuk ikut disederhanakan. Helai daun berlubang tetap utuh karena bayangannya butuh tekstur, hanya digabung per petak.
 - **Rumah** memakai model `_jauh` untuk bayangan, juga saat dekat.
 - **Budi** memakai versi sederhana saat bayangan digambar: 66 ribu menjadi 2,4 ribu segitiga.
 - **Benda bergerak setinggi 1,2 m atau kurang** (kepiting, ayam, kucing) tidak membuat bayangan kalau lebih dari 22 m dari kamera.
-- **Kota menambah 50 sampai 60 draw call**, karena petak bayangannya lebih kecil daripada petak kotanya. Totalnya masih jauh di bawah 450.
+- **Kota menambah 50 sampai 60 draw call dan sawah 30**, karena petak bayangannya lebih kecil. Totalnya masih jauh di bawah 450.
+- **Mulut gang masih 482 draw call**, di atas batas 450. Sebelumnya 629. Bagian bayangannya 165, sisanya dari kamera, jadi harus diturunkan di tahap 4.
 - **Waktu muat bertambah sekitar 0,5 detik** untuk menyederhanakan mesh.
 - **Bayangan tersimpan** (hanya diperbarui saat matahari atau pemain bergeser) belum dibuat, karena belum diperlukan.
 
