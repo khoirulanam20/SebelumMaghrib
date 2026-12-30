@@ -140,10 +140,16 @@ def krat_botol(r, x, y, z, w):
 
 
 def sandal(r, x, y, z, c, ry=0.0):
+    """Sepasang sandal jepit: tapak lonjong berujung bulat dan tali berbentuk V."""
     def isi():
+        tali = W(c) * .5
         for s in (-1, 1):
-            r.kotak((s * .06, .012, s * .02), (.085, .024, .23), 'polos', c, .008)
-            r.kotak((s * .06, .035, s * .02 - .03), (.09, .016, .03), 'polos', W(c) * .55, .004)
+            cx, cz = s * .06, s * .02
+            r.kotak((cx, .012, cz), (.078, .022, .15), 'polos', c, .004)
+            r.silinder((cx, .001, cz + .075), (cx, .023, cz + .075), .046, n=10, w=c)
+            r.silinder((cx, .001, cz - .075), (cx, .023, cz - .075), .039, n=10, w=c)
+            for q in (-1, 1):
+                r.pipa([(cx, .022, cz + .07), (cx + q * .012, .05, cz + .035), (cx + q * .036, .04, cz - .02), (cx + q * .038, .022, cz - .045)], .006, 5, w=tali)
     r.pada((x, y, z), isi, ry)
 
 
@@ -611,8 +617,13 @@ def bedug(r):
         r.balok((-.4, .4, s * .42), (.4, .4, s * .42), .07, .06, 'kayu', .8)
     for x in (-.5, .5):
         r.balok((x, .22, -.42), (x, .22, .42), .07, .06, 'kayu', .8)
-    r.balok((.45, .55, .85), (.1, 1.2, .82), .04, .04, 'kayu', .8)
-    r.putaran((.06, 1.2, .82), (.12, 1.34, .82), [(0, .04), (.5, .075), (1, .04)], 8, w='#c98f5a')
+    # gelang rotan pengikat kulit dan pasak di antaranya
+    for z in (-.3, .3):
+        r.putaran((0, y, z - .03), (0, y, z + .03), [(0, .605, '#5f3a22'), (.5, .625, '#6f4528'), (1, .605, '#5f3a22')], 18, ujung=False)
+    # pemukul bersandar di kuda-kuda: gagang bulat dan kepala berbalut kain
+    r.silinder((.52, .5, .86), (.14, 1.16, .83), .024, .02, 8, w='#8a5a35')
+    r.putaran((.15, 1.13, .83), (.07, 1.3, .825), [(0, .035, '#d9c7a0'), (.2, .075, '#e6d6b0'), (.6, .085, '#efe0b8'), (.9, .06, '#e6d6b0'), (1, .02, '#d9c7a0')], 10)
+    r.putaran((.145, 1.12, .83), (.135, 1.15, .83), [(0, .04), (1, .04)], 8, w='#b0473c')
 
 
 # ---------- perabot gang ----------

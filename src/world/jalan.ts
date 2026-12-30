@@ -49,7 +49,9 @@ export function balok(b: Builder, p: { x: number; z: number; rot: number }, leba
   b.shape(g, 'semen', p.x, p.z);
 }
 
-const TANAH = 0xd3ae76, AIR = 0x6fa9ad, ASPAL = 0x5f646c, GARIS = 0xf5f0dc;
+/** Tambalan tanah di tepi selokan, dalam koordinat dunia. */
+export const BAHU: THREE.BufferGeometry[] = [];
+const AIR = 0x6fa9ad, ASPAL = 0x5f646c, GARIS = 0xf5f0dc;
 /** Ada jalan lain di titik ini: di situ kanstin dan rumput tepi jalan terputus. */
 export const simpang = (j: Jalur, x: number, z: number, lebih = 0.3) => L.JALUR.some((o) => o !== j && (L.diJalan(x, z, (q) => q === o)?.jarak ?? 99) < o.lebar / 2 + lebih);
 
@@ -62,10 +64,8 @@ export function jalan(b: Builder) {
       const akhir = j.s[j.x.findIndex((x) => x > 65)] ?? j.panjang;
       polos(b, j, 0, akhir, [[-h, y - 0.005], [h, y - 0.005]], ASPAL);
       for (let s = 3; s < akhir - 2; s += 7) { const p = L.padaJalan(j, s); b.at(p.x, 0, p.z, p.rot, () => b.box(0.16, 0.01, 2.6, 0, y, 0, GARIS)); }
-    } else if (j.jenis !== 'paving') {
-      const warna = j.jenis === 'tanah' ? 0xdcc493 : 0xd8c08c;
-      polos(b, j, 0, j.panjang, [[-h, y - 0.01], [-h * 0.55, y], [h * 0.55, y], [h, y - 0.01]], warna);
     }
+    // gang tanah dan jalan setapak tidak punya pita sendiri: warnanya dilukis ke tanah (world.ts) supaya tepi dan ujungnya membaur
   }
   melati(b);
 }
@@ -91,13 +91,14 @@ function melati(b: Builder) {
     const d = S.dalam, l = S.luar;
     tekstur(b, 'semen', j, a, c, 1, [[d, 0.03], [d, 0.11], [d + 0.2, 0.11], [d + 0.2, -0.42], [l - 0.2, -0.42], [l - 0.2, 0.11], [l, 0.11], [l, -0.08]], uvSemen, (s, k) => (k === 3 ? 0.6 : 0.9 + 0.12 * Math.sin(Math.floor(s) * 12.9898)));
     polos(b, j, a, c, [[d + 0.19, -0.27], [l - 0.19, -0.27]], AIR);
-    // tanah berpetak 1 m tidak bisa dilubangi persis di lengkungan, jadi tepi luarnya ditutup bahu tanah
-    polos(b, j, a - 1.5, c + 1.5, [[l - 0.03, 0.012], [l + 1.4, 0.012]], TANAH);
+    // tanah berpetak 1 m tidak bisa dilubangi persis di lengkungan, jadi tepi luarnya ditutup bahu tanah.
+    // Bahu ini digambar world.ts dengan bahan dan warna tanah yang sama, supaya tidak terlihat sebagai pita tersendiri.
+    BAHU.push(pita(j, a - 1.5, c + 1.5, 1, [[l - 0.03, 0.012], [l + 0.7, 0.012], [l + 1.4, 0.012]], () => [0, 0]));
   }
   for (const [s, arah] of [[S.dari, -1], [S.sampai, 1]]) {
     // ujung selokan: dinding penutup dan tambalan tanah
     balok(b, L.padaJalan(j, s + arah * 0.1, S.tengah), 1, 0.6, 0.2, -0.49, 0.95);
-    polos(b, j, Math.min(s, s + arah * 1.5), Math.max(s, s + arah * 1.5) , [[S.dalam - 0.1, 0.012], [S.luar, 0.012]], TANAH);
+    BAHU.push(pita(j, Math.min(s, s + arah * 1.5), Math.max(s, s + arah * 1.5), 0.5, [[S.dalam - 0.1, 0.012], [S.tengah, 0.012], [S.luar, 0.012]], () => [0, 0]));
   }
   for (const [s, w] of L.TUTUP) {
     if (s > LR.dari && s < LR.sampai) continue;

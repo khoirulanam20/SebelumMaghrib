@@ -59,11 +59,24 @@ export class Crabs {
   constructor(scene: THREE.Scene) {
     // dua kepiting di tiap petak berair tanpa padi
     for (const petak of PETAK_KEPITING) for (let k = 0; k < 2; k++) {
-      const g = new THREE.Group(), c = 0xe0592f, legs: THREE.Object3D[] = [];
-      const body = part(g, new THREE.SphereGeometry(0.17, 14, 10), c, 0, 0.17, 0); body.scale.set(1.25, 0.6, 0.9);
+      const g = new THREE.Group(), c = 0xd9552b, gelap = 0xb23f20, terang = 0xee7f4a, legs: THREE.Object3D[] = [];
+      // cangkang pipih dengan punggung yang lebih gelap
+      const body = part(g, new THREE.SphereGeometry(0.17, 16, 10), c, 0, 0.15, 0); body.scale.set(1.35, 0.5, 0.95);
+      const punggung = part(g, new THREE.SphereGeometry(0.16, 14, 8, 0, 6.2832, 0, 1.15), gelap, 0, 0.158, -0.012, false); punggung.scale.set(1.3, 0.5, 0.9);
       for (const s of [-1, 1]) {
-        part(g, new THREE.SphereGeometry(0.04, 8, 6), 0x1d1416, s * 0.07, 0.31, 0.1, false); part(g, new THREE.SphereGeometry(0.075, 10, 8), 0xf07a44, s * 0.24, 0.2, 0.17);
-        for (let q = 0; q < 3; q++) { const l = part(g, new THREE.CapsuleGeometry(0.018, 0.15, 3, 6), c, s * 0.24, 0.1, -0.08 + q * 0.08, false); l.rotation.z = s * 0.9; legs.push(l); }
+        // mata bertangkai
+        part(g, new THREE.CylinderGeometry(0.012, 0.015, 0.1, 6), c, s * 0.07, 0.24, 0.13, false); part(g, new THREE.SphereGeometry(0.028, 8, 6), 0x1d1416, s * 0.07, 0.3, 0.13, false);
+        // capit: lengan, kepalan, dan dua jari yang sedikit terbuka
+        const lengan = part(g, new THREE.CapsuleGeometry(0.03, 0.1, 3, 6), c, s * 0.2, 0.13, 0.13, false); lengan.rotation.set(1.1, 0, -s * 0.9);
+        const kepal = part(g, new THREE.SphereGeometry(0.07, 10, 8), terang, s * 0.27, 0.15, 0.22); kepal.scale.set(0.95, 0.8, 1.25);
+        for (const q of [-1, 1]) { const jari = part(g, new THREE.ConeGeometry(0.03, 0.12, 6), q > 0 ? terang : 0xf6ead8, s * 0.27, 0.15 + q * 0.035, 0.32, false); jari.rotation.x = Math.PI / 2 - q * 0.28; jari.scale.x = 1.3; }
+        // empat kaki beruas di tiap sisi
+        for (let q = 0; q < 4; q++) {
+          const kaki = new THREE.Group(); kaki.position.set(s * 0.18, 0.13, -0.11 + q * 0.065); kaki.rotation.y = -s * (q - 1.5) * 0.3;
+          part(kaki, new THREE.CapsuleGeometry(0.016, 0.1, 3, 6), c, s * 0.06, 0.03, 0, false).rotation.z = -s * 1.1;
+          part(kaki, new THREE.CapsuleGeometry(0.012, 0.12, 3, 6), gelap, s * 0.145, -0.03, 0, false).rotation.z = s * 0.35;
+          g.add(kaki); legs.push(kaki);
+        }
       }
       g.scale.setScalar(1.15); scene.add(g);
       const cr: Crab = { g, i: petak.i, j: petak.j, titik: petak.titik, dir: Math.random() * 6.28, t: 0, gone: 0, legs };
