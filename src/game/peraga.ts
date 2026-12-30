@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { KANVAS, soft } from '../core/materials';
 import { makeVehicle } from '../actors/vehicles';
-import { PLACES, TEMPAT, diTapak, walkHeight } from '../world/layout';
+import { DINGKLIK, PLACES, TEMPAT, diTapak, walkHeight } from '../world/layout';
 import { helaiBulu, kotak, rakit, silinder } from './kegiatan/benda';
 import type { Titipan } from './kegiatan/jenis';
+import { BUKU, bukuDi } from './lakonHari2';
 import type { Rig } from '../actors/rig';
 import { Loop } from '../core/audio';
 
@@ -45,6 +46,27 @@ export class Toples {
     this.tutup = papan(['TUTUP'], 0.72, 0.28, '#f3e4c0'); const d = diTapak(W, 0, 2.62); this.tutup.position.set(d.x, 1.62, d.z); this.tutup.rotation.y = W.rot; scene.add(this.tutup);
   }
   update(sedikit: boolean, tutup: boolean) { this.permen.count = sedikit ? 9 : 90; this.kertas.visible = sedikit; this.tutup.visible = tutup; }
+}
+/** Buku utang Mbah: terbuka di meja, ditutup, lalu diselipkan di bawah kaleng kerupuk dengan ujung yang masih kelihatan. */
+export class BukuUtang {
+  private g = new THREE.Group(); private terbuka: THREE.Mesh; private tertutup: THREE.Mesh; private t = -1;
+  constructor(scene: THREE.Scene) {
+    const garis = [-1, 1].flatMap((s) => [0, 1, 2, 3, 4, 5].map((i): [THREE.BufferGeometry, number] => [kotak(0.07 - (i % 3) * 0.012, 0.0008, 0.0035, s * 0.048 - 0.004, 0.0165, -0.045 + i * 0.018), 0x35508a]));
+    this.terbuka = rakit([[kotak(0.206, 0.005, 0.15, 0, 0.0025), 0x7c2f2c], [kotak(0.096, 0.011, 0.14, -0.0495, 0.0105), 0xf6eed8], [kotak(0.096, 0.011, 0.14, 0.0495, 0.0105), 0xf6eed8], ...garis]);
+    this.tertutup = rakit([[kotak(0.108, 0.004, 0.152, 0, 0.002), 0x7c2f2c], [kotak(0.1, 0.018, 0.144, 0.002, 0.013), 0xf6eed8], [kotak(0.108, 0.004, 0.152, 0, 0.024), 0x7c2f2c], [kotak(0.008, 0.026, 0.152, -0.052, 0.013), 0x5f2220], [kotak(0.06, 0.001, 0.04, 0.005, 0.0265, -0.02), 0xf3e4c0]]);
+    this.g.add(this.terbuka, this.tertutup); this.g.visible = false; scene.add(this.g);
+    const { u, v, w, d, h } = DINGKLIK, q = diTapak(TEMPAT.warung, u, v), kaki = [-1, 1].map((s): [THREE.BufferGeometry, number] => [kotak(0.035, h - 0.035, d * 0.86, s * (w / 2 - 0.055), (h - 0.035) / 2), 0x7d5a3a]);
+    const b = rakit([[kotak(w, 0.035, d, 0, h - 0.0175), 0xa87b4e], [kotak(w - 0.1, 0.05, 0.025, 0, h * 0.45), 0x8a6644], ...kaki]); b.position.set(q.x, 0.18, q.z); b.rotation.y = TEMPAT.warung.rot; b.castShadow = b.receiveShadow = true; scene.add(b);
+  }
+  private taruh(t: number) { const q = bukuDi(t), p = diTapak(TEMPAT.warung, q.u, q.v), e = Math.min(1, t / BUKU.lama); this.g.position.set(p.x, BUKU.tinggi, p.z); this.g.rotation.y = TEMPAT.warung.rot + Math.PI - 0.08 + e * 0.4; }
+  buka() { this.t = -1; this.terbuka.visible = this.g.visible = true; this.tertutup.visible = false; this.taruh(0); }
+  tutup() { this.terbuka.visible = false; this.tertutup.visible = this.g.visible = true; }
+  selip(langsung = false) { this.tutup(); this.t = langsung ? BUKU.lama : 0; this.taruh(this.t); }
+  /** `terselip` = di luar adegan, bukunya sudah ada di bawah kaleng. */
+  update(dt: number, adegan: boolean, terselip: boolean) {
+    if (!adegan) { if (terselip && !(this.g.visible && this.t >= BUKU.lama)) this.selip(true); this.g.visible = terselip; }
+    if (this.t >= 0 && this.t < BUKU.lama) this.taruh((this.t = Math.min(BUKU.lama, this.t + dt)));
+  }
 }
 /** Letak toples di warung: u, tinggi, v. */
 export const LETAK_TOPLES: [number, number, number] = [0.98, 1.115, 1.08];

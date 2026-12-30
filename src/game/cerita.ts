@@ -47,14 +47,15 @@ export const MISI: Record<string, Misi> = {
     judul: 'Pagi di Rumah Mbah', bab: 'liburan', hari: 2, buka: (s) => 'anakKota' in s.tamat, gambar: 'sapu',
     catatan: (s) => (jujurDiWarung(s) ? 'Jaga warung. Ada ibu-ibu uangnya kelebihan, terus kubalikin. Kata Mbah, orang jujur tidurnya nyenyak.' : 'Jaga warung. Lima ratusnya masih di sakuku. Mbah bilang mungkin dia yang salah hitung.'),
     langkah: {
-      bangun: { tugas: () => 'Keluar ke halaman', di: () => 'Mbah', letak: { Mbah: LETAK.halaman }, tiba: { r: Infinity, kata: [['Mbah', 'Bangun, Le. Ayamnya udah sarapan duluan, lho. Eh, belum. Kan kamu yang ngasih.'], ['Farel', 'Ini masih jam enam, Mbah...']] } },
+      bangun: { tugas: () => 'Keluar ke halaman', di: () => 'Mbah', letak: { Mbah: LETAK.halaman }, tiba: { r: Infinity, adegan: 'bangunPagi', kata: [] } },
       sapu: { tugas: () => 'Sapu halaman depan', di: () => PLACES.sapu, letak: { Mbah: LETAK.halaman }, kegiatan: { nama: 'sapu', label: 'Ambil sapu lidi', r: 2.4 } },
       ayam: { tugas: () => 'Kasih makan ayam di seberang gang', di: () => PLACES.ayam, letak: { Mbah: LETAK.halaman }, kegiatan: { nama: 'ayam', label: 'Tebar jagung', r: 3.4 } },
-      keWarung: { sampai: [16.5, 'Warungnya sebentar lagi tutup.'], tugas: () => 'Bantu Mbah di warung', di: () => 'Mbah', letak: { Mbah: LETAK.warung }, bicara: { Mbah: { label: 'Bantu Mbah', kata: [['Farel', 'Itu buku apa, Mbah?'], ['', 'Mbah cepat-cepat menutup bukunya dan menyelipkannya di bawah kaleng kerupuk.'], ['Mbah', 'Bukan apa-apa. Cuma catatan orang tua.'], ['Mbah', 'Jaga warung sebentar, ya. Mbah ke belakang dulu.']] } } },
+      keWarung: { sampai: [16.5, 'Warungnya sebentar lagi tutup.'], tugas: () => 'Ikut Mbah ke warung', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung }, pandu: { siapa: 'Mbah', dari: LETAK.halaman, ke: LETAK.depanWarung,
+        kata: [[0.8, 'Mbah', 'Ayo, ikut Mbah ke warung.'], [1.4, 'Farel', 'Mbah jualannya udah lama?'], [0.4, 'Mbah', 'Dari sebelum kamu lahir, Le.'], [0.9, 'Farel', 'Rame nggak, Mbah?'], [0.4, 'Mbah', 'Warungnya kecil, Le. Tapi yang datang tetangga semua.'], [0.5, 'Mbah', 'Ada yang bayar sekarang, ada yang bayar nanti. Namanya juga tetangga.']] }, tiba: { r: 9, adegan: 'bukuWarung', kata: [] } },
       jaga: { tugas: () => 'Jaga warung', di: () => PLACES.warung, letak: { Mbah: null }, kegiatan: { nama: 'jaga', r: Infinity } },
       upah: {
         tugas: () => 'Lapor ke Mbah', di: () => 'Mbah', letak: { Mbah: LETAK.warung },
-        tiba: { r: 7, hadiah: 1000, kata: (s) => [['Mbah', jujurDiWarung(s) ? 'Orang jujur itu tidurnya nyenyak, Le.' : 'Kok uangnya lebih, ya? Ya sudah... mungkin Mbah salah hitung.']] },
+        tiba: { r: 7, hadiah: 1000, adegan: (s) => (jujurDiWarung(s) ? 'laporJujur' : 'laporSimpan'), kata: [] },
       },
     },
   },

@@ -9,6 +9,7 @@ import type { P2 } from '../../world/layout';
 import type { Hud } from '../../ui/hud';
 import type { Ball, Chickens } from '../activities';
 import type { GameState } from '../state';
+import type { Lakon } from '../sutradara';
 
 /** Warga yang ditaruh di dunia. `bebas` = letaknya diatur kegiatan, bukan oleh game. */
 export interface Orang { c: Villager; x: number; z: number; yaw: number; pergi?: boolean; /** Arah hadapnya dipegang kegiatan: tidak menoleh sendiri ke pemain. */ patuh?: boolean; /** Berjalan ke titik ini, lalu diam. */ ke?: P2; /** `ke` ditempuh dengan melangkah mundur. */ mundur?: boolean; /** Menempel di kendaraan: letak dan arahnya mengikuti `g`. Dengan `dudukan` ia duduk, tanpa itu berdiri. */ tempel?: Tempel }
@@ -23,6 +24,8 @@ export interface Dunia {
   tamu(nama: string, look: Look, di: P2, yaw: number): Orang;
   pamitkan(nama: string): void;
   titip(t: Titipan): void;
+  /** Putar satu cutscene di tengah kegiatan. `opsi` = [nama, tulisan] untuk pilihannya. */
+  lakon(l: Lakon, usai: (jawab?: string) => void, opsi?: [string, string][]): void;
   /** Kamera meluncur halus dari tempatnya sekarang ke belakang Farel. */
   luncur(): void;
 }

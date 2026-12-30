@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 401 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 426 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,8 +10,8 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 87 | 3.467 |
-| Mbah | 50 | 2.825 |
+| Farel | 95 | 3.846 |
+| Mbah | 57 | 3.253 |
 | Rangga | 50 | 2.529 |
 | Rizky | 33 | 1.559 |
 | Nabila | 31 | 1.602 |
@@ -20,8 +20,8 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Pak RT | 21 | 1.033 |
 | Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
-| Pemeran tambahan | 64 | 3.212 |
-| **Total** | **401** | **19.767** |
+| Pemeran tambahan | 74 | 3.685 |
+| **Total** | **426** | **21.047** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -68,6 +68,14 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_03_02` | [curious] Itu buku apa, Mbah? | Mbah menutup buku utang |
 | `farel_03_03` | Bu, ini uangnya kelebihan lima ratus. | Pilihan: kembalikan |
 | `farel_03_04` | [whispers] Lima ratus... nggak ada yang lihat, kan? | Pilihan: simpan |
+| `farel_03_05` | [curious] Mbah jualannya udah lama? | Berjalan ke warung |
+| `farel_03_06` | [curious] Rame nggak, Mbah? | Berjalan ke warung |
+| `farel_03_07` | [thinking] Tiga ratus. Uangnya lima ratus, berarti kembaliannya... | Menghitung kembalian anak kecil |
+| `farel_03_08` | [thinking] Enam ratus. Uangnya seribu, berarti kembaliannya... | Menghitung kembalian bapak-bapak |
+| `farel_03_09` | [politely] Dua ribu lima ratus, Bu. | Menyebut harga gula |
+| `farel_03_10` | [surprised, quietly] Lho, ini tiga ribu. Kelebihan lima ratus. | Melihat uang di tangannya |
+| `farel_03_11` | [proud] Aman, Mbah. Tadi ada tiga orang yang beli. | Lapor ke Mbah |
+| `farel_03_12` | [nervous, quietly] I-iya... mungkin, Mbah. | Lapor ke Mbah, uangnya disimpan |
 
 ### Misi 4: Teman Pertama
 
@@ -222,6 +230,13 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_03_06` | [thoughtful] Kok uangnya lebih, ya? Ya sudah... mungkin Mbah salah hitung. | Kalau uang disimpan |
 | `mbah_03_07` | [warm] Ayo, ikut Mbah ke warung. | Mengajak ke warung |
 | `mbah_03_08` | [warm] Warungnya kecil, Le. Tapi yang datang tetangga semua. | Berjalan ke warung |
+| `mbah_03_09` | [chuckles] Jam enam itu udah siang, Le. Halamannya nungguin kamu. | Membangunkan |
+| `mbah_03_10` | [warm] Dari sebelum kamu lahir, Le. | Berjalan ke warung |
+| `mbah_03_11` | [thoughtful] Ada yang bayar sekarang, ada yang bayar nanti. Namanya juga tetangga. | Berjalan ke warung |
+| `mbah_03_12` | [startled] Eh, Le! Ngagetin Mbah aja. | Ketahuan menulis di buku |
+| `mbah_03_13` | [warm] Gimana, Le? Warungnya aman? | Kembali ke warung |
+| `mbah_03_14` | [warm] Ibu yang beli gula tadi cerita ke Mbah. Uangnya kamu balikin, ya. | Kalau uang dikembalikan |
+| `mbah_03_15` | [thoughtful] Ibu yang beli gula bilang uangnya kurang lima ratus. Ya sudah... mungkin dia salah hitung. | Kalau uang disimpan |
 
 ### Misi 5: Markas Pos Ronda
 
@@ -913,6 +928,16 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_03_01` | Beli gula setengah kilo, Dek. Ini uangnya. | Ibu pembeli |
 | `warga_03_02` | [warm] Eh, jujur banget. Makasih, ya, Nak. | Ibu pembeli, uang dikembalikan |
 | `warga_03_03` | [chuckles] Bukan yang itu, Dek. Gula. | Ibu pembeli, barangnya salah |
+| `warga_03_04` | [cheerful] Bang, permen susu tiga. Ini uangku. | Anak pembeli |
+| `warga_03_05` | [disappointed] Itu bukan permen, Bang... | Anak pembeli, barangnya salah |
+| `warga_03_06` | [happy] Makasih, Bang! Abang cucunya Mbah, ya? | Anak pembeli, kembaliannya pas |
+| `warga_03_07` | [confused] Kok banyak banget, Bang? Hitung lagi, deh. | Anak pembeli, kembaliannya kelebihan |
+| `warga_03_08` | [whining] Kurang, Bang. Uangku kan lima ratus. | Anak pembeli, kembaliannya kurang |
+| `warga_03_09` | [friendly] Kopi sachet dua, Le. Uangnya seribu, ya. | Bapak pembeli |
+| `warga_03_10` | [chuckles] Lho, saya mintanya kopi. Buat ronda ini. | Bapak pembeli, barangnya salah |
+| `warga_03_11` | [warm] Pinter ngitungnya. Salam buat Mbahmu. | Bapak pembeli, kembaliannya pas |
+| `warga_03_12` | [amused] Eh, kebanyakan ini. Hitung lagi coba. | Bapak pembeli, kembaliannya kelebihan |
+| `warga_03_13` | [friendly] Kayaknya kurang, deh. Coba hitung lagi. | Bapak pembeli, kembaliannya kurang |
 
 ### Misi 9: Siapa yang Merusak?
 

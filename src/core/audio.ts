@@ -146,12 +146,12 @@ export const adzan = {
  */
 export const suaraDialog = {
   g: null as GainNode | null, ukur: null as AnalyserNode | null, data: new Float32Array(512), jalan: false,
-  simpanan: new Map<string, Promise<AudioBuffer | null>>(), s: null as AudioBufferSourceNode | null, b: null as AudioBuffer | null, /** Waktu mulai menurut jam audio, dan posisi terakhir saat dijeda (detik). */ sejak: 0, posisi: 0, /** Lama menunggu berkasnya (detik). */ telat: 0, giliran: 0,
+  simpanan: new Map<string, Promise<AudioBuffer | null>>(), s: null as AudioBufferSourceNode | null, b: null as AudioBuffer | null, /** Waktu mulai menurut jam audio, dan posisi terakhir saat dijeda (detik). */ sejak: 0, posisi: 0, /** Sebab kegagalan terakhir, dan yang memberi tahu pemain sekali saja: tanpa ini dialog yang bisu tidak ketahuan sebabnya. */ galat: '', lapor: null as ((teks: string) => void) | null, /** Lama menunggu berkasnya (detik). */ telat: 0, giliran: 0,
   siapkan() { this.g = ctx!.createGain(); this.g.gain.value = setelan.dialog; this.ukur = ctx!.createAnalyser(); this.ukur.fftSize = 512; this.ukur.connect(this.g).connect(utama); },
   muat(kode: string) {
     let p = this.simpanan.get(kode); if (p) { this.simpanan.delete(kode); this.simpanan.set(kode, p); return p; }
     p = fetch(alamat(`dialog/${kode}`), { priority: 'high' }).then(async (r) => { if (!r.ok) throw new Error(String(r.status)); return ctx!.decodeAudioData(await r.arrayBuffer()); })
-      .catch((err) => { console.warn(`Dialog "${kode}" gagal dimuat`, err); this.simpanan.delete(kode); return null; });
+      .catch((err) => { console.warn(`Dialog "${kode}" gagal dimuat`, err); this.galat = String(err); this.simpanan.delete(kode); this.lapor?.(`Suara dialog gagal dimuat (${this.galat})`); this.lapor = null; return null; });
     this.simpanan.set(kode, p); if (this.simpanan.size > 60) this.simpanan.delete(this.simpanan.keys().next().value!); return p;
   },
   /** Muat rekaman kalimat yang sebentar lagi diucapkan, urut dari yang pertama. */
@@ -159,6 +159,7 @@ export const suaraDialog = {
   /** Mengembalikan true kalau kalimatnya punya rekaman. */
   ucap(teks: string) {
     this.henti(); const kode = (REKAMAN as Record<string, string>)[teks]; if (!kode) return false; if (!ctx) return true;
+    if (!setelan.dialog || !setelan.volume) { this.lapor?.('Suara dialog sedang 0%. Nyalakan di Setelan, bagian Suara.'); this.lapor = null; }
     const no = this.giliran, t0 = performance.now(); this.jalan = true; this.b = null; this.posisi = 0; this.telat = 0;
     void this.muat(kode).then((b) => { if (no !== this.giliran) return; if (!b) { this.jalan = false; return; } this.b = b; this.telat = (performance.now() - t0) / 1000; this.sesuaikan(); }); return true;
   },
@@ -170,6 +171,14 @@ export const suaraDialog = {
   lama(lain: number) { return this.b ? this.b.duration + this.telat : lain; },
   /** Kerasnya suara sekarang, 0..1, untuk gerak mulut. */
   keras() { if (!this.ukur || !this.jalan) return 0; this.ukur.getFloatTimeDomainData(this.data); let q = 0; for (const v of this.data) q += v * v; return Math.min(1, Math.sqrt(q / this.data.length) * 4.5); },
+  /** Bunyikan satu kalimat dari menu setelan, dan kembalikan kabarnya kalau tidak berbunyi. */
+  async coba() {
+    nyalakan(); this.galat = ''; const b = await this.muat('mbah_01_01'); if (!b) return `Rekamannya gagal dimuat: ${this.galat}`; if (!setelan.dialog || !setelan.volume) return 'Volumenya 0%. Geser ke kanan.';
+    this.contoh?.stop(); const s = (this.contoh = ctx!.createBufferSource()); s.buffer = b; s.connect(this.ukur!); s.onended = () => s.disconnect(); s.start(); let puncak = 0;
+    for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 100)); this.ukur!.getFloatTimeDomainData(this.data); for (const v of this.data) puncak = Math.max(puncak, Math.abs(v)); }
+    return ctx!.state !== 'running' ? `Pemutar suaranya belum menyala (${ctx!.state}).` : puncak < 0.005 ? 'Rekamannya diputar, tetapi isinya kosong.' : `Suara Mbah sedang diputar (${Math.round(setelan.dialog * 100)}%).`;
+  },
+  contoh: null as AudioBufferSourceNode | null,
   /** Samakan dengan keadaan jeda. Di tab tersembunyi seluruh audio sudah dihentikan. */
   sesuaikan() {
     if (!this.jalan || !this.b) return; if (dijeda) { if (this.s) { this.posisi = ctx!.currentTime - this.sejak; this.lepas(); } return; } if (this.s) return;
@@ -226,6 +235,7 @@ export const sfx = {
   blip: () => { mainkan('klik', { menu: true, vol: 0.3 }); },
   coin: () => { mainkan('koin', { menu: true, vol: 0.35 }); },
   win: () => { mainkan('menang', { menu: true, vol: 0.45 }); },
+  jago: () => { mainkan('jago', { vol: 0.3 }); },
   fail: () => { mainkan('gagal', { menu: true, vol: 0.4 }); },
   kick: () => { mainkan('tendang', { vol: 0.9, laju: 0.95 + Math.random() * 0.1 }); },
   /** Sapuan lidi di tanah. */

@@ -39,6 +39,7 @@ export class Player {
   /** Sedang mendekati, menaiki, atau turun dari sepeda. Selama itu tombol gerak tidak berlaku. */
   aksi: { tahap: 'jatuh' | 'dekat' | 'angkat' | 'naik' | 'rem' | 'turun'; u: number; sisi: 1 | -1; dari: THREE.Vector3; lewat: THREE.Vector3; setir: number; berdiri: number; /** Menghadap ke sini sambil jatuh. */ hadap?: number; /** Terluka: tetap terduduk sampai `bangun` dipanggil. */ luka?: boolean; tarik?: { dari: THREE.Vector3; ke: THREE.Vector3 } } | null = null;
   /** Diisi game/mainan.ts selama Farel duduk, berayun, meluncur, atau memompa: gerak biasa berhenti dan letak badannya diatur dari sana. */
+  /** Adegan di dalam warung: bangunannya satu balok padat, jadi tabrakannya dimatikan dulu. */ tembus = false;
   kendali: ((dt: number, input: Input | null) => void) | null = null;
   /** Sedang ditaruh kegiatan di satu titik (lihat `berdiri`): satu frame tidak didorong benda padat, jadi tidak dikira berlari. */
   terpaku = false;
@@ -269,7 +270,7 @@ export class Player {
     if (berat) this.geserBerat(dt, yaw0);
     else for (let i = 0; i < n; i++) {
       this.pos.x += (this.vel.x * dt) / n; this.pos.z += (this.vel.z * dt) / n; const mx = this.pos.x, mz = this.pos.z;
-      if (this.riding) resolveCircle(this.pos, 0.45); else resolveCircle(this.pos, 0.32, this.pos.y, ((Math.hypot(this.vel.x, this.vel.z) + 1.5) * dt) / n);
+      if (this.riding) resolveCircle(this.pos, 0.45); else if (!this.tembus) resolveCircle(this.pos, 0.32, this.pos.y, ((Math.hypot(this.vel.x, this.vel.z) + 1.5) * dt) / n);
       if (this.riding) { const k = this.maju() < -0.05 ? -0.42 : 0.42, ux = Math.sin(this.yaw) * k, uz = Math.cos(this.yaw) * k, q = { x: this.pos.x + ux, z: this.pos.z + uz }; if (resolveCircle(q, 0.26)) { this.pos.x = q.x - ux; this.pos.z = q.z - uz; } } // roda yang di muka arah gerak tidak menembus tembok
       const tx = this.pos.x - mx, tz = this.pos.z - mz, tl = Math.hypot(tx, tz); if (tl > 1e-5) hantam = Math.max(hantam, -(this.vel.x * tx + this.vel.z * tz) / tl);
     }

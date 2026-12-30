@@ -8,7 +8,7 @@ import { Cermin } from './cermin';
 import type { Panggung } from './panggung';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
 import { coretan } from './coretan';
-import { sfx } from '../core/audio';
+import { sfx, suaraDialog } from '../core/audio';
 import type { P2 } from '../world/layout';
 import { Peta, type DataPeta } from './peta';
 
@@ -178,10 +178,12 @@ export class Menu {
 
   private setelan(balik: () => void) {
     const baris = (nama: string, isi: HTMLElement) => el('div', 'atur', el('span', '', nama), isi);
+    const kabar = el('p', 'kabar'); kabar.setAttribute('role', 'status');
+    const coba = () => { kabar.textContent = 'Memuat suara Mbah...'; void suaraDialog.coba().then((t) => (kabar.textContent = t)); };
     const geser = (nama: string, k: 'volume' | 'efek' | 'suasana' | 'dialog' | 'sensitivitas', min: number, max: number) => {
       const i = el('input'), o = el('output'), tulis = () => (o.textContent = `${Math.round(setelan[k] * 100)}%`);
       i.type = 'range'; i.min = String(min); i.max = String(max); i.step = '0.05'; i.value = String(setelan[k]); i.setAttribute('aria-label', nama);
-      i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k !== 'sensitivitas') i.onchange = () => sfx.coin();
+      i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k === 'dialog') i.onchange = coba; else if (k !== 'sensitivitas') i.onchange = () => sfx.coin();
       tulis(); return baris(nama, el('div', 'geser', i, o));
     };
     const pilih = <K extends 'grafis' | 'balikY' | 'teks' | 'hud' | 'fps'>(nama: string, k: K, opsi: [Setelan[K], string][]) => {
@@ -189,7 +191,6 @@ export class Menu {
       const tanda = () => opsi.forEach(([v], n) => g.children[n].setAttribute('aria-pressed', String(setelan[k] === v)));
       opsi.forEach(([v, t]) => g.append(tombol(t, () => { ubah({ [k]: v }); tanda(); }))); tanda(); return baris(nama, g);
     };
-    const kabar = el('p', 'kabar'); kabar.setAttribute('role', 'status');
     const kotak = el('div', 'tombol-tombol hanya-tombol'), semua = new Map<Aksi, HTMLButtonElement>();
     const segarkan = () => semua.forEach((b, a) => { b.textContent = tulisanTombol(a); b.setAttribute('aria-label', `${NAMA_AKSI[a]}: ${tulisanTombol(a)}`); });
     for (const a of Object.keys(NAMA_AKSI) as Aksi[]) {
@@ -207,7 +208,7 @@ export class Menu {
     segarkan();
     const ulang = () => this.tanya('Kembalikan semua setelan ke awal? Progres ceritamu tidak terpengaruh.', 'Kembalikan', () => { ubah({ ...BAWAAN, tombol: { ...BAWAAN.tombol } }); this.setelan(balik); }, () => this.setelan(balik));
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
-      el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1),
+      el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1), baris('Coba suara dialog', el('div', 'pilih', tombol('Putar suara Mbah', coba))),
       el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ['irit', 'Irit'], ['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
       pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),

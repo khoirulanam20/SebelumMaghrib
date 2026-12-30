@@ -27,6 +27,8 @@ const OJEK_PASAR = { x: 259.6, z: -6.3 };
 export const LETAK = {
   halaman: { ...PLACES.ibu, yaw: 0 }, teras: { ...DENAH_MBAH.bangku, yaw: 0, duduk: 0.42 },
   warung: { x: TEMPAT.warung.x, z: TEMPAT.warung.z, yaw: TEMPAT.warung.rot, bicara: PLACES.warung },
+  /** Tempat Mbah berhenti saat berjalan ke warung bersama Farel. */
+  depanWarung: { ...diTapak(TEMPAT.warung, 1.9, 3.6), yaw: TEMPAT.warung.rot },
   /** Mbah menata rak di ujung, dekat toples permen. */
   rak: { ...diTapak(TEMPAT.warung, 1.3, -0.95), yaw: TEMPAT.warung.rot, bicara: PLACES.warung },
   /** Mangkal di tepi jalan, motornya menghadap ke jalan. */

@@ -66,9 +66,9 @@ export class Hud {
     $('lewati').lastElementChild!.replaceChildren(...(layar.sentuh ? [lakon ? 'Ketuk untuk lanjut, tahan untuk lewati' : 'Tahan layar untuk lewati'] : lakon ? [this.kbd(), 'lanjut, tahan untuk lewati'] : ['Tahan ', this.kbd(), 'untuk lewati']));
   }
   /** Cutscene yang mengalir sendiri: kalimatnya ada di bar hitam. */
-  lakon(v: boolean) {
+  lakon(v: boolean, petunjuk = true) {
     this.prompt(null); this.gumam(null); this.adegan = v; $('hud').classList.toggle('lakon', v); this.tutupPilihan(); this.kataLakon(null); const l = $('lewati'); l.classList.remove('on');
-    this.tulisLewati(v); if (v) this.kilas(l, 'on', 3500);
+    this.tulisLewati(v); if (v && petunjuk) this.kilas(l, 'on', 3500);
   }
   kataLakon(siapa: string | null, teks = '') {
     const k = $('kata-lakon'); k.classList.toggle('on', !!teks); suaraDialog.henti(); if (!teks) return;

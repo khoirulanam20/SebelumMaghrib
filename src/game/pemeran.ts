@@ -15,7 +15,7 @@ const V = new THREE.Vector3(), W = new THREE.Vector3(), U = new THREE.Vector3();
 export type Badan = Rig & { ekspresi(m: Mood, b: Bibir, l: -1 | 0 | 1, k: boolean): void; usaiEkspresi(): void };
 /** Satu orang yang badannya digerakkan adegan atau obrolan: tubuh, wajah, mulut, dan tatapan. */
 export class Pemeran {
-  readonly pegas = new Pegas(); mood: Mood = 'biasa'; lihat: Titik | null = null; raih = 0; raihKe = 0; /** Yang dituju tangan kanan; kosong = benda adegan. */ tuju: ((v: THREE.Vector3) => THREE.Vector3) | null = null; /** Yang dituju tangan kiri. */ tujuKiri: ((v: THREE.Vector3) => THREE.Vector3) | null = null; raihKiri = 0; /** Arah benda yang digenggam kedua tangan, di dunia. */ gagang: THREE.Vector3 | null = null; klip: NamaKlip | null = null; private t = 0; private umur = Math.random() * 20; private kedip = 1 + Math.random() * 3; private ke = new Float32Array(PANJANG);
+  readonly pegas = new Pegas(); mood: Mood = 'biasa'; lihat: Titik | null = null; raih = 0; raihKe = 0; /** Yang dituju tangan kanan; kosong = benda adegan. */ tuju: ((v: THREE.Vector3) => THREE.Vector3) | null = null; /** Yang dituju tangan kiri. */ tujuKiri: ((v: THREE.Vector3) => THREE.Vector3) | null = null; raihKiri = 0; /** Arah benda yang digenggam kedua tangan, di dunia. */ gagang: THREE.Vector3 | null = null; klip: NamaKlip | null = null; /** Matanya terpejam. */ merem = false; private t = 0; private umur = Math.random() * 20; private kedip = 1 + Math.random() * 3; private ke = new Float32Array(PANJANG);
   private giliran = Math.floor(Math.random() * 3); private bibir: Bibir = 0; private bibirT = 0; private maju = Math.random() * 6;
   constructor(readonly nama: string, readonly rig: Badan, readonly orang: Orang | null) {}
   private akhirKiri = new THREE.Vector3();
@@ -43,6 +43,6 @@ export class Pemeran {
     if (!aktif) return;
     if ((this.kedip -= dt) < -0.11) this.kedip = 1.6 + Math.random() * 3.2;
     if ((this.bibirT -= dt) <= 0) { const b: Bibir = !bicara ? 0 : keras > 0.5 ? 2 : keras > 0.12 ? 1 : 0; if (b !== this.bibir) { this.bibir = b; this.bibirT = 0.07; } }
-    rig.ekspresi(this.mood, this.bibir, lirik, this.kedip < 0);
+    rig.ekspresi(this.mood, this.bibir, lirik, this.merem || this.kedip < 0);
   }
 }

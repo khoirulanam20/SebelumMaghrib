@@ -62,7 +62,7 @@ export interface Langkah {
   lanjut?: (s: GameState) => string;
   bicara?: Partial<Record<Tokoh, Obrolan>>;
   /** Obrolan yang mulai sendiri begitu pemain sedekat `r` meter dari `di`. `adegan` = diputar sebagai cutscene. `gumam` = tampil sambil pemain tetap bergerak. */
-  tiba?: Obrolan & { r: number; adegan?: string; gumam?: boolean };
+  tiba?: Obrolan & { r: number; adegan?: string | ((s: GameState) => string); gumam?: boolean };
   /** Seseorang berjalan di depan dan Farel mengikutinya. `tiba` baru mulai setelah keduanya sampai. */
   pandu?: Panduan;
   /** Kegiatan yang memajukan langkah. Tanpa `label` mulai sendiri dalam `r` meter; dengan `label` lewat tombol interaksi. Hasilnya tersimpan di `s.pilih`. */

@@ -116,6 +116,8 @@ const JENIS: HouseKind[] = ['rumah_a2', 'rumah_b', 'rumah_c', 'rumah_a', 'rumah_
 const LAIN: HouseKind[] = ['rumah_a', 'rumah_b2', 'rumah_a2', 'rumah_b', 'rumah_c', 'rumah_a2', 'rumah_b', 'rumah_a', 'rumah_b2'];
 const WARGA = D.bangunan.filter((q) => q.nama.startsWith('Warga ')).length;
 export const HOUSES: HouseDef[] = [BUDI, ...Array.from({ length: WARGA }, (_, i): HouseDef => ({ ...tapak(`Warga ${i + 1}`), kind: JENIS[i] ?? LAIN[(i - JENIS.length) % LAIN.length] }))];
+/** Bangku pendek di balik meja warung, tempat Farel berpijak supaya setinggi mejanya. */
+export const DINGKLIK = { u: 0.87, v: 0.44, w: 0.42, d: 0.34, h: 0.27 };
 export const TEMPAT = { warung: tapak('Warung Mbah'), rental: tapak('Rental PS'), pos: tapak('Pos ronda'), musala: tapak('Musala Al-Ikhlas'), markas: tapak('Markas'), benteng: tapak('Benteng') };
 /** Bangunan yang bisa dimasuki (world/ruang.ts). Namanya tersimpan di kaleng pemain. */
 export const NAMA_RUANG = ['rumah', 'musala', 'puskesmas'] as const;
@@ -323,7 +325,7 @@ interface Floor { x: number; z: number; rot: number; hw: number; hd: number; h: 
 const lantai = (t: { x: number; z: number; rot: number }, u: number, v: number, hw: number, hd: number, h: number, bahan: Permukaan): Floor => ({ ...diTapak(t, u, v), rot: t.rot, hw, hd, h, bahan });
 const FLOORS: Floor[] = [
   ...[...HOUSES, ...RUMAH_PASAR].flatMap((q) => [lantai(q, 0, 0, 3.6, 3.25, 0.3, 'keramik'), lantai(q, 0, 3.5, 0.85, 0.27, 0.15, 'beton')]),
-  lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18, 'beton'), lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2, 'beton'),
+  lantai(TEMPAT.warung, DINGKLIK.u, DINGKLIK.v, DINGKLIK.w / 2, DINGKLIK.d / 2, 0.18 + DINGKLIK.h, 'beton'), lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18, 'beton'), lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2, 'beton'),
   lantai(TEMPAT.musala, 0, 0, 4.45, 4.45, 0.4, 'keramik'), lantai(TEMPAT.musala, 0, 4.65, 1.5, 0.2, 0.26, 'beton'), lantai(TEMPAT.musala, 0, 5, 1.5, 0.18, 0.13, 'beton'),
   ...Object.values(PUSAT).map((q) => lantai(q, 0, 0, q.w / 2, q.d / 2, 0.25, 'keramik')),
   ...[HALTE, { x: PLACES.halteKota.x, z: -7, rot: 0 }].map((q) => lantai(q, 0, 0, 2.55, 1.15, 0.16, 'beton')),

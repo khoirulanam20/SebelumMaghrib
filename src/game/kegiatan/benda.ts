@@ -35,6 +35,20 @@ export const LEHER_GARAM = 0.105;
 export function garam() {
   return rakit([[new THREE.SphereGeometry(0.056, 14, 10).scale(1, 0.95, 0.8).translate(0, 0.012, 0), 0xf6f5f0], [silinder(0.01, 0.024, 0.03, 0, 0.076, 0, 8), 0xe6eaec], [silinder(0.012, 0.01, 0.05, 0, 0.11, 0, 8), 0xe6eaec], [silinder(0.036, 0.012, 0.03, 0, 0.15, 0, 8), 0xf0f3f4], [silinder(0.015, 0.015, 0.01, 0, 0.068, 0, 8), 0xc8322a]]);
 }
+const lembar = (w: number, x = 0, y = 0, a = 0): [THREE.BufferGeometry, number][] => [[kotak(0.115, 0.056, 0.0016, 0, 0.034).rotateZ(a).translate(x, y, 0), w], [kotak(0.095, 0.038, 0.0022, 0, 0.034).rotateZ(a).translate(x, y, 0), 0xe9e4cf], [silinder(0.013, 0.013, 0.0026, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0, 0.034, 0).rotateZ(a).translate(x, y, 0), w]];
+const bungkus = (w: number, h: number, d: number, warna: number, pita: number): [THREE.BufferGeometry, number][] => [[kotak(w, h, d), warna], [kotak(w * 1.01, h * 0.34, d * 1.04, 0, h * 0.12), pita]];
+/** Barang dagangan di warung Mbah, uang, dan alat tulisnya. Semuanya dipegang di titik nol. */
+export const DAGANGAN = {
+  permen: () => rakit(([[-0.024, 0.02, 0xfaf3e2], [0.022, 0.032, 0x7cc0e8], [0.002, 0.062, 0xf3b6c4]] as const).flatMap(([x, y, w], i): [THREE.BufferGeometry, number][] => [[new THREE.CapsuleGeometry(0.013, 0.02, 3, 8).rotateZ(1.2 + i).translate(x, y, 0), w], [new THREE.ConeGeometry(0.012, 0.018, 6).rotateZ(1.2 + i + Math.PI / 2).translate(x + 0.022, y + 0.008, 0), w]])),
+  kerupuk: () => rakit([[new THREE.TorusGeometry(0.048, 0.017, 6, 16).translate(0, 0.05, 0), 0xf6ead0], [new THREE.TorusGeometry(0.02, 0.013, 6, 12).translate(0.012, 0.055, 0.006), 0xfaf1dc], [kotak(0.07, 0.014, 0.018, 0, 0.05), 0xf6ead0]]),
+  obatNyamuk: () => rakit([...bungkus(0.125, 0.125, 0.022, 0x2f8a54, 0xf2c23c).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0.05, 0), w]), [new THREE.TorusGeometry(0.03, 0.005, 6, 18).translate(0, 0.03, 0.013), 0xf4f0e0]]),
+  teh: () => rakit(bungkus(0.085, 0.11, 0.045, 0x2f7a46, 0xd8322c).map(([g, w]) => [g.translate(0, 0.035, 0), w])),
+  kopi: () => rakit([-0.02, 0.024].flatMap((x, i) => bungkus(0.05, 0.1, 0.007, 0x5a3320, 0xd8322c).map(([g, w]): [THREE.BufferGeometry, number] => [g.rotateZ(-x * 6).translate(x, 0.05, i * 0.009), w]))),
+  tepung: () => rakit(bungkus(0.1, 0.15, 0.06, 0xf4f4ee, 0x2f7fc0).map(([g, w]) => [g.translate(0, 0.05, 0), w])),
+  gula: () => rakit([[new THREE.SphereGeometry(0.066, 14, 10).scale(1, 1, 0.8).translate(0, 0, 0), 0xf3e6c4], [silinder(0.01, 0.026, 0.03, 0, 0.074, 0, 8), 0xe6eaec], [silinder(0.012, 0.01, 0.05, 0, 0.11, 0, 8), 0xe6eaec], [silinder(0.036, 0.012, 0.03, 0, 0.15, 0, 8), 0xf0f3f4], [silinder(0.015, 0.015, 0.01, 0, 0.068, 0, 8), 0x2f7fc0]]),
+  uang: () => rakit(lembar(0x4f9a63)), seribu: () => rakit(lembar(0x4a7db5)), tigaRibu: () => rakit([-0.35, 0, 0.35].flatMap((a, i) => lembar(0x4a7db5, 0, 0, a).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0, i * 0.003), w]))),
+  pulpen: () => rakit([[silinder(0.0055, 0.0055, 0.12, 0, 0.01, 0, 8).rotateX(-0.5), 0x2a57a8], [new THREE.ConeGeometry(0.005, 0.014, 8).rotateX(Math.PI).translate(0, -0.057, 0).rotateX(-0.5), 0xe8e2d0]]),
+};
 /** Sehelai bulu ayam, batangnya di titik nol. */
 export function helaiBulu() { return rakit([[new THREE.SphereGeometry(0.03, 8, 6).scale(0.62, 2.2, 0.14).translate(0, 0.07, 0), 0xfaf0dc], [silinder(0.0025, 0.0025, 0.05, 0, 0, 0, 5), 0xd8c49a]]); }
 /** Sapu lidi. Pegangannya di titik nol, ujungnya ke bawah. */

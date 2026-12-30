@@ -94,6 +94,13 @@ export const KLIP = {
   amati: { lama: 1.8, ulang: true, kunci: [[0, { R: [-1.15, 0, 0.1, -1.55, -0.4], leher: [0.12, 0, 0.08] }], [0.9, { R: [-1.22, 0, 0.16, -1.5, -0.25], leher: [0.1, 0, -0.06] }], [1.8, { R: [-1.15, 0, 0.1, -1.55, -0.4], leher: [0.12, 0, 0.08] }]] },
   /** Orang dewasa merendah supaya sejajar dengan anak. */
   merendah: { lama: 1, ulang: true, kunci: [[0, { dada: [0.3, 0, 0], leher: [-0.06, 0, 0], jongkok: 0.16 }], [1, { dada: [0.3, 0, 0], leher: [-0.06, 0, 0], jongkok: 0.16 }]] },
+  // ---------- hari 2 ----------
+  /** Membungkuk di atas meja sambil menulis. Tangan kanannya diarahkan adegan. */
+  menulis: { lama: 1, ulang: true, kunci: [[0, { dada: [0.24, 0, 0], leher: [0.3, 0, 0], L: [-0.62, 0, 0.12, -0.95, -0.55] }], [1, { dada: [0.24, 0, 0], leher: [0.3, 0, 0], L: [-0.62, 0, 0.12, -0.95, -0.55] }]] },
+  /** Menjulurkan kepala untuk mengintip. */
+  intip: { lama: 1, ulang: true, kunci: [[0, { dada: [0.3, 0, 0.08], leher: [-0.12, 0, 0.12], L: [0.25, 0, 0.12, -0.3, 0], R: [0.25, 0, 0.12, -0.3, 0], naik: 0.02 }], [1, { dada: [0.3, 0, 0.08], leher: [-0.12, 0, 0.12], L: [0.25, 0, 0.12, -0.3, 0], R: [0.25, 0, 0.12, -0.3, 0], naik: 0.02 }]] },
+  /** Menghitung lembar uang di tangan kiri dengan jempol kanan. */
+  hitungUang: { lama: 0.9, ulang: true, kunci: [[0, { L: [-0.6, 0, 0.05, -1.35, -0.6], R: [-0.62, 0, 0.05, -1.4, -0.7], leher: [0.32, 0, 0] }], [0.45, { L: [-0.6, 0, 0.05, -1.35, -0.6], R: [-0.7, 0, 0.12, -1.25, -0.5], leher: [0.32, 0, 0.03] }], [0.9, { L: [-0.6, 0, 0.05, -1.35, -0.6], R: [-0.62, 0, 0.05, -1.4, -0.7], leher: [0.32, 0, 0] }]] },
   /** Berdiri di pintu angkot: tangan kiri berpegangan, yang kanan melambai ke jalan. */
   kernet: { lama: 1.3, ulang: true, kunci: [[0, { L: [-2.35, 0, 0.35, -0.55, 0], R: [-0.9, 0, 0.75, -0.3, 0], dada: [0.08, 0, -0.1] }], [0.65, { L: [-2.35, 0, 0.35, -0.55, 0], R: [-1.35, 0, 0.6, -0.75, 0], dada: [0.12, 0, -0.12] }], [1.3, { L: [-2.35, 0, 0.35, -0.55, 0], R: [-0.9, 0, 0.75, -0.3, 0], dada: [0.08, 0, -0.1] }]] },
 } satisfies Record<string, Klip>;

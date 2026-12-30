@@ -229,7 +229,7 @@ Tiap tahap berhenti di titik yang bisa langsung kamu mainkan.
 2. **Contoh alur misi: awal hari 4.** Rangga memanggil, Farel mengikutinya sampai markas, lalu tantangan dengan pilihan 1, 2, 3. Bagian ini memakai paling banyak kemampuan baru. *Kamu nilai dulu di sini.*
 3. **Suara:** 3 pilihan untuk dua pembeli, lalu semua kalimat yang kurang.
 4. **Hari 1:** adegan 1 sampai 7, dan kedua misinya disambung. *Kamu mainkan.*
-5. **Hari 2:** adegan 9 sampai 12, jalan bersama Mbah, dan kamera warung. *Kamu mainkan.*
+5. **Hari 2:** adegan 9 sampai 12, jalan bersama Mbah, dan kamera warung. *Kamu mainkan.* **Sudah dibuat:** adegannya di `src/game/lakonHari2.ts` dan `src/game/kamar.ts`. Jaga warung sekarang rangkaian cutscene dengan pilihan 1, 2, 3. Farel berdiri di atas dingklik supaya setinggi meja.
 6. **Hari 3:** adegan 13 sampai 16, jalan bersama Rizky, dan bidikan kelereng.
 7. **Sisa hari 4:** adegan 19 dan 20. *Kamu mainkan hari 3 dan 4.*
 8. **Kejadian malam, menyapa, dan obrolan kecil.**

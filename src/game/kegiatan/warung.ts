@@ -1,51 +1,27 @@
 import * as THREE from 'three';
 import { sfx } from '../../core/audio';
-import type { Look } from '../../actors/character';
 import { wrap } from '../../actors/player';
-import { WARGA } from '../../actors/warga';
 import { PLACES, TEMPAT, diTapak, walkHeight } from '../../world/layout';
 import { rupiah } from '../state';
 import { geser, tindakan } from '../timbangan';
-import type { Kata } from '../misi';
+import { ANTRE, kelebihan, kembalian, mintaBarang } from '../lakonHari2';
 import { berdiri } from './benda';
-import type { Buat, Orang } from './jenis';
+import type { Buat } from './jenis';
 
-const W = TEMPAT.warung, DEPAN = PLACES.warung, MUKA = diTapak(W, 0.72, 2.2), TOPLES = diTapak(W, 0.95, 1.85);
-interface Pembeli { look: Look; minta: string; barang: string[]; benar: number; salah: string; harga: number; uang: number; kembali?: number[]; pas?: string }
-const ANTRE: Pembeli[] = [
-  { look: WARGA.anakKecil, minta: 'Bang, permen susu tiga. Ini uangku.', barang: ['Permen susu tiga', 'Kerupuk satu', 'Obat nyamuk'], benar: 0, salah: 'Itu bukan permen, Bang...', harga: 300, uang: 500, kembali: [100, 200, 500], pas: 'Makasih, Bang! Abang cucunya Mbah, ya?' },
-  { look: WARGA.bapak, minta: 'Kopi sachet dua, Le. Uangnya seribu, ya.', barang: ['Teh celup', 'Kopi sachet dua', 'Gula setengah kilo'], benar: 1, salah: 'Lho, saya mintanya kopi. Buat ronda ini.', harga: 600, uang: 1000, kembali: [600, 300, 400], pas: 'Pinter ngitungnya. Salam buat Mbahmu.' },
-  { look: WARGA.ibuPasar, minta: 'Beli gula setengah kilo, Dek. Ini uangnya.', barang: ['Garam sebungkus', 'Tepung setengah kilo', 'Gula setengah kilo'], benar: 2, salah: 'Bukan yang itu, Dek. Gula.', harga: 2500, uang: 3000 },
-];
-/** Menjaga warung sendirian: ambilkan barangnya, hitung kembaliannya. Pembeli terakhir uangnya kelebihan. */
+const W = TEMPAT.warung, DEPAN = PLACES.warung, TOPLES = diTapak(W, 0.95, 1.85);
+/** Menjaga warung sendirian: ambilkan barangnya, hitung kembaliannya. Pembeli terakhir uangnya kelebihan. Semuanya cutscene yang disambung dengan pilihan. */
 export const jaga: Buat = (d, usai) => {
-  const p = d.player, h = d.hud, datang = diTapak(W, 1.6, 9), balik = diTapak(W, -5, 8.5), kabur = diTapak(W, 0.02, 0.3); let n: Orang | null = null, ke = -1, jeda = 0.8, bicara = false, pulang = false;
-  if (p.riding) p.toggleBike(); p.teleport(kabur.x, kabur.z); berdiri(p, kabur.x, kabur.z, W.rot);
-  const pergi = () => { n!.ke = balik; pulang = true; bicara = false; jeda = 2.2; }, kata = (u: Kata[], lalu: () => void) => h.say(u, lalu);
-  const hitung = (q: Pembeli) => h.ask('', `Uangnya ${rupiah(q.uang)}, belanjanya ${rupiah(q.harga)}. Kembaliannya berapa?`, q.kembali!.map((k) => ({ text: rupiah(k), run: () => {
-    if (k === q.uang - q.harga) { sfx.coin(); return kata([['Pembeli', q.pas!]], pergi); }
-    sfx.fail(); kata([['Pembeli', k > q.uang - q.harga ? 'Eh, kebanyakan ini. Hitung lagi coba.' : 'Kayaknya kurang, deh. Coba hitung lagi.']], () => hitung(q));
-  } })));
-  const lebih = () => h.ask('', 'Ibu itu sudah berbalik. Harganya Rp2.500, tapi uang di tanganmu Rp3.000. Kelebihan Rp500.', [
-    { text: 'Panggil dan kembalikan', run: () => { tindakan(d.s, 'kembalikanUang'); geser(d.s, 2); kata([['Farel', 'Bu, ini uangnya kelebihan lima ratus.'], ['Pembeli', 'Eh, jujur banget. Makasih, ya, Nak.']], () => { pergi(); hasil = 'kembalikan'; }); } },
-    { text: 'Diam saja, masukkan ke saku', run: () => { tindakan(d.s, 'simpanUang'); geser(d.s, -2); d.s.money += 500; kata([['Farel', 'Lima ratus... nggak ada yang lihat, kan?']], () => { pergi(); hasil = 'simpan'; }); } },
-  ]);
-  const ambilkan = (q: Pembeli) => h.ask('', 'Ambilkan yang mana?', q.barang.map((b, i) => ({ text: b, run: () => { if (i !== q.benar) { sfx.fail(); return kata([['Pembeli', q.salah]], () => ambilkan(q)); } sfx.tabur(); q.kembali ? hitung(q) : lebih(); } })));
-  let hasil = '';
-  return {
-    bebas: false, terus: true,
-    update(dt) {
-      if (h.pembicara) return;
-      if (pulang) { if ((jeda -= dt) > 0) return; d.pamitkan('Pembeli'); n = null; pulang = false; jeda = 0.7; if (hasil) return usai(hasil); }
-      if (!n) { if ((jeda -= dt) > 0) return; ke++; n = d.tamu('Pembeli', ANTRE[ke].look, datang, W.rot + Math.PI); n.patuh = true; n.ke = MUKA; return; }
-      if (!bicara && !n.ke) { bicara = true; n.yaw = Math.atan2(p.pos.x - n.x, p.pos.z - n.z); const q = ANTRE[ke]; kata([['Pembeli', q.minta]], () => ambilkan(q)); }
-    },
-    akhir() { berdiri(p, kabur.x, kabur.z, W.rot); },
-    kamera(c, lihat) { // dari balik meja, di atas bahu Farel
-      const q = diTapak(W, 0.68, -1.0), t = diTapak(W, 0.5, 2.6), y = walkHeight(kabur.x, kabur.z); c.position.set(q.x, y + 1.72, q.z); lihat.set(t.x, y + 0.85, t.z); return true;
-    },
-    tutup() { d.pamitkan('Pembeli'); p.teleport(DEPAN.x, DEPAN.z); p.yaw = W.rot + Math.PI; d.input.yaw = W.rot + 0.35; },
-  };
+  const p = d.player; if (p.riding) p.toggleBike();
+  const nomor = (j?: string) => Number(j?.slice(1) ?? 0);
+  const layani = (i: number): void => { const q = ANTRE[i]; q ? minta(i) : usai('kembalikan'); };
+  const minta = (i: number, lagi = false): void => { const q = ANTRE[i]; d.lakon(mintaBarang(q, lagi), (j) => (nomor(j) !== q.benar ? minta(i, true) : q.kembali ? hitung(i) : lebih(i)), q.barang.map(([t], k) => [`b${k}`, t])); };
+  const hitung = (i: number, lagi = false): void => { const q = ANTRE[i]; d.lakon(kembalian(q, lagi), (j) => (q.kembali![nomor(j)] === q.uang - q.harga ? layani(i + 1) : hitung(i, true)), q.kembali!.map((k, n) => [`k${n}`, rupiah(k)])); };
+  const lebih = (i: number) => d.lakon(kelebihan(ANTRE[i]), (j) => {
+    if (j === 'simpan') { tindakan(d.s, 'simpanUang'); geser(d.s, -2); d.s.money += 500; } else { tindakan(d.s, 'kembalikanUang'); geser(d.s, 2); }
+    usai(j === 'simpan' ? 'simpan' : 'kembalikan');
+  }, [['kembalikan', 'Panggil dan kembalikan'], ['simpan', 'Diam saja, masukkan ke saku']]);
+  layani(0);
+  return { bebas: false, update() {}, tutup() { d.pamitkan('Pembeli'); p.teleport(DEPAN.x, DEPAN.z); p.yaw = W.rot + Math.PI; d.input.yaw = W.rot + 0.35; } };
 };
 
 /** Tantangan Rangga: permen di toples, Mbah di depan rak. Tahan tombol hanya selagi Mbah menunduk. */
