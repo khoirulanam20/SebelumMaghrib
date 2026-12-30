@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { part } from './character';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { outlineMat, part } from './character';
+import { soft } from '../core/materials';
 import { DESA } from '../world/layout';
 import { dekatDi, titikPada, type Jalur } from '../world/jalur.ts';
 
 const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
-const wheels: THREE.Object3D[] = [];
 
 export function makeBike() {
   const g = new THREE.Group(), spin: THREE.Object3D[] = [];
@@ -31,7 +32,7 @@ export function makeBike() {
 type Kind = 'angkot' | 'mobil' | 'motor';
 function makeVehicle(kind: Kind, color: number) {
   const g = new THREE.Group(), glass = 0x9ed6e8;
-  const wheel = (x: number, z: number, r: number) => { const w = part(g, new THREE.CylinderGeometry(r, r, 0.22, 14).rotateZ(Math.PI / 2), 0x25262a, x, r, z); wheels.push(w); };
+  const wheel = (x: number, z: number, r: number) => { part(g, new THREE.CylinderGeometry(r, r, 0.22, 14).rotateZ(Math.PI / 2), 0x25262a, x, r, z); };
   if (kind === 'motor') {
     wheel(0, 0.6, 0.28); wheel(0, -0.6, 0.28);
     part(g, box(0.26, 0.4, 1.1), color, 0, 0.62, -0.05); part(g, box(0.3, 0.12, 0.7), 0x222222, 0, 0.88, -0.3);
@@ -49,7 +50,23 @@ function makeVehicle(kind: Kind, color: number) {
     part(g, box(1.8, 0.16, 0.2), 0x4a4d52, 0, 0.45, L / 2); 
     if (van) { part(g, box(1.78, 0.2, 3.4), 0xf7d046, 0, 0.98, -0.1, false); part(g, box(0.9, 0.24, 0.3), 0xffffff, 0, 2.18, 1); }
   }
-  return g;
+  return gabung(g);
+}
+const catKendaraan = soft({ vertexColors: true });
+/** Semua bagian kendaraan dilebur jadi satu bentuk (dan satu garis tepi), supaya tiap kendaraan cukup digambar dua kali, bukan puluhan kali. */
+function gabung(g: THREE.Group) {
+  const isi: THREE.BufferGeometry[] = [], garis: THREE.BufferGeometry[] = [];
+  for (const o of g.children) {
+    const m = o as THREE.Mesh; m.updateMatrix();
+    const q = m.geometry.toNonIndexed().applyMatrix4(m.matrix); q.deleteAttribute('uv');
+    if (m.children.length) garis.push(q.clone());
+    const c = (m.material as THREE.MeshToonMaterial).color, n = q.attributes.position.count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) c.toArray(a, i * 3);
+    q.setAttribute('color', new THREE.BufferAttribute(a, 3)); isi.push(q);
+  }
+  const out = new THREE.Group(), badan = new THREE.Mesh(mergeGeometries(isi), catKendaraan); badan.castShadow = true; out.add(badan);
+  if (garis.length) out.add(new THREE.Mesh(mergeGeometries(garis), outlineMat));
+  return out;
 }
 
 // Lintasan kendaraan: lengkung jalan desa, lalu lurus lewat jembatan sampai ujung kota.
@@ -85,7 +102,7 @@ export class Traffic {
       c.u += c.v * c.dir * dt;
       if (c.u > LINTASAN.panjang) c.u = 0; if (c.u < 0) c.u = LINTASAN.panjang;
       const t = titikPada(LINTASAN, c.u), nx = -t.az, nz = t.ax;
-      c.g.position.set(t.x + nx * lajur, 0.09, t.z + nz * lajur); c.g.rotation.y = Math.atan2(t.ax * c.dir, t.az * c.dir);
+      c.g.position.set(t.x + nx * lajur, 0.09, t.z + nz * lajur); c.g.visible = Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z) < 170 || p.z > 900; c.g.rotation.y = Math.atan2(t.ax * c.dir, t.az * c.dir);
       // pemain tidak bisa menembus badan kendaraan: didorong ke samping
       const dx = pp.s - c.u, dz = sisi - lajur, hw = c.len + 0.3, hd = c.len > 2 ? 1.2 : 0.6;
       if (dekat && Math.abs(dx) < hw && Math.abs(dz) < hd) { const geser = lajur + (Math.sign(dz) || 1) * hd - sisi; p.x += pt.az * -geser; p.z += pt.ax * geser; }

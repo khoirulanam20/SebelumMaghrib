@@ -131,6 +131,8 @@ Tiap tahap berakhir dengan game yang bisa dimainkan.
 
 **Selesai kalau:** tidak ada hamparan rumput kosong di antara rumah, dan target performa tercapai.
 
+**Catatan hasil (30 Desember 2026):** 39 rumah berdiri, masing-masing dengan pagar depan mengikuti jalannya dan kebun belakang. Kandang belum ada modelnya. **Target performa belum tercapai:** draw call 223 sampai 615 (target 450), segitiga 0,74 sampai 1,56 juta (target 750 ribu). Kendaraan sudah dilebur jadi satu bentuk. Yang masih berat: warga dan hewan (318 ribu segitiga), tanah (249 ribu), dan rumah versi jauh (4.500 segitiga dan sekitar 3 draw call per rumah).
+
 ### E. Sawah dan air
 - Petak tak beraturan, pematang yang bisa dilewati, saluran irigasi, pintu air.
 - Gorong-gorong di tempat saluran memotong jalan desa.

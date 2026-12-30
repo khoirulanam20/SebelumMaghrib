@@ -85,9 +85,9 @@ export class Builder {
     if (!this.textured.has(key)) this.textured.set(key, { mat, cast: false, list: [] });
     this.textured.get(key)!.list.push(geo);
   }
-  private build(scene: THREE.Scene, bucket: Bucket) {
+  private build(scene: THREE.Scene, bucket: Bucket, jenis: string) {
     return [...bucket.values()].map(({ mat, cast, list }) => {
-      const mesh = new THREE.Mesh(mergeGeometries(list), mat); mesh.receiveShadow = true; mesh.castShadow = cast;
+      const mesh = new THREE.Mesh(mergeGeometries(list), mat); mesh.receiveShadow = true; mesh.castShadow = cast; mesh.name = jenis;
       scene.add(mesh); return mesh;
     });
   }
@@ -153,14 +153,14 @@ export class Builder {
         mesh.castShadow = mesh.receiveShadow = shadow;
         scene.add(mesh);
       }
-    this.build(scene, this.textured);
-    for (const mesh of this.build(scene, this.detail)) {
+    this.build(scene, this.textured, 'tekstur');
+    for (const mesh of this.build(scene, this.detail, 'perabot')) {
       mesh.geometry.computeBoundingSphere(); const c = mesh.geometry.boundingSphere!.center;
       this.switches.push({ x: c.x, z: c.z, far: DETAIL_FAR, near: [mesh], other: [] });
     }
     for (const l of this.lods) {
-      const other = this.build(scene, l.far); other.forEach((o) => (o.visible = false));
-      this.switches.push({ x: l.x, z: l.z, far: LOD_FAR, near: this.build(scene, l.near), other });
+      const other = this.build(scene, l.far, 'jauh'); other.forEach((o) => (o.visible = false));
+      this.switches.push({ x: l.x, z: l.z, far: LOD_FAR, near: this.build(scene, l.near, 'dekat'), other });
     }
     scene.add(...this.signs);
   }

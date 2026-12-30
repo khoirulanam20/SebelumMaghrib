@@ -14,7 +14,7 @@ export interface Look {
 }
 export type Pose = 'diam' | 'jalan' | 'lari' | 'sepeda' | 'udara' | 'air' | 'masak';
 
-const outlineMat = new THREE.MeshBasicMaterial({ color: 0x3a2430, side: THREE.BackSide });
+export const outlineMat = new THREE.MeshBasicMaterial({ color: 0x3a2430, side: THREE.BackSide });
 outlineMat.onBeforeCompile = (s) => {
   s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * 0.013;');
 };
