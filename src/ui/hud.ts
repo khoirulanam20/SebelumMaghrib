@@ -35,7 +35,7 @@ export class Hud {
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
       <div id="ukur" class="card" hidden><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
       <div id="kabar" role="status"><small></small><b></b><span></span></div>
-      <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="lewati"><i></i><span></span></div>
+      <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="kata-lakon"><b></b><span></span></div><div id="lewati"><i></i><span></span></div>
       <div id="kartu"><small></small><b></b></div>
       <div id="dialog" class="card" hidden></div>
       <div id="fade"></div>`;
@@ -62,8 +62,17 @@ export class Hud {
     this._adegan = v; $('hud').classList.toggle('adegan', v); if (!v) { this.lines = []; this.after = undefined; $('dialog').hidden = true; suaraDialog.henti(); }
     $('lewati').lastElementChild!.replaceChildren('Tahan ', this.kbd(), 'untuk lewati'); this.lewati(0);
   }
+  /** Cutscene yang mengalir sendiri: kalimatnya ada di bar hitam. */
+  lakon(v: boolean) {
+    this.prompt(null); this.gumam(null); this.adegan = v; $('hud').classList.toggle('lakon', v); this.kataLakon(null); const l = $('lewati'); l.classList.remove('on');
+    if (v) { l.lastElementChild!.replaceChildren(this.kbd(), 'lanjut, tahan untuk lewati'); this.kilas(l, 'on', 3500); }
+  }
+  kataLakon(siapa: string | null, teks = '') {
+    const k = $('kata-lakon'); k.classList.toggle('on', !!teks); suaraDialog.henti(); if (!teks) return;
+    k.children[0].textContent = siapa; k.children[1].textContent = this.isi(teks); suaraDialog.ucap(teks);
+  }
   /** Isi lingkar tombol lewati, 0..1. */
-  lewati(t: number) { ($('lewati').firstElementChild as HTMLElement).style.setProperty('--isi', String(t)); }
+  lewati(t: number) { $('lewati').classList.toggle('tahan', t > 0); ($('lewati').firstElementChild as HTMLElement).style.setProperty('--isi', String(t)); }
   /** Kartu bab, tampil sebentar tanpa menghentikan permainan. */
   kartu(kecil: string, besar: string) { const k = $('kartu'); k.children[0].textContent = kecil; k.children[1].textContent = besar; this.kilas(k, 'on', 4200); }
   kabar(kecil: string, judul: string, isi = '') { const k = $('kabar'); [kecil, judul, isi].forEach((t, i) => (k.children[i].textContent = t)); k.style.top = `${$('quest').offsetTop + $('quest').offsetHeight + 14}px`; this.kilas(k, 'on', 4500); }

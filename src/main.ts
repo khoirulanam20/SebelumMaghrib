@@ -50,6 +50,7 @@ function start() {
     const c = game.cermin; efek.update(game.s.hour); if (!c && !game.ruang.aktif) culling.update(game.camera); renderer.render((c ?? game).scene, (c ?? game).camera);
   });
   if (import.meta.env.DEV) {
+    void import('./dev/lompat').then((m) => m.pasangLompat(game));
     Object.assign(window, { game, renderer, culling, efek, grafis }); void Promise.all([import('./core/audio'), import('./world/layout')]).then(([audio, peta]) => Object.assign(window, { audio, peta })); culling.enabled = query.get('occlusion') !== 'mati';
     if (query.has('ukur') || query.get('occlusion') === 'lihat') void import('./dev/ukur').then((m) => m.ukur(game, renderer, culling, query));
   }

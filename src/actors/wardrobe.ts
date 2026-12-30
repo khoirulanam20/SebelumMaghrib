@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { PILIHAN, type Aku } from '../game/aku';
 
 // Wajah dan pakaian digambar ke canvas, jadi pilihan baru cukup menambah fungsi gambar.
-export type Mood = 'biasa' | 'senang' | 'kaget' | 'kesal';
+export type Mood = 'biasa' | 'senang' | 'kaget' | 'kesal' | 'sedih' | 'malu';
+/** Bentuk mulut saat berbicara. 0 = mengikuti ekspresinya. */
+export type Bibir = 0 | 1 | 2;
 export type Eyes = 'buka' | 'tutup';
 export interface Outfit extends Features {
   style: Aku['rambut']; extra: Aku['aksesori'];
@@ -34,14 +36,14 @@ export function texture(c: HTMLCanvasElement) {
 }
 
 /** Wajah dalam satuan meter: x = kiri tokoh, y = tinggi. Kotaknya sama dengan UV kepala di budi.py. */
-export function drawFace(o: Outfit, mood: Mood, eyes: Eyes, look = 0) {
-  const S = 1024, [c, g] = canvas(S, S); paintFace(g, 0, 0, S, o, mood, eyes, look);
+export function drawFace(o: Outfit, mood: Mood, eyes: Eyes, look = 0, S = 1024, bibir: Bibir = 0) {
+  const [c, g] = canvas(S, S); paintFace(g, 0, 0, S, o, mood, eyes, look, bibir);
   return texture(c);
 }
 /** Ciri wajah warga. Tanpa ciri = wajah anak seperti Budi. */
 export interface Features { skin: string; hair: string; eye?: number; lash?: boolean; moustache?: boolean; lines?: boolean; smirk?: boolean; /** Kelopak menutup sebagian mata. */ lid?: 'sayu' | 'tajam'; brow?: Aku['alis']; mouth?: Aku['mulut'] }
 /** Gambar wajah di satu kotak kanvas berukuran S. */
-export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S: number, o: Features, mood: Mood, eyes: Eyes, look = 0) {
+export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S: number, o: Features, mood: Mood, eyes: Eyes, look = 0, bibir: Bibir = 0) {
   const k = S / 0.44, size = o.eye ?? 1;
   g.save(); g.beginPath(); g.rect(x0, y0, S, S); g.clip();
   g.fillStyle = o.skin; g.fillRect(x0, y0, S, S);
@@ -50,7 +52,7 @@ export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S
     const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, col.slice(0, 7) + '00');
     g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   };
-  for (const s of [-1, 1]) glow(s * 0.135, 0.925, 0.055, '#e8694f55');
+  for (const s of [-1, 1]) glow(s * 0.135, 0.925, 0.055, mood === 'malu' ? '#e8594fa0' : '#e8694f55');
   glow(0, 0.955, 0.03, '#e26a4a50');
   const ink = '#33211f', closed = eyes === 'tutup' || mood === 'senang' && eyes !== 'buka';
   for (const s of [-1, 1]) {
@@ -82,7 +84,7 @@ export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S
     }
     g.restore();
     // alis: tebal di tengah, meruncing di ujung
-    const [inY, outY, arch] = { biasa: [1.092, 1.088, 0.024], senang: [1.1, 1.092, 0.03], kaget: [1.116, 1.094, 0.024], kesal: [1.05, 1.092, 0.004] }[mood], brow = o.brow ?? 'biasa';
+    const [inY, outY, arch] = { biasa: [1.092, 1.088, 0.024], senang: [1.1, 1.092, 0.03], kaget: [1.116, 1.094, 0.024], kesal: [1.05, 1.092, 0.004], sedih: [1.108, 1.07, 0.012], malu: [1.106, 1.078, 0.014] }[mood], brow = o.brow ?? 'biasa';
     const lengkung = brow === 'datar' ? -arch * 0.9 : brow === 'tinggi' ? 0.016 : 0, tebal = { biasa: 1, tebal: 1.75, tipis: 0.45, datar: 1.1, tinggi: 0.85 }[brow], naik = brow === 'tinggi' ? 0.004 : 0;
     const x0 = s * 0.052, x1 = s * 0.142, mx = (x0 + x1) / 2, my = (inY + outY) / 2 + arch + lengkung + naik;
     g.fillStyle = o.hair; g.strokeStyle = o.hair; g.lineWidth = 0.006 * Math.min(1.2, tebal); g.beginPath(); g.moveTo(x0, inY - 0.005); g.quadraticCurveTo(mx, my - 0.004 + 0.016 * tebal, x1, outY); g.quadraticCurveTo(mx, my - 0.004 - 0.016 * tebal, x0, inY - 0.005); g.fill(); g.stroke();
@@ -101,7 +103,9 @@ export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S
     g.strokeStyle = lip; g.lineWidth = 0.004; g.stroke(m);
   };
   const garis = (w: number, turun: number, y = 0.9) => { g.strokeStyle = lip; g.lineWidth = 0.0058; g.beginPath(); g.moveTo(-w, y); g.quadraticCurveTo(0, y - turun, w, y); g.stroke(); };
-  if (mood === 'biasa' && o.mouth === 'tipis') garis(0.043, 0.03, 0.902);
+  if (bibir) { const senyum = mood === 'senang' ? 0.01 : 0; bibir === 1 ? open(0.036 + senyum, -0.004, -0.04, 0.9) : open(0.04 + senyum, 0.016, -0.068, 0.9); }
+  else if (mood === 'malu') { g.strokeStyle = lip; g.lineWidth = 0.0055; g.beginPath(); g.moveTo(-0.032, 0.888); g.quadraticCurveTo(-0.016, 0.9, 0, 0.888); g.quadraticCurveTo(0.016, 0.876, 0.032, 0.888); g.stroke(); }
+  else if (mood === 'biasa' && o.mouth === 'tipis') garis(0.043, 0.03, 0.902);
   else if (mood === 'biasa' && o.mouth === 'datar') garis(0.032, 0, 0.892);
   else if (mood === 'biasa' && (o.smirk || o.mouth === 'miring')) { g.strokeStyle = lip; g.lineWidth = 0.006; g.beginPath(); g.moveTo(-0.046, 0.9); g.quadraticCurveTo(0.006, 0.872, 0.05, 0.908); g.stroke(); }
   else if (mood === 'biasa') open(0.039, -0.014, -0.036, 0.908);

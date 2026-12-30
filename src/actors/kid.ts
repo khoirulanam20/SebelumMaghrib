@@ -7,7 +7,7 @@ import { LAYER_BAYANGAN, bayanganRingan } from '../render/bayangan';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
 import { Joint, Rig } from './rig';
 import { bagianWarga, dudukMotor } from './villager';
-import { dandan, drawFace, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, type Mood, type Outfit } from './wardrobe';
+import { dandan, drawFace, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, type Bibir, type Mood, type Outfit } from './wardrobe';
 
 /** Sedikit merah dari dalam supaya sisi gelap kulit tetap hangat. */
 const HANGAT = 0x2a0d05;
@@ -117,6 +117,14 @@ export class Kid extends Rig {
     if (!this.faces.has(k)) this.faces.set(k, drawFace(this.outfit, mood, closed ? 'tutup' : 'buka', this.look));
     return this.faces.get(k)!;
   }
+
+  private wajah = new Map<string, THREE.Texture>();
+  /** Wajah untuk cutscene, dipanggil setelah `update`. Gambarnya lebih kecil karena jumlahnya banyak. */
+  ekspresi(mood: Mood, bibir: Bibir, lirik: -1 | 0 | 1, kedip: boolean) {
+    const k = `${mood}${bibir}${kedip ? 'x' : lirik}`; if (!this.wajah.has(k)) this.wajah.set(k, drawFace(this.outfit, mood, kedip ? 'tutup' : 'buka', kedip ? 0 : lirik, 512, bibir));
+    this.head.map = this.wajah.get(k)!;
+  }
+  usaiEkspresi() { this.head.map = this.face('biasa', false); for (const t of this.wajah.values()) t.dispose(); this.wajah.clear(); }
 
   update(dt: number, pose: Pose, speed = 0) {
     this.move(dt, pose, speed); const { t } = this;

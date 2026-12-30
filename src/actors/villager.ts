@@ -4,7 +4,7 @@ import { model } from '../core/assets';
 import { soft } from '../core/materials';
 import type { Look, Pose } from './character';
 import { Joint, Rig } from './rig';
-import { canvas, paintFace, shade, texture, type Mood } from './wardrobe';
+import { canvas, paintFace, shade, texture, type Bibir, type Mood } from './wardrobe';
 
 // Warga dirakit dari bagian di warga.glb jadi SATU mesh dengan satu tekstur, supaya tiap orang cukup satu draw call.
 // Menambah bagian baru (misalnya kacamata untuk Raka): buat mesh-nya di warga.py, lalu sebut namanya di `Look.extras`.
@@ -90,6 +90,8 @@ await MeshoptSimplifier.ready;
 // ---------- tekstur ----------
 const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
 /** Sel wajah berurutan: lurus, lirik kiri, lirik kanan, berkedip, senang, kaget. */
+/** Isi sel yang sama selama cutscene: dua yang terakhir menjadi mulut setengah dan lebar terbuka. */
+const SEL_LAKON = (m: Mood): [Mood, 'buka' | 'tutup', number, Bibir][] => [[m, 'buka', 0, 0], [m, 'buka', -1, 0], [m, 'buka', 1, 0], [m, 'tutup', 0, 0], [m, 'buka', 0, 1], [m, 'buka', 0, 2]];
 const CELLS = (m: Mood): [Mood, 'buka' | 'tutup', number][] => [[m, 'buka', 0], [m, 'buka', -1], [m, 'buka', 1], [m, 'tutup', 0], ['senang', 'buka', 0], ['kaget', 'buka', 0]];
 
 function star(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
@@ -113,9 +115,11 @@ function pattern(g: CanvasRenderingContext2D, [x, y, w, h]: Box, kind: Look['pri
 
 function atlas(l: Look) {
   const [c, g] = canvas(SIZE, SIZE), skin = hex(l.skin), hair = hex(l.hair), shirt = hex(l.shirt), pants = hex(l.pants);
-  const face = { skin, hair, eye: l.adult ? 0.84 : l.face?.smirk ? 0.94 : 1, ...l.face };
-  g.fillStyle = skin; g.fillRect(0, 0, SIZE, CELL * FACE_ROWS + 3);
-  CELLS(l.face?.mood ?? 'biasa').forEach(([m, eyes, look], i) => paintFace(g, (i % 3) * CELL, Math.floor(i / 3) * CELL, CELL, face, m, eyes, look));
+  const wajah = (sel: [Mood, 'buka' | 'tutup', number, Bibir?][]) => {
+    const face = { skin, hair, eye: l.adult ? 0.84 : l.face?.smirk ? 0.94 : 1, ...l.face }; g.fillStyle = skin; g.fillRect(0, 0, SIZE, CELL * FACE_ROWS + 3);
+    sel.forEach(([m, eyes, look, bibir], i) => paintFace(g, (i % 3) * CELL, Math.floor(i / 3) * CELL, CELL, face, m, eyes, look, bibir));
+  };
+  wajah(CELLS(l.face?.mood ?? 'biasa'));
   g.fillStyle = '#fff'; g.fillRect(0, SHIRT[1] - 1, SIZE, SIZE);
   const inBox = (b: Box, color: string, paint: () => void) => { g.save(); g.beginPath(); g.rect(b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6); g.clip(); g.fillStyle = color; g.fillRect(b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6); paint(); g.restore(); };
 
@@ -145,7 +149,7 @@ function atlas(l: Look) {
     const q = g.createLinearGradient(0, HAIR[1] + HAIR[3], 0, HAIR[1]); for (const [t, a] of [[0, 0], [0.3, 0.02], [0.52, 0.13], [0.72, 0.03], [1, 0]]) q.addColorStop(t, `rgba(255,214,186,${a})`);
     g.fillStyle = q; g.fillRect(...HAIR);
   });
-  return texture(c);
+  return { map: texture(c), wajah };
 }
 
 /** Bahan warga: wajah berganti lewat geseran UV, dan kulit (alfa warna titik) diberi sedikit merah seperti Budi. */
@@ -173,14 +177,14 @@ export function dudukBangku(j: Sendi, t: number) {
 
 /** Warga kampung, anak maupun dewasa. Cara pakainya sama dengan `Kid`. */
 export class Villager extends Rig {
-  readonly mesh: THREE.SkinnedMesh; private cell = new THREE.Vector2(); private far = false;
-  constructor(look: Look) {
-    super();
+  readonly mesh: THREE.SkinnedMesh; private lukis: ReturnType<typeof atlas>; private mood: Mood | null = null; private cell = new THREE.Vector2(); private far = false;
+  constructor(private look: Look) {
+    super(); this.lukis = atlas(look);
     const adult = !!look.adult, src = load(), hips = src.hips[adult ? 'dewasa' : 'anak'].clone(true), any = src.meshes.get(adult ? 'dewasa_kaki' : 'kepala')!.skeleton;
     const bones = any.bones.map((b) => hips.getObjectByName(b.name) as THREE.Bone ?? (hips as THREE.Bone)), skeleton = new THREE.Skeleton(bones, any.boneInverses);
     for (const b of bones) b.name = b.name.replace('2', '');
     const { g, full, low } = assemble(partsOf(look), skeleton, adult);
-    this.mesh = new THREE.SkinnedMesh(g, material(atlas(look), this.cell));
+    this.mesh = new THREE.SkinnedMesh(g, material(this.lukis.map, this.cell));
     this.mesh.onBeforeShadow = () => g.setDrawRange(full, low);
     this.mesh.onAfterShadow = this.mesh.onBeforeRender = () => (this.far ? g.setDrawRange(full, low) : g.setDrawRange(0, full));
     this.body.add(hips, this.mesh); this.root.updateMatrixWorld(true); this.mesh.bind(skeleton, new THREE.Matrix4());
@@ -197,6 +201,12 @@ export class Villager extends Rig {
   santai(dt: number) { this.kedip(dt); dudukBangku(this.j, this.t); }
   /** Pusat tempurung kepala di koordinat dunia, untuk memasang helm. */
   pusatKepala(v: THREE.Vector3) { const l = this.j.leher.bone; return l.getWorldPosition(v).add(new THREE.Vector3(0, 0.19, -0.03).multiplyScalar(this.root.scale.x)); }
+  /** Wajah untuk cutscene, dipanggil setelah `update`. Ekspresi baru dilukis ulang di tekstur yang sama. */
+  ekspresi(mood: Mood, bibir: Bibir, lirik: -1 | 0 | 1, kedip: boolean) {
+    if (mood !== this.mood) { this.mood = mood; this.lukis.wajah(SEL_LAKON(mood)); this.lukis.map.needsUpdate = true; }
+    const i = kedip ? 3 : bibir ? 3 + bibir : lirik < 0 ? 1 : lirik > 0 ? 2 : 0; this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE);
+  }
+  usaiEkspresi() { if (this.mood === null) return; this.mood = null; this.lukis.wajah(CELLS(this.look.face?.mood ?? 'biasa')); this.lukis.map.needsUpdate = true; }
   kedip(dt: number) { this.t += dt; const i = this.t % 3.4 < 0.12 ? 3 : 0; this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE); }
   update(dt: number, pose: Pose, speed = 0) {
     this.move(dt, pose, speed); const { t } = this;

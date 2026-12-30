@@ -117,6 +117,9 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #lewati { position: absolute; right: 24px; bottom: 3.2vh; display: none; align-items: center; gap: 10px; color: #fff; font-size: calc(15px * var(--teks, 1)); }
 #hud.adegan #lewati { display: flex; } #lewati kbd { background: #fff; color: #000; margin: 0 6px 0 2px; }
 #lewati i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(#fff calc(var(--isi, 0) * 1turn), #fff4 0); }
+#kata-lakon { position: absolute; left: 50%; bottom: 0; height: 11vh; width: min(980px, 74vw); transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-weight: 700; font-size: calc(clamp(15px, 2.7vh, 24px) * var(--teks, 1)); line-height: 1.25; opacity: 0; transition: opacity .15s; }
+#hud.lakon #kata-lakon.on { opacity: 1; } #kata-lakon b { color: var(--sun); flex: none; }
+#hud.lakon #lewati { opacity: 0; transition: opacity .4s; font-size: calc(13px * var(--teks, 1)); bottom: calc(11vh + 12px); text-shadow: 0 1px 4px #000; } #hud.lakon #lewati:is(.on, .tahan) { opacity: .9; }
 /* kartu bab dan kabar misi */
 #kartu { position: absolute; left: 7vw; bottom: 30%; color: #fff; opacity: 0; transition: opacity .7s; line-height: 1; }
 #kartu.on { opacity: 1; } #hud:has(#dialog:not([hidden])) #kartu { opacity: 0; } #kartu :is(small, b) { display: block; paint-order: stroke fill; -webkit-text-stroke: 6px var(--ink); }

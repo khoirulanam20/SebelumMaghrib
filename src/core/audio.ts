@@ -133,10 +133,10 @@ export const adzan = {
 
 /** Rekaman dialog, dicari menurut teksnya. Hanya satu yang berbunyi; kalimat tanpa rekaman cukup terbaca. */
 export const suaraDialog = {
-  el: null as HTMLAudioElement | null, g: null as GainNode | null, jalan: false,
+  el: null as HTMLAudioElement | null, g: null as GainNode | null, ukur: null as AnalyserNode | null, data: new Float32Array(512), jalan: false,
   siapkan() {
     const el = (this.el = new Audio()); el.onended = () => { this.jalan = false; };
-    this.g = ctx!.createGain(); this.g.gain.value = setelan.dialog; ctx!.createMediaElementSource(el).connect(this.g).connect(utama);
+    this.g = ctx!.createGain(); this.g.gain.value = setelan.dialog; this.ukur = ctx!.createAnalyser(); this.ukur.fftSize = 512; ctx!.createMediaElementSource(el).connect(this.ukur).connect(this.g).connect(utama);
   },
   /** Mengembalikan true kalau kalimatnya punya rekaman. */
   ucap(teks: string) {
@@ -144,6 +144,12 @@ export const suaraDialog = {
     if (this.el) { this.el.src = alamat(`dialog/${kode}`); this.jalan = true; this.sesuaikan(); } return true;
   },
   henti() { this.jalan = false; this.el?.pause(); },
+  /** Sisa rekaman yang sedang berbunyi (detik), atau null kalau tidak ada. */
+  sisa() { return !this.el || !this.jalan ? null : Number.isFinite(this.el.duration) ? Math.max(0, this.el.duration - this.el.currentTime) : 1; },
+  /** Panjang rekaman yang sedang dipakai, atau `lain` kalau belum diketahui. */
+  lama(lain: number) { return this.el && Number.isFinite(this.el.duration) ? this.el.duration : lain; },
+  /** Kerasnya suara sekarang, 0..1, untuk gerak mulut. */
+  keras() { if (!this.ukur || !this.jalan) return 0; this.ukur.getFloatTimeDomainData(this.data); let q = 0; for (const v of this.data) q += v * v; return Math.min(1, Math.sqrt(q / this.data.length) * 4.5); },
   sesuaikan() { if (!this.el || !this.jalan) return; if (dijeda || document.hidden) this.el.pause(); else this.el.play().catch(() => { this.jalan = false; }); },
 };
 

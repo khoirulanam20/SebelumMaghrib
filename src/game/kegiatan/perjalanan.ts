@@ -81,7 +81,7 @@ export const tendang: Buat = (d, usai) => {
       }
       t += dt; if (!mendarat) { v.y -= 9.8 * dt; m.position.addScaledVector(v, dt); m.rotation.x += putar.x * dt; m.rotation.y += putar.y * dt; m.rotation.z += putar.z * dt; }
       const g = walkHeight(m.position.x, m.position.z) + 0.02; if (!mendarat && m.position.y < g) { mendarat = true; m.position.y = g; m.rotation.set(0, 1.2, 0); sfx.guncang(0.8); }
-      if (t > 2.3) usai();
+      if (t > 1.05) usai(); // sandalnya masih di udara: jatuhnya dilanjutkan cutscene
     },
     kamera(c, lihat, dt) {
       if (t < 0) return false; const p = d.player; lihat.lerp(m.position, Math.min(1, dt * 9)); c.position.lerp(new THREE.Vector3(p.pos.x - Math.sin(p.yaw) * 4, p.pos.y + 1.1, p.pos.z - Math.cos(p.yaw) * 4), Math.min(1, dt * 5)); return true;

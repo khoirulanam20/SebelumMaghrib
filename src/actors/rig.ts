@@ -1,16 +1,21 @@
 import * as THREE from 'three';
 import type { Pose } from './character';
+import { N } from './gerak';
 
-const e = new THREE.Euler(), q = new THREE.Quaternion();
+const e = new THREE.Euler(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion();
 /** Tulang dengan sumbu putar mengikuti badan tokoh (x = kiri, y = atas, z = depan), apa pun arah tulang di file. */
 export class Joint {
-  private a: THREE.Quaternion; private b: THREE.Quaternion; readonly rest: THREE.Vector3;
+  private a: THREE.Quaternion; private b: THREE.Quaternion; readonly rest: THREE.Vector3; /** Putaran terakhir yang dipasang, terhadap badan. */ readonly kini = new THREE.Quaternion();
   constructor(readonly bone: THREE.Object3D, top: THREE.Object3D) {
     const inv = top.getWorldQuaternion(new THREE.Quaternion()).invert(), parent = inv.multiply(bone.parent!.getWorldQuaternion(new THREE.Quaternion()));
     this.a = parent.clone().invert(); this.b = parent.multiply(bone.quaternion); this.rest = bone.position.clone();
   }
   set(x: number, y = 0, z = 0) { this.setQ(q.setFromEuler(e.set(x, y, z, 'YXZ'))); }
-  setQ(r: THREE.Quaternion) { this.bone.quaternion.copy(this.a).multiply(r).multiply(this.b); }
+  setQ(r: THREE.Quaternion) { this.kini.copy(r); this.bone.quaternion.copy(this.a).multiply(r).multiply(this.b); }
+  /** Tambahkan putaran di atas pose sekarang. */
+  tambah(x: number, y = 0, z = 0) { if (x || y || z) this.setQ(q2.copy(this.kini).multiply(q.setFromEuler(e.set(x, y, z, 'YXZ')))); }
+  /** Geser pose sekarang ke arah sudut ini sebanyak `w`. */
+  menuju(x: number, y: number, z: number, w: number) { this.setQ(q2.copy(this.kini).slerp(q.setFromEuler(e.set(x, y, z, 'YXZ')), w)); }
 }
 
 /** Kurva berulang satu putaran langkah dari titik [fase, nilai], dibuat halus lewat semua titiknya. */
@@ -52,7 +57,7 @@ const JATUH = [
   [0, 1.15, 0.35, -0.9, 1.1, 0.2, -2.1, 0.5, -0.4], [0.2, 0.3, -0.25, -1.6, 0.7, 0.2, 0.2, 0.7, -0.3], [0.25, 0.22, -0.35, -1.75, 0.55, 0.25, 0.6, 0.35, -0.1],
   [0.62, 0.22, -0.3, -1.75, 0.6, 0.25, 0.6, 0.35, -0.1], [0.8, 0.5, 0.6, -1.7, 2.25, -0.55, -0.6, 0.25, -0.5], [1, 1, 0, 0, 0, 0, 0, 0.1, -0.12],
 ];
-const vec = () => new THREE.Vector3(), qua = () => new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
+const q3 = new THREE.Vector3(), vec = () => new THREE.Vector3(), qua = () => new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
 const basis = (d: THREE.Vector3, n: THREE.Vector3, out: THREE.Quaternion) => { const x = vec().copy(n).addScaledVector(d, -n.dot(d)).normalize(); return out.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, d, vec().crossVectors(x, d))); };
 
 /** Gerakan bersama tokoh utama dan warga. Nama tulangnya sama untuk anak dan dewasa. */
@@ -134,6 +139,32 @@ export class Rig {
       Object.values(j).forEach((o, i) => o.bone.quaternion.slerp(a.q[i], w)); this.body.position.lerp(a.p, w); this.body.quaternion.slerp(a.b, w);
     }
   }
+
+  /** Gerakan cutscene (lihat gerak.ts) di atas pose terakhir. Panggil setelah `update`. */
+  lakon(a: Float32Array) {
+    const { j } = this, [l1, l2, tinggi] = (this.ruas ??= this.ukur()), k = clamp(a[N.jongkok], 0, 1.05), [px, py, pz] = [a[N.pinggul], a[N.pinggul + 1], a[N.pinggul + 2]], g = a[N.geser];
+    j.pinggul.tambah(px, py, pz); j.dada.tambah(a[N.dada], a[N.dada + 1], a[N.dada + 2]); j.leher.tambah(a[N.leher], a[N.leher + 1], a[N.leher + 2]);
+    // jongkok: lutut menekuk di atas telapak, tumit sedikit terangkat
+    const paha = -1.75 * k, lutut = 2.45 * k, kaki = -0.45 * k, miring = paha + lutut + kaki, turun = l1 * Math.cos(paha) + l2 * Math.cos(paha + lutut) + tinggi * (Math.cos(miring) + 0.95 * Math.sin(Math.max(0, miring))) - l1 - l2 - tinggi;
+    for (const [n, s, i] of [['L', 1, N.kakiL], ['R', -1, N.kakiR]] as const) {
+      // pinggul bergeser dan berputar, telapaknya tetap di tempat
+      j['paha' + n].tambah(paha - px + a[i], -py + s * 0.18 * k, -pz - g / (l1 + l2 + tinggi)); j['lutut' + n].tambah(lutut + a[i + 1]); j['kaki' + n].tambah(kaki);
+      const p = n === 'L' ? N.L : N.R, w = clamp(a[n === 'L' ? N.bL : N.bR], 0, 1);
+      if (w > 0.004) { j['lengan' + n].menuju(a[p], a[p + 1] * s, a[p + 2] * s, w); j['siku' + n].menuju(a[p + 3], 0, a[p + 4] * s, w); }
+    }
+    this.body.position.x += g; this.body.position.y += turun + a[N.naik]; this.body.position.z -= 0.09 * k;
+  }
+  /** Arahkan satu tangan ke titik di dunia sebanyak `w` (0..1). Panggil paling akhir. */
+  raih(n: 'L' | 'R', titik: THREE.Vector3, w: number) {
+    if (w <= 0.004) return; const { j } = this, u = (this.acuan ??= this.ukurSendi()), s = n === 'L' ? 1 : -1, atas = j['lengan' + n], bawah = j['siku' + n], lama = [atas.kini.clone(), bawah.kini.clone()];
+    this.root.updateMatrixWorld(true); const lokal = (v: THREE.Vector3) => this.root.worldToLocal(v), induk = j.pinggul.kini.clone().multiply(j.dada.kini);
+    this.dua('lengan' + n, 'siku' + n, induk, lokal(atas.bone.getWorldPosition(vec())), lokal(titik.clone()), vec().set(u.lengan.x * s, u.lengan.y, u.lengan.z), vec().set(TANGAN[0] * s, TANGAN[1], TANGAN[2]), vec().set(s * 0.75, -1, -0.35), -1);
+    atas.setQ(lama[0].slerp(atas.kini, w)); bawah.setQ(lama[1].slerp(bawah.kini, w));
+  }
+  /** Letak telapak tangan di dunia, sesudah semua sendi diatur. */
+  telapakTangan(n: 'L' | 'R', v: THREE.Vector3) { const b = this.j['siku' + n].bone; b.updateWorldMatrix(true, false); return v.set(n === 'L' ? 0.028 : -0.028, -0.215, 0.04).applyMatrix4(b.matrixWorld); }
+  /** Letak kepala di dunia. */
+  kepala(v: THREE.Vector3) { return this.j.leher.bone.getWorldPosition(v).add(q3.set(0, 0.16 * this.root.scale.x, 0)); }
 
   /** Terlempar, mendarat terduduk, geleng-geleng, lalu bangun. */
   private terjatuh(t: number) {
