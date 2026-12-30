@@ -16,11 +16,11 @@ import { Ball, Cats, Chickens, Crabs, Fishes } from './activities';
 import { Sky } from './sky';
 import { HOME_BY, NEED, PRICE, Q, QUESTS, newState, refresh, rupiah } from './state';
 
+const SIMPAN_TIAP = 60; // detik
 interface Spot { x: number; z: number; r: number; label: () => string | null; use: () => void }
 interface Npc { c: Villager; x: number; z: number; yaw: number; pose: Pose; path?: P2[]; i: number; wait: number }
 const GAME_MIN_PER_SEC = 1;
 
-const SIMPAN_TIAP = 60; // detik
 
 export class Game implements Tuan {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(52, 1, 0.12, 1400);
