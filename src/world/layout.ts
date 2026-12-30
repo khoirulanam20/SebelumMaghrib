@@ -96,7 +96,6 @@ export function padaJalan(j: Jalur, s: number, sisi = 0) {
 export const FIELD = { x: -30, z: 49, hw: 27, hd: 19 };
 /** Pelataran pasar kecamatan. Gerbangnya di tengah sisi selatan. */
 export const PASAR = { x: 262, z: -37, hw: 35, hd: 28 };
-/** Nama lama, dipakai cutscene dan batas kamera di game/. Isinya bagian tengah pasar. */
 export const riverX = (z: number) => 72 + 6 * Math.sin(z * 0.03);
 export const FISHING: P2[] = [-62, -24, 26, 58].map((z) => ({ x: riverX(z) - 6.2, z }));
 

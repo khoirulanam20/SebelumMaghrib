@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { soft } from '../core/materials';
 import type { Builder } from './builder';
 import * as L from './layout';
 import type { Jalur } from './jalur.ts';
@@ -33,10 +35,6 @@ function potong(s0: number, s1: number, fn: (a: number, b: number, x: number, z:
   const n = Math.max(1, Math.ceil((s1 - s0) / 20));
   for (let i = 0; i < n; i++) { const a = s0 + ((s1 - s0) * i) / n, b = s0 + ((s1 - s0) * (i + 1)) / n, m = L.padaJalan(j, (a + b) / 2); fn(a, b, m.x, m.z); }
 }
-/** Pita berwarna polos (air). */
-function polos(b: Builder, j: Jalur, s0: number, s1: number, profil: Titik[], warna: number, langkah = 1) {
-  potong(s0, s1, (a, c, x, z) => b.add(pita(j, a, c, langkah, profil, () => [0, 0]).translate(-x, 0, -z), warna, x, 0, z), j);
-}
 /** Pita bertekstur dari kampung.glb. */
 function tekstur(b: Builder, bahan: string, j: Jalur, s0: number, s1: number, langkah: number, profil: Titik[], uv: Parameters<typeof pita>[5], warna?: Parameters<typeof pita>[6]) {
   potong(s0, s1, (a, c, x, z) => b.shape(pita(j, a, c, langkah, profil, uv, warna), bahan, x, z), j);
@@ -51,7 +49,6 @@ export function balok(b: Builder, p: { x: number; z: number; rot: number }, leba
 
 /** Tambalan tanah di tepi selokan, dalam koordinat dunia. */
 export const BAHU: THREE.BufferGeometry[] = [];
-const AIR = 0x6fa9ad;
 /** Ada jalan lain di titik ini: di situ kanstin dan rumput tepi jalan terputus. */
 export const simpang = (j: Jalur, x: number, z: number, lebih = 0.3) => L.JALUR.some((o) => o !== j && (L.diJalan(x, z, (q) => q === o)?.jarak ?? 99) < o.lebar / 2 + lebih);
 
@@ -78,10 +75,9 @@ function melati(b: Builder) {
     }
   }
   for (const [a, c] of [[S.dari, LR.dari], [LR.sampai, S.sampai]]) {
-    // selokan: dinding, dasar, air
+    // selokan: dinding dan dasar; airnya di airSelokan()
     const d = S.dalam, l = S.luar;
     tekstur(b, 'semen', j, a, c, 1, [[d, 0.03], [d, 0.11], [d + 0.2, 0.11], [d + 0.2, -0.42], [l - 0.2, -0.42], [l - 0.2, 0.11], [l, 0.11], [l, -0.08]], uvSemen, (s, k) => (k === 3 ? 0.6 : 0.9 + 0.12 * Math.sin(Math.floor(s) * 12.9898)));
-    polos(b, j, a, c, [[d + 0.19, -0.27], [l - 0.19, -0.27]], AIR);
     // tanah berpetak 1 m tidak bisa dilubangi persis di lengkungan, jadi tepi luarnya ditutup bahu tanah.
     // Bahu ini digambar world.ts dengan bahan dan warna tanah yang sama, supaya tidak terlihat sebagai pita tersendiri.
     BAHU.push(pita(j, a - 1.5, c + 1.5, 1, [[l - 0.03, 0.012], [l + 0.7, 0.012], [l + 1.4, 0.012]], () => [0, 0]));
@@ -95,4 +91,54 @@ function melati(b: Builder) {
     if (s > LR.dari && s < LR.sampai) continue;
     balok(b, L.padaJalan(j, s, S.tengah), 1.14, 0.12, w * 2, 0.04, w > 1 ? 1.05 : 0.95);
   }
+}
+
+/** Muka air selokan. Sedikit di atas air diam yang ikut di model gang (kampung.glb, y -0,27), jadi yang itu tertutup seluruhnya. */
+const MUKA_AIR = -0.26;
+/**
+ * Air selokan dari ujung ke ujung dalam satu mesh, jadi tidak ada sambungan warna dan cukup satu kali gambar.
+ * Tepinya naik sedikit di kedua dinding sebagai garis lumut. Tidak tembus pandang: kedalamannya hanya dilukis.
+ */
+export function airSelokan(waktu: { value: number }) {
+  const S = L.SELOKAN, LR = L.LURUS, d = S.dalam + 0.205, l = S.luar - 0.205, atas = MUKA_AIR + 0.09, bagian: THREE.BufferGeometry[] = [];
+  // ruas dan langkahnya sama dengan dinding semen di melati(), supaya tepinya menempel juga di lengkungan. uv = (jarak sepanjang gang, sisi)
+  for (const [a, c] of [[S.dari, LR.dari], [LR.dari, LR.sampai], [LR.sampai, S.sampai]])
+    potong(a, c, (s0, s1) => bagian.push(pita(L.MELATI, s0, s1, 1, [[d, atas], [d, MUKA_AIR], [l, MUKA_AIR], [l, atas]], (s, sisi) => [s, sisi - S.tengah])), L.MELATI);
+  const g = mergeGeometries(bagian); g.deleteAttribute('color');
+  const mat = soft({ color: 0xffffff });
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.uWaktu = waktu;
+    s.vertexShader = 'varying vec3 vW; varying vec2 vS;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.)).xyz; vS = uv;');
+    s.fragmentShader = `varying vec3 vW; varying vec2 vS; uniform float uWaktu;
+      float acak(vec2 p) { p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+      float derau(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(acak(i), acak(i + vec2(1., 0.)), f.x), mix(acak(i + vec2(0., 1.)), acak(i + 1.), f.x), f.y); }
+      ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      float tinggi = vW.y - (${MUKA_AIR.toFixed(2)}), tepi = ${((l - d) / 2).toFixed(3)} - abs(vS.y), jauh = distance(cameraPosition, vW), halus = 1. - smoothstep(7., 24., jauh);
+      vec3 lumut = vec3(.055, .062, .026);
+      if (tinggi > .004) {
+        // noda lumut di dinding, tepi atasnya tidak rata
+        if (tinggi > .022 + .06 * derau(vec2(vS.x * 5., vS.y * 9. + 40.))) discard;
+        diffuseColor.rgb = lumut * (.8 + .9 * derau(vec2(vS.x * 23., vW.y * 60.)));
+      } else {
+        // mengalir pelan ke arah kali; dua lapis dengan laju berbeda supaya polanya tidak bergeser kaku
+        vec2 q = vec2(vS.x + uWaktu * .2, vS.y), r = vec2(vS.x + uWaktu * .34, vS.y + .03 * sin(vS.x * 1.7 + uWaktu * .5));
+        float keruh = derau(q * vec2(1.3, 5.)), arus = derau(r * vec2(3.1, 19.) + 17.), dasar = derau(vS * vec2(2.3, 6.) + 60.);
+        vec3 c = mix(vec3(.075, .078, .026), vec3(.215, .2, .085), keruh * .65 + dasar * .35);
+        c *= mix(1., .62 + .76 * arus, halus);
+        // dangkal di tepi: lumut dasar membayang
+        c = mix(lumut * 1.25, c, smoothstep(.0, .05 + .07 * dasar, tepi));
+        // riak kecil memantulkan langit, makin landai pandangan makin banyak
+        float a = r.x * 15. + 3. * keruh, k = q.x * 8. + vS.y * 21.;
+        vec3 V = normalize(cameraPosition - vW), N = normalize(vec3((.05 * cos(a + vS.y * 9.) + .05 * cos(k)) * halus, 1., (.06 * cos(a * .6 - vS.y * 26.) + .08 * (arus - .5)) * halus));
+        float pantul = pow(1. - max(dot(N, V), 0.), 3.);
+        c = mix(c, vec3(.42, .52, .55), clamp(.03 + pantul * .6, 0., .42));
+        c += vec3(.5, .49, .42) * smoothstep(.975, .998, dot(reflect(-V, N), normalize(vec3(.45, .72, .3)))) * .5 * halus;
+        // buih sabun: benang tipis yang hanyut dan meliuk, bergerombol di beberapa tempat
+        vec2 h = q * vec2(5., 15.) + 1.6 * vec2(arus, keruh);
+        float benang = 1. - smoothstep(.02, .1, abs(derau(h + 90.) - .5)), kumpul = smoothstep(.55, .8, derau(q * vec2(1.1, 3.) + 30.));
+        c = mix(c, vec3(.5, .49, .4), benang * kumpul * .5 * halus);
+        diffuseColor.rgb = c;
+      }`);
+  };
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.name = 'air selokan'; return m;
 }

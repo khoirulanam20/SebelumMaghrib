@@ -6,7 +6,7 @@ import { colliders } from './collision';
 import * as P from './props';
 import { cable, kampung } from './gang';
 import { aspal } from './aspal';
-import { BAHU, balok, jalan, pita, simpang } from './jalan';
+import { BAHU, airSelokan, balok, jalan, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
 import { pasar, tanahPasar } from './pasar';
 import { Gedung, batang, gapura, pusat } from './pusat';
@@ -232,7 +232,7 @@ export function buildWorld(scene: THREE.Scene) {
 
   // jalan
   jalan(b); aspal(scene);
-  scene.add(...tambalan());
+  scene.add(...tambalan(), airSelokan(wind));
   // jembatan
   b.box(23, 0.35, 8.6, 72, -0.27, 0, 0x6f6c66);
   // dek beton per petak; celah gelap di antaranya adalah siar muai
