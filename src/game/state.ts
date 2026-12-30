@@ -1,4 +1,4 @@
-import { PLACES, type P2 } from '../world/layout';
+import { PETAK_KEPITING, PLACES, type P2 } from '../world/layout';
 
 // State murni tanpa Three.js: calon data yang nanti dipegang server multiplayer.
 export interface GameState {
@@ -14,7 +14,8 @@ export const PRICE = { garam: 500, esLilin: 200, ikan: 500, kepiting: 300, angko
 
 interface Step { title: string; goal: (s: GameState) => string; at: (s: GameState) => P2 | null }
 export const FISH_AT: P2 = { x: 61, z: -24 };
-export const CRAB_AT: P2 = { x: 21.5, z: 21.5 };
+/** Petak kepiting terdekat dari kampung. */
+export const CRAB_AT: P2 = [...PETAK_KEPITING].map((q) => q.titik[Math.floor(q.titik.length / 2)]).sort((a, b) => Math.hypot(a.x - 21.5, a.z - 21.5) - Math.hypot(b.x - 21.5, b.z - 21.5))[0] ?? { x: 21.5, z: 21.5 };
 export const QUESTS: Step[] = [
   { title: 'Disuruh Ibu', goal: () => 'Temui Ibu di depan rumah', at: () => PLACES.ibu },
   { title: 'Disuruh Ibu', goal: () => 'Beli garam di Warung Bu Tini', at: () => PLACES.warung },

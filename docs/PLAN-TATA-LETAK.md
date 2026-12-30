@@ -139,6 +139,8 @@ Tiap tahap berakhir dengan game yang bisa dimainkan.
 
 **Selesai kalau:** quest ikan dan kepiting bisa diselesaikan.
 
+**Catatan hasil (30 Desember 2026):** enam hamparan sawah di sisi kampung berbentuk poligon dengan petak berkelok dan pematang yang bisa dilewati. Saluran irigasi berpangkal di pintu air dan masuk gorong-gorong di bawah jalan desa. Kepiting tinggal di 8 petak berair dan tidak keluar dari petaknya. Sawah kotak di seberang kali tidak diubah. Quest tidak diuji karena ceritanya akan diganti; yang diuji hanya kepiting bisa ditangkap.
+
 ### F. Pusat desa dan tempat cerita
 - Balai desa, SD, TK, puskesmas, KUD, warnet, beringin, makam, kebun bambu, rumah Engkong.
 

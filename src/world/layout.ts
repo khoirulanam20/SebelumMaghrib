@@ -1,12 +1,12 @@
 // Data peta murni (tanpa Three.js), supaya nanti bisa dipakai server multiplayer juga.
 // Satuan meter. +x = timur (arah kota), +z = selatan. Jalan dan bangunan kampung dibaca dari desa.json.
 import desa from './desa.json';
-import { dekatDi, semuaJalur, titikPada, type DataJalan, type Jalur } from './jalur.ts';
+import { buatJalur, dekatDi, semuaJalur, titikPada, type DataJalan, type Jalur } from './jalur.ts';
 export interface P2 { x: number; z: number }
 export interface Paddy { x0: number; z0: number; nx: number; nz: number }
 interface Bangunan { nama: string; x: number; z: number; rot: number; w: number; d: number }
 const D = desa as unknown as {
-  jalan: Record<string, DataJalan>; bangunan: Bangunan[]; tempat: Record<string, number[]>;
+  jalan: Record<string, DataJalan>; bangunan: Bangunan[]; tempat: Record<string, number[]>; hamparan_sawah: number[][][]; saluran: number[][]; lebar_saluran: number;
   potongan_gang: { nama: string; x0: number; x1: number; z: number; jembatan: number[]; papan: number[][]; polisi: number[] };
 };
 
@@ -19,8 +19,8 @@ export const PADDY_WATER = -0.2;
 export const RIVER_BED = -1.35;
 export const RIVER_WATER = -0.75;
 
+/** Sawah kotak di seberang kali. Sawah di sisi kampung berupa poligon (lihat paddyCell). */
 export const PADDIES: Paddy[] = [
-  { x0: 14, z0: 14, nx: 3, nz: 5 },
   { x0: 96, z0: 10, nx: 6, nz: 5 },
   { x0: 96, z0: -81, nx: 6, nz: 5 },
 ];
@@ -167,18 +167,71 @@ export const inYard = (x: number, z: number) => (x > -29.4 && x < -14.8 && z > -
 /** Titik ini di dalam tapak bangunan, dengan jarak bebas `m`. */
 export const tertutup = (x: number, z: number, m = 0, kecuali?: Tapak) => [...HOUSES, ...Object.values(TEMPAT), SEKOLAH].some((q) => q !== kecuali && dalam(q, x, z, m, m));
 
-export function paddyCell(x: number, z: number) {
-  for (const p of PADDIES) {
-    const u = x - p.x0, v = z - p.z0;
+// ---------- sawah ----------
+/** Hamparan sawah di barat kali: poligon dari desa.json, dibagi jadi petak tak beraturan oleh pematang yang berkelok. */
+const SAWAH = D.hamparan_sawah.map((p) => ({ p, x0: Math.min(...p.map((q) => q[0])), x1: Math.max(...p.map((q) => q[0])), z0: Math.min(...p.map((q) => q[1])), z1: Math.max(...p.map((q) => q[1])) }));
+export const HAMPARAN = D.hamparan_sawah;
+/** Jarak ke tepi poligon; negatif kalau di luar. */
+function tepiPoligon(p: number[][], x: number, z: number) {
+  let dalam = false, d = Infinity;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [xi, zi] = p[i], [xj, zj] = p[j], dx = xj - xi, dz = zj - zi;
+    if (zi > z !== zj > z && x < (dx * (z - zi)) / dz + xi) dalam = !dalam;
+    const t = Math.max(0, Math.min(1, ((x - xi) * dx + (z - zi) * dz) / (dx * dx + dz * dz || 1)));
+    d = Math.min(d, Math.hypot(x - xi - dx * t, z - zi - dz * t));
+  }
+  return dalam ? d : -d;
+}
+const PETAK_X = 13, PETAK_Z = 11, PEMATANG = 0.8;
+/** Petak sawah di sebuah titik. depth 0 = di atas pematang, 1 = di dasar petak. k = nomor hamparan (100 ke atas: sawah kotak di seberang kali). */
+export interface Petak { depth: number; i: number; j: number; k: number; kosong: boolean }
+export function paddyCell(x: number, z: number): Petak | null {
+  for (let k = 0; k < SAWAH.length; k++) {
+    const h = SAWAH[k]; if (x < h.x0 || x > h.x1 || z < h.z0 || z > h.z1) continue;
+    const tepi = tepiPoligon(h.p, x, z); if (tepi < 0) continue;
+    // garis petak dibengkokkan supaya pematangnya tidak lurus
+    const u = x + 3.2 * Math.sin(z * 0.071 + k * 1.7) + 1.3 * Math.sin(z * 0.19), v = z + 3 * Math.sin(x * 0.063 + k * 2.3) + 1.2 * Math.sin(x * 0.17);
+    const i = Math.floor(u / PETAK_X), j = Math.floor(v / PETAK_Z), fu = u - i * PETAK_X, fv = v - j * PETAK_Z, d = Math.min(fu, PETAK_X - fu, fv, PETAK_Z - fv, tepi);
+    return { depth: Math.max(0, Math.min(1, (d - PEMATANG) / 0.8)), i, j, k, kosong: k === 0 && isFallow(i, j) };
+  }
+  for (let k = 0; k < PADDIES.length; k++) {
+    const p = PADDIES[k], u = x - p.x0, v = z - p.z0;
     if (u >= 0 && v >= 0 && u <= p.nx * CELL + 1 && v <= p.nz * CELL + 1) {
       const cu = u % CELL, cv = v % CELL;
       const du = cu <= 1 ? 0 : Math.min(cu - 1, CELL - cu);
       const dv = cv <= 1 ? 0 : Math.min(cv - 1, CELL - cv);
-      return { depth: Math.min(du, dv, 1), i: Math.floor(u / CELL), j: Math.floor(v / CELL) };
+      return { depth: Math.min(du, dv, 1), i: Math.floor(u / CELL), j: Math.floor(v / CELL), k: 100 + k, kosong: false };
     }
   }
   return null;
 }
+/** Petak berair tanpa padi di sawah dekat kampung: tempat kepiting. Tiap petak membawa titik-titik dasarnya. */
+export const PETAK_KEPITING: { i: number; j: number; titik: P2[] }[] = [];
+{
+  const h = SAWAH[0], peta = new Map<string, P2[]>();
+  for (let x = h.x0; x <= h.x1; x += 0.75) for (let z = h.z0; z <= h.z1; z += 0.75) { const c = paddyCell(x, z); if (c?.kosong && c.depth >= 1) { const key = `${c.i},${c.j}`; if (!peta.has(key)) peta.set(key, []); peta.get(key)!.push({ x, z }); } }
+  for (const [key, titik] of peta) if (titik.length > 40) { const [i, j] = key.split(',').map(Number); PETAK_KEPITING.push({ i, j, titik }); }
+}
+
+// ---------- saluran irigasi ----------
+/** Saluran dari pintu air di kali, melingkari desa di utara dan barat, lalu ke sawah selatan. */
+export const SALURAN = buatJalur('saluran', { lebar: D.lebar_saluran, jenis: 'air', titik: D.saluran });
+const sx0 = Math.min(...SALURAN.x) - 3, sx1 = Math.max(...SALURAN.x) + 3, sz0 = Math.min(...SALURAN.z) - 3, sz1 = Math.max(...SALURAN.z) + 3;
+const ruasAir = new Map<number, number[]>();
+for (let i = 1; i < SALURAN.x.length; i++) for (let cx = Math.floor((Math.min(SALURAN.x[i - 1], SALURAN.x[i]) - 3) / PETAK); cx <= Math.floor((Math.max(SALURAN.x[i - 1], SALURAN.x[i]) + 3) / PETAK); cx++)
+  for (let cz = Math.floor((Math.min(SALURAN.z[i - 1], SALURAN.z[i]) - 3) / PETAK); cz <= Math.floor((Math.max(SALURAN.z[i - 1], SALURAN.z[i]) + 3) / PETAK); cz++) { const k = kunci(cx, cz); if (!ruasAir.has(k)) ruasAir.set(k, []); ruasAir.get(k)!.push(i); }
+/** Jarak ke garis tengah saluran, 9 kalau jauh. */
+export function keSaluran(x: number, z: number) {
+  if (x < sx0 || x > sx1 || z < sz0 || z > sz1) return 9;
+  const list = ruasAir.get(kunci(Math.floor(x / PETAK), Math.floor(z / PETAK))); if (!list) return 9;
+  let d = 9;
+  for (const i of list) {
+    const ax = SALURAN.x[i - 1], az = SALURAN.z[i - 1], dx = SALURAN.x[i] - ax, dz = SALURAN.z[i] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    d = Math.min(d, Math.hypot(x - ax - dx * t, z - az - dz * t));
+  }
+  return d;
+}
+export const SALURAN_DASAR = -0.55, SALURAN_AIR = -0.24;
 
 /** Tinggi tanah asli (tanpa jembatan). */
 export function terrainHeight(x: number, z: number) {
@@ -188,7 +241,11 @@ export function terrainHeight(x: number, z: number) {
     return RIVER_BED * t * t * (3 - 2 * t);
   }
   const c = paddyCell(x, z);
-  return c ? PADDY_FLOOR * c.depth : 0;
+  if (c) return PADDY_FLOOR * c.depth;
+  // saluran: parit berdasar rata dengan tebing landai; di bawah jalan ia masuk gorong-gorong
+  const s = keSaluran(x, z);
+  if (s < 1.7 && tepiJalan(x, z) > 0.7) { const t = Math.max(0, Math.min(1, (1.7 - s) / 1.1)); return SALURAN_DASAR * t * t * (3 - 2 * t); }
+  return 0;
 }
 export const onBridge = (x: number, z: number) => Math.abs(z) < 4.6 && Math.abs(x - 72) < 13;
 /** Lantai yang lebih tinggi dari tanah: teras, lantai warung, mall. Boleh berputar mengikuti bangunannya. */
