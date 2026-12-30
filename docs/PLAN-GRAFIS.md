@@ -2,7 +2,7 @@
 
 Tujuan: game terlihat lebih hidup dan sinematik lewat enam teknik, **tanpa mengubah gaya kartun yang sudah disetujui** dan tanpa membuat game berat.
 
-Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Tahap 3 masih di branch `instancing`. Berikutnya tahap 4.
+Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Berikutnya tahap 4.
 
 ## Kesimpulan
 
@@ -135,7 +135,7 @@ Tiap tahap berakhir dengan game yang bisa dimainkan, dan tiap fitur bisa dimatik
 
 **Selesai kalau:** dengan 39 rumah terpasang, semua titik ukur di bawah 450 draw call dan 750 ribu segitiga termasuk bayangan, dan tidak ada dua rumah bersebelahan yang tampak kembar.
 
-**Catatan hasil:** target tercapai di 12 titik ukur: paling banyak 418 draw call dan 700 ribu segitiga. Angka "sebelum" sudah termasuk bayangan ringan dari tahap 5 `PLAN-OCCLUSION.md`.
+**Catatan hasil:** target tercapai di 12 titik ukur saat selesai dibuat: paling banyak 418 draw call dan 700 ribu segitiga. Setelah kepiting dibentuk ulang (`1e38e7f`), mulut gang naik menjadi 683 draw call: 17 ekor, masing-masing sekitar 33 mesh, memakai 450 di antaranya. Sebelas titik lain tetap di bawah batas. Angka "sebelum" sudah termasuk bayangan ringan dari tahap 5 `PLAN-OCCLUSION.md`.
 
 | Titik | Draw call | Segitiga (ribu) |
 |---|---|---|

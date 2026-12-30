@@ -66,7 +66,7 @@ Segitiga untuk bayangan turun 56 sampai 73%, dan gambarnya praktis sama. Target 
 - **Budi** memakai versi sederhana saat bayangan digambar: 66 ribu menjadi 2,4 ribu segitiga.
 - **Benda bergerak setinggi 1,2 m atau kurang** (kepiting, ayam, kucing) tidak membuat bayangan kalau lebih dari 22 m dari kamera.
 - **Kota menambah 50 sampai 60 draw call dan sawah 30**, karena petak bayangannya lebih kecil. Totalnya masih jauh di bawah 450.
-- **Mulut gang masih 482 draw call**, di atas batas 450. Sebelumnya 629. Bagian bayangannya 165, sisanya dari kamera, jadi harus diturunkan di tahap 4.
+- **Mulut gang masih 482 draw call**, di atas batas 450. Sebelumnya 629. Bagian bayangannya 165, sisanya dari kamera, jadi harus diturunkan di tahap 4. Setelah kepiting dibentuk ulang (`1e38e7f`) angkanya naik lagi menjadi 733: tiap kepiting terdiri dari 33 mesh terpisah, dan ada 16 ekor. Bagian yang tidak bergerak perlu digabung menjadi satu mesh.
 - **Waktu muat bertambah sekitar 0,5 detik** untuk menyederhanakan mesh.
 - **Bayangan tersimpan** (hanya diperbarui saat matahari atau pemain bergeser) belum dibuat, karena belum diperlukan.
 
