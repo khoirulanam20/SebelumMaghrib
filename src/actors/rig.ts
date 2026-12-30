@@ -9,40 +9,172 @@ export class Joint {
     const inv = top.getWorldQuaternion(new THREE.Quaternion()).invert(), parent = inv.multiply(bone.parent!.getWorldQuaternion(new THREE.Quaternion()));
     this.a = parent.clone().invert(); this.b = parent.multiply(bone.quaternion); this.rest = bone.position.clone();
   }
-  set(x: number, y = 0, z = 0) { this.bone.quaternion.copy(this.a).multiply(q.setFromEuler(e.set(x, y, z, 'YXZ'))).multiply(this.b); }
+  set(x: number, y = 0, z = 0) { this.setQ(q.setFromEuler(e.set(x, y, z, 'YXZ'))); }
+  setQ(r: THREE.Quaternion) { this.bone.quaternion.copy(this.a).multiply(r).multiply(this.b); }
 }
+
+/** Kurva berulang satu putaran langkah dari titik [fase, nilai], dibuat halus lewat semua titiknya. */
+function kurva(titik: [number, number][]) {
+  const n = titik.length, di = (i: number): [number, number] => { const k = Math.floor(i / n), [x, y] = titik[i - k * n]; return [x + k, y]; };
+  const miring = titik.map((_, i) => { const [a, b, c] = [di(i - 1), di(i), di(i + 1)], m = (b[1] - a[1]) / (b[0] - a[0]), k = (c[1] - b[1]) / (c[0] - b[0]); return m * k <= 0 ? 0 : (2 * m * k) / (m + k); });
+  return (p: number) => {
+    let i = n - 1; while (i >= 0 && titik[i][0] > p) i--;
+    const [x0, y0] = di(i), [x1, y1] = di(i + 1), h = x1 - x0, u = (p - x0) / h, u2 = u * u, u3 = u2 * u;
+    return y0 * (2 * u3 - 3 * u2 + 1) + miring[(i + n) % n] * h * (u3 - 2 * u2 + u) + y1 * (3 * u2 - 2 * u3) + miring[(i + 1) % n] * h * (u3 - u2);
+  };
+}
+/** Pola sendi kaki (radian) dalam satu putaran; 0 = kaki itu mulai menapak. Paha ke depan, lutut menekuk, dan kemiringan telapak (positif = tumit terangkat). */
+const JALAN = {
+  paha: kurva([[0, 0.52], [0.12, 0.44], [0.5, -0.38], [0.6, -0.3], [0.86, 0.6]]),
+  lutut: kurva([[0, 0.16], [0.12, 0.34], [0.36, 0.16], [0.5, 0.36], [0.7, 1.1], [0.92, 0.26]]),
+  telapak: kurva([[0, -0.24], [0.1, 0], [0.32, 0], [0.52, 0.55], [0.64, 0.6], [0.88, -0.2]]),
+};
+const LARI = {
+  paha: kurva([[0, 0.6], [0.3, -0.4], [0.4, -0.42], [0.8, 0.95]]),
+  lutut: kurva([[0, 0.38], [0.12, 0.62], [0.3, 0.34], [0.58, 1.65], [0.72, 1.4], [0.93, 0.42]]),
+  telapak: kurva([[0, -0.05], [0.06, 0], [0.16, 0], [0.32, 0.75], [0.56, 1.25], [0.86, 0.1]]),
+};
+const NAPAK_JALAN = 0.5, NAPAK_LARI = 0.28;
+const frac = (v: number) => v - Math.floor(v), clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), campur = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Letak badan di atas sepeda, di koordinat sepeda. `root` tokoh harus sama dengan `root` sepedanya. */
+export interface Dudukan {
+  /** Titik tengah kedua sendi paha. */
+  pinggul: THREE.Vector3; condong: number; /** Miring balik supaya badan tetap tegak. */ tegak: number; goyang: number; tengok: number;
+  /** Titik di bawah pangkal jari kaki, sudut angkat tumit, dan putaran telapak supaya rata dengan tanah. */
+  telapak: Record<'L' | 'R', THREE.Vector3>; jinjit: Record<'L' | 'R', number>; datar: Record<'L' | 'R', number>;
+  pegang: Record<'L' | 'R', THREE.Vector3>;
+}
+/** Dari siku ke telapak tangan, dan dari mata kaki ke titik di bawah pangkal jari, saat berdiri (sisi kiri). */
+const TANGAN = [0.03, -0.185, 0.036], JARI_Z = 0.06;
+/** Adegan jatuh: [waktu, tinggi pinggul (1 = berdiri), condong badan, arah paha, tekuk lutut, telapak, arah lengan, lengan terbuka, siku]. Sudut paha dan lengan terhadap dunia. */
+const JATUH = [
+  [0, 1.15, 0.35, -0.9, 1.1, 0.2, -2.1, 0.5, -0.4], [0.2, 0.3, -0.25, -1.6, 0.7, 0.2, 0.2, 0.7, -0.3], [0.25, 0.22, -0.35, -1.75, 0.55, 0.25, 0.6, 0.35, -0.1],
+  [0.62, 0.22, -0.3, -1.75, 0.6, 0.25, 0.6, 0.35, -0.1], [0.8, 0.5, 0.6, -1.7, 2.25, -0.55, -0.6, 0.25, -0.5], [1, 1, 0, 0, 0, 0, 0, 0.1, -0.12],
+];
+const vec = () => new THREE.Vector3(), qua = () => new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
+const basis = (d: THREE.Vector3, n: THREE.Vector3, out: THREE.Quaternion) => { const x = vec().copy(n).addScaledVector(d, -n.dot(d)).normalize(); return out.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, d, vec().crossVectors(x, d))); };
 
 /** Gerakan bersama tokoh utama dan warga. Nama tulangnya sama untuk anak dan dewasa. */
 export class Rig {
   root = new THREE.Group();
+  /** Dipanggil pada frame sebuah kaki mulai menapak saat jalan atau lari. */
+  tapak: ((laju: number) => void) | null = null;
   protected body = new THREE.Group(); protected j: Record<string, Joint> = {}; protected t = Math.random() * 9;
   /** Panjang langkah (rok panjang lebih pendek) dan jarak lengan dari badan. */
+  /** Diisi saat naik sepeda: tangan dan kaki mengikuti setang dan pedal. */
+  dudukan: Dudukan | null = null;
   protected stride = 1; protected armOut = 0;
-  private phase = 0; private blend = 0; private lean = 0;
+  /** Putaran langkah: 1 = dua langkah. */
+  private phase = 0.2; private blend = 0; private lean = 0;
+  /** Sudut kaki terakhir dan sisa selisihnya saat berganti gaya, supaya perpindahannya halus. */
+  private sudut = { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }; private sisa = { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }; private gaya = '';
+  /** Sambungan halus saat pindah antara berdiri dan sepeda: pose terakhir memudar ke pose baru. */
+  private sambung = { w: 0, q: [] as THREE.Quaternion[], p: new THREE.Vector3(), b: new THREE.Quaternion() }; private tadiSepeda: number | null = null; /** Minta sambungan halus pada frame berikutnya. */ sambungkan = false;
+  /** Kemajuan adegan jatuh (0..1) saat pose 'jatuh': terlempar, terduduk, lalu bangun. */
+  jatuhT = 0;
+  /** Panjang paha, betis, dan tinggi mata kaki. Diukur sekali dari modelnya. */
+  private ruas: [number, number, number] | null = null;
   constructor() { this.root.add(this.body); }
 
+  private ukur(): [number, number, number] {
+    const { pahaL: p, lututL: l, kakiL: k } = this.j, a = new THREE.Vector3(), b = new THREE.Vector3(), jarak = (x: Joint, y: Joint) => x.bone.getWorldPosition(a).distanceTo(y.bone.getWorldPosition(b)) / this.root.scale.x;
+    this.root.updateMatrixWorld(true); return [jarak(p, l), jarak(l, k), this.root.worldToLocal(k.bone.getWorldPosition(a)).y];
+  }
+  /** Panjang satu putaran (m) pada laju tertentu. Kaki pendek melangkah lebih sering daripada kaki panjang. */
+  private putaran(speed: number, run: number) { const l = this.ruas![0] + this.ruas![1]; return campur(0.88 * clamp(0.6 + 0.2 * speed, 0.55, 1.12) * (l / 0.357) ** 0.55 * (0.4 + 0.6 * this.stride), 2.15, run); }
+
   protected move(dt: number, pose: Pose, speed: number) {
-    this.t += dt;
-    const { j, t } = this, moving = pose === 'jalan' || pose === 'lari' || pose === 'air', bike = pose === 'sepeda';
-    const ease = (v: number, to: number, r: number) => v + (to - v) * Math.min(1, dt * r);
-    this.blend = ease(this.blend, moving ? 1 : 0, 10); this.lean = ease(this.lean, pose === 'lari' ? 1 : 0, 8);
-    this.phase += dt * (bike ? speed * 1.1 : 3.5 + speed * 1.75);
-    const run = this.lean, B = this.blend, amp = (0.5 + run * 0.42) * B, step = amp * this.stride, s = Math.sin(this.phase), c = Math.cos(this.phase), breathe = Math.sin(t * 2.2);
-    this.body.position.y = Math.abs(c) * 0.035 * B * (1 + run); this.body.rotation.x = bike ? 0.1 : run * 0.12 * B;
-    j.pinggul.set(0, s * 0.12 * B, s * 0.03 * B);
-    j.dada.set(run * 0.08 + breathe * 0.008, -s * 0.24 * B, -s * 0.04 * B);
-    j.leher.set(-run * 0.14 - breathe * 0.008 + (bike ? -0.08 : 0), moving ? s * 0.1 : Math.sin(t * 0.6) * 0.18, breathe * 0.012);
-    for (const side of [1, -1]) {
-      const n = side > 0 ? 'L' : 'R', k = side, a = this.phase + (side > 0 ? 0 : Math.PI);
-      const leg = (x: number, knee: number, foot = 0, z = 0) => { j['paha' + n].set(x, 0, z); j['lutut' + n].set(knee); j['kaki' + n].set(foot); };
-      const arm = (x: number, z: number, elbow: number, inward = 0) => { j['lengan' + n].set(x, 0, z * side); j['siku' + n].set(elbow, 0, inward * side); };
-      const lift = Math.max(0, -c * k);
-      leg(s * k * step - run * 0.12 * B, lift * step * 1.35 + run * 0.15 * B, -lift * step * 0.3 + Math.max(0, s * k) * step * 0.35);
-      arm(-s * k * amp * 0.95, this.armOut - 0.05 * B + breathe * 0.012, -0.12 - (0.18 + run * 1.05) * B, -run * 0.25);
-      if (bike) { leg(-1.15 + Math.sin(a) * 0.32, 1.25 + Math.cos(a) * 0.3, 0.05, side * 0.06); arm(-1.02, -0.12, -0.3, -0.12); }
-      else if (pose === 'udara') { leg(-0.5 * k - 0.15, 0.8, 0.35); arm(-0.35, 1.05, -0.35); }
-      else if (pose === 'masak') { arm(-0.85 + Math.sin(t * 7 + k * 1.5) * 0.16, -0.2, -0.75, -0.25); leg(0, 0); }
+    this.ruas ??= this.ukur(); this.t += dt;
+    const { j, t } = this, [l1, l2, tinggi] = this.ruas, l = l1 + l2, moving = pose === 'jalan' || pose === 'lari' || pose === 'air', bike = pose === 'sepeda' && !!this.dudukan;
+    const mode = bike ? 1 : pose === 'jatuh' ? 2 : 0;
+    if (this.tadiSepeda !== null && (this.tadiSepeda !== mode || this.sambungkan)) {
+      // letak badan di dunia tidak berubah walaupun acuannya pindah dari sepeda ke tanah atau sebaliknya
+      const lama = this.body.matrixWorld.clone(); this.root.updateWorldMatrix(true, false); this.root.matrixWorld.clone().invert().multiply(lama).decompose(this.sambung.p, this.sambung.b, vec());
+      this.sambung.w = 1; this.sambung.q = Object.values(j).map((k) => k.bone.quaternion.clone());
     }
+    this.tadiSepeda = mode; this.sambungkan = false; this.body.quaternion.identity();
+    const ease = (v: number, to: number, r: number) => v + (to - v) * (1 - Math.exp(-dt * r));
+    this.blend = ease(this.blend, moving ? 1 : 0, 11); this.lean = ease(this.lean, pose === 'lari' ? 1 : 0, 9);
+    const run = this.lean, B = this.blend, napak = campur(NAPAK_JALAN, NAPAK_LARI, run);
+    if (moving) {
+      const lama = this.phase; this.phase += Math.min(0.24, (speed * dt) / this.root.scale.x / this.putaran(speed, run));
+      if (Math.floor(this.phase * 2) !== Math.floor(lama * 2)) this.tapak?.(speed);
+    }
+    // s = 1 saat kaki kiri paling belakang; `tumpu` = 1 saat badan tepat di atas kaki kiri yang menapak
+    const w = this.phase * Math.PI * 2, s = -Math.cos(w), tumpu = Math.cos(w - napak * Math.PI), amp = (0.5 + run * 0.42) * B, breathe = Math.sin(t * 2.2);
+    const tekuk = 1 / Math.sqrt(this.stride), kuat = B * this.stride * campur(clamp(0.55 + (0.36 * speed) / Math.sqrt(9.8 * l), 0.6, 1), 1, run), gaya = moving || pose === 'diam' || pose === 'masak' ? 'kaki' : pose;
+    j.pinggul.set(run * 0.07 * B, s * 0.13 * B, tumpu * 0.035 * B); j.dada.set(run * 0.1 + breathe * 0.008, -s * 0.25 * B, -tumpu * 0.045 * B);
+    j.leher.set(-run * 0.16 - breathe * 0.008, moving ? s * 0.09 : Math.sin(t * 0.6) * 0.18, breathe * 0.012);
+    let lantai = -9; // tinggi panggul supaya telapak terendah pas di tanah
+    for (const side of [1, -1]) {
+      const n = side > 0 ? 'L' : 'R', k = side, p = frac(this.phase + (side > 0 ? 0 : 0.5));
+      const arm = (x: number, z: number, elbow: number, inward = 0) => { j['lengan' + n].set(x, 0, z * side); j['siku' + n].set(elbow, 0, inward * side); };
+      const pola = (g: keyof typeof JALAN) => campur(JALAN[g](p), LARI[g](p), run) * kuat;
+      let mau = [-pola('paha'), pola('lutut') * tekuk, 0, 0]; mau[2] = pola('telapak') - mau[0] - mau[1];
+      arm(-s * k * amp * 0.95, this.armOut - 0.05 * B + breathe * 0.012, -0.12 - (0.18 + run * 1.05) * B, -run * 0.25);
+      if (pose === 'udara') { mau = [-0.5 * k - 0.15, 0.8, 0.35, 0]; arm(-0.35, 1.05, -0.35); }
+      else if (pose === 'masak') arm(-0.85 + Math.sin(t * 7 + k * 1.5) * 0.16, -0.2, -0.75, -0.25);
+      const lalu = this.sudut[n], sisa = this.sisa[n];
+      if (this.gaya && gaya !== this.gaya) for (let i = 0; i < 4; i++) sisa[i] = lalu[i] - mau[i];
+      for (let i = 0; i < 4; i++) { sisa[i] *= Math.exp(-dt * 16); lalu[i] = mau[i] + sisa[i]; }
+      const [x, lutut, kaki, z] = lalu; j['paha' + n].set(x, 0, z); j['lutut' + n].set(lutut); j['kaki' + n].set(kaki);
+      const miring = x + lutut + kaki, turun = (g: number) => l1 * Math.cos(x) + l2 * Math.cos(x + lutut) + tinggi * Math.cos(miring) + g * tinggi * Math.sin(miring), dasar = Math.max(turun(0.95), turun(-0.7)) - l - tinggi;
+      lantai = Math.max(lantai, dasar);
+    }
+    this.gaya = gaya;
+    // jalan: badan naik turun mengikuti kaki yang menumpu. Lari: badan terendah saat menumpu dan melayang di antaranya
+    const lompat = l * (-0.13 - 0.1 * Math.cos(2 * (w - napak * Math.PI)));
+    this.body.position.y = gaya === 'kaki' ? campur(lantai, Math.max(lantai, lompat * B), run) : ease(this.body.position.y, 0, 16); this.body.position.x = tumpu * 0.035 * l * B * (1 - run * 0.5);
+    this.body.position.z = 0;
     if (pose === 'masak') { j.dada.set(0.14); j.leher.set(0.2, 0, 0); }
+    if (bike) this.naikSepeda(this.dudukan!); else if (mode === 2) this.terjatuh(this.jatuhT);
+    if (this.sambung.w > 0) {
+      const a = this.sambung, k = (a.w = Math.max(0, a.w - dt / 0.22)), w = k * k * (3 - 2 * k);
+      Object.values(j).forEach((o, i) => o.bone.quaternion.slerp(a.q[i], w)); this.body.position.lerp(a.p, w); this.body.quaternion.slerp(a.b, w);
+    }
+  }
+
+  /** Terlempar, mendarat terduduk, geleng-geleng, lalu bangun. */
+  private terjatuh(t: number) {
+    const { j } = this, u = (this.acuan ??= this.ukurSendi()), [l1, l2, tinggi] = this.ruas!, paha = u.pinggul.y + u.paha.y;
+    let i = 0; while (i < JATUH.length - 2 && t > JATUH[i + 1][0]) i++;
+    const a = JATUH[i], b = JATUH[i + 1], k = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), w = k * k * (3 - 2 * k), [, h, badan, p, l, kaki, lengan, buka, siku] = a.map((v, n) => campur(v, b[n], w));
+    const pusing = clamp((t - 0.26) / 0.06, 0, 1) * clamp((0.62 - t) / 0.1, 0, 1), miring = p + l + kaki;
+    j.pinggul.set(badan * 0.6); j.dada.set(badan * 0.4); j.leher.set(-badan * 0.5 + pusing * 0.1, Math.sin(t * 62) * 0.38 * pusing, Math.cos(t * 62) * 0.1 * pusing);
+    for (const s of [1, -1]) { const n = s > 0 ? 'L' : 'R'; j['paha' + n].set(p - badan * 0.6, 0, s * 0.12 * clamp(-p, 0, 1)); j['lutut' + n].set(l); j['kaki' + n].set(kaki); j['lengan' + n].set(lengan - badan, 0, s * buka); j['siku' + n].set(siku); }
+    // telapak atau tumitnya tidak menembus tanah
+    const perlu = l1 * Math.cos(p) + l2 * Math.cos(p + l) + Math.max(...[0.95, -0.7].map((g) => tinggi * (Math.cos(miring) + g * Math.sin(miring))));
+    this.body.position.set(0, Math.max(h * (l1 + l2 + tinggi), t < 0.2 ? 0 : perlu) - paha, 0);
+  }
+  /** Duduk di sadel, dengan telapak di pedal atau di tanah dan tangan di setang. */
+  private naikSepeda(d: Dudukan) {
+    const { j } = this, u = (this.acuan ??= this.ukurSendi()), breathe = Math.sin(this.t * 2.2) * 0.008;
+    const pin = qua().setFromEuler(new THREE.Euler(d.condong * 0.45, 0, d.tegak * 0.4 + d.goyang, 'YXZ')), dad = qua().setFromEuler(new THREE.Euler(d.condong * 0.55 + breathe, d.tengok * 0.8, d.tegak * 0.6 - d.goyang, 'YXZ')), badan = pin.clone().multiply(dad);
+    j.pinggul.setQ(pin); j.dada.setQ(dad); j.leher.set(-d.condong * 0.85, d.tengok * 0.6, d.tegak * 0.25);
+    this.body.position.copy(d.pinggul).sub(u.pinggul).sub(vec().copy(u.paha).setX(0).applyQuaternion(pin)); this.root.updateMatrixWorld(true);
+    for (const n of ['L', 'R'] as const) {
+      const s = n === 'L' ? 1 : -1, cermin = (v: THREE.Vector3) => vec().set(v.x * s, v.y, v.z), pangkal = (b: string) => this.root.worldToLocal(j[b + n].bone.getWorldPosition(vec()));
+      const telapak = qua().setFromEuler(new THREE.Euler(d.jinjit[n], 0, d.datar[n], 'ZYX')), mata = vec().set(0, u.tinggi, -JARI_Z).applyQuaternion(telapak).add(d.telapak[n]);
+      const betis = this.dua('paha' + n, 'lutut' + n, pin, pangkal('paha'), mata, cermin(u.atas), cermin(u.betis), vec().set(s * 0.14, 0.25, 1), 1);
+      j['kaki' + n].setQ(betis.invert().multiply(telapak));
+      this.dua('lengan' + n, 'siku' + n, badan, pangkal('lengan'), d.pegang[n], cermin(u.lengan), vec().set(TANGAN[0] * s, TANGAN[1], TANGAN[2]), vec().set(s * 0.75, -1, -0.35), -1);
+    }
+  }
+  /** Dua ruas (paha dan betis, atau lengan atas dan bawah) menuju `ke`, menekuk ke arah `kutub`. Mengembalikan putaran ruas bawah. */
+  private dua(atas: string, bawah: string, induk: THREE.Quaternion, dari: THREE.Vector3, ke: THREE.Vector3, r1: THREE.Vector3, r2: THREE.Vector3, kutub: THREE.Vector3, tanda: 1 | -1) {
+    const l1 = r1.length(), l2 = r2.length(), t = vec().subVectors(ke, dari), D = clamp(t.length(), Math.abs(l1 - l2) + 0.01, l1 + l2 - 0.002); t.normalize();
+    const n = vec().crossVectors(kutub, t).normalize().multiplyScalar(tanda), tekuk = vec().copy(kutub).addScaledVector(t, -kutub.dot(t)).normalize(), c = clamp((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1);
+    const a = vec().copy(t).multiplyScalar(c).addScaledVector(tekuk, Math.sqrt(1 - c * c)), b = vec().copy(t).multiplyScalar(D).addScaledVector(a, -l1).normalize();
+    const g1 = basis(a, n, qua()).multiply(basis(r1.normalize(), X, qua()).invert()), g2 = basis(b, n, qua()).multiply(basis(r2.normalize(), X, qua()).invert());
+    this.j[atas].setQ(induk.clone().invert().multiply(g1)); this.j[bawah].setQ(g1.clone().invert().multiply(g2)); return g2;
+  }
+  private acuan: { pinggul: THREE.Vector3; paha: THREE.Vector3; atas: THREE.Vector3; betis: THREE.Vector3; lengan: THREE.Vector3; tinggi: number } | null = null;
+  /** Jarak antar sendi saat berdiri, di koordinat badan (sisi kiri). */
+  private ukurSendi() {
+    const simpan = Object.values(this.j).map((k) => k.bone.quaternion.clone()), p = this.body.position.clone(); this.body.position.set(0, 0, 0); for (const k of Object.values(this.j)) k.set(0); this.root.updateMatrixWorld(true);
+    const di = (n: string) => this.root.worldToLocal(this.j[n].bone.getWorldPosition(vec())), pinggul = di('pinggul'), paha = di('pahaL'), lutut = di('lututL'), kaki = di('kakiL');
+    const hasil = { pinggul, paha: vec().subVectors(paha, pinggul), atas: vec().subVectors(lutut, paha), betis: vec().subVectors(kaki, lutut), lengan: di('sikuL').sub(di('lenganL')), tinggi: kaki.y };
+    Object.values(this.j).forEach((k, i) => k.bone.quaternion.copy(simpan[i])); this.body.position.copy(p); return hasil;
   }
 }

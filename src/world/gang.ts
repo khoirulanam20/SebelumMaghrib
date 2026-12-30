@@ -7,6 +7,9 @@ import { catRumah } from './ragam';
 import { simpang } from './jalan';
 import { bush, rumpun, tree } from './tumbuhan';
 
+/** Tempat parkir sepeda milik warga. Diisi saat kampung dibangun; sepedanya sendiri dibuat di actors/player.ts. */
+export const SEPEDA_WARGA: { x: number; z: number; yaw: number }[] = [];
+
 /** Kabel melengkung di antara dua titik. */
 export function cable(a: THREE.Vector3, b: THREE.Vector3, sag: number) {
   const pts = Array.from({ length: 13 }, (_, i) => { const t = i / 12, p = a.clone().lerp(b, t); p.y -= sag * 4 * t * (1 - t); return p; });
@@ -41,7 +44,7 @@ function house(b: Builder, h: HouseDef, i: number) {
     if (i % 2 === 0 && ok(-5.4, -2.3) && ok(-5.4, 0.3)) { b.prop('jemuran', -5.4, 0, -1, Math.PI / 2); for (const s of [-1.3, 1.3]) b.collide(0.2, 0.2, -5.4, -1 + s, 1.8); }
     if (i % 2 === 1 && ok(-5.2, -1.6)) { b.prop('pompa', -5.2, 0, -1.6, 0.4); b.collide(1.3, 1.3, -5.2, -1.6, 0.9); }
     if (i % 4 === 2 && ok(5.3, -2.4)) { b.prop('toren', 5.3, 0, -2.4); b.collide(1.3, 1.3, 5.3, -2.4, 4.6); }
-    if (i % 3 === 2 && ok(-4.3, 1.2)) b.prop('sepeda', -4.3, 0, 1.2, 0.3);
+    if (i % 3 === 2 && ok(-4.3, 1.2)) SEPEDA_WARGA.push({ ...diTapak(h, -4.3, 1.2), yaw: h.rot + 0.3 });
     if (ok(-4.4, 3.2)) bush(b, -4.4, 3.2, i * 4 + 1);
     if (ok(4.7, 2.9)) bush(b, 4.7, 2.9, i % 2 ? i * 4 : i * 4 + 2);
     if (ok(4.3, -2.6)) bush(b, 4.3, -2.6, i * 4 + 3);
@@ -138,7 +141,7 @@ function street(b: Builder) {
   thing('gerobak', diTapak(W, -4.6, 0.6), W.rot - Math.PI / 2, 1.1, 2, 2.1);
   thing('telepon', diTapak(R, 5.2, 2.6), R.rot, 0.7, 0.55, 1.95);
   for (const q of [diTapak(R, -4.6, 2.4), { x: -43, z: -30.8 }, { x: 13.2, z: -37.8 }]) thing('ban', q, 0, 0.8, 0.8, 0.6);
-  thing('sepeda', diTapak(R, 4.2, 3.6), R.rot + 0.5, 0.5, 1.2, 0.8);
+  const parkir = diTapak(R, 4.2, 3.6); if (kosong(parkir.x, parkir.z, 0.5)) SEPEDA_WARGA.push({ ...parkir, yaw: R.rot + 0.5 });
 }
 
 function places(b: Builder) {

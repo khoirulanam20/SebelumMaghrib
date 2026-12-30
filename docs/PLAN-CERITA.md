@@ -45,7 +45,9 @@ Permintaan di luar cerita yang dikerjakan sekalian. Daftar ini masih bisa bertam
 
 Dikerjakan sebelum Tahap 1, karena bisa mengubah kecepatan jalan. Jarak dan waktu misi disetel sesudahnya.
 
-**Kenapa sekarang terlihat menyeret.** Gerak kaki dan laju badan tidak dihitung dari ukuran yang sama:
+**Status: selesai, versi kedua sudah dicoba dan disetujui.** Versi pertama mengunci telapak di tanah, tapi kakinya terlihat melar dan tidak punya sendi, jadi diganti. Sekarang paha, lutut, dan telapak mengikuti pola langkah orang berjalan dan berlari, dan langkahnya disesuaikan dengan laju supaya geserannya jauh berkurang (tidak nol). Bunyi jatuh saat kaki menapak. Jalan biasa turun dari 3,3 ke 2,4 m/detik, lari tetap 6,2 m/detik. Pemeriksaannya `npm run cek-langkah`. Yang belum: bunyi yang mengikuti alas kaki (sepatu atau tanpa alas).
+
+**Kenapa dulu terlihat menyeret.** Gerak kaki dan laju badan tidak dihitung dari ukuran yang sama:
 
 | | Badan maju per langkah | Jangkauan ayunan kaki | Selisih |
 |---|---|---|---|

@@ -134,6 +134,8 @@ type Alas = 'keras' | 'keramik' | 'tanah' | 'rumput' | 'lumpur' | 'air';
 const PIJAK: Record<Permukaan, [Alas, number, number]> = { // suara, volume, nada
   aspal: ['keras', 0.75, 0.92], paving: ['keras', 0.8, 1], beton: ['keras', 0.8, 1.1], keramik: ['keramik', 0.7, 1], tanah: ['tanah', 0.8, 1], rumput: ['rumput', 0.6, 1], lumpur: ['lumpur', 0.9, 1], air: ['air', 0.9, 1],
 };
+/** Laju jalan biasa (m/detik). */
+export const LAJU_JALAN = 2.4;
 /** Batas laju (m/detik) antara jalan dan lari, untuk pose dan bunyi langkah. */
 export const LAJU_LARI = 4.6;
 const GELINDING: Record<Permukaan, [number, number]> = { // volume, batas atas nada (Hz)
@@ -158,6 +160,10 @@ export const sfx = {
   kick: () => { mainkan('tendang', { vol: 0.9, laju: 0.95 + Math.random() * 0.1 }); },
   splash: () => { mainkan('cebur', { vol: 0.6 }); },
   bell: () => { mainkan('bel', { vol: 0.45 }); },
+  /** Sepeda jatuh ke tanah: gedebuk, lalu belnya ikut berdenting. */
+  roboh: (pos: Titik, keras: number) => { mainkan('tendang', { pos, vol: 0.9 * keras, laju: 0.6 }); mainkan('bel', { pos, vol: 0.22 * keras, laju: 1.35 }); },
+  /** Roda menghantam gundukan atau mendarat. */
+  guncang: (keras: number) => { mainkan('tendang', { vol: 0.4 * keras, laju: 0.75 }); mainkan('bel', { vol: 0.08 * keras, laju: 1.5 }); },
   honk: (pos: Titik, motor: boolean) => { mainkan('klakson', { pos, vol: 0.8, laju: motor ? 1.35 : 1, ref: 6 }); },
   /** Satu langkah, atau mendarat setelah lompat. `laju` dalam m/detik. */
   langkah(di: Permukaan, laju: number, mendarat = false) {

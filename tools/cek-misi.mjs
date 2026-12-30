@@ -7,7 +7,7 @@ const { output } = await build({ write: false, logLevel: 'silent', input: 'uji',
 const M = await import('data:text/javascript;base64,' + Buffer.from(output[0].code).toString('base64'));
 const uji = (nama, fn) => { try { fn(); console.log('  ok    ' + nama); } catch (e) { console.error(`  GAGAL ${nama}\n        ${e.message}`); process.exitCode = 1; } };
 const TOKOH = ['Ibu', 'Udin', 'Siti', 'Bu Tini', 'Pak RT'], letak = { x: 0, z: 0, yaw: 0 };
-const kaleng = (s) => ({ waktu: 1, lama: 1, pemain: letak, sepeda: letak, naik: false, penanda: null, s });
+const kaleng = (s) => ({ waktu: 1, lama: 1, pemain: letak, sepeda: letak, sepedaWarga: [letak, { ...letak, roboh: -1 }], pinjam: -1, naik: false, penanda: null, s });
 /** Kerjakan satu langkah misi seperti pemain. */
 function kerjakan(s, id) {
   const l = M.langkah(s, id), o = l.bicara && Object.values(l.bicara)[0];

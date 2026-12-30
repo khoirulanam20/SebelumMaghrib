@@ -12,7 +12,7 @@ export interface Look {
   veil?: number; sleeves?: boolean; feet?: number; shoes?: boolean; size?: number;
   face?: { mood?: 'biasa' | 'senang' | 'kaget' | 'kesal'; lash?: boolean; moustache?: boolean; lines?: boolean; smirk?: boolean };
 }
-export type Pose = 'diam' | 'jalan' | 'lari' | 'sepeda' | 'udara' | 'air' | 'masak';
+export type Pose = 'diam' | 'jalan' | 'lari' | 'sepeda' | 'udara' | 'air' | 'masak' | 'jatuh';
 
 export const outlineMat = new THREE.MeshBasicMaterial({ color: 0x3a2430, side: THREE.BackSide });
 outlineMat.onBeforeCompile = (s) => {

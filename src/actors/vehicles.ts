@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { part } from './character';
 import { nightMat, soft } from '../core/materials';
 import { Villager } from './villager';
 import { PENGENDARA } from './warga';
@@ -8,30 +7,6 @@ import { Kawanan, Rakit, type Cat } from '../core/rakit';
 import { DESA } from '../world/layout';
 import { dekatDi, titikPada, type Jalur } from '../world/jalur.ts';
 import { Loop } from '../core/audio';
-
-const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
-
-export function makeBike() {
-  const g = new THREE.Group(), spin: THREE.Object3D[] = [];
-  const bar = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, c: number, r = 0.022) => {
-    const a = new THREE.Vector3(x0, y0, z0), b = new THREE.Vector3(x1, y1, z1), L = a.distanceTo(b);
-    const m = part(g, new THREE.CylinderGeometry(r, r, L, 8), c); m.position.copy(a).lerp(b, 0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize());
-  };
-  const red = 0xe23b36, steel = 0xc9d0d6;
-  for (const z of [-0.45, 0.48]) {
-    const w = new THREE.Group(); w.position.set(0, 0.25, z); g.add(w); spin.push(w);
-    part(w, new THREE.TorusGeometry(0.22, 0.03, 8, 22).rotateY(Math.PI / 2), 0x26262b);
-    for (let i = 0; i < 4; i++) { const s = part(w, new THREE.CylinderGeometry(0.006, 0.006, 0.42, 4), steel, 0, 0, 0, false); s.rotation.x = (i * Math.PI) / 4; }
-  }
-  bar(0, 0.25, -0.45, 0, 0.27, -0.05, red); bar(0, 0.27, -0.05, 0, 0.6, 0.32, red); bar(0, 0.55, -0.18, 0, 0.6, 0.32, red);
-  bar(0, 0.27, -0.05, 0, 0.62, -0.2, red); bar(0, 0.25, -0.45, 0, 0.55, -0.18, red);
-  bar(0, 0.25, 0.48, 0, 0.8, 0.3, steel); bar(-0.23, 0.82, 0.24, 0.23, 0.82, 0.24, steel);
-  for (const s of [-1, 1]) part(g, new THREE.CylinderGeometry(0.028, 0.028, 0.1, 8).rotateZ(Math.PI / 2), 0x222222, s * 0.23, 0.82, 0.24);
-  const seat = part(g, new THREE.SphereGeometry(0.1, 12, 8), 0x222222, 0, 0.64, -0.2); seat.scale.set(0.8, 0.4, 1.3);
-  const basket = part(g, box(0.3, 0.18, 0.2), 0xf0d9a4, 0, 0.72, 0.46); basket.castShadow = true;
-  return { root: g, roll(d: number) { for (const w of spin) w.rotation.x += d / 0.25; } };
-}
 
 type Kind = 'angkot' | 'keluarga' | 'sedan' | 'motor';
 type V3 = [number, number, number];

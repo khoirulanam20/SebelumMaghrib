@@ -16,7 +16,7 @@ export function suara() {
   let d = judul('Adzan'); const ba = tombol(d, 'Putar / berhenti', () => { if (adzan.jalan) adzan.henti(1); else { pendengar(nol, 0); adzan.mulai(depan); } });
   const jauh = geser(d, 'Jarak dari musala (m)', 330, 20);
   d = judul('Langkah (jalan, lalu lari, lalu mendarat)');
-  for (const p of ['aspal', 'paving', 'beton', 'keramik', 'tanah', 'rumput', 'lumpur', 'air'] as Permukaan[]) tombol(d, p, () => { for (let i = 0; i < 4; i++) setTimeout(() => sfx.langkah(p, 3.3), i * 340); for (let i = 0; i < 6; i++) setTimeout(() => sfx.langkah(p, 6.2), 1700 + i * 220); setTimeout(() => sfx.langkah(p, 6, true), 3500); });
+  for (const p of ['aspal', 'paving', 'beton', 'keramik', 'tanah', 'rumput', 'lumpur', 'air'] as Permukaan[]) tombol(d, p, () => { for (let i = 0; i < 4; i++) setTimeout(() => sfx.langkah(p, 2.4), i * 205); for (let i = 0; i < 6; i++) setTimeout(() => sfx.langkah(p, 6.2), 1700 + i * 185); setTimeout(() => sfx.langkah(p, 6, true), 3500); });
   d = judul('Suara pendek'); for (const n of DAFTAR_PENDEK) tombol(d, n, () => mainkan(n));
   d = judul('Suara berulang (klik untuk nyala dan mati)'); const laju = geser(d, 'Laju putar', 2, 1), loop = DAFTAR_LOOP.map((n) => ({ l: new Loop(n), ya: false }));
   loop.forEach((q) => tombol(d, q.l.nama, (b) => nyala(b, (q.ya = !q.ya))));

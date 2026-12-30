@@ -26,7 +26,7 @@ if (import.meta.env.DEV && query.has('pratinjau')) {
 } else start();
 
 function start() {
-  const game = new Game(canvas), culling = new Culling(game.scene, game.sky.sun, [game.player.char.root, game.player.bike.root]);
+  const game = new Game(canvas), culling = new Culling(game.scene, game.sky.sun, [game.player.char.root]);
   const efek = new Efek(renderer), uji = bacaTingkat(query.get('grafis')); let tingkat: Tingkat = 'sedang', penjaga: Penjaga | null = null, dipilih = '';
   const resize = () => {
     renderer.setPixelRatio(Math.min(devicePixelRatio, KUALITAS[tingkat].rasioPiksel)); renderer.setSize(innerWidth, innerHeight, false);

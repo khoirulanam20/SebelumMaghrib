@@ -13,6 +13,9 @@ const naik = (a: number, b: number, v: number) => Math.max(0, Math.min(1, (v - a
 /** Volume loop di sumber yang makin jauh, nol di `batas` supaya sumbernya bisa dilepas. */
 const jangkau = (jarak: number, batas: number) => 1 - naik(batas * 0.7, batas, jarak);
 
+/** Volume angin, termasuk saat ngebut: 0 = mati (permintaan pemilik), 1 = nyala. */
+const ANGIN = 0;
+
 /** Suara latar kampung dan adzan. */
 export class Suara {
   private angin = new Loop('angin', { bus: 'suasana' }); private burung = new Loop('burung', { bus: 'suasana' }); private jangkrik = new Loop('jangkrik', { bus: 'suasana' }); private kodok = new Loop('kodok', { bus: 'suasana' });
@@ -35,7 +38,7 @@ export class Suara {
     }
     const k = Math.min(1, dt * 0.8), { t } = this; this.terbuka += (this.di.terbuka - this.terbuka) * k; this.basah += (this.di.basah - this.basah) * k; this.redup += ((adzan.jalan ? 0.63 : 1) * (dalam ? 0.4 : 1) - this.redup) * k;
     const embusan = 0.5 + 0.3 * Math.sin(t * 0.23) + 0.2 * Math.sin(t * 0.61 + 1.7), ngebut = p.riding ? Math.min(1, p.speed / 12) ** 2 : 0, malam = Math.max(naik(17.5, 18.5, jam), 1 - naik(5, 6, jam)), r = this.redup, dinding = dalam ? 1400 : 20000;
-    this.angin.atur(((0.12 + 0.2 * this.terbuka) * (0.5 + embusan) + 0.4 * ngebut) * r, 0.92 + embusan * 0.12 + ngebut * 0.15, undefined, dinding);
+    this.angin.atur(((0.05 + 0.08 * this.terbuka) * (0.5 + embusan) + 0.2 * ngebut) * r * ANGIN, 0.92 + embusan * 0.12 + ngebut * 0.15, undefined, dinding);
     this.burung.atur(0.4 * (1 - malam) * r, 1, undefined, dinding); this.jangkrik.atur(0.4 * malam * r, 1, undefined, dinding); this.kodok.atur(0.45 * malam * this.basah * r, 1, undefined, dinding);
     const xk = riverX(z), dk = Math.abs(x - xk), dp = Math.hypot(x - PINTU.x, z - PINTU.z);
     this.kali.atur(0.8 * jangkau(dk, 60) * r, 0.95, { x: xk, y: RIVER_WATER, z }, dinding); this.saluran.atur(0.5 * jangkau(this.di.jarak, 22) * r, 1.25, this.di.saluran, dinding); this.pintu.atur(1.1 * jangkau(dp, 45) * r, 1.1, PINTU, dinding);

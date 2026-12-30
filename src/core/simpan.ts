@@ -7,10 +7,14 @@ import { NAMA_RUANG, type NamaRuang } from '../world/layout';
 export const KALENG = [1, 2, 3] as const;
 export type Kaleng = (typeof KALENG)[number];
 export interface Letak { x: number; z: number; yaw: number }
+/** `roboh`: 1 = tergeletak ke kiri, -1 = ke kanan. */
+export interface LetakSepeda extends Letak { roboh?: 1 | -1 }
 export interface Simpanan {
   /** Kapan disimpan (ms) dan berapa detik sudah dimainkan. */
   waktu: number; lama: number;
-  s: GameState; pemain: Letak; sepeda: Letak; naik: boolean;
+  s: GameState; pemain: Letak; sepeda: LetakSepeda; naik: boolean;
+  /** Letak sepeda warga, dan nomor yang sedang dinaiki (-1 = sepeda sendiri). Kosong di simpanan lama. */
+  sepedaWarga: LetakSepeda[]; pinjam: number;
   /** Ruangan tempat pemain berada; null = di luar. */
   ruang: NamaRuang | null;
   /** Penanda buatan pemain di peta. */
@@ -37,7 +41,7 @@ export function buka(k: Kaleng): Isi {
     const d = JSON.parse(teks);
     if (typeof d.versi !== 'number') throw 0;
     if (d.versi > VERSI) return { jenis: 'rusak', sebab: 'Dibuat oleh versi game yang lebih baru' };
-    return { jenis: 'isi', data: { waktu: angka(d.waktu), lama: angka(d.lama), s: bacaState(d.s, d.versi), pemain: letak(d.pemain), sepeda: letak(d.sepeda), naik: d.naik === true, ruang: NAMA_RUANG.find((n) => n === d.ruang) ?? null, penanda: d.penanda ? { x: angka(d.penanda.x), z: angka(d.penanda.z) } : null } };
+    return { jenis: 'isi', data: { waktu: angka(d.waktu), lama: angka(d.lama), s: bacaState(d.s, d.versi), pemain: letak(d.pemain), sepeda: letakSepeda(d.sepeda), naik: d.naik === true, sepedaWarga: Array.isArray(d.sepedaWarga) ? d.sepedaWarga.map(letakSepeda) : [], pinjam: Number.isInteger(d.pinjam) ? d.pinjam : -1, ruang: NAMA_RUANG.find((n) => n === d.ruang) ?? null, penanda: d.penanda ? { x: angka(d.penanda.x), z: angka(d.penanda.z) } : null } };
   } catch { return { jenis: 'rusak', sebab: 'Isinya rusak dan tidak bisa dibaca' }; }
 }
 /** Kaleng yang terakhir dimainkan. */
@@ -49,6 +53,7 @@ export function terakhir(): { k: Kaleng; data: Simpanan } | null {
 
 function angka(v: unknown): number { if (typeof v !== 'number' || !Number.isFinite(v)) throw 0; return v; }
 const letak = (v: Letak): Letak => ({ x: angka(v.x), z: angka(v.z), yaw: angka(v.yaw) });
+const letakSepeda = (v: LetakSepeda): LetakSepeda => (v.roboh === 1 || v.roboh === -1 ? { ...letak(v), roboh: v.roboh } : letak(v));
 /** Isian yang belum ada di simpanan lama memakai nilai awal; isian yang salah jenis dianggap rusak. */
 function bacaState(d: Record<string, unknown>, versi: number): GameState {
   const awal = newState(), s = awal as unknown as Record<string, unknown>;

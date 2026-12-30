@@ -169,6 +169,17 @@ function gutterHeight(x: number, z: number) {
   return Math.abs(q.sisi - SELOKAN.tengah) < 0.3 ? -0.28 : 0.1;
 }
 
+/** Lubang selokan yang terbuka, tempat roda bisa terperosok. */
+export const diSelokan = (x: number, z: number) => (gutterHeight(x, z) ?? 0) < 0;
+/** Tengah selokan terdekat, arah gangnya, dan arah ke tengah jalan. */
+export function tengahSelokan(x: number, z: number) { const p = padaJalan(MELATI, dekatDi(MELATI, x, z).s, SELOKAN.tengah); return { x: p.x, z: p.z, yaw: Math.atan2(-p.nz, p.nx), nx: -p.nx, nz: -p.nz }; }
+/** Punggung polisi tidur, seukuran modelnya di Blender; null = tidak di atasnya. */
+function polisiTidur(x: number, z: number) {
+  if (Math.abs(z - POTONGAN.z) > 1.75) return null;
+  for (const p of POTONGAN.polisi) { const d = Math.abs(x - p); if (d < 0.12) return 0.01 + Math.sqrt(0.13 ** 2 - d * d); }
+  return null;
+}
+
 // ---------- halaman ----------
 const dalam = (t: Tapak, x: number, z: number, sisi: number, depan: number, belakang = sisi) => { const { u, v } = keTapak(t, x, z); return Math.abs(u) < t.w / 2 + sisi && v < t.d / 2 + depan && v > -t.d / 2 - belakang; };
 /** Halaman tanah di depan warung, rental, pos ronda, dan musala. `lebih` = tambahan meter ke segala arah. */
@@ -294,6 +305,7 @@ export function walkHeight(x: number, z: number) {
   if (onBridge(x, z)) return 0.08;
   const g = gutterHeight(x, z); if (g !== null) return g;
   const f = lantaiDi(x, z); if (f) return f.h;
+  const t = polisiTidur(x, z); if (t !== null) return t;
   const j = jalanDi(x, z); if (j) return TINGGI_JALAN[j.jenis];
   return terrainHeight(x, z);
 }
