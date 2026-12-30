@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { AYUN, AYUNAN, LUNCUR, PEROSOTAN, lintasan, tanggaZ, tempatDuduk } from './benda';
 import { Builder, rng } from './builder';
 import * as L from './layout';
 import { bamboo, beringin, bush, kamboja, tree } from './tumbuhan';
@@ -135,7 +136,7 @@ export function gapura(b: Builder, x: number, z: number, rot: number) {
   });
   G.atap(5.3, 1.15, 0.42, 4.5, 5.44, 0, 0xc8603a, 1.2);
 }
-const bangku = (b: Builder, x: number, y: number, z: number, w = 1.6, c = 0x8a5a35) => { b.box(w, 0.07, 0.36, x, y + 0.4, z, c); for (const s of [-1, 1]) b.box(0.07, 0.4, 0.32, x + s * (w / 2 - 0.12), y, z, c); };
+const bangku = (b: Builder, x: number, y: number, z: number, w = 1.6, c = 0x8a5a35) => { b.box(w, 0.07, 0.36, x, y + 0.4, z, c); for (const s of [-1, 1]) b.box(0.07, 0.4, 0.32, x + s * (w / 2 - 0.12), y, z, c); tempatDuduk(b, w, 0.36, x, z, y + 0.47); };
 /** Titik bebas di depan bangunan: tidak di jalan, tidak di bangunan lain. */
 const bebas = (t: L.Tapak, u: number, v: number, m = 0.6) => { const p = L.diTapak(t, u, v); return L.tepiJalan(p.x, p.z) > m && !L.tertutup(p.x, p.z, m, t) && L.keSaluran(p.x, p.z) > 2 + m; };
 
@@ -178,32 +179,29 @@ export function pusat(b: Builder) {
       const warna = [0xe8534f, 0xf4c542, 0x58b368, 0x3f8fd9, 0xf08fb0];
       for (let i = 0; i < 9; i++) b.box(0.5, 0.5, 0.03, -k.w / 2 + 0.6 + i * ((k.w - 1.2) / 8), k.y0 + 0.1 + (i % 2) * 0.12, k.z1 + 0.05, warna[i % 5], [0, 0, 0.78]);
       const zh = t.d / 2 + 2.4;
-      if (bebas(t, -2.2, zh, 1)) { // ayunan: rangka pipa berbentuk A, rantai, dan dua dudukan
-        const x = -2.2, H = 2.15;
+      if (bebas(t, -2.2, zh, 1)) { // ayunan: rangka pipa berbentuk A. Rantai dan dudukannya bergerak, dibuat di game/mainan.ts
+        const x = -2.2, H = AYUN.H; AYUNAN.push(b.letak(x, zh));
         for (const s of [-1.25, 1.25]) {
           for (const q of [-0.75, 0.75]) { batang(b, [x + s, H, zh], [x + s * 1.08, 0, zh + q], 0.045, s < 0 ? 0x3f8fd9 : 0xe8534f, 7); b.cyl(0.07, 0.07, 0.05, x + s * 1.08, 0, zh + q, 0x6b6f75, 7); }
           batang(b, [x + s * 1.05, 0.8, zh - 0.47], [x + s * 1.05, 0.8, zh + 0.47], 0.03, 0xf4c542, 6);
         }
         batang(b, [x - 1.33, H, zh], [x + 1.33, H, zh], 0.05, 0xf4c542, 8);
-        [-0.55, 0.55].forEach((s, i) => {
-          for (const d of [-0.2, 0.2]) { batang(b, [x + s + d, H, zh], [x + s + d, 0.5, zh], 0.012, 0x7b8087, 4); b.cyl(0.03, 0.03, 0.05, x + s + d, H - 0.07, zh, 0x55585c, 6); }
-          b.box(0.5, 0.045, 0.22, x + s, 0.46, zh, [0xe8534f, 0x58b368][i]); b.box(0.5, 0.012, 0.23, x + s, 0.45, zh, 0x3b3d42);
-        });
+        for (const s of AYUN.x) for (const d of [-AYUN.tali, AYUN.tali]) b.cyl(0.03, 0.03, 0.05, x + s + d, H - 0.07, zh, 0x55585c, 6);
         b.collide(0.25, 1.6, x - 1.3, zh, 2); b.collide(0.25, 1.6, x + 1.3, zh, 2);
       }
       if (bebas(t, 2.2, zh, 1)) { // perosotan: menara beratap, tangga, dan papan luncur melengkung
-        const x = 2.2, Hp = 1.3, zp = zh - 0.9;
-        for (const s of [-0.4, 0.4]) { for (const q of [-0.4, 0.4]) batang(b, [x + s, 0, zp + q], [x + s, Hp + 0.78, zp + q], 0.04, 0x3f8fd9, 7); batang(b, [x + s, Hp + 0.5, zp - 0.4], [x + s, Hp + 0.5, zp + 0.4], 0.028, 0xe8534f, 6); }
-        b.box(0.9, 0.06, 0.9, x, Hp - 0.06, zp, 0xf4c542); b.roof(1.15, 1.15, 0.42, 0, x, Hp + 0.78, zp, 0xe8534f);
+        const x = 2.2, Hp = LUNCUR.H, Ht = Hp + LUNCUR.tiang, zp = zh - 0.9; PEROSOTAN.push(b.letak(x, zp));
+        for (const s of [-0.4, 0.4]) { for (const q of [-0.4, 0.4]) batang(b, [x + s, 0, zp + q], [x + s, Ht, zp + q], 0.04, 0x3f8fd9, 7); batang(b, [x + s, Hp + 0.5, zp - 0.4], [x + s, Hp + 0.5, zp + 0.4], 0.028, 0xe8534f, 6); }
+        b.box(0.9, 0.06, 0.9, x, Hp - 0.06, zp, 0xf4c542); b.roof(1.15, 1.15, 0.42, 0, x, Ht, zp, 0xe8534f);
         for (const s of [-0.3, 0.3]) batang(b, [x + s, 0, zp - 1.05], [x + s, Hp + 0.3, zp - 0.42], 0.03, 0x58b368, 6);
-        for (let i = 1; i <= 4; i++) { const f = (Hp * i) / 5, zz = zp - 1.05 + (0.63 * f) / (Hp + 0.3); batang(b, [x - 0.3, f, zz], [x + 0.3, f, zz], 0.024, 0xf4c542, 6); }
-        const lintas = (f: number): [number, number] => [zp + 0.45 + f * 2.5, 0.2 + (Hp - 0.2) * Math.pow(1 - f, 1.7)];
+        for (let i = 1; i <= LUNCUR.anak; i++) { const f = (Hp * i) / (LUNCUR.anak + 1), zz = zp + tanggaZ(f); batang(b, [x - 0.3, f, zz], [x + 0.3, f, zz], 0.024, 0xf4c542, 6); }
+        const lintas = (f: number): [number, number] => { const [z, y] = lintasan(f); return [zp + z, y]; };
         for (let i = 0; i < 7; i++) {
           const [z0, y0] = lintas(i / 7), [z1, y1] = lintas((i + 1) / 7), len = Math.hypot(z1 - z0, y1 - y0) + 0.03, a = Math.atan2(y0 - y1, z1 - z0), cz = (z0 + z1) / 2, cy = (y0 + y1) / 2;
           b.box(0.62, 0.04, len, x, cy - 0.02, cz, 0xf4c542, [a, 0, 0]); for (const s of [-0.33, 0.33]) b.box(0.05, 0.2, len, x + s, cy - 0.02, cz, 0xe8534f, [a, 0, 0]);
         }
         const [zt, yt] = lintas(0.45); for (const s of [-0.3, 0.3]) batang(b, [x + s, 0, zt], [x + s, yt, zt], 0.03, 0x3f8fd9, 6);
-        b.collide(0.95, 0.95, x, zp, 2.2); b.collide(0.8, 2.5, x, zp + 1.7, 0.7);
+        b.collide(0.95, 0.95, x, zp, 0.9); b.collide(0.8, 2.5, x, zp + 1.7, 0.7);
       }
     });
   }
@@ -264,7 +262,7 @@ export function pusat(b: Builder) {
       }
       for (let i = 0; i < 5; i++) b.box(0.6, 0.03, 0.09, x, y + 0.44, z - 0.2 + i * 0.105, kayu);
       for (let i = -2; i <= 2; i++) b.box(0.075, 0.6, 0.025, x + i * 0.105, y + 0.52, z - 0.315, kayu, [-0.2, 0, 0]);
-      b.box(0.66, 0.1, 0.045, x, y + 1.14, z - 0.39, tua, [-0.2, 0, 0]);
+      b.box(0.66, 0.1, 0.045, x, y + 1.14, z - 0.39, tua, [-0.2, 0, 0]); tempatDuduk(b, 0.62, 0.6, x, z, y + 0.47, { sandar: true, depan: 0.26, naik: false });
       b.cyl(0.07, 0.05, 0.16, 2.6, k.y0 + 2.2, k.zt - 0.3, 0x8d6b2c, 6); b.light(0.07, 0.12, 0.07, 2.6, k.y0 + 2.36, k.zt - 0.3, 0xffc36b, 'api');
       b.cyl(0.2, 0.2, 0.34, 0.9, k.y0 + 2.1, k.zt - 0.2, 0xc9a84e, 8); b.cyl(0.02, 0.2, 0.14, 0.9, k.y0 + 2.44, k.zt - 0.2, 0xc9a84e, 8);
       // pagar bambu yang sudah miring

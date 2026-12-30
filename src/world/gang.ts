@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Builder } from './builder';
 import { BUDI, HOUSES, JALUR, LURUS, MELATI, POTONGAN, SELOKAN, TEMPAT, TUTUP, diTapak, padaJalan, tepiJalan, tertutup, type HouseDef } from './layout';
 import { terdekat } from './jalur.ts';
+import { pompa, tempatDuduk } from './benda';
 import * as P from './props';
 import { catRumah } from './ragam';
 import { simpang } from './jalan';
@@ -31,9 +32,9 @@ function house(b: Builder, h: HouseDef, i: number) {
     b.occlude(c ? 6 : 6.7, 4.05, 0, -0.93, c ? 5 : 3.1); b.occlude(c ? 6 : 6.7, 1.7, 0, -0.87, c ? 5.8 : 4, c ? 4.9 : 3); // badan, lalu isi atap
     for (const s of [-1, 1]) b.collide(0.3, 0.3, s * 3.3, 2.98, 2.6);
     b.collide(c ? 7 : 8, c ? 2.2 : 2.7, 0, 2.4, c ? 5.2 : 3.4, 2.5); // atap teras atau balkon: hanya menghalangi kamera
-    if (c) { b.collide(0.95, 4.6, 3.66, 0.2, 2.7); b.collide(1.3, 0.4, -1.6, 1.65, 0.8); }
-    else b.collide(1.35, 0.5, -1.85, 1.62, 0.85);
-    if (B) b.collide(1.3, 0.4, 1.85, 1.6, 0.8);
+    if (c) { b.collide(0.95, 4.6, 3.66, 0.2, 2.7); tempatDuduk(b, 1.3, 0.4, -1.6, 1.65, 0.765, { sandar: true, depan: 0.17 }); }
+    else tempatDuduk(b, 1.35, 0.5, -1.85, 1.62, 0.753, { sandar: true, depan: 0.235, h: 0.85 });
+    if (B) tempatDuduk(b, 1.3, 0.4, 1.85, 1.6, 0.765, { sandar: true, depan: 0.17 });
     if (B) b.collide(0.75, 0.3, 2.85, 3.48, 0.6); else b.collide(1.1, 0.3, -2.96, 3.48, 0.6);
     if (!c) b.collide(0.35, 0.75, 3.87, 0.55, 0.7);
     if (h.kind === 'rumah') return;
@@ -42,7 +43,7 @@ function house(b: Builder, h: HouseDef, i: number) {
     // samping rumah: jemuran, pompa air, atau toren, berbeda-beda menurut urutan rumah
     if (ok(i % 2 ? 2.6 : -2.6, -3.6)) { b.prop('antena', i % 2 ? 2.6 : -2.6, 0, -3.6, i); b.collide(0.12, 0.12, i % 2 ? 2.6 : -2.6, -3.6, 5); }
     if (i % 2 === 0 && ok(-5.4, -2.3) && ok(-5.4, 0.3)) { b.prop('jemuran', -5.4, 0, -1, Math.PI / 2); for (const s of [-1.3, 1.3]) b.collide(0.2, 0.2, -5.4, -1 + s, 1.8); }
-    if (i % 2 === 1 && ok(-5.2, -1.6)) { b.prop('pompa', -5.2, 0, -1.6, 0.4); b.collide(1.3, 1.3, -5.2, -1.6, 0.9); }
+    if (i % 2 === 1 && ok(-5.2, -1.6)) pompa(b, -5.2, -1.6, 0.4);
     if (i % 4 === 2 && ok(5.3, -2.4)) { b.prop('toren', 5.3, 0, -2.4); b.collide(1.3, 1.3, 5.3, -2.4, 4.6); }
     if (i % 3 === 2 && ok(-4.3, 1.2)) SEPEDA_WARGA.push({ ...diTapak(h, -4.3, 1.2), yaw: h.rot + 0.3 });
     if (ok(-4.4, 3.2)) bush(b, -4.4, 3.2, i * 4 + 1);
@@ -149,7 +150,7 @@ function places(b: Builder) {
   b.prop('warung', W.x, 0, W.z, W.rot);
   b.at(W.x, 0, W.z, W.rot, () => {
     b.collide(5.6, 3.6, 0, -0.65, 3.6); b.collide(5.9, 1.7, 0, 1.95, 3.4, 2.5);
-    b.collide(1.8, 0.4, -1.4, 2.2, 0.6); b.collide(1.3, 0.9, 2.2, 1.85, 0.9); b.collide(0.5, 1.2, 3.05, 0.25, 0.9);
+    tempatDuduk(b, 1.8, 0.4, -1.4, 2.2, 0.674, { sandar: true }); b.collide(1.3, 0.9, 2.2, 1.85, 0.9); b.collide(0.5, 1.2, 3.05, 0.25, 0.9);
     // tanpa b.occlude: papan dindingnya bercelah, penjaganya sedikit terlihat dari belakang
     b.sign('WARUNG MBAH', 2.8, 0.54, 0, 3.08, 1.19, '#f3e4c0', '#6b3f22');
   });
@@ -157,7 +158,7 @@ function places(b: Builder) {
   b.at(R.x, 0, R.z, R.rot, () => {
     b.collide(6.4, 0.3, 0, -2.75, 4.2); for (const s of [-1, 1]) { b.collide(1.1, 4.4, s * 2.65, -0.7, 4.2); }
     b.collide(5, 0.9, 0, -2.3, 1.3); b.collide(7.1, 5.8, 0, -0.55, 4.6, 3);
-    b.collide(1.7, 0.4, -2, 2.5, 0.7); b.collide(0.7, 0.4, 2.45, 2.45, 1); b.collide(0.4, 1.7, 3.55, 0.3, 0.7);
+    tempatDuduk(b, 1.7, 0.4, -2, 2.5, 0.665, { depan: 0.17 }); b.collide(0.7, 0.4, 2.45, 2.45, 1); b.at(3.55, 0, 0.3, Math.PI / 2, () => tempatDuduk(b, 1.7, 0.4, 0, 0, 0.465, { sandar: true, depan: 0.17 }));
     b.occlude(6.2, 0.04, 0, -2.87, 3); for (const s of [-1, 1]) b.occlude(0.04, 4.2, s * 3.17, -0.7, 3);
     b.sign('RENTAL PS JAYA', 4.3, 0.78, 0, 3.95, 2.08, '#f6edd2', '#24548a');
     b.at(2.45, 0.2, 2.45, -0.25, () => b.sign('PS 1000/JAM', 0.5, 0.2, 0, 0.7, 0.03, '#33413a', '#f4ecd2'));

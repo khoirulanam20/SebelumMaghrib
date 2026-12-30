@@ -121,7 +121,7 @@ export class Kid extends Rig {
   update(dt: number, pose: Pose, speed = 0) {
     this.move(dt, pose, speed); const { t } = this;
     // wajah: kedip sebentar, melirik pelan saat diam
-    const mood = this.mood ?? (pose === 'lari' || pose === 'sepeda' ? 'senang' : pose === 'udara' ? 'kaget' : 'biasa');
+    const mood = this.mood ?? (pose === 'lari' || pose === 'sepeda' || pose === 'main' ? 'senang' : pose === 'udara' ? 'kaget' : 'biasa');
     const l = pose === 'diam' ? [0, 0, 1, 0, -1][Math.floor(t / 1.7) % 5] : 0; this.look = l;
     const map = this.face(mood, t % 3.4 < 0.12); if (this.head.map !== map) this.head.map = map;
   }

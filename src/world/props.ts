@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tempatDuduk } from './benda';
 import { Builder } from './builder';
 import { batang } from './pusat';
 
@@ -64,7 +65,7 @@ export function halte(b: Builder, x: number, z: number, rot: number, label: stri
     for (let i = 0; i < 4; i++) b.box(4.1, 0.045, 0.1, 0, 0.58, -0.68 + i * 0.12, KAYU[i % 3]);
     for (let i = 0; i < 3; i++) b.box(4.3, 0.11, 0.035, 0, 0.8 + i * 0.16, -0.73, KAYU[(i + 1) % 3]);
     for (const q of [-1.7, 0, 1.7]) { b.box(0.06, 0.42, 0.06, q, 0.16, -0.32, TUA); b.box(0.06, 1.1, 0.06, q, 0.16, -0.78, TUA); b.box(0.05, 0.05, 0.5, q, 0.53, -0.52, TUA); }
-    b.collide(4.6, 0.62, 0, -0.55, 1.2);
+    tempatDuduk(b, 4.2, 0.62, 0, -0.55, 0.625, { sandar: true, depan: 0.28, h: 1.2 }); b.collide(4.4, 0.04, 0, -0.92, 1.2);
   });
 }
 
