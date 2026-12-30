@@ -1,4 +1,4 @@
-// Membuat ulang model GLB dari skrip Blender. Pakai: npm run models [nama]
+// Membuat ulang model GLB dari skrip Blender. Pakai: npm run models [skrip] [file]
 import { execFile } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +9,7 @@ const base = 'C:/Program Files/Blender Foundation';
 const found = existsSync(base) ? readdirSync(base).sort().reverse().map((d) => join(base, d, 'blender.exe')).find(existsSync) : null;
 const blender = process.env.BLENDER ?? found ?? 'blender';
 /** Skrip dan file GLB yang dihasilkannya. Semua file dari satu skrip dibuat bersamaan. */
-const JOBS = { budi: ['budi'], krat: ['krat'], kampung: ['kampung', 'kampung_rumah', 'kampung_tempat'], warga: ['warga'], hewan: ['hewan'] };
+const JOBS = { budi: ['budi'], krat: ['krat'], kampung: ['kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam'], warga: ['warga'], hewan: ['hewan'] };
 const run = promisify(execFile);
 // ditulis ke folder sementara dulu: file di public/ bisa sedang dibaca server game
 const tmp = mkdtempSync(join(tmpdir(), 'bocil-model-'));
@@ -22,7 +22,7 @@ let failed = false;
 for (const [script, files] of Object.entries(JOBS)) {
   if (process.argv[2] && process.argv[2] !== script) continue;
   console.log(`> ${script}`);
-  await Promise.all(files.map(async (n) => {
+  await Promise.all(files.filter((n) => !process.argv[3] || process.argv[3] === n).map(async (n) => {
     const out = join(tmp, `${n}.glb`);
     try {
       const { stdout } = await run(blender, ['-b', '--factory-startup', '--python-exit-code', '1', '-P', resolve(`tools/blender/${script}.py`), '--', out], { encoding: 'utf8', maxBuffer: 1 << 26 });

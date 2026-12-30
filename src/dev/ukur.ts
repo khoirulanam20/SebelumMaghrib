@@ -3,15 +3,19 @@ import type { Game } from '../game/game';
 import type { Culling } from '../render/culling';
 import { benda, meshUji } from '../render/kumpulan';
 import { occluders } from '../render/occlusion';
+import type { NamaRuang } from '../world/layout';
+import { DENAH, titikRuang } from '../world/ruang';
 import { DESA, FIELD, LURUS, MALL, MELATI, PLACES, padaJalan, riverX, type P2 } from '../world/layout';
 
-/** Titik uji tetap: tempat pemain, arah kamera (yaw), dan kemiringannya. */
-const titik = (): Record<string, [P2, number, number]> => {
+type Titik = [P2, number, number, NamaRuang?];
+/** Titik uji tetap: tempat pemain, arah kamera (yaw), kemiringannya, dan ruangannya kalau di dalam. */
+const titik = (): Record<string, Titik> => {
   const j = padaJalan(MELATI, LURUS.dari - 12), m = padaJalan(MELATI, 10), d = padaJalan(DESA, DESA.panjang * 0.45);
   return {
     'depan rumah': [{ x: PLACES.rumah.x, z: PLACES.rumah.z + 2 }, 0, 0.25], 'tengah gang': [j, Math.PI / 2, 0.25], 'mulut gang': [m, Math.PI, 0.25],
     'depan warung': [PLACES.warung, 0.4, 0.25], 'jalan desa': [d, Math.PI / 2, 0.25], lapangan: [{ x: FIELD.x + 14, z: FIELD.z - 16 }, Math.PI, 0.3], kali: [{ x: riverX(26) - 7, z: 26 }, -Math.PI / 2, 0.25],
     sawah: [{ x: 90, z: 3 }, -Math.PI / 2, 0.25], 'depan mall': [{ x: 244, z: -5 }, 0, 0.2], 'dalam mall': [{ x: MALL.x, z: MALL.z + 8 }, 0, 0.2], 'jalan kota': [{ x: 215, z: 0 }, -Math.PI / 2, 0.2], ruko: [{ x: 230, z: 4 }, Math.PI, 0.2],
+    'dalam rumah': [titikRuang('rumah', [0, -0.6]), DENAH.rumah.tapak.rot, 0.3, 'rumah'], 'dalam musala': [titikRuang('musala', [0, 0]), DENAH.musala.tapak.rot, 0.3, 'musala'],
   };
 };
 type Baris = Record<string, string | number>;
@@ -29,7 +33,7 @@ export async function ukur(game: Game, renderer: THREE.WebGLRenderer, culling: C
   const W = 1400, H = 800, gl = renderer.getContext(), { scene, camera } = game, sun = game.sky.sun, info = renderer.info, one = new Uint8Array(4);
   renderer.setAnimationLoop(null); renderer.setPixelRatio(1); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); info.autoReset = false; game.hud.started = true; game.bisaJeda = false; document.getElementById('menu')!.hidden = true;
   const draw = (on: boolean) => { culling.enabled = on; culling.update(camera); info.reset(); renderer.render(scene, camera); return { c: info.render.calls, t: Math.round(info.render.triangles / 1e3) }; };
-  const ke = ([p, yaw, pitch]: [P2, number, number]) => { game.player.teleport(p.x, p.z); game.input.yaw = yaw; game.input.pitch = pitch; for (let i = 0; i < 70; i++) game.step(0.03); game.input.yaw = yaw; game.input.pitch = pitch; game.step(1e-4); };
+  const ke = ([p, yaw, pitch, ruang]: Titik) => { ruang ? game.ruang.masuk(ruang) : game.ruang.keluar(); game.player.teleport(p.x, p.z); game.input.yaw = yaw; game.input.pitch = pitch; for (let i = 0; i < 70; i++) game.step(0.03); game.input.yaw = yaw; game.input.pitch = pitch; game.step(1e-4); };
   const waktu = (on: boolean) => { const a: number[] = []; for (let i = 0; i < 31; i++) { const t = performance.now(); draw(on); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); a.push(performance.now() - t); } return a.sort((x, y) => x - y)[15]; };
   const out: Baris[] = [], semua = titik();
 
@@ -44,7 +48,7 @@ export async function ukur(game: Game, renderer: THREE.WebGLRenderer, culling: C
     for (const [nama, v] of Object.entries(semua)) {
       let salah = 0, piksel = 0, dibuang = 0; const siapa = new Set<string>();
       for (let k = 0; k < 24; k++) {
-        ke([v[0], (k / 24) * Math.PI * 2, k % 3 ? v[2] : 0.6]); foto(false, A); foto(true, B); dibuang += culling.stats.hidden;
+        ke([v[0], (k / 24) * Math.PI * 2, k % 3 ? v[2] : 0.6, v[3]]); foto(false, A); foto(true, B); dibuang += culling.stats.hidden;
         const n = beda(); if (!n) continue;
         salah++; piksel += n; if (salah > 1) continue;
         // cari pelakunya di arah pertama yang berbeda: tampilkan lagi satu per satu, lihat mana yang mengurangi perbedaan
