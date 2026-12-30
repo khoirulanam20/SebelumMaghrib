@@ -5,8 +5,8 @@ import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
 import { kampung } from './gang';
-import { balok, jalan, pita, simpang } from './jalan';
-import { pusat } from './pusat';
+import { BAHU, balok, jalan, pita, simpang } from './jalan';
+import { gapura, pusat } from './pusat';
 import * as V from './tumbuhan';
 
 const wind = { value: 0 };
@@ -46,10 +46,9 @@ function terrain() {
   g.rotateX(-Math.PI / 2); g.translate((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
   const grassA = new THREE.Color(0x7fa64e), grassB = new THREE.Color(0x678f43), grassC = new THREE.Color(0x9ab25c), sand = new THREE.Color(0xd0b98c), mud = new THREE.Color(0x7a5c3d),
-    dike = new THREE.Color(0x86a84c), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xc8a87a), yardB = new THREE.Color(0xb39068), field = new THREE.Color(0x9cae60);
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), y = L.terrainHeight(x, z), pc = L.paddyCell(x, z);
-    p.setY(i, y);
+    dike = new THREE.Color(0x86a84c), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xc8a87a), yardB = new THREE.Color(0xb39068), field = new THREE.Color(0x9cae60), tapak = new THREE.Color(0xd9c096);
+  const warna = (x: number, z: number, y: number) => {
+    const pc = L.paddyCell(x, z);
     // rumput: tiga rona yang berbaur dalam bercak besar
     const n1 = noise(x, z), n2 = noise(x * 0.37 + 40, z * 0.41 - 17);
     c.copy(grassA).lerp(grassB, halus(-0.15, 0.45, n1)).lerp(grassC, halus(0.25, 0.8, n2) * 0.7);
@@ -65,9 +64,13 @@ function terrain() {
       t = Math.max(t, 1 - halus(0.5, 1.9, L.tepiJalan(x, z) + goyah), 1 - halus(2.2, 3.6, L.tepiMelati(x, z) + goyah), (1 - halus(1.2, 2.8, L.keSaluran(x, z) + goyah)) * 0.7);
       if (t < 1) for (const h of L.HOUSES) { const q = L.diTapak(h, 0, 2), dd = Math.hypot(x - q.x, (z - q.z) * 1.05); if (dd < 9) { t = Math.max(t, 1 - halus(5.6, 8, dd - goyah * 2)); if (t >= 1) break; } }
       if (t > 0) c.lerp(yardB.clone().lerp(yard, halus(-0.3, 0.4, n1)), t);
+      // gang tanah dan jalan setapak: tanah terinjak yang lebih terang, memudar di tepi dan ujungnya
+      const jl = L.diJalan(x, z, (j) => j.jenis !== 'aspal' && j.jenis !== 'paving', true);
+      if (jl) c.lerp(tapak, (1 - halus(-0.7, 0.35, jl.jarak - jl.jalur.lebar / 2 + goyah * 0.8)) * 0.8);
     }
-    c.toArray(col, i * 3);
-  }
+    return c;
+  };
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = L.terrainHeight(x, z); p.setY(i, y); warna(x, z, y).toArray(col, i * 3); }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
   // dibagi per petak 60 m supaya yang tidak terlihat dilewati, dan dilubangi di jalur selokan
@@ -94,8 +97,16 @@ function terrain() {
     q.setIndex(list); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(i * 60 + 30, 0, j * 60 + 30), 44);
     const m = new THREE.Mesh(q, mat); m.receiveShadow = true; out.add(m);
   }
+  tambalan = () => BAHU.map((q) => {
+    // bahu selokan memakai bahan dan warna tanah di bawahnya, jadi menyatu dengan sekitarnya
+    const pp = q.attributes.position, cc = new Float32Array(pp.count * 3);
+    for (let i = 0; i < pp.count; i++) warna(pp.getX(i), pp.getZ(i), 0).toArray(cc, i * 3);
+    q.setAttribute('color', new THREE.BufferAttribute(cc, 3)); q.deleteAttribute('uv');
+    const m = new THREE.Mesh(q, mat); m.receiveShadow = true; return m;
+  });
   return out;
 }
+let tambalan: () => THREE.Mesh[] = () => [];
 
 function sway(mat: THREE.Material, amount: number) {
   mat.onBeforeCompile = (s) => {
@@ -209,6 +220,7 @@ export function buildWorld(scene: THREE.Scene) {
 
   // jalan
   jalan(b);
+  scene.add(...tambalan());
   L.ROADS.forEach((s, k) => {
     const y = 0.02 + k * 0.004;
     b.box(s.w, 0.03, s.d, s.x, y, s.z, 0x5f646c);
@@ -230,10 +242,7 @@ export function buildWorld(scene: THREE.Scene) {
   P.halte(b, L.HALTE.x, L.HALTE.z, L.HALTE.rot, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'HALTE MALL CERIA');
   // gapura
   const gp = L.padaJalan(L.MELATI, 6.5);
-  b.at(gp.x, 0, gp.z, gp.rot + Math.PI, () => {
-    for (const s of [-1, 1]) { b.box(0.9, 4.6, 0.9, s * 2.7, 0, 0, 0xe5322d); b.box(0.92, 2.2, 0.92, s * 2.7, 2.4, 0, 0xffffff); b.collide(0.9, 0.9, s * 2.7, 0, 4.6); }
-    b.box(6.6, 0.9, 0.5, 0, 4.5, 0, 0xe5322d); b.sign('DIRGAHAYU RI · GANG MELATI', 6.2, 0.75, 0, 4.95, 0.27, '#e5322d', '#ffffff');
-  });
+  gapura(b, gp.x, gp.z, gp.rot + Math.PI);
   // bendera segitiga di gang
   const flags = [0xe5322d, 0xffffff, 0xf4c542, 0x3f8fd9, 0x58b368];
   for (let s = 12, k = 0; s < L.LURUS.dari - 4; s += 8, k++) {
