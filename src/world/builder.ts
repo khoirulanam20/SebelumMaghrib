@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { colliders } from './collision';
+import { model, type ModelName } from '../core/assets';
+import { soft, softFrom } from '../core/materials';
 
-const ramp = new THREE.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, THREE.RedFormat);
-ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
-ramp.needsUpdate = true;
-export const toon = (p: THREE.MeshToonMaterialParameters = {}) => new THREE.MeshToonMaterial({ gradientMap: ramp, ...p });
+export const toon = soft;
 
 export const rng = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -19,6 +18,7 @@ const CHUNK = 60;
 export class Builder {
   private solid = new Map<string, THREE.BufferGeometry[]>();
   private glow = new Map<string, THREE.BufferGeometry[]>();
+  private textured = new Map<string, { mat: THREE.Material; list: THREE.BufferGeometry[] }>();
   private m = new THREE.Matrix4();
   private rot = 0;
   private signs: THREE.Object3D[] = [];
@@ -45,6 +45,22 @@ export class Builder {
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(g);
   }
+
+  /** Model GLB lengkap dengan teksturnya, digabung per petak dan per bahan. */
+  model(name: ModelName, x: number, y: number, z: number, rotY = 0, scale = 1, part?: string) {
+    const top = model(name, part); top.position.set(x, y, z); top.rotation.y = rotY; top.scale.setScalar(scale); top.updateMatrixWorld(true);
+    top.traverse((o) => {
+      const mesh = o as THREE.Mesh; if (!mesh.isMesh) return;
+      const m = this.m.clone().multiply(mesh.matrixWorld), g = mesh.geometry.clone().applyMatrix4(m);
+      const mat = softFrom(mesh.material as THREE.MeshStandardMaterial, !!g.attributes.color);
+      const key = `${mat.uuid},${Math.floor(m.elements[12] / CHUNK)},${Math.floor(m.elements[14] / CHUNK)}`;
+      if (!this.textured.has(key)) this.textured.set(key, { mat, list: [] });
+      this.textured.get(key)!.list.push(g);
+    });
+  }
+
+  /** Benda dari kampung.glb. */
+  prop(part: string, x: number, y: number, z: number, rotY = 0, scale = 1) { this.model('kampung', x, y, z, rotY, scale, part); }
 
   /** Balok, y = sisi bawah. */
   box(w: number, h: number, d: number, x: number, y: number, z: number, color: number, r: [number, number, number] = [0, 0, 0]) {
@@ -98,6 +114,11 @@ export class Builder {
         mesh.castShadow = mesh.receiveShadow = shadow;
         scene.add(mesh);
       }
+    for (const { mat: material, list } of this.textured.values()) {
+      const mesh = new THREE.Mesh(mergeGeometries(list), material); mesh.receiveShadow = true;
+      mesh.castShadow = material.side !== THREE.DoubleSide; // daun: bayangannya diwakili inti tajuk
+      scene.add(mesh);
+    }
     scene.add(...this.signs);
   }
 }

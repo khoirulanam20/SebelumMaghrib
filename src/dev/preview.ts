@@ -1,0 +1,47 @@
+import * as THREE from 'three';
+import { Kid } from '../actors/kid';
+import type { Pose } from '../actors/character';
+import { model, type ModelName } from '../core/assets';
+import { softFrom } from '../core/materials';
+
+/** Lembar pratinjau: ?pratinjau=budi&pose=lari&t=1.2&ekspresi=senang&naik=40 (kamera dari atas), atau ?pratinjau=kampung&benda=rumah. Hanya saat pengembangan. */
+export function preview(renderer: THREE.WebGLRenderer, q: URLSearchParams) {
+  const name = q.get('pratinjau')!, scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4ece6);
+  const sun = new THREE.DirectionalLight(0xfff1dd, 1.75); sun.position.set(-3, 6, 5); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.02; sun.shadow.bias = -0.0004;
+  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+  scene.add(sun, new THREE.HemisphereLight(0xffffff, 0xe2c9b8, 1.45));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  floor.receiveShadow = true; scene.add(floor);
+  const poses = (q.get('pose') ?? 'diam').split(',') as Pose[], moods = q.get('ekspresi')?.split(',') as Kid['mood'][] | undefined;
+  const time = Number(q.get('t') ?? 0.4), zoom = Number(q.get('zoom') ?? 1), at = q.get('y'), kid = name === 'budi';
+  const many = Math.max(poses.length, moods?.length ?? 0);
+  const angles = q.get('sudut')?.split(',').map(Number) ?? (many > 1 ? Array<number>(many).fill(30) : [0, 45, 90, 180]);
+  const items: THREE.Object3D[] = []; let H = 1.5;
+  angles.forEach((a, i) => {
+    let o: THREE.Object3D;
+    if (kid) {
+      const k = new Kid(); Object.assign(k, { t: 0.5 }); const pose = poses[i % poses.length]; if (moods) k.mood = moods[i % moods.length];
+      const speed = { lari: 6, jalan: 3, sepeda: 5 }[pose as string] ?? 0;
+      for (let n = 0; n < time * 60; n++) k.update(1 / 60, pose, speed);
+      o = k.root;
+    } else {
+      o = model(name as ModelName, q.get('benda') ?? undefined);
+      o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = softFrom(m.material as THREE.MeshStandardMaterial, !!m.geometry.attributes.color); m.castShadow = m.receiveShadow = true; } });
+      H = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).length();
+      Object.assign(sun.shadow.camera, { left: -H * 3, right: H * 3, top: H * 3, bottom: -H * 3 }); sun.shadow.camera.far = 80; sun.position.set(-12, 24, 20);
+    }
+    o.rotation.y = (a * Math.PI) / 180; items.push(o); scene.add(o);
+  });
+  const gap = kid ? 0.86 : H * 1.1;
+  items.forEach((o, i) => (o.position.x = (i - (angles.length - 1) / 2) * gap));
+  const cam = new THREE.OrthographicCamera(); const up = (Number(q.get('naik') ?? 0) * Math.PI) / 180, H0 = () => (at ? Number(at) : H * 0.46);
+  cam.position.set(0, H0() + Math.sin(up) * 20, Math.cos(up) * 20); cam.lookAt(0, H0(), 0);
+  const draw = () => {
+    renderer.setSize(innerWidth, innerHeight, false);
+    const w = (gap * angles.length) / zoom, h = (w * innerHeight) / innerWidth;
+    Object.assign(cam, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2, near: 0, far: 50 });
+    cam.updateProjectionMatrix(); renderer.render(scene, cam);
+  };
+  addEventListener('resize', draw); draw();
+}

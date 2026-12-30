@@ -3,6 +3,7 @@ import { Builder, rng, toon } from './builder';
 import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
+import { gangMelati } from './gang';
 
 const wind = { value: 0 };
 const noise = (x: number, z: number) => Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11 + Math.sin(x * 0.07));
@@ -12,8 +13,8 @@ function terrain() {
   const g = new THREE.PlaneGeometry(w, d, w, d);
   g.rotateX(-Math.PI / 2); g.translate((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-  const grassA = new THREE.Color(0x86c653), grassB = new THREE.Color(0x6fb548), sand = new THREE.Color(0xd9b878), mud = new THREE.Color(0x8a6844),
-    dike = new THREE.Color(0x9cc052), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xd3ae76), field = new THREE.Color(0xa3cb5c);
+  const grassA = new THREE.Color(0x93b95c), grassB = new THREE.Color(0x7fa950), sand = new THREE.Color(0xd9b878), mud = new THREE.Color(0x8a6844),
+    dike = new THREE.Color(0x9cc052), city = new THREE.Color(0xc9c6bd), yard = new THREE.Color(0xd3ae76), field = new THREE.Color(0xa9bd66);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), y = L.terrainHeight(x, z), pc = L.paddyCell(x, z);
     p.setY(i, y);
@@ -28,9 +29,20 @@ function terrain() {
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, toon({ vertexColors: true }));
-  m.receiveShadow = true;
-  return m;
+  // dibagi per petak 60 m supaya yang tidak terlihat dilewati, dan dilubangi di jalur selokan
+  const ix = g.index!, parts = new Map<string, number[]>(), mat = toon({ vertexColors: true }), out = new THREE.Group();
+  for (let i = 0; i < ix.count; i += 3) {
+    const v = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)], x = v.reduce((s, q) => s + p.getX(q), 0) / 3, z = v.reduce((s, q) => s + p.getZ(q), 0) / 3;
+    if (L.inGutter(x, z)) continue;
+    const k = `${Math.floor(x / 60)},${Math.floor(z / 60)}`; if (!parts.has(k)) parts.set(k, []); parts.get(k)!.push(...v);
+  }
+  for (const [k, list] of parts) {
+    const [i, j] = k.split(',').map(Number), q = new THREE.BufferGeometry();
+    for (const n of ['position', 'normal', 'color']) q.setAttribute(n, g.attributes[n]);
+    q.setIndex(list); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(i * 60 + 30, 0, j * 60 + 30), 44);
+    const m = new THREE.Mesh(q, mat); m.receiveShadow = true; out.add(m);
+  }
+  return out;
 }
 
 function sway(mat: THREE.Material, amount: number) {
@@ -75,7 +87,7 @@ export function buildWorld(scene: THREE.Scene) {
   scene.add(terrain());
 
   // tanah luar + air
-  const outer = toon({ color: 0x79bb4c });
+  const outer = toon({ color: 0x86ae55 });
   const T = L.TERRAIN;
   for (const [x, z, w, d] of [[110, T.minZ - 200, 1400, 400], [110, T.maxZ + 200, 1400, 400], [T.minX - 230, 0, 460, 260], [T.maxX + 230, 0, 460, 260]]) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), outer); m.position.set(x, -0.02, z); scene.add(m);
@@ -97,7 +109,13 @@ export function buildWorld(scene: THREE.Scene) {
   }
 
   // jalan
-  L.ROADS.forEach((s, k) => {
+  const strips = L.ROADS.flatMap((s) => {
+    if (s.z !== L.GANG.z || s.w < 100) return [s];
+    // potongan di depan rumah Budi memakai model baru
+    const a = s.x - s.w / 2, b0 = L.GANG.x - L.GANG.hw, b1 = L.GANG.x + L.GANG.hw, c = s.x + s.w / 2;
+    return [{ ...s, x: (a + b0) / 2, w: b0 - a }, { ...s, x: (b1 + c) / 2, w: c - b1 }];
+  });
+  strips.forEach((s, k) => {
     const y = 0.02 + k * 0.004;
     b.box(s.w, 0.03, s.d, s.x, y, s.z, s.kind === 'aspal' ? 0x5f646c : 0xc9b79c);
     const along = s.w > s.d, len = along ? s.w : s.d;
@@ -114,11 +132,11 @@ export function buildWorld(scene: THREE.Scene) {
   }
 
   // kampung
-  L.HOUSES.forEach((h) => P.house(b, h));
+  L.HOUSES.forEach((h) => { if (!h.budi) P.house(b, h); });
+  gangMelati(b);
   P.warung(b, -5, -12); P.rental(b, -22, -12);
   P.school(b, -92, 20, Math.PI); P.musala(b, -58, 15, Math.PI); P.posRonda(b, -28, 9, Math.PI);
   P.halte(b, L.PLACES.halteKampung.x, 6.2, Math.PI, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'HALTE MALL CERIA');
-  P.fence(b, -29, -37.2, -28, -37.2); P.fence(b, -17, -37.2, -15.5, -37.2);
   // gapura
   for (const s of [-1, 1]) { b.box(0.9, 4.6, 0.9, 10 + s * 2.7, 0, -4.7, 0xe5322d); b.box(0.92, 2.2, 0.92, 10 + s * 2.7, 2.4, -4.7, 0xffffff); b.at(10 + s * 2.7, 0, -4.7, 0, () => b.collide(0.9, 0.9, 0, 0, 4.6)); }
   b.box(6.6, 0.9, 0.5, 10, 4.5, -4.7, 0xe5322d); b.sign('DIRGAHAYU RI · GANG MELATI', 6.2, 0.75, 10, 4.95, -4.43, '#e5322d', '#ffffff');
@@ -145,6 +163,9 @@ export function buildWorld(scene: THREE.Scene) {
   for (let i = 0; i < 3; i++) b.box(0.36, 0.28, 0.2, t.x + Math.cos(i * 2.1) * 0.34, 0, t.z + Math.sin(i * 2.1) * 0.34, 0xb8553a, [0, -i * 2.1, 0]);
   b.cyl(0.2, 0.32, 0.26, t.x, 0.28, t.z, 0x3b3d42, 12); b.light(0.25, 0.14, 0.25, t.x, 0.04, t.z, 0xff8a2c);
 
+  // krat di teras rumah tokoh utama
+  b.model('krat', -19.2, 0.3, -40.9, 0.2); b.at(-19.2, 0, -40.9, 0.2, () => b.collide(0.48, 0.38, 0, 0, 0.7));
+
   // kota
   P.mall(b, L.MALL.x, L.MALL.z);
   const names = ['WARNET GALAXY', 'WARTEL MAJU', 'TOKO KASET', 'FOTO KILAT', 'APOTEK SEHAT', 'BAKSO PAK DE', 'SALON AYU', 'TOKO BUKU', 'ELEKTRONIK 99', 'SEPATU MURAH', 'PLAY VCD', 'ROTI ENAK'];
@@ -166,7 +187,7 @@ export function buildWorld(scene: THREE.Scene) {
 
   // tumbuhan: hindari jalan, bangunan, sawah, kali, lapangan
   const free = (x: number, z: number, m: number) => {
-    if (L.paddyCell(x, z) || Math.abs(x - L.riverX(z)) < 9.5 || x > L.CITY_X - 2) return false;
+    if (L.inYard(x, z) || L.inGutter(x, z) || L.paddyCell(x, z) || Math.abs(x - L.riverX(z)) < 9.5 || x > L.CITY_X - 2) return false;
     if (Math.abs(x - F.x) < F.hw + 3 && Math.abs(z - F.z) < F.hd + 3) return false;
     if (L.ROADS.some((s) => Math.abs(x - s.x) < s.w / 2 + m && Math.abs(z - s.z) < s.d / 2 + m)) return false;
     if (Object.values(L.PLACES).some((q) => Math.hypot(q.x - x, q.z - z) < 3 + m)) return false;
@@ -181,7 +202,7 @@ export function buildWorld(scene: THREE.Scene) {
   for (let i = 0; i < 420; i++) { const x = -110 + r() * 298, z = -108 + r() * 216; if (free(x, z, 0.5)) P.bush(b, x, z, i); }
   const grass: [number, number, number, number][] = [];
   for (let i = 0; i < 15000; i++) { const x = -112 + r() * 302, z = -110 + r() * 220; if (free(x, z, 0)) grass.push([x, 0, z, 0.7 + r() * 0.8]); }
-  scatter(scene, tuft(5, 0.34, 0.035, 0.16), grass, [0x7cc44e, 0x9bd45f, 0x5fae45], 0.25);
+  scatter(scene, tuft(5, 0.34, 0.035, 0.16), grass, [0x86b24f, 0xa3c263, 0x6f9c48], 0.25);
 
   const rice: typeof grass = [], gold: typeof grass = [];
   L.PADDIES.forEach((p, k) => {

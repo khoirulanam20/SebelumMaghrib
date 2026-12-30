@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { Character, HERO, type Pose } from './character';
+import type { Pose } from './character';
+import { Kid } from './kid';
 import { makeBike } from './vehicles';
 import { BOUNDS, PLACES, walkHeight } from '../world/layout';
 import { resolveCircle } from '../world/collision';
@@ -13,7 +14,7 @@ export class Player {
   vel = new THREE.Vector3();
   yaw = 0; speed = 0; riding = false; grounded = true; pose: Pose = 'diam';
   boost = 0;
-  char = new Character(HERO);
+  char = new Kid();
   bike = makeBike();
   private strideT = 0; private wasDeep = false;
 

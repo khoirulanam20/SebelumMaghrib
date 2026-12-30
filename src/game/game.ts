@@ -61,7 +61,7 @@ export class Game {
     add(PLACES.siti, 1.8, () => (s.quest === Q.masak ? null : 'Ngobrol sama Siti'), () => this.talkSiti());
     add(PLACES.tungku, 2.4, () => (s.quest === Q.masak ? 'Mulai masak' : null), () => this.cook());
     add({ x: -31, z: 5.6 }, 2, () => 'Sapa Pak RT', () => h.say([['Pak RT', 'Main yang jauh boleh, tapi magrib pulang, ya. Nanti ibumu teriak sekampung.']]));
-    add({ x: -23.4, z: -39.2 }, 1.3, () => 'Tidur sampai besok', () => h.ask('Rumah', 'Tidur sampai besok pagi?', [{ text: 'Tidur', run: () => this.sleep('Zzz...') }, { text: 'Nanti dulu' }]));
+    add({ x: -22, z: -40.8 }, 1.1, () => 'Tidur sampai besok', () => h.ask('Rumah', 'Tidur sampai besok pagi?', [{ text: 'Tidur', run: () => this.sleep('Zzz...') }, { text: 'Nanti dulu' }]));
     add(PLACES.warung, 2.6, () => (s.quest === Q.beliGaram ? `Beli garam (${rupiah(PRICE.garam)})` : 'Jajan di warung'), () => this.warung());
     add(PLACES.rental, 1.9, () => `Main PS 30 menit (${rupiah(PRICE.ps)})`, () => this.pay(PRICE.ps, () => h.fade('Main PS... satu ronde lagi... satu ronde lagi...', () => { s.hour += 0.5; h.toast('Menang 3-2 lawan anak gang sebelah!'); })));
     for (const f of FISHING) add(f, 3, () => 'Nangkep ikan', () => this.fish());

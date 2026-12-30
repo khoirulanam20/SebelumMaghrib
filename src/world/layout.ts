@@ -37,8 +37,8 @@ export const FIELD = { x: -30, z: 49, hw: 27, hd: 19 };
 export const MALL = { x: 262, z: -40, hw: 30, hd: 18 };
 
 export const PLACES = {
-  rumah: { x: -22, z: -37 },
-  ibu: { x: -19, z: -37.2 },
+  rumah: { x: -21.4, z: -38.1 },
+  ibu: { x: -19.4, z: -38 },
   warung: { x: -5, z: -7 },
   rental: { x: -22, z: -6.8 },
   udin: { x: -15, z: 31 },
@@ -47,15 +47,16 @@ export const PLACES = {
   halteKampung: { x: -12, z: 5.4 },
   halteKota: { x: 244, z: -6 },
   tokoMainan: { x: 244, z: -44 },
-  sepeda: { x: -26, z: -36.6 },
+  sepeda: { x: -26.6, z: -39.4 },
 } satisfies Record<string, P2>;
 
 export const riverX = (z: number) => 72 + 6 * Math.sin(z * 0.03);
 export const FISHING: P2[] = [-62, -24, 26, 58].map((z) => ({ x: riverX(z) - 6.2, z }));
 
-export interface HouseDef { x: number; z: number; rot: number; wall: number; roof: number; seed: number }
+export interface HouseDef { x: number; z: number; rot: number; wall: number; roof: number; seed: number; budi?: boolean }
 const W = [0xf6e3a8, 0xa9dcc3, 0xf4b6a6, 0xb7d3f0, 0xf7f0dc, 0xd9c2ec, 0xf9cf8e];
 const R = [0xc4552f, 0xb14a35, 0xa85a3a, 0xcc6a3c];
+export const BUDI = { x: -22, z: -42.6 };
 export const HOUSES: HouseDef[] = [];
 {
   let n = 0;
@@ -65,7 +66,21 @@ export const HOUSES: HouseDef[] = [];
   for (const x of [-76, -58, 28]) put(x, -12.5, 0);
   for (const x of [-76, -58, -22, -5, 28]) put(x, -24.5, Math.PI);
   for (const x of [-76, -58, -22, -5, 28, 44]) put(x, -43.5, 0);
+  const h = HOUSES.find((q) => q.x === -22 && q.z === -43.5)!; h.z = BUDI.z; h.budi = true;
 }
+/** Potongan gang bergaya baru di depan rumah Budi, dengan selokan di sisi utara. */
+export const GANG = { x: -23, z: -34, hw: 13, hd: 2 };
+/** Papan semen di atas selokan: [x, setengah lebar]. */
+const COVERS: [number, number][] = [[-22, 1.2], [-30, 0.45], [-29, 0.45], [-15, 0.45], [-11.4, 0.6]];
+/** Kolom dan baris tanah yang dilubangi untuk selokan. */
+export const inGutter = (x: number, z: number) => Math.abs(x - GANG.x) < GANG.hw && z > -37 && z < -36;
+function gutterHeight(x: number, z: number) {
+  if (!inGutter(x, z)) return null;
+  if (COVERS.some(([c, w]) => Math.abs(x - c) < w)) return 0.14;
+  return Math.abs(z + 36.5) < 0.3 ? -0.28 : 0.1;
+}
+/** Halaman rumah Budi: tanah bersih, tanpa rumput dan pohon acak. */
+export const inYard = (x: number, z: number) => x > -29.4 && x < -14.8 && z > -53 && z < -31;
 
 export function paddyCell(x: number, z: number) {
   for (const p of PADDIES) {
@@ -93,7 +108,8 @@ export function terrainHeight(x: number, z: number) {
 export const onBridge = (x: number, z: number) => Math.abs(z) < 4.6 && Math.abs(x - 72) < 13;
 /** Lantai yang lebih tinggi dari tanah: teras, jalan, mall. */
 const FLOORS: { x: number; z: number; hw: number; hd: number; h: number }[] = [
-  ...HOUSES.map((q) => ({ x: q.x, z: q.z, hw: 4.8, hd: 4.4, h: 0.21 })),
+  { x: BUDI.x, z: BUDI.z, hw: 3.6, hd: 3.25, h: 0.3 }, { x: BUDI.x, z: BUDI.z + 3.5, hw: 0.85, hd: 0.27, h: 0.15 },
+  ...HOUSES.filter((q) => !q.budi).map((q) => ({ x: q.x, z: q.z, hw: 4.8, hd: 4.4, h: 0.21 })),
   { x: -5, z: -12, hw: 3.5, hd: 3.2, h: 0.18 }, { x: -22, z: -12, hw: 4, hd: 3.5, h: 0.18 },
   { x: -92, z: 20, hw: 14, hd: 4.5, h: 0.25 }, { x: -58, z: 15, hw: 6, hd: 6, h: 0.4 },
   { ...MALL, h: 0.1 },
@@ -102,6 +118,7 @@ const FLOORS: { x: number; z: number; hw: number; hd: number; h: number }[] = [
 /** Tinggi pijakan pemain. */
 export function walkHeight(x: number, z: number) {
   if (onBridge(x, z)) return 0.08;
+  const g = gutterHeight(x, z); if (g !== null) return g;
   for (const f of FLOORS) if (Math.abs(x - f.x) < f.hw && Math.abs(z - f.z) < f.hd) return f.h;
   return terrainHeight(x, z);
 }

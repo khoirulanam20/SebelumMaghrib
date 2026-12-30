@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { toon } from '../world/builder';
 
-// KARAKTER SEMENTARA. Semua tampilan lewat `Look`, jadi model asli nanti cukup
-// mengganti isi kelas ini tanpa menyentuh logika pemain, NPC, atau quest.
+// KARAKTER SEMENTARA untuk warga. Tokoh utama sudah memakai `Kid` (kid.ts);
+// warga menyusul di tahap 4 (docs/PLAN-KAMPUNG.md).
 export interface Look {
   skin: number; hair: number; shirt: number; pants: number;
   style: 'pendek' | 'cepak' | 'kuncir' | 'bob' | 'kerudung' | 'topi';
@@ -115,5 +115,3 @@ export class Character {
     for (const e of this.eyes) e.scale.y = blink;
   }
 }
-
-export const HERO: Look = { skin: 0xd99a68, hair: 0x2c1d1c, shirt: 0xf2c230, pants: 0x3b5ba5, style: 'pendek' };

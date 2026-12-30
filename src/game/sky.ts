@@ -2,8 +2,8 @@ import * as THREE from 'three';
 
 const KEY: [number, number, number, number, number, number][] = [
   // jam, langit atas, langit bawah, matahari, kuat matahari, ambient
-  [0, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95], [5, 0x24386f, 0xe49a7b, 0xffb98a, 0.7, 1.1], [6.5, 0x5aaee0, 0xffe0b0, 0xffe0ae, 2.0, 1.6], [9, 0x3f9fe0, 0xc9ecfa, 0xfff3d6, 2.6, 1.75],
-  [15, 0x3f9fe0, 0xc9ecfa, 0xfff0cc, 2.6, 1.75], [17, 0x5b8fce, 0xffd08a, 0xffc070, 2.4, 1.5], [18, 0x4a4b94, 0xff8a5c, 0xff8a4a, 1.4, 1.3], [19, 0x18224f, 0x51487f, 0x8fa8e8, 0.55, 1.0], [24, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95],
+  [0, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95], [5, 0x24386f, 0xe49a7b, 0xffb98a, 0.7, 1.1], [6.5, 0x5aaee0, 0xffe0b0, 0xffe0ae, 1.8, 1.45], [9, 0x3f9fe0, 0xc9ecfa, 0xfff1d4, 2.15, 1.5],
+  [15, 0x3f9fe0, 0xc9ecfa, 0xffedc6, 2.15, 1.5], [17, 0x5b8fce, 0xffd08a, 0xffc27a, 2.05, 1.4], [18, 0x4a4b94, 0xff8a5c, 0xff8a4a, 1.4, 1.3], [19, 0x18224f, 0x51487f, 0x8fa8e8, 0.55, 1.0], [24, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95],
 ];
 export class Sky {
   sun = new THREE.DirectionalLight(0xffffff, 2.6); private hemi = new THREE.HemisphereLight(0xffffff, 0xb7c08a, 1.7);
@@ -28,7 +28,7 @@ export class Sky {
     const mix = (o: THREE.Color, k: 1 | 2 | 3) => o.set(a[k]).lerp(new THREE.Color(b[k]), t), num = (k: 4 | 5) => a[k] + (b[k] - a[k]) * t;
     mix(this.u.top.value, 1); mix(this.u.bot.value, 2); mix(this.sun.color, 3); this.sun.intensity = num(4); this.hemi.intensity = num(5);
     (this.scene.fog as THREE.Fog).color.copy(this.u.bot.value);
-    const day = h > 5.5 && h < 18.7, ang = day ? ((h - 5.5) / 13.2) * Math.PI : 1.1, night = 1 - Math.min(1, Math.max(0, (num(4) - 0.5) / 1.6));
+    const day = h > 5.5 && h < 18.7, ang = day ? ((h - 5.5) / 13.2) * Math.PI : 1.1, night = 1 - Math.min(1, Math.max(0, (num(4) - 0.5) / 1.3));
     // dibulatkan ke texel supaya bayangan tidak bergetar
     const px = Math.round(p.x * 4) / 4, pz = Math.round(p.z * 4) / 4;
     this.sun.target.position.set(px, 0, pz); this.sun.position.set(px + Math.cos(ang) * 80, 28 + Math.sin(ang) * 65, pz + 38);
