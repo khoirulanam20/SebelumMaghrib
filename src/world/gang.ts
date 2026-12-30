@@ -138,8 +138,7 @@ function street(b: Builder) {
   for (const g of wires) b.add(g, 0x33373c);
 
   const thing = (part: string, q: { x: number; z: number }, rot: number, w: number, d: number, h: number) => { if (!kosong(q.x, q.z, 0.5)) return; b.prop(part, q.x, 0.02, q.z, rot); b.at(q.x, 0, q.z, rot, () => b.collide(w, d, 0, 0, h)); };
-  const W = TEMPAT.warung, R = TEMPAT.rental;
-  thing('gerobak', diTapak(W, -4.6, 0.6), W.rot - Math.PI / 2, 1.1, 2, 2.1);
+  const R = TEMPAT.rental;
   thing('telepon', diTapak(R, 5.2, 2.6), R.rot, 0.7, 0.55, 1.95);
   for (const q of [diTapak(R, -4.6, 2.4), { x: -43, z: -30.8 }, { x: 13.2, z: -37.8 }]) thing('ban', q, 0, 0.8, 0.8, 0.6);
   const parkir = diTapak(R, 4.2, 3.6); if (kosong(parkir.x, parkir.z, 0.5)) SEPEDA_WARGA.push({ ...parkir, yaw: R.rot + 0.5 });

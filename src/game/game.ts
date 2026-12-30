@@ -16,6 +16,7 @@ import { Menu, type Tuan } from '../ui/menu';
 import { simpan, type Kaleng, type Letak, type Simpanan, type LetakSepeda } from '../core/simpan';
 import type { Sepeda } from '../actors/sepeda';
 import { Mainan } from './mainan';
+import { Penjaja } from './jajan';
 import { Ball, Cats, Chickens, Crabs, Fishes } from './activities';
 import { Sky } from './sky';
 import { Suara } from './suara';
@@ -52,7 +53,7 @@ const WARUNG_LEWAT = 17;
 export class Game implements Tuan {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(52, 1, 0.12, 1400);
   s = awalCerita(); input: Input; hud: Hud; player: Player; world; sky: Sky; ball: Ball; crabs: Crabs; fishes: Fishes; chickens: Chickens; cats: Cats; traffic: Traffic; ruang: Ruang;
-  suara = new Suara(); mainan!: Mainan;
+  suara = new Suara(); mainan!: Mainan; jajan!: Penjaja;
   private npcs: Npc[] = []; private spots: Spot[] = []; private t = 0; private camDist = 5; private marker = new THREE.Group(); private honkT = 0; private jamLalu = this.s.hour;
   /** Tokoh yang bisa disorot kamera saat berbicara. */
   private tokoh: Record<string, Npc> = {};
@@ -81,7 +82,7 @@ export class Game implements Tuan {
     const cone = part(this.marker, new THREE.ConeGeometry(0.28, 0.5, 4), 0xf7c93e, 0, 0, 0); cone.rotation.x = Math.PI; cone.castShadow = false; this.scene.add(this.marker);
     this.senter = new Senter(this.scene); this.toples = new Toples(this.scene);
     this.mainan = new Mainan(this.scene, this.player, (t, detik) => this.hud.toast(t, detik));
-    this.setupNpcs(); this.setupSpots();
+    this.setupNpcs(); this.jajan = new Penjaja({ scene: this.scene, s: this.s, hud: this.hud, player: this.player, npc: (...a) => this.npc(...a), terlihat: (q) => !this.ruang.aktif && !this.hud.busyFade && this.terlihat(q) }); this.setupSpots();
     this.input.saatLepas = () => { if (this.hud.started && !this.dijeda) this.mintaJeda = this.kunciLagi = true; };
     addEventListener('visibilitychange', () => { if (document.hidden && this.hud.started) { this.simpanOtomatis(); this.mintaJeda ||= !this.dijeda; } });
     addEventListener('pagehide', () => this.simpanOtomatis());
@@ -102,7 +103,7 @@ export class Game implements Tuan {
       else if (bebas(d.pemain)) { p.teleport(d.pemain.x, d.pemain.z); p.yaw = d.pemain.yaw; if (d.naik) p.toggleBike(p.warga[d.pinjam] ?? p.milik); }
       this.input.yaw = p.yaw + Math.PI;
     } else if (this.s.day === 1) { const h = PLACES.halteKampung; p.teleport(h.x, h.z); p.yaw = LETAK.ojek.yaw + Math.PI; this.input.yaw = p.yaw + Math.PI; }
-    this.jamLalu = this.s.hour; this.aturTokoh(true); this.suara.lupakanJam(); jedaDunia(false);
+    this.jamLalu = this.s.hour; this.aturTokoh(true); this.jajan.atur(true); this.suara.lupakanJam(); jedaDunia(false);
     if (aku) this.s.aku = { ...aku };
     p.char.pakai(this.s.aku); this.menu.tutup(); this.hud.mulai(); this.input.aktif = true;
     this.simpanOtomatis();
@@ -202,7 +203,7 @@ export class Game implements Tuan {
     add(PLACES.halteKota, 2.4, () => 'Naik angkot ke kampung', ride(PLACES.halteKampung, 'Kampung'));
     add(PLACES.tokoMainan, 3.2, () => 'Lihat mainan', () => this.toyShop());
     add(PLACES.dingdong, 3.6, () => `Main ding dong (${rupiah(PRICE.dingdong)})`, () => this.pay(PRICE.dingdong, () => h.timing('Hajar bosnya!', 1.9, 0.16, (ok) => { ok ? sfx.win() : sfx.fail(); h.toast(ok ? 'Tamat! Namamu masuk papan skor' : 'Game over. Koinnya habis...'); })));
-    add(PLACES.esKrim, 2.2, () => `Beli es krim (${rupiah(PRICE.esKrim)})`, () => this.pay(PRICE.esKrim, () => { this.player.boost = 90; h.toast('Segar! Larimu lebih cepat sebentar'); }));
+    for (const q of this.jajan.titik()) add(q, q.r, q.label, q.use);
   }
 
   /** Masuk ke ruangan, atau keluar ke depan pintunya kalau `n` null. */
@@ -344,7 +345,7 @@ export class Game implements Tuan {
     const s = this.s, h = this.hud;
     const sell = s.ikan * PRICE.ikan + s.kepiting * PRICE.kepiting;
     h.ask('Mbah', 'Mau jajan apa, Le?', [
-      { text: `Es lilin, lari lebih cepat (${rupiah(PRICE.esLilin)})`, run: () => this.pay(PRICE.esLilin, () => { this.player.boost = 60; h.toast('Segar!'); this.kembalian(); }) },
+      { text: `Es lilin, lari lebih cepat (${rupiah(PRICE.esLilin)})`, run: () => this.pay(PRICE.esLilin, () => { this.jajan.makan('esLilin'); this.kembalian(); }) },
       ...(sell ? [{ text: `Jual semua tangkapan (${rupiah(sell)})`, run: () => { s.ikan = s.kepiting = 0; this.periksa(); this.earn(sell); } }] : []),
       { text: 'Lihat-lihat aja' },
     ]);
@@ -476,7 +477,7 @@ export class Game implements Tuan {
     if (free && !this.giat && !this.cari && !p.aksi && !hud.blocking) this.ceritaJalan();
     if (this.giat && !this.adegan && hud.started && (free || this.giat.k.terus) && !(hud.busyFade && !this.giat.k.terus)) this.giat.k.update(dt);
     this.aturTokoh(); this.mainan.kamera = input.yaw; p.update(dt, bebas && !hud.blocking && (!this.giat || this.giat.k.bebas) ? input : null, input.yaw);
-    this.mainan.update(dt, this.camera.position);
+    this.mainan.update(dt, this.camera.position); this.jajan.update(dt, !this.ruang.aktif && !this.adegan && (!this.giat || !!this.giat.k.bebas));
     if (this.cari) this.jalanCari(dt, free); else this.senter.update(false, 0, 0, 0, 0);
     if (free && !this.giat && !this.cari && !hud.blocking) this.sambut();
     if (this.angkot && !this.angkot.update(dt, !this.adegan)) { this.angkot.buang(); this.angkot = null; } if (!this.adegan && this.tokoh.Kernet && !this.terlihat(this.tokoh.Kernet)) this.pamitkan('Kernet');

@@ -252,7 +252,6 @@ const ORANG: [Look, number, number, number, Pose?][] = [
   [{ skin: SK[2], hair: 0x33272a, shirt: 0xd9d2bf, pants: 0x4b4640, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0x4f7a4a, second: 0x3a5c38 }], feet: 0x4a3a32, face: { moustache: true } }, 244.4, -35.2, 0],
   [{ skin: SK[1], hair: 0x4a3734, shirt: 0x7a5ab0, pants: 0x7d3f56, style: 'kerudung', skirt: true, adult: true, veil: 0xcfe0ea, skirtPrint: 'bunga', skirtColor: 0xd99ab0, feet: 0x7a4f3a, size: 0.95, face: ibu }, 273.8, -24.8, Math.PI],
   [{ skin: SK[0], hair: 0x33272a, shirt: 0x3f8f78, pants: 0x55525c, style: 'pendek', adult: true, print: 'garis', printColor: 0xd9ecd8, feet: 0x4a3a32, face: { mood: 'senang' } }, 288.6, -38.6, 0],
-  [{ skin: SK[1], hair: 0x33272a, shirt: 0xf4efe6, pants: 0x3a5a8c, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0xf4efe6, second: 0xe5678c }], feet: 0x3a3030, face: { mood: 'senang' } }, 276.6, -32.7, 0],
   [{ skin: SK[2], hair: 0x8d8a8c, shirt: 0x8a5a3c, pants: 0x5a4a3c, style: 'kuncir', skirt: true, adult: true, print: 'batik', printColor: 0xe0b878, skirtPrint: 'batik', skirtColor: 0xc49a6a, feet: 0x7a4f3a, size: 0.93, face: { lines: true, lash: true } }, 264.4, -47.7, 0.6],
   [{ skin: SK[1], hair: 0x4a3734, shirt: 0xe07a5a, pants: 0x4f5f8a, style: 'bob', skirt: true, adult: true, print: 'bunga', printColor: 0xfbe3b0, feet: 0xb5533c, size: 0.96, face: ibu }, 250.6, -29.2, 0.1],
   // pedagang tikar dan pembeli di lorong
@@ -291,14 +290,13 @@ export function pasar(b: Builder, scene: THREE.Scene) {
   kios(b, 277.6, -15.8, 0.03, 6.4, 4, { nama: 'JAMU & OBAT', bg: '#3f7f55', fg: '#f6ecc4', dinding: 'kayu', cat: [1, 0.92, 0.8], terpal: 'jingga', meja: ['toples', 'toples', 'bawang'], rak: 'rak_warung' });
   kios(b, 285, -16.1, -0.02, 6.2, 4, { nama: 'BUAH SEGAR', bg: '#d9762e', fg: '#fff7dc', dinding: 'anyaman', terpal: 'kuning', meja: ['jeruk', 'apel', 'mangga', 'salak'], gantung: 'gantungan' });
 
-  // --- lapak tikar di bawah ketapang, es krim, dan barang di pinggir lorong ---
+  // --- lapak tikar di bawah ketapang dan barang di pinggir lorong ---
   const pohon = [269.4, -51.2]; tree(b, pohon[0], pohon[1], 2, 1.55); b.at(pohon[0], 0, pohon[1], 0, () => { for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; b.box(1.15, 0.36, 0.26, Math.cos(a) * 1.55, 0, Math.sin(a) * 1.55, 0xb9b3a4, [0, -a + 1.571, 0]); } });
   for (const [x, z, rot, isi, payung] of [[264.6, -46.4, 0.1, ['cabai', 'tomat', 'bawang']], [267.4, -46.2, -0.12, ['anyaman', 'anyaman']], [273.8, -47.6, -0.5, ['salak', 'pepaya', 'jeruk']], [264.2, -51.6, 1.3, ['sayur', 'jagung', 'terong']], [258.6, -47.4, 0.05, ['sandal', 'sandal']],
     // di kiri kanan lorong utama dan di pelataran tengah, sebagian berpayung
     [258.3, -26.2, Math.PI / 2, ['tomat', 'cabai', 'sayur'], 'payung'], [266.3, -21.6, -Math.PI / 2, ['jeruk', 'salak', 'pepaya'], 'payung_hijau'], [266.6, -26.4, -Math.PI / 2, ['mainan', 'mainan']], [258.2, -36.6, Math.PI / 2, ['bawang', 'bawang_putih', 'kentang'], 'payung_hijau'], [267, -40.4, -Math.PI / 2, ['terong', 'jagung', 'tomat'], 'payung'],
     [285.6, -31.4, 0.2, ['udang', 'tahu', 'tempe'], 'payung'], [289.4, -31.8, -0.1, ['panci', 'panci']], [281.8, -48.6, 0.1, ['kue', 'kue'], 'payung_hijau'], [290.2, -49, -0.3, ['kain', 'kain']], [236, -44.2, 0.1, ['anyaman', 'anyaman']], [231.4, -44, -0.1, ['kentang', 'sayur', 'terong'], 'payung']] as [number, number, number, string[], string?][])
     b.at(x, 0, z, rot, () => { if (payung) barang(b, payung, 0.75, 0.02, -0.5); barang(b, 'tikar', 0, 0.01, 0); isi.forEach((n, i) => barang(b, n, -0.62 + (1.24 * (i + 0.5)) / isi.length, 0.035, 0.1, 0, 0.9)); b.collide(1.7, 1.1, 0, 0, 0.5); });
-  b.at(L.PLACES.esKrim.x, 0, L.PLACES.esKrim.z - 1.55, 0, () => { barang(b, 'gerobak_es', 0, 0, 0); b.collide(1.8, 0.95, 0, 0, 1.3); papan(b, 'ES KRIM', 1.05, 0.36, 0.05, 0.78, 0.372, '#ffffff', '#d8397a'); });
   for (const [n, x, z, rot, s] of [['karung', 257.6, -17.2, 0.4, 1], ['kelapa', 266.8, -17, 0, 1.1], ['keranjang', 258.4, -21.4, 0, 1], ['keranjang', 257.9, -20.6, 0, 0.85], ['karung', 230.4, -33.2, 1.5, 1], ['beras', 257.9, -32.4, 1.2, 1], ['ember', 270.4, -29, 0.4, 1], ['keranjang', 269.4, -34.8, 0, 1.1], ['keranjang', 270.2, -34.4, 0, 0.9], ['karung', 294.6, -30.8, 0.9, 1], ['anyaman', 257.4, -44.8, 1.2, 1.1], ['sapu', 249.6, -48.3, 0, 1], ['kelapa', 288.8, -17.2, 0, 1], ['kol', 246.2, -32.3, 0.4, 1]] as const) b.at(x, 0, z, rot, () => { barang(b, n, 0, 0, 0, 0, s); if (n !== 'sapu') b.collide(0.75 * s, 0.6 * s, 0, 0, 0.6); });
 
   // --- depan pasar: becak, motor, sepeda, angkot ngetem ---
@@ -306,7 +304,6 @@ export function pasar(b: Builder, scene: THREE.Scene) {
   const parkir = (jenis: 'angkot' | 'motor', warna: number, letak: number[][]) => { const { geo, mat } = kendaraanParkir(jenis, warna); for (const [x, z, rot] of letak) { const m = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z), p = [{ geo, mat, m }]; daftar('parkir', x, z, Infinity, p, [], { bayang: p }); b.at(x, 0, z, rot, () => (jenis === 'motor' ? b.collide(0.6, 1.8, 0, 0, 1) : b.collide(1.7, 4, 0, 0, 1.9))); } };
   parkir('angkot', 0x2f9e6b, [[235.4, -5.9, Math.PI / 2], [229.9, -6.1, Math.PI / 2 + 0.03]]); parkir('motor', 0x2d5fb5, [[280.4, -9.2, 0.35], [282.9, -9.3, 0.28]]); parkir('motor', 0xa83028, [[281.6, -9.1, 0.3], [284.2, -9.2, 0.4]]);
   for (let i = 0; i < 4; i++) b.at(271 + i * 0.85, 0, -9.4, 0.35 + (i % 2) * 0.1, () => { b.prop('sepeda', 0, 0, 0); b.collide(0.45, 1.5, 0, 0, 0.9); });
-  b.prop('gerobak', 291.4, 0.02, -9.6, Math.PI / 2); b.at(291.4, 0, -9.6, Math.PI / 2, () => b.collide(1.1, 2, 0, 0, 2.1));
   b.at(228.6, 0, -11, 0, () => { papan(b, 'ANGKOT 03  KAMPUNG - PASAR', 2, 0.42, 0, 2.25, 0.04, '#ffffff', '#1d5fa8'); b.cyl(0.04, 0.04, 2.5, 0, 0, 0, 0x6f747b, 6); b.collide(0.2, 0.2, 0, 0, 2.5); });
 
   // --- ruko tua di seberang jalan dan di belakang pasar ---
