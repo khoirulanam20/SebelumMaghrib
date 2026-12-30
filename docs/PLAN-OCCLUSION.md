@@ -2,6 +2,45 @@
 
 Tujuan: benda yang tertutup bangunan tidak ikut digambar, supaya desa 39 rumah dan kota tetap ringan. Tampilan dan quest tidak berubah.
 
+## Status (30 Desember 2026)
+
+**Tahap 1 dan 2 sudah jadi.** Cara kerjanya benar, tapi hematnya kecil: waktu per frame tidak berubah secara berarti di komputer uji. Hemat besar harus datang dari tahap 4 dan 5.
+
+Perintah saat `npm run dev`:
+
+| Alamat | Guna |
+|---|---|
+| `?ukur` | Tabel beban di 12 titik, tanpa dan dengan occlusion |
+| `?ukur=cek` | Memutar kamera 360 derajat di 12 titik dan membandingkan gambarnya piksel demi piksel. Jalankan tiap ada bangunan baru |
+| `?occlusion=mati` | Mematikan occlusion |
+| `?occlusion=lihat` | Menampilkan peta kedalaman dan jumlah benda yang dibuang |
+
+Hasil di peta baru, tanpa > dengan occlusion:
+
+| Titik | Draw call | Segitiga (ribu) | Bagian bayangan (ribu) | Waktu per frame (ms) | Biaya culling (ms) |
+|---|---|---|---|---|---|
+| Depan rumah | 374 > 365 | 1.048 > 1.041 | 590 | 6,7 > 5,8 | 0,2 |
+| Tengah gang | 514 > 472 | 1.241 > 1.189 | 608 | 4,8 > 4,8 | 0,3 |
+| Mulut gang | 584 > 574 | 949 > 946 | 520 | 4,7 > 4,8 | 0,1 |
+| Depan warung | 495 > 469 | 1.127 > 1.091 | 519 | 5,9 > 5,8 | 0,2 |
+| Jalan desa | 346 > 335 | 909 > 893 | 520 | 4,7 > 4,4 | 0,1 |
+| Lapangan | 331 > 330 | 625 > 625 | 380 | 4,1 > 3,7 | 0,0 |
+| Kali | 301 > 289 | 706 > 706 | 305 | 3,4 > 3,8 | 0,2 |
+| Sawah | 216 > 214 | 616 > 616 | 256 | 2,8 > 3,5 | 0,2 |
+| Depan mall | 91 > 87 | 316 > 307 | 123 | 3,0 > 3,8 | 0,4 |
+| Dalam mall | 71 > 70 | 284 > 284 | 120 | 2,8 > 3,9 | 0,2 |
+| Jalan kota | 89 > 84 | 335 > 330 | 148 | 3,1 > 3,3 | 0,5 |
+| Ruko | 72 > 60 | 336 > 292 | 141 | 2,5 > 2,8 | 0,5 |
+
+Selisih waktu di bawah 1 ms masih dalam rentang goyangan antar-pengukuran.
+
+Yang berbeda dari rencana di bawah:
+
+- **Petak kota tetap 60 m.** Petak 20 m sudah dicoba: draw call depan mall naik dari 87 ke 152 dan ruko dari 60 ke 108, sedangkan segitiganya hanya turun 3 sampai 10%.
+- **Warung tidak menjadi penutup.** Papan dindingnya bercelah, jadi Bu Tini sedikit terlihat dari belakang.
+- **Benda didaftarkan otomatis** dari isi scene saat game mulai, jadi `game.ts`, `vehicles.ts`, `activities.ts`, dan `sky.ts` tidak perlu diubah. Benda yang ditambahkan setelah itu selalu digambar.
+- **Pemeriksa membandingkan gambar jadi**, bukan warna unik, supaya bayangan ikut diperiksa.
+
 ## Kesimpulan
 
 1. **Occlusion culling layak dibuat, tapi tidak cukup sendirian.** Efeknya besar untuk warga di balik bangunan dan untuk kota. Di gang kampung, efeknya ke bangunan kecil.

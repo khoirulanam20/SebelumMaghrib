@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { colliders } from './collision';
 import { material, model, partOf, type ModelName } from '../core/assets';
 import { nightMat, soft, softFrom } from '../core/materials';
+import { occluders } from '../render/occlusion';
 
 export const toon = soft;
 
@@ -127,6 +128,11 @@ export class Builder {
   collide(w: number, d: number, x: number, z: number, h: number, y0 = 0) {
     const v = new THREE.Vector3(x, 0, z).applyMatrix4(this.m);
     colliders.push({ x: v.x, z: v.z, hw: w / 2, hd: d / 2, rot: this.rot, h: h + v.y, y0 });
+  }
+  /** Balok padat yang menutupi pandangan (render/occlusion.ts). Tulis sedikit lebih kecil dari dindingnya, dan jangan dipakai untuk bagian yang terbuka. */
+  occlude(w: number, d: number, x: number, z: number, h: number, y0 = 0) {
+    const v = new THREE.Vector3(x, 0, z).applyMatrix4(this.m);
+    occluders.push({ x: v.x, z: v.z, hw: w / 2, hd: d / 2, rot: this.rot, h: h + v.y, y0: y0 + v.y });
   }
   sign(text: string, w: number, h: number, x: number, y: number, z: number, bg: string, fg: string, rotY = 0) {
     const c = document.createElement('canvas');

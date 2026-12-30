@@ -3,6 +3,7 @@ import '@fontsource/baloo-2/800.css';
 import * as THREE from 'three';
 import { Game } from './game/game';
 import { loadAssets } from './core/assets';
+import { Culling } from './render/culling';
 
 const loading = document.getElementById('loading')!, bar = loading.querySelector('i')!;
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -21,7 +22,7 @@ if (import.meta.env.DEV && query.has('pratinjau')) {
 } else start();
 
 function start() {
-  const game = new Game(canvas);
+  const game = new Game(canvas), culling = new Culling(game.scene, game.sky.sun, [game.player.char.root, game.player.bike.root]);
   const resize = () => {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight, false);
     game.camera.aspect = innerWidth / innerHeight; game.camera.updateProjectionMatrix();
@@ -30,8 +31,11 @@ function start() {
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
     game.step(Math.min(0.05, Math.max(0.001, (now - last) / 1000))); last = now;
-    renderer.render(game.scene, game.camera);
+    culling.update(game.camera); renderer.render(game.scene, game.camera);
   });
-  if (import.meta.env.DEV) Object.assign(window, { game, renderer });
+  if (import.meta.env.DEV) {
+    Object.assign(window, { game, renderer, culling }); culling.enabled = query.get('occlusion') !== 'mati';
+    if (query.has('ukur') || query.get('occlusion') === 'lihat') void import('./dev/ukur').then((m) => m.ukur(game, renderer, culling, query));
+  }
   loading.remove();
 }
