@@ -3,7 +3,7 @@ import { soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
 import type { Builder } from './builder';
 import * as L from './layout';
-import { batang } from './pusat';
+import { batang, sandal } from './pusat';
 import * as V from './tumbuhan';
 
 const F = L.FIELD, halus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -116,6 +116,6 @@ export function lapangan(b: Builder, scene: THREE.Scene) {
   const warna = [0x2f7fd0, 0xd8433a, 0x3a9a58, 0xf0c63a, 0xe9f1f2, 0x7a4bb0, 0xe88434];
   for (let i = 0; i < 15; i++) { const luar = i > 10, a = i * 2.4, d = luar ? 0.95 + acak(i) * 0.5 : 0.12 + acak(i) * 0.45; b.blob(0.032, K.x + Math.cos(a) * d, 0.036, K.z - 0.4 + Math.sin(a) * d, warna[i % 7]); }
   // sandal jepit yang dilepas saat main
-  for (const [x, z, rot, c] of [[1.75, 1.2, 0.4, 0x2f6fb5], [-1.7, 0.9, -0.6, 0xc8463c]]) b.at(K.x + x, 0, K.z + z, rot, () => { for (const s of [-1, 1]) b.at(K.x + x + Math.cos(rot) * s * 0.08, 0, K.z + z - Math.sin(rot) * s * 0.08, rot + s * 0.12, () => { b.box(0.09, 0.025, 0.23, 0, 0.005, 0, c); b.box(0.075, 0.006, 0.21, 0, 0.03, 0, 0xeeeade); for (const o of [-1, 1]) b.box(0.012, 0.03, 0.09, o * 0.028, 0.032, 0.04, c, [0, o * -0.45, 0]); }); });
+  for (const [x, z, rot, c] of [[1.75, 1.2, 0.4, 0x2f6fb5], [-1.7, 0.9, -0.6, 0xc8463c]]) sandal(b, K.x + x, 0.005, K.z + z, rot, c);
   return { update(t: number) { ayun.rotation.set(Math.sin(t * 1.1) * 0.035, Math.sin(t * 0.37) * 0.3, Math.sin(t * 1.38) * 0.1); } };
 }

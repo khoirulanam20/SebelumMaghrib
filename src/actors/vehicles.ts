@@ -67,24 +67,33 @@ const SEDAN: Mobil = {
   pintu: [-0.3, 0.72, -1.12], lampu: [0.58, 0.66, 2.06], ekor: [0.6, 0.76, -2.07], bumper: [0.4, 2.1, -2.09],
 };
 
-/** Ban ikut badan karena bentuknya sama saat berputar; yang diputar hanya peleknya. */
+/** Ban motor ikut badan karena bentuknya sama saat berputar; yang diputar hanya peleknya. */
 const ban = (r: Rakit, x: number, y: number, z: number, jari: number, tebal: number) => r.tambah(new THREE.TorusGeometry(jari - tebal, tebal, 8, 22), KARET, [x, y, z], [0, Math.PI / 2, 0], [tebal > 0.06 ? 1.25 : 1, 1, 1]);
 /** Pelat nomor hitam awal 2000-an: dua baris huruf putih. */
 const pelat = (r: Rakit, y: number, z: number, w = 0.42) => { const s = Math.sign(z); r.kotak(w, w * 0.36, 0.02, 0, y, z, 0x15161a); for (let i = 0; i < 6; i++) r.kotak(w * 0.09, w * 0.15, 0.006, (i - 2.5) * w * 0.145, y + w * 0.04, z + s * 0.012, 0xf2f2ee); r.kotak(w * 0.3, w * 0.05, 0.006, 0, y - w * 0.12, z + s * 0.012, 0xf2f2ee); };
 
+/** Lengkung lubang roda di sekitar poros (z, y), dari depan ke belakang, mulai setinggi `bawah`. */
+const lengkung = (z: number, y: number, R: number, bawah: number): Sisi => { const a = Math.asin((bawah - y) / R); return Array.from({ length: 15 }, (_, i) => { const q = a + (i / 14) * (Math.PI - 2 * a); return [z + Math.cos(q) * R, y + Math.sin(q) * R]; }); };
+/** Jari-jari model roda mobil di pelek(); tiap mobil memperbesarnya sesuai ukuran bannya. */
+const RODA = 0.3;
+
 function bentukMobil(m: Mobil, warna: number, angkot: boolean) {
   const r = new Rakit(), c = cat(warna), h = m.w / 2, y0 = m.kaca[0][1], ramping = (v: THREE.Vector3) => { v.x *= 1 - m.ramping * Math.max(0, v.y - y0); };
   const kaca: Cat = (_x, y, z, q) => { q.copy(KACA0).lerp(KACA1, THREE.MathUtils.smoothstep(y + z * 0.06, y0, y0 + 0.75)); };
-  r.papan(m.badan, m.w, c, { tumpul: 0.06 }); r.papan(m.kaca, m.w - 0.1, kaca, { ubah: ramping }); r.papan(m.atap, m.w - 0.02, c, { tumpul: 0.05, ubah: ramping });
+  // lubang roda dipotong dari badan, jadi rodanya terpisah dan kolongnya terbuka
+  const bawah = m.badan[0][1], R = m.r + 0.045, lubang = m.roda.map((z) => lengkung(z, m.r, R, bawah));
+  const diAtasRoda = (z: number) => Math.max(0.44, ...m.roda.map((q) => (Math.abs(z - q) < R + 0.06 ? m.r + Math.sqrt((R + 0.06) ** 2 - (z - q) ** 2) : 0)));
+  r.papan([...m.badan, ...lubang.flat()], m.w, c, { tumpul: 0.06 }); r.papan(m.kaca, m.w - 0.1, kaca, { ubah: ramping }); r.papan(m.atap, m.w - 0.02, c, { tumpul: 0.05, ubah: ramping });
   for (const q of m.pilar) r.papan(q, m.w - 0.06, c, { ubah: ramping });
   for (const q of [m.depan, m.belakang]) for (const s of [-1, 1]) r.papan(q, 0.09, c, { x: s * (h - 0.075), ubah: ramping });
   // karet di bawah kaca, celah pintu, dan gagangnya
   const [zb, zd] = [m.kaca[0][0], m.kaca[m.kaca.length - 1][0]]; r.kotak(m.w + 0.008, 0.025, zd - zb - 0.12, 0, y0 + 0.02, (zb + zd) / 2, HITAM);
-  for (const z of m.pintu) r.kotak(m.w + 0.006, y0 - 0.46, 0.014, 0, (y0 + 0.44) / 2, z, 0x3a3432);
+  for (const z of m.pintu) { const y = diAtasRoda(z); r.kotak(m.w + 0.006, y0 - 0.02 - y, 0.014, 0, (y0 - 0.02 + y) / 2, z, 0x3a3432); }
   for (const z of m.pintu.slice(0, 2)) for (const s of [-1, 1]) r.kotak(0.03, 0.03, 0.13, s * (h + 0.012), y0 - 0.14, z + 0.14, HITAM);
-  // lubang roda dan ban
-  for (const z of m.roda) { r.tambah(new THREE.CylinderGeometry(m.r + 0.07, m.r + 0.07, m.w + 0.01, 22), 0x17181b, [0, m.r + 0.03, z], [0, 0, Math.PI / 2]); for (const s of [-1, 1]) ban(r, s * (h - 0.07), m.r, z, m.r, 0.085); }
-  r.kotak(m.w - 0.3, 0.16, 3.2, 0, 0.32, 0, 0x202225);
+  // sisi dalam lubang roda, rangka, gardan, dan karet lumpur
+  for (const q of lubang) r.papan(q, m.w - 0.48, 0x17181b);
+  for (const s of [-1, 1]) { r.kotak(0.09, 0.1, m.roda[0] - m.roda[1] + 0.9, s * 0.36, bawah - 0.04, (m.roda[0] + m.roda[1]) / 2, 0x202225); r.kotak(0.2, 0.2, 0.012, s * (h - 0.12), bawah - 0.08, m.roda[1] - R - 0.05, 0x1b1c1f); }
+  for (const z of m.roda) r.ruas([-h + 0.2, m.r, z], [h - 0.2, m.r, z], 0.032, 0x3a3d41); r.bola(0.1, 0, m.r, m.roda[1], 0x34373b);
   // muka dan buritan
   const [yb, zf, zr] = m.bumper; for (const z of [zf, zr]) { r.papan([[z - 0.09, yb - 0.09], [z - 0.09, yb + 0.08], [z + 0.09, yb + 0.08], [z + 0.09, yb - 0.09]], m.w + 0.04, angkot ? 0xd9d9d4 : 0x3c3f43, { tumpul: 0.03 }); pelat(r, yb + (z > 0 ? 0 : 0.02), z + Math.sign(z) * 0.1); }
   const [lx, ly, lz] = m.lampu; r.kotak(lx * 2 - 0.36, 0.13, 0.05, 0, ly, lz, 0x1d1f22); for (let i = 0; i < 3; i++) r.kotak(lx * 2 - 0.38, 0.012, 0.06, 0, ly - 0.045 + i * 0.045, lz + 0.004, KROM);
@@ -101,7 +110,8 @@ function bentukMobil(m: Mobil, warna: number, angkot: boolean) {
   if (angkot) {
     // pintu geser terbuka di sisi trotoar (kiri), bangku penumpang, garis kuning, dan papan trayek
     r.kotak(0.02, 1.28, 0.82, h + 0.002, 1.08, -0.02, 0x1b1a1a); r.kotak(0.03, 0.09, 0.74, h + 0.004, 0.72, -0.02, 0x7d3b35); r.kotak(0.12, 0.05, 0.8, h + 0.02, 0.4, -0.02, 0x54575b);
-    r.kotak(0.05, 0.66, 0.84, h + 0.05, 0.74, -0.88, c); r.papan([[-1.28, 1.08], [-1.28, 1.7], [-0.48, 1.7], [-0.48, 1.08]], 0.03, c, { x: h + 0.045, ubah: ramping }); r.papan([[-1.2, 1.12], [-1.2, 1.62], [-0.56, 1.62], [-0.56, 1.12]], 0.036, kaca, { x: h + 0.05, ubah: ramping });
+    const zr0 = m.roda[1], potong = lengkung(zr0, m.r, R + 0.03, 0.41).filter(([z]) => z > -1.3);
+    r.papan([[-0.46, 1.07], [-0.46, 0.41], ...potong, [-1.3, m.r + Math.sqrt((R + 0.03) ** 2 - (-1.3 - zr0) ** 2)], [-1.3, 1.07]], 0.05, c, { x: h + 0.05 }); r.papan([[-1.28, 1.08], [-1.28, 1.7], [-0.48, 1.7], [-0.48, 1.08]], 0.03, c, { x: h + 0.045, ubah: ramping }); r.papan([[-1.2, 1.12], [-1.2, 1.62], [-0.56, 1.62], [-0.56, 1.12]], 0.036, kaca, { x: h + 0.05, ubah: ramping });
     r.kotak(0.012, 0.13, 3.66, -h - 0.002, 0.88, -0.06, 0xf0c63a); r.kotak(0.012, 0.13, 1.1, h + 0.002, 0.88, 1.0, 0xf0c63a); r.kotak(0.012, 0.13, 0.84, h + 0.08, 0.88, -0.88, 0xf0c63a);
     r.kotak(0.62, 0.22, 0.12, 0, 2.04, 0.42, 0xf5f2e8); const biru = 0x23407c, z = 0.484;
     for (const [w, t, x, y] of [[0.02, 0.15, -0.16, 2.04], [0.02, 0.15, -0.06, 2.04], [0.12, 0.02, -0.11, 2.115], [0.12, 0.02, -0.11, 1.965], [0.12, 0.02, 0.11, 2.115], [0.02, 0.15, 0.16, 2.04]]) r.kotak(w, t, 0.01, x, y, z, biru);
@@ -180,15 +190,26 @@ function sorot(kiri: number, y: number, z: number, ekor: number) {
   }
   return r.jadi();
 }
-/** Pelek mobil berpalang lima, atau pelek motor berjari-jari. Berputar pada sumbu x. */
+/** Roda mobil lengkap (ban beralur dan pelek kaleng), atau pelek motor berjari-jari. Berputar pada sumbu x. */
 function pelek(motor: boolean) {
   const r = new Rakit();
   if (motor) {
     r.tambah(new THREE.TorusGeometry(0.205, 0.014, 6, 24), KROM, undefined, [0, Math.PI / 2, 0]); r.tambah(new THREE.CylinderGeometry(0.045, 0.045, 0.13, 10), 0x8b9096, undefined, [0, 0, Math.PI / 2]);
     for (let i = 0; i < 9; i++) r.kotak(0.008, 0.41, 0.008, i % 2 ? 0.015 : -0.015, 0, 0, 0xb9bfc5, [(i * Math.PI) / 9, 0, 0]);
   } else {
-    r.tambah(new THREE.CylinderGeometry(0.16, 0.16, 0.13, 20), 0x4a4d52, undefined, [0, 0, Math.PI / 2]);
-    for (const s of [-1, 1]) { r.tambah(new THREE.TorusGeometry(0.155, 0.016, 6, 22), KROM, [s * 0.07, 0, 0], [0, Math.PI / 2, 0]); r.tambah(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 12), KROM, [s * 0.07, 0, 0], [0, 0, Math.PI / 2]); for (let i = 0; i < 5; i++) { const a = i * 1.2566; r.kotak(0.03, 0.12, 0.045, s * 0.068, Math.cos(a) * 0.09, Math.sin(a) * 0.09, 0xb4bac0, [a, 0, 0]); } }
+    // penampang ban [jari-jari, x]: bibir pelek, dinding samping, bahu, dan tapak dengan tiga alur keliling
+    const alur = (x: number): Sisi => [[RODA, x - 0.011], [RODA - 0.014, x - 0.007], [RODA - 0.014, x + 0.007], [RODA, x + 0.011]];
+    const ban: Sisi = [[0.166, -0.07], [0.19, -0.088], [0.25, -0.092], [0.288, -0.08], ...alur(-0.04), ...alur(0), ...alur(0.04), [0.288, 0.08], [0.25, 0.092], [0.19, 0.088], [0.166, 0.07]];
+    const putar = (sisi: Sisi, seg: number) => new THREE.LatheGeometry(sisi.map(([a, x]) => new THREE.Vector2(a, x)), seg);
+    r.tambah(putar(ban, 28), (x, y, z, c) => { const a = Math.hypot(y, z); c.set(Math.abs(x) < 0.06 && a < RODA - 0.006 ? 0x101114 : a > 0.28 ? 0x36383d : 0x2a2c30); }, undefined, [0, 0, -Math.PI / 2]);
+    for (const s of [-1, 1]) {
+      // kembang ban di kedua bahu
+      for (let i = 0; i < 22; i++) { const a = ((i + (s > 0 ? 0.5 : 0)) / 22) * Math.PI * 2; r.kotak(0.026, 0.016, 0.05, s * 0.07, Math.cos(a) * 0.293, Math.sin(a) * 0.293, 0x3d3f45, [a, 0, 0]); }
+      r.tambah(putar([[0.172, 0.07], [0.172, 0.088], [0.16, 0.086], [0.15, 0.052], [0.11, 0.038], [0.06, 0.05], [0.05, 0.064], [0, 0.068]], 24), 0xb4bac0, undefined, [0, 0, (-s * Math.PI) / 2]);
+      r.bola(0.036, s * 0.066, 0, 0, 0x55595e, [0.45, 1, 1]);
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; r.tambah(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 8), 0x1a1b1e, [s * 0.043, Math.cos(a) * 0.123, Math.sin(a) * 0.123], [0, 0, Math.PI / 2]); }
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; r.tambah(new THREE.CylinderGeometry(0.009, 0.009, 0.022, 6), 0x6b7076, [s * 0.056, Math.cos(a) * 0.075, Math.sin(a) * 0.075], [0, 0, Math.PI / 2]); }
+    }
   }
   return r.jadi();
 }
@@ -206,7 +227,7 @@ const p = PENGENDARA[ke % PENGENDARA.length], kepala: [THREE.Vector3, number][] 
     badan = bentukMotor(warna, kepala); lampu = sorot(0, 0.97, 0.52, -0.9); for (const z of [0.62, -0.6]) roda.push([0, 0.29, z]);
   } else {
     const m = { angkot: ANGKOT, keluarga: KELUARGA, sedan: SEDAN }[kind];
-    badan = bentukMobil(m, warna, kind === 'angkot'); lampu = sorot(m.lampu[0], m.lampu[1], m.lampu[2], m.ekor[2]); for (const z of m.roda) for (const s of [-1, 1]) roda.push([s * (m.w / 2 - 0.03), m.r, z]);
+    badan = bentukMobil(m, warna, kind === 'angkot'); lampu = sorot(m.lampu[0], m.lampu[1], m.lampu[2], m.ekor[2]); for (const z of m.roda) for (const s of [-1, 1]) roda.push([s * (m.w / 2 - 0.11), m.r, z]);
   }
   const b = new THREE.Mesh(badan, catKendaraan); b.castShadow = b.receiveShadow = true; g.add(b, new THREE.Mesh(lampu, nightMat));
   return { g, roda, orang };
@@ -219,6 +240,8 @@ const LINTASAN: Jalur = (() => {
   return { nama: 'lintasan', lebar: DESA.lebar, jenis: 'aspal', x, z, s, ax, az, panjang: s[s.length - 1] };
 })();
 const LAJUR = 1.4;
+/** Tinggi permukaan jalan: aspal desa, dek jembatan (x 60,5 sampai 83,5), lalu aspal kota. Peralihannya landai. */
+const tinggiJalan = (x: number) => { const m = THREE.MathUtils.smoothstep; return 0.075 + 0.005 * m(x, 59.5, 60.5) - 0.03 * m(x, 83.5, 84.5); };
 
 export class Traffic {
   private cars: { g: THREE.Group; roda: V3[]; orang: Villager[]; motor: boolean; ke: number; dir: number; u: number; v: number; max: number; len: number; mesin: Loop; nada: number }[] = [];
@@ -232,7 +255,7 @@ export class Traffic {
       this.cars.push({ g, roda, orang, motor, ke, dir, u: dekatDi(LINTASAN, x, 0).s, v: max, max, len: k === 'motor' ? 1.2 : 2.3, mesin: new Loop(motor ? 'motor' : k === 'angkot' ? 'angkot' : 'mobil', { ref: motor ? 5 : 6 }), nada: 0.95 + (this.cars.length % 4) * 0.035 });
     }
     // semua pelek digambar dalam dua perintah, satu untuk mobil dan satu untuk motor
-    this.pelek = { mobil: new Kawanan(scene, pelek(false), catKendaraan, jumlah.mobil), motor: new Kawanan(scene, pelek(true), catKendaraan, jumlah.motor) };
+    this.pelek = { mobil: new Kawanan(scene, pelek(false), catKendaraan, jumlah.mobil), motor: new Kawanan(scene, pelek(true), catKendaraan, jumlah.motor) }; this.pelek.mobil.mesh.castShadow = true;
     this.update(0, { x: 0, z: 1e3 });
   }
   /** Matikan suara mesin selama pemain di dalam ruangan, karena lalu lintasnya berhenti. */
@@ -251,13 +274,13 @@ export class Traffic {
       c.u += c.v * c.dir * dt;
       if (c.u > LINTASAN.panjang) c.u = 0; if (c.u < 0) c.u = LINTASAN.panjang;
       const t = titikPada(LINTASAN, c.u), nx = -t.az, nz = t.ax;
-      c.g.position.set(t.x + nx * lajur, 0.09, t.z + nz * lajur); c.g.visible = Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z) < 170 || p.z > 900; c.g.rotation.y = Math.atan2(t.ax * c.dir, t.az * c.dir);
+      c.g.position.set(t.x + nx * lajur, tinggiJalan(t.x), t.z + nz * lajur); c.g.visible = Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z) < 170 || p.z > 900; c.g.rotation.y = Math.atan2(t.ax * c.dir, t.az * c.dir);
       if (c.g.visible) for (const v of c.orang) { v.detail(Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z)); v.kedip(dt); }
       // mesin terdengar di bawah 70 m; di luar itu sumbernya dilepas
       const jauh = Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z), gas = c.v / c.max;
       c.mesin.atur((c.motor ? 0.9 : 0.8) * (0.55 + 0.45 * gas) * Math.max(0, Math.min(1, (72 - jauh) / 15)), (0.75 + 0.5 * gas) * c.nada, c.g.position);
       c.g.updateMatrix(); const k = this.pelek[c.motor ? 'motor' : 'mobil'];
-      c.roda.forEach(([x, jari, z], i) => { if (!c.g.visible) return k.taruh(c.ke + i, null); this.o.position.set(x, jari, z); this.o.rotation.x = (c.u * c.dir) / jari; this.o.updateMatrix(); k.taruh(c.ke + i, this.r.matrix.multiplyMatrices(c.g.matrix, this.o.matrix)); });
+      c.roda.forEach(([x, jari, z], i) => { if (!c.g.visible) return k.taruh(c.ke + i, null); this.o.position.set(x, jari, z); this.o.scale.setScalar(c.motor ? 1 : jari / RODA); this.o.rotation.x = (c.u * c.dir) / jari; this.o.updateMatrix(); k.taruh(c.ke + i, this.r.matrix.multiplyMatrices(c.g.matrix, this.o.matrix)); });
       // pemain tidak bisa menembus badan kendaraan: didorong ke samping
       const dx = pp.s - c.u, dz = sisi - lajur, hw = c.len + 0.3, hd = c.len > 2 ? 1.2 : 0.6;
       if (dekat && Math.abs(dx) < hw && Math.abs(dz) < hd) { const geser = lajur + (Math.sign(dz) || 1) * hd - sisi; p.x += pt.az * -geser; p.z += pt.ax * geser; }

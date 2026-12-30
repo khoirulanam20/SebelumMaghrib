@@ -123,8 +123,7 @@ def rumah(nama='rumah', jenis='budi', mat='tembok', cat=(1, 1, 1), palet=None, j
     for z, j, c, s in ((.75, 2, '#e3b13e', 1.4), (.36, 1, '#5b97c4', 1.05)):
         r.pada((X + .42, 0, z), lambda: pot(r, j, c, s))
     # sandal di tangga
-    for i, x in enumerate((.42, .56)):
-        r.kotak((x, .155, TERAS + .3 + i * .03), (.085, .02, .23), 'polos', '#c8504a', .008)
+    sandal(r, .5, .147, TERAS + .33, '#c8504a', .12)
     r.jadi(nama, sinar=20 if jenis == 'budi' and not jauh else 12)
 
 

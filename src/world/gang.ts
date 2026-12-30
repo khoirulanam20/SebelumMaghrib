@@ -8,7 +8,7 @@ import { simpang } from './jalan';
 import { bush, rumpun, tree } from './tumbuhan';
 
 /** Kabel melengkung di antara dua titik. */
-function cable(a: THREE.Vector3, b: THREE.Vector3, sag: number) {
+export function cable(a: THREE.Vector3, b: THREE.Vector3, sag: number) {
   const pts = Array.from({ length: 13 }, (_, i) => { const t = i / 12, p = a.clone().lerp(b, t); p.y -= sag * 4 * t * (1 - t); return p; });
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.014, 4);
 }

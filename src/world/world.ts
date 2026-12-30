@@ -4,7 +4,7 @@ import { pilihVersi } from '../render/kumpulan';
 import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
-import { kampung } from './gang';
+import { cable, kampung } from './gang';
 import { BAHU, balok, jalan, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
 import { batang, gapura, pusat } from './pusat';
@@ -300,8 +300,10 @@ export function buildWorld(scene: THREE.Scene) {
   tiang.forEach((q, i) => {
     b.at(q.x, 0, q.z, q.rot + Math.PI / 2, () => P.pole(b, 0, 0));
     const o = tiang[i - 1]; if (!o) return;
-    const len = Math.hypot(q.x - o.x, q.z - o.z);
-    b.at((q.x + o.x) / 2, 0, (q.z + o.z) / 2, Math.atan2(q.x - o.x, q.z - o.z), () => { for (const s of [-0.9, 0.9]) b.box(0.04, 0.04, len, s, 6.95, 0, 0x34373c); });
+    // kabel melendut dari isolator ke isolator, jadi tetap menempel di lengan tiang waktu jalannya menikung
+    const pasak = (t: typeof q, s: number) => new THREE.Vector3(t.x + 0.14 * Math.cos(t.rot + Math.PI / 2) + s * Math.sin(t.rot + Math.PI / 2), P.KABEL.tinggi, t.z - 0.14 * Math.sin(t.rot + Math.PI / 2) + s * Math.cos(t.rot + Math.PI / 2));
+    const searah = Math.cos(q.rot - o.rot) < 0 ? -1 : 1;
+    for (const s of [-P.KABEL.samping, P.KABEL.samping]) b.add(cable(pasak(o, s * searah), pasak(q, s), 0.5), 0x34373c);
   });
 
   // tumbuhan: hindari jalan, bangunan, sawah, kali, lapangan

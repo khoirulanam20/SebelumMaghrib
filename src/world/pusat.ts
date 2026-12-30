@@ -82,6 +82,18 @@ export const batang = (b: Builder, a: V3, c: V3, r: number, warna: number, seg =
   const d = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()));
   b.add(new THREE.CylinderGeometry(r, r, d.length(), seg), warna, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2, [e.x, e.y, e.z]);
 };
+/** Sepasang sandal jepit: tapak lonjong dua lapis dan tali berbentuk V. Ujung jarinya menghadap +z. */
+export const sandal = (b: Builder, x: number, y: number, z: number, rot: number, warna: number) => {
+  const tapak = (k: number, tebal: number) => {
+    const g = new THREE.Shape(); g.moveTo(0, -0.125 * k); g.bezierCurveTo(0.05 * k, -0.125 * k, 0.042 * k, -0.04 * k, 0.045 * k, 0.02 * k); g.bezierCurveTo(0.062 * k, 0.1 * k, 0.03 * k, 0.13 * k, 0, 0.13 * k);
+    g.bezierCurveTo(-0.03 * k, 0.13 * k, -0.062 * k, 0.1 * k, -0.045 * k, 0.02 * k); g.bezierCurveTo(-0.042 * k, -0.04 * k, -0.05 * k, -0.125 * k, 0, -0.125 * k);
+    return new THREE.ExtrudeGeometry(g, { depth: tebal, bevelEnabled: false, curveSegments: 6 }).rotateX(Math.PI / 2).translate(0, tebal, 0);
+  };
+  b.at(x, y, z, rot, () => { for (const s of [-1, 1]) b.at(s * 0.07, 0, s * 0.015, s * 0.1, () => {
+    b.add(tapak(1, 0.018), warna, 0, 0.001, 0); b.add(tapak(0.94, 0.006), 0xeeeade, 0, 0.019, 0);
+    for (const o of [-1, 1]) { batang(b, [0, 0.022, 0.075], [o * 0.024, 0.052, 0.03], 0.0065, warna, 5); batang(b, [o * 0.024, 0.052, 0.03], [o * 0.044, 0.02, -0.03], 0.0065, warna, 5); }
+  }); });
+};
 /** Tiang bendera: umpak dua tingkat, kuncup kuningan, tali, dan Merah Putih yang berkibar. */
 const tiangBendera = (b: Builder, x: number, z: number, h = 7) => {
   b.box(0.7, 0.18, 0.7, x, 0, z, 0xa9a396); b.box(0.46, 0.2, 0.46, x, 0.18, z, 0xbdb7aa); b.collide(0.45, 0.45, x, z, 3);
@@ -231,7 +243,8 @@ export function pusat(b: Builder) {
       b.sign('Rp2.000 / JAM', 1.9, 0.34, 1, k.y0 + 0.42, k.z1 + 0.08, '#f4c542', '#1f3a6b');
       // parabola di atap
       b.cyl(0.04, 0.04, 1.1, k.w / 2 - 0.8, k.y0 + k.H + 1.1, -0.6, 0x8d9299, 5); b.add(new THREE.SphereGeometry(0.7, 12, 5, 0, 6.2832, 0, 0.9), 0xdfe3e6, k.w / 2 - 0.8, k.y0 + k.H + 2.75, -0.6, [2.5, 0, 0.3]);
-      for (let i = 0; i < 4; i++) b.box(0.12, 0.05, 0.28, -2.6 + i * 0.3, k.y0, k.z1 + 0.5 + (i % 2) * 0.2, [0x3f8fd9, 0xe8534f, 0x33373c, 0x58b368][i], [0, i * 0.4, 0]);
+      // sandal pengunjung di depan pintu, dilepas asal saja
+      for (let i = 0; i < 4; i++) sandal(b, -2.85 + i * 0.36, k.y0, k.z1 + 0.5 + (i % 2) * 0.16, Math.PI + [0.15, -0.4, 0.3, -0.1][i], [0x3f8fd9, 0xe8534f, 0x33373c, 0x58b368][i]);
       bangku(b, 2.4, k.y0, k.z1 + 0.45, 1.5);
     });
   }
