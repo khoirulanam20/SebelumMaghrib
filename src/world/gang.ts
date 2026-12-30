@@ -45,9 +45,11 @@ function yards(b: Builder) {
     const north = h.rot === 0, z = north ? -37.3 : -31.35, kind = i % 3;
     for (const s of [-1, 1]) {
       if (h.x === -22 && !north) continue; // seberang rumah Budi diatur sendiri
-      if (!north && kind !== 1) for (const d of [3.5, 6.5]) {
+      // tembok kedua di barat rumah (-5) dihilangkan: tempatnya sudah diisi tembok seberang rumah Budi, dan dua tembok bertumpuk berkedip
+      const segs = h.x === -5 && s < 0 ? [3.5] : [3.5, 6.5];
+      if (!north && kind !== 1) { for (const d of segs) {
         b.prop(d > 4 ? 'tembok2' : 'tembok', h.x + s * d, 0, z); b.at(h.x + s * d, 0, z, 0, () => b.collide(3, 0.26, 0, 0, 1.05));
-        if (d > 4) b.prop('tembok_ujung', h.x + (s > 0 ? 8 : -2), 0, z);
+      } b.prop('tembok_ujung', h.x + (s > 0 ? segs[segs.length - 1] + 1.5 : -2), 0, z);
       } else { const a = h.x + s * 1.9, c = h.x + s * 6.7; fence(b, kind === 2 ? BAMBU : KAYU, Math.min(a, c), z, Math.max(a, c), z); }
       b.prop(i % 2 ? 'pot2' : 'pot1', h.x + s * 2.3, 0, z + (north ? 0.36 : -0.36), i, 1.05); b.prop('pot3', h.x + s * 5, 0, z + (north ? 0.36 : -0.36), i * 2);
     }
