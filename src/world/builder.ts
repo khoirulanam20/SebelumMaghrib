@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { colliders } from './collision';
 import { material, model, partOf, type ModelName } from '../core/assets';
-import { nightMat, soft, softFrom } from '../core/materials';
+import { cahaya, nightMat, soft, softFrom, type Cahaya } from '../core/materials';
 import { bayanganDiam } from '../render/bayangan';
 import { occluders } from '../render/occlusion';
 
@@ -32,7 +32,6 @@ export class Builder {
   private m = new THREE.Matrix4();
   private rot = 0;
   private signs: THREE.Object3D[] = [];
-  readonly glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
 
   at(x: number, y: number, z: number, rotY: number, fn: () => void) {
     const pm = this.m.clone(), pr = this.rot;
@@ -42,7 +41,7 @@ export class Builder {
     this.m = pm; this.rot = pr;
   }
 
-  add(geo: THREE.BufferGeometry, color: number, x = 0, y = 0, z = 0, r: [number, number, number] = [0, 0, 0], s: [number, number, number] = [1, 1, 1], glow = false) {
+  add(geo: THREE.BufferGeometry, color: number, x = 0, y = 0, z = 0, r: [number, number, number] = [0, 0, 0], s: [number, number, number] = [1, 1, 1], glow?: Cahaya) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
     g.deleteAttribute('uv');
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(...s)).premultiply(this.m);
@@ -50,7 +49,7 @@ export class Builder {
     const n = g.attributes.position.count, c = new THREE.Color(color), a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) c.toArray(a, i * 3);
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-    const key = `${Math.floor(m.elements[12] / CHUNK)},${Math.floor(m.elements[14] / CHUNK)}`;
+    const key = `${glow ? glow + ',' : ''}${Math.floor(m.elements[12] / CHUNK)},${Math.floor(m.elements[14] / CHUNK)}`;
     const map = glow ? this.glow : this.solid;
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(g);
@@ -107,8 +106,9 @@ export class Builder {
   box(w: number, h: number, d: number, x: number, y: number, z: number, color: number, r: [number, number, number] = [0, 0, 0]) {
     this.add(new THREE.BoxGeometry(w, h, d), color, x, y + h / 2, z, r);
   }
-  light(w: number, h: number, d: number, x: number, y: number, z: number, color: number) {
-    this.add(new THREE.BoxGeometry(w, h, d), color, x, y + h / 2, z, undefined, undefined, true);
+  /** Balok bercahaya, y = sisi bawah. */
+  light(w: number, h: number, d: number, x: number, y: number, z: number, color: number, jenis: Cahaya) {
+    this.add(new THREE.BoxGeometry(w, h, d), color, x, y + h / 2, z, undefined, undefined, jenis);
   }
   cyl(r0: number, r1: number, h: number, x: number, y: number, z: number, color: number, seg = 8, r: [number, number, number] = [0, 0, 0]) {
     this.add(new THREE.CylinderGeometry(r1, r0, h, seg), color, x, y + h / 2, z, r);
@@ -152,14 +152,15 @@ export class Builder {
     this.signs.push(mesh);
   }
 
-  finish(scene: THREE.Scene) {
+  /** `kayu` = geometri diam dari luar Builder yang ikut membuat bayangan. */
+  finish(scene: THREE.Scene, kayu: THREE.BufferGeometry[]) {
     // bayangan punya mesh sendiri; rumah memakai model jauhnya
     const cast = (q: Bucket) => [...q.values()].flatMap((v) => (v.cast ? v.list : []));
-    bayanganDiam(scene, [...this.solid.values()].flat(), [...cast(this.textured), ...cast(this.detail), ...this.lods.flatMap((l) => cast(l.far))]);
+    bayanganDiam(scene, [...this.solid.values()].flat(), [...kayu, ...cast(this.textured), ...cast(this.detail), ...this.lods.flatMap((l) => cast(l.far))]);
     const mat = toon({ vertexColors: true });
-    for (const [map, material, shadow] of [[this.solid, mat, true], [this.glow, this.glowMat, false]] as const)
-      for (const list of map.values()) {
-        const mesh = new THREE.Mesh(mergeGeometries(list), material);
+    for (const [map, shadow] of [[this.solid, true], [this.glow, false]] as const)
+      for (const [key, list] of map) {
+        const mesh = new THREE.Mesh(mergeGeometries(list), shadow ? mat : cahaya[key.split(',')[0] as Cahaya]);
         mesh.receiveShadow = shadow;
         scene.add(mesh);
       }

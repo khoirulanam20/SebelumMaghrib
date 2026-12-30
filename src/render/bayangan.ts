@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
 
 /** Layer 0 = kamera, layer 1 = kamera bayangan. Benda yang hanya di layer 1 tidak terlihat, tapi bayangannya ada. */
@@ -32,6 +33,21 @@ export function posisi(g: THREE.BufferGeometry) {
   return out;
 }
 
+const kunci = (g: THREE.BufferGeometry) => { g.computeBoundingBox(); const b = g.boundingBox!; return `${Math.floor((b.min.x + b.max.x) / 2 / PETAK)},${Math.floor((b.min.z + b.max.z) / 2 / PETAK)}`; };
+function pasang(scene: THREE.Scene, g: THREE.BufferGeometry, mat: THREE.Material) {
+  const m = new THREE.Mesh(g, mat); m.name = 'bayangan'; m.castShadow = true; m.layers.set(LAYER_BAYANGAN); scene.add(m);
+}
+
+/** Bayangan daun bertopeng: hanya posisi dan uv, digabung per petak. */
+export function bayanganDaun(scene: THREE.Scene, list: THREE.BufferGeometry[], mat: THREE.Material) {
+  const petak = new Map<string, THREE.BufferGeometry[]>();
+  for (const g of list) {
+    const k = kunci(g), q = new THREE.BufferGeometry(); for (const n of ['position', 'uv']) q.setAttribute(n, g.attributes[n]); q.setIndex(g.index);
+    if (!petak.has(k)) petak.set(k, []); petak.get(k)!.push(q);
+  }
+  for (const isi of petak.values()) pasang(scene, mergeGeometries(isi), mat);
+}
+
 /**
  * Bayangan semua benda diam: hanya posisi, digabung per petak lintas bahan. Geometri harus dalam koordinat dunia dan bersisi satu.
  * `bentuk` = satu geometri per bentuk sederhana (balok, bola daun, batang). Galatnya mengikuti ukurannya supaya kabel tipis tidak hilang.
@@ -49,7 +65,7 @@ export function bayanganDiam(scene: THREE.Scene, bentuk: THREE.BufferGeometry[],
     }
   };
   for (const jenis of ['bentuk', 'model'] as const) for (const g of jenis === 'bentuk' ? bentuk : model) {
-    g.computeBoundingBox(); const b = g.boundingBox!, k = `${Math.floor((b.min.x + b.max.x) / 2 / PETAK)},${Math.floor((b.min.z + b.max.z) / 2 / PETAK)}`;
+    const k = kunci(g), b = g.boundingBox!;
     if (!petak.has(k)) petak.set(k, { bentuk: kosong(), model: kosong() });
     const pos = posisi(g), idx = g.index?.array ?? Uint32Array.from({ length: pos.length / 3 }, (_, i) => i), s = b.getSize(new THREE.Vector3());
     salin(petak.get(k)![jenis], pos, jenis === 'bentuk' ? ringkas(pos, idx, idx.length > 36 ? 0.06 * Math.min(s.x, s.y, s.z, 1.5) : 0) : idx);
@@ -57,7 +73,7 @@ export function bayanganDiam(scene: THREE.Scene, bentuk: THREE.BufferGeometry[],
   for (const { bentuk: out, model: m } of petak.values()) {
     const pos = new Float32Array(m.pos); if (m.idx.length) salin(out, pos, ringkas(pos, m.idx));
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3)); g.setIndex(out.idx);
-    const mesh = new THREE.Mesh(g, mat); mesh.name = 'bayangan'; mesh.castShadow = true; mesh.layers.set(LAYER_BAYANGAN); scene.add(mesh);
+    pasang(scene, g, mat);
   }
 }
 

@@ -1,76 +1,9 @@
-import * as THREE from 'three';
 import { Builder, rng } from './builder';
 
 
 const DARK = 0x5b3b26, GLASS = 0x8fd0e8;
 
-const leaf = (w: number, l: number, droop: number) => {
-  const g = new THREE.PlaneGeometry(w, l, 2, 5);
-  g.rotateX(-Math.PI / 2); g.translate(0, 0, l / 2);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const t = p.getZ(i) / l, side = p.getX(i);
-    p.setX(i, side * Math.sin(Math.PI * Math.min(0.98, t * 0.85 + 0.12)));
-    p.setY(i, Math.sin(t * 1.4) * l * 0.22 - t * t * droop - Math.abs(side) * 0.55);
-  }
-  g.computeVertexNormals();
-  // sisi bawah supaya terlihat dari kedua arah
-  const back = g.toNonIndexed(), q = back.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < q.count; i += 3) {
-    const a = new THREE.Vector3().fromBufferAttribute(q, i), c = new THREE.Vector3().fromBufferAttribute(q, i + 2);
-    q.setXYZ(i, c.x, c.y, c.z); q.setXYZ(i + 2, a.x, a.y, a.z);
-  }
-  back.computeVertexNormals();
-  return [g, back];
-};
-const PALM = leaf(1.1, 3.4, 2), BANANA = leaf(0.9, 2.1, 0.9);
-
-export function palm(b: Builder, x: number, z: number, seed: number) {
-  const r = rng(seed), H = 6 + r() * 3.5, bend = 0.5 + r() * 1.4;
-  b.at(x, 0, z, r() * 6.28, () => {
-    const N = 7;
-    for (let i = 0; i < N; i++) {
-      const t = i / N;
-      b.cyl(0.26 - t * 0.1, 0.23 - t * 0.1, H / N + 0.08, bend * t * t, t * H, 0, i % 2 ? 0x9b7a54 : 0x8c6c49, 7, [0, 0, -(bend / H) * 2 * t]);
-    }
-    for (let i = 0; i < 9; i++) for (const g of PALM) b.add(g, i % 2 ? 0x4aa84a : 0x3b9346, bend, H, 0, [0, (i / 9) * 6.28 + r() * 0.3, 0]);
-    for (let i = 0; i < 4; i++) b.blob(0.22, bend + Math.cos(i * 1.6) * 0.32, H - 0.25, Math.sin(i * 1.6) * 0.32, 0x8fae3c);
-    b.collide(0.5, 0.5, 0, 0, 5);
-  });
-}
-export function banana(b: Builder, x: number, z: number, seed: number) {
-  const r = rng(seed);
-  for (let k = 0; k < 3; k++) b.at(x + r() * 1.6 - 0.8, 0, z + r() * 1.6 - 0.8, r() * 6, () => {
-    const H = 1.6 + r() * 1.2;
-    b.cyl(0.18, 0.12, H, 0, 0, 0, 0x9dbb5a, 7);
-    for (let i = 0; i < 6; i++) for (const g of BANANA) b.add(g, i % 2 ? 0x6cc24a : 0x58ad42, 0, H - 0.05, 0, [-0.35, (i / 6) * 6.28, 0]);
-  });
-  b.at(x, 0, z, 0, () => b.collide(0.8, 0.8, 0, 0, 2));
-}
-export function tree(b: Builder, x: number, z: number, seed: number, s = 1) {
-  const r = rng(seed), g = [0x3f9447, 0x4fa64a, 0x5cb553];
-  b.at(x, 0, z, r() * 6, () => {
-    b.cyl(0.34 * s, 0.22 * s, 2.6 * s, 0, 0, 0, 0x7d5636, 7);
-    b.blob(1.7 * s, 0, 3.9 * s, 0, g[0], 0.85);
-    for (let i = 0; i < 4; i++) b.blob((1 + r() * 0.5) * s, Math.cos(i * 1.57 + r()) * 1.3 * s, (3.3 + r() * 1.5) * s, Math.sin(i * 1.57) * 1.3 * s, g[i % 3], 0.85);
-    b.collide(0.6 * s, 0.6 * s, 0, 0, 2.4 * s);
-  });
-}
-export function bamboo(b: Builder, x: number, z: number, seed: number) {
-  const r = rng(seed);
-  b.at(x, 0, z, 0, () => {
-    for (let i = 0; i < 9; i++) {
-      const a = r() * 6.28, d = r() * 0.8, H = 5 + r() * 3, tx = Math.cos(a) * 0.16, tz = Math.sin(a) * 0.16;
-      b.cyl(0.08, 0.05, H, Math.cos(a) * d + (tx * H) / 2, 0, Math.sin(a) * d + (tz * H) / 2, i % 2 ? 0xa9bf55 : 0x8cab4a, 5, [tz, 0, -tx]);
-      b.blob(0.8, Math.cos(a) * d + tx * H, H * 0.92, Math.sin(a) * d + tz * H, i % 2 ? 0x7dbb4b : 0x69a844, 0.7);
-    }
-    b.collide(1.4, 1.4, 0, 0, 4);
-  });
-}
-export const bush = (b: Builder, x: number, z: number, seed: number) => {
-  const r = rng(seed), c = [0x4fa64a, 0x67b84f, 0x3f9447][seed % 3];
-  for (let i = 0; i < 3; i++) b.blob(0.35 + r() * 0.35, x + r() - 0.5, 0.25, z + r() - 0.5, c, 0.8);
-};
+export { palm, banana, tree, bamboo, bush } from './tumbuhan';
 
 export function pole(b: Builder, x: number, z: number) {
   b.cyl(0.14, 0.1, 7.5, x, 0, z, 0x8d9299, 7);
@@ -111,7 +44,7 @@ export function building(b: Builder, x: number, z: number, w: number, h: number,
     b.box(w + 0.5, 0.6, d + 0.5, 0, h, 0, 0xe8e4da); b.box(2.5, 1.8, 2.5, w * 0.2, h, 0, 0xb9bec4);
     for (let y = 2; y < h - 2; y += 3.2) {
       for (let q = -w / 2 + 1.7; q < w / 2 - 1; q += 2.6) for (const s of [-1, 1])
-        r() > 0.45 ? b.light(1.6, 1.7, 0.12, q, y, s * (d / 2), 0xffe3a0) : b.box(1.6, 1.7, 0.12, q, y, s * (d / 2), 0x6fa9cc);
+        r() > 0.45 ? b.light(1.6, 1.7, 0.12, q, y, s * (d / 2), 0xffe3a0, 'jendela') : b.box(1.6, 1.7, 0.12, q, y, s * (d / 2), 0x6fa9cc);
       for (let q = -d / 2 + 1.7; q < d / 2 - 1; q += 2.6) for (const s of [-1, 1]) b.box(0.12, 1.7, 1.6, s * (w / 2), y, q, 0x6fa9cc);
     }
   });
@@ -123,9 +56,9 @@ export function ruko(b: Builder, x: number, z: number, rot: number, name: string
     b.box(7, h, 9, 0, 0, 0, color); b.collide(7, 9, 0, 0, h); b.occlude(6.8, 8.8, 0, 0, h - 0.1);
     b.box(7.3, 0.5, 9.3, 0, h, 0, 0xf3ead6);
     if (i % 2) { b.box(5.8, 2.7, 0.1, 0, 0.1, 4.5, 0x9aa7b1); for (let k = 0; k < 6; k++) b.box(5.8, 0.05, 0.14, 0, 0.5 + k * 0.4, 4.52, 0x75828d); }
-    else { b.light(5.8, 2.6, 0.1, 0, 0.2, 4.5, 0xfff0c2); for (let k = 0; k < 6; k++) b.box(0.6, 1 + (k % 3) * 0.3, 0.12, -2.4 + k * 0.95, 0.2, 4.54, [0xe8534f, 0x3f8fd9, 0x58b368][k % 3]); }
+    else { b.light(5.8, 2.6, 0.1, 0, 0.2, 4.5, 0xfff0c2, 'jendela'); for (let k = 0; k < 6; k++) b.box(0.6, 1 + (k % 3) * 0.3, 0.12, -2.4 + k * 0.95, 0.2, 4.54, [0xe8534f, 0x3f8fd9, 0x58b368][k % 3]); }
     b.box(7, 0.12, 1.6, 0, 3.1, 5.2, [0xe8534f, 0x3f8fd9, 0x58b368, 0xf4a53c][i % 4], [0.16, 0, 0]);
-    for (const q of [-1.9, 1.9]) { b.box(1.8, 1.7, 0.1, q, 5, 4.5, 0xffffff); b.light(1.5, 1.4, 0.13, q, 5.15, 4.5, 0xbfe6f7); }
+    for (const q of [-1.9, 1.9]) { b.box(1.8, 1.7, 0.1, q, 5, 4.5, 0xffffff); b.light(1.5, 1.4, 0.13, q, 5.15, 4.5, 0xbfe6f7, 'jendela'); }
     b.sign(name, 6, 0.95, 0, 4.05, 4.6, ['#d6332c', '#1d5fa8', '#1f7a50', '#f7d046'][i % 4], i % 4 === 3 ? '#b3261e' : '#ffffff');
   });
 }
@@ -142,7 +75,7 @@ export function mall(b: Builder, x: number, z: number) {
     b.box(60.8, 7, 36.8, 0, 9, 0, C); b.occlude(60.6, 36.6, 0, 0, 15.9, 9.1);
     b.box(61, 0.8, 37, 0, 9, 0, P); b.box(61.4, 0.9, 37.4, 0, 16, 0, T);
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
-      b.light(4.2, 5, 0.2, s * (10 + i * 5.3), 1.2, 18.3, 0xbfeaf5);
+      b.light(4.2, 5, 0.2, s * (10 + i * 5.3), 1.2, 18.3, 0xbfeaf5, 'jendela');
       b.box(4.4, 3.4, 0.2, s * (10 + i * 5.3), 11, 18.45, [P, T, 0xf4c542, 0x7d77d1][i]);
     }
     b.box(18, 0.7, 6, 0, 5.2, 21, P); b.box(18.3, 0.2, 6.3, 0, 5.9, 21, 0xffffff);
@@ -150,7 +83,7 @@ export function mall(b: Builder, x: number, z: number) {
     b.sign('MALL CERIA', 15, 3.4, 0, 12.7, 18.6, '#e9698a', '#fff7c9');
     // bagian dalam
     for (const p of [-14, 14]) for (const q of [-6, 7]) { b.box(1.1, 9, 1.1, p, 0, q, 0xffffff); b.box(1.3, 0.8, 1.3, p, 0, q, T); b.collide(1.1, 1.1, p, q, 9); }
-    for (const p of [-20, -7, 7, 20]) for (const q of [-11, 0, 11]) b.light(5, 0.1, 0.6, p, 8.85, q, 0xffffff);
+    for (const p of [-20, -7, 7, 20]) for (const q of [-11, 0, 11]) b.light(5, 0.1, 0.6, p, 8.85, q, 0xffffff, 'lampu');
     b.box(60, 0.1, 36, 0, 8.95, 0, 0xfff9ec);
     // air mancur
     b.cyl(3, 3, 0.7, 0, 0, 0, 0xffffff, 18); b.cyl(2.7, 2.7, 0.05, 0, 0.68, 0, 0x63c9ea, 18); b.cyl(0.35, 0.2, 1.9, 0, 0.6, 0, 0xffffff, 10); b.cyl(0.3, 1.1, 0.35, 0, 2.1, 0, P, 14);
@@ -168,7 +101,7 @@ export function mall(b: Builder, x: number, z: number) {
     // ding-dong
     b.sign('DING DONG', 8, 1.4, 20, 5.6, -5.7, '#2b2a63', '#7ef0ff'); b.box(16, 0.5, 0.4, 20, 4.6, -6, 0x7d77d1);
     for (let i = 0; i < 6; i++) b.at(13.5 + i * 2.4, 0, -14, 0, () => {
-      b.box(1.2, 1.1, 1.2, 0, 0.08, 0, c[i]); b.box(1.2, 1.3, 0.6, 0, 1.1, -0.3, c[i]); b.light(0.9, 0.75, 0.1, 0, 1.35, 0.02, [0x7ef0ff, 0xff9ad0, 0xb8ff7a][i % 3]);
+      b.box(1.2, 1.1, 1.2, 0, 0.08, 0, c[i]); b.box(1.2, 1.3, 0.6, 0, 1.1, -0.3, c[i]); b.light(0.9, 0.75, 0.1, 0, 1.35, 0.02, [0x7ef0ff, 0xff9ad0, 0xb8ff7a][i % 3], 'layar');
       b.box(1.2, 0.35, 0.9, 0, 2.3, -0.15, 0x2b2a63); b.collide(1.2, 1.2, 0, 0, 2.6);
     });
     // stan es krim

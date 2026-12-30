@@ -6,7 +6,7 @@ export interface P2 { x: number; z: number }
 export interface Paddy { x0: number; z0: number; nx: number; nz: number }
 interface Bangunan { nama: string; x: number; z: number; rot: number; w: number; d: number }
 const D = desa as unknown as {
-  jalan: Record<string, DataJalan>; bangunan: Bangunan[]; tempat: Record<string, number[]>; hamparan_sawah: number[][][]; saluran: number[][]; lebar_saluran: number;
+  jalan: Record<string, DataJalan>; bangunan: Bangunan[]; tempat: Record<string, number[]>; hamparan_sawah: number[][][]; saluran: number[][]; lebar_saluran: number; makam: number[][]; kebun_bambu: number[][];
   potongan_gang: { nama: string; x0: number; x1: number; z: number; jembatan: number[]; papan: number[][]; polisi: number[] };
 };
 
@@ -111,8 +111,16 @@ const LAIN: HouseKind[] = ['rumah_a', 'rumah_b2', 'rumah_a2', 'rumah_b', 'rumah_
 const WARGA = D.bangunan.filter((q) => q.nama.startsWith('Warga ')).length;
 export const HOUSES: HouseDef[] = [BUDI, ...Array.from({ length: WARGA }, (_, i): HouseDef => ({ ...tapak(`Warga ${i + 1}`), kind: JENIS[i] ?? LAIN[(i - JENIS.length) % LAIN.length] }))];
 export const TEMPAT = { warung: tapak('Warung Bu Tini'), rental: tapak('Rental PS'), pos: tapak('Pos ronda'), musala: tapak('Musala Al-Ikhlas') };
-/** SD masih di tempat lama sampai pusat desa ditata (tahap F). */
-export const SEKOLAH: Tapak = { x: -92, z: 20, rot: Math.PI, w: 28, d: 9 };
+/** Pusat desa dan tempat cerita. */
+export const PUSAT = { balai: tapak('Balai desa'), sd: tapak('SD Negeri'), tk: tapak('TK Melati'), puskesmas: tapak('Puskesmas'), kud: tapak('KUD'), warnet: tapak('Warnet'), engkong: tapak('Rumah Engkong') };
+export const SEKOLAH = PUSAT.sd;
+export const MAKAM = D.makam, KEBUN_BAMBU = D.kebun_bambu;
+/** Di dalam poligon (daftar titik [x, z]). */
+export function dalamPoligon(p: number[][], x: number, z: number) {
+  let dalam = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) dalam = !dalam;
+  return dalam;
+}
 
 // halte kampung berdiri di selatan jalan desa dan menghadap ke jalan
 const dekatHalte = dekatDi(DESA, D.tempat.halteKampung[0], D.tempat.halteKampung[1]), arahHalte = padaJalan(DESA, dekatHalte.s), selatan = arahHalte.nz > 0 ? 1 : -1;
@@ -123,6 +131,7 @@ export const PLACES = {
   rumah: t('rumah'), ibu: t('ibu'), sepeda: t('sepeda'), udin: t('udin'), siti: t('siti'), tungku: t('tungku'),
   warung: diTapak(TEMPAT.warung, 0, 4.4), rental: diTapak(TEMPAT.rental, 0, 4.6), pakRt: diTapak(TEMPAT.pos, 0.4, 2.7),
   halteKampung: diTapak(HALTE, 0, 0.8),
+  balai: diTapak(PUSAT.balai, 0, PUSAT.balai.d / 2 + 1.5), sd: diTapak(PUSAT.sd, 0, PUSAT.sd.d / 2 + 2), engkong: diTapak(PUSAT.engkong, 0, PUSAT.engkong.d / 2 + 1.5), warnet: diTapak(PUSAT.warnet, 0, PUSAT.warnet.d / 2 + 1.2),
   halteKota: { x: 244, z: -6 },
   tokoMainan: { x: 244, z: -44 },
 } satisfies Record<string, P2>;
@@ -160,12 +169,12 @@ function gutterHeight(x: number, z: number) {
 // ---------- halaman ----------
 const dalam = (t: Tapak, x: number, z: number, sisi: number, depan: number, belakang = sisi) => { const { u, v } = keTapak(t, x, z); return Math.abs(u) < t.w / 2 + sisi && v < t.d / 2 + depan && v > -t.d / 2 - belakang; };
 /** Halaman tanah di depan warung, rental, pos ronda, dan musala. `lebih` = tambahan meter ke segala arah. */
-export const halamanUmum = (x: number, z: number, lebih = 0) => Object.values(TEMPAT).some((q) => dalam(q, x, z, 1.6 + lebih, 4 + lebih, 1 + lebih));
+export const halamanUmum = (x: number, z: number, lebih = 0) => [...Object.values(TEMPAT), ...Object.values(PUSAT)].some((q) => dalam(q, x, z, 1.6 + lebih, 4 + lebih, 1 + lebih));
 /** Halaman dan jalan: tanah bersih, tanpa rumput dan pohon acak. */
 export const inYard = (x: number, z: number) => (x > -29.4 && x < -14.8 && z > -53 && z < -31)
   || HOUSES.some((h) => dalam(h, x, z, 1.5, 1.8)) || halamanUmum(x, z) || tepiJalan(x, z) < 0.5 || tepiMelati(x, z) < 2.4;
 /** Titik ini di dalam tapak bangunan, dengan jarak bebas `m`. */
-export const tertutup = (x: number, z: number, m = 0, kecuali?: Tapak) => [...HOUSES, ...Object.values(TEMPAT), SEKOLAH].some((q) => q !== kecuali && dalam(q, x, z, m, m));
+export const tertutup = (x: number, z: number, m = 0, kecuali?: Tapak) => [...HOUSES, ...Object.values(TEMPAT), ...Object.values(PUSAT)].some((q) => q !== kecuali && dalam(q, x, z, m, m));
 
 // ---------- sawah ----------
 /** Hamparan sawah di barat kali: poligon dari desa.json, dibagi jadi petak tak beraturan oleh pematang yang berkelok. */
@@ -237,8 +246,10 @@ export const SALURAN_DASAR = -0.55, SALURAN_AIR = -0.24;
 export function terrainHeight(x: number, z: number) {
   const d = Math.abs(x - riverX(z));
   if (d < 9) {
-    const t = Math.min(1, (9 - d) / 4);
-    return RIVER_BED * t * t * (3 - 2 * t);
+    const t = Math.min(1, (9 - d) / 4), sungai = RIVER_BED * t * t * (3 - 2 * t), q = keSaluran(x, z);
+    // mulut saluran menembus tebing kali, tidak terhalang punggung tanah
+    if (q < 1.7) { const k = Math.max(0, Math.min(1, (1.7 - q) / 1.1)); return Math.min(sungai, SALURAN_DASAR * k * k * (3 - 2 * k)); }
+    return sungai;
   }
   const c = paddyCell(x, z);
   if (c) return PADDY_FLOOR * c.depth;
@@ -255,7 +266,7 @@ const FLOORS: Floor[] = [
   ...HOUSES.flatMap((q) => [lantai(q, 0, 0, 3.6, 3.25, 0.3), lantai(q, 0, 3.5, 0.85, 0.27, 0.15)]),
   lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18), lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2),
   lantai(TEMPAT.musala, 0, 0, 4.45, 4.45, 0.4), lantai(TEMPAT.musala, 0, 4.65, 1.5, 0.2, 0.26), lantai(TEMPAT.musala, 0, 5, 1.5, 0.18, 0.13),
-  lantai(SEKOLAH, 0, 0, 14, 4.5, 0.25),
+  ...Object.values(PUSAT).map((q) => lantai(q, 0, 0, q.w / 2, q.d / 2, 0.25)),
   { ...MALL, rot: 0, h: 0.1 },
   ...ROADS.map((q) => ({ x: q.x, z: q.z, rot: 0, hw: q.w / 2, hd: q.d / 2, h: 0.06 })),
 ];

@@ -4,11 +4,12 @@ import * as L from '../world/layout';
 import type { Input } from '../core/input';
 import { sfx } from '../core/audio';
 import { ikuti, tulisanTombol } from '../core/setelan';
+import { panah, tanda } from './peta';
 
 export interface Choice { text: string; run?: () => void }
 type Line = [who: string, text: string];
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const SC = 2;
+const SKALA = 2;
 
 export class Hud {
   private lines: Line[] = []; private choices: Choice[] | null = null; private after?: () => void;
@@ -33,7 +34,7 @@ export class Hud {
     this.setVisible(false);
     ikuti((s) => {
       const T = tulisanTombol, arah = [T('maju'), T('kiri'), T('mundur'), T('kanan')], k = $('keys');
-      k.textContent = `${arah.join(arah.every((x) => x.length === 1) ? '' : ' ')} jalan · ${T('lari')} lari · ${T('lompat')} lompat\n${T('interaksi')} interaksi · Mouse putar kamera · Scroll zoom · Esc jeda`;
+      k.textContent = `${arah.join(arah.every((x) => x.length === 1) ? '' : ' ')} jalan · ${T('lari')} lari · ${T('lompat')} lompat\n${T('interaksi')} interaksi · Mouse putar kamera · Scroll zoom · ${T('peta')} peta · Esc jeda`;
       document.documentElement.style.setProperty('--teks', String(s.teks)); $('hud').classList.toggle('minimal', s.hud === 'minimal');
       // tulisan tombol yang sedang tampil ikut berganti
       delete $('prompt').dataset.t; document.querySelectorAll('#hud kbd.aksi').forEach((e) => (e.textContent = T('interaksi')));
@@ -100,8 +101,11 @@ export class Hud {
     set($('bag'), bag); $('bag').hidden = !bag;
   }
 
-  private drawBase() {
-    const T = L.TERRAIN, c = this.base, g = c.getContext('2d')!;
+  private besar: HTMLCanvasElement | null = null;
+  /** Gambar peta yang sama dengan minimap, lebih tajam untuk peta besar. */
+  get petaBesar() { if (!this.besar) this.drawBase((this.besar = document.createElement('canvas')), 5); return this.besar!; }
+  private drawBase(c = this.base, SC = SKALA) {
+    const T = L.TERRAIN, g = c.getContext('2d')!;
     c.width = (T.maxX - T.minX) * SC; c.height = (T.maxZ - T.minZ) * SC;
     g.scale(SC, SC); g.translate(-T.minX, -T.minZ);
     const r = (x: number, z: number, w: number, d: number, f: string) => { g.fillStyle = f; g.fillRect(x - w / 2, z - d / 2, w, d); };
@@ -121,18 +125,17 @@ export class Hud {
     const kotak = (t: L.Tapak, f: string) => { g.save(); g.translate(t.x, t.z); g.rotate(-t.rot); g.fillStyle = f; g.fillRect(-t.w / 2, -t.d / 2, t.w, t.d); g.restore(); };
     r(72, 0, 24, 8, '#a9adb3');
     for (const h of L.HOUSES) kotak(h, h.kind === 'rumah' ? '#d9382e' : '#c4552f');
-    kotak(L.TEMPAT.warung, '#f7c93e'); kotak(L.TEMPAT.rental, '#4a55b8'); kotak(L.TEMPAT.pos, '#8a6a4a'); kotak(L.SEKOLAH, '#b8443a'); kotak(L.TEMPAT.musala, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
+    kotak(L.TEMPAT.warung, '#f7c93e'); kotak(L.TEMPAT.rental, '#4a55b8'); kotak(L.TEMPAT.pos, '#8a6a4a'); for (const q of Object.values(L.PUSAT)) kotak(q, q === L.SEKOLAH ? '#b8443a' : '#e9e2d2'); kotak(L.TEMPAT.musala, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
   }
-  map(x: number, z: number, yaw: number, target: L.P2 | null) {
+  map(x: number, z: number, yaw: number, target: L.P2 | null, penanda: L.P2 | null) {
     const g = $<HTMLCanvasElement>('map').getContext('2d')!, k = 1.35, T = L.TERRAIN;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#86c653'; g.fillRect(0, 0, 180, 180);
-    g.drawImage(this.base, 90 - (x - T.minX) * k, 90 - (z - T.minZ) * k, (this.base.width * k) / SC, (this.base.height * k) / SC);
-    if (target) {
-      let dx = (target.x - x) * k, dz = (target.z - z) * k; const d = Math.hypot(dx, dz);
+    g.drawImage(this.base, 90 - (x - T.minX) * k, 90 - (z - T.minZ) * k, (this.base.width * k) / SKALA, (this.base.height * k) / SKALA);
+    for (const [p, jenis] of [[penanda, 'penanda'], [target, 'tujuan']] as const) if (p) {
+      let dx = (p.x - x) * k, dz = (p.z - z) * k; const d = Math.hypot(dx, dz);
       if (d > 76) { dx *= 76 / d; dz *= 76 / d; }
-      g.beginPath(); g.arc(90 + dx, 90 + dz, 7, 0, 7); g.fillStyle = '#f7c93e'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#35231f'; g.stroke();
+      tanda(g, 90 + dx, 90 + dz, jenis);
     }
-    g.translate(90, 90); g.rotate(Math.PI - yaw);
-    g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.fillStyle = '#d9382e'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
+    panah(g, 90, 90, yaw);
   }
 }

@@ -2,6 +2,8 @@ import { KALENG, buka, hapus, terakhir, type Kaleng, type Simpanan } from '../co
 import { BAWAAN, NAMA_AKSI, UKURAN_TEKS, bolehDipakai, pasangTombol, setelan, tulisanTombol, ubah, type Aksi, type Setelan } from '../core/setelan';
 import { QUESTS, rupiah } from '../game/state';
 import { sfx } from '../core/audio';
+import type { P2 } from '../world/layout';
+import { Peta, type DataPeta } from './peta';
 
 /** Yang dibutuhkan menu dari game. */
 export interface Tuan {
@@ -10,6 +12,8 @@ export interface Tuan {
   simpan(): boolean;
   /** Benar kalau tidak sedang di tengah dialog atau minigame, jadi progres boleh disimpan. */
   readonly aman: boolean;
+  dataPeta(): DataPeta;
+  tandai(p: P2 | null): void;
 }
 
 type Anak = Node | string;
@@ -25,6 +29,8 @@ const tanggal = (ms: number) => new Date(ms).toLocaleString('id', { day: 'numeri
 export class Menu {
   private akar = el('div'); private balik: (() => void) | null = null; private dibuka = 0;
   private tangkap: ((kode: string) => void) | null = null;
+  /** Tombol khusus halaman yang terbuka. Mengembalikan true kalau tombolnya dipakai. */
+  private khusus: ((e: KeyboardEvent) => boolean) | null = null;
 
   constructor(private g: Tuan) {
     this.akar.id = 'menu'; this.akar.hidden = true; document.body.append(this.akar);
@@ -32,6 +38,7 @@ export class Menu {
     addEventListener('keydown', (e) => {
       if (this.akar.hidden) return;
       if (this.tangkap) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) this.tangkap(e.code); return; }
+      if (this.khusus?.(e)) { e.preventDefault(); e.stopPropagation(); return; }
       if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!e.repeat && performance.now() - this.dibuka > 250) this.balik?.(); }
       const arah = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0;
       if (arah) {
@@ -40,9 +47,9 @@ export class Menu {
       }
     }, true);
   }
-  tutup() { this.akar.hidden = true; this.akar.replaceChildren(); this.balik = this.tangkap = null; document.getElementById('hud')!.inert = false; }
+  tutup() { this.akar.hidden = true; this.akar.replaceChildren(); this.balik = this.tangkap = this.khusus = null; document.getElementById('hud')!.inert = false; }
   private tampil(isi: HTMLElement, balik: (() => void) | null, fokus?: HTMLElement) {
-    this.tangkap = null; this.balik = balik; this.akar.replaceChildren(isi); this.akar.hidden = false;
+    this.tangkap = this.khusus = null; this.balik = balik; this.akar.replaceChildren(isi); this.akar.hidden = false;
     document.getElementById('hud')!.inert = true;
     (fokus ?? isi.querySelector<HTMLElement>('button:not(:disabled), input'))?.focus();
   }
@@ -75,8 +82,32 @@ export class Menu {
       this.tanya(aman ? 'Progres gagal disimpan. Tetap keluar?' : 'Yang sedang berjalan belum tersimpan. Kamu akan kembali ke simpanan terakhir. Tetap keluar?', 'Keluar', () => location.reload(), ini);
     };
     const lanjut = () => this.g.lanjut();
-    const h = el('section', 'buku kecil', el('h2', '', 'Istirahat Dulu'), el('div', 'daftar', tombol('Lanjut', lanjut, 'pokok'), s, tombol('Setelan', () => this.setelan(ini)), tombol('Keluar ke Menu', keluar)), kabar);
+    const h = el('section', 'buku kecil', el('h2', '', 'Istirahat Dulu'), el('div', 'daftar', tombol('Lanjut', lanjut, 'pokok'), tombol('Peta', () => this.peta(ini)), s, tombol('Setelan', () => this.setelan(ini)), tombol('Keluar ke Menu', keluar)), kabar);
     h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Jeda'); this.tampil(h, lanjut);
+  }
+
+  /** Peta besar. `balik` = menu jeda, atau langsung ke permainan kalau dibuka dengan tombol peta. */
+  peta(balik: () => void = () => this.g.lanjut()) {
+    this.dibuka = performance.now();
+    const d = this.g.dataPeta(), kabar = el('p', 'kabar'); kabar.setAttribute('role', 'status');
+    const p = new Peta(d, (q) => { this.g.tandai(q); sfx.blip(); kabar.textContent = q ? 'Penanda dipasang.' : 'Penanda dihapus.'; hapus.disabled = !q; });
+    const hapus = tombol('Hapus penanda', () => { p.pasang(null); p.kanvas.focus(); }); hapus.disabled = !d.penanda;
+    const ikon = (t: string, nama: string, klik: () => void) => { const b = tombol(t, klik); b.setAttribute('aria-label', nama); return b; };
+    const h = el('section', 'peta', el('header', '', el('h2', '', 'Peta'), el('span', '', d.tugas)), p.kanvas,
+      el('p', 'kunci-peta', el('i', 'tujuan'), 'Tujuan', el('i', 'penanda'), 'Penandamu', el('span', '', 'Klik untuk menandai, geser untuk melihat, scroll untuk zoom.')),
+      el('div', 'kaki', kabar, ikon('−', 'Perkecil', () => p.zoom(1 / 1.4)), ikon('+', 'Perbesar', () => p.zoom(1.4)), tombol('Posisiku', () => p.keSaya()), hapus, tombol('Tutup', balik, 'pokok')));
+    h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Peta'); this.tampil(h, balik, p.kanvas);
+    this.khusus = (e) => {
+      const t = setelan.tombol, k = e.code, dx = +(k === t.kanan || k === 'ArrowRight') - +(k === t.kiri || k === 'ArrowLeft'), dy = +(k === t.mundur || k === 'ArrowDown') - +(k === t.maju || k === 'ArrowUp');
+      if (k === t.peta) { if (!e.repeat) balik(); return true; }
+      p.bidik = document.activeElement === p.kanvas;
+      if (dx || dy) p.geser(dx * 48, dy * 48);
+      else if (k === 'Equal' || k === 'NumpadAdd') p.zoom(1.2);
+      else if (k === 'Minus' || k === 'NumpadSubtract') p.zoom(1 / 1.2);
+      else if ((k === 'Enter' || k === 'Space') && document.activeElement === p.kanvas) { if (!e.repeat) p.tunjuk(); }
+      else return false;
+      return true;
+    };
   }
 
   private kaleng(mode: 'baru' | 'muat', balik: () => void) {
@@ -134,7 +165,7 @@ export class Menu {
     const ulang = () => this.tanya('Kembalikan semua setelan ke awal? Progres ceritamu tidak terpengaruh.', 'Kembalikan', () => { ubah({ ...BAWAAN, tombol: { ...BAWAAN.tombol } }); this.setelan(balik); }, () => this.setelan(balik));
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
       el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1),
-      el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
+      el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
       pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),
       el('h3', '', 'Tombol'), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
