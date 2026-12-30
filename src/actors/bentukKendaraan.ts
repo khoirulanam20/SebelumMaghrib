@@ -263,7 +263,7 @@ export const MOTOR = {
   r: 0.29, depan: 0.62, belakang: -0.6, leher: [0, 0.82, 0.42] as V3, /** Kemiringan garpu. */ garpu: 0.37,
   /** Titik di jok tepat di bawah pinggul: pengemudi dan yang membonceng. */
   jok: { depan: [0, 0.8, -0.16] as V3, belakang: [0, 0.845, -0.58] as V3 },
-  gagang: [0.31, 1.03, 0.222] as V3, pijak: { depan: [0.175, 0.385, 0.12] as V3, belakang: [0.17, 0.43, -0.36] as V3 },
+  gagang: [0.308, 1.028, 0.233] as V3, /** Gagang kiri, dari ujung luar ke dalam. */ arahGagang: [-0.75, 0.1, 0.66] as V3, pijak: { depan: [0.175, 0.385, 0.12] as V3, belakang: [0.17, 0.43, -0.36] as V3 },
   /** Miring ke kiri saat bertumpu di standar samping. */
   miring: 0.15,
 };

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { part } from '../actors/character';
 import { wrap, type Player } from '../actors/player';
-import { FIELD, PADDY_FLOOR, PETAK_KEPITING, RIVER_WATER, paddyCell, riverX, walkHeight, type P2 } from '../world/layout';
+import { FIELD, MELATI, RIVER_WATER, SELOKAN, diSelokan, padaJalan, riverX, walkHeight, type P2 } from '../world/layout';
+import { dekatDi } from '../world/jalur.ts';
 import { resolveCircle } from '../world/collision';
 import { Villager } from '../actors/villager';
 import { WARGA } from '../actors/warga';
@@ -70,36 +71,43 @@ export class Ball {
   }
 }
 
-interface Crab { g: THREE.Object3D; i: number; j: number; titik: P2[]; dir: number; t: number; gone: number; laju: number }
-/** Yuyu di petak sawah berair. Semuanya digambar dalam satu perintah. */
+interface Crab { g: THREE.Object3D; s: number; sisi: number; arah: number; t: number; gone: number; laju: number; hadap: number }
+/** Banyaknya yuyu di sepanjang selokan, dan besarnya terhadap modelnya: cangkangnya selebar telapak tangan Farel. */
+/** Muka air selokan (jalan.ts), sedikit ke bawah supaya kakinya terendam. */
+const DASAR_SELOKAN = -0.268;
+const YUYU = 14, KECIL = [0.27, 0.36], TEPI = 0.16;
+/** Yuyu kecil di selokan Gang Melati. Letaknya dihitung dari jarak sepanjang gang, dan mereka tidak lewat di bawah papan penutup. Semuanya digambar dalam satu perintah. */
 export class Crabs {
   list: Crab[] = []; private kawanan: Kawanan;
   constructor(scene: THREE.Scene) {
-    // dua yuyu di tiap petak berair tanpa padi
-    for (const petak of PETAK_KEPITING) for (let k = 0; k < 2; k++) {
-      const g = new THREE.Object3D(); g.scale.setScalar(1.15 + Math.random() * 0.25); g.rotation.y = Math.random() * 6.28;
-      const cr: Crab = { g, i: petak.i, j: petak.j, titik: petak.titik, dir: Math.random() * 6.28, t: 0, gone: 0, laju: 0 };
-      this.place(cr); this.list.push(cr);
+    for (let k = 0; k < YUYU; k++) {
+      const c: Crab = { g: new THREE.Object3D(), s: 0, sisi: 0, arah: 1, t: 0, gone: 0, laju: 0, hadap: 0 }; c.g.scale.setScalar(KECIL[0] + Math.random() * (KECIL[1] - KECIL[0]));
+      this.place(c, k); this.list.push(c);
     }
-    this.kawanan = new Kawanan(scene, bentukYuyu(), bahanGerak(GERAK_YUYU), this.list.length, true);
+    this.kawanan = new Kawanan(scene, bentukYuyu(), bahanGerak(GERAK_YUYU), YUYU, true);
   }
-  private place(c: Crab) { const q = c.titik[Math.floor(Math.random() * c.titik.length)]; c.g.position.set(q.x, PADDY_FLOOR + 0.08, q.z); }
+  private terbuka(s: number, sisi: number) { const q = padaJalan(MELATI, s, SELOKAN.tengah + sisi); return s > SELOKAN.dari + 0.5 && s < SELOKAN.sampai - 0.5 && diSelokan(q.x, q.z); }
+  /** Yuyu ke-`k` punya ruas selokannya sendiri, supaya tersebar merata. */
+  private place(c: Crab, k: number) {
+    const ruas = (SELOKAN.sampai - SELOKAN.dari) / YUYU; c.sisi = (Math.random() * 2 - 1) * TEPI;
+    for (let i = 0; i < 30; i++) { c.s = SELOKAN.dari + (k + Math.random()) * ruas; if (this.terbuka(c.s - 0.3, c.sisi) && this.terbuka(c.s + 0.3, c.sisi)) break; }
+    this.taruh(c);
+  }
+  private taruh(c: Crab) { const q = padaJalan(MELATI, c.s, SELOKAN.tengah + c.sisi); c.g.position.set(q.x, DASAR_SELOKAN, q.z); }
   near(p: THREE.Vector3) { return this.list.find((c) => !c.gone && Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z) < 1.25) ?? null; }
   take(c: Crab) { c.gone = 25; c.g.visible = false; }
   update(dt: number, p: Player) {
-    waktu.value += dt; let dekat = false;
+    waktu.value += dt; let dekat = false; const aku = dekatDi(MELATI, p.pos.x, p.pos.z).s;
     for (const [n, c] of this.list.entries()) {
-      if (c.gone > 0) { this.kawanan.taruh(n, null); if ((c.gone -= dt) <= 0) { c.gone = 0; this.place(c); c.g.visible = true; } continue; }
-      const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz);
-      let v = 0;
+      if (c.gone > 0) { this.kawanan.taruh(n, null); if ((c.gone -= dt) <= 0) { c.gone = 0; this.place(c, n); c.g.visible = true; } continue; }
+      const q = c.g.position, d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z); let v = 0;
       // lari bikin yuyu kabur; jalan pelan bisa mendekat
-      if (d < 6 && p.speed > 2.9) { c.dir = Math.atan2(dx, dz); v = 3; } else if (d < 2.2) { c.dir = Math.atan2(dx, dz) + 0.7; v = 0.9; }
-      else { c.t -= dt; if (c.t < 0) { c.t = 1 + Math.random() * 3; c.dir = Math.random() * 6.28; } if (c.t < 1) v = 0.6; }
-      // tetap di dasar petaknya sendiri; kalau menabrak pematang, ganti arah
-      const nx = q.x + Math.sin(c.dir) * v * dt, nz = q.z + Math.cos(c.dir) * v * dt, sel = paddyCell(nx, nz);
-      if (sel && sel.i === c.i && sel.j === c.j && sel.depth > 0.85) { q.x = nx; q.z = nz; } else { c.dir += 2 + Math.random() * 2; c.t = 1; }
-      c.g.rotation.y += wrap(c.dir + Math.PI / 2 - c.g.rotation.y) * Math.min(1, dt * 8); // yuyu berjalan menyamping
-      c.laju += (Math.min(1.4, v) - c.laju) * Math.min(1, dt * 10); dekat ||= d < 80;
+      if (d < 5 && p.speed > 2.9) { c.arah = c.s < aku ? -1 : 1; v = 1.9; } else if (d < 1.6 && p.speed > 0.4) { c.arah = c.s < aku ? -1 : 1; v = 0.35; }
+      else { c.t -= dt; if (c.t < 0) { c.t = 1.5 + Math.random() * 4; c.arah = Math.random() < 0.5 ? -1 : 1; } if (c.t < 1) v = 0.22; }
+      const s = c.s + c.arah * v * dt; if (this.terbuka(s + c.arah * 0.12, c.sisi)) c.s = s; else { c.arah *= -1; v = 0; }
+      if (v) { c.sisi = THREE.MathUtils.clamp(c.sisi + Math.sin(c.s * 5 + n) * v * dt * 0.4, -TEPI, TEPI); const x = q.x, z = q.z; this.taruh(c); if (Math.hypot(q.x - x, q.z - z) > 1e-5) c.hadap = Math.atan2(q.x - x, q.z - z) + Math.PI / 2; } // yuyu berjalan menyamping
+      c.g.rotation.y += wrap(c.hadap - c.g.rotation.y) * Math.min(1, dt * 8);
+      c.laju += (Math.min(1.4, v * 2.5) - c.laju) * Math.min(1, dt * 10); dekat ||= d < 35;
       c.g.updateMatrix(); this.kawanan.taruh(n, c.g.matrix); this.kawanan.gerak(n, n, c.laju);
     }
     this.kawanan.mesh.visible = dekat;

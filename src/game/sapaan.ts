@@ -8,7 +8,7 @@ import type { Orang } from './kegiatan/jenis';
 
 // Menyapa dan obrolan kecil: orangnya langsung bicara, permainan tidak berhenti, dan Farel tetap bisa berjalan.
 /** Satu giliran. `teks` kosong = hanya gerakan, tanpa kata. */
-export interface Giliran { siapa: string; teks?: string; klip?: NamaKlip; mood?: Mood }
+export interface Giliran { siapa: string; teks?: string; klip?: NamaKlip; mood?: Mood; /** Dijalankan saat gilirannya mulai. */ saat?: () => void }
 export type Lawan = Orang & { wait?: number; duduk?: number; tempel?: unknown };
 /** Obrolan berhenti sendiri kalau Farel sudah sejauh ini (m). */
 const JAUH = 6, JEDA = 0.35, LAMA_RADIO = 9;
@@ -47,7 +47,7 @@ export class Sapaan {
       if (this.t < this.lama) return; if (k.teks) this.a.hud.gumam(null); this.kini = null; this.jeda = JEDA; return;
     }
     if ((this.jeda -= dt) > 0) return; const q = this.antre.shift(); if (!q) return this.tutup();
-    this.kini = q; this.t = 0; this.lama = q.teks ? bacaan(q.teks) : 1.4; const m = q.siapa === 'Farel' ? this.farel : this.main.get(q.siapa)?.m;
+    q.saat?.(); if (!this.aktif) return; this.kini = q; this.t = 0; this.lama = q.teks ? bacaan(q.teks) : 1.4; const m = q.siapa === 'Farel' ? this.farel : this.main.get(q.siapa)?.m;
     if (m) { m.mood = q.mood ?? 'biasa'; if (q.klip) m.main(q.klip); } if (q.teks) this.a.hud.gumam(q.siapa, q.teks, 30);
   }
   /** Kepala, mulut, dan tangan. Dipanggil setelah semua badan digerakkan. */

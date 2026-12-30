@@ -31,7 +31,7 @@ export class Hud {
       <div id="status"><div id="bag" class="card"></div><div id="clock" class="card"></div><div id="money" class="card"></div></div>
       <canvas id="map" width="180" height="180"></canvas>
       <div id="tersimpan">Tersimpan</div>
-      <div id="toast" role="status"></div><div id="prompt" class="card" hidden></div><div id="ajar" class="card" role="status" hidden></div>
+      <div id="toast" role="status"></div><div id="prompt"></div><div id="ajar" role="status" hidden></div>
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
       <div id="ukur" class="card" hidden><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
       <div id="kabar" role="status"><small></small><b></b><span></span></div>
@@ -128,7 +128,7 @@ export class Hud {
   }
   toast(t: string, s = 2.6) { $('toast').textContent = t; $('toast').classList.add('on'); this.toastT = s; }
   /** `ringkas` = pemain sudah hafal, cukup tombolnya. */
-  prompt(t: string | null, ringkas = false) { const p = $('prompt'), k = `${+ringkas}${t}`; p.hidden = !t; if (t && p.dataset.t !== k) { p.dataset.t = k; p.classList.toggle('ringkas', ringkas); p.setAttribute('aria-label', t); p.replaceChildren(this.kbd(), ringkas ? '' : t); } }
+  prompt(t: string | null, ringkas = false) { const p = $('prompt'), k = `${+ringkas}${t}`; p.classList.toggle('on', !!t); if (t && p.dataset.t !== k) { p.dataset.t = k; p.setAttribute('aria-label', t); p.replaceChildren(this.kbd(), ringkas ? '' : t); } }
   /** Petunjuk tombol yang sedang dibutuhkan: pasangan tombol dan gunanya. */
   ajar(isi: [tombol: string, kata: string][] | null) {
     const a = $('ajar'); a.hidden = !isi; if (!isi) return;
@@ -167,7 +167,7 @@ export class Hud {
     g.strokeStyle = '#4bb7d8'; g.lineWidth = 13; g.beginPath(); for (let z = -130; z <= 130; z += 4) g.lineTo(L.riverX(z), z); g.stroke();
     for (const p of L.PADDIES) for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) r(p.x0 + i * 14 + 7.5, p.z0 + j * 14 + 7.5, 12.6, 12.6, '#c5dc58');
     g.fillStyle = '#c5dc58'; for (const h of L.HAMPARAN) { g.beginPath(); h.forEach(([x, z]) => g.lineTo(x, z)); g.fill(); }
-    g.fillStyle = '#8fc9c9'; for (const q of L.PETAK_KEPITING) for (const t of q.titik) g.fillRect(t.x - 0.5, t.z - 0.5, 1, 1);
+    g.fillStyle = '#8fc9c9'; for (const q of L.PETAK_BERAIR) for (const t of q.titik) g.fillRect(t.x - 0.5, t.z - 0.5, 1, 1);
     g.strokeStyle = '#4bb7d8'; g.lineWidth = 2; g.beginPath(); L.SALURAN.x.forEach((x, i) => g.lineTo(x, L.SALURAN.z[i])); g.stroke();
     r(L.FIELD.x, L.FIELD.z, 54, 38, '#b5d971');
     g.lineCap = g.lineJoin = 'round';

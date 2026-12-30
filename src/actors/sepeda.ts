@@ -159,7 +159,7 @@ export class Sepeda implements Tunggangan {
   /** Bagian yang bergerak, hanya digambar saat dipakai. Saat diparkir semuanya diganti satu mesh, supaya banyak sepeda tetap ringan. */
   private isi = new THREE.Group(); private diam: THREE.Mesh;
   /** Tempat duduk, pedal, dan setang untuk badan pengendara, di koordinat sepeda. */
-  readonly dudukan: Dudukan = { pinggul: new THREE.Vector3(), condong: 0, tegak: 0, goyang: 0, telapak: { L: new THREE.Vector3(), R: new THREE.Vector3() }, jinjit: { L: 0, R: 0 }, datar: { L: 0, R: 0 }, pegang: { L: new THREE.Vector3(), R: new THREE.Vector3() }, tengok: 0 };
+  readonly dudukan: Dudukan = { pinggul: new THREE.Vector3(), condong: 0, tegak: 0, goyang: 0, telapak: { L: new THREE.Vector3(), R: new THREE.Vector3() }, jinjit: { L: 0, R: 0 }, datar: { L: 0, R: 0 }, pegang: { L: new THREE.Vector3(), R: new THREE.Vector3() }, tengok: 0, kepal: 1 };
   /** 0 = kedua kaki di pedal, 1 = kaki kiri menapak di tanah. */
   turun = 1;
   /** Dorongan kaki kiri saat mundur: fase langkahnya dan seberapa kuat (0..1). */

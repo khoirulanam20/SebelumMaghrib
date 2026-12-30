@@ -1,0 +1,82 @@
+# Rencana kontrol mobile
+
+Tujuannya: game yang sama bisa dimainkan di HP lewat browser, dengan kontrol yang langsung dimengerti tanpa membaca petunjuk. Cerita dan misinya tidak berubah. Belum ada yang dikerjakan.
+
+## Kondisi sekarang
+
+- Gerak, interaksi, dan menu hanya membaca keyboard. Kamera hanya membaca mouse (`src/core/input.ts`).
+- Tulisan di layar menyebut nama tombol keyboard, misalnya "E" dan "1 2 3".
+- Peta kecil ada di kiri bawah, tepat di tempat jempol kiri. Tulisan tombol ada di kanan bawah, tepat di tempat jempol kanan.
+- Tingkat grafis "rendah" sudah ada, dan game bisa turun tingkat sendiri kalau lambat.
+- Isi folder `public` 23 MB. Di jaringan seluler ini terasa lama.
+
+## Tata letak layar
+
+Main dalam posisi HP mendatar. Kalau HP tegak, muncul gambar HP yang diputar dan game berhenti sebentar.
+
+| Bagian layar | Isi |
+|---|---|
+| Kiri bawah | Joystick. Muncul di mana pun jempol kiri menyentuh, jadi tidak perlu mencari letaknya |
+| Kanan, area kosong | Geser untuk memutar kamera |
+| Kanan bawah | Satu tombol besar untuk interaksi, satu tombol kecil untuk lompat |
+| Kiri atas | Tugas sekarang, lalu peta kecil di bawahnya. Ketuk peta untuk membukanya penuh |
+| Kanan atas | Jam, uang, dan tombol jeda |
+
+Aturan supaya terasa mudah:
+
+1. **Tombol interaksi hanya ada saat bisa dipakai.** Isinya langsung kata kerjanya: "Sapa", "Tangkap", "Beli cilok Rp200". Selain itu layarnya bersih, seperti petunjuk ala RDR yang sekarang.
+2. **Lari tanpa tombol.** Dorong joystick sedikit untuk jalan, dorong sampai tepi untuk lari.
+3. **Kamera membantu.** Kalau pemain jalan dan tidak menyentuh kamera selama 1,5 detik, kamera pelan-pelan kembali ke belakang Farel.
+4. **Tombol cukup besar.** Paling kecil 52 piksel, jarak antar tombol paling sedikit 12 piksel, dan menjauh dari poni serta tepi layar yang melengkung.
+5. **Getaran pendek** saat menangkap yuyu, menarik pancing, atau jatuh. Bisa dimatikan. iPhone tidak mendukung ini, jadi hanya tambahan.
+
+## Kontrol per kegiatan
+
+| Kegiatan | Di HP |
+|---|---|
+| Pilihan 1, 2, 3 | Ketuk tulisan pilihannya |
+| Lewati dialog atau adegan | Tahan layar, dengan lingkaran yang terisi |
+| Kelereng | Tarik mundur dari kelereng untuk arah dan tenaga, lepas untuk menyentil |
+| Mancing | Tombol besar "Tarik", muncul bersama getaran |
+| Sepeda dan motor | Joystick kiri untuk belok, tombol gas dan rem di kanan |
+| Becak | Sama dengan sepeda |
+| Menyapu, jaga warung, bola | Joystick dan satu tombol. Diuji satu per satu |
+| Cermin dan peta | Geser untuk memutar atau memindahkan, cubit untuk memperbesar |
+
+## Cara membuatnya
+
+- Sentuhan dimasukkan ke `Input` yang sudah ada, sebagai aksi yang sama (`maju`, `lari`, `interaksi`). Dengan begitu misi dan kegiatan tidak perlu ditulis ulang.
+- `axis()` mendapat nilai pelan dan kencang dari joystick. Sekarang nilainya selalu penuh.
+- File baru `src/ui/sentuh.ts` menggambar joystick dan tombol. Memakai Pointer Events, dan tiap jari dicatat sendiri supaya jalan, memutar kamera, dan menekan tombol bisa bersamaan.
+- Mode sentuh menyala saat layar disentuh pertama kali, dan mati lagi begitu keyboard atau mouse dipakai. Tidak menebak dari nama perangkat.
+- Semua tulisan tombol diambil dari satu tempat, supaya "E" berubah jadi "Ketuk" di semua layar.
+- Pointer lock tidak dipanggil di mode sentuh.
+
+## Performa di HP
+
+Sasaran: 30 gambar per detik di HP kelas menengah berumur sekitar 3 tahun, selama 15 menit tanpa melambat karena panas.
+
+- HP mulai dari grafis "rendah" lalu naik kalau kuat. Di komputer tetap mulai dari "sedang".
+- Bayangan di tingkat "rendah" sekarang mati total. Untuk HP ditambah bayangan bulat sederhana di bawah tokoh, supaya kakinya tidak tampak melayang.
+- Suara dialog dimuat per hari, bukan semuanya di awal.
+- Saat pindah aplikasi, game dijeda dan disimpan.
+
+## Batas dari HP sendiri
+
+- **iPhone:** Safari tidak bisa layar penuh dari halaman web. Jalan keluarnya, pemain menambahkan game ke layar utama. Suara baru bisa keluar setelah ketukan pertama, jadi tombol "Mulai" dipakai untuk itu.
+- **Android:** layar penuh dan kunci posisi mendatar bisa langsung dari tombol "Mulai".
+
+## Urutan kerja
+
+1. **Bisa jalan-jalan.** Joystick, kamera, tombol interaksi, lompat, HP tegak, dan tata letak baru. Setelah tahap ini hari 1 sudah bisa dimainkan.
+2. **Dialog dan menu.** Pilihan, lewati, jeda, setelan, peta, cermin.
+3. **Kegiatan.** Kendaraan, kelereng, mancing, lalu sisanya.
+4. **Performa dan ukuran unduhan.**
+5. **Pasang ke layar utama** dan uji hari 1 sampai 4 penuh.
+
+Cek di tiap tahap: Chrome Android dan Safari iPhone sungguhan. Simulasi di komputer tidak cukup untuk mengukur kelancaran dan rasa joystick.
+
+## Yang perlu diputuskan
+
+1. **Posisi HP.** Saran: mendatar saja. Posisi tegak butuh tata letak dan kamera adegan yang berbeda.
+2. **HP untuk uji.** Perlu tahu HP apa yang tersedia, minimal satu Android.

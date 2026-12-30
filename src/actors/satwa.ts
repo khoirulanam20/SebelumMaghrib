@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Rakit } from '../core/rakit';
 
-/** Yuyu: kepiting sawah. Cangkang cokelat tua yang licin dan lebar di depan, capit besar sebelah berujung jingga pucat. Menghadap +z. */
+/** Yuyu: kepiting selokan. Cangkang cokelat tua yang licin dan lebar di depan, capit besar sebelah berujung jingga pucat. Menghadap +z. */
 export function bentukYuyu() {
   const r = new Rakit(true), tua = new THREE.Color(0x3f2c1f), cokelat = new THREE.Color(0x7a5232), tepi = new THREE.Color(0xa9793f), perut = new THREE.Color(0xd8c29a);
   const kulit = new THREE.SphereGeometry(1, 22, 14), p = kulit.attributes.position;

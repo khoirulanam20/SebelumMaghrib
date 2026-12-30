@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 338 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 372 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,18 +10,18 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 73 | 2.951 |
-| Mbah | 45 | 2.528 |
+| Farel | 84 | 3.338 |
+| Mbah | 46 | 2.588 |
 | Rangga | 50 | 2.529 |
 | Rizky | 33 | 1.559 |
 | Nabila | 31 | 1.602 |
 | Dafa | 34 | 1.729 |
 | Bu Tejo | 12 | 615 |
-| Pak RT | 20 | 989 |
+| Pak RT | 21 | 1.033 |
 | Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
-| Pemeran tambahan | 21 | 881 |
-| **Total** | **338** | **16.579** |
+| Pemeran tambahan | 42 | 2.147 |
+| **Total** | **372** | **18.336** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -174,6 +174,17 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_um_03` | [apologetic] Maaf, Bu, potnya aku yang mecahin. | Mengaku memecahkan pot |
 | `farel_um_04` | Mbah, aku main dulu, ya! Pulangnya agak malam. | Pamit |
 | `farel_um_05` | [ashamed] Maaf, Mbah. Tadi keasyikan main. | Pulang terlambat |
+| `farel_um_06` | [happy] Satu, Mang. Bumbunya yang banyak! | Beli cilok |
+| `farel_um_07` | [happy] Yang urat, Pak De. Kuahnya yang banyak, ya! | Beli bakso |
+| `farel_um_08` | [happy] Mau satu, Teh. Saosnya jangan pedas-pedas! | Beli telur gulung |
+| `farel_um_09` | [happy] Yang merah jambu satu, Pak! | Beli gulali |
+| `farel_um_10` | [tired] Satu, Kang. Haus banget, nih! | Beli es lilin |
+| `farel_um_11` | [happy] Pakai semuanya, Mang. Pare-nya jangan! | Beli siomay |
+| `farel_um_12` | [excited] Wah, mau, Mas! Satu, ya! | Beli es krim |
+| `farel_um_13` | [friendly] Siang, Bu! | Menyapa, siang |
+| `farel_um_14` | [friendly] Sore, Bu! | Menyapa, sore |
+| `farel_um_15` | [friendly] Malam, Bu! | Menyapa, malam |
+| `farel_um_16` | [happy] Es lilinnya satu, Mbah! | Jajan di warung |
 
 ---
 
@@ -281,6 +292,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_08` | Mau jajan apa, Le? | Di warung |
 | `mbah_um_09` | [chuckles] Walah, iya. Mata Mbah ini, lho. Makasih, ya, Le. | Farel mengembalikan kelebihan kembalian |
 | `mbah_um_10` | [warm] Udah sore, mandi dulu sana! | Sore di halaman |
+| `mbah_um_11` | [gentle] Nih, yang paling dingin. Makannya sambil duduk, ya. | Menjual es lilin |
 
 ---
 
@@ -783,6 +795,7 @@ Indonesian man, about 55 years old, deep authoritative voice, formal and slightl
 | `pak_rt_um_01` | Pagi, Farel! Rajin sekali. | Menyapa, dekat warga |
 | `pak_rt_um_02` | [suspicious] Hm. Mau ke mana kamu? | Menyapa, dekat geng |
 | `pak_rt_um_03` | [worried] Belum pulang juga? Mbahmu nyariin dari tadi. | Malam hari |
+| `pak_rt_um_04` | [friendly] Eh, Farel! Main ke mana hari ini? | Menyapa, siang dan sore |
 
 ---
 
@@ -939,3 +952,24 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_06` | [happy] Eh, Farel! Sini, mampir dulu, Le! | Bapak warga, dekat warga |
 | `warga_um_07` | [cold] Hm. Ya. | Bapak warga, dekat geng |
 | `warga_um_08` | [whispers] Itu dia anaknya. Jangan keras-keras. | Bapak warga, dekat geng |
+| `warga_um_09` | [cheerful] Cilok, cilok! Masih ngebul, Dek. Bumbu kacangnya mau banyak? | Mang Ujang, menawarkan cilok |
+| `warga_um_10` | [friendly] Wah, duitnya kurang, Dek. Nggak apa-apa, nanti balik lagi, ya. | Mang Ujang, uang kurang |
+| `warga_um_11` | [friendly] Nih, awas panas. Ditiup dulu! | Mang Ujang, menyerahkan cilok |
+| `warga_um_12` | [friendly] Baksonya, Le? Ada yang urat, ada yang halus. Kuahnya Pak De tambahin. | Pak De, menawarkan bakso |
+| `warga_um_13` | [gentle] Uangnya belum cukup, Le. Simpan dulu, besok ke sini lagi. | Pak De, uang kurang |
+| `warga_um_14` | [friendly] Mangkuknya nanti taruh di sini lagi, ya, Le. | Pak De, menyerahkan bakso |
+| `warga_um_15` | [cheerful] Telur gulung, Dek! Baru diangkat, masih renyah. | Teh Euis, menawarkan telur gulung |
+| `warga_um_16` | [apologetic] Aduh, uangnya kurang, Dek. Telur lagi mahal, nih. | Teh Euis, uang kurang |
+| `warga_um_17` | [friendly] Saosnya udah Teteh kasih. Hati-hati tusuknya, ya! | Teh Euis, menyerahkan telur gulung |
+| `warga_um_18` | [cheerful] Gulali, gulali! Yang merah jambu paling manis, Cu. | Pak Karta, menawarkan gulali |
+| `warga_um_19` | [gentle] Seratus aja, Cu. Coba cari lagi di sakumu. | Pak Karta, uang kurang |
+| `warga_um_20` | [friendly] Jangan lupa sikat gigi nanti malam, ya! | Pak Karta, menyerahkan gulali |
+| `warga_um_21` | [cheerful] Es lilin, es lilin! Habis main bola enaknya yang dingin-dingin. | Kang Asep, menawarkan es lilin |
+| `warga_um_22` | [playful] Uangnya kurang, Dek. Esnya nggak bisa diutang, keburu cair! | Kang Asep, uang kurang |
+| `warga_um_23` | [happy] Gigit ujung plastiknya, terus sedot. Mantap! | Kang Asep, menyerahkan es lilin |
+| `warga_um_24` | [cheerful] Siomay Bandung asli, Dek! Pakai kol sama kentang? | Mang Dadang, menawarkan siomay |
+| `warga_um_25` | [friendly] Belum cukup uangnya, Dek. Cari dulu kembaliannya, saya tungguin. | Mang Dadang, uang kurang |
+| `warga_um_26` | [friendly] Jeruk nipisnya udah diperas. Selamat makan! | Mang Dadang, menyerahkan siomay |
+| `warga_um_27` | [cheerful] Es krim, Dek! Dua tingkat, stroberi sama vanila. | Mas Bagus, menawarkan es krim |
+| `warga_um_28` | [friendly] Uangnya kurang, Dek. Seribu satu contong. | Mas Bagus, uang kurang |
+| `warga_um_29` | [friendly] Cepat dimakan, ya, nanti meleleh! | Mas Bagus, menyerahkan es krim |

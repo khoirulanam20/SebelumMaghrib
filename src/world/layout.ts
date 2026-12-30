@@ -30,7 +30,7 @@ export const PADDIES: Paddy[] = [
   { x0: 200, z0: -112, nx: 9, nz: 2 },
   { x0: 312, z0: -78, nx: 2, nz: 4 },
 ];
-/** Petak kosong berair: tempat kepiting. */
+/** Petak kosong berair. */
 export const isFallow = (i: number, j: number) => (i + j) % 3 === 0;
 
 /** Jalan desa di timur jembatan, lurus sampai lewat pasar. Jalan kampung ada di JALUR. */
@@ -264,12 +264,12 @@ export function paddyCell(x: number, z: number): Petak | null {
   }
   return null;
 }
-/** Petak berair tanpa padi di sawah dekat kampung: tempat kepiting. Tiap petak membawa titik-titik dasarnya. */
-export const PETAK_KEPITING: { i: number; j: number; titik: P2[] }[] = [];
+/** Petak berair tanpa padi di sawah dekat kampung. Tiap petak membawa titik-titik dasarnya. */
+export const PETAK_BERAIR: { i: number; j: number; titik: P2[] }[] = [];
 {
   const h = SAWAH[0], peta = new Map<string, P2[]>();
   for (let x = h.x0; x <= h.x1; x += 0.75) for (let z = h.z0; z <= h.z1; z += 0.75) { const c = paddyCell(x, z); if (c?.kosong && c.depth >= 1) { const key = `${c.i},${c.j}`; if (!peta.has(key)) peta.set(key, []); peta.get(key)!.push({ x, z }); } }
-  for (const [key, titik] of peta) if (titik.length > 40) { const [i, j] = key.split(',').map(Number); PETAK_KEPITING.push({ i, j, titik }); }
+  for (const [key, titik] of peta) if (titik.length > 40) { const [i, j] = key.split(',').map(Number); PETAK_BERAIR.push({ i, j, titik }); }
 }
 
 // ---------- saluran irigasi ----------

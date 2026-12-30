@@ -352,7 +352,7 @@ export function buildWorld(scene: THREE.Scene) {
   scatter(scene, [7, 0.3, 0.022, 0.13], grass, [0x7a9f48, 0x93ad58, 0x66893f, 0xa3a85c], 0.22);
 
   const rice: typeof grass = [], gold: typeof grass = [];
-  // sawah kampung: padi mengikuti petak, petak kepiting dibiarkan berair saja
+  // sawah kampung: padi mengikuti petak, petak berair dibiarkan berair saja
   for (const h of L.HAMPARAN) {
     const xs = h.map((q) => q[0]), zs = h.map((q) => q[1]);
     for (let x = Math.max(L.TERRAIN.minX, Math.min(...xs)); x <= Math.max(...xs); x += 1.1) for (let z = Math.max(L.TERRAIN.minZ, Math.min(...zs)); z <= Math.min(L.TERRAIN.maxZ, Math.max(...zs)); z += 1.1) {

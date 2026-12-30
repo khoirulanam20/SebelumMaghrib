@@ -4,6 +4,7 @@ import { model } from '../core/assets';
 import { soft } from '../core/materials';
 import type { Look, Pose } from './character';
 import { Joint, Rig } from './rig';
+import { Jari } from './tangan';
 import { canvas, paintFace, shade, texture, type Bibir, type Mood } from './wardrobe';
 
 // Warga dirakit dari bagian di warga.glb jadi SATU mesh dengan satu tekstur, supaya tiap orang cukup satu draw call.
@@ -191,9 +192,11 @@ export class Villager extends Rig {
     for (const b of bones) this.j[b.name] = new Joint(b, this.root);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, adult ? 0.86 : 0.66, 0), adult ? 1.15 : 0.95); // supaya tidak dihitung ulang dari tulang
-    if (look.skirt) { this.stride = adult ? 0.62 : 0.85; this.armOut = adult ? 0.1 : 0.12; }
+    this.dewasa = adult; if (look.skirt) { this.stride = adult ? 0.62 : 0.85; this.armOut = adult ? 0.1 : 0.12; }
     if (look.size) this.root.scale.setScalar(look.size);
   }
+  /** Jarinya dicari saat pertama kali menggenggam, karena kebanyakan warga tidak memegang apa-apa. */
+  genggam(n: 'L' | 'R', k = 1) { this.jari ??= new Jari(this.mesh, this.dewasa); super.genggam(n, k); }
   /** Hemat gambar menurut jarak ke pemain. */
   detail(d: number) { this.far = d > FAR; this.mesh.castShadow = d < 40; }
   duduk(bonceng = false) { dudukMotor(this.j, bonceng); }

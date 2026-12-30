@@ -49,7 +49,7 @@ const lembut = (u: number, a: number, b: number) => { const t = Math.max(0, Math
 /** Bagian yang sama untuk becak dan motor. */
 abstract class Berat {
   readonly root = new THREE.Group(); turun = 1; roboh: -1 | 0 | 1 = 0; batas = 0; goyah = 0; geser = v3(); cemplung = null; readonly tidur = 0; abstract readonly fisik: Fisik;
-  readonly dudukan: Dudukan = { pinggul: v3(), condong: 0, tegak: 0, goyang: 0, tengok: 0, telapak: { L: v3(), R: v3() }, jinjit: { L: 0, R: 0 }, datar: { L: 0, R: 0 }, pegang: { L: v3(), R: v3() } };
+  readonly dudukan: Dudukan = { pinggul: v3(), condong: 0, tegak: 0, goyang: 0, tengok: 0, telapak: { L: v3(), R: v3() }, jinjit: { L: 0, R: 0 }, datar: { L: 0, R: 0 }, pegang: { L: v3(), R: v3() }, kepal: 1 };
   constructor() { this.root.rotation.order = 'YXZ'; }
   jatuhkan() { /* terlalu berat untuk roboh */ }
   diamkan() { return 0; }
@@ -160,8 +160,8 @@ export class Becak extends Berat implements Tunggangan {
   }
   private gambar() { this.engkol.rotation.x = this.putar; this.pedal.forEach((p, i) => { const s = i ? -1 : 1; p.position.set(s * 0.125, ENGKOL.y + s * LENGAN * Math.cos(this.putar), ENGKOL.z + s * LENGAN * Math.sin(this.putar)); }); }
   private duduk(guncang: number, setir: number) {
-    const d = this.dudukan, s = Math.sin(this.putar), kuat = 0.4 + this.tenaga; d.pinggul.set(s * 0.016 * kuat, SADEL.y + 0.068 + guncang, SADEL.z); d.condong = 0.2 + 0.2 * this.tenaga - guncang * 2; d.goyang = Math.cos(this.putar) * 0.06 * kuat; d.tegak = 0; d.tengok = setir * 0.5;
-    SISI.forEach((n, i) => { const q = i ? -1 : 1; d.telapak[n].copy(this.pedal[i].position); d.telapak[n].y += 0.011; d.datar[n] = 0; d.jinjit[n] = 0.14 - 0.22 * q * s; this.pedal[i].rotation.x = d.jinjit[n] * 0.8; d.pegang[n].set(q * SETANG.x, SETANG.y + 0.012, SETANG.z).applyAxisAngle(THREE.Object3D.DEFAULT_UP, this.kabin.rotation.y); });
+    const d = this.dudukan, s = Math.sin(this.putar); d.gagang ??= v3(-1, 0, 0); const kuat = 0.4 + this.tenaga; d.pinggul.set(s * 0.016 * kuat, SADEL.y + 0.068 + guncang, SADEL.z); d.condong = 0.2 + 0.2 * this.tenaga - guncang * 2; d.goyang = Math.cos(this.putar) * 0.06 * kuat; d.tegak = 0; d.tengok = setir * 0.5;
+    SISI.forEach((n, i) => { const q = i ? -1 : 1; d.telapak[n].copy(this.pedal[i].position); d.telapak[n].y += 0.011; d.datar[n] = 0; d.jinjit[n] = 0.14 - 0.22 * q * s; this.pedal[i].rotation.x = d.jinjit[n] * 0.8; d.pegang[n].set(q * SETANG.x, SETANG.y, SETANG.z).applyAxisAngle(THREE.Object3D.DEFAULT_UP, this.kabin.rotation.y); });
   }
 }
 
@@ -184,12 +184,12 @@ export class Motor extends Berat implements Tunggangan {
     const v = Math.min(1.2, Math.abs(k.laju) / 14); this.mesin.atur(0.3 + 0.35 * v + 0.15 * this.gas, 0.7 + 0.6 * v + 0.14 * this.gas);
   }
   private duduk(guncang: number, belok: number) {
-    const d = this.dudukan, u = this.turun * this.turun * (3 - 2 * this.turun), z = this.root.rotation.z, G = MOTOR.gagang, P = MOTOR.pijak.depan, L = MOTOR.leher;
+    const d = this.dudukan, u = this.turun * this.turun * (3 - 2 * this.turun), z = this.root.rotation.z; d.gagang ??= v3(...MOTOR.arahGagang); const G = MOTOR.gagang, P = MOTOR.pijak.depan, L = MOTOR.leher;
     d.pinggul.set(0.085 * u, campur(JALAN.y + guncang, 0.475, u), campur(JALAN.z, 0.065, u)); d.condong = campur(0.16 + 0.1 * this.gas - guncang * 2, -0.06, u); d.goyang = 0; d.tegak = campur(-belok * 0.05, -z, u); d.tengok = this.setir * 0.6;
     SISI.forEach((n, i) => {
       const s = i ? -1 : 1; d.telapak[n].set(s * P[0], P[1] + 0.02, P[2] - 0.02); d.jinjit[n] = 0.5 * (1 - u); d.datar[n] = 0;
       if (!i) { const x = 0.3, y = -x * Math.sin(z); d.telapak.L.lerp(v3(x, y, 0.12), u); d.telapak.L.x += 0.05 * Math.sin(PI * u); d.datar.L = -z * u; }
-      d.pegang[n].set(s * G[0], G[1] + 0.012, G[2]).sub(v3(...L)).applyQuaternion(this.k!.setang).add(v3(...L));
+      d.pegang[n].set(s * G[0], G[1], G[2]).sub(v3(...L)).applyQuaternion(this.k!.setang).add(v3(...L));
     });
   }
 }

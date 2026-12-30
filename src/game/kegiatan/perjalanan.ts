@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Loop, hewan, sfx, suaraDialog } from '../../core/audio';
 import { Critter } from '../../actors/critter';
 import { wrap } from '../../actors/player';
+import { N } from '../../actors/gerak';
 import { YANTO, makeVehicle } from '../../actors/vehicles';
 import { pointBlocked, resolveCircle } from '../../world/collision';
 import { DESA, MELATI, PLACES, padaJalan, walkHeight, type P2 } from '../../world/layout';
@@ -33,7 +34,7 @@ export const ojek: Buat = (d, usai) => {
   for (let s = 3; s <= rumah; s += 1.5) titik.push(padaJalan(MELATI, s, -0.4));
   const jalur = new THREE.CatmullRomCurve3(titik.map((q) => new THREE.Vector3(q.x, 0, q.z)), false, 'centripetal'); jalur.arcLengthDivisions = 1600; const panjang = jalur.getLength();
   const motor = makeVehicle('motor', 0x2b7a5c, YANTO), { g } = motor, mesin = new Loop('motor', { ref: 5 }); d.scene.add(g);
-  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(); let u = 0, v = 0, y = 0, putar = 0, selesai = false, k = -1, kt = 0, lama = 0, bar = true, t = 0, terakhir = false, sela = 0, tahan = 0, shot = 0, gantian = 0;
+  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(), pinggang = new THREE.Vector3(); let u = 0, v = 0, y = 0, putar = 0, selesai = false, k = -1, kt = 0, lama = 0, bar = true, t = 0, terakhir = false, sela = 0, tahan = 0, shot = 0, gantian = 0;
   const dua = new Pemeran('Farel', p.char, null), dia = new Pemeran('Mas Yanto', motor.orang[0], null), titikKepala = (q: Titik, ke: THREE.Vector3) => (q === 'Farel' ? p.char : motor.orang[0]).kepala(ke); d.hud.lakon(true); dua.mood = 'senang'; dia.mood = 'senang'; let yaw: number = mulai.yaw;
   if (p.riding) p.toggleBike();
   /** Kalimat berikutnya; sesudah yang terakhir bar hitamnya hilang. */
@@ -67,7 +68,11 @@ export const ojek: Buat = (d, usai) => {
       if (!selesai && sisa < 0.5 && !bar) { selesai = true; usai(); }
     },
     akhir(dt) { p.pos.set(a.x, y, a.z); p.yaw = yaw; motor.badan.updateWorldMatrix(true, false); motor.badan.localToWorld(p.char.root.position.set(0, 0.36, -0.47)); motor.badan.getWorldQuaternion(p.char.root.quaternion); p.char.dibonceng();
-      const q = sela > 0 ? '' : OBROLAN_OJEK[k]?.[0], keras = bar && q ? mulut(t) : -1; dua.update(dt, q === 'Farel' ? keras : -1, titikKepala, bar, a, true); dia.update(dt, q === 'Mas Yanto' ? keras : -1, titikKepala, bar, a, true); if (!bar) { p.char.usaiEkspresi(); motor.orang[0].usaiEkspresi(); }
+      const q = sela > 0 ? '' : OBROLAN_OJEK[k]?.[0], keras = bar && q ? mulut(t) : -1; dua.update(dt, q === 'Farel' ? keras : -1, titikKepala, bar, a, true);
+      // kedua tangan Farel di pinggang Mas Yanto, kecuali yang sedang dipakai bicara
+      for (const [n, s, i] of [['L', 1, N.bL], ['R', -1, N.bR]] as const) { p.char.raih(n, motor.badan.localToWorld(pinggang.set(s * 0.185, 1.0, -0.2)), dua.klip === 'tunjuk' ? 1 - jepit(dua.pegas.v[i], 0, 1) : 1); p.char.genggam(n, 0.4); }
+      dia.update(dt, q === 'Mas Yanto' ? keras : -1, titikKepala, bar, a, true); for (const [n, i] of [['L', N.bL], ['R', N.bR]] as const) motor.orang[0].tahanSetang(n, dia.klip === 'telunjuk' ? 1 - jepit(dia.pegas.v[i], 0, 1) : 1);
+      if (!bar) { p.char.usaiEkspresi(); motor.orang[0].usaiEkspresi(); }
     },
     kamera(c, lihat) {
       if (bar) { // berganti bidikan tiap kalimat, dan di tiap bidikan kameranya masih bergeser pelan
@@ -140,7 +145,7 @@ export const dikejar: Buat = (d, usai) => {
 
 /** Tendangan pertama Farel: bolanya pelan, sandalnya jauh. */
 export const tendang: Buat = (d, usai) => {
-  const m = sandal(), v = new THREE.Vector3(), putar = new THREE.Vector3(); let t = -1, mendarat = false;
+  const m = sandal(d.player.char), v = new THREE.Vector3(), putar = new THREE.Vector3(); let t = -1, mendarat = false;
   m.visible = false; d.scene.add(m); d.ball.taruh(PLACES.bola.x, PLACES.bola.z);
   d.ball.saatTendang = () => {
     if (t >= 0) return; t = 0; const p = d.player, y = p.yaw; d.ball.lemah();

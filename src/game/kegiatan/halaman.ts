@@ -42,7 +42,7 @@ export const sapu: Buat = (d, usai) => {
     akhir() {
       const a = Math.sin(t * 7.5) * 0.35, k = p.char; k.bungkuk(0.32); k.lengan('L', -0.95 + a * 0.3, -0.05, -0.55, 0.85); k.lengan('R', -0.6 + a * 0.3, -0.05, -0.75, 0.85);
       // gagangnya di antara dua tangan, ujung lidinya menyentuh tanah di depan
-      k.telapak('L', kiri); k.telapak('R', alat.position).lerp(kiri, 0.5); const h = alat.position.y - p.pos.y, maju = Math.sqrt(Math.max(0.04, 0.6 - h * h)), arah = p.yaw + a * 0.8;
+      k.genggam('L'); k.genggam('R'); k.telapakTangan('L', kiri); k.telapakTangan('R', alat.position).lerp(kiri, 0.5); const h = alat.position.y - p.pos.y, maju = Math.sqrt(Math.max(0.04, 0.6 - h * h)), arah = p.yaw + a * 0.8;
       alat.quaternion.setFromUnitVectors(BAWAH, kiri.set(Math.sin(arah) * maju, -h, Math.cos(arah) * maju).normalize());
     },
     tutup() { d.hud.ukur(null); m.dispose(); (cincin.material as THREE.Material).dispose(); bersihkan(m, cincin, alat); },

@@ -2,7 +2,7 @@
 
 Tujuan: benda yang dipegang benar-benar terlihat dipegang, baju tidak robek atau tembus, dan kendaraan terlihat berisi. Gaya kartunnya tidak berubah.
 
-Status: **dianalisis 30 Desember 2026, belum dikerjakan.** Dilihat dari dekat di adegan hari 1, di atas motor, di sepeda, dan di pasar, kampung, kali, balai desa, serta malam hari.
+Status: **tahap 1 (nomor 1, 2, 3, 6) selesai 30 Desember 2026, sisanya belum.** Dilihat dari dekat di adegan hari 1, di atas motor, di sepeda, dan di pasar, kampung, kali, balai desa, serta malam hari.
 
 ## Daftar dari kamu
 
@@ -34,7 +34,7 @@ Status: **dianalisis 30 Desember 2026, belum dikerjakan.** Dilihat dari dekat di
 
 ## Urutan yang disarankan
 
-1. **Tangan dan benda** (1, 2, 3, 6). Paling sering disorot kamera, dan sekali dibuat berlaku untuk benda di hari 2 sampai 4.
+1. ✅ **Tangan dan benda** (1, 2, 3, 6). Paling sering disorot kamera, dan sekali dibuat berlaku untuk benda di hari 2 sampai 4.
 2. **Baju dan ketiak** (4, 5). Mengubah model semua tokoh, jadi dikerjakan sekaligus dan diperiksa di semua gerakan.
 3. **Mobil dan motor** (7, 8).
 4. **Kamera** (11, 12).

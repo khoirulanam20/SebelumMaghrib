@@ -42,9 +42,9 @@ const AYUN = 0.35, SUMBU = new THREE.Vector3(0, Math.cos(MOTOR.garpu), -Math.sin
 
 /** Pengendara motor: tangannya ikut setang, badannya mengimbangi tikungan dan rem, dan kepalanya menoleh. Helmnya menyatu dengan mesh warga, jadi tidak menambah perintah gambar. */
 class Penunggang extends Villager {
-  private d: Dudukan = { pinggul: new THREE.Vector3(), condong: 0.1, tegak: 0, goyang: 0, tengok: 0, telapak: { L: new THREE.Vector3(), R: new THREE.Vector3() }, jinjit: { L: 0, R: 0 }, datar: { L: 0, R: 0 }, pegang: { L: new THREE.Vector3(), R: new THREE.Vector3() } };
+  private d: Dudukan = { pinggul: new THREE.Vector3(), condong: 0.1, tegak: 0, goyang: 0, tengok: 0, telapak: { L: new THREE.Vector3(), R: new THREE.Vector3() }, jinjit: { L: 0, R: 0 }, datar: { L: 0, R: 0 }, pegang: { L: new THREE.Vector3(), R: new THREE.Vector3() }, kepal: 1 };
   private lirik = 0; private jeda = 1 + Math.random() * 3; private ukuran: number;
-  constructor(look: Look, helm: number, private bonceng: boolean) { super(look); this.ukuran = look.size ?? 1; this.pasangHelm(helm); this.dudukan = this.d; }
+  constructor(look: Look, helm: number, private bonceng: boolean) { super(look); this.ukuran = look.size ?? 1; this.pasangHelm(helm); this.dudukan = this.d; if (bonceng) this.d.kepal = 0.45; else this.d.gagang = new THREE.Vector3(...MOTOR.arahGagang); }
   /** Titik helm ditambahkan ke mesh warga dan diikat ke tulang leher. Versi jauhnya tetap ada di belakang indeks yang sama. */
   private pasangHelm(warna: number) {
     const m = this.mesh, g = m.geometry; this.root.updateMatrixWorld(true); const p = this.root.worldToLocal(this.pusatKepala(new THREE.Vector3())).toArray() as V3, h = bentukHelm([p[0], p[1], p[2]], warna);
@@ -65,7 +65,7 @@ class Penunggang extends Villager {
     d.tegak = dekati(d.tegak, k.miring * (bonceng ? 0.3 : 0.42), bonceng ? 6 : 10, dt); d.pinggul.set(k.miring * 0.05, jok[1] + 0.075 + k.naik, jok[2]).multiplyScalar(u);
     for (const s of [1, -1]) {
       const n = s > 0 ? 'L' : 'R'; d.telapak[n].set(s * pijak[0], pijak[1], pijak[2] + 0.01).multiplyScalar(u);
-      if (bonceng) d.pegang[n].set(s * 0.155, jok[1] + 0.17, MOTOR.jok.depan[2] - 0.03).multiplyScalar(u); else d.pegang[n].set(s * MOTOR.gagang[0], MOTOR.gagang[1] + 0.012, MOTOR.gagang[2]).sub(LEHER).applyQuaternion(k.setang).add(LEHER).multiplyScalar(u);
+      if (bonceng) d.pegang[n].set(s * 0.155, jok[1] + 0.17, MOTOR.jok.depan[2] - 0.03).multiplyScalar(u); else d.pegang[n].set(s * MOTOR.gagang[0], MOTOR.gagang[1], MOTOR.gagang[2]).sub(LEHER).applyQuaternion(k.setang).add(LEHER).multiplyScalar(u);
     }
     this.update(dt, 'duduk');
   }

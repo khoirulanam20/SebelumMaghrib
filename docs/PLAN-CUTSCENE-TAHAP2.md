@@ -239,7 +239,7 @@ Tombol pengembang **J** diubah menjadi daftar adegan, supaya tiap adegan bisa di
 
 **Pengenalan tombol.** Tidak ada daftar tombol di layar. Tombol baru dikenalkan sekali, saat pertama kali dibutuhkan, dan petunjuknya hilang begitu pemain melakukannya. Berlaku juga untuk permainan di hari berikutnya.
 
-Perbaikan benda di tangan, baju, dan kendaraan ada di [PLAN-VISUAL.md](PLAN-VISUAL.md).
+Perbaikan benda di tangan, baju, dan kendaraan ada di [PLAN-VISUAL.md](PLAN-VISUAL.md). Kontrol di HP ada di [PLAN-MOBILE.md](PLAN-MOBILE.md), dan kecelakaan di jalan raya ada di [PLAN-MENYEBERANG.md](PLAN-MENYEBERANG.md).
 
 ## Selesai kalau
 

@@ -10,6 +10,7 @@ import type { Hud } from '../ui/hud';
 import { GEROBAK, depanGerobak, type NamaJajan } from '../world/gerobak';
 import { diTapak, type P2 } from '../world/layout';
 import { JAM } from './hari';
+import type { Giliran, Lawan } from './sapaan';
 import { PRICE, rupiah, type GameState } from './state';
 
 // Jajanan kampung: penjual di tiap gerobak, membeli, dan Farel memakannya. Letak gerobaknya di world/gerobak.ts.
@@ -21,23 +22,23 @@ interface Jajan {
   nama: string; penjual: string; look: Look; pose?: Pose;
   /** Lama larinya lebih cepat setelah makan (detik). */
   segar: number; efek: string;
-  tawar: string; kurang: string; makasih: string;
+  tawar: string; /** Jawaban Farel atas tawarannya. */ jawab: string; kurang: string; makasih: string;
 }
 const JAJAN: Record<NamaJajan, Jajan> = {
   cilok: { nama: 'cilok', penjual: 'Mang Ujang', look: WARGA.penjualCilok, segar: 50, efek: 'Kenyal, pedas, manis. Larimu lebih cepat sebentar',
-    tawar: 'Cilok, cilok! Masih ngebul, Dek. Bumbu kacangnya mau banyak?', kurang: 'Wah, duitnya kurang, Dek. Nggak apa-apa, nanti balik lagi, ya.', makasih: 'Nih, awas panas. Ditiup dulu!' },
+    tawar: 'Cilok, cilok! Masih ngebul, Dek. Bumbu kacangnya mau banyak?', jawab: 'Satu, Mang. Bumbunya yang banyak!', kurang: 'Wah, duitnya kurang, Dek. Nggak apa-apa, nanti balik lagi, ya.', makasih: 'Nih, awas panas. Ditiup dulu!' },
   bakso: { nama: 'bakso', penjual: 'Pak De', look: WARGA.pakDe, pose: 'masak', segar: 80, efek: 'Kenyang dan hangat. Larimu lebih cepat sebentar',
-    tawar: 'Baksonya, Le? Ada yang urat, ada yang halus. Kuahnya Pak De tambahin.', kurang: 'Uangnya belum cukup, Le. Simpan dulu, besok ke sini lagi.', makasih: 'Mangkuknya nanti taruh di sini lagi, ya, Le.' },
+    tawar: 'Baksonya, Le? Ada yang urat, ada yang halus. Kuahnya Pak De tambahin.', jawab: 'Yang urat, Pak De. Kuahnya yang banyak, ya!', kurang: 'Uangnya belum cukup, Le. Simpan dulu, besok ke sini lagi.', makasih: 'Mangkuknya nanti taruh di sini lagi, ya, Le.' },
   telurGulung: { nama: 'telur gulung', penjual: 'Teh Euis', look: WARGA.penjualTelur, pose: 'masak', segar: 65, efek: 'Gurih! Larimu lebih cepat sebentar',
-    tawar: 'Telur gulung, Dek! Baru diangkat, masih renyah.', kurang: 'Aduh, uangnya kurang, Dek. Telur lagi mahal, nih.', makasih: 'Saosnya udah Teteh kasih. Hati-hati tusuknya, ya!' },
+    tawar: 'Telur gulung, Dek! Baru diangkat, masih renyah.', jawab: 'Mau satu, Teh. Saosnya jangan pedas-pedas!', kurang: 'Aduh, uangnya kurang, Dek. Telur lagi mahal, nih.', makasih: 'Saosnya udah Teteh kasih. Hati-hati tusuknya, ya!' },
   gulali: { nama: 'gulali', penjual: 'Pak Karta', look: WARGA.penjualGulali, segar: 30, efek: 'Manis banget! Larimu lebih cepat sebentar',
-    tawar: 'Gulali, gulali! Yang merah jambu paling manis, Cu.', kurang: 'Seratus aja, Cu. Coba cari lagi di sakumu.', makasih: 'Jangan lupa sikat gigi nanti malam, ya!' },
+    tawar: 'Gulali, gulali! Yang merah jambu paling manis, Cu.', jawab: 'Yang merah jambu satu, Pak!', kurang: 'Seratus aja, Cu. Coba cari lagi di sakumu.', makasih: 'Jangan lupa sikat gigi nanti malam, ya!' },
   esLilin: { nama: 'es lilin', penjual: 'Kang Asep', look: WARGA.penjualEs, segar: 60, efek: 'Segar! Larimu lebih cepat sebentar',
-    tawar: 'Es lilin, es lilin! Habis main bola enaknya yang dingin-dingin.', kurang: 'Uangnya kurang, Dek. Esnya nggak bisa diutang, keburu cair!', makasih: 'Gigit ujung plastiknya, terus sedot. Mantap!' },
+    tawar: 'Es lilin, es lilin! Habis main bola enaknya yang dingin-dingin.', jawab: 'Satu, Kang. Haus banget, nih!', kurang: 'Uangnya kurang, Dek. Esnya nggak bisa diutang, keburu cair!', makasih: 'Gigit ujung plastiknya, terus sedot. Mantap!' },
   siomay: { nama: 'siomay', penjual: 'Mang Dadang', look: WARGA.penjualSiomay, segar: 65, efek: 'Bumbu kacangnya mantap! Larimu lebih cepat sebentar',
-    tawar: 'Siomay Bandung asli, Dek! Pakai kol sama kentang?', kurang: 'Belum cukup uangnya, Dek. Cari dulu kembaliannya, saya tungguin.', makasih: 'Jeruk nipisnya udah diperas. Selamat makan!' },
+    tawar: 'Siomay Bandung asli, Dek! Pakai kol sama kentang?', jawab: 'Pakai semuanya, Mang. Pare-nya jangan!', kurang: 'Belum cukup uangnya, Dek. Cari dulu kembaliannya, saya tungguin.', makasih: 'Jeruk nipisnya udah diperas. Selamat makan!' },
   esKrim: { nama: 'es krim', penjual: 'Mas Bagus', look: WARGA.penjualEsKrim, segar: 90, efek: 'Segar! Larimu lebih cepat sebentar',
-    tawar: 'Es krim, Dek! Dua tingkat, stroberi sama vanila.', kurang: 'Uangnya kurang, Dek. Seribu satu contong.', makasih: 'Cepat dimakan, ya, nanti meleleh!' },
+    tawar: 'Es krim, Dek! Dua tingkat, stroberi sama vanila.', jawab: 'Wah, mau, Mas! Satu, ya!', kurang: 'Uangnya kurang, Dek. Seribu satu contong.', makasih: 'Cepat dimakan, ya, nanti meleleh!' },
 };
 const NAMA = Object.keys(JAJAN) as NamaJajan[];
 
@@ -87,12 +88,14 @@ const GIGIT = 1.5, SIAP = 0.45;
 const halus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const campur = (a: Lengan, b: Lengan, t: number) => a.map((v, i) => v + (b[i] - v) * t) as Lengan;
 
-interface Penjual extends P2 { c: Villager; pergi?: boolean }
+type Penjual = Lawan;
 /** Yang diperlukan dari game.ts. */
 export interface DuniaJajan {
   scene: THREE.Scene; s: GameState; hud: Hud; player: Player;
   npc: (look: Look, at: P2, yaw: number, pose?: Pose) => Penjual;
   terlihat: (q: P2) => boolean;
+  /** Mengobrol sambil jalan, tanpa kotak dialog. */
+  obrol: (nama: string, siapa: Lawan, giliran: Giliran[]) => void;
 }
 export interface TitikJajan extends P2 { r: number; label: () => string; use: () => void }
 
@@ -114,11 +117,10 @@ export class Penjaja {
     const { s, hud, player: p } = this.d, j = JAJAN[n], harga = PRICE[n], g = GEROBAK[n];
     if (this.orang[n].pergi) return hud.toast(s.hour < BUKA ? `${j.penjual} belum datang.` : `${j.penjual} sudah pulang. Besok pagi jualan lagi.`, 3);
     if (this.makanan) return hud.toast('Habiskan dulu yang di tangan');
-    p.yaw = Math.atan2(g.x - p.pos.x, g.z - p.pos.z);
-    hud.ask(j.penjual, j.tawar, [{ text: `Beli (${rupiah(harga)})`, run: () => {
-      if (s.money < harga) { sfx.fail(); return hud.say([[j.penjual, j.kurang]]); }
-      s.money -= harga; sfx.coin(); this.makan(n); hud.gumam(j.penjual, j.makasih, 4);
-    } }, { text: 'Nggak jadi' }]);
+    p.yaw = Math.atan2(g.x - p.pos.x, g.z - p.pos.z); // seluruh jual belinya lewat obrolan; menjauh sebelum membayar berarti batal
+    const cukup = s.money >= harga;
+    this.d.obrol(j.penjual, this.orang[n], [{ siapa: j.penjual, teks: j.tawar, mood: 'senang' }, { siapa: 'Farel', teks: j.jawab, mood: 'senang' },
+      cukup ? { siapa: j.penjual, teks: j.makasih, mood: 'senang', saat: () => { s.money -= harga; sfx.coin(); this.makan(n); } } : { siapa: j.penjual, teks: j.kurang, saat: () => sfx.fail() }]);
   }
   /** Farel memegang dan memakannya. Efeknya mulai terasa sejak gigitan pertama. */
   makan(n: NamaJajan) {
@@ -150,7 +152,7 @@ export class Penjaja {
     p.char.lengan('R', ...campur(TURUN, campur(wadah ? AMBIL : DEPAN, MULUT, naik * tinggi), masuk)); if (wadah) p.char.lengan('L', ...campur(TURUN, WADAH, masuk));
     const taruh = (g: THREE.Group, sisi: 'L' | 'R', rx: number, rz: number) => { p.char.root.worldToLocal(p.char.telapak(sisi, this.v)); g.position.copy(this.v); g.rotation.set(rx, 0, rz); };
     p.char.root.updateWorldMatrix(true, false);
-    if (wadah) { taruh(b.kiri, 'L', 0, 0); taruh(b.kanan, 'R', 2.8 + (-0.75 - 2.8) * naik, -0.35); } else taruh(b.kanan, 'R', 0.25 - 0.75 * naik, -0.45 * naik);
+    if (wadah) { taruh(b.kiri, 'L', 0, 0); taruh(b.kanan, 'R', 2.8 + (-0.75 - 2.8) * naik, -0.35); } else { p.char.genggam('R'); taruh(b.kanan, 'R', 0.25 - 0.75 * naik, -0.45 * naik); }
   }
 }
 

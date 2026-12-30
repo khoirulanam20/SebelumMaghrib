@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { soft } from '../../core/materials';
 import type { Player } from '../../actors/player';
+import type { Kid } from '../../actors/kid';
 import { walkHeight } from '../../world/layout';
 
 const bahan = soft({ vertexColors: true });
@@ -16,11 +17,8 @@ export function rakit(bagian: [THREE.BufferGeometry, number][]) {
 export const kotak = (w: number, h: number, d: number, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 export const silinder = (r0: number, r1: number, h: number, x = 0, y = 0, z = 0, seg = 10) => new THREE.CylinderGeometry(r1, r0, h, seg).translate(x, y, z);
 
-/** Sandal jepit biru yang terlepas dari kaki Farel. */
-export function sandal() {
-  const sol = new THREE.CapsuleGeometry(0.045, 0.1, 4, 12).rotateX(Math.PI / 2).scale(1, 0.32, 1), tali = (s: number) => new THREE.CylinderGeometry(0.008, 0.008, 0.085, 6).rotateX(1.1).rotateY(s * 0.75).translate(s * 0.022, 0.026, 0.028);
-  return rakit([[sol, 0x2f6fc4], [tali(1), 0xf4efe6], [tali(-1), 0xf4efe6]]);
-}
+/** Sandal jepit yang terlepas dari kaki Farel: bentuk dan warnanya diambil dari yang sedang dipakai. */
+export function sandal(farel: Kid) { const m = new THREE.Mesh(farel.bentukSandal(), bahan); m.castShadow = true; return m; }
 /** Seikat petasan buatan Dafa. */
 export function petasan() {
   const b: [THREE.BufferGeometry, number][] = [[-0.024, 0], [0.024, 0], [0, 0.04], [0, -0.04]].flatMap(([x, z], i): [THREE.BufferGeometry, number][] => [[silinder(0.02, 0.02, 0.13, x, 0.05, z), i % 2 ? 0xd83a2c : 0xc22f24], [silinder(0.003, 0.003, 0.05, x, 0.135, z, 5), 0x6b5a3a]]);
@@ -31,9 +29,11 @@ export function gimbot() {
   return rakit([[kotak(0.074, 0.122, 0.024), 0xb9bcc4], [kotak(0.052, 0.04, 0.003, 0, -0.028, -0.0125), 0x8d909b], [kotak(0.056, 0.006, 0.003, 0, 0.03, -0.0125), 0x8d909b], [kotak(0.058, 0.05, 0.004, 0, 0.026, 0.0125), 0x565b6e], [kotak(0.042, 0.036, 0.003, 0, 0.026, 0.0145), 0x5f6b4a], [kotak(0.024, 0.008, 0.006, -0.018, -0.022, 0.013), 0x24252b], [kotak(0.008, 0.024, 0.006, -0.018, -0.022, 0.013), 0x24252b],
     [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.012, -0.027, 0.014), 0xa02c50], [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.026, -0.018, 0.014), 0xa02c50]]);
 }
-/** Sebungkus garam, plastiknya diikat karet. */
+/** Titik di leher plastik garam yang digenggam, di atas titik nolnya. */
+export const LEHER_GARAM = 0.105;
+/** Sebungkus garam, plastiknya diikat karet. Lehernya panjang supaya masih terlihat di atas genggaman. */
 export function garam() {
-  return rakit([[new THREE.SphereGeometry(0.056, 14, 10).scale(1, 0.95, 0.8).translate(0, 0.012, 0), 0xf6f5f0], [silinder(0.012, 0.024, 0.045, 0, 0.082, 0, 8), 0xe6eaec], [silinder(0.015, 0.015, 0.01, 0, 0.068, 0, 8), 0xc8322a]]);
+  return rakit([[new THREE.SphereGeometry(0.056, 14, 10).scale(1, 0.95, 0.8).translate(0, 0.012, 0), 0xf6f5f0], [silinder(0.01, 0.024, 0.03, 0, 0.076, 0, 8), 0xe6eaec], [silinder(0.012, 0.01, 0.05, 0, 0.11, 0, 8), 0xe6eaec], [silinder(0.036, 0.012, 0.03, 0, 0.15, 0, 8), 0xf0f3f4], [silinder(0.015, 0.015, 0.01, 0, 0.068, 0, 8), 0xc8322a]]);
 }
 /** Sehelai bulu ayam, batangnya di titik nol. */
 export function helaiBulu() { return rakit([[new THREE.SphereGeometry(0.03, 8, 6).scale(0.62, 2.2, 0.14).translate(0, 0.07, 0), 0xfaf0dc], [silinder(0.0025, 0.0025, 0.05, 0, 0, 0, 5), 0xd8c49a]]); }

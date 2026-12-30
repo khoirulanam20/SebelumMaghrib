@@ -208,7 +208,7 @@ export class Mainan {
   private berayun(a: Ayunan, f: 1 | -1) {
     const q = a.pusat, yaw = wrap(q.rot + (f < 0 ? Math.PI : 0)), arah = { x: q.x, z: q.z, rot: yaw }, henti = diTapak(arah, 0, 0.36), tuju = this.dekati(henti, yaw), o = new THREE.Vector3(q.x, walkHeight(q.x, q.z), q.z), y = AYUN.atas, H = AYUN.H;
     let tahap: 'dekat' | 'naik' | 'ayun' | 'rem' | 'turun' = 'dekat', u = 0, lurus = 0, t = 0; a.dipakai = true;
-    const tali = (_: string, s: number) => new THREE.Vector3(s * (AYUN.tali - 0.004), y + 0.4, 0), pegang = (d: Dudukan) => { for (const [n, s] of SISI) d.pegang[n].copy(tali(n, s)); return d; };
+    const tali = (_: string, s: number) => new THREE.Vector3(s * (AYUN.tali - 0.004), y + 0.4, 0), pegang = (d: Dudukan) => { for (const [n, s] of SISI) d.pegang[n].copy(tali(n, s)); d.kepal = 1; return d; };
     const rem = () => { if (tahap === 'ayun') tahap = 'rem'; };
     this.mulai({
       aman: henti, label: () => (tahap === 'ayun' ? 'Turun dari ayunan' : null), tekan: rem, lepas: () => { a.dipakai = false; },
