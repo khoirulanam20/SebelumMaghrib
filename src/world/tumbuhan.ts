@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { KANVAS } from '../core/materials';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, rng, toon } from './builder';
 import { daftar } from '../render/kumpulan';
@@ -37,7 +38,7 @@ const vPita = (pita: number, t: number) => 1 - (pita + 0.1 + 0.8 * (1 - Math.abs
 
 function kanvas(n: number) { const c = document.createElement('canvas'); c.width = c.height = n; return c; }
 function teksturKulit() {
-  const N = 512, c = kanvas(N), g = c.getContext('2d')!, r = rng(5);
+  const N = 512, c = kanvas(N), g = c.getContext('2d', KANVAS)!, r = rng(5);
   const lebar = (fn: (dx: number) => void) => { for (const dx of [-N, 0, N]) fn(dx); };
   // 0: kelapa, bekas pelepah melingkar dan serat halus
   g.fillStyle = '#d6cdbf'; g.fillRect(0, 0, N, 128);
@@ -58,7 +59,7 @@ function teksturKulit() {
   return t;
 }
 function teksturDaun() {
-  const warna = kanvas(A), topeng = kanvas(A), g = warna.getContext('2d')!, m = topeng.getContext('2d')!, r = rng(17);
+  const warna = kanvas(A), topeng = kanvas(A), g = warna.getContext('2d', KANVAS)!, m = topeng.getContext('2d', KANVAS)!, r = rng(17);
   g.fillStyle = '#c9d4bd'; g.fillRect(0, 0, A, A); m.fillStyle = '#000'; m.fillRect(0, 0, A, A);
   const hijau = (l: number, kuning = 0) => `rgb(${Math.round(l * (0.9 + kuning * 0.1))},${Math.round(l)},${Math.round(l * (0.82 - kuning * 0.2))})`;
   /** Gambar bentuk di kedua kanvas; `garis` hanya di kanvas warna. */

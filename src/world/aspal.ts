@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { KANVAS } from '../core/materials';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, toon } from './builder';
 import { pita } from './jalan';
@@ -16,7 +17,7 @@ type G = CanvasRenderingContext2D;
 
 function lukis() {
   const c = document.createElement('canvas'); c.width = PX * KOLOM; c.height = PY * BARIS;
-  const g = c.getContext('2d')!;
+  const g = c.getContext('2d', KANVAS)!;
   for (let v = 0; v < RAGAM; v++) { g.save(); g.translate((v % KOLOM) * PX, Math.floor(v / KOLOM) * PY); g.beginPath(); g.rect(0, 0, PX, PY); g.clip(); satuUbin(g, v); g.restore(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
   return t;
@@ -101,7 +102,7 @@ for (let i = 1; i < garis.length; i++) { const k = 0.5 + 0.5 * Math.sin(i * 0.31
 /** Butiran halus (merah) dan bercak lebar (hijau), diulang di koordinat dunia supaya aspal tetap kasar dilihat dari dekat. */
 function butir() {
   const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
-  const g = c.getContext('2d')!, r = rng(33), img = g.createImageData(N, N), gel = (x: number, y: number, k: number, f: number) => Math.sin(((x * k) / N) * 6.2832 + f + 1.3 * Math.sin((y / N) * 6.2832 + f));
+  const g = c.getContext('2d', KANVAS)!, r = rng(33), img = g.createImageData(N, N), gel = (x: number, y: number, k: number, f: number) => Math.sin(((x * k) / N) * 6.2832 + f + 1.3 * Math.sin((y / N) * 6.2832 + f));
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4; img.data[i] = 128 + (r() - 0.5) * 90 + (r() < 0.06 ? (r() < 0.5 ? -60 : 60) : 0); img.data[i + 1] = 128 + 34 * (gel(x, y, 1, 0) * gel(y, x, 2, 2) + 0.6 * gel(x, y, 3, 4) * gel(y, x, 1, 1)) + (r() - 0.5) * 30; img.data[i + 3] = 255; }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace;
@@ -129,7 +130,7 @@ function bahanAspal() {
 /** Zebra cross dengan cat yang sudah aus, paling parah di jalur roda. Saluran hijau = tebal catnya. */
 function catZebra() {
   const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d')!, r = rng(77); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const g = c.getContext('2d', KANVAS)!, r = rng(77); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   const n = 6, lebar = W / (n * 2 - 1); for (let i = 0; i < n; i++) { g.fillStyle = `rgb(0,${205 + Math.floor(r() * 40)},0)`; g.fillRect(i * 2 * lebar, 5, lebar, H - 10); }
   // aus tipis merata, lalu goresan ban searah jalan, lalu serpihan yang lepas
   for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.35})`; const d = 1 + r() * 2.2; g.fillRect(r() * W, r() * H, d, d); }

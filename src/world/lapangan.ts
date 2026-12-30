@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { soft } from '../core/materials';
+import { KANVAS, soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
 import { tempatDuduk } from './benda';
 import type { Builder } from './builder';
@@ -23,7 +23,7 @@ export const diLapangan = (x: number, z: number) => Math.abs(x - F.x) < F.hw + 7
 
 /** Lembar tipis di atas tanah yang digambar di kanvas. `px` = piksel per meter. */
 function lembar(w: number, d: number, px: number, x: number, z: number, gambar: (g: CanvasRenderingContext2D) => void) {
-  const c = document.createElement('canvas'); c.width = w * px; c.height = d * px; const g = c.getContext('2d')!; g.scale(px, px); g.translate(w / 2, d / 2); gambar(g);
+  const c = document.createElement('canvas'); c.width = w * px; c.height = d * px; const g = c.getContext('2d', KANVAS)!; g.scale(px, px); g.translate(w / 2, d / 2); gambar(g);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), soft({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   m.position.set(x, 0.015, z); m.updateMatrixWorld(); m.receiveShadow = true; return m;
@@ -65,7 +65,7 @@ function gawang(b: Builder, s: number, jaring: number[], uv: number[]) {
   for (const q of [-2.6, 2.6]) { const z = F.z + q; jaring.push(gx, H - 0.05, z, gx, 0, z, gx + s * dalam, 0, z); uv.push(0, H / 0.9, 0, 0, dalam / 0.9, 0); }
 }
 function meshJaring(pos: number[], uv: number[]) {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!; x.strokeStyle = 'rgba(240,238,226,1)'; x.lineWidth = 3.2;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d', KANVAS)!; x.strokeStyle = 'rgba(240,238,226,1)'; x.lineWidth = 3.2;
   for (let i = 0; i < 6; i++) { const q = (i + 0.5) * (128 / 6); x.beginPath(); x.moveTo(q, 0); x.lineTo(q, 128); x.moveTo(0, q); x.lineTo(128, q); x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();

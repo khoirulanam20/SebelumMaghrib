@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { model } from '../core/assets';
-import { kacaRuang, soft, softFrom } from '../core/materials';
+import { KANVAS, kacaRuang, soft, softFrom } from '../core/materials';
 import { pakaiCollider, type Collider } from './collision';
 import { TEMPAT_DUDUK } from './benda';
 import { RANJANG, UKURAN, rakitPuskesmas } from './puskesmas';
@@ -56,7 +56,7 @@ function colliderRuang(n: NamaRuang): Collider[] {
 
 /** Papan tulisan kecil. */
 function label(teks: string, w: number, h: number, bg: string, fg: string) {
-  const c = document.createElement('canvas'), g = c.getContext('2d')!; c.height = 64; c.width = Math.round((64 * w) / h);
+  const c = document.createElement('canvas'), g = c.getContext('2d', KANVAS)!; c.height = 64; c.width = Math.round((64 * w) / h);
   g.fillStyle = bg; g.fillRect(0, 0, c.width, 64); g.fillStyle = fg; g.font = '800 44px "Baloo 2", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(teks, c.width / 2, 35, c.width - 16);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, color: 0xd8d8d8 }));

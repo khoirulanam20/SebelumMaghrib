@@ -31,7 +31,7 @@ export class Pemandu {
     if (!n.pergi && kini.d < 3 && kini.s < akhir - 3 && jarak < 25) this.s = kini.s;
     else { this.s = dekat.d < 12 ? Math.min(akhir - 1, dekat.s + 3) : 0; Object.assign(n, titikRute(this.rute, this.s)); }
     this.patuh = n.patuh; Object.assign(n, { pergi: false, patuh: true, ke: undefined, mundur: false, duduk: undefined, bicara: undefined }); n.gerak = { pose: 'diam', laju: 0 };
-    this.dia = new Pemeran(p.siapa, n.c, n); this.farel = new Pemeran('Farel', a.farel.char, null);
+    void suaraDialog.siap(p.kata.map((k) => k[2])); this.dia = new Pemeran(p.siapa, n.c, n); this.farel = new Pemeran('Farel', a.farel.char, null);
   }
   get berbicara() { return this.ucap; }
   /** `bebas` = pemain sedang bisa bergerak. Selama tidak, orangnya berdiri menunggu dan kalimatnya diulang nanti. */

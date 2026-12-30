@@ -32,6 +32,22 @@ export async function ukurHp(game: Game, renderer: THREE.WebGLRenderer, culling:
   await uji('irit, tanpa rumput', () => { balik = sembunyi((o) => !!(o as THREE.InstancedMesh).isInstancedMesh); }, () => balik());
   await uji('irit, tanpa tokoh', () => { balik = sembunyi((o) => { let s = false; o.traverse((q) => { s ||= !!(q as THREE.SkinnedMesh).isSkinnedMesh; }); return s; }); }, () => balik());
   await uji('irit, tanpa dunia', () => { dunia = false; }); dunia = true;
-  const galat = gl.getError(); grafis('rendah');
-  tulis(`shader gagal ${shaderGagal.length}  galat ${galat}  gambar terputus ${hilang}${shaderGagal.length ? `\n${shaderGagal[0].slice(0, 160)}` : ''}\nSelesai. Kirim tangkapan layar ini.`);
+  const galat = gl.getError(); grafis('rendah'); const hitam = teksturHitam(renderer, scene);
+  tulis(`shader gagal ${shaderGagal.length}  galat ${galat}  gambar terputus ${hilang}\n${hitam}${shaderGagal.length ? `\n${shaderGagal[0].slice(0, 160)}` : ''}\nSelesai. Kirim tangkapan layar ini.`);
+}
+
+/** Tekstur yang hitam, di kanvas asalnya atau hanya di kartu grafis. Diperiksa di 64 titik. */
+function teksturHitam(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
+  const gl = renderer.getContext() as WebGL2RenderingContext, semua = new Map<THREE.Texture, string>(), px = new Uint8Array(4), kanvas: string[] = [], kartu: string[] = []; let gagal = 0;
+  scene.traverse((o) => { for (const m of [(o as THREE.Mesh).material].flat()) for (const k of ['map', 'alphaMap'] as const) { const t = (m as THREE.MeshToonMaterial | undefined)?.[k]; if (t?.image && !semua.has(t)) semua.set(t, `${o.name || o.parent?.name || o.type}.${k}`); } });
+  const lama = gl.getParameter(gl.FRAMEBUFFER_BINDING), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  for (const [t, nama] of semua) {
+    const { width: w, height: h } = t.image as HTMLCanvasElement, titik = Array.from({ length: 64 }, (_, i) => [Math.floor(((i % 8) + 0.5) * w / 8), Math.floor((Math.floor(i / 8) + 0.5) * h / 8)]), ukuran = `${nama} ${w}x${h}`;
+    if (t.image instanceof HTMLCanvasElement) { const g = t.image.getContext('2d')!; if (titik.every(([x, y]) => { const d = g.getImageData(x, y, 1, 1).data; return d[0] + d[1] + d[2] < 12; })) kanvas.push(ukuran); }
+    const id = (renderer.properties.get(t) as { __webglTexture?: WebGLTexture }).__webglTexture; if (!id) continue;
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, id, 0); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { gagal++; continue; }
+    if (titik.every(([x, y]) => { gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[0] + px[1] + px[2] < 12; })) kartu.push(ukuran);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, lama); gl.deleteFramebuffer(fb);
+  return `tekstur ${semua.size}, tidak terbaca ${gagal}, hitam di kanvas ${kanvas.length} (wajarnya 2), hitam di kartu grafis ${kartu.length} (wajarnya 3)${[...kanvas, ...kartu].slice(0, 6).map((q) => `\n  ${q}`).join('')}`;
 }

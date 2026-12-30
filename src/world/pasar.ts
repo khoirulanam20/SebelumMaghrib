@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { KANVAS } from '../core/materials';
 import { Villager } from '../actors/villager';
 import { kendaraanParkir } from '../actors/vehicles';
 import type { Look, Pose } from '../actors/character';
@@ -48,7 +49,7 @@ function papan(b: Builder, teks: string, w: number, h: number, x: number, y: num
   daftarPapan.push({ teks, w, h, bg, fg, m: (b as unknown as { m: THREE.Matrix4 }).m.clone().multiply(new THREE.Matrix4().makeRotationY(rot).setPosition(x, y, z)) });
 }
 function pasangPapan(scene: THREE.Scene) {
-  const N = 2048, M = 2048, c = document.createElement('canvas'); c.width = N; c.height = M; const g = c.getContext('2d')!, r = rng(19);
+  const N = 2048, M = 2048, c = document.createElement('canvas'); c.width = N; c.height = M; const g = c.getContext('2d', KANVAS)!, r = rng(19);
   const kunci = (p: Papan) => `${p.teks}|${p.bg}|${(p.w / p.h).toFixed(1)}`, letak = new Map<string, number[]>(), pos: number[] = [], nor: number[] = [], uv: number[] = []; let x = 0, y = 0, baris = 0;
   for (const p of [...daftarPapan].sort((a, b) => b.h - a.h)) {
     const k = kunci(p); if (letak.has(k)) continue;
@@ -332,7 +333,7 @@ export function pasar(b: Builder, scene: THREE.Scene) {
   // --- pedagang: badannya diam, hanya kepala dan matanya yang bergerak; tidak digambar dari jauh ---
   const orang = ORANG.map(([look, x, z, yaw, pose]) => {
     const v = new Villager(look), peta = (v.mesh.material as THREE.MeshToonMaterial).map!, kecil = document.createElement('canvas'); kecil.width = kecil.height = 512;
-    kecil.getContext('2d')!.drawImage(peta.image as HTMLCanvasElement, 0, 0, 512, 512); peta.image = kecil; // tekstur pembantu cukup setengahnya
+    kecil.getContext('2d', KANVAS)!.drawImage(peta.image as HTMLCanvasElement, 0, 0, 512, 512); peta.image = kecil; // tekstur pembantu cukup setengahnya
     v.root.position.set(x, L.walkHeight(x, z), z); v.root.rotation.y = yaw; scene.add(v.root); v.update(0.3, pose ?? 'diam');
     b.at(x, 0, z, 0, () => b.collide(0.4, 0.4, 0, 0, 1.6)); return { v, x, z, pose: pose ?? ('diam' as Pose) };
   });

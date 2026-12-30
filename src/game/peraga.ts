@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { soft } from '../core/materials';
+import { KANVAS, soft } from '../core/materials';
 import { makeVehicle } from '../actors/vehicles';
 import { PLACES, TEMPAT, diTapak, walkHeight } from '../world/layout';
 import { helaiBulu, kotak, rakit, silinder } from './kegiatan/benda';
@@ -37,7 +37,7 @@ export class Toples {
     this.permen = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.017, 0.03, 3, 8), soft({}), 90); const o = new THREE.Object3D(), w = [0xfaf3e2, 0x7cc0e8, 0xf3b6c4].map((c) => new THREE.Color(c));
     for (let i = 0; i < 90; i++) { const a = i * 2.4, r = 0.105 * Math.sqrt(((i * 7) % 15) / 15); o.position.set(Math.cos(a) * r, 0.03 + Math.floor(i / 15) * 0.037, Math.sin(a) * r); o.rotation.set(i, i * 1.7, 0); o.updateMatrix(); this.permen.setMatrixAt(i, o.matrix); this.permen.setColorAt(i, w[i % 3]); } g.add(this.permen);
     const papan = (teks: string[], lebar: number, tinggi: number, latar: string) => {
-      const c = document.createElement('canvas'); c.width = 256; c.height = Math.round((256 * tinggi) / lebar); const k = c.getContext('2d')!; k.fillStyle = latar; k.fillRect(0, 0, c.width, c.height); k.fillStyle = '#3a241b'; k.textAlign = 'center'; k.textBaseline = 'middle';
+      const c = document.createElement('canvas'); c.width = 256; c.height = Math.round((256 * tinggi) / lebar); const k = c.getContext('2d', KANVAS)!; k.fillStyle = latar; k.fillRect(0, 0, c.width, c.height); k.fillStyle = '#3a241b'; k.textAlign = 'center'; k.textBaseline = 'middle';
       k.font = `800 ${Math.round((c.height / teks.length) * 0.62)}px "Baloo 2", sans-serif`; teks.forEach((t, i) => k.fillText(t, 128, (c.height * (i + 0.55)) / teks.length, 240)); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4;
       const m = new THREE.Group(); m.add(rakit([[kotak(lebar, tinggi, 0.012), 0x8a6844]]), new THREE.Mesh(new THREE.PlaneGeometry(lebar * 0.96, tinggi * 0.92).translate(0, 0, 0.0075), soft({ map: x }))); return m;
     };

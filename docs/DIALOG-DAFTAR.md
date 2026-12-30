@@ -11,7 +11,7 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
 | Farel | 87 | 3.467 |
-| Mbah | 50 | 2.809 |
+| Mbah | 50 | 2.825 |
 | Rangga | 50 | 2.529 |
 | Rizky | 33 | 1.559 |
 | Nabila | 31 | 1.602 |
@@ -21,7 +21,7 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
 | Pemeran tambahan | 64 | 3.212 |
-| **Total** | **401** | **19.751** |
+| **Total** | **401** | **19.767** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -46,7 +46,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_01_03` | [happy] Mbah! Farel datang! | Tiba di rumah Mbah |
 | `farel_01_04` | [nervous] Garam. Pak RT. Garam. Pak RT. Oke... ini belok mana, ya? | Nyasar mengantar garam |
 | `farel_01_05` | [scared] Eh, eh, ayamnya ngejar! MBAAAH! | Dikejar ayam |
-| `farel_01_06` | [out of breath] Permisi, Pak. Ini... garam dari Mbah. | Sampai di rumah Pak RT |
+| `farel_01_06` | [out of breath] Permisi, Pak. Ini... garam dari Mbah. | Bertemu Pak RT di balai desa |
 | `farel_01_07` | [happy] Iya, Pak. Makasih, Pak! | Pamit ke Pak RT |
 | `farel_01_08` | [curious] Mas kenal Mbahku? | Dibonceng Mas Yanto |
 | `farel_01_09` | [curious] Terus, kok aku gratis, Mas? | Dibonceng Mas Yanto |
@@ -207,7 +207,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 |---|---|---|
 | `mbah_01_01` | [warm] Walah, Le... udah gede sekarang. Sini, Mbah lihat dulu. | Menyambut Farel |
 | `mbah_01_02` | [chuckles] Mainannya mati? Ya syukur. Berarti kamu bisa lihat jalan. | Melihat Game Boy |
-| `mbah_01_03` | Tolong antar garam ini ke Pak RT, ya. Rumahnya dekat balai. | Memberi tugas |
+| `mbah_01_03` | [warmly] Tolong antar garam ini ke Pak RT, ya. Orangnya lagi di balai desa. | Memberi tugas |
 | `mbah_01_04` | [amused] Pelan-pelan aja, Le. Di sini nggak ada yang ngejar. Kecuali ayam. | Farel berangkat |
 
 ### Misi 3: Pagi di Rumah Mbah

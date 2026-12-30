@@ -30,7 +30,7 @@ export class Sapaan {
   mulai(orang: Record<string, Lawan>, giliran: Giliran[]) {
     this.tutup(); for (const [nama, n] of Object.entries(orang)) this.main.set(nama, { n, m: new Pemeran(nama, n.c, n) });
     // Farel menoleh dan melambai dulu, kecuali ia memang menyapa dengan kata
-    this.antre = [...giliran]; this.jeda = giliran[0]?.siapa === 'Farel' ? 0 : 0.45; this.farel.mood = 'senang'; if (this.bisa) this.farel.main('lambai');
+    void suaraDialog.siap(giliran.map((q) => q.teks)); this.antre = [...giliran]; this.jeda = giliran[0]?.siapa === 'Farel' ? 0 : 0.45; this.farel.mood = 'senang'; if (this.bisa) this.farel.main('lambai');
   }
   /** Radio di markas menyala sebentar. */
   nyalakanRadio() { this.sisaRadio = LAMA_RADIO; }

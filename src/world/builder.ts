@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { colliders } from './collision';
 import { material, model, partOf, type ModelName } from '../core/assets';
-import { cahaya, nightMat, soft, softFrom, type Cahaya } from '../core/materials';
+import { KANVAS, cahaya, nightMat, soft, softFrom, type Cahaya } from '../core/materials';
 import { bayanganDiam } from '../render/bayangan';
 import { daftar, susun, type Potong } from '../render/kumpulan';
 import { occluders } from '../render/occlusion';
@@ -127,7 +127,7 @@ export class Builder {
   sign(text: string, w: number, h: number, x: number, y: number, z: number, bg: string, fg: string, rotY = 0) {
     const c = document.createElement('canvas');
     c.height = 128; c.width = Math.round((128 * w) / h);
-    const g = c.getContext('2d')!;
+    const g = c.getContext('2d', KANVAS)!;
     g.fillStyle = bg; g.fillRect(0, 0, c.width, 128);
     g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(7, 7, c.width - 14, 114);
     let size = 84;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { KANVAS } from '../core/materials';
 import { Builder, rng, toon } from './builder';
 import { hemat } from '../render/kualitas';
 import { pilihVersi } from '../render/kumpulan';
@@ -21,7 +22,7 @@ const noise = (x: number, z: number) => Math.sin(x * 0.13 + Math.sin(z * 0.09) *
 /** Tekstur butiran untuk tanah: saluran merah berisi helai rumput halus, saluran hijau berisi butir tanah dan kerikil. Nilainya di sekitar abu-abu tengah. */
 function sapuan() {
   const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
-  const g = c.getContext('2d')!, r = rng(91), img = g.createImageData(N, N);
+  const g = c.getContext('2d', KANVAS)!, r = rng(91), img = g.createImageData(N, N);
   for (let i = 0; i < N * N; i++) { img.data[i * 4] = 128 + (r() - 0.5) * 26; img.data[i * 4 + 1] = 128 + (r() - 0.5) * 44; img.data[i * 4 + 2] = 0; img.data[i * 4 + 3] = 255; }
   g.putImageData(img, 0, 0);
   const ulang = (x: number, y: number, fn: (x: number, y: number) => void) => { for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) if (x + dx > -40 && x + dx < N + 40 && y + dy > -40 && y + dy < N + 40) fn(x + dx, y + dy); };

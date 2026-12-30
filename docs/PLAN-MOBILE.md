@@ -94,3 +94,5 @@ Cek di tiap tahap: Safari di iPhone 15 Pro sungguhan. Simulasi di komputer tidak
 
 - **iPhone 15 Pro:** 60 fps setelah grafis diringankan.
 - **Itel S25 (Unisoc T620, Mali-G57 satu inti):** 36 fps, dan ada gambar yang tidak muncul. Sesudah laporan ini segitiga dan kerja CPU dikurangi lagi, tetapi belum dicoba ulang di HP-nya. Penyebab gambar hilang belum diketahui. Cara mencarinya: tangkapan layar tempat yang hilang, tabel `?ukur=hp` (memuat jumlah shader yang gagal), lalu bandingkan dengan `?multi=mati`.
+- **Itel, laporan kedua:** warga, jalan raya, mobil, dan semak jadi hitam. Dugaan: isi kanvas kartu grafis hilang sebelum disalin ke tekstur. Semua kanvas tekstur sekarang dilukis di memori biasa (`KANVAS` di `src/core/materials.ts`). Belum terbukti di HP-nya; tabel `?ukur=hp` sekarang menyebut tekstur yang hitam, di kanvas atau hanya di kartu grafis.
+- **Dialog tanpa suara di Android:** rekaman baru diminta saat kalimatnya muncul, di belakang antrean sekitar 100 bunyi lain. Sekarang dimuat sebelum gilirannya, dan bunyi lain hanya tiga sekaligus.

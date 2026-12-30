@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { KANVAS } from '../core/materials';
 import { PILIHAN, type Aku } from '../game/aku';
 
 // Wajah dan pakaian digambar ke canvas, jadi pilihan baru cukup menambah fungsi gambar.
@@ -29,7 +30,7 @@ export function dandan(a: Aku): Outfit {
   };
 }
 
-export function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const; }
+export function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', KANVAS)!] as const; }
 export function texture(c: HTMLCanvasElement) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
   return t;

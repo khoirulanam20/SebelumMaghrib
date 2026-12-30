@@ -305,7 +305,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 
 [long pause]
 
-Tolong antar garam ini ke Pak RT, ya. Rumahnya dekat balai.
+[warmly] Tolong antar garam ini ke Pak RT, ya. Orangnya lagi di balai desa.
 
 [long pause]
 

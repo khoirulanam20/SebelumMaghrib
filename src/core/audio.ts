@@ -22,8 +22,6 @@ let ctx: AudioContext | null = null, utama: GainNode, efek: GainNode, suasana: G
 /** Gerbang suara dunia. Ditutup saat jeda, sedangkan bunyi menu langsung ke `efek`. */
 let gerbang: Record<Bus, GainNode>;
 const isi = new Map<string, AudioBuffer>(), terakhir = new Map<Pendek, number>(), aktif = new Set<AudioScheduledSourceNode>();
-/** Rekaman hening yang sangat pendek. */
-const HENING = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 const alamat = (nama: string) => `${import.meta.env.BASE_URL}suara/${nama}.mp3`;
 
 function nyalakan() {
@@ -36,15 +34,15 @@ function nyalakan() {
 /** Safari memberi keadaan "interrupted" sesudah pindah aplikasi atau ditelepon, dan bisa menolak bangun sebelum layar diketuk lagi. */
 function bangun() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {}); }
 addEventListener('pointerdown', nyalakan); addEventListener('keydown', nyalakan);
-// Di iPhone yang dianggap ketukan adalah saat jarinya diangkat. Pemutar adzan dan dialog juga harus pernah diputar dari ketukan, supaya boleh berbunyi sendiri sesudahnya.
+// Di iPhone yang dianggap ketukan adalah saat jarinya diangkat. Pemutar adzan juga harus pernah diputar dari ketukan, supaya boleh berbunyi sendiri sesudahnya.
 let terbuka = false;
 addEventListener('touchend', () => {
   nyalakan(); if (terbuka) return; terbuka = true;
-  for (const q of [adzan, suaraDialog]) if (q.el && !q.jalan) { if (!q.el.src) q.el.src = HENING; q.el.play().catch(() => {}); q.el.pause(); }
+  if (adzan.el && !adzan.jalan) { adzan.el.play().catch(() => {}); adzan.el.pause(); }
 }, true);
 ikuti((s) => { if (ctx) { utama.gain.value = s.volume; efek.gain.value = s.efek; suasana.gain.value = s.suasana; suaraDialog.g!.gain.value = s.dialog; } });
 // loop gambar berhenti di tab tersembunyi, jadi suara dihentikan dari sini, bukan dari game.step
-addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) void ctx.suspend(); else bangun(); adzan.sesuaikan(); suaraDialog.sesuaikan(); });
+addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) void ctx.suspend(); else bangun(); adzan.sesuaikan(); });
 
 /** Mencampur ujung rekaman ke awalnya supaya sambungannya tidak terdengar. Tepinya dibuang sedikit karena MP3 menambah hening di sana. */
 function sambung(b: AudioBuffer, detik: number) {
@@ -53,15 +51,16 @@ function sambung(b: AudioBuffer, detik: number) {
   for (let i = 0; i < f; i++) { const t = (i / f) * (Math.PI / 2); y[i] = x[tepi + i] * Math.sin(t) + x[tepi + n + i] * Math.cos(t); }
   return hasil;
 }
-/** Muat semua rekaman di latar. Yang gagal dimuat hanya tidak berbunyi. */
+/** Muat semua rekaman di latar. Yang gagal dimuat hanya tidak berbunyi. Hanya beberapa sekaligus, supaya rekaman dialog tidak ikut mengantre di belakangnya. */
 export async function muatSuara() {
   const nama = [...DAFTAR_LOOP, ...DAFTAR_PENDEK.flatMap((n) => (PENDEK[n] === 1 ? [n] : Array.from({ length: PENDEK[n] }, (_, i) => `${n}_${i + 1}`)))];
-  await Promise.all(nama.map(async (n) => {
+  const muat = async (n: string) => {
     try {
       const r = await fetch(alamat(n)); if (!r.ok) throw new Error(String(r.status));
       const b = await ctx!.decodeAudioData(await r.arrayBuffer()); isi.set(n, n in LOOP ? sambung(b, LOOP[n as Berulang]) : b);
     } catch (err) { console.warn(`Suara "${n}" gagal dimuat`, err); }
-  }));
+  };
+  await Promise.all([0, 1, 2].map(async () => { for (let n; (n = nama.shift()); ) await muat(n); }));
 }
 
 const halus = (p: AudioParam, v: number, tempo = 0.06) => p.setTargetAtTime(v, ctx!.currentTime, tempo);
@@ -141,26 +140,41 @@ export const adzan = {
   },
 };
 
-/** Rekaman dialog, dicari menurut teksnya. Hanya satu yang berbunyi; kalimat tanpa rekaman cukup terbaca. */
+/**
+ * Rekaman dialog, dicari menurut teksnya. Hanya satu yang berbunyi; kalimat tanpa rekaman cukup terbaca.
+ * Dimuat utuh lewat `siap` sebelum gilirannya. Kalau baru diminta saat kalimatnya muncul, di HP rekamannya datang setelah kalimatnya lewat.
+ */
 export const suaraDialog = {
-  el: null as HTMLAudioElement | null, g: null as GainNode | null, ukur: null as AnalyserNode | null, data: new Float32Array(512), jalan: false,
-  siapkan() {
-    const el = (this.el = new Audio()); el.onended = () => { this.jalan = false; };
-    this.g = ctx!.createGain(); this.g.gain.value = setelan.dialog; this.ukur = ctx!.createAnalyser(); this.ukur.fftSize = 512; ctx!.createMediaElementSource(el).connect(this.ukur).connect(this.g).connect(utama);
+  g: null as GainNode | null, ukur: null as AnalyserNode | null, data: new Float32Array(512), jalan: false,
+  simpanan: new Map<string, Promise<AudioBuffer | null>>(), s: null as AudioBufferSourceNode | null, b: null as AudioBuffer | null, /** Waktu mulai menurut jam audio, dan posisi terakhir saat dijeda (detik). */ sejak: 0, posisi: 0, /** Lama menunggu berkasnya (detik). */ telat: 0, giliran: 0,
+  siapkan() { this.g = ctx!.createGain(); this.g.gain.value = setelan.dialog; this.ukur = ctx!.createAnalyser(); this.ukur.fftSize = 512; this.ukur.connect(this.g).connect(utama); },
+  muat(kode: string) {
+    let p = this.simpanan.get(kode); if (p) { this.simpanan.delete(kode); this.simpanan.set(kode, p); return p; }
+    p = fetch(alamat(`dialog/${kode}`), { priority: 'high' }).then(async (r) => { if (!r.ok) throw new Error(String(r.status)); return ctx!.decodeAudioData(await r.arrayBuffer()); })
+      .catch((err) => { console.warn(`Dialog "${kode}" gagal dimuat`, err); this.simpanan.delete(kode); return null; });
+    this.simpanan.set(kode, p); if (this.simpanan.size > 60) this.simpanan.delete(this.simpanan.keys().next().value!); return p;
   },
+  /** Muat rekaman kalimat yang sebentar lagi diucapkan, urut dari yang pertama. */
+  async siap(teks: (string | undefined)[]) { for (const t of teks) { const kode = t && (REKAMAN as Record<string, string>)[t]; if (kode && ctx) await this.muat(kode); } },
   /** Mengembalikan true kalau kalimatnya punya rekaman. */
   ucap(teks: string) {
-    this.henti(); const kode = (REKAMAN as Record<string, string>)[teks]; if (!kode) return false;
-    if (this.el) { this.el.src = alamat(`dialog/${kode}`); this.jalan = true; this.sesuaikan(); } return true;
+    this.henti(); const kode = (REKAMAN as Record<string, string>)[teks]; if (!kode) return false; if (!ctx) return true;
+    const no = this.giliran, t0 = performance.now(); this.jalan = true; this.b = null; this.posisi = 0; this.telat = 0;
+    void this.muat(kode).then((b) => { if (no !== this.giliran) return; if (!b) { this.jalan = false; return; } this.b = b; this.telat = (performance.now() - t0) / 1000; this.sesuaikan(); }); return true;
   },
-  henti() { this.jalan = false; this.el?.pause(); },
+  lepas() { if (!this.s) return; this.s.onended = null; this.s.stop(); this.s.disconnect(); this.s = null; },
+  henti() { this.giliran++; this.jalan = false; this.b = null; this.lepas(); },
   /** Sisa rekaman yang sedang berbunyi (detik), atau null kalau tidak ada. */
-  sisa() { return !this.el || !this.jalan ? null : Number.isFinite(this.el.duration) ? Math.max(0, this.el.duration - this.el.currentTime) : 1; },
-  /** Panjang rekaman yang sedang dipakai, atau `lain` kalau belum diketahui. */
-  lama(lain: number) { return this.el && Number.isFinite(this.el.duration) ? this.el.duration : lain; },
+  sisa() { return !this.jalan ? null : !this.b ? 1 : Math.max(0, this.b.duration - (this.s ? ctx!.currentTime - this.sejak : this.posisi)); },
+  /** Panjang rekaman yang sedang dipakai termasuk waktu menunggunya, atau `lain` kalau belum diketahui. */
+  lama(lain: number) { return this.b ? this.b.duration + this.telat : lain; },
   /** Kerasnya suara sekarang, 0..1, untuk gerak mulut. */
   keras() { if (!this.ukur || !this.jalan) return 0; this.ukur.getFloatTimeDomainData(this.data); let q = 0; for (const v of this.data) q += v * v; return Math.min(1, Math.sqrt(q / this.data.length) * 4.5); },
-  sesuaikan() { if (!this.el || !this.jalan) return; if (dijeda || document.hidden) this.el.pause(); else this.el.play().catch(() => { this.jalan = false; }); },
+  /** Samakan dengan keadaan jeda. Di tab tersembunyi seluruh audio sudah dihentikan. */
+  sesuaikan() {
+    if (!this.jalan || !this.b) return; if (dijeda) { if (this.s) { this.posisi = ctx!.currentTime - this.sejak; this.lepas(); } return; } if (this.s) return;
+    const s = (this.s = ctx!.createBufferSource()); s.buffer = this.b; s.connect(this.ukur!); s.onended = () => { s.disconnect(); if (this.s === s) { this.s = null; this.jalan = false; } }; this.sejak = ctx!.currentTime - this.posisi; s.start(0, this.posisi);
+  },
 };
 
 type Alas = 'keras' | 'keramik' | 'tanah' | 'rumput' | 'lumpur' | 'air';

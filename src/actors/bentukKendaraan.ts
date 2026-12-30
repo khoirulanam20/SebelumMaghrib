@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { KANVAS } from '../core/materials';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Rakit, type Cat } from '../core/rakit';
 
@@ -22,7 +23,7 @@ export type Sel = keyof typeof SEL;
 let tekstur: THREE.Texture | null = null;
 export function teksturKendaraan() {
   if (tekstur) return tekstur;
-  const c = document.createElement('canvas'); c.width = c.height = LEBAR; const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, LEBAR, LEBAR); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const c = document.createElement('canvas'); c.width = c.height = LEBAR; const g = c.getContext('2d', KANVAS)!; g.fillStyle = '#fff'; g.fillRect(0, 0, LEBAR, LEBAR); g.textAlign = 'center'; g.textBaseline = 'middle';
   const sel = (n: Sel, alas: string, tinta: string, tulis: string, ukuran: number, dy = 0) => { const [x, y, w, h] = SEL[n]; g.fillStyle = alas; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = tinta; g.font = `800 ${ukuran}px "Baloo 2", sans-serif`; g.fillText(tulis, x + w / 2, y + h / 2 + 3 + dy, w - 14); };
   // pelat hitam huruf putih, masa berlakunya di baris bawah
   ['AA 2103 KB', 'AA 1987 SM', 'AA 4417 DK', 'AA 6032 BE', 'AA 3390 GN', 'AA 5508 TR'].forEach((t, i) => { const n = `pelat${i}` as Sel, [x, y, w, h] = SEL[n]; sel(n, '#17181c', '#f4f3ec', t, 37, -7); g.font = '800 17px "Baloo 2", sans-serif'; g.fillText('08 . 07', x + w / 2, y + h - 9); g.strokeStyle = '#f4f3ec'; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, w - 6, h - 6); });

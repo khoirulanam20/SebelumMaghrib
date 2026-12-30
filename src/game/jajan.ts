@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sfx } from '../core/audio';
-import { soft } from '../core/materials';
+import { KANVAS, soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
 import type { Player } from '../actors/player';
 import type { Look, Pose } from '../actors/character';
@@ -159,7 +159,7 @@ export class Penjaja {
 /** Tekstur penjual cukup setengahnya, seperti pedagang di pasar.ts. */
 function kecilkan(v: Villager) {
   const peta = (v.mesh.material as THREE.MeshToonMaterial).map!, c = document.createElement('canvas'); c.width = c.height = 512;
-  c.getContext('2d')!.drawImage(peta.image as HTMLCanvasElement, 0, 0, 512, 512); peta.image = c;
+  c.getContext('2d', KANVAS)!.drawImage(peta.image as HTMLCanvasElement, 0, 0, 512, 512); peta.image = c;
 }
 /** Terpal biru yang diselimutkan ke gerobak: tepi bawahnya bergelombang dan sedikit melebar. */
 function bentukTerpal(w: number, h: number, d: number, y: number, x: number) {

@@ -87,7 +87,7 @@ export class Hud {
   kartu(kecil: string, besar: string) { const k = $('kartu'); k.children[0].textContent = kecil; k.children[1].textContent = besar; this.kilas(k, 'on', 4200); }
   kabar(kecil: string, judul: string, isi = '') { const k = $('kabar'); [kecil, judul, isi].forEach((t, i) => (k.children[i].textContent = t)); k.style.top = `${$('quest').offsetTop + $('quest').offsetHeight + 14}px`; this.kilas(k, 'on', 4500); }
 
-  say(lines: Line[], after?: () => void) { this.lines = [...lines]; this.after = after; this.choices = null; this.render(); }
+  say(lines: Line[], after?: () => void) { this.lines = [...lines]; this.after = after; this.choices = null; this.render(); void suaraDialog.siap(lines.map((l) => l[1])); }
   ask(who: string, text: string, choices: Choice[]) { this.lines = []; this.choices = choices; this.penanya = who; this.after = undefined; this.render([who, text]); }
   private render(l: Line = this.lines[0]) {
     const d = $('dialog');

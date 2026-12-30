@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 
+/** Kanvas untuk tekstur dilukis di memori biasa, bukan di kartu grafis. Di sebagian HP Android isi kanvas kartu grafis bisa hilang sebelum sempat disalin, dan bendanya jadi hitam. */
+export const KANVAS: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 // Gradasi lembut: sisi gelap tidak pernah hitam, dan peralihannya halus seperti di gambar desain.
 const N = 64, data = new Uint8Array(N);
 for (let i = 0; i < N; i++) {

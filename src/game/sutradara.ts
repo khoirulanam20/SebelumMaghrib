@@ -108,7 +108,7 @@ export class Sutradara {
       this.letak.set(n, { x: q?.x ?? o.x, z: q?.z ?? o.z, yaw: q?.yaw ?? o.yaw, patuh: o.patuh, laju: o.laju }); o.patuh = true; o.ke = dekat && Math.hypot(o.x - q.x, o.z - q.z) > 0.15 ? { x: q.x, z: q.z } : undefined; if (dekat) o.laju = 1.6; if (dekat && !o.ke) o.yaw = q.yaw; this.main.set(n, new Pemeran(n, o.c, o));
     }
     this.dariPos.copy(camera.position); camera.getWorldDirection(V); this.dariLihat.copy(camera.position).addScaledVector(V, 3); this.dariFov = camera.fov;
-    for (const q of l.awal ?? []) this.jalankan(q); this.lanjut();
+    for (const q of l.awal ?? []) this.jalankan(q); this.lanjut(); void suaraDialog.siap([...l.babak, ...Object.values(l.cabang ?? {}).flat()].map((b) => b.teks));
   }
   /** Farel berjalan sendiri. Kalau tersangkut, ia langsung di tempatnya. */
   private jalanFarel(di: P2, laju: number) {
