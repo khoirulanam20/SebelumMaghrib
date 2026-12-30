@@ -98,3 +98,13 @@ Cek otomatis yang perlu dibuat: berdiri di zebra lalu menyeberang 200 kali tidak
 
 1. **Seberapa galak lalu lintasnya.** Saran: seperti di atas, luka hanya terjadi kalau menyeberang sembarangan.
 2. **Suara.** Tokoh barunya sopir angkot, pengendara motor, sopir mobil, dan Bu Bidan. Suara Eleven v4 yang dipakai: Redy, Josan, Razaq, dan Herna. Gantinya kalau kurang cocok: Rizud (angkot), Naufal (motor), Rony (mobil), Ibu Iis (Bu Bidan).
+
+## Bug yang dicatat, belum dikerjakan
+
+**Kendaraan warga saling tembus di jalan.** Dilaporkan pemain: kendaraan yang sedang jalan kadang bertumpuk dengan kendaraan lain. Tiga dugaan dari membaca `Traffic.update` di `src/actors/vehicles.ts`, belum dibuktikan:
+
+1. Kendaraan yang sampai di ujung jalan langsung muncul lagi di ujung satunya, tanpa melihat apakah di sana sudah ada kendaraan lain.
+2. Sopir hanya menjaga jarak dengan kendaraan yang ada di depannya. Kalau sudah terlanjur sejajar atau bertumpuk, tidak ada yang mengalah, jadi keduanya jalan terus bersama.
+3. Saat memutari Farel lewat lajur sebelah, kendaraan dari arah lawan mungkin terlambat berhenti.
+
+Perbaikannya: muncul lagi hanya kalau ujung jalannya kosong, dan yang bertumpuk dipisahkan dengan menahan yang belakang. `tools/cek-seberang.mjs` ditambah cek bahwa tidak ada dua kendaraan yang bertumpuk selama lalu lintas berjalan lama.
