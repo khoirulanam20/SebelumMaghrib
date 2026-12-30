@@ -1,3 +1,4 @@
+import { hemat } from '../render/kualitas';
 import * as THREE from 'three';
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
 import { model } from '../core/assets';
@@ -198,7 +199,7 @@ export class Villager extends Rig {
   /** Jarinya dicari saat pertama kali menggenggam, karena kebanyakan warga tidak memegang apa-apa. */
   genggam(n: 'L' | 'R', k = 1) { this.jari ??= new Jari(this.mesh, this.dewasa); super.genggam(n, k); }
   /** Hemat gambar menurut jarak ke pemain. */
-  detail(d: number) { this.far = d > FAR; this.mesh.castShadow = d < 40; }
+  detail(d: number) { this.far = d > FAR * hemat.dekat; this.mesh.castShadow = d < 40; }
   duduk(bonceng = false) { dudukMotor(this.j, bonceng); }
   /** Duduk di bangku; dipanggil tiap frame sebagai ganti `update`. */
   santai(dt: number) { this.kedip(dt); dudukBangku(this.j, this.t); }

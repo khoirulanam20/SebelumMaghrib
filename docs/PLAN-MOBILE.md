@@ -18,7 +18,7 @@ Main dalam posisi HP mendatar. Kalau HP tegak, muncul gambar HP yang diputar dan
 |---|---|
 | Kiri bawah | Joystick. Muncul di mana pun jempol kiri menyentuh, jadi tidak perlu mencari letaknya |
 | Kanan, area kosong | Geser untuk memutar kamera |
-| Kanan bawah | Satu tombol besar untuk interaksi, satu tombol kecil untuk lompat |
+| Kanan bawah | Dua tombol bulat seperti gamepad: A untuk interaksi (tulisannya di samping), B untuk lompat |
 | Kiri atas | Tugas sekarang, lalu peta kecil di bawahnya. Ketuk peta untuk membukanya penuh |
 | Kanan atas | Jam, uang, dan tombol jeda |
 
@@ -56,14 +56,15 @@ Aturan supaya terasa mudah:
 
 Sasaran: 30 gambar per detik di HP kelas menengah berumur sekitar 3 tahun, selama 15 menit tanpa melambat karena panas.
 
-- HP mulai dari grafis "rendah" lalu naik kalau kuat. Di komputer tetap mulai dari "sedang".
-- Bayangan di tingkat "rendah" sekarang mati total. Untuk HP ditambah bayangan bulat sederhana di bawah tokoh, supaya kakinya tidak tampak melayang.
+- **Selesai:** HP mulai dari grafis "rendah" dan bisa turun sendiri ke "irit". Di komputer tetap mulai dari "sedang". Yang HP-nya kuat bisa menaikkannya di Setelan.
+- **Selesai:** di kedua tingkat itu jarak pandang dipendekkan dengan kabut, benda jauh lebih cepat disederhanakan, lampu malam tidak menerangi sekitarnya, dan bayangan diganti bulatan di bawah tokoh.
+- **Alat ukur:** buka game dengan `?ukur=hp` di HP. Sekitar 45 detik kemudian muncul tabel yang menunjukkan bagian mana yang membuat lambat.
 - Suara dialog dimuat per hari, bukan semuanya di awal.
 - Saat pindah aplikasi, game dijeda dan disimpan.
 
 ## Batas dari HP sendiri
 
-- **iPhone:** Safari tidak bisa layar penuh dari halaman web. Jalan keluarnya, pemain menambahkan game ke layar utama. Suara baru bisa keluar setelah ketukan pertama, jadi tombol "Mulai" dipakai untuk itu.
+- **iPhone:** Safari tidak bisa layar penuh dari halaman web. Jalan keluarnya, pemain menambahkan game ke layar utama; ajakannya muncul di menu utama. Simpanan di ikon itu terpisah dari simpanan di Safari. Suara baru bisa keluar setelah ketukan pertama, jadi tombol "Mulai" dipakai untuk itu.
 - **Android:** layar penuh dan kunci posisi mendatar bisa langsung dari tombol "Mulai".
 
 ## Urutan kerja

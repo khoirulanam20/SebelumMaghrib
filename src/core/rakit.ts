@@ -54,14 +54,19 @@ export function bahanGerak(glsl: string) {
 
 /** Banyak benda bergerak berbentuk sama dalam satu perintah gambar. */
 export class Kawanan {
-  readonly mesh: THREE.InstancedMesh; private ragam?: THREE.InstancedBufferAttribute; private m = new THREE.Matrix4();
+  /** Letak kamera; kawanan yang semuanya jauh darinya tidak digambar. */
+  static mata = new THREE.Vector3();
+  private jauh: Float32Array; readonly mesh: THREE.InstancedMesh; private ragam?: THREE.InstancedBufferAttribute; private m = new THREE.Matrix4();
   constructor(scene: THREE.Scene, geo: THREE.BufferGeometry, mat: THREE.Material, n: number, ragam = false) {
-    this.mesh = new THREE.InstancedMesh(geo, mat, n); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true;
+    this.jauh = new Float32Array(n).fill(Infinity); this.mesh = new THREE.InstancedMesh(geo, mat, n); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true;
     if (ragam) geo.setAttribute('ragam', (this.ragam = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2)));
     // dibungkus grup supaya culling.ts tidak menganggapnya benda diam
     const g = new THREE.Group(); g.add(this.mesh); scene.add(g);
   }
   /** `o` null = disembunyikan. */
-  taruh(i: number, o: THREE.Matrix4 | null) { this.mesh.setMatrixAt(i, o ?? this.m.makeScale(0, 0, 0)); this.mesh.instanceMatrix.needsUpdate = true; }
+  taruh(i: number, o: THREE.Matrix4 | null) {
+    this.mesh.setMatrixAt(i, o ?? this.m.makeScale(0, 0, 0)); this.mesh.instanceMatrix.needsUpdate = true;
+    const e = o?.elements, p = Kawanan.mata; this.jauh[i] = e ? Math.hypot(e[12] - p.x, e[14] - p.z) : Infinity; this.mesh.visible = this.jauh.some((d) => d < 45);
+  }
   gerak(i: number, fase: number, kuat: number) { this.ragam!.setXY(i, fase, kuat); this.ragam!.needsUpdate = true; }
 }

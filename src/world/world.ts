@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder, rng, toon } from './builder';
+import { hemat } from '../render/kualitas';
 import { pilihVersi } from '../render/kumpulan';
 import * as L from './layout';
 import { colliders } from './collision';
@@ -167,7 +168,7 @@ function scatter(scene: THREE.Scene, bentuk: Parameters<typeof tuft>, pts: [numb
 }
 /** Rumput lengkap hanya di petak yang berjarak kurang dari RUMPUT_JAUH dari kamera. Lebih jauh dari `hilang`, helainya lebih kecil dari satu piksel dan tidak digambar. */
 function pilihRumput(p: THREE.Vector3) {
-  for (const h of hamparan) { const d = Math.hypot(Math.max(0, Math.abs(p.x - h.x) - PETAK / 2), Math.max(0, Math.abs(p.z - h.z) - PETAK / 2)); h.dekat.visible = d < RUMPUT_JAUH; h.jauh.visible = !h.dekat.visible && d < h.hilang; }
+  for (const h of hamparan) { const d = Math.hypot(Math.max(0, Math.abs(p.x - h.x) - PETAK / 2), Math.max(0, Math.abs(p.z - h.z) - PETAK / 2)); h.dekat.visible = d < RUMPUT_JAUH * hemat.dekat; h.jauh.visible = !h.dekat.visible && d < Math.min(h.hilang * hemat.dekat, hemat.pandang); }
 }
 
 export function buildWorld(scene: THREE.Scene) {

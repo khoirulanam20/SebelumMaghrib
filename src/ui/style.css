@@ -146,10 +146,13 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #sentuh button { position: absolute; padding: 0; border: 0; background: none; font: 800 calc(16px * var(--teks, 1))/1.15 'Baloo 2', sans-serif; color: #fff; }
 #sentuh :is(.aksi, .lompat, .jeda) { display: grid; place-items: center; background: #1b1430a6; border: 2px solid #ffffffb8; border-radius: 999px; text-shadow: 0 1px 3px #000c; }
 #sentuh button.ditekan { background: #ffffff59; }
-#sentuh .aksi { right: calc(var(--sr) + var(--tepi)); bottom: calc(max(var(--sb), 8px) + 8px); min-width: 92px; max-width: 200px; min-height: 92px; padding: 10px 16px; border: 3px solid #fff; border-radius: 46px; background: #d9382ee0; font-size: calc(18px * var(--teks, 1)); text-wrap: balance; animation: aksi .16s ease-out; }
-#sentuh .aksi.ditekan { background: #f7694f; }
+/* seperti tombol gamepad: bulat berhuruf, tulisannya di sebelah kiri dan ikut bisa diketuk */
+#sentuh .aksi { right: calc(var(--sr) + var(--tepi) + 52px); bottom: calc(max(var(--sb), 8px) + 6px); width: 60px; height: 60px; border-color: #ff8d7d; animation: aksi .16s ease-out; }
+#sentuh .aksi::before { content: 'A'; color: #ff9d8f; } #sentuh .lompat::before { content: 'B'; color: #ffd95e; } #sentuh :is(.aksi, .lompat)::before { font-size: 24px; line-height: 1; }
+#sentuh :is(.aksi, .lompat) span { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); padding: 8px 9px 8px 14px; width: max-content; max-width: 190px; text-align: right; font-size: calc(15px * var(--teks, 1)); line-height: 1.1; text-shadow: 0 1px 2px #000d, 0 0 6px #000a; }
+#sentuh .aksi.ditekan { background: #d9382ecc; }
 @keyframes aksi { from { opacity: 0; transform: scale(.8); } }
-#sentuh .lompat { right: calc(var(--sr) + var(--tepi) + 8px); bottom: calc(max(var(--sb), 8px) + 120px); width: 64px; height: 64px; font-size: 13px; }
+#sentuh .lompat { right: calc(var(--sr) + var(--tepi)); bottom: calc(max(var(--sb), 8px) + 62px); width: 54px; height: 54px; border-color: #f7c93ec0; } #sentuh .lompat span { display: none; }
 #sentuh .jeda { top: calc(max(var(--sa), 0px) + 10px); right: calc(var(--sr) + var(--tepi)); width: var(--jempol); height: var(--jempol); border-radius: 14px; }
 #sentuh .jeda::before { content: ''; width: 18px; height: 20px; border: solid #fff; border-width: 0 6px; }
 #sentuh[data-keadaan=adegan] .jeda { top: calc(max(11%, 46px) + 10px); opacity: .55; }
@@ -201,3 +204,5 @@ body:has(#hud.minimal) #sentuh .peta-kecil { display: none; }
 .sentuh #menu .cermin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-rows: minmax(0, 1fr); gap: 20px; align-items: center; padding: 8px calc(var(--sr) + 12px) max(var(--sb), 8px) calc(var(--sl) + 12px); }
 .sentuh #menu .kaca { justify-self: center; height: 100%; width: min(100%, 300px); border-width: 10px; } .sentuh #menu .putar { justify-content: space-between; padding: 0 8px; bottom: 8px; }
 .sentuh #menu .cermin .buku { justify-self: stretch; width: 100%; height: 100%; padding: 8px 12px 8px 50px; } .sentuh #menu .cermin h2 { display: none; } .sentuh #menu .cermin .gulung { flex: 1; min-height: 0; } .sentuh #menu .cermin :is(.tab, .kaki) { flex-wrap: nowrap; margin: 6px 0 0; } .sentuh #menu .cermin .buku > .atur { padding: 0; min-height: 0; } .sentuh #menu .warna { width: var(--jempol); height: var(--jempol); }
+/* ajakan memasang ke layar utama, hanya di Safari iPhone */
+#menu .judul .pasang { font-size: calc(14px * var(--teks, 1)); line-height: 1.25; background: #1b143099; border-radius: 10px; padding: 6px 12px; }

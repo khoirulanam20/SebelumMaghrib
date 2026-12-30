@@ -1,3 +1,4 @@
+import { perluDipasang } from './layarPenuh';
 import { KALENG, buka, hapus, terakhir, type Kaleng, type Simpanan } from '../core/simpan';
 import { BAWAAN, NAMA_AKSI, UKURAN_TEKS, bolehDipakai, pasangTombol, setelan, tulisanTombol, ubah, type Aksi, type Setelan } from '../core/setelan';
 import { rupiah, type GameState } from '../game/state';
@@ -75,6 +76,7 @@ export class Menu {
     isi.append(tombol('Main Baru', () => this.kaleng('baru', ini), t ? '' : 'pokok'));
     if (KALENG.some((k) => buka(k).jenis !== 'kosong')) isi.append(tombol('Pilih Kaleng', () => this.kaleng('muat', ini)));
     isi.append(tombol('Setelan', () => this.setelan(ini)), tombol('Kredit', () => this.kredit(ini)));
+    if (perluDipasang()) isi.querySelector('p')!.replaceWith(el('p', 'pasang', 'Supaya layarnya penuh: ketuk Bagikan di Safari, pilih "Tambah ke Layar Utama", lalu buka game dari ikonnya.'));
     this.tampil(isi, null);
   }
   jeda() {
@@ -206,10 +208,10 @@ export class Menu {
     const ulang = () => this.tanya('Kembalikan semua setelan ke awal? Progres ceritamu tidak terpengaruh.', 'Kembalikan', () => { ubah({ ...BAWAAN, tombol: { ...BAWAAN.tombol } }); this.setelan(balik); }, () => this.setelan(balik));
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
       el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1),
-      el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
+      el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ['irit', 'Irit'], ['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
       pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),
-      el('h3', 'hanya-tombol', 'Tombol'), el('h3', 'hanya-sentuh', 'Kontrol'), el('ul', 'hanya-sentuh', ...['Geser jempol kiri untuk jalan. Dorong sampai tepi untuk lari.', 'Geser sisi kanan layar untuk memutar kamera.', 'Ketuk layar untuk lanjut, tahan untuk melewati dialog atau adegan.', 'Ketuk peta kecil untuk membukanya, dan ketuk tugas untuk membuka Buku Tulis.'].map((t) => el('li', '', t))), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
+      el('h3', 'hanya-tombol', 'Tombol'), el('h3', 'hanya-sentuh', 'Kontrol'), el('ul', 'hanya-sentuh', ...['Geser jempol kiri untuk jalan. Dorong sampai tepi untuk lari.', 'Geser sisi kanan layar untuk memutar kamera.', 'Tombol A untuk yang tertulis di sampingnya, tombol B untuk lompat.', 'Ketuk layar untuk lanjut, tahan untuk melewati dialog atau adegan.', 'Ketuk peta kecil untuk membukanya, dan ketuk tugas untuk membuka Buku Tulis.'].map((t) => el('li', '', t))), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
   }
   private kredit(balik: () => void) {
     this.tampil(this.halaman('Kredit', balik, el('p', '', 'Sebelum Magrib, prototipe kampung.'), el('p', '', 'Dibuat dengan Three.js. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.'), el('p', '', 'Efek suara dibuat dengan ElevenLabs. Rekaman adzan oleh 3bagbrew di Freesound, lisensi CC0.')), balik);

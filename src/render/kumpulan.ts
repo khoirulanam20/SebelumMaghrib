@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { nightMat } from '../core/materials';
 import { LAYER_BAYANGAN } from './bayangan';
+import { hemat } from './kualitas';
 
 /** Satu potong model: geometri aslinya dipakai bersama, letaknya sendiri-sendiri. */
 export interface Potong { geo: THREE.BufferGeometry; mat: THREE.Material; m: THREE.Matrix4; warna?: THREE.Color }
@@ -43,8 +44,9 @@ function terapkan(b: Benda) {
 /** Pilih versi dekat atau jauh menurut posisi kamera. */
 export function pilihVersi(p: THREE.Vector3) {
   for (const b of benda) {
-    if (b.batas === Infinity && b.hilang === Infinity) continue;
-    const d = Math.hypot(p.x - b.x, p.z - b.z), t = d < b.batas - (b.tampil === 'dekat' ? 0 : SELA) ? 'dekat' : b.jauh.length && d < b.hilang - (b.tampil === 'tidak' ? SELA : 0) ? 'jauh' : 'tidak';
+    if (b.batas === Infinity && b.hilang === Infinity && !hemat.aktif && b.tampil === 'dekat') continue;
+    const d = Math.hypot(p.x - b.x, p.z - b.z), hilang = Math.min(b.hilang, hemat.pandang + b.bola.radius) - (b.tampil === 'tidak' ? SELA : 0); // yang lewat jarak pandang sudah tertutup kabut
+    const t = d < hilang && d < b.batas * hemat.dekat - (b.tampil === 'dekat' ? 0 : SELA) ? 'dekat' : b.jauh.length && d < hilang ? 'jauh' : 'tidak';
     if (t !== b.tampil) { b.tampil = t; terapkan(b); }
   }
 }

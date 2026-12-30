@@ -21,7 +21,7 @@ const ISI_SENTUH: Record<Pelajaran, [tombol: string, kata: string][]> = {
   jalan: [['Jempol kiri', 'geser untuk jalan']],
   kamera: [['Sisi kanan', 'geser untuk lihat sekitar']],
   lari: [['Dorong penuh', 'untuk lari']],
-  lompat: [['Lompat', 'untuk keluar dari selokan']],
+  lompat: [['B', 'untuk lompat keluar dari selokan']],
   peta: [['Ketuk peta', 'untuk membukanya']],
   buku: [['Ketuk tugas', 'untuk membuka Buku Tulis']],
 };

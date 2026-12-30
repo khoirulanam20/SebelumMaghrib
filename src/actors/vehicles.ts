@@ -1,3 +1,4 @@
+import { hemat } from '../render/kualitas';
 import * as THREE from 'three';
 import { nightMat, soft } from '../core/materials';
 import { Villager } from './villager';
@@ -232,7 +233,7 @@ export class Traffic {
       const liuk = c.motor ? 0.24 : 0.05, w = c.motor ? 0.11 : 0.05, x = asal + c.dir * S.geser + liuk * Math.sin(c.u * w + c.fase), serong = liuk * w * Math.cos(c.u * w + c.fase) + S.miring;
       const t = titikPada(LINTASAN, c.u), nx = -t.az, nz = t.ax, px = t.x + nx * x, pz = t.z + nz * x, jauh = p ? Math.hypot(px - p.x, pz - p.z) : 999, yaw = Math.atan2((t.ax + nx * serong) * c.dir, (t.az + nz * serong) * c.dir);
       if (c.yaw === null) { c.k.mulai(); c.putar = 0; } else if (dt > 0) c.putar = dekati(c.putar, jepit(putaran(yaw - c.yaw) / dt, -2, 2), 8, dt); c.yaw = yaw;
-      g.position.set(px, tinggiJalan(t.x), pz); if (jauh > 80 && !kosong) c.hilang = false; g.visible = !c.hilang && (jauh < 170 || !p); g.rotation.y = yaw;
+      g.position.set(px, tinggiJalan(t.x), pz); if (jauh > 80 && !kosong) c.hilang = false; g.visible = !c.hilang && (jauh < Math.min(170, hemat.pandang) || !p); g.rotation.y = yaw;
       if (g.visible) {
         const arah = p ? putaran(Math.atan2(p.x - px, p.z - pz) - yaw) : 9; for (const v of c.k.orang) v.detail(jauh);
         c.k.maju(dt, S.v, { putar: c.putar, lubang: jauh < 60 ? (lx, lz) => lubangJalan(c.u + lz * c.dir, x - lx * c.dir) : undefined, lihat: c.motor && jauh < 11 && Math.abs(arah) < 1.6 ? jepit(arah, -0.9, 0.9) : null, jauh: jauh > 60 && dt > 0 });

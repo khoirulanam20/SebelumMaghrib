@@ -1,14 +1,18 @@
 /** Tingkat kualitas grafis. Tanpa Three.js. */
-export type Tingkat = 'rendah' | 'sedang' | 'tinggi';
-/** `pendar` = tinggi gambar pendar dalam piksel, `bayangan` = ukuran peta bayangan; 0 berarti mati. */
-export interface Kualitas { efek: boolean; pendar: number; bayangan: number; rasioPiksel: number }
+export type Tingkat = 'irit' | 'rendah' | 'sedang' | 'tinggi';
+/** `pendar` = tinggi gambar pendar dalam piksel, `bayangan` = ukuran peta bayangan; 0 berarti mati. `pandang` = jarak pandang dalam meter; di atas nol berarti hemat: kabut lebih dekat, benda jauh lebih cepat disederhanakan, lampu malam tidak menerangi sekitarnya. */
+export interface Kualitas { efek: boolean; pendar: number; bayangan: number; rasioPiksel: number; pandang: number }
 
 export const KUALITAS: Record<Tingkat, Kualitas> = {
-  rendah: { efek: false, pendar: 0, bayangan: 0, rasioPiksel: 1 },
-  sedang: { efek: true, pendar: 270, bayangan: 2048, rasioPiksel: 1.75 },
-  tinggi: { efek: true, pendar: 540, bayangan: 2048, rasioPiksel: 1.75 },
+  irit: { efek: false, pendar: 0, bayangan: 0, rasioPiksel: 1, pandang: 90 },
+  rendah: { efek: false, pendar: 0, bayangan: 0, rasioPiksel: 1.4, pandang: 150 },
+  sedang: { efek: true, pendar: 270, bayangan: 2048, rasioPiksel: 1.75, pandang: 0 },
+  tinggi: { efek: true, pendar: 540, bayangan: 2048, rasioPiksel: 1.75, pandang: 0 },
 };
-const URUT: Tingkat[] = ['rendah', 'sedang', 'tinggi'];
+/** Keadaan hemat yang sedang berlaku. `dekat` = pengali jarak pergantian ke versi sederhana. */
+export const hemat = { aktif: false, pandang: Infinity, dekat: 1 };
+export function aturHemat(pandang: number) { hemat.aktif = pandang > 0; hemat.pandang = pandang || Infinity; hemat.dekat = pandang ? 0.55 : 1; }
+const URUT: Tingkat[] = ['irit', 'rendah', 'sedang', 'tinggi'];
 export const bacaTingkat = (s: string | null) => URUT.find((t) => t === s);
 
 const JENDELA = 5, LAMBAT = 1 / 40;

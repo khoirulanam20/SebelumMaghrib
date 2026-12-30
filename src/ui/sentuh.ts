@@ -28,10 +28,10 @@ export class Sentuh {
 
   /** `saatTegak` dipanggil saat HP mulai atau selesai dipegang tegak. */
   constructor(private input: Input, private hud: Hud, private saatTegak: (ya: boolean) => void) {
-    const tombol = (aksi: Aksi, kelas: string, nama: string, tulisan = '') => { const b = el('button', kelas, tulisan); b.type = 'button'; b.tabIndex = -1; b.dataset.aksi = aksi; b.setAttribute('aria-label', nama); this.akar.append(b); return b; };
+    const tombol = (aksi: Aksi, kelas: string, nama: string, tulisan = '') => { const b = el('button', kelas, ...(tulisan ? [el('span', '', tulisan)] : [])); b.type = 'button'; b.tabIndex = -1; b.dataset.aksi = aksi; b.setAttribute('aria-label', nama); this.akar.append(b); return b; };
     this.akar.id = 'sentuh'; this.akar.dataset.keadaan = 'mati'; this.putarHP.id = 'putar-hp'; this.putarHP.hidden = true; this.alas.hidden = true; this.akar.append(this.alas);
     tombol('buku', 'buku-tugas', 'Buku Tulis'); tombol('peta', 'peta-kecil', 'Buka peta'); tombol('jeda', 'jeda', 'Jeda');
-    this.lompat = tombol('lompat', 'lompat', 'Lompat', 'Lompat'); this.aksi = tombol('interaksi', 'aksi', '');
+    this.lompat = tombol('lompat', 'lompat', 'Lompat', 'Lompat'); this.aksi = tombol('interaksi', 'aksi', '', ' ');
     document.getElementById('hud')!.before(this.akar); document.body.append(this.putarHP); // di bawah HUD, supaya pilihan dialog tetap bisa diketuk
 
     const milikku = (e: Event) => e.target instanceof Node && (this.akar.contains(e.target) || (e.target as Element).id === 'game');
@@ -79,7 +79,7 @@ export class Sentuh {
 
     const j = kini === 'main' ? this.ada('jalan') : null; input.memutar = kini === 'main' && !!this.ada('kamera');
     this.alas.hidden = !j; if (j) this.dorong(j); else input.tongkat = { x: 0, y: 0, lari: false };
-    this.aksi.hidden = kini !== 'main' || !hud.tawaran; if (hud.tawaran && this.aksi.textContent !== hud.tawaran) { this.aksi.textContent = hud.tawaran; this.aksi.setAttribute('aria-label', hud.tawaran); }
+    this.aksi.hidden = kini !== 'main' || !hud.tawaran; if (hud.tawaran && this.aksi.textContent !== hud.tawaran) { this.aksi.firstElementChild!.textContent = hud.tawaran; this.aksi.setAttribute('aria-label', hud.tawaran); }
     this.lompat.hidden = kini !== 'main' || !bisaLompat;
     if (kini === 'dialog') {
       const q = this.ada('ketuk'); if (q) q.lama += dt; const isi = q && hud.berkalimat ? Math.max(0, q.lama - KETUK) / (TAHAN - KETUK) : 0; hud.lewati(Math.min(1, isi));

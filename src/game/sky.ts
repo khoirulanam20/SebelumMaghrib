@@ -43,6 +43,8 @@ export class Sky {
     scene.add(this.sun, this.sun.target, this.hemi, this.dome);
     for (const [x, y, z] of [[PLACES.warung.x, 2.6, PLACES.warung.z], [-22, 2.6, -37], [262, 3.2, -30], [244, 2.6, -47], [282, 2.6, -53]]) { const l = new THREE.PointLight(0xffdca0, 0, 26, 1.4); l.position.set(x, y, z); scene.add(l); this.lamps.push(l); }
   }
+  /** Jarak pandang dalam meter untuk tingkat hemat; 0 = penuh. */
+  pandang(n: number) { const f = this.scene.fog as THREE.Fog; f.near = n ? n * 0.4 : 110; f.far = n || 520; for (const l of this.lamps) l.visible = !n; }
   /** Ukuran peta bayangan; 0 mematikan bayangan. */
   bayangan(n: number) {
     const s = this.sun.shadow; this.sun.castShadow = n > 0;
