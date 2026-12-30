@@ -3,8 +3,10 @@ import '@fontsource/baloo-2/800.css';
 import * as THREE from 'three';
 import { Game } from './game/game';
 import { loadAssets } from './core/assets';
-import { MUTU, ikuti, setelan } from './core/setelan';
+import { ikuti } from './core/setelan';
 import { Culling } from './render/culling';
+import { Efek } from './render/efek';
+import { KUALITAS, Penjaga, bacaTingkat, type Tingkat } from './render/kualitas';
 import { penghitungFps } from './ui/fps';
 
 const loading = document.getElementById('loading')!, bar = loading.querySelector('i')!;
@@ -14,7 +16,7 @@ await Promise.all([loadAssets((t) => (bar.style.width = `${t * 100}%`)), ...['60
   loading.querySelector('p')!.textContent = 'Gagal memuat game. Coba muat ulang halaman ini.';
   throw err;
 });
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', outputBufferType: THREE.HalfFloatType });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const query = new URLSearchParams(location.search);
@@ -25,19 +27,27 @@ if (import.meta.env.DEV && query.has('pratinjau')) {
 
 function start() {
   const game = new Game(canvas), culling = new Culling(game.scene, game.sky.sun, [game.player.char.root, game.player.bike.root]);
+  const efek = new Efek(renderer), uji = bacaTingkat(query.get('grafis')); let tingkat: Tingkat = 'sedang', penjaga: Penjaga | null = null, dipilih = '';
   const resize = () => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, MUTU[setelan.grafis].piksel)); renderer.setSize(innerWidth, innerHeight, false);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, KUALITAS[tingkat].rasioPiksel)); renderer.setSize(innerWidth, innerHeight, false);
     game.camera.aspect = innerWidth / innerHeight; game.camera.updateProjectionMatrix();
   };
+  const grafis = (t: Tingkat) => { const k = KUALITAS[(tingkat = t)]; efek.pasang(k.efek, k.pendar); game.sky.pendar = k.pendar > 0; game.sky.bayangan(k.bayangan); resize(); };
   addEventListener('resize', resize);
-  let grafis = ''; ikuti((s) => { if (s.grafis !== grafis) { grafis = s.grafis; game.sky.bayangan(MUTU[s.grafis].bayangan); resize(); } });
+  // ?grafis= untuk pengujian menang atas setelan. Penjaga tidak mengubah setelan, jadi pilihan pemain tetap tersimpan.
+  if (uji) grafis(uji);
+  else ikuti((s) => {
+    if (s.grafis === dipilih) return;
+    dipilih = s.grafis; penjaga = s.grafis === 'otomatis' ? new Penjaga(grafis) : null; grafis(s.grafis === 'otomatis' ? 'sedang' : s.grafis);
+  });
   let last = performance.now(); const fps = penghitungFps();
   renderer.setAnimationLoop((now) => {
-    game.step(Math.min(0.05, Math.max(0.001, (now - last) / 1000))); last = now; fps(now);
-    culling.update(game.camera); renderer.render(game.scene, game.camera);
+    const dt = (now - last) / 1000; last = now;
+    game.step(Math.min(0.05, Math.max(0.001, dt))); fps(now); if (document.hasFocus()) penjaga?.catat(dt, tingkat); // browser memperlambat jendela yang tidak aktif
+    efek.update(game.s.hour); culling.update(game.camera); renderer.render(game.scene, game.camera);
   });
   if (import.meta.env.DEV) {
-    Object.assign(window, { game, renderer, culling }); culling.enabled = query.get('occlusion') !== 'mati';
+    Object.assign(window, { game, renderer, culling, efek, grafis }); culling.enabled = query.get('occlusion') !== 'mati';
     if (query.has('ukur') || query.get('occlusion') === 'lihat') void import('./dev/ukur').then((m) => m.ukur(game, renderer, culling, query));
   }
   loading.remove();

@@ -20,7 +20,8 @@ const SIMPAN_TIAP = 60; // detik
 const SAMPAI = 4; // penanda peta hilang kalau pemain sudah sedekat ini (m)
 interface Spot { x: number; z: number; r: number; label: () => string | null; use: () => void }
 interface Npc { c: Villager; x: number; z: number; yaw: number; pose: Pose; path?: P2[]; i: number; wait: number }
-const GAME_MIN_PER_SEC = 1;
+/** Sama dengan RDR 2: satu hari 48 menit, jadi satu jam di game = 2 menit sungguhan. */
+const GAME_MIN_PER_SEC = 24 / 48;
 
 
 export class Game implements Tuan {

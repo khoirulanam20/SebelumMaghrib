@@ -163,7 +163,7 @@ export function pusat(b: Builder) {
     k.G.di(() => {
       // kaca lebar, dari luar terlihat deretan layar
       b.box(3.4, 1.6, 0.08, 1, k.y0 + 0.85, k.z1 + 0.02, 0xf3ead6); b.box(3.2, 1.4, 0.1, 1, k.y0 + 0.95, k.z1 + 0.04, 0x2a3f5c);
-      for (let i = 0; i < 4; i++) b.light(0.5, 0.36, 0.02, -0.2 + i * 0.8, k.y0 + 1.25, k.z1 + 0.1, 0x7fd8ff);
+      for (let i = 0; i < 4; i++) b.light(0.5, 0.36, 0.02, -0.2 + i * 0.8, k.y0 + 1.25, k.z1 + 0.1, 0x7fd8ff, 'layar');
       b.sign('Rp2.000 / JAM', 1.9, 0.34, 1, k.y0 + 0.42, k.z1 + 0.08, '#f4c542', '#1f3a6b');
       // parabola di atap
       b.cyl(0.04, 0.04, 1.1, k.w / 2 - 0.8, k.y0 + k.H + 1.1, -0.6, 0x8d9299, 5); b.add(new THREE.SphereGeometry(0.7, 12, 5, 0, 6.2832, 0, 0.9), 0xdfe3e6, k.w / 2 - 0.8, k.y0 + k.H + 2.75, -0.6, [2.5, 0, 0.3]);
@@ -178,7 +178,7 @@ export function pusat(b: Builder) {
     k.G.di(() => {
       // kursi goyang, lampu minyak, dan sangkar burung
       const x = -2, z = k.z1 + 1; b.box(0.6, 0.06, 0.55, x, k.y0 + 0.42, z, 0x6b4226); b.box(0.6, 0.75, 0.06, x, k.y0 + 0.42, z - 0.27, 0x6b4226, [-0.18, 0, 0]); for (const s of [-0.27, 0.27]) b.box(0.05, 0.05, 0.95, x + s, k.y0 + 0.02, z, 0x6b4226);
-      b.cyl(0.07, 0.05, 0.16, 2.6, k.y0 + 2.2, k.zt - 0.3, 0x8d6b2c, 6); b.light(0.07, 0.12, 0.07, 2.6, k.y0 + 2.36, k.zt - 0.3, 0xffc36b);
+      b.cyl(0.07, 0.05, 0.16, 2.6, k.y0 + 2.2, k.zt - 0.3, 0x8d6b2c, 6); b.light(0.07, 0.12, 0.07, 2.6, k.y0 + 2.36, k.zt - 0.3, 0xffc36b, 'api');
       b.cyl(0.2, 0.2, 0.34, 0.9, k.y0 + 2.1, k.zt - 0.2, 0xc9a84e, 8); b.cyl(0.02, 0.2, 0.14, 0.9, k.y0 + 2.44, k.zt - 0.2, 0xc9a84e, 8);
       // pagar bambu yang sudah miring
       for (let i = -6; i <= 6; i++) if (Math.abs(i) > 1 && bebas(t, i * 0.9, t.d / 2 + 2.6, 0.2)) b.box(0.07, 0.95 + (i % 3) * 0.08, 0.07, i * 0.9, 0, t.d / 2 + 2.6, 0xc9a84e, [0, 0, ((i * 7) % 5) * 0.03 - 0.06]);

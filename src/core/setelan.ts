@@ -1,6 +1,9 @@
+import { KUALITAS, type Tingkat } from '../render/kualitas';
+
 // Setelan pemain, disimpan terpisah dari progres supaya berlaku untuk semua kaleng.
 export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'interaksi' | 'putarKiri' | 'putarKanan' | 'peta' | 'jeda';
-export type Grafis = 'rendah' | 'sedang' | 'tinggi';
+/** Otomatis = mulai dari sedang, lalu turun sendiri kalau game lambat. */
+export type Grafis = 'otomatis' | Tingkat;
 export interface Setelan {
   volume: number; efek: number;
   grafis: Grafis;
@@ -13,11 +16,8 @@ export const NAMA_AKSI: Record<Aksi, string> = {
   interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', peta: 'Peta', jeda: 'Jeda',
 };
 export const BAWAAN: Setelan = {
-  volume: 0.8, efek: 1, grafis: 'tinggi', sensitivitas: 1, balikY: false, teks: 1, hud: 'lengkap', fps: true,
+  volume: 0.8, efek: 1, grafis: 'otomatis', sensitivitas: 1, balikY: false, teks: 1, hud: 'lengkap', fps: true,
   tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', jeda: 'KeyP' },
-};
-export const MUTU: Record<Grafis, { piksel: number; bayangan: number }> = {
-  rendah: { piksel: 1, bayangan: 0 }, sedang: { piksel: 1.25, bayangan: 1024 }, tinggi: { piksel: 1.75, bayangan: 2048 },
 };
 export const UKURAN_TEKS = [1, 1.15, 1.3];
 
@@ -33,7 +33,7 @@ function baca(): Setelan {
   if (!d || typeof d !== 'object') return s;
   const angka = (v: unknown, lama: number, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : lama);
   s.volume = angka(d.volume, s.volume, 0, 1); s.efek = angka(d.efek, s.efek, 0, 1); s.sensitivitas = angka(d.sensitivitas, s.sensitivitas, 0.2, 3);
-  if (typeof d.grafis === 'string' && Object.hasOwn(MUTU, d.grafis)) s.grafis = d.grafis;
+  if (typeof d.grafis === 'string' && (d.grafis === 'otomatis' || Object.hasOwn(KUALITAS, d.grafis))) s.grafis = d.grafis;
   if (UKURAN_TEKS.includes(d.teks!)) s.teks = d.teks!;
   if (d.hud === 'minimal') s.hud = d.hud;
   s.balikY = d.balikY === true; if (typeof d.fps === 'boolean') s.fps = d.fps;

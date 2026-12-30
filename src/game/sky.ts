@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { nightMat } from '../core/materials';
+import { aturCahaya } from '../core/materials';
+import { PLACES } from '../world/layout';
 
 const KEY: [number, number, number, number, number, number][] = [
   // jam, langit atas, langit bawah, matahari, kuat matahari, ambient
@@ -8,20 +9,35 @@ const KEY: [number, number, number, number, number, number][] = [
 ];
 export class Sky {
   sun = new THREE.DirectionalLight(0xffffff, 2.6); private hemi = new THREE.HemisphereLight(0xffffff, 0xb7c08a, 1.7);
-  private u = { top: { value: new THREE.Color() }, bot: { value: new THREE.Color() } };
+  private u = {
+    top: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, arah: { value: new THREE.Vector3(0, 1, 0) }, surya: { value: new THREE.Color() },
+    bulan: { value: new THREE.Vector3(-0.2, 0.42, 0.88).normalize() }, malam: { value: 0 },
+  };
+  /** Efek layar aktif, jadi benda bercahaya boleh lebih terang dari putih. */
+  pendar = false;
   private dome: THREE.Mesh; private lamps: THREE.PointLight[] = [];
-  constructor(private scene: THREE.Scene, private w: { glowMat: THREE.MeshBasicMaterial; cloudMat: THREE.MeshBasicMaterial; mountainMats: THREE.MeshBasicMaterial[] }) {
+  constructor(private scene: THREE.Scene, private w: { cloudMat: THREE.MeshBasicMaterial; mountainMats: THREE.MeshBasicMaterial[] }) {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.09;
     Object.assign(this.sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 220 });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(850, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.u,
-      vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ gl_FragColor = vec4(mix(bot, top, smoothstep(-.02,.5,h)),1.);\n#include <colorspace_fragment>\n}',
+      vertexShader: 'varying vec3 vArah; void main(){ vArah = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      // alpha di atas 1 = berpendar, sama seperti bahan bercahaya di materials.ts
+      fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 arah; uniform vec3 surya; uniform vec3 bulan; uniform float malam; varying vec3 vArah;
+        void main(){
+          vec3 d = normalize(vArah); float s = dot(d, arah), b = dot(d, bulan), ufuk = smoothstep(-.005, .01, d.y);
+          float piring = smoothstep(.99845, .99865, s) * ufuk, purnama = smoothstep(.99905, .99918, b) * malam;
+          vec3 c = mix(bot, top, smoothstep(-.02, .5, d.y));
+          c += surya * (pow(max(s, 0.), 350.) * .3 + pow(max(s, 0.), 24.) * .12) * ufuk + vec3(.5, .6, .9) * pow(max(b, 0.), 500.) * .25 * malam;
+          c = mix(c, surya * 1.25, piring); c = mix(c, vec3(.95, .96, .88), purnama);
+          gl_FragColor = vec4(c, 1. + piring * 1.4 + purnama * .5);
+          #include <colorspace_fragment>
+        }`,
     }));
     this.dome.renderOrder = -1;
     scene.fog = new THREE.Fog(0xffffff, 110, 520);
     scene.add(this.sun, this.sun.target, this.hemi, this.dome);
-    for (const [x, y, z] of [[-5, 2.6, -8], [-22, 2.6, -37], [262, 7.5, -36], [246, 5, -44], [280, 5, -44]]) { const l = new THREE.PointLight(0xffdca0, 0, 26, 1.4); l.position.set(x, y, z); scene.add(l); this.lamps.push(l); }
+    for (const [x, y, z] of [[PLACES.warung.x, 2.6, PLACES.warung.z], [-22, 2.6, -37], [262, 7.5, -36], [246, 5, -44], [280, 5, -44]]) { const l = new THREE.PointLight(0xffdca0, 0, 26, 1.4); l.position.set(x, y, z); scene.add(l); this.lamps.push(l); }
   }
   /** Ukuran peta bayangan; 0 mematikan bayangan. */
   bayangan(n: number) {
@@ -39,7 +55,9 @@ export class Sky {
     const px = Math.round(p.x * 4) / 4, pz = Math.round(p.z * 4) / 4;
     this.sun.target.position.set(px, 0, pz); this.sun.position.set(px + Math.cos(ang) * 80, 28 + Math.sin(ang) * 65, pz + 38);
     this.dome.position.set(p.x, 0, p.z);
-    this.w.glowMat.color.setScalar(0.72 + night * 0.4); nightMat.color.setScalar(night * 0.85); nightMat.visible = night > 0.02;
+    aturCahaya(night, this.pendar, performance.now() / 1000);
+    // matahari yang terlihat lebih rendah dari sumber cahayanya, supaya sempat tampak sebelum terbenam; arah mendatarnya sama dengan bayangan
+    this.u.arah.value.set(Math.cos(ang) * 80, day ? Math.sin(ang) * 70 - 4 : -80, 38).normalize(); this.u.surya.value.copy(this.sun.color); this.u.malam.value = Math.max(0, night * 2 - 1);
     this.w.cloudMat.color.set(0xffffff).lerp(this.u.bot.value, 0.15 + night * 0.65);
     this.w.mountainMats.forEach((m, k) => m.color.set(k ? 0xa9cbe2 : 0x8fb7d6).lerp(this.u.bot.value, 0.15 + k * 0.2).multiplyScalar(1 - night * 0.45));
     this.hemi.color.set(0xffffff).lerp(new THREE.Color(0x8ea6ff), night * 0.6);
