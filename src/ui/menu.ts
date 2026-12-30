@@ -110,7 +110,7 @@ export class Menu {
       i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k !== 'sensitivitas') i.onchange = () => sfx.coin();
       tulis(); return baris(nama, el('div', 'geser', i, o));
     };
-    const pilih = <K extends 'grafis' | 'balikY' | 'teks' | 'hud'>(nama: string, k: K, opsi: [Setelan[K], string][]) => {
+    const pilih = <K extends 'grafis' | 'balikY' | 'teks' | 'hud' | 'fps'>(nama: string, k: K, opsi: [Setelan[K], string][]) => {
       const g = el('div', 'pilih'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', nama);
       const tanda = () => opsi.forEach(([v], n) => g.children[n].setAttribute('aria-pressed', String(setelan[k] === v)));
       opsi.forEach(([v, t]) => g.append(tombol(t, () => { ubah({ [k]: v }); tanda(); }))); tanda(); return baris(nama, g);
@@ -135,7 +135,7 @@ export class Menu {
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
       el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1),
       el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
-      pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]),
+      pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),
       el('h3', '', 'Tombol'), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
   }

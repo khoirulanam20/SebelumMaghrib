@@ -5,6 +5,7 @@ import { Game } from './game/game';
 import { loadAssets } from './core/assets';
 import { MUTU, ikuti, setelan } from './core/setelan';
 import { Culling } from './render/culling';
+import { penghitungFps } from './ui/fps';
 
 const loading = document.getElementById('loading')!, bar = loading.querySelector('i')!;
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -30,9 +31,9 @@ function start() {
   };
   addEventListener('resize', resize);
   let grafis = ''; ikuti((s) => { if (s.grafis !== grafis) { grafis = s.grafis; game.sky.bayangan(MUTU[s.grafis].bayangan); resize(); } });
-  let last = performance.now();
+  let last = performance.now(); const fps = penghitungFps();
   renderer.setAnimationLoop((now) => {
-    game.step(Math.min(0.05, Math.max(0.001, (now - last) / 1000))); last = now;
+    game.step(Math.min(0.05, Math.max(0.001, (now - last) / 1000))); last = now; fps(now);
     culling.update(game.camera); renderer.render(game.scene, game.camera);
   });
   if (import.meta.env.DEV) {

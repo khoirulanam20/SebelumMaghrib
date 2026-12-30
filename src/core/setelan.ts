@@ -5,7 +5,7 @@ export interface Setelan {
   volume: number; efek: number;
   grafis: Grafis;
   sensitivitas: number; balikY: boolean;
-  teks: number; hud: 'lengkap' | 'minimal';
+  teks: number; hud: 'lengkap' | 'minimal'; fps: boolean;
   tombol: Record<Aksi, string>;
 }
 export const NAMA_AKSI: Record<Aksi, string> = {
@@ -13,7 +13,7 @@ export const NAMA_AKSI: Record<Aksi, string> = {
   interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', jeda: 'Jeda',
 };
 export const BAWAAN: Setelan = {
-  volume: 0.8, efek: 1, grafis: 'tinggi', sensitivitas: 1, balikY: false, teks: 1, hud: 'lengkap',
+  volume: 0.8, efek: 1, grafis: 'tinggi', sensitivitas: 1, balikY: false, teks: 1, hud: 'lengkap', fps: true,
   tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', jeda: 'KeyP' },
 };
 export const MUTU: Record<Grafis, { piksel: number; bayangan: number }> = {
@@ -36,7 +36,7 @@ function baca(): Setelan {
   if (typeof d.grafis === 'string' && Object.hasOwn(MUTU, d.grafis)) s.grafis = d.grafis;
   if (UKURAN_TEKS.includes(d.teks!)) s.teks = d.teks!;
   if (d.hud === 'minimal') s.hud = d.hud;
-  s.balikY = d.balikY === true;
+  s.balikY = d.balikY === true; if (typeof d.fps === 'boolean') s.fps = d.fps;
   const t = { ...s.tombol };
   for (const a of AKSI) { const k = d.tombol?.[a]; if (typeof k === 'string' && bolehDipakai(k)) t[a] = k; }
   if (new Set(Object.values(t)).size === AKSI.length) s.tombol = t; // satu tombol untuk dua aksi: kembali ke bawaan

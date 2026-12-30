@@ -36,6 +36,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #mini kbd { margin: 0 0 0 6px; }
 #tersimpan { position: absolute; bottom: 26px; left: 218px; font-size: calc(14px * var(--teks, 1)); color: #fff; text-shadow: 0 1px 3px #0009, 0 0 2px #0009; opacity: 0; transition: opacity .3s; }
 #tersimpan.on { opacity: 1; }
+#fps { position: fixed; top: 4px; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none; font-weight: 800; font-size: calc(15px * var(--teks, 1)); font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 3px #000c, 0 0 2px #000c; }
 /* HUD minimal: tugas, uang, dan tas hanya muncul saat berubah; jam hanya menjelang magrib */
 #hud.minimal :is(#map, #keys) { visibility: hidden; }
 #hud.minimal :is(#quest, #bag, #money, #clock) { opacity: 0; transition: opacity .4s; }
