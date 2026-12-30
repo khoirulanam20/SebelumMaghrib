@@ -37,7 +37,7 @@ export interface Tunggangan {
   root: THREE.Group; /** Acuan letak `dudukan`: ikut ayunan badan kendaraannya. */ readonly acuan: THREE.Object3D; readonly dudukan: Dudukan;
   turun: number; roboh: -1 | 0 | 1; batas: number; goyah: number; geser: THREE.Vector3; cemplung: { x: number; z: number; yaw: number } | null; readonly tidur: number;
   parkir(): void; naik(): void; update(dt: number, k: Gowes): void;
-  lompat(u: number, s: 1 | -1, setir: number, tanah: (x: number, z: number) => number, dt: number): void;
+  lompat(u: number, s: 1 | -1, setir: number, tanah: (x: number, z: number) => number, dt: number): void; /** Motor yang tergeletak berdiri lagi. */ tegakkan?(): void;
   jatuhkan(s: 1 | -1, batas?: number, dorong?: number, langsung?: boolean): void; diamkan(dt: number): number;
   berdirikan(u: number, jauh: number, tanah: (x: number, z: number) => number, tarik?: number): number;
 }
@@ -51,8 +51,8 @@ abstract class Berat {
   readonly root = new THREE.Group(); turun = 1; roboh: -1 | 0 | 1 = 0; batas = 0; goyah = 0; geser = v3(); cemplung = null; readonly tidur = 0; abstract readonly fisik: Fisik;
   readonly dudukan: Dudukan = { pinggul: v3(), condong: 0, tegak: 0, goyang: 0, tengok: 0, telapak: { L: v3(), R: v3() }, jinjit: { L: 0, R: 0 }, datar: { L: 0, R: 0 }, pegang: { L: v3(), R: v3() }, kepal: 1 };
   constructor() { this.root.rotation.order = 'YXZ'; }
-  jatuhkan() { /* terlalu berat untuk roboh */ }
-  diamkan() { return 0; }
+  jatuhkan(_s: 1 | -1) { /* terlalu berat untuk roboh */ }
+  diamkan(_dt: number) { return 0; }
   berdirikan() { return 0; }
   /** Keadaan di tengah naik atau turun (u = 0 berdiri di samping, 1 = duduk). Mengisi `dudukan` seperti orang yang sudah duduk. */
   protected abstract siap(u: number, setir: number, dt: number): void;
@@ -175,7 +175,16 @@ export class Motor extends Berat implements Tunggangan {
   private k: Kendaraan | null = null; private diam: THREE.Mesh; private mesin = new Loop('motor'); private badan = new THREE.Group(); private y: number | null = null; private gas = 0; private setir = 0;
   constructor(private warna: number) { super(); const g = kendaraanParkir('motor', warna); this.diam = new THREE.Mesh(g.geo, soft({ vertexColors: true, map: g.mat.map, shadowSide: THREE.FrontSide })); this.diam.castShadow = this.diam.receiveShadow = true; this.root.add(this.diam); }
   get acuan() { return this.k?.badan ?? this.badan; }
-  parkir() { this.mesin.henti(); if (this.k) this.k.g.visible = false; this.diam.visible = true; this.root.rotation.z = 0; this.y = null; this.gas = 0; this.turun = 1; }
+  /** Setelah ditabrak motornya tergeletak: 0 = berdiri, 1 = rebah di sisi `rebahKe`. */
+  private rebah = 0; private rebahV = 0; private rebahKe: 1 | -1 | 0 = 0; private sisiRebah: 1 | -1 = 1;
+  jatuhkan(s: 1 | -1) { this.rebahKe = this.sisiRebah = s; this.rebahV = 1.2; }
+  tegakkan() { this.rebahKe = 0; }
+  diamkan(dt: number) {
+    if (!this.rebahKe && this.rebah <= 0) return 0; let bentur = 0;
+    if (this.rebahKe) { if (this.rebah < 1) { this.rebahV += 7 * dt; this.rebah += this.rebahV * dt; if (this.rebah >= 1) { this.rebah = 1; bentur = 1; } } } else this.rebah = Math.max(0, this.rebah - dt / 0.7);
+    const u = this.rebahKe ? this.rebah : lembut(this.rebah, 0, 1); this.root.rotation.z = -this.sisiRebah * 1.2 * u; this.diam.position.y = 0.06 * u; return bentur;
+  }
+  parkir() { this.rebah = this.rebahKe = 0; this.diam.position.y = 0; this.mesin.henti(); if (this.k) this.k.g.visible = false; this.diam.visible = true; this.root.rotation.z = 0; this.y = null; this.gas = 0; this.turun = 1; }
   naik() { if (!this.k) this.root.add((this.k = new Kendaraan('motor', this.warna, null)).g); this.k.g.visible = true; this.k.mulai(); this.diam.visible = false; this.turun = 1; this.y = null; }
   protected siap(u: number, setir: number, dt: number) { if (this.diam.visible) this.naik(); this.turun = 1; this.root.rotation.z = -campur(MOTOR.miring, 0.1, u); this.setir = campur(0.42, setir, lembut(u, 0, 0.6)); this.k!.maju(dt, 0, { setir: this.setir }); this.duduk(0, 0); this.mesin.atur(0.22 * lembut(u, 0.7, 1), 0.7); }
   update(dt: number, k: Gowes) {

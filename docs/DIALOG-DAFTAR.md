@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 372 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 401 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,8 +10,8 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 84 | 3.338 |
-| Mbah | 46 | 2.588 |
+| Farel | 87 | 3.467 |
+| Mbah | 50 | 2.809 |
 | Rangga | 50 | 2.529 |
 | Rizky | 33 | 1.559 |
 | Nabila | 31 | 1.602 |
@@ -20,8 +20,8 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Pak RT | 21 | 1.033 |
 | Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
-| Pemeran tambahan | 42 | 2.147 |
-| **Total** | **372** | **18.336** |
+| Pemeran tambahan | 64 | 3.212 |
+| **Total** | **401** | **19.751** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -185,6 +185,9 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_um_14` | [friendly] Sore, Bu! | Menyapa, sore |
 | `farel_um_15` | [friendly] Malam, Bu! | Menyapa, malam |
 | `farel_um_16` | [happy] Es lilinnya satu, Mbah! | Jajan di warung |
+| `farel_um_17` | [in pain] Aduh... lututku perih. | Tertabrak di jalan |
+| `farel_um_18` | [wincing] Aduh, aduh... pelan-pelan, Bu. | Diobati di puskesmas |
+| `farel_um_19` | [apologetic] Maaf, Mbah. Nanti aku lihat kanan kiri dulu. | Dijemput Mbah di puskesmas |
 
 ---
 
@@ -293,6 +296,10 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_09` | [chuckles] Walah, iya. Mata Mbah ini, lho. Makasih, ya, Le. | Farel mengembalikan kelebihan kembalian |
 | `mbah_um_10` | [warm] Udah sore, mandi dulu sana! | Sore di halaman |
 | `mbah_um_11` | [gentle] Nih, yang paling dingin. Makannya sambil duduk, ya. | Menjual es lilin |
+| `mbah_um_12` | [breathless] Kata Bu RT kamu ketabrak! Mbah langsung lari ke sini. | Puskesmas, pertama kali |
+| `mbah_um_13` | [worried] Lagi, Le? Jantung Mbah ini sudah tua, lho. | Puskesmas, kedua kali |
+| `mbah_um_14` | [sighs] Mbah sampai hafal jalan ke sini, saking seringnya. | Puskesmas, seterusnya |
+| `mbah_um_15` | [warmly] Yang penting kamu nggak apa-apa, Le. | Puskesmas, sebelum pulang |
 
 ---
 
@@ -973,3 +980,25 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_27` | [cheerful] Es krim, Dek! Dua tingkat, stroberi sama vanila. | Mas Bagus, menawarkan es krim |
 | `warga_um_28` | [friendly] Uangnya kurang, Dek. Seribu satu contong. | Mas Bagus, uang kurang |
 | `warga_um_29` | [friendly] Cepat dimakan, ya, nanti meleleh! | Mas Bagus, menyerahkan es krim |
+| `warga_um_30` | [annoyed] Minggir, Dek! Penumpang saya telat ini! | Sopir angkot, dihalangi |
+| `warga_um_31` | [sarcastic] Mau ikut naik apa mau jadi polisi tidur? | Sopir angkot, masih dihalangi |
+| `warga_um_32` | [sighs] Ya udah, saya yang ngalah, deh! | Sopir angkot, memutar |
+| `warga_um_33` | [friendly] Nah, gitu. Makasih, Dek. | Sopir angkot, diberi jalan |
+| `warga_um_34` | [shocked] Astaga! Kalau nyebrang lihat kanan kiri, Dek! | Sopir angkot, nyaris menabrak |
+| `warga_um_35` | [panicked] Ya ampun, Dek! Bisa berdiri nggak? | Sopir angkot, menabrak |
+| `warga_um_36` | [shouting] Awas, Dek! Minggir! | Pengendara motor, dihalangi |
+| `warga_um_37` | [annoyed] Ini jalan, bukan lapangan bola! | Pengendara motor, masih dihalangi |
+| `warga_um_38` | [sighs] Hadeh. Saya lewat pinggir aja, deh. | Pengendara motor, memutar |
+| `warga_um_39` | [cheerful] Nah, makasih, Dek! | Pengendara motor, diberi jalan |
+| `warga_um_40` | [shocked] Woi, hampir aja! Lihat-lihat kalau nyebrang! | Pengendara motor, nyaris menabrak |
+| `warga_um_41` | [panicked] Astaga, Dek! Maaf, saya kaget! Sakit nggak? | Pengendara motor, menabrak |
+| `warga_um_42` | [friendly] Dek, minggir dulu, ya. Bahaya di situ. | Sopir mobil, dihalangi |
+| `warga_um_43` | [firm] Rumahmu di mana? Nanti saya bilangin Mbahmu, lho. | Sopir mobil, masih dihalangi |
+| `warga_um_44` | [sighs] Ya sudah, saya lewat sebelah aja. | Sopir mobil, memutar |
+| `warga_um_45` | [friendly] Terima kasih, ya, Dek. Hati-hati. | Sopir mobil, diberi jalan |
+| `warga_um_46` | [worried] Aduh, Dek! Tadi hampir saja. Lihat jalan dulu, ya. | Sopir mobil, nyaris menabrak |
+| `warga_um_47` | [panicked] Aduh, Dek! Kamu nggak apa-apa? Bisa berdiri? | Sopir mobil, menabrak |
+| `warga_um_48` | [worried] Bawa ke Puskesmas aja, deket kok. Ayo, saya temani. | Ibu warga, menolong Farel |
+| `warga_um_49` | [gentle] Tahan sebentar, ya. Ini agak perih. | Bu Bidan, membersihkan luka |
+| `warga_um_50` | [warmly] Nah, sudah. Lecet aja. Tapi nyebrangnya lihat kanan kiri, ya. | Bu Bidan, selesai memplester |
+| `warga_um_51` | [teasing] Kamu lagi, kamu lagi. Sini, plesternya Ibu ganti. | Bu Bidan, kedua kalinya hari itu |

@@ -1,6 +1,6 @@
 # Rencana menyeberang jalan
 
-Jalan raya jadi tempat yang perlu diperhatikan: Farel bisa diklakson, dimarahi sopir, diserempet, jatuh, dan terluka sampai dibawa ke puskesmas. Berlaku saat jalan kaki, naik sepeda, naik motor, dan naik becak. Belum ada yang dikerjakan.
+Jalan raya jadi tempat yang perlu diperhatikan: Farel bisa diklakson, dimarahi sopir, diserempet, jatuh, dan terluka sampai dibawa ke puskesmas. Berlaku saat jalan kaki, naik sepeda, naik motor, dan naik becak. **Sudah dikerjakan**, termasuk rekaman suaranya.
 
 ## Kondisi sekarang
 
@@ -82,7 +82,7 @@ Kejadian kedua dan seterusnya di hari yang sama memakai versi pendek: langsung k
 
 ## Kapan dimatikan
 
-Selama adegan cerita, kegiatan yang mengatur gerak Farel sendiri, dan saat dibonceng. Kalau sedang mengikuti orang lewat jalan raya, yang diikuti berhenti dulu di tepi dan bilang "Lihat kanan kiri dulu."
+Selama adegan cerita, kegiatan yang mengatur gerak Farel sendiri, dan saat dibonceng. Kalau sedang mengikuti orang lewat jalan raya, yang diikuti berhenti dulu di tepi dan bilang "Lihat kanan kiri dulu." Bagian ini belum dibuat karena sekarang belum ada orang yang rutenya menyeberang.
 
 ## Urutan kerja
 
@@ -94,7 +94,7 @@ Selama adegan cerita, kegiatan yang mengatur gerak Farel sendiri, dan saat dibon
 
 Cek otomatis yang perlu dibuat: berdiri di zebra lalu menyeberang 200 kali tidak pernah tertabrak, muncul mendadak 3 meter di depan mobil selalu menjatuhkan, dan kendaraan tidak pernah saling menabrak saat memutar.
 
-## Yang perlu diputuskan
+## Yang dipilih
 
 1. **Seberapa galak lalu lintasnya.** Saran: seperti di atas, luka hanya terjadi kalau menyeberang sembarangan.
-2. **Suara.** Tokoh barunya sopir angkot, pengendara motor, sopir mobil, dan Bu Bidan. Nanti disiapkan beberapa pilihan suara untuk masing-masing.
+2. **Suara.** Tokoh barunya sopir angkot, pengendara motor, sopir mobil, dan Bu Bidan. Suara Eleven v4 yang dipakai: Redy, Josan, Razaq, dan Herna. Gantinya kalau kurang cocok: Rizud (angkot), Naufal (motor), Rony (mobil), Ibu Iis (Bu Bidan).

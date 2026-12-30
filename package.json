@@ -12,7 +12,8 @@
     "suara": "node tools/suara.mjs",
     "dialog": "node tools/dialog.mjs",
     "cek-misi": "node tools/cek-misi.mjs",
-    "cek-langkah": "node tools/cek-langkah.mjs"
+    "cek-langkah": "node tools/cek-langkah.mjs",
+    "cek-seberang": "node tools/cek-seberang.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^6.0.1",

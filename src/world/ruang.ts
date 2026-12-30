@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { model } from '../core/assets';
-import { kacaRuang, softFrom } from '../core/materials';
+import { kacaRuang, soft, softFrom } from '../core/materials';
 import { pakaiCollider, type Collider } from './collision';
 import { TEMPAT_DUDUK } from './benda';
-import { BUDI, TEMPAT, diTapak, keTapak, type NamaRuang, type P2 } from './layout';
+import { RANJANG, UKURAN, rakitPuskesmas } from './puskesmas';
+import { BUDI, PUSAT, TEMPAT, diTapak, keTapak, type NamaRuang, type P2 } from './layout';
 
 /** Layer yang dilihat kamera selama di dalam ruangan, dan layer untuk bayangannya. Dunia luar ada di layer 0 dan 1 (render/bayangan.ts). */
 export const LAYER_RUANG = 2, LAYER_BAYANGAN_RUANG = 3;
@@ -38,6 +39,10 @@ export const DENAH: Record<NamaRuang, Denah> = {
       [0.46, 0.4, 1.3, 1.6, 0.9], [2.56, 0.12, 2.4, -0.3, 1], // kotak amal, pembatas saf
     ],
   },
+  puskesmas: {
+    tapak: PUSAT.puskesmas, ...UKURAN, masuk: [0, 0.5], luar: [0, 2.35], warnaLampu: 0xf4f8ff,
+    perabot: [[RANJANG.w, RANJANG.d, RANJANG.u, RANJANG.v, 0.8], [1.05, 0.36, 0.55, -2.62, 1.8], [0.64, 1.18, 2.78, -1.7, 0.9], [0.4, 0.46, 2.9, 0.55, 1.6], [1.5, 0.36, -1.9, 1.01, 0.45]],
+  },
 };
 export const titikRuang = (n: NamaRuang, [u, v]: [number, number]): P2 => diTapak(DENAH[n].tapak, u, v);
 /** Kasur Budi: tempat berdiri di sampingnya. */
@@ -70,9 +75,9 @@ export class Ruang {
   private bagian: Record<NamaRuang, Bagian[]>; private collider: Record<NamaRuang, Collider[]>; private latar: THREE.Scene['background'] = null; private sandal: THREE.Object3D | undefined;
 
   constructor(private scene: THREE.Scene, private camera: THREE.Camera, pemain: THREE.Object3D) {
-    this.collider = { rumah: colliderRuang('rumah'), musala: colliderRuang('musala') };
+    this.collider = { rumah: colliderRuang('rumah'), musala: colliderRuang('musala'), puskesmas: colliderRuang('puskesmas') };
     for (const n of ['rumah', 'musala'] as const) for (const { atas, ...c } of this.collider[n]) if (atas !== undefined) TEMPAT_DUDUK.push({ x: c.x, z: c.z, rot: c.rot, hw: c.hw, hd: c.hd, atas, depan: c.hd, sandar: false, ruang: n });
-    this.bagian = { rumah: this.susun('rumah', ['inti', 'utara', 'selatan', 'barat', 'timur', 'sekat', 'langit']), musala: this.susun('musala', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']) };
+    this.bagian = { rumah: this.susun('rumah', ['inti', 'utara', 'selatan', 'barat', 'timur', 'sekat', 'langit']), musala: this.susun('musala', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']), puskesmas: this.susun('puskesmas', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']) };
     const l = this.lampu, k = l.shadow; l.castShadow = true; k.mapSize.set(1024, 1024); k.bias = -0.0008; k.normalBias = 0.03; k.radius = 3;
     Object.assign(k.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 0.5, far: 20 }); k.camera.layers.set(LAYER_BAYANGAN_RUANG);
     for (const o of [this.akar, this.hemi, l, l.target]) o.layers.set(LAYER_RUANG);
@@ -84,12 +89,13 @@ export class Ruang {
   private susun(n: NamaRuang, sisi: Sisi[]): Bagian[] {
     const { tapak, D } = DENAH[n], out: Bagian[] = [];
     const tambah = (s: Sisi, isi: boolean) => {
-      const root = model('kampung_dalam', `dalam_${n}_${s}${isi ? '_isi' : ''}`), g = new THREE.Group(); g.add(root); g.position.set(tapak.x, 0, tapak.z); g.rotation.y = tapak.rot;
+      const g = new THREE.Group(), rakitan = n === 'puskesmas' && s !== 'sekat' ? rakitPuskesmas(s, isi) : null; if (n === 'puskesmas' && !rakitan) return;
+      g.add(rakitan ? new THREE.Mesh(rakitan, soft({ vertexColors: true })) : model('kampung_dalam', `dalam_${n}_${s}${isi ? '_isi' : ''}`)); g.position.set(tapak.x, 0, tapak.z); g.rotation.y = tapak.rot;
       if (n === 'musala' && s === 'utara' && !isi) { const p = label('JADWAL SALAT', 0.62, 0.11, '#2f6b45', '#f3e7c6'); p.position.set(-1.3, 0.4 + 2.27, DENAH.musala.B + 0.046); g.add(p); }
       if (n === 'musala' && s === 'selatan' && isi) { const p = label('KOTAK AMAL', 0.36, 0.09, '#2f6b45', '#f3e7c6'); p.position.set(1.3, 0.4 + 0.77, D - 0.3 - 0.173); p.rotation.y = Math.PI; g.add(p); }
       g.traverse((o) => {
         o.layers.set(LAYER_RUANG); const m = o as THREE.Mesh; if (!m.isMesh || (m.material as THREE.Material).type === 'MeshBasicMaterial') return;
-        const mat = (m.material = softFrom(m.material as THREE.MeshStandardMaterial, !!m.geometry.attributes.color)); m.receiveShadow = true;
+        const mat = rakitan ? (m.material as THREE.Material) : (m.material = softFrom(m.material as THREE.MeshStandardMaterial, !!m.geometry.attributes.color)); m.receiveShadow = true;
         // dinding dan langit-langit tidak membuat bayangan, karena cahayanya datang dari luar ruangan
         if ((isi || s === 'inti') && !mat.transparent) { m.castShadow = true; m.layers.enable(LAYER_BAYANGAN_RUANG); }
       });

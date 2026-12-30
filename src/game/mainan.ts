@@ -29,7 +29,7 @@ function berdiri(y: number, z: number) {
   return d;
 }
 /** Duduk dengan kaki menggantung: `y` = tinggi dudukan, `z` = letak pinggul. */
-function duduk(y: number, z: number, t = 0) {
+export function duduk(y: number, z: number, t = 0) {
   const d = pose(), h = y + PANTAT, goyang = Math.sin(t * 1.9) * 0.045; d.pinggul.set(0, h, z); d.condong = 0.05;
   for (const [n, s] of SISI) { kaki(d, n, s * 0.088, h - 0.15, z + 0.205 + s * goyang, 0.22); d.pegang[n].set(s * 0.095, h + 0.07, z + 0.12); }
   return d;

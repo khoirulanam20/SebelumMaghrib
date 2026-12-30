@@ -8,6 +8,7 @@ import { PARKIRAN } from '../world/pasar';
 import { BOUNDS, PLACES, diSelokan, permukaan, tengahSelokan, walkHeight } from '../world/layout';
 import { pijakan, resolveCircle } from '../world/collision';
 import type { Input } from '../core/input';
+import type { Akibat } from './sopir.ts';
 import { BunyiSepeda, sfx, LAJU_JALAN, LAJU_LARI } from '../core/audio';
 
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -29,14 +30,14 @@ export class Player {
   pos = new THREE.Vector3(PLACES.rumah.x, 0, PLACES.rumah.z);
   vel = new THREE.Vector3();
   yaw = 0; speed = 0; riding = false; grounded = true; pose: Pose = 'diam';
-  boost = 0;
+  boost = 0; /** Sisa waktu tidak bisa lari karena lututnya sakit (detik). */ pincang = 0;
   char = new Kid();
   /** Sepeda milik Farel, dan semua sepeda warga yang boleh dipinjam. */
   milik: Tunggangan = new Sepeda(); private asal = pinjaman(); warga = this.asal.map((q) => q.buat());
   /** Sepeda, becak, atau motor yang sedang, atau terakhir, dinaiki. */
   bike = this.milik;
   /** Sedang mendekati, menaiki, atau turun dari sepeda. Selama itu tombol gerak tidak berlaku. */
-  aksi: { tahap: 'jatuh' | 'dekat' | 'angkat' | 'naik' | 'rem' | 'turun'; u: number; sisi: 1 | -1; dari: THREE.Vector3; lewat: THREE.Vector3; setir: number; berdiri: number; tarik?: { dari: THREE.Vector3; ke: THREE.Vector3 } } | null = null;
+  aksi: { tahap: 'jatuh' | 'dekat' | 'angkat' | 'naik' | 'rem' | 'turun'; u: number; sisi: 1 | -1; dari: THREE.Vector3; lewat: THREE.Vector3; setir: number; berdiri: number; /** Menghadap ke sini sambil jatuh. */ hadap?: number; /** Terluka: tetap terduduk sampai `bangun` dipanggil. */ luka?: boolean; tarik?: { dari: THREE.Vector3; ke: THREE.Vector3 } } | null = null;
   /** Diisi game/mainan.ts selama Farel duduk, berayun, meluncur, atau memompa: gerak biasa berhenti dan letak badannya diatur dari sana. */
   kendali: ((dt: number, input: Input | null) => void) | null = null;
   /** Sedang ditaruh kegiatan di satu titik (lihat `berdiri`): satu frame tidak didorong benda padat, jadi tidak dikira berlari. */
@@ -69,7 +70,7 @@ export class Player {
   private lega(b: Tunggangan, sisi: number) { const q = this.samping(b, sisi * (b.fisik.berdiri + 0.06)); return !diSelokan(q.x, q.z) && !resolveCircle(q, 0.22); }
   /** Naik atau turun dengan animasi. */
   naikTurun(b = this.bike) {
-    if (this.aksi) return;
+    if (this.aksi) return; b.tegakkan?.();
     const a = { u: 0, sisi: 1 as 1 | -1, dari: this.pos.clone(), lewat: this.pos.clone(), setir: 0, berdiri: b.fisik.berdiri };
     if (this.riding) { this.aksi = { ...a, tahap: 'rem' }; return; }
     this.bike = b; const p = b.root.position, y = b.root.rotation.y, dx = this.pos.x - p.x, dz = this.pos.z - p.z, x = Math.cos(y) * dx - Math.sin(y) * dz, z = Math.sin(y) * dx + Math.cos(y) * dz, s = x < 0 ? -1 : 1;
@@ -165,10 +166,27 @@ export class Player {
     else { s = kiri(this.pos.x - ke.x, this.pos.z - ke.z); this.robohkan(b, s, 2.5); b.geser.set(-Math.sin(arah), 0, -Math.cos(arah)).multiplyScalar(1.6); } // terpental mundur, roboh menjauhi Farel
     this.vel.set(0, 0, 0); this.setir = this.miring = 0; this.aksi = { tahap: 'jatuh', u: 0, sisi: s, dari: this.pos.clone(), lewat: ke, setir: 0, berdiri: 0 }; sfx.guncang(1);
   }
+  /** Lingkaran badan untuk lalu lintas: [dx, dz, jari-jari]. */
+  get lingkar(): [number, number, number][] { return this.riding ? this.bike.fisik.badan.map(([m, r]) => [Math.sin(this.yaw) * m, Math.cos(this.yaw) * m, r]) : [[0, 0, 0.28]]; }
+  /** Disentuh kendaraan. `arah` = arah terlemparnya. Mengembalikan akibat yang sungguh terjadi, karena becak lebih sulit jatuh. */
+  tertabrak(akibat: Akibat, arah: { x: number; z: number }): Akibat {
+    const b = this.bike, naik = this.riding, l = Math.hypot(arah.x, arah.z) || 1, x = arah.x / l, z = arah.z / l; if (naik && b.jenis === 'becak' && akibat !== 'dorong') akibat = akibat === 'luka' ? 'jatuh' : 'dorong';
+    if (akibat === 'dorong') { sfx.guncang(0.7); if (naik) { this.vel.multiplyScalar(0.3); return akibat; } this.vel.x += x * 5; this.vel.z += z * 5; return akibat; }
+    // terlempar ke tempat kosong terdekat di arah itu
+    let ke = this.pos.clone(); const jauh = akibat === 'luka' ? 1.9 : 1.4;
+    cari: for (const j of [jauh, jauh * 0.75, 0.8]) for (const d of [0, 0.5, -0.5, 1, -1]) { const c = Math.cos(d), s = Math.sin(d), di = (t: number) => new THREE.Vector3(this.pos.x + (x * c + z * s) * j * t, 0, this.pos.z + (z * c - x * s) * j * t), u = di(1); if (diSelokan(u.x, u.z) || walkHeight(u.x, u.z) < -0.05 || [0.5, 1].some((t) => resolveCircle(di(t), 0.25))) continue; ke = u; break cari; }
+    ke.y = walkHeight(ke.x, ke.z);
+    if (naik) { this.riding = false; this.roda = null; b.parkir(); b.root.position.copy(this.pos); b.root.rotation.y = this.yaw; const s: 1 | -1 = Math.cos(this.yaw) * x - Math.sin(this.yaw) * z > 0 ? -1 : 1; if (b.fisik.berat) b.jatuhkan(s); else { this.robohkan(b, s, 2.5); b.geser.set(x, 0, z).multiplyScalar(0.8); } this.char.root.rotation.set(0, this.yaw, 0); }
+    this.kendali = null; this.char.sambungkan = true; this.vel.set(0, 0, 0); this.setir = this.miring = 0; this.aksi = { tahap: 'jatuh', u: 0, sisi: 1, dari: this.pos.clone(), lewat: ke, setir: 0, berdiri: 0, hadap: Math.atan2(-x, -z), luka: akibat === 'luka' }; sfx.guncang(1); return akibat;
+  }
+  /** Masih terduduk karena terluka, dan sudah berhenti bergerak. */
+  get terduduk() { return !!this.aksi?.luka && this.aksi.u >= 0.58; }
+  /** `langsung` = sudah berdiri lagi, tanpa gerakan bangun. */
+  bangun(langsung = false) { if (!this.aksi?.luka) return; if (langsung) { this.aksi = null; this.char.sambungkan = true; this.pose = 'diam'; } else this.aksi.luka = false; }
   private jalankan(dt: number) {
     const a = this.aksi!, b = this.bike, r = b.root; this.kayuh = false; this.bunyi.update(dt, 0, false, () => permukaan(this.pos.x, this.pos.z)); this.vel.set(0, 0, 0); this.grounded = true;
     if (a.tahap === 'jatuh') {
-      const lama = a.u; a.u = Math.min(1, a.u + dt / 2.1); const t = Math.min(1, a.u / 0.2), c = this.char;
+      const lama = a.u; a.u = Math.min(a.luka ? 0.6 : 1, a.u + dt / 2.1); if (a.hadap !== undefined) this.yaw = wrap(this.yaw + wrap(a.hadap - this.yaw) * Math.min(1, dt * 14)); const t = Math.min(1, a.u / 0.2), c = this.char;
       this.pos.lerpVectors(a.dari, a.lewat, t); this.pos.y += 0.35 * 4 * t * (1 - t) * 0.6; this.speed = 0; this.pose = 'jatuh'; c.jatuhT = a.u;
       if (lama < 0.2 && a.u >= 0.2) sfx.langkah(permukaan(this.pos.x, this.pos.z), 6, true);
       this.sync(dt); if (a.u >= 1) this.aksi = null;
@@ -229,7 +247,7 @@ export class Player {
     }
     const a = input ? input.axis() : { x: 0, y: 0 }, { fisik } = this.bike, berat = this.riding && fisik.berat, yaw0 = this.yaw;
     const h0 = walkHeight(this.pos.x, this.pos.z), wet = h0 < -0.3 && this.pos.y < -0.15;
-    const run = !!input?.held('lari');
+    if (this.pincang > 0) this.pincang -= dt; const run = !!input?.held('lari') && (this.riding || this.pincang <= 0);
     let max = this.riding ? fisik.laju[+run] : run ? 6.2 : LAJU_JALAN;
     if (this.boost > 0) { this.boost -= dt; max *= 1.25; }
     if (wet) max *= this.riding ? 0.25 : h0 < -0.8 ? 0.5 : 0.62;

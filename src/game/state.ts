@@ -31,13 +31,15 @@ export interface GameState {
   izin: boolean;
   /** Berapa hari Farel pulang telat. */
   terlambat: number;
+  /** Berapa kali Farel dibawa ke puskesmas. */
+  celaka: number;
   /** Kalimat Buku Tulis yang ditulis Farel tiap malam: tanggal cerita ke kalimatnya. */
   buku: Record<string, string>;
   /** Petunjuk tombol yang sudah dikuasai pemain, dan berapa kali tiap interaksi dipakai (ajar.ts). */
   ajar: Record<string, number>;
 }
 /** State kosong. Untuk permainan baru pakai `awalCerita` di misi.ts, yang sekalian memulai misi pertama. */
-export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 8, day: 1, money: 500, ikan: 0, kepiting: 0, garam: false, mainan: false, goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, hariIni: [], izin: false, terlambat: 0, buku: {}, ajar: {} });
+export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 8, day: 1, money: 500, ikan: 0, kepiting: 0, garam: false, mainan: false, goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, hariIni: [], izin: false, terlambat: 0, celaka: 0, buku: {}, ajar: {} });
 
 /** Paling banyak yang muat di satu plastik. Kalau penuh, harus dijual dulu. */
 export const MUAT = { yuyu: 8, ikan: 5 };

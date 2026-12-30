@@ -5,6 +5,7 @@ import { soft } from '../core/materials';
 import type { Pose } from './character';
 import { LAYER_BAYANGAN, bayanganRingan } from '../render/bayangan';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
+import { Rakit } from '../core/rakit';
 import { Joint, Rig } from './rig';
 import { Jari } from './tangan';
 import { bagianWarga, dudukMotor } from './villager';
@@ -114,6 +115,15 @@ export class Kid extends Rig {
     }
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     this.pasang(g, p, m.skeleton.bones.map((b) => this.tulang.get(b.name.replace('2', ''))!), m.skeleton.boneInverses, nama);
+  }
+  private tempelan: THREE.Mesh[] = [];
+  /** Plester di lutut dan siku, sesudah dari puskesmas. */
+  plester(ya: boolean) {
+    if (ya === this.tempelan.length > 0) return; for (const m of this.tempelan) { m.removeFromParent(); m.geometry.dispose(); } this.tempelan = []; if (!ya) return;
+    for (const [tulang, x, y, z, miring] of [['lututL', 0, -0.062, 0.05, 0.5], ['sikuR', -0.016, -0.012, -0.044, -0.4]] as const) {
+      const r = new Rakit(); for (const a of [-1, 1]) r.kotak(0.072, 0.022, 0.007, 0, 0, 0, 0xfaf3e6, [0, 0, a * 0.7]); r.kotak(0.024, 0.024, 0.009, 0, 0, 0, 0xe9b7a0, [0, 0, 0.7]);
+      const m = new THREE.Mesh(r.jadi(), soft({ vertexColors: true })); m.position.set(x, y, z); m.rotation.z = miring; m.castShadow = false; m.layers.mask = this.asli.get('kulit')!.layers.mask; this.tulang.get(tulang)!.add(m); this.tempelan.push(m);
+    }
   }
   /** Bentuk yang seluruhnya mengikuti kepala. */
   private diKepala(g: THREE.BufferGeometry, p: Bahan) {
