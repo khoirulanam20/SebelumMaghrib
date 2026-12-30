@@ -1,0 +1,182 @@
+{
+ "keras_jalan_1": {
+  "id": "lrMFxNnyUibehVExGi1u",
+  "perintah": "Child walking in rubber flip-flops on rough concrete pavement, slow separate footsteps with clear silence between each, soft light tap with a faint sandal slap, close-mic, dry, no background noise"
+ },
+ "keras_lari_2": {
+  "id": "ju3zd3pVNGxrhyhY8LRc",
+  "perintah": "Child running in rubber flip-flops on rough concrete pavement, distinct separate footfalls, firm quick tap with snappy sandal slap against the heel, close-mic, dry, no background noise"
+ },
+ "keramik_jalan_1": {
+  "id": "NxjGLGgOtTL4jWetQOW7",
+  "perintah": "Child walking barefoot on smooth ceramic floor tiles, slow separate footsteps with clear silence between each, soft light skin pat, close-mic, dry small room, no background noise"
+ },
+ "keramik_lari_1": {
+  "id": "8dgJEdOBoMrlP5dV5sQZ",
+  "perintah": "Child running barefoot on smooth ceramic floor tiles, distinct separate footfalls, firm quick skin slap with light thud, close-mic, dry small room, no background noise"
+ },
+ "rumput_jalan_1": {
+  "id": "CDb4trY78Wpucp2vfpNG",
+  "perintah": "Child walking in rubber flip-flops on short grass, slow separate footsteps with clear silence between each, soft light swish and cushioned step, close-mic, dry, no background noise"
+ },
+ "rumput_lari_1": {
+  "id": "CwAFxHxrwirneZMciQhI",
+  "perintah": "Child running in rubber flip-flops on short grass, distinct separate footfalls, quick cushioned thud with crisp grass swish, close-mic, dry, no background noise"
+ },
+ "lumpur_jalan_2": {
+  "id": "rvmcXtXRHGh3JehREFBY",
+  "perintah": "Child walking in wet rice field mud, slow separate footsteps with clear silence between each, soft light squelch and sticky pull, close-mic, dry, no background noise"
+ },
+ "lumpur_lari_2": {
+  "id": "ob6NAlHxDoAttAfjyjfY",
+  "perintah": "Child running through wet mud, distinct separate footfalls, firm quick squelching splat, close-mic, dry, no background noise"
+ },
+ "air_jalan_2": {
+  "id": "QhLTShw2mSMBExHI4ZG0",
+  "perintah": "Child wading slowly through shallow ankle-deep water, separate footsteps with clear silence between each, soft light splash and small drips, close-mic, no background noise"
+ },
+ "air_lari_1": {
+  "id": "oe1Y1bwkYwiDh6uVMJZd",
+  "perintah": "Child running through shallow ankle-deep water, distinct separate splashing footfalls, quick bright splash, close-mic, no background noise"
+ },
+ "tanah_jalan_1": {
+  "id": "2N4BISTzbFWWflTpN6Jb",
+  "perintah": "Anak berjalan memakai sandal jepit di tanah"
+ },
+ "tanah_lari_1": {
+  "id": "C3f5BvFeNUUjLXHGNgkg",
+  "perintah": "Anak berlari memakai sandal jepit di tanah"
+ },
+ "motor_2": {
+  "id": "CNkVU4FKva7SpOOk8PjW",
+  "perintah": "Small old 100cc four-stroke underbone motorcycle engine running at steady low rpm, soft puttering exhaust, constant pitch, close-mic, no background noise"
+ },
+ "angkot_2": {
+  "id": "LWWoPdgThZEJ0E1y1Cvh",
+  "perintah": "Old worn minibus petrol engine idling steadily, rough low rumble with light metal rattle, constant pitch, close-mic, no horn, no voices"
+ },
+ "mobil_2": {
+  "id": "6JmmjQCrFd8tfMwUnRwC",
+  "perintah": "Family sedan car petrol engine running steadily, smooth low hum, constant pitch, exterior close-mic, no horn, no background noise"
+ },
+ "klakson_2": {
+  "id": "Gl02WTye4Blb4liDQK2u",
+  "perintah": "Single short beep of a small old car horn, slightly nasal, dry, no background noise"
+ },
+ "ban_1": {
+  "id": "2gqjywBNx5bl8W6cbQil",
+  "perintah": "Bicycle tyre rolling steadily over dry dirt road, continuous fine gravel crunch, constant speed, close-mic, no chain, no background noise"
+ },
+ "rantai_1": {
+  "id": "PFdN5boj5FdirQsTLmxg",
+  "perintah": "Old bicycle chain and pedals turning at a steady pace, light metallic whirr with soft rhythmic squeak, close-mic, dry, no background noise"
+ },
+ "roda_bebas_2": {
+  "id": "CDbSnXuRa8ns1cEwjxFy",
+  "perintah": "Bicycle freewheel hub ticking while coasting, fast even metallic clicks, constant speed, close-mic, dry, no background noise"
+ },
+ "bel_1": {
+  "id": "DLk9a5yL2sdRVcPGlYad",
+  "perintah": "Old bicycle thumb bell ringing twice, bright metallic ring-ring, close-mic, dry"
+ },
+ "angin_1": {
+  "id": "81WyBdu2u0FtIBvKsRsJ",
+  "perintah": "Gentle warm breeze through bamboo and banana leaves, soft continuous rustle, no birds, no insects"
+ },
+ "kali_2": {
+  "id": "owuGtHOuc0aHALg1PiSN",
+  "perintah": "Small shallow village river flowing over stones, steady gentle babbling and gurgling water, no birds, no insects"
+ },
+ "burung_2": {
+  "id": "E7jfzmvXDvhVfjD4DqpY",
+  "perintah": "Tropical village morning birds, sparrows and bulbuls chirping sparsely at a distance, calm, no wind, no insects, no voices"
+ },
+ "jangkrik_2": {
+  "id": "ichKSNIDnnMd7QmbZEV1",
+  "perintah": "Tropical night crickets chirping steadily in a quiet village, soft continuous, no frogs, no wind, no voices"
+ },
+ "kodok_1": {
+  "id": "e8dmxvG39cGfl6tMlW8K",
+  "perintah": "Rice field frogs croaking at night, several frogs calling back and forth at a distance, no rain, no voices"
+ },
+ "jago_1": {
+  "id": "ZoDQpAZC17Ec2Jb9rdrp",
+  "perintah": "Single village rooster crow, one full cock-a-doodle-doo, natural, outdoors, no other birds, no background noise"
+ },
+ "jago_2": {
+  "id": "QLwPoi5FSaikbQS5wI6Y",
+  "perintah": "Single village rooster crow, one full cock-a-doodle-doo, natural, outdoors, no other birds, no background noise"
+ },
+ "jago_3": {
+  "id": "y0CJIzdHGrSHHG1JNxw7",
+  "perintah": "Single village rooster crow, one full cock-a-doodle-doo, natural, outdoors, no other birds, no background noise"
+ },
+ "jago_4": {
+  "id": "1348lWYQJhT9F6V3YwIR",
+  "perintah": "Single village rooster crow, one full cock-a-doodle-doo, natural, outdoors, no other birds, no background noise"
+ },
+ "babon_1": {
+  "id": "qaz6Gbf5hP5z3VxFr9RC",
+  "perintah": "Single hen clucking calmly, a few soft bok-bok clucks, close-mic, dry, no background noise"
+ },
+ "babon_2": {
+  "id": "lo28LSHriAWtW3DxR0IC",
+  "perintah": "Single hen clucking calmly, a few soft bok-bok clucks, close-mic, dry, no background noise"
+ },
+ "babon_3": {
+  "id": "zaIMoSdT34Ityn7eM5fZ",
+  "perintah": "Single hen clucking calmly, a few soft bok-bok clucks, close-mic, dry, no background noise"
+ },
+ "ayam_ribut_2": {
+  "id": "fIBEGgPrvNnDIjtfinmh",
+  "perintah": "Startled chicken squawking loudly with quick wing flapping, short burst, close-mic, dry, no background noise"
+ },
+ "kucing_1": {
+  "id": "jW6l2ACLFtKX7ki8hYLA",
+  "perintah": "Single short cat meow, adult house cat, gentle, close-mic, dry, no background noise"
+ },
+ "kucing_2": {
+  "id": "9uqPXfZkNM721Df7geS2",
+  "perintah": "Single short cat meow, adult house cat, gentle, close-mic, dry, no background noise"
+ },
+ "kucing_3": {
+  "id": "KvF99rrrMEBjnjUKl0IP",
+  "perintah": "Single short cat meow, adult house cat, gentle, close-mic, dry, no background noise"
+ },
+ "kucing_4": {
+  "id": "DolzM4EcvwT9fuIeA9a1",
+  "perintah": "Single short cat meow, adult house cat, gentle, close-mic, dry, no background noise"
+ },
+ "kucing_geram_1": {
+  "id": "VhBciaY1rX0eCyVXfU8w",
+  "perintah": "Annoyed cat growling low then a sharp hiss, close-mic, dry, no background noise"
+ },
+ "plung_1": {
+  "id": "7WcXSeMBF7hyHH2QsRr8",
+  "perintah": "Small fishing bobber dropping into calm water, one short soft plop, close-mic, dry, no background noise"
+ },
+ "tendang_1": {
+  "id": "Nt7plv0P7hgi6lKSj1u3",
+  "perintah": "Single kick of a light plastic football, hollow punchy thump, close-mic, dry, no background noise"
+ },
+ "cebur_1": {
+  "id": "QNxFayVeLdEyKDFyCOKm",
+  "perintah": "Child jumping into a shallow river, one medium splash with droplets falling, no voice, no background noise"
+ },
+ "koin_1": {
+  "id": "vdccVNGwT8CmMdN8onne",
+  "perintah": "Two small metal coins clinking into a palm, short bright jingle, close-mic, dry"
+ },
+ "menang_1": {
+  "id": "bmrk5IiKScoEcVCXojQO",
+  "perintah": "Short cheerful success jingle on bamboo angklung, four rising notes, bright, no voice"
+ },
+ "gagal_1": {
+  "id": "nlsoBSEWugSCwJXXPARn",
+  "perintah": "Short playful failure sound on wooden xylophone, two falling notes, soft, no voice"
+ },
+ "klik_2": {
+  "id": "eVqHgHvz589cUw7BqRKD",
+  "perintah": "Tiny soft wooden tick for a menu button, single short click, dry"
+ }
+}

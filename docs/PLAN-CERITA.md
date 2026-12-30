@@ -67,15 +67,12 @@ Sisanya ditempuh dengan meluncur. Selain itu, suara langkah memakai penghitung s
 **Suara langkah** (`audio.ts`, `tools/suara.mjs`)
 
 - Bunyi dipicu oleh kaki yang menapak, bukan penghitung terpisah. Kiri dan kanan sedikit berbeda.
-- Jalan dan lari memakai rekaman berbeda, karena sekarang lari hanya versi lebih keras dari jalan.
-- Rekaman yang sama tidak diputar dua kali berturut-turut.
+- Jalan dan lari memakai rekaman berbeda. (Sudah)
+- Rekaman yang sama tidak diputar dua kali berturut-turut. (Sudah)
 - Bunyinya mengikuti alas kaki: sandal jepit, sepatu, atau tanpa alas di dalam rumah.
-- Rekaman baru untuk enam jenis permukaan: aspal dan semen, keramik, tanah, rumput, lumpur, dan air.
+- Rekaman baru untuk enam jenis permukaan: aspal dan semen, keramik, tanah, rumput, lumpur, dan air. (Sudah)
 
-**Sumber suara,** sesuai urutan:
-
-1. **ElevenLabs,** lewat pustaka atau pembuat efek suaranya. Belum terhubung ke sini, jadi caranya sama seperti dialog: perintah siap tempel, lalu MP3-nya ditaruh di satu folder. Aturan pemakaian untuk game dicek dulu sesuai paket akunmu.
-2. **Rekaman berlisensi CC0,** misalnya dari Freesound, kalau hasil ElevenLabs kurang bagus. Langkah yang sekarang juga CC0 dari sana, jadi yang dicari harus terdengar lebih baik.
+**Sumber suara:** semua efek suara, termasuk langkah, sudah dibuat ulang di ElevenLabs. Hanya adzan yang tetap memakai rekaman CC0 dari Freesound. Aturan pemakaian untuk game masih perlu dicek sesuai paket akunmu sebelum game dirilis.
 
 Asal setiap rekaman dicatat di `public/suara/SUMBER.md`.
 

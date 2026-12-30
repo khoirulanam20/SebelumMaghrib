@@ -5,7 +5,7 @@ import { makeBike } from './vehicles';
 import { BOUNDS, PLACES, permukaan, walkHeight } from '../world/layout';
 import { resolveCircle } from '../world/collision';
 import type { Input } from '../core/input';
-import { BunyiSepeda, sfx } from '../core/audio';
+import { BunyiSepeda, sfx, LAJU_LARI } from '../core/audio';
 
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -88,7 +88,7 @@ export class Player {
 
     this.bunyi.update(dt, this.riding ? this.speed : 0, has, () => permukaan(this.pos.x, this.pos.z));
 
-    this.pose = this.riding ? 'sepeda' : !this.grounded ? 'udara' : this.speed > 0.4 ? (wet ? 'air' : this.speed > 4.6 ? 'lari' : 'jalan') : 'diam';
+    this.pose = this.riding ? 'sepeda' : !this.grounded ? 'udara' : this.speed > 0.4 ? (wet ? 'air' : this.speed > LAJU_LARI ? 'lari' : 'jalan') : 'diam';
     this.sync(dt);
   }
   sync(dt: number) {

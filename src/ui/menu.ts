@@ -209,6 +209,6 @@ export class Menu {
       el('h3', '', 'Tombol'), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
   }
   private kredit(balik: () => void) {
-    this.tampil(this.halaman('Kredit', balik, el('p', '', 'Bocil Simulator, prototipe kampung.'), el('p', '', 'Dibuat dengan Three.js. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.'), el('p', '', 'Rekaman suara dari para pembuat di Freesound, lisensi CC0.')), balik);
+    this.tampil(this.halaman('Kredit', balik, el('p', '', 'Bocil Simulator, prototipe kampung.'), el('p', '', 'Dibuat dengan Three.js. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.'), el('p', '', 'Efek suara dibuat dengan ElevenLabs. Rekaman adzan oleh 3bagbrew di Freesound, lisensi CC0.')), balik);
   }
 }

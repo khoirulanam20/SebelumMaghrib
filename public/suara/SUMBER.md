@@ -1,34 +1,63 @@
 # Sumber suara
 
-Semua rekaman berasal dari Freesound dengan lisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Dibuat oleh `tools/suara.mjs`; ubah di sana, bukan di sini.
+Berkas di sini dibuat oleh `tools/suara.mjs`; ubah di sana, bukan di sini.
+
+## Rekaman
+
+Dari Freesound, dengan lisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 | Berkas | ID | Judul | Pembuat |
 |---|---|---|---|
 | adzan | [144431](https://freesound.org/people/3bagbrew/sounds/144431/) | Call to Prayer | 3bagbrew |
-| ban | [218301](https://freesound.org/people/SpliceSound/sounds/218301/) | Bike tire on dirt road.wav | SpliceSound |
-| langkah_keramik_1, langkah_keramik_2, langkah_keramik_3, langkah_keramik_4, langkah_keramik_5 | [260120](https://freesound.org/people/SpliceSound/sounds/260120/) | 01-20 Footsteps, Tile, Slippers, Slow Pace.wav | SpliceSound |
-| roda_bebas | [274481](https://freesound.org/people/yurkobb/sounds/274481/) | bike-wheel-free-looped.flac | yurkobb |
-| klakson | [329612](https://freesound.org/people/LOVEBURD/sounds/329612/) | car horn.aif | LOVEBURD |
-| langkah_tanah_1, langkah_tanah_2, langkah_tanah_3, langkah_tanah_4, langkah_tanah_5, langkah_tanah_6 | [352870](https://freesound.org/people/PotatokingXII/sounds/352870/) | Footsteps Dirt Gravel | PotatokingXII |
-| kali | [432797](https://freesound.org/people/lohmann333/sounds/432797/) | MediumRapidsWithSoftWaterGurgling.wav | lohmann333 |
-| angkot | [481719](https://freesound.org/people/craigsmith/sounds/481719/) | R04-47-Old Car Engine.wav | craigsmith |
-| langkah_lumpur_5, langkah_lumpur_6 | [488068](https://freesound.org/people/BenDrain/sounds/488068/) | Footsteps_Mud_01.wav | BenDrain |
-| langkah_lumpur_1, langkah_lumpur_2, langkah_lumpur_3, langkah_lumpur_4 | [488069](https://freesound.org/people/BenDrain/sounds/488069/) | Footsteps_Mud_02.wav | BenDrain |
-| mobil | [522225](https://freesound.org/people/Nox_Sound/sounds/522225/) | Vehicle_Car_Peugeot_308_Idle_Exterior_Loop_Mono_02.wav | Nox_Sound |
-| langkah_keras_1, langkah_keras_2, langkah_keras_3, langkah_keras_4 | [536739](https://freesound.org/people/egomassive/sounds/536739/) | WalkC.ogg | egomassive |
-| jangkrik | [552157](https://freesound.org/people/Brett+Butter/sounds/552157/) | EXT Siquenza, Spain NIGHT: Mountain sounds, crickets, very minimal industrial noise.wav | Brett Butter |
-| langkah_air_1, langkah_air_2, langkah_air_3, langkah_air_4, langkah_air_5, langkah_air_6 | [553863](https://freesound.org/people/bruno.auzet/sounds/553863/) | deep water footsteps.wav | bruno.auzet |
-| jago_2 | [582624](https://freesound.org/people/arelitron/sounds/582624/) | Rooster crow | arelitron |
-| burung | [591621](https://freesound.org/people/orlandorizo/sounds/591621/) | Day in Dry Tropical Forest.wav | orlandorizo |
-| ayam_ribut | [607245](https://freesound.org/people/D4XX/sounds/607245/) | Chicken | D4XX |
-| jago_1 | [623796](https://freesound.org/people/nomadas/sounds/623796/) | Rooster crows in a farm | nomadas |
-| kucing_geram | [679954](https://freesound.org/people/dinoroki/sounds/679954/) | Cat Growling and Hissing | dinoroki |
-| jago_3 | [719773](https://freesound.org/people/JoMungus/sounds/719773/) | Morning rooster crow | JoMungus |
-| rantai | [751077](https://freesound.org/people/IENBA/sounds/751077/) | Bicycle Spokes And Chain | IENBA |
-| kucing_1, kucing_2, kucing_3, kucing_4 | [756236](https://freesound.org/people/Vrymaa/sounds/756236/) | Animal - Cat Meow | Vrymaa |
-| motor | [773004](https://freesound.org/people/jonatantevaniemi/sounds/773004/) | honda-monkey-sound-9 | jonatantevaniemi |
-| langkah_rumput_1, langkah_rumput_2, langkah_rumput_3, langkah_rumput_4, langkah_rumput_5 | [813621](https://freesound.org/people/SecureSubset/sounds/813621/) | Footsteps - Dirt, Grass, Ground, Nature | SecureSubset |
-| angin | [817192](https://freesound.org/people/craigsmith/sounds/817192/) | Wind Through Leaves | craigsmith |
-| babon_1, babon_2 | [823065](https://freesound.org/people/Filmscore/sounds/823065/) | Chicken Clucking | Filmscore |
-| kodok | [826445](https://freesound.org/people/RealSquink/sounds/826445/) | Wetlands Night - Frogs, toads, bird whistles | RealSquink |
-| plung | [853279](https://freesound.org/people/el_boss/sounds/853279/) | Fishing Lure Plop Water - Game SFX (2 or 2) | el_boss |
+
+## Buatan ElevenLabs
+
+Dibuat dengan model Sound Effects v3 pada 30 Desember 2026, memakai akun pemilik proyek dan tunduk pada ketentuan ElevenLabs, bukan CC0. Aslinya ada di `tools/suara-asli`.
+
+| Berkas | Asli | ID | Perintah |
+|---|---|---|---|
+| langkah_keras_jalan_1, langkah_keras_jalan_2, langkah_keras_jalan_3, langkah_keras_jalan_4, langkah_keras_jalan_5, langkah_keras_jalan_6 | keras_jalan_1 | lrMFxNnyUibehVExGi1u | Child walking in rubber flip-flops on rough concrete pavement, slow separate footsteps with clear silence between each, soft light tap with a faint sandal slap, close-mic, dry, no background noise |
+| langkah_keras_lari_1, langkah_keras_lari_2, langkah_keras_lari_3, langkah_keras_lari_4, langkah_keras_lari_5, langkah_keras_lari_6 | keras_lari_2 | ju3zd3pVNGxrhyhY8LRc | Child running in rubber flip-flops on rough concrete pavement, distinct separate footfalls, firm quick tap with snappy sandal slap against the heel, close-mic, dry, no background noise |
+| langkah_keramik_jalan_1, langkah_keramik_jalan_2, langkah_keramik_jalan_3, langkah_keramik_jalan_4, langkah_keramik_jalan_5 | keramik_jalan_1 | NxjGLGgOtTL4jWetQOW7 | Child walking barefoot on smooth ceramic floor tiles, slow separate footsteps with clear silence between each, soft light skin pat, close-mic, dry small room, no background noise |
+| langkah_keramik_lari_1, langkah_keramik_lari_2, langkah_keramik_lari_3, langkah_keramik_lari_4, langkah_keramik_lari_5, langkah_keramik_lari_6 | keramik_lari_1 | 8dgJEdOBoMrlP5dV5sQZ | Child running barefoot on smooth ceramic floor tiles, distinct separate footfalls, firm quick skin slap with light thud, close-mic, dry small room, no background noise |
+| langkah_rumput_jalan_1, langkah_rumput_jalan_2, langkah_rumput_jalan_3, langkah_rumput_jalan_4, langkah_rumput_jalan_5, langkah_rumput_jalan_6 | rumput_jalan_1 | CDb4trY78Wpucp2vfpNG | Child walking in rubber flip-flops on short grass, slow separate footsteps with clear silence between each, soft light swish and cushioned step, close-mic, dry, no background noise |
+| langkah_rumput_lari_1, langkah_rumput_lari_2, langkah_rumput_lari_3, langkah_rumput_lari_4, langkah_rumput_lari_5, langkah_rumput_lari_6 | rumput_lari_1 | CwAFxHxrwirneZMciQhI | Child running in rubber flip-flops on short grass, distinct separate footfalls, quick cushioned thud with crisp grass swish, close-mic, dry, no background noise |
+| langkah_lumpur_jalan_1, langkah_lumpur_jalan_2, langkah_lumpur_jalan_3, langkah_lumpur_jalan_4, langkah_lumpur_jalan_5, langkah_lumpur_jalan_6 | lumpur_jalan_2 | rvmcXtXRHGh3JehREFBY | Child walking in wet rice field mud, slow separate footsteps with clear silence between each, soft light squelch and sticky pull, close-mic, dry, no background noise |
+| langkah_lumpur_lari_1, langkah_lumpur_lari_2, langkah_lumpur_lari_3, langkah_lumpur_lari_4, langkah_lumpur_lari_5, langkah_lumpur_lari_6 | lumpur_lari_2 | ob6NAlHxDoAttAfjyjfY | Child running through wet mud, distinct separate footfalls, firm quick squelching splat, close-mic, dry, no background noise |
+| langkah_air_jalan_1, langkah_air_jalan_2, langkah_air_jalan_3, langkah_air_jalan_4, langkah_air_jalan_5, langkah_air_jalan_6 | air_jalan_2 | QhLTShw2mSMBExHI4ZG0 | Child wading slowly through shallow ankle-deep water, separate footsteps with clear silence between each, soft light splash and small drips, close-mic, no background noise |
+| langkah_air_lari_1, langkah_air_lari_2, langkah_air_lari_3, langkah_air_lari_4, langkah_air_lari_5, langkah_air_lari_6 | air_lari_1 | oe1Y1bwkYwiDh6uVMJZd | Child running through shallow ankle-deep water, distinct separate splashing footfalls, quick bright splash, close-mic, no background noise |
+| langkah_tanah_jalan_1, langkah_tanah_jalan_2, langkah_tanah_jalan_3, langkah_tanah_jalan_4, langkah_tanah_jalan_5, langkah_tanah_jalan_6 | tanah_jalan_1 | 2N4BISTzbFWWflTpN6Jb | Anak berjalan memakai sandal jepit di tanah |
+| langkah_tanah_lari_1, langkah_tanah_lari_2, langkah_tanah_lari_3, langkah_tanah_lari_4, langkah_tanah_lari_5, langkah_tanah_lari_6 | tanah_lari_1 | C3f5BvFeNUUjLXHGNgkg | Anak berlari memakai sandal jepit di tanah |
+| motor | motor_2 | CNkVU4FKva7SpOOk8PjW | Small old 100cc four-stroke underbone motorcycle engine running at steady low rpm, soft puttering exhaust, constant pitch, close-mic, no background noise |
+| angkot | angkot_2 | LWWoPdgThZEJ0E1y1Cvh | Old worn minibus petrol engine idling steadily, rough low rumble with light metal rattle, constant pitch, close-mic, no horn, no voices |
+| mobil | mobil_2 | 6JmmjQCrFd8tfMwUnRwC | Family sedan car petrol engine running steadily, smooth low hum, constant pitch, exterior close-mic, no horn, no background noise |
+| klakson | klakson_2 | Gl02WTye4Blb4liDQK2u | Single short beep of a small old car horn, slightly nasal, dry, no background noise |
+| ban | ban_1 | 2gqjywBNx5bl8W6cbQil | Bicycle tyre rolling steadily over dry dirt road, continuous fine gravel crunch, constant speed, close-mic, no chain, no background noise |
+| rantai | rantai_1 | PFdN5boj5FdirQsTLmxg | Old bicycle chain and pedals turning at a steady pace, light metallic whirr with soft rhythmic squeak, close-mic, dry, no background noise |
+| roda_bebas | roda_bebas_2 | CDbSnXuRa8ns1cEwjxFy | Bicycle freewheel hub ticking while coasting, fast even metallic clicks, constant speed, close-mic, dry, no background noise |
+| bel | bel_1 | DLk9a5yL2sdRVcPGlYad | Old bicycle thumb bell ringing twice, bright metallic ring-ring, close-mic, dry |
+| angin | angin_1 | 81WyBdu2u0FtIBvKsRsJ | Gentle warm breeze through bamboo and banana leaves, soft continuous rustle, no birds, no insects |
+| kali | kali_2 | owuGtHOuc0aHALg1PiSN | Small shallow village river flowing over stones, steady gentle babbling and gurgling water, no birds, no insects |
+| burung | burung_2 | E7jfzmvXDvhVfjD4DqpY | Tropical village morning birds, sparrows and bulbuls chirping sparsely at a distance, calm, no wind, no insects, no voices |
+| jangkrik | jangkrik_2 | ichKSNIDnnMd7QmbZEV1 | Tropical night crickets chirping steadily in a quiet village, soft continuous, no frogs, no wind, no voices |
+| kodok | kodok_1 | e8dmxvG39cGfl6tMlW8K | Rice field frogs croaking at night, several frogs calling back and forth at a distance, no rain, no voices |
+| jago_1 | jago_1 | ZoDQpAZC17Ec2Jb9rdrp | Single village rooster crow, one full cock-a-doodle-doo, natural, outdoors, no other birds, no background noise |
+| jago_2 | jago_2 | QLwPoi5FSaikbQS5wI6Y | Single village rooster crow, one full cock-a-doodle-doo, natural, outdoors, no other birds, no background noise |
+| jago_3 | jago_3 | y0CJIzdHGrSHHG1JNxw7 | Single village rooster crow, one full cock-a-doodle-doo, natural, outdoors, no other birds, no background noise |
+| jago_4 | jago_4 | 1348lWYQJhT9F6V3YwIR | Single village rooster crow, one full cock-a-doodle-doo, natural, outdoors, no other birds, no background noise |
+| babon_1 | babon_1 | qaz6Gbf5hP5z3VxFr9RC | Single hen clucking calmly, a few soft bok-bok clucks, close-mic, dry, no background noise |
+| babon_2 | babon_2 | lo28LSHriAWtW3DxR0IC | Single hen clucking calmly, a few soft bok-bok clucks, close-mic, dry, no background noise |
+| babon_3 | babon_3 | zaIMoSdT34Ityn7eM5fZ | Single hen clucking calmly, a few soft bok-bok clucks, close-mic, dry, no background noise |
+| ayam_ribut | ayam_ribut_2 | fIBEGgPrvNnDIjtfinmh | Startled chicken squawking loudly with quick wing flapping, short burst, close-mic, dry, no background noise |
+| kucing_1 | kucing_1 | jW6l2ACLFtKX7ki8hYLA | Single short cat meow, adult house cat, gentle, close-mic, dry, no background noise |
+| kucing_2 | kucing_2 | 9uqPXfZkNM721Df7geS2 | Single short cat meow, adult house cat, gentle, close-mic, dry, no background noise |
+| kucing_3 | kucing_3 | KvF99rrrMEBjnjUKl0IP | Single short cat meow, adult house cat, gentle, close-mic, dry, no background noise |
+| kucing_4 | kucing_4 | DolzM4EcvwT9fuIeA9a1 | Single short cat meow, adult house cat, gentle, close-mic, dry, no background noise |
+| kucing_geram | kucing_geram_1 | VhBciaY1rX0eCyVXfU8w | Annoyed cat growling low then a sharp hiss, close-mic, dry, no background noise |
+| plung | plung_1 | 7WcXSeMBF7hyHH2QsRr8 | Small fishing bobber dropping into calm water, one short soft plop, close-mic, dry, no background noise |
+| tendang | tendang_1 | Nt7plv0P7hgi6lKSj1u3 | Single kick of a light plastic football, hollow punchy thump, close-mic, dry, no background noise |
+| cebur | cebur_1 | QNxFayVeLdEyKDFyCOKm | Child jumping into a shallow river, one medium splash with droplets falling, no voice, no background noise |
+| koin | koin_1 | vdccVNGwT8CmMdN8onne | Two small metal coins clinking into a palm, short bright jingle, close-mic, dry |
+| menang | menang_1 | bmrk5IiKScoEcVCXojQO | Short cheerful success jingle on bamboo angklung, four rising notes, bright, no voice |
+| gagal | gagal_1 | nlsoBSEWugSCwJXXPARn | Short playful failure sound on wooden xylophone, two falling notes, soft, no voice |
+| klik | klik_2 | eVqHgHvz589cUw7BqRKD | Tiny soft wooden tick for a menu button, single short click, dry |

@@ -1,4 +1,4 @@
-// Mengunduh rekaman CC0 dari Freesound, memotong dan meratakannya, lalu menulis public/suara dan SUMBER.md. Butuh ffmpeg.
+// Memotong dan meratakan suara dari ElevenLabs (tools/suara-asli) dan adzan CC0 dari Freesound, lalu menulis public/suara dan SUMBER.md. Butuh ffmpeg.
 // Pakai: npm run suara (semua), npm run suara -- motor klakson (sebagian), npm run suara -- --cek (hanya memeriksa hasil)
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -6,37 +6,34 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const HASIL = fileURLToPath(new URL('../public/suara/', import.meta.url)), MENTAH = join(tmpdir(), 'bocil-suara', 'mentah'), HZ = 44100, BATAS_MB = 6;
-/** Rekaman: [pembuat, judul]. Semua berlisensi CC0 1.0; diperiksa ulang tiap kali diunduh. */
-const SUMBER = {
-  144431: ['3bagbrew', 'Call to Prayer'],
-  773004: ['jonatantevaniemi', 'honda-monkey-sound-9'], 481719: ['craigsmith', 'R04-47-Old Car Engine.wav'], 522225: ['Nox_Sound', 'Vehicle_Car_Peugeot_308_Idle_Exterior_Loop_Mono_02.wav'], 329612: ['LOVEBURD', 'car horn.aif'],
-  218301: ['SpliceSound', 'Bike tire on dirt road.wav'], 751077: ['IENBA', 'Bicycle Spokes And Chain'], 274481: ['yurkobb', 'bike-wheel-free-looped.flac'],
-  623796: ['nomadas', 'Rooster crows in a farm'], 582624: ['arelitron', 'Rooster crow'], 719773: ['JoMungus', 'Morning rooster crow'], 823065: ['Filmscore', 'Chicken Clucking'], 607245: ['D4XX', 'Chicken'],
-  756236: ['Vrymaa', 'Animal - Cat Meow'], 679954: ['dinoroki', 'Cat Growling and Hissing'], 853279: ['el_boss', 'Fishing Lure Plop Water - Game SFX (2 or 2)'],
-  432797: ['lohmann333', 'MediumRapidsWithSoftWaterGurgling.wav'], 817192: ['craigsmith', 'Wind Through Leaves'], 591621: ['orlandorizo', 'Day in Dry Tropical Forest.wav'], 552157: ['Brett+Butter', 'EXT Siquenza, Spain NIGHT: Mountain sounds, crickets, very minimal industrial noise.wav'], 826445: ['RealSquink', 'Wetlands Night - Frogs, toads, bird whistles'],
-  536739: ['egomassive', 'WalkC.ogg'], 260120: ['SpliceSound', '01-20 Footsteps, Tile, Slippers, Slow Pace.wav'], 352870: ['PotatokingXII', 'Footsteps Dirt Gravel'], 813621: ['SecureSubset', 'Footsteps - Dirt, Grass, Ground, Nature'], 488069: ['BenDrain', 'Footsteps_Mud_02.wav'], 488068: ['BenDrain', 'Footsteps_Mud_01.wav'], 553863: ['bruno.auzet', 'deep water footsteps.wav'],
-};
+const HASIL = fileURLToPath(new URL('../public/suara/', import.meta.url)), ASLI = fileURLToPath(new URL('./suara-asli/', import.meta.url)), MENTAH = join(tmpdir(), 'bocil-suara', 'mentah'), HZ = 44100, BATAS_MB = 6;
+/** Rekaman Freesound: [pembuat, judul]. Berlisensi CC0 1.0; diperiksa ulang tiap kali diunduh. */
+const SUMBER = { 144431: ['3bagbrew', 'Call to Prayer'] };
+/** Suara buatan ElevenLabs di tools/suara-asli: nama berkas -> { id, perintah }. */
+const BUATAN = JSON.parse(readFileSync(join(ASLI, 'asal.json'), 'utf8'));
 /** Sasaran kekerasan (dB): RMS rata-rata untuk loop, RMS 50 ms terkeras untuk suara pendek. */
 const LOOP = -20, PENDEK = -14, LANGKAH = -20, PUNCAK = 10 ** (-4 / 20);
 const loop = (id, dari, lama, saring, kbps = 80) => ({ id, dari, lama, saring, kbps, target: LOOP, rata: true });
 const pendek = (id, dari, lama, saring = 'highpass=f=150') => ({ id, dari, lama, saring, kbps: 96, target: PENDEK, rata: false });
-const deret = (nama, daftar, saring) => Object.fromEntries(daftar.map(([id, dari, lama], i) => [`${nama}_${i + 1}`, { ...pendek(id, dari, lama, saring), target: nama.startsWith('langkah') ? LANGKAH : PENDEK }]));
+const deret = (nama, daftar, saring) => Object.fromEntries(daftar.map(([id, dari, lama], i) => [`${nama}_${i + 1}`, pendek(id, dari, lama, saring)]));
+/** Potongan satu langkah dari satu rekaman: [detik mulai, lama]. */
+const langkah = (nama, id, lama, mulai, saring) => Object.fromEntries(mulai.map((dari, i) => [`langkah_${nama}_${i + 1}`, { ...pendek(id, dari, lama, saring), target: LANGKAH }]));
 const BERKAS = {
   // adzan utuh 12 kalimat, bukan adzan Subuh; setelah detik 163 rekamannya berisi hal lain
   adzan: { id: 144431, dari: 5.6, lama: 157.4, saring: 'highpass=f=180,lowpass=f=7000', kbps: 64, target: -18, rata: true,
     hening: [[9.1, 12.1], [20.8, 24.6], [31, 35.4], [47.5, 51.6], [60.4, 64.6], [77.6, 81.5], [88, 91.8], [104.1, 107.9], [115.8, 120], [132.2, 136], [146.6, 149.6]] },
-  motor: loop(773004, 0.4, 4.6, 'highpass=f=45', 128), angkot: loop(481719, 1.5, 8.5, 'highpass=f=45', 96), mobil: loop(522225, 1, 9, 'highpass=f=40', 96), klakson: pendek(329612, 3.46, 0.95),
-  ban: loop(218301, 4, 14, 'highpass=f=90', 80), rantai: loop(751077, 7.4, 5.4, 'highpass=f=300', 96), roda_bebas: loop(274481, 0, 2.02, 'highpass=f=500', 128),
-  ...deret('jago', [[623796, 0.3, 2.1], [582624, 0.5, 1.75], [719773, 0.26, 2]], 'highpass=f=250'), ...deret('babon', [[823065, 0, 2.5], [823065, 5.18, 2.6]], 'highpass=f=250'), ayam_ribut: pendek(607245, 0, 1.6, 'highpass=f=250'),
-  ...deret('kucing', [[756236, 0.1, 1.25], [756236, 1.72, 0.62], [756236, 2.9, 0.9], [756236, 5.54, 0.95]], 'highpass=f=250'), kucing_geram: pendek(679954, 0.05, 2.2, 'highpass=f=120'), plung: pendek(853279, 0, 0.3),
-  angin: loop(817192, 4, 44, 'highpass=f=60'), kali: loop(432797, 1, 31, 'highpass=f=90', 96), burung: { ...loop(591621, 5, 44, 'highpass=f=350'), target: -24 }, jangkrik: loop(552157, 2, 36, 'highpass=f=900'), kodok: loop(826445, 4, 34, 'highpass=f=500'),
-  ...deret('langkah_keras', [[536739, 0.03, 0.3], [536739, 0.59, 0.34], [536739, 1.21, 0.3], [536739, 1.8, 0.28]], 'highpass=f=90'),
-  ...deret('langkah_keramik', [[260120, 0.18, 0.4], [260120, 0.81, 0.4], [260120, 1.43, 0.4], [260120, 2.06, 0.4], [260120, 3.35, 0.4]], 'highpass=f=130'),
-  ...deret('langkah_tanah', [[352870, 0.28, 0.4], [352870, 4.94, 0.32], [352870, 5.61, 0.42], [352870, 7.38, 0.34], [352870, 8.96, 0.34], [352870, 16.02, 0.4]], 'highpass=f=140'),
-  ...deret('langkah_rumput', [[813621, 0, 0.44], [813621, 0.68, 0.44], [813621, 1.43, 0.44], [813621, 2.21, 0.44], [813621, 2.95, 0.44]], 'highpass=f=140'),
-  ...deret('langkah_lumpur', [[488069, 0.95, 0.4], [488069, 1.71, 0.4], [488069, 3.4, 0.38], [488069, 4.15, 0.36], [488068, 3.45, 0.42], [488068, 4.15, 0.4]], 'highpass=f=260'),
-  ...deret('langkah_air', [[553863, 0.87, 0.5], [553863, 3.26, 0.6], [553863, 5.71, 0.7], [553863, 8.2, 0.7], [553863, 9.7, 0.6], [553863, 14.73, 0.75]], 'highpass=f=150'),
+  motor: loop('motor_2', 0, 6, 'highpass=f=45', 128), angkot: loop('angkot_2', 0, 9, 'highpass=f=45', 96), mobil: loop('mobil_2', 0, 9, 'highpass=f=40', 96), klakson: pendek('klakson_2', 0.28, 0.55),
+  ban: loop('ban_1', 0, 12, 'highpass=f=90'), rantai: loop('rantai_1', 0, 6, 'highpass=f=300', 96), roda_bebas: loop('roda_bebas_2', 0, 4, 'highpass=f=500', 128), bel: pendek('bel_1', 0, 1),
+  angin: loop('angin_1', 0, 24, 'highpass=f=60'), kali: loop('kali_2', 0, 20, 'highpass=f=90', 96), burung: { ...loop('burung_2', 0, 28, 'highpass=f=350'), target: -24 }, jangkrik: loop('jangkrik_2', 0, 24, 'highpass=f=900'), kodok: loop('kodok_1', 0, 24, 'highpass=f=250'),
+  ...deret('jago', [['jago_1', 0.08, 2.5], ['jago_2', 0.16, 2.4], ['jago_3', 0.14, 2.55], ['jago_4', 0.25, 2.55]], 'highpass=f=250'), ...deret('babon', [['babon_1', 0.26, 2.7], ['babon_2', 0.29, 2.65], ['babon_3', 0.22, 2.55]], 'highpass=f=200'), ayam_ribut: pendek('ayam_ribut_2', 0.36, 1.5, 'highpass=f=250'),
+  ...deret('kucing', [['kucing_1', 0.35, 1], ['kucing_2', 0.11, 1.36], ['kucing_3', 0.21, 0.98], ['kucing_4', 0.08, 1.28]], 'highpass=f=250'), kucing_geram: pendek('kucing_geram_1', 0, 2.48, 'highpass=f=100'),
+  plung: pendek('plung_1', 0.08, 0.35), tendang: pendek('tendang_1', 0, 0.5, 'highpass=f=50'), cebur: pendek('cebur_1', 0, 1.1, 'highpass=f=70'), koin: pendek('koin_1', 0.275, 0.65), menang: pendek('menang_1', 0.14, 1.75), gagal: pendek('gagal_1', 0, 1.35, 'highpass=f=100'), klik: pendek('klik_2', 0, 0.12),
+  ...langkah('keras_jalan', 'keras_jalan_1', 0.3, [1.19, 1.82, 2.3, 2.82, 3.93, 4.4], 'highpass=f=90'), ...langkah('keras_lari', 'keras_lari_2', 0.22, [1.11, 1.455, 1.79, 2.145, 3.46, 4.12], 'highpass=f=90'),
+  ...langkah('keramik_jalan', 'keramik_jalan_1', 0.4, [2.1, 3.01, 5.605, 6.345, 7.295], 'highpass=f=80'), ...langkah('keramik_lari', 'keramik_lari_1', 0.24, [1.125, 1.485, 1.865, 3, 4.57, 4.98], 'highpass=f=80'),
+  ...langkah('tanah_jalan', 'tanah_jalan_1', 0.34, [1.085, 1.92, 2.65, 3.38, 4.16, 4.925], 'highpass=f=110'), ...langkah('tanah_lari', 'tanah_lari_1', 0.2, [1.57, 2.545, 3.245, 3.48, 4.39, 4.61], 'highpass=f=110'),
+  ...langkah('rumput_jalan', 'rumput_jalan_1', 0.44, [1.205, 1.86, 2.755, 4.745, 5.72, 7.005], 'highpass=f=120'), ...langkah('rumput_lari', 'rumput_lari_1', 0.28, [2.235, 2.58, 2.955, 3.29, 4.285, 5.265], 'highpass=f=120'),
+  ...langkah('lumpur_jalan', 'lumpur_jalan_2', 0.42, [0.505, 1.32, 2.01, 2.875, 3.585, 4.395], 'highpass=f=150'), ...langkah('lumpur_lari', 'lumpur_lari_2', 0.28, [1.3, 1.655, 2.435, 2.9, 3.265, 3.61], 'highpass=f=150'),
+  ...langkah('air_jalan', 'air_jalan_2', 0.42, [0.975, 2.02, 2.905, 3.69, 4.77, 5.26], 'highpass=f=130'), ...langkah('air_lari', 'air_lari_1', 0.3, [2.48, 3.175, 3.52, 3.88, 4.25, 4.635], 'highpass=f=130'),
 };
 
 const ff = (args, input) => new Promise((ok, gagal) => {
@@ -56,6 +53,7 @@ function ukur(x) {
   return { puncak: dB(puncak), rata: dB(Math.sqrt(jumlah / x.length)), keras: dB(Math.sqrt(keras)) };
 }
 async function unduh(id) {
+  if (id in BUATAN) return join(ASLI, `${id}.mp3`);
   const tujuan = join(MENTAH, `${id}.mp3`); if (existsSync(tujuan)) return tujuan;
   const h = await (await fetch(`https://freesound.org/s/${id}/`)).text();
   if (!h.includes('creativecommons.org/publicdomain/zero/')) throw new Error(`${id} bukan CC0`);
@@ -77,9 +75,13 @@ async function olah(nama, b) {
   // ujung dihaluskan supaya tidak berbunyi klik; loop dibiarkan utuh karena ujungnya dicampur di game
   if (!(b.rata && nama !== 'adzan')) { const a = HZ * (nama === 'adzan' ? 0.3 : 0.004), z = HZ * (nama === 'adzan' ? 1.5 : Math.min(0.12, b.lama * 0.25)); for (let i = 0; i < a; i++) y[i] *= i / a; for (let i = 0; i < z; i++) y[y.length - 1 - i] *= i / z; }
   const u = ukur(y), k = 10 ** ((b.target - (b.rata ? u.rata : u.keras)) / 20);
-  // puncak yang lewat batas ditekuk halus, bukan dipotong
-  for (let i = 0; i < y.length; i++) { const v = y[i] * k, a = Math.abs(v), t = PUNCAK * 0.6; y[i] = a <= t ? v : Math.sign(v) * (t + (PUNCAK - t) * Math.tanh((a - t) / (PUNCAK - t))); }
-  await ff(['-y', '-f', 'f32le', '-ar', String(HZ), '-ac', '1', '-i', '-', '-b:a', `${b.kbps}k`, join(HASIL, `${nama}.mp3`)], Buffer.from(y.buffer));
+  // puncak yang lewat batas ditekuk halus, bukan dipotong. MP3 kadang menaikkan puncaknya lagi, jadi hasilnya diukur dan batasnya diturunkan bila perlu
+  const tujuan = join(HASIL, `${nama}.mp3`);
+  for (let batas = PUNCAK, n = 0; n < 6; n++, batas *= 0.8) {
+    const w = y.map((q) => { const v = q * k, a = Math.abs(v), t = batas * 0.6; return a <= t ? v : Math.sign(v) * (t + (batas - t) * Math.tanh((a - t) / (batas - t))); });
+    await ff(['-y', '-f', 'f32le', '-ar', String(HZ), '-ac', '1', '-i', '-', '-b:a', `${b.kbps}k`, tujuan], Buffer.from(w.buffer));
+    if (ukur(await pcm(tujuan)).puncak < -1.5) break;
+  }
 }
 const arg = process.argv.slice(2), cek = arg.includes('--cek'), pilih = arg.filter((a) => !a.startsWith('--'));
 for (const p of pilih) if (!BERKAS[p]) throw new Error(`Tidak ada suara bernama ${p}`);
@@ -87,8 +89,8 @@ mkdirSync(HASIL, { recursive: true }); mkdirSync(MENTAH, { recursive: true });
 if (!cek) {
   const kerja = Object.entries(BERKAS).filter(([nama]) => !pilih.length || pilih.includes(nama));
   await bersama([...new Set(kerja.map(([, b]) => b.id))], unduh); await bersama(kerja, ([nama, b]) => olah(nama, b));
-  const pakai = (id) => Object.entries(BERKAS).filter(([, b]) => b.id === Number(id)).map(([n]) => n).join(', ');
-  writeFileSync(join(HASIL, 'SUMBER.md'), `# Sumber suara\n\nSemua rekaman berasal dari Freesound dengan lisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Dibuat oleh \`tools/suara.mjs\`; ubah di sana, bukan di sini.\n\n| Berkas | ID | Judul | Pembuat |\n|---|---|---|---|\n${Object.entries(SUMBER).map(([id, [siapa, judul]]) => `| ${pakai(id)} | [${id}](https://freesound.org/people/${siapa}/sounds/${id}/) | ${judul} | ${siapa.replace('+', ' ')} |`).join('\n')}\n`);
+  const pakai = (id) => Object.entries(BERKAS).filter(([, b]) => String(b.id) === id).map(([n]) => n).join(', ');
+  writeFileSync(join(HASIL, 'SUMBER.md'), `# Sumber suara\n\nBerkas di sini dibuat oleh \`tools/suara.mjs\`; ubah di sana, bukan di sini.\n\n## Rekaman\n\nDari Freesound, dengan lisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).\n\n| Berkas | ID | Judul | Pembuat |\n|---|---|---|---|\n${Object.entries(SUMBER).map(([id, [siapa, judul]]) => `| ${pakai(id)} | [${id}](https://freesound.org/people/${siapa}/sounds/${id}/) | ${judul} | ${siapa.replace('+', ' ')} |`).join('\n')}\n\n## Buatan ElevenLabs\n\nDibuat dengan model Sound Effects v3 pada 30 Desember 2026, memakai akun pemilik proyek dan tunduk pada ketentuan ElevenLabs, bukan CC0. Aslinya ada di \`tools/suara-asli\`.\n\n| Berkas | Asli | ID | Perintah |\n|---|---|---|---|\n${Object.entries(BUATAN).map(([n, a]) => `| ${pakai(n)} | ${n} | ${a.id} | ${a.perintah} |`).join('\n')}\n`);
 }
 // pemeriksaan
 const masalah = [], daftar = readdirSync(HASIL).filter((f) => f.endsWith('.mp3')), catatan = readFileSync(join(HASIL, 'SUMBER.md'), 'utf8'); let total = 0;

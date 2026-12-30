@@ -1,11 +1,15 @@
-// Semua bunyi game: rekaman di public/suara (lihat SUMBER.md) dan beberapa nada sintetis untuk menu.
+// Semua bunyi game: berkasnya di public/suara (asalnya di SUMBER.md).
 import type { Permukaan } from '../world/layout';
 import { ikuti, setelan } from './setelan';
 
 interface Titik { x: number; y: number; z: number }
 type Bus = 'efek' | 'suasana';
 /** Jumlah variasi tiap suara pendek. 1 = berkas tanpa nomor. */
-const PENDEK = { klakson: 1, jago: 3, babon: 2, ayam_ribut: 1, kucing: 4, kucing_geram: 1, plung: 1, langkah_keras: 4, langkah_keramik: 5, langkah_tanah: 6, langkah_rumput: 5, langkah_lumpur: 6, langkah_air: 6 } as const;
+const PENDEK = {
+  klakson: 1, bel: 1, jago: 4, babon: 3, ayam_ribut: 1, kucing: 4, kucing_geram: 1, plung: 1, tendang: 1, cebur: 1, koin: 1, menang: 1, gagal: 1, klik: 1,
+  langkah_keras_jalan: 6, langkah_keras_lari: 6, langkah_keramik_jalan: 5, langkah_keramik_lari: 6, langkah_tanah_jalan: 6, langkah_tanah_lari: 6,
+  langkah_rumput_jalan: 6, langkah_rumput_lari: 6, langkah_lumpur_jalan: 6, langkah_lumpur_lari: 6, langkah_air_jalan: 6, langkah_air_lari: 6,
+} as const;
 /** Suara berulang, dengan lama campuran ujung ke awalnya (detik). */
 const LOOP = { motor: 0.3, angkot: 0.5, mobil: 0.5, ban: 0.8, rantai: 0.4, roda_bebas: 0.08, angin: 2, kali: 1.5, burung: 2, jangkrik: 2, kodok: 2 } as const;
 export type Pendek = keyof typeof PENDEK;
@@ -61,16 +65,16 @@ export function pendengar(q: Titik, yaw: number) {
 /** Bisukan suara dunia selama menu terbuka. */
 export function jedaDunia(ya: boolean) { dijeda = ya; if (ctx) for (const g of Object.values(gerbang)) halus(g.gain, ya ? 0 : 1, 0.05); adzan.sesuaikan(); }
 
-export interface Opsi { pos?: Titik; vol?: number; laju?: number; /** Jarak (m) saat volumenya penuh. */ ref?: number; bus?: Bus; selesai?: () => void }
+export interface Opsi { pos?: Titik; vol?: number; laju?: number; /** Jarak (m) saat volumenya penuh. */ ref?: number; bus?: Bus; /** Bunyi menu: tetap terdengar saat jeda. */ menu?: boolean; selesai?: () => void }
 /** Bunyikan suara pendek sekali, memilih variasi yang berbeda dari sebelumnya. Mengembalikan false kalau belum siap. */
 export function mainkan(nama: Pendek, o: Opsi = {}) {
-  if (!ctx || dijeda || ctx.state !== 'running') return false;
+  if (!ctx || (dijeda && !o.menu) || ctx.state !== 'running') return false;
   const n = PENDEK[nama]; let k = 0;
   if (n > 1) { const lama = terakhir.get(nama); k = Math.floor(Math.random() * (lama === undefined ? n : n - 1)); if (lama !== undefined && k >= lama) k++; terakhir.set(nama, k); }
   const b = isi.get(n > 1 ? `${nama}_${k + 1}` : nama); if (!b) return false;
   const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = o.laju ?? 1; g.gain.value = o.vol ?? 1; s.connect(g);
   let akhir: AudioNode = g; if (o.pos) { const p = pemosisi(o.ref ?? 3); letakkan(p, o.pos); g.connect(p); akhir = p; }
-  akhir.connect(gerbang[o.bus ?? 'efek']); aktif.add(s);
+  akhir.connect(o.menu ? efek : gerbang[o.bus ?? 'efek']); aktif.add(s);
   s.onended = () => { aktif.delete(s); akhir.disconnect(); o.selesai?.(); };
   s.start(); return true;
 }
@@ -126,9 +130,12 @@ export const adzan = {
   },
 };
 
-const PIJAK: Record<Permukaan, [Pendek, number, number]> = { // suara, volume, nada
-  aspal: ['langkah_keras', 0.75, 0.92], paving: ['langkah_keras', 0.8, 1], beton: ['langkah_keras', 0.8, 1.1], keramik: ['langkah_keramik', 0.7, 1], tanah: ['langkah_tanah', 0.8, 1], rumput: ['langkah_rumput', 0.6, 1], lumpur: ['langkah_lumpur', 0.9, 1], air: ['langkah_air', 0.9, 1],
+type Alas = 'keras' | 'keramik' | 'tanah' | 'rumput' | 'lumpur' | 'air';
+const PIJAK: Record<Permukaan, [Alas, number, number]> = { // suara, volume, nada
+  aspal: ['keras', 0.75, 0.92], paving: ['keras', 0.8, 1], beton: ['keras', 0.8, 1.1], keramik: ['keramik', 0.7, 1], tanah: ['tanah', 0.8, 1], rumput: ['rumput', 0.6, 1], lumpur: ['lumpur', 0.9, 1], air: ['air', 0.9, 1],
 };
+/** Batas laju (m/detik) antara jalan dan lari, untuk pose dan bunyi langkah. */
+export const LAJU_LARI = 4.6;
 const GELINDING: Record<Permukaan, [number, number]> = { // volume, batas atas nada (Hz)
   aspal: [0.5, 1800], paving: [0.75, 2800], beton: [0.5, 2100], keramik: [0.4, 1600], tanah: [1, 9000], rumput: [0.8, 3500], lumpur: [0.9, 1300], air: [0.9, 800],
 };
@@ -143,34 +150,18 @@ export class BunyiSepeda {
   }
 }
 
-// ---------- bunyi sintetis ----------
-function tone(f: number, f2: number, dur: number, type: OscillatorType, vol: number, delay = 0) {
-  if (!ctx) return;
-  const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(efek); o.start(t); o.stop(t + dur);
-}
-function hiss(dur: number, freq: number, vol: number) {
-  if (!ctx) return;
-  const b = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
-  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
-  s.connect(f).connect(g).connect(efek); s.start();
-}
 export const sfx = {
-  blip: () => tone(520, 640, 0.06, 'triangle', 0.08),
-  coin: () => { tone(988, 988, 0.08, 'square', 0.05); tone(1319, 1319, 0.22, 'square', 0.05, 0.08); },
-  kick: () => { tone(190, 60, 0.13, 'sine', 0.35); hiss(0.05, 900, 0.2); },
-  splash: () => hiss(0.4, 1100, 0.35),
-  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.12, i * 0.1)),
-  fail: () => tone(260, 120, 0.3, 'triangle', 0.12),
-  bell: () => { tone(2100, 2050, 0.35, 'sine', 0.1); tone(2100, 2050, 0.45, 'sine', 0.1, 0.13); },
+  blip: () => { mainkan('klik', { menu: true, vol: 0.3 }); },
+  coin: () => { mainkan('koin', { menu: true, vol: 0.35 }); },
+  win: () => { mainkan('menang', { menu: true, vol: 0.45 }); },
+  fail: () => { mainkan('gagal', { menu: true, vol: 0.4 }); },
+  kick: () => { mainkan('tendang', { vol: 0.9, laju: 0.95 + Math.random() * 0.1 }); },
+  splash: () => { mainkan('cebur', { vol: 0.6 }); },
+  bell: () => { mainkan('bel', { vol: 0.45 }); },
   honk: (pos: Titik, motor: boolean) => { mainkan('klakson', { pos, vol: 0.8, laju: motor ? 1.35 : 1, ref: 6 }); },
   /** Satu langkah, atau mendarat setelah lompat. `laju` dalam m/detik. */
   langkah(di: Permukaan, laju: number, mendarat = false) {
-    const [nama, vol, nada] = PIJAK[di]; mainkan(nama, { vol: vol * (mendarat ? 1.5 : 0.6 + Math.min(1, laju / 6.2) * 0.5), laju: nada * (mendarat ? 0.85 : 0.94 + Math.random() * 0.12) });
+    const [alas, vol, nada] = PIJAK[di]; mainkan(`langkah_${alas}_${laju > LAJU_LARI ? 'lari' : 'jalan'}`, { vol: vol * (mendarat ? 1.5 : 0.6 + Math.min(1, laju / 6.2) * 0.5), laju: nada * (mendarat ? 0.85 : 0.94 + Math.random() * 0.12) });
   },
 };
 /** Untuk alat uji: simpul keluaran dan jumlah sumber yang sedang berbunyi. */
