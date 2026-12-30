@@ -4,6 +4,7 @@ import { colliders } from './collision';
 import { material, model, partOf, type ModelName } from '../core/assets';
 import { cahaya, nightMat, soft, softFrom, type Cahaya } from '../core/materials';
 import { bayanganDiam } from '../render/bayangan';
+import { daftar, susun, type Potong } from '../render/kumpulan';
 import { occluders } from '../render/occlusion';
 
 export const toon = soft;
@@ -15,20 +16,19 @@ export const rng = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-const CHUNK = 60, DETAIL_CHUNK = 24, DETAIL_FAR = 36, LOD_FAR = 30;
+const CHUNK = 60, DETAIL_FAR = 40, LOD_FAR = 30;
 /** Perabot kecil: disembunyikan kalau jauh dari kamera. */
 const DETAIL = /^(rumput|pot\d|semak|sepeda|ban$|pompa|telepon|gerobak|jemuran)/;
 /** Alas yang tidak perlu membuat bayangan. */
 const FLAT = /^(gang|jalan|rumput)/;
-type Bucket = Map<string, { mat: THREE.Material; cast: boolean; list: THREE.BufferGeometry[] }>;
-/** Mengumpulkan ribuan bentuk kecil lalu menggabungkannya per petak supaya draw call sedikit. */
+/** Warna cat menurut nama bahan, dikalikan dengan teksturnya. */
+export type Warna = Record<string, THREE.Color>;
+/** Bentuk sederhana dan jalan digabung per petak. Model GLB digandakan lewat render/kumpulan.ts. */
 export class Builder {
   private solid = new Map<string, THREE.BufferGeometry[]>();
   private glow = new Map<string, THREE.BufferGeometry[]>();
-  private textured: Bucket = new Map();
-  private detail: Bucket = new Map();
-  private lods: { x: number; z: number; near: Bucket; far: Bucket }[] = [];
-  private switches: { x: number; z: number; far: number; near: THREE.Object3D[]; other: THREE.Object3D[] }[] = [];
+  private textured = new Map<string, { mat: THREE.Material; list: THREE.BufferGeometry[] }>();
+  private bayang: THREE.BufferGeometry[] = [];
   private m = new THREE.Matrix4();
   private rot = 0;
   private signs: THREE.Object3D[] = [];
@@ -55,53 +55,39 @@ export class Builder {
     map.get(key)!.push(g);
   }
 
-  private collect(into: Bucket, chunk: number, name: ModelName, x: number, y: number, z: number, rotY: number, scale: number, part?: string) {
-    const top = model(name, part); top.position.set(x, y, z); top.rotation.y = rotY; top.scale.setScalar(scale); top.updateMatrixWorld(true);
+  /** Potongan sebuah model di letaknya. Geometrinya tetap milik bersama. `warna` = cat menurut nama bahan. */
+  private potong(name: ModelName, x: number, y: number, z: number, rotY: number, scale: number, part?: string, warna?: Warna) {
+    const top = model(name, part), out: { p: Potong; cast: boolean }[] = []; top.position.set(x, y, z); top.rotation.y = rotY; top.scale.setScalar(scale); top.updateMatrixWorld(true);
     top.traverse((o) => {
       const mesh = o as THREE.Mesh; if (!mesh.isMesh) return;
-      const m = this.m.clone().multiply(mesh.matrixWorld), g = mesh.geometry.clone().applyMatrix4(m);
-      const src = mesh.material as THREE.MeshStandardMaterial, mat = softFrom(src, !!g.attributes.color);
+      const src = mesh.material as THREE.MeshStandardMaterial, mat = softFrom(src, !!mesh.geometry.attributes.color);
       // daun: bayangannya diwakili inti tajuk. genteng: diwakili papan di bawahnya
       const cast = mat !== nightMat && mat.side !== THREE.DoubleSide && src.name !== 'genteng' && !(part && FLAT.test(part));
-      const key = `${mat.uuid},${cast},${Math.floor(m.elements[12] / chunk)},${Math.floor(m.elements[14] / chunk)}`;
-      if (!into.has(key)) into.set(key, { mat, cast, list: [] });
-      into.get(key)!.list.push(g);
+      out.push({ p: { geo: mesh.geometry, mat, m: this.m.clone().multiply(mesh.matrixWorld), warna: warna?.[src.name] }, cast });
     });
+    return out;
   }
-  /** Model GLB lengkap dengan teksturnya, digabung per petak dan per bahan. */
-  model(name: ModelName, x: number, y: number, z: number, rotY = 0, scale = 1, part?: string) { this.collect(this.textured, CHUNK, name, x, y, z, rotY, scale, part); }
+  private taruh(nama: string, x: number, z: number, batas: number, dekat: { p: Potong; cast: boolean }[], jauh?: { p: Potong; cast: boolean }[]) {
+    const c = new THREE.Vector3(x, 0, z).applyMatrix4(this.m);
+    daftar(nama, c.x, c.z, batas, dekat.map((q) => q.p), jauh?.map((q) => q.p));
+    // bayangan rumah memakai model jauhnya
+    for (const { p, cast } of jauh ?? dekat) if (cast) this.bayang.push(p.geo.clone().applyMatrix4(p.m));
+  }
+  /** Model GLB lengkap dengan teksturnya. */
+  model(name: ModelName, x: number, y: number, z: number, rotY = 0, scale = 1, part?: string) { this.taruh(part ?? name, x, z, Infinity, this.potong(name, x, y, z, rotY, scale, part)); }
 
   /** Benda kampung menurut namanya. Yang punya kembaran "_jauh" berganti sendiri menurut jarak kamera. */
-  prop(part: string, x: number, y: number, z: number, rotY = 0, scale = 1) {
-    const far = part + '_jauh', add = (into: Bucket, chunk: number, p: string) => this.collect(into, chunk, partOf(p)!, x, y, z, rotY, scale, p);
-    if (partOf(far)) {
-      const c = new THREE.Vector3(x, 0, z).applyMatrix4(this.m), lod = { x: c.x, z: c.z, near: new Map() as Bucket, far: new Map() as Bucket };
-      add(lod.near, 1e6, part); add(lod.far, 1e6, far); this.lods.push(lod);
-    } else if (DETAIL.test(part)) add(this.detail, DETAIL_CHUNK, part);
-    else add(this.textured, CHUNK, part);
+  prop(part: string, x: number, y: number, z: number, rotY = 0, scale = 1, warna?: Warna) {
+    const far = part + '_jauh', ambil = (p: string) => this.potong(partOf(p)!, x, y, z, rotY, scale, p, warna);
+    if (partOf(far)) this.taruh(part, x, z, LOD_FAR, ambil(part), ambil(far));
+    else this.taruh(part, x, z, DETAIL.test(part) ? DETAIL_FAR : Infinity, ambil(part));
   }
   /** Bentuk buatan game dengan bahan bertekstur dari kampung.glb. Geometri tanpa indeks, dalam koordinat dunia, dengan position, normal, uv, dan color. */
   shape(geo: THREE.BufferGeometry, bahan: string, x: number, z: number) {
     const mat = softFrom(material(bahan), true), key = `bentuk,${mat.uuid},${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`;
-    if (!this.textured.has(key)) this.textured.set(key, { mat, cast: false, list: [] });
+    if (!this.textured.has(key)) this.textured.set(key, { mat, list: [] });
     this.textured.get(key)!.list.push(geo);
   }
-  private build(scene: THREE.Scene, bucket: Bucket, jenis: string) {
-    return [...bucket.values()].map(({ mat, cast, list }) => {
-      const mesh = new THREE.Mesh(mergeGeometries(list), mat); mesh.receiveShadow = true; mesh.name = jenis;
-      scene.add(mesh); return mesh;
-    });
-  }
-  /** Tampilkan versi dekat atau jauh menurut posisi kamera. */
-  updateDetail(p: THREE.Vector3) {
-    for (const s of this.switches) {
-      const near = Math.hypot(p.x - s.x, p.z - s.z) < s.far;
-      if (s.near[0]?.visible === near) continue;
-      for (const o of s.near) o.visible = near;
-      for (const o of s.other) o.visible = !near;
-    }
-  }
-
   /** Balok, y = sisi bawah. */
   box(w: number, h: number, d: number, x: number, y: number, z: number, color: number, r: [number, number, number] = [0, 0, 0]) {
     this.add(new THREE.BoxGeometry(w, h, d), color, x, y + h / 2, z, r);
@@ -153,9 +139,7 @@ export class Builder {
   }
 
   finish(scene: THREE.Scene) {
-    // bayangan punya mesh sendiri; rumah memakai model jauhnya
-    const cast = (q: Bucket) => [...q.values()].flatMap((v) => (v.cast ? v.list : []));
-    bayanganDiam(scene, [...this.solid.values()].flat(), [...cast(this.textured), ...cast(this.detail), ...this.lods.flatMap((l) => cast(l.far))]);
+    bayanganDiam(scene, [...this.solid.values()].flat(), this.bayang);
     const mat = toon({ vertexColors: true });
     for (const [map, shadow] of [[this.solid, true], [this.glow, false]] as const)
       for (const [key, list] of map) {
@@ -163,15 +147,8 @@ export class Builder {
         mesh.receiveShadow = shadow;
         scene.add(mesh);
       }
-    this.build(scene, this.textured, 'tekstur');
-    for (const mesh of this.build(scene, this.detail, 'perabot')) {
-      mesh.geometry.computeBoundingSphere(); const c = mesh.geometry.boundingSphere!.center;
-      this.switches.push({ x: c.x, z: c.z, far: DETAIL_FAR, near: [mesh], other: [] });
-    }
-    for (const l of this.lods) {
-      const other = this.build(scene, l.far, 'jauh'); other.forEach((o) => (o.visible = false));
-      this.switches.push({ x: l.x, z: l.z, far: LOD_FAR, near: this.build(scene, l.near, 'dekat'), other });
-    }
+    for (const { mat, list } of this.textured.values()) { const mesh = new THREE.Mesh(mergeGeometries(list), mat); mesh.receiveShadow = true; mesh.name = 'tekstur'; scene.add(mesh); }
+    susun(scene);
     scene.add(...this.signs);
   }
 }

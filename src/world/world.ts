@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder, rng, toon } from './builder';
+import { pilihVersi } from '../render/kumpulan';
 import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
@@ -105,16 +106,21 @@ function sway(mat: THREE.Material, amount: number) {
   };
   return mat;
 }
-function tuft(blades: number, h: number, w: number, spread: number) {
+/** `ringan` = satu segitiga per helai, untuk petak yang jauh. */
+function tuft(blades: number, h: number, w: number, spread: number, ringan = false) {
   const pos: number[] = [], nor: number[] = [], col: number[] = [];
   for (let i = 0; i < blades; i++) {
     // helai melengkung ke luar: pangkal, tengah, ujung
     const a = (i / blades) * 6.28 + Math.sin(i * 7.3) * 0.5, tinggi = h * (0.65 + 0.35 * Math.abs(Math.sin(i * 3.1))), cx = Math.cos(a), cz = Math.sin(a), px = -cz * w, pz = cx * w;
     const x = cx * spread * 0.35, z = cz * spread * 0.35, mx = cx * spread * 0.6, mz = cz * spread * 0.6, tx = cx * spread * 1.15, tz = cz * spread * 1.15, my = tinggi * 0.6;
-    pos.push(x - px, 0, z - pz, x + px, 0, z + pz, mx + px * 0.7, my, mz + pz * 0.7, x - px, 0, z - pz, mx + px * 0.7, my, mz + pz * 0.7, mx - px * 0.7, my, mz - pz * 0.7, mx - px * 0.7, my, mz - pz * 0.7, mx + px * 0.7, my, mz + pz * 0.7, tx, tinggi, tz);
-    for (let k = 0; k < 9; k++) nor.push(0, 1, 0);
     const d = [0.5, 0.6, 0.45], m = [0.85, 0.92, 0.7], t = [1.15, 1.12, 0.85];
-    col.push(...d, ...d, ...m, ...d, ...m, ...m, ...m, ...m, ...t);
+    // helai ringan sedikit lebih lebar supaya luas warnanya sama
+    if (ringan) { const k = 1.35; pos.push(x - px * k, 0, z - pz * k, x + px * k, 0, z + pz * k, tx, tinggi, tz); col.push(...d, ...d, ...t); }
+    else {
+      pos.push(x - px, 0, z - pz, x + px, 0, z + pz, mx + px * 0.7, my, mz + pz * 0.7, x - px, 0, z - pz, mx + px * 0.7, my, mz + pz * 0.7, mx - px * 0.7, my, mz - pz * 0.7, mx - px * 0.7, my, mz - pz * 0.7, mx + px * 0.7, my, mz + pz * 0.7, tx, tinggi, tz);
+      col.push(...d, ...d, ...m, ...d, ...m, ...m, ...m, ...m, ...t);
+    }
+    for (let k = 0; k < (ringan ? 3 : 9); k++) nor.push(0, 1, 0);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -122,20 +128,27 @@ function tuft(blades: number, h: number, w: number, spread: number) {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   return g;
 }
-function scatter(scene: THREE.Scene, geo: THREE.BufferGeometry, pts: [number, number, number, number][], colors: number[], amount: number) {
-  // dipisah per petak 60 m agar bagian yang tidak terlihat tidak digambar
-  const groups = new Map<string, typeof pts>();
-  for (const q of pts) { const k = `${Math.floor(q[0] / 60)},${Math.floor(q[2] / 60)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(q); }
+/** Petak rumput dan padi, lengkap dan ringan. Letak helainya dipakai bersama. */
+const PETAK = 40, RUMPUT_JAUH = 18, hamparan: { x: number; z: number; dekat: THREE.Object3D; jauh: THREE.Object3D }[] = [];
+function scatter(scene: THREE.Scene, bentuk: Parameters<typeof tuft>, pts: [number, number, number, number][], colors: number[], amount: number) {
+  // dipisah per petak agar bagian yang tidak terlihat tidak digambar
+  const groups = new Map<string, typeof pts>(), lengkap = tuft(...bentuk), ringan = tuft(bentuk[0], bentuk[1], bentuk[2], bentuk[3], true);
+  for (const q of pts) { const k = `${Math.floor(q[0] / PETAK)},${Math.floor(q[2] / PETAK)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(q); }
   const mat = sway(toon({ side: THREE.DoubleSide, vertexColors: true }), amount), m = new THREE.Matrix4(), c = new THREE.Color();
-  for (const list of groups.values()) {
-    const im = new THREE.InstancedMesh(geo, mat, list.length);
+  for (const [k, list] of groups) {
+    const im = new THREE.InstancedMesh(lengkap, mat, list.length);
     list.forEach(([x, y, z, s], i) => {
       m.makeRotationY(x * 7 + z * 3).scale(new THREE.Vector3(s, s, s)).setPosition(x, y, z);
       im.setMatrixAt(i, m); im.setColorAt(i, c.set(colors[Math.floor(Math.abs(Math.sin(x * 12.9 + z * 78.2)) * colors.length)]));
     });
-    im.receiveShadow = true; im.computeBoundingSphere();
-    scene.add(im);
+    const jauh = new THREE.InstancedMesh(ringan, mat, 0); jauh.count = list.length; jauh.instanceMatrix = im.instanceMatrix; jauh.instanceColor = im.instanceColor;
+    for (const q of [im, jauh]) { q.receiveShadow = true; q.computeBoundingSphere(); scene.add(q); }
+    const [px, pz] = k.split(',').map((v) => (Number(v) + 0.5) * PETAK); hamparan.push({ x: px, z: pz, dekat: im, jauh });
   }
+}
+/** Rumput lengkap hanya di petak yang berjarak kurang dari RUMPUT_JAUH dari kamera. */
+function pilihRumput(p: THREE.Vector3) {
+  for (const h of hamparan) { const d = Math.hypot(Math.max(0, Math.abs(p.x - h.x) - PETAK / 2), Math.max(0, Math.abs(p.z - h.z) - PETAK / 2)); h.dekat.visible = d < RUMPUT_JAUH; h.jauh.visible = !h.dekat.visible; }
 }
 
 export function buildWorld(scene: THREE.Scene) {
@@ -325,7 +338,7 @@ export function buildWorld(scene: THREE.Scene) {
     if (Math.abs(x - L.riverX(z)) < 15 || dekatSawah(x, z, 2.5) || L.keSaluran(x, z) < 4.5 || noise(x * 0.6, z * 0.6 + 30) > 0.72) n++, grass.push([x, 0, z, 2.1 + r() * 1.1]);
   }
   for (let i = 0, n = 0; i < 6000 && n < 260; i++) { const x = -112 + r() * 302, z = -110 + r() * 220; if (noise(x * 0.9 - 20, z * 0.8) > 0.35 && bebas(x, z, 0.6) && L.tepiJalan(x, z) > 1.6) { V.bunga(b, x, z, i); n++; } }
-  scatter(scene, tuft(7, 0.3, 0.022, 0.13), grass, [0x7a9f48, 0x93ad58, 0x66893f, 0xa3a85c], 0.22);
+  scatter(scene, [7, 0.3, 0.022, 0.13], grass, [0x7a9f48, 0x93ad58, 0x66893f, 0xa3a85c], 0.22);
 
   const rice: typeof grass = [], gold: typeof grass = [];
   // sawah kampung: padi mengikuti petak, petak kepiting dibiarkan berair saja
@@ -342,8 +355,8 @@ export function buildWorld(scene: THREE.Scene) {
       for (let u = 2; u <= 13; u += 0.85) for (let v = 2; v <= 13; v += 0.85) out.push([p.x0 + i * L.CELL + u + r() * 0.15, L.PADDY_FLOOR, p.z0 + j * L.CELL + v + r() * 0.15, 0.85 + r() * 0.3]);
     }
   });
-  scatter(scene, tuft(6, 0.85, 0.05, 0.28), rice, [0x6cc04a, 0x7fce52, 0x59b045], 0.16);
-  scatter(scene, tuft(6, 0.95, 0.055, 0.34), gold, [0xe9c653, 0xdcb545, 0xf2d56b], 0.16);
+  scatter(scene, [6, 0.85, 0.05, 0.28], rice, [0x6cc04a, 0x7fce52, 0x59b045], 0.16);
+  scatter(scene, [6, 0.95, 0.055, 0.34], gold, [0xe9c653, 0xdcb545, 0xf2d56b], 0.16);
   // gubuk & orang-orangan sawah
   b.at(121, 0, 22, 0, () => P.gubuk(b));
   for (const [x, z] of [[118, -30], [150, 40], [36, 50]]) { b.cyl(0.06, 0.06, 2, x, -0.3, z, 0x8a5a35, 5); b.box(1.5, 0.1, 0.1, x, 1.2, z, 0x8a5a35); b.box(0.7, 0.8, 0.25, x, 0.7, z, 0xe8534f); b.blob(0.24, x, 1.75, z, 0xf0d9a4); b.cyl(0.5, 0.02, 0.35, x, 1.85, z, 0xd9b45c, 9); }
@@ -360,13 +373,12 @@ export function buildWorld(scene: THREE.Scene) {
     g.position.set(-400 + r() * 900, 95 + r() * 60, -420 + r() * 840); clouds.add(g);
   }
   scene.add(clouds);
-  V.selesaiTumbuhan(scene);
   b.finish(scene);
 
   return {
     cloudMat: cm, mountainMats: [mt, mt2],
     update(dt: number, eye: THREE.Vector3) {
-      wind.value += dt; V.angin.value = wind.value; b.updateDetail(eye);
+      wind.value += dt; V.angin.value = wind.value; pilihVersi(eye); pilihRumput(eye);
       for (const c of clouds.children) { c.position.x += dt * 1.5; if (c.position.x > 560) c.position.x = -460; }
     },
   };

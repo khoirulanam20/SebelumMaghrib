@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, rng, toon } from './builder';
+import { daftar } from '../render/kumpulan';
 import { colliders } from './collision';
 import { HOUSES, PUSAT, TEMPAT, keSaluran, keTapak, paddyCell, tepiJalan, walkHeight } from './layout';
 
 /**
  * Tumbuhan kampung. Tiap pohon dibentuk dari tiga bahan dasar: tabung (batang), gumpal (tajuk), dan pelepah (daun panjang).
  * Warnanya bergradasi dari gelap di bawah ke terang di atas, dan daunnya bergoyang kena angin.
- * Semua digabung per petak 60 m menjadi satu mesh supaya draw call sedikit.
+ * Tiap jenis hanya punya beberapa pola, lalu digandakan lewat render/kumpulan.ts dengan putaran dan ukuran berbeda.
  */
 type V3 = [number, number, number];
 const C = (h: number): V3 => new THREE.Color(h).toArray() as V3;
@@ -17,7 +18,9 @@ const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; retur
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 export const angin = { value: 0 };
-const PETAK = 60, petakKayu = new Map<string, THREE.BufferGeometry[]>(), petakDaun = new Map<string, THREE.BufferGeometry[]>();
+/** Pola yang sudah dibentuk, dan keadaan saat sebuah pola sedang dibentuk. */
+const bentuk = new Map<string, { geo: THREE.BufferGeometry; mat: THREE.Material }[]>(), POHON = new Set(['palm', 'banana', 'tree', 'bamboo', 'pepaya', 'kamboja', 'beringin']);
+let pola = '', ringan = false, sudah = false, letak: THREE.Matrix4 | null = null;
 const ICO = [0, 1].map((d) => new THREE.IcosahedronGeometry(1, d).attributes.position.array as Float32Array);
 
 // ---------- tekstur ----------
@@ -124,6 +127,7 @@ class Jala {
   }
   /** Batang mengikuti deretan titik. `pita` memilih kulitnya: 0 kelapa, 1 kayu, 2 bambu. */
   tabung(pts: V3[], r0: number, r1: number, seg: number, c0: V3, c1: V3, g0 = 0, g1 = 0, pita = 1, skala = 1.6) {
+    if (sudah) return; if (ringan) seg = Math.max(3, Math.ceil(seg / 2));
     const ring: { p: V3; n: V3 }[][] = [], jarak: number[] = [0];
     pts.forEach((q, i) => {
       const a = pts[Math.max(i - 1, 0)], z = pts[Math.min(i + 1, pts.length - 1)], t = norm([z[0] - a[0], z[1] - a[1], z[2] - a[2]]);
@@ -141,6 +145,7 @@ class Jala {
   }
   /** Gumpalan tak beraturan. Dengan `sel`, permukaannya ditumbuhi lembar daun sehingga tepinya tidak mulus. */
   gumpal(x: number, y: number, z: number, rad: number, sy: number, bawah: V3, atas: V3, seed: number, g = 0.5, detail = 1, setengah = false, sel?: Sel, rapat = 1) {
+    if (sudah) return; if (ringan) detail = 0;
     const s = ICO[detail], inti = sel ? 0.8 : 1, v = (i: number) => {
       const d: V3 = [s[i], s[i + 1], s[i + 2]], f = inti * (1 + 0.2 * Math.sin(d[0] * 3.1 + seed) * Math.sin(d[1] * 2.7 + seed * 1.3) + 0.12 * Math.sin(d[2] * 4.3 + seed * 0.7));
       return { p: [x + d[0] * rad * f, y + d[1] * rad * f * sy, z + d[2] * rad * f] as V3, n: norm([d[0], d[1] / sy, d[2]]), c: mix(bawah, atas, Math.max(0, Math.min(1, d[1] * 0.62 + 0.5 + 0.12 * Math.sin(d[0] * 5 + seed)))), g: g * (0.6 + 0.4 * d[1]), uv: [(Math.atan2(d[2], d[0]) / 6.2832) * Math.max(1, Math.round(rad * 1.5)) + seed * 0.37, vPita(3, d[1] * 0.5 + 0.5)] };
@@ -151,11 +156,11 @@ class Jala {
       this.tri(a.p, b.p, c.p, a.c, b.c, c.c, a.g, b.g, c.g, a.n, b.n, c.n, a.uv, b.uv, c.uv);
     }
     if (!sel || !this.daun) return;
-    const n = Math.round((7 + rad * 7) * rapat), r = rng(Math.round(seed * 31) + 7);
+    const n = Math.round((7 + rad * 7) * rapat * (ringan ? 0.6 : 1)), r = rng(Math.round(seed * 31) + 7);
     for (let i = 0; i < n; i++) {
       // lembar daun menyebar merata di permukaan, lebih jarang di sisi bawah
       const yy = 1 - ((i + 0.5) / n) * (setengah ? 1.25 : 1.75), rr = Math.sqrt(Math.max(0, 1 - yy * yy)), az = i * 2.39996 + seed, d: V3 = [Math.cos(az) * rr, yy, Math.sin(az) * rr];
-      const ukuran = rad * (0.62 + r() * 0.3), t = Math.max(0, Math.min(1, yy * 0.62 + 0.5));
+      const ukuran = rad * (0.62 + r() * 0.3) * (ringan ? 1.25 : 1), t = Math.max(0, Math.min(1, yy * 0.62 + 0.5));
       this.daun.kartu([x + d[0] * rad * 0.92, y + d[1] * rad * 0.92 * sy, z + d[2] * rad * 0.92], norm([d[0], d[1] + 0.35, d[2]]), ukuran, ukuran, sel, mix(bawah, atas, Math.max(0, t - 0.2)), mix(bawah, atas, Math.min(1, t + 0.25)), g, r() * 6.28);
     }
   }
@@ -167,6 +172,7 @@ class Jala {
   }
   /** Segi empat bertekstur: a dan b di pangkal, c dan d di ujung. */
   bidang(a: V3, b: V3, c: V3, d: V3, sel: Sel, c0: V3, c1: V3, g0 = 0.5, g1 = 1, n?: V3, s0 = 0, s1 = 1, t0 = 0, t1 = 1) {
+    if (sudah) return;
     const A0 = uvSel(sel, s0, t0), B0 = uvSel(sel, s1, t0), C0 = uvSel(sel, s1, t1), D0 = uvSel(sel, s0, t1);
     this.p.push(...a, ...b, ...c, ...a, ...c, ...d);
     const f = n ?? norm(cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - a[0], d[1] - a[1], d[2] - a[2]]));
@@ -175,6 +181,7 @@ class Jala {
   }
   /** Daun panjang yang melengkung turun dan terlipat di tulangnya: pelepah kelapa, daun pisang. Bentuknya dari atlas. */
   pelepah(P: V3, az: number, elev: number, L: number, lebar: number, turun: number, c0: V3, c1: V3, g0 = 0.3, lipat = 0.45, seg = 5, sel: Sel = 'kelapa') {
+    if (sudah) return; if (ringan) seg = Math.max(2, Math.ceil(seg / 2));
     const J = this.daun ?? this, dh: V3 = [Math.sin(az), 0, Math.cos(az)], sd: V3 = [Math.cos(az), 0, -Math.sin(az)], rib: V3[] = [], kiri: V3[] = [], kanan: V3[] = [];
     for (let k = 0; k <= seg; k++) {
       const t = k / seg, r = add(add(P, dh, L * t * Math.cos(elev)), [0, 1, 0], L * t * Math.sin(elev) - turun * t * t);
@@ -188,23 +195,27 @@ class Jala {
   }
 }
 
-function geo(j: Jala, m: THREE.Matrix4) {
+function geo(j: Jala) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(j.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(j.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(j.uv, 2));
   g.setAttribute('color', new THREE.Float32BufferAttribute(j.c, 3)); g.setAttribute('goyang', new THREE.Float32BufferAttribute(j.g, 1));
-  g.applyMatrix4(m);
-  return g;
+  return mergeVertices(g);
 }
-/** Tanam bentuk di dunia, mengikuti putaran Builder saat ini. */
+/** Tanam bentuk di dunia, mengikuti putaran Builder saat ini. Pola yang sama dibedakan oleh putaran dan ukurannya. */
 function tanam(b: Builder, j: Jala, x: number, z: number, rot = 0, skala = 1) {
-  const m = (b as unknown as { m: THREE.Matrix4 }).m.clone().multiply(new THREE.Matrix4().makeRotationY(rot).scale(new THREE.Vector3(skala, skala, skala)).setPosition(x, 0, z));
-  const k = `${Math.floor(m.elements[12] / PETAK)},${Math.floor(m.elements[14] / PETAK)}`;
-  for (const [peta, jala] of [[petakKayu, j], [petakDaun, j.daun]] as const) {
-    if (!jala || !jala.p.length) continue;
-    if (!peta.has(k)) peta.set(k, []);
-    peta.get(k)!.push(geo(jala, m));
-  }
-  return m;
+  const acak = pola.startsWith('beringin') ? 0.5 : Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1, s = skala * (0.91 + acak * 0.18);
+  const m = (b as unknown as { m: THREE.Matrix4 }).m.clone().multiply(new THREE.Matrix4().makeRotationY(rot + acak * 6.2832).scale(new THREE.Vector3(s, s, s)).setPosition(x, 0, z));
+  if (!bentuk.has(pola)) bentuk.set(pola, ([[j, 'kayu'], [j.daun, 'daun']] as const).flatMap(([jala, jenis]) => (jala?.p.length ? [{ geo: geo(jala), mat: bahan()[jenis] }] : [])));
+  letak = m; return m;
+}
+/** Tumbuhan hanya punya `n` pola per jenis. Tiap pola dibentuk dua kali: lengkap, dan ringan untuk jarak jauh dan bayangan. */
+function berpola<A extends unknown[]>(jenis: string, n: number, fn: (b: Builder, x: number, z: number, seed: number, ...a: A) => void) {
+  return (b: Builder, x: number, z: number, seed = 1, ...a: A) => {
+    const v = seed % n, isi = (r: boolean) => { ringan = r; pola = `${jenis}${v}${r ? '_ringan' : ''}`; sudah = bentuk.has(pola); letak = null; fn(b, x, z, v, ...a); ringan = sudah = false; const m = letak as THREE.Matrix4 | null; return m && bentuk.get(pola)!.map((q) => ({ ...q, m })); };
+    const dekat = isi(false); if (!dekat?.length) return;
+    const jauh = isi(true)!, e = dekat[0].m.elements;
+    daftar('tumbuhan', e[12], e[14], POHON.has(jenis) ? 42 : 24, dekat, jauh, { bayang: jauh, kecil: !POHON.has(jenis) });
+  };
 }
 /** Pohon tidak tumbuh di dalam sawah atau saluran, di mana pun pemanggilnya menaruhnya. */
 function basah(b: Builder, x: number, z: number) {
@@ -217,30 +228,30 @@ function menghalangi(b: Builder, x: number, z: number, r: number) {
   for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) if (Math.abs(walkHeight(p.x + dx, p.z + dz)) > 0.04 || tepiJalan(p.x + dx, p.z + dz) < 0.15) return true;
   return [...HOUSES, ...Object.values(TEMPAT), ...Object.values(PUSAT)].some((t) => { const { u, v } = keTapak(t, p.x, p.z); return Math.abs(u) < 1.25 + r && v > t.d / 2 - 0.3 && v < t.d / 2 + 6.5; });
 }
-const tabrak = (m: THREE.Matrix4, r: number, h: number) => colliders.push({ x: m.elements[12], z: m.elements[14], hw: r, hd: r, rot: 0, h, y0: 0 });
+const tabrak = (m: THREE.Matrix4, r: number, h: number) => ringan || colliders.push({ x: m.elements[12], z: m.elements[14], hw: r, hd: r, rot: 0, h, y0: 0 });
 
-/** Gabungkan semua tumbuhan yang sudah ditanam. Dipanggil sekali setelah dunia selesai disusun. */
-export function selesaiTumbuhan(scene: THREE.Scene) {
+let isiBahan: { kayu: THREE.Material; daun: THREE.Material } | undefined;
+function bahan() {
+  if (isiBahan) return isiBahan;
   const goyang = (s: THREE.WebGLProgramParametersWithUniforms) => {
     s.uniforms.uAngin = angin;
+    // arah angin sama di seluruh desa, jadi geserannya diputar balik ke arah tiap tanaman
     s.vertexShader = 'attribute float goyang;\nuniform float uAngin;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      float fase = position.x * 0.31 + position.z * 0.23;
-      transformed.x += (sin(uAngin * 1.5 + fase) + 0.4 * sin(uAngin * 3.7 + fase * 2.3)) * goyang * 0.11;
-      transformed.z += cos(uAngin * 1.2 + fase * 1.4) * goyang * 0.07;`);
+      mat3 putar = mat3(batchingMatrix); vec3 dunia = (batchingMatrix * vec4(position, 1.)).xyz;
+      float fase = dunia.x * 0.31 + dunia.z * 0.23;
+      vec3 geser = vec3((sin(uAngin * 1.5 + fase) + 0.4 * sin(uAngin * 3.7 + fase * 2.3)) * 0.11, 0., cos(uAngin * 1.2 + fase * 1.4) * 0.07) * goyang;
+      transformed += (geser * putar) / dot(putar[0], putar[0]);`);
   };
   const kayu = toon({ vertexColors: true, map: teksturKulit() }), daun = toon({ vertexColors: true, ...teksturDaun(), alphaTest: 0.42, side: THREE.DoubleSide });
   kayu.onBeforeCompile = daun.onBeforeCompile = goyang;
-  for (const [peta, mat] of [[petakKayu, kayu], [petakDaun, daun]] as const) {
-    for (const list of peta.values()) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; m.name = 'tumbuhan'; scene.add(m); }
-    peta.clear();
-  }
+  return (isiBahan = { kayu, daun });
 }
 
 // ---------- warna: hijau yang lebih kalem, seperti daun sungguhan ----------
 const TUA = C(0x2e5a2c), SEDANG = C(0x4b8438), MUDA = C(0x7dab47), PUCUK = C(0xb2c765), KAYU = C(0x7d6248), KAYU_GELAP = C(0x4f3d2e);
 const terang = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 
-export function palm(b: Builder, x: number, z: number, seed: number) {
+export const palm = berpola('palm', 6, (b: Builder, x: number, z: number, seed: number) => {
   if (basah(b, x, z)) return;
   const r = rng(seed), H = 6.5 + r() * 3.5, bend = 0.5 + r() * 1.6, j = new Jala(), pts: V3[] = [];
   for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([bend * t * t, H * t, 0]); }
@@ -255,9 +266,9 @@ export function palm(b: Builder, x: number, z: number, seed: number) {
   }
   for (let i = 0; i < 5; i++) j.gumpal(bend + Math.cos(i * 1.4) * 0.27, H - 0.42, Math.sin(i * 1.4) * 0.27, 0.17, 1.15, C(0x5f7a2c), C(0x9aa845), seed + i, 0.2, 0);
   tabrak(tanam(b, j, x, z, r() * 6.28), 0.28, 5);
-}
+});
 
-export function banana(b: Builder, x: number, z: number, seed: number) {
+export const banana = berpola('banana', 6, (b: Builder, x: number, z: number, seed: number) => {
   if (basah(b, x, z)) return;
   const r = rng(seed), j = new Jala(), n = 2 + Math.floor(r() * 2);
   for (let k = 0; k < n; k++) {
@@ -272,10 +283,10 @@ export function banana(b: Builder, x: number, z: number, seed: number) {
     }
   }
   tabrak(tanam(b, j, x, z, r() * 6.28), 0.75, 2);
-}
+});
 
 /** Pohon rindang. Jenisnya bergantian menurut benih: mangga, ketapang, dan flamboyan. */
-export function tree(b: Builder, x: number, z: number, seed: number, s = 1) {
+export const tree = berpola('tree', 12, (b: Builder, x: number, z: number, seed: number, s: number = 1) => {
   if (basah(b, x, z)) return;
   const r = rng(seed), j = new Jala(), jenis = seed % 4, hue = r() * 0.14 - 0.07, geser = (c: V3): V3 => [c[0] * (1 + hue), c[1], c[2] * (1 - hue)];
   const lean = r() * 0.5 - 0.25, h0 = 2.1 + r() * 0.7;
@@ -298,9 +309,9 @@ export function tree(b: Builder, x: number, z: number, seed: number, s = 1) {
     for (let i = 0; i < 5; i++) { const a = i * 1.26 + r() * 0.6, d = 1.25 + r() * 0.3; j.gumpal(lean + Math.cos(a) * d, h0 + 1.0 + r() * 1.5, Math.sin(a) * d, 1.05 + r() * 0.4, 0.78, geser(TUA), geser(i % 2 ? MUDA : SEDANG), seed + i * 7, 0.55, 1, false, 'gerombol'); }
   }
   tabrak(tanam(b, j, x, z, r() * 6.28, s), 0.45 * s, 2.4 * s);
-}
+});
 
-export function bamboo(b: Builder, x: number, z: number, seed: number, tabrakan = true) {
+export const bamboo = berpola('bamboo', 4, (b: Builder, x: number, z: number, seed: number, tabrakan: boolean = true) => {
   if (basah(b, x, z)) return;
   const r = rng(seed), j = new Jala(), hijau = C(0x7f9a45), kuning = C(0xbcc070);
   for (let i = 0; i < 8; i++) {
@@ -315,10 +326,10 @@ export function bamboo(b: Builder, x: number, z: number, seed: number, tabrakan 
   }
   const m = tanam(b, j, x, z, r() * 6.28);
   if (tabrakan) tabrak(m, 0.7, 4);
-}
+});
 
 const BUNGA = [0xe8483f, 0xf6c83c, 0xf08fb0, 0xffffff, 0xb46fd6].map(C);
-export function bush(b: Builder, x: number, z: number, seed: number) {
+export const bush = berpola('bush', 60, (b: Builder, x: number, z: number, seed: number) => {
   const r = rng(seed), j = new Jala(), gelap = [TUA, C(0x35602f), C(0x45642c)][seed % 3], muda = [MUDA, C(0x6f9f45), C(0x93a850)][seed % 3];
   if (menghalangi(b, x, z, 0.55)) return;
   for (let i = 0; i < 3; i++) {
@@ -328,9 +339,9 @@ export function bush(b: Builder, x: number, z: number, seed: number) {
     if (seed % 4 === 0) for (let k = 0; k < 3; k++) { const a = r() * 6.28, e = 0.3 + r() * 0.8, n: V3 = [Math.cos(a) * Math.sin(e), Math.cos(e), Math.sin(a) * Math.sin(e)]; j.daun!.kartu([px + n[0] * rad, rad * 0.45 + n[1] * rad * 0.85, pz + n[2] * rad], n, 0.5, 0.5, 'bunga', BUNGA[(seed >> 2) % 5], terang(BUNGA[(seed >> 2) % 5], 1.15), 0.4, r() * 6); }
   }
   tanam(b, j, x, z);
-}
+});
 
-export function pepaya(b: Builder, x: number, z: number, seed: number) {
+export const pepaya = berpola('pepaya', 4, (b: Builder, x: number, z: number, seed: number) => {
   if (basah(b, x, z)) return;
   const r = rng(seed), j = new Jala(), H = 2.8 + r() * 1.6, lean = r() * 0.3 - 0.15;
   j.tabung([[0, 0, 0], [lean * 0.4, H * 0.5, 0], [lean, H, 0]], 0.13, 0.08, 7, C(0x7f7a66), C(0xa9a68a), 0, 0.2, 0, 0.5);
@@ -341,10 +352,10 @@ export function pepaya(b: Builder, x: number, z: number, seed: number) {
   }
   for (let i = 0; i < 4; i++) j.gumpal(lean + Math.cos(i * 1.6) * 0.14, H - 0.3 - (i % 2) * 0.16, Math.sin(i * 1.6) * 0.14, 0.11, 1.5, C(0x56853a), i === 0 ? C(0xd9963a) : C(0x7fa84a), seed + i, 0.1, 0);
   tabrak(tanam(b, j, x, z, r() * 6.28), 0.2, 3);
-}
+});
 
 /** Talas di tepi air: daun lebar berbentuk hati di ujung tangkai. */
-export function talas(b: Builder, x: number, z: number, seed: number) {
+export const talas = berpola('talas', 4, (b: Builder, x: number, z: number, seed: number) => {
   const r = rng(seed), j = new Jala();
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * 6.2832 + r(), h = 0.4 + r() * 0.5, d = 0.18 + r() * 0.22, t: V3 = [Math.cos(a) * d, h, Math.sin(a) * d], ux = Math.cos(a), uz = Math.sin(a), w = 0.3 + r() * 0.12, l = w * 2.3;
@@ -353,10 +364,10 @@ export function talas(b: Builder, x: number, z: number, seed: number) {
     j.daun!.bidang([t[0] - uz * w - ux * 0.08, h + 0.05, t[2] + ux * w - uz * 0.08], [t[0] + uz * w - ux * 0.08, h + 0.05, t[2] - ux * w - uz * 0.08], [t[0] + uz * w + ux * l, h - 0.28, t[2] - ux * w + uz * l], [t[0] - uz * w + ux * l, h - 0.28, t[2] + ux * w + uz * l], 'talas', SEDANG, MUDA, 0.6, 1);
   }
   tanam(b, j, x, z, 0, 0.9 + r() * 0.5);
-}
+});
 
 /** Rumpun rumput liar: lembar-lembar tegak yang bersilangan. */
-export function rumpun(b: Builder, x: number, z: number, seed: number, s = 1) {
+export const rumpun = berpola('rumpun', 6, (b: Builder, x: number, z: number, seed: number, s: number = 1) => {
   if (menghalangi(b, x, z, 0.2)) return;
   const r = rng(seed), j = new Jala();
   for (let i = 0; i < 3; i++) {
@@ -364,10 +375,10 @@ export function rumpun(b: Builder, x: number, z: number, seed: number, s = 1) {
     j.daun!.bidang([-cx, 0, -cz], [cx, 0, cz], [cx + lx, h, cz + lz], [-cx + lx, h, -cz + lz], 'rumput', terang(SEDANG, 0.85), seed % 3 ? MUDA : PUCUK, 0, 0.8);
   }
   tanam(b, j, x, z, r() * 6.28, s);
-}
+});
 
 /** Kamboja di makam: dahan gundul bercabang, daun dan bunga putih hanya di ujungnya. */
-export function kamboja(b: Builder, x: number, z: number, seed: number) {
+export const kamboja = berpola('kamboja', 3, (b: Builder, x: number, z: number, seed: number) => {
   const r = rng(seed), j = new Jala(), abu = C(0x8f8577), abu2 = C(0xaca291);
   j.tabung([[0, -0.1, 0], [0.1, 1.1, 0]], 0.2, 0.15, 7, C(0x736a5e), abu);
   const cabang = (p: V3, a: number, L: number, n: number) => {
@@ -379,10 +390,10 @@ export function kamboja(b: Builder, x: number, z: number, seed: number) {
   };
   for (let i = 0; i < 3; i++) cabang([0.1, 1.05, 0], i * 2.09 + r(), 0.95, 2);
   tabrak(tanam(b, j, x, z, r() * 6.28), 0.25, 2);
-}
+});
 
 /** Beringin tua di pusat desa: batang berpilin, akar gantung, dan tajuk yang menaungi halaman. */
-export function beringin(b: Builder, x: number, z: number, seed = 1) {
+export const beringin = berpola('beringin', 4, (b: Builder, x: number, z: number, seed) => {
   const r = rng(seed), j = new Jala(), kulit = C(0x5f5042), kulit2 = C(0x85735f), gelap = C(0x244f2b);
   for (let i = 0; i < 6; i++) { const a = i * 1.05, d = i ? 0.7 : 0; j.tabung([[Math.cos(a) * d * 1.7, -0.1, Math.sin(a) * d * 1.7], [Math.cos(a) * d, 1.6, Math.sin(a) * d], [Math.cos(a + 0.5) * d * 0.8, 3.4, Math.sin(a + 0.5) * d * 0.8], [Math.cos(a + 0.9) * d * 1.6, 5, Math.sin(a + 0.9) * d * 1.6]], i ? 0.55 : 0.8, i ? 0.3 : 0.6, 7, kulit, kulit2); }
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.4, p: V3 = [Math.cos(a) * 4.6, 6.3 + r(), Math.sin(a) * 4.6]; j.tabung([[Math.cos(a) * 0.8, 4.2, Math.sin(a) * 0.8], [Math.cos(a) * 2.6, 5.6, Math.sin(a) * 2.6], p], 0.32, 0.12, 6, kulit2, kulit2, 0, 0.15); }
@@ -391,12 +402,12 @@ export function beringin(b: Builder, x: number, z: number, seed = 1) {
   // akar gantung
   for (let i = 0; i < 16; i++) { const a = r() * 6.28, d = 1.6 + r() * 4.2, top = 5.4 + r() * 0.8, ujung = d < 3 ? 0 : 1.9 + r() * 1.6; j.tabung([[Math.cos(a) * d, top, Math.sin(a) * d], [Math.cos(a) * d + 0.05, (top + ujung) / 2, Math.sin(a) * d], [Math.cos(a) * d, ujung, Math.sin(a) * d]], 0.035, 0.02, 3, kulit2, C(0x9a8873), 0, ujung ? 0.6 : 0); }
   tabrak(tanam(b, j, x, z), 1.5, 5);
-}
+});
 
 /** Serumpun bunga liar di padang. */
-export function bunga(b: Builder, x: number, z: number, seed: number) {
+export const bunga = berpola('bunga', 10, (b: Builder, x: number, z: number, seed: number) => {
   const r = rng(seed), j = new Jala(), c = BUNGA[seed % 5];
   for (let i = 0; i < 2; i++) { const a = i * 1.57 + r(), cx = Math.cos(a) * 0.3, cz = Math.sin(a) * 0.3; j.daun!.bidang([-cx, 0, -cz], [cx, 0, cz], [cx, 0.3, cz], [-cx, 0.3, -cz], 'rumput', SEDANG, MUDA, 0, 0.8); }
   for (let i = 0; i < 3; i++) j.daun!.kartu([r() * 0.5 - 0.25, 0.26 + r() * 0.1, r() * 0.5 - 0.25], norm([r() - 0.5, 1.2, r() - 0.5]), 0.3, 0.3, 'bunga', c, terang(c, 1.15), 0.8, r() * 6);
   tanam(b, j, x, z);
-}
+});

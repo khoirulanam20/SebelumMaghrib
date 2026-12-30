@@ -3,6 +3,7 @@ import type { Builder } from './builder';
 import { BUDI, HOUSES, JALUR, LURUS, MELATI, POTONGAN, SELOKAN, TEMPAT, TUTUP, diTapak, padaJalan, tepiJalan, tertutup, type HouseDef } from './layout';
 import { terdekat } from './jalur.ts';
 import * as P from './props';
+import { catRumah } from './ragam';
 import { simpang } from './jalan';
 import { bush, rumpun, tree } from './tumbuhan';
 
@@ -20,7 +21,7 @@ function fence(b: Builder, parts: string[], x0: number, z0: number, x1: number, 
 const BAMBU = ['pagar', 'pagar2'];
 
 function house(b: Builder, h: HouseDef, i: number) {
-  b.prop(h.kind, h.x, 0, h.z, h.rot);
+  b.prop(h.kind, h.x, 0, h.z, h.rot, 1, catRumah(i));
   b.at(h.x, 0, h.z, h.rot, () => {
     const c = h.kind === 'rumah_c', B = h.kind.startsWith('rumah_b');
     b.collide(c ? 6.3 : 6.9, 4.25, 0, -0.93, c ? 5.6 : 3.6);

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { Game } from '../game/game';
 import type { Culling } from '../render/culling';
-import { occluders, type Occluder } from '../render/occlusion';
+import { benda, meshUji } from '../render/kumpulan';
+import { occluders } from '../render/occlusion';
 import { DESA, FIELD, LURUS, MALL, MELATI, PLACES, padaJalan, riverX, type P2 } from '../world/layout';
 
 /** Titik uji tetap: tempat pemain, arah kamera (yaw), dan kemiringannya. */
@@ -48,33 +49,32 @@ export async function ukur(game: Game, renderer: THREE.WebGLRenderer, culling: C
         salah++; piksel += n; if (salah > 1) continue;
         // cari pelakunya di arah pertama yang berbeda: tampilkan lagi satu per satu, lihat mana yang mengurangi perbedaan
         for (const u of culling.units.filter((o) => o.hidden && o.root.visible)) {
-          for (const m of u.meshes) m.layers.enable(0);
+          culling.set(u, false);
           renderer.render(scene, camera); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, B);
           const s = n - beda(); if (s > 0) siapa.add(`${u.moves ? 'aktor' : u.root.name || 'mesh'}@${(u.moves ? u.root.position : u.box.getCenter(new THREE.Vector3())).toArray().map((a) => a.toFixed(1))} ${s}px`);
-          for (const m of u.meshes) m.layers.disable(0);
+          culling.set(u, true);
         }
       }
       out.push({ titik: nama, 'arah diuji': 24, 'gambar berbeda': salah, 'piksel berbeda': piksel, 'rata-rata dibuang': Math.round(dibuang / 24), pelaku: [...siapa].join(' | ') });
       Object.assign(window, { hasilUkur: out }); await new Promise((r) => setTimeout(r));
     }
-    out.push({ titik: 'dinding penutup', 'arah diuji': occluders.length, 'gambar berbeda': bocor(scene).join(' | ') || 0 });
+    out.push({ titik: 'dinding penutup', 'arah diuji': occluders.length, 'gambar berbeda': bocor().join(' | ') || 0 });
   }
   console.table(out); Object.assign(window, { hasilUkur: out }); tabel(out);
 }
 
 /** Penutup harus berada di dalam model: sinar lurus dari luar ke tiap sisi tegaknya harus mengenai sesuatu lebih dulu. Versi dekat dan jauh sama-sama diperiksa. */
-function bocor(scene: THREE.Scene) {
+function bocor() {
   const ray = new THREE.Raycaster(), hasil = new Map<string, number>();
-  const dekat = (o: Occluder) => scene.children.filter((c) => { const m = c as THREE.Mesh; if (!['dekat', 'jauh'].includes(m.name) || (m.material as THREE.Material).transparent) return false; const b = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!); return b.max.x > o.x && b.min.x < o.x && b.max.z > o.z && b.min.z < o.z; });
-  for (const o of occluders) for (const versi of ['jauh', 'dekat']) {
-    const target = dekat(o).filter((m) => m.name !== versi); if (target.length === dekat(o).length) continue; // tanpa pasangan versi: cukup diperiksa lewat gambar
-    const s = Math.sin(o.rot), k = Math.cos(o.rot); let luput = 0, n = 0; const di = new Set<string>(); const was = target.map((m) => m.visible); target.forEach((m) => (m.visible = true));
+  for (const o of occluders) for (const versi of ['jauh', 'dekat'] as const) {
+    // yang diuji adalah versi pasangannya. Tanpa pasangan versi: cukup diperiksa lewat gambar
+    const kena = benda.filter((b) => b.jauh.length && b.box.max.x > o.x && b.box.min.x < o.x && b.box.max.z > o.z && b.box.min.z < o.z), target = kena.flatMap((b) => meshUji(b, versi === 'jauh' ? 'dekat' : 'jauh')); if (!kena.length) continue;
+    const s = Math.sin(o.rot), k = Math.cos(o.rot); let luput = 0, n = 0; const di = new Set<string>();
     for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let u = -0.95; u <= 0.96; u += 0.19) for (let v = 0.12; v < 1; v += 0.14) {
       const R = 2.6, lx = nx ? nx * (o.hw + R) : u * o.hw, lz = nz ? nz * (o.hd + R) : u * o.hd;
       ray.set(new THREE.Vector3(o.x + k * lx + s * lz, o.y0 + (o.h - o.y0) * v, o.z - s * lx + k * lz), new THREE.Vector3(-(k * nx + s * nz), 0, -(-s * nx + k * nz))); ray.near = 0; ray.far = R + 0.02;
       n++; if (!ray.intersectObjects(target, false).length) { luput++; di.add(`sisi ${nx},${nz} y ${(o.y0 + (o.h - o.y0) * v).toFixed(2)}`); }
     }
-    target.forEach((m, i) => (m.visible = was[i]));
     if (luput) { const k = `tanpa ${versi}: ${luput}/${n} ${[...di].join(', ')}`; hasil.set(k, (hasil.get(k) ?? 0) + 1); }
   }
   return [...hasil].map(([k, n]) => `${n} penutup ${k}`);

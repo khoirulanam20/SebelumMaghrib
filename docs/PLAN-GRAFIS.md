@@ -2,7 +2,7 @@
 
 Tujuan: game terlihat lebih hidup dan sinematik lewat enam teknik, **tanpa mengubah gaya kartun yang sudah disetujui** dan tanpa membuat game berat.
 
-Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 2 sudah diterapkan. Berikutnya tahap 3.
+Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Tahap 3 masih di branch `instancing`. Berikutnya tahap 4.
 
 ## Kesimpulan
 
@@ -125,7 +125,7 @@ Tiap tahap berakhir dengan game yang bisa dimainkan, dan tiap fitur bisa dimatik
 - Bulan tidak searah dengan bayangan malam, supaya bisa terlihat dari kamera biasa.
 - Biaya di RTX 3050, 1400 x 800: paling banyak 0,4 ms (kota, 3,1 menjadi 3,5 ms). Di titik lain 0 sampai 0,2 ms, setara dengan goyangan pengukurannya.
 
-### 3. Procedural instancing
+### 3. Procedural instancing (dibuat 30 Desember 2026, menunggu penilaianmu)
 - Rumah, warung, dan perabot memakai `BatchedMesh`: satu per bahan. Tiap bentuk disimpan sekali, lalu digambar di banyak posisi. Benda di luar pandangan dilewati satu per satu, bukan per petak 60 m.
 - Pohon, semak, pisang, dan bambu: 3 sampai 4 bentuk per jenis yang digandakan dengan putaran, ukuran, dan warna berbeda. Sekarang 125 pohon dan 420 semak masing-masing punya bentuk sendiri di memori.
 - **Bagian proseduralnya:** `src/world/ragam.ts` (baru) menentukan isi tiap kaveling dari nomor rumahnya: warna cat, umur genteng, jenis pagar, jumlah pot, jemuran, sepeda. Hasilnya selalu sama setiap kali dimuat, jadi aman untuk multiplayer. Pilihan khusus tetap bisa ditulis di `desa.json`.
@@ -134,6 +134,26 @@ Tiap tahap berakhir dengan game yang bisa dimainkan, dan tiap fitur bisa dimatik
 **Batasnya:** instancing menghemat memori dan draw call, **bukan segitiga**. Penghematan segitiga datang dari versi jauh dan bayangan yang lebih ringan. Karena itu tahap ini dikerjakan bersama tahap 4 dan 5 `PLAN-OCCLUSION.md`, bukan dibuat dua kali.
 
 **Selesai kalau:** dengan 39 rumah terpasang, semua titik ukur di bawah 450 draw call dan 750 ribu segitiga termasuk bayangan, dan tidak ada dua rumah bersebelahan yang tampak kembar.
+
+**Catatan hasil:** target tercapai di 12 titik ukur: paling banyak 418 draw call dan 700 ribu segitiga. Angka "sebelum" sudah termasuk bayangan ringan dari tahap 5 `PLAN-OCCLUSION.md`.
+
+| Titik | Draw call | Segitiga (ribu) |
+|---|---|---|
+| Depan rumah | 276 > 220 | 806 > 586 |
+| Tengah gang | 333 > 246 | 937 > 700 |
+| Mulut gang | 458 > 418 | 791 > 527 |
+| Depan warung | 333 > 237 | 930 > 656 |
+| Jalan desa | 264 > 208 | 691 > 477 |
+| Kali | 246 > 235 | 775 > 475 |
+| Sawah | 216 > 184 | 704 > 429 |
+
+- **Memori JavaScript** turun dari 434 ke sekitar 200 MB.
+- **Waktu per frame** hanya turun 0,1 sampai 0,4 ms di RTX 3050, 1400 x 800, kamera diam. Belum diukur di komputer lemah.
+- `src/render/kumpulan.ts` menyimpan tiap bentuk sekali dan menggambarnya lewat `BatchedMesh`, satu per bahan. Pemeriksaan bawaan `BatchedMesh` dimatikan karena menambah 0,3 sampai 0,9 ms di CPU; gantinya `saring()`, sekali per frame.
+- **Tumbuhan** punya 3 sampai 60 pola per jenis, dibedakan oleh putaran dan ukuran. Tiap pola punya versi ringan untuk jarak jauh dan bayangan. Tanaman baru di `tumbuhan.ts` dibungkus `berpola(...)`.
+- **Rumput dan padi** memakai satu segitiga per helai kalau petaknya lebih dari 18 m dari kamera.
+- **Cat rumah** ada di `src/world/ragam.ts`: 8 warna tembok dan 3 umur genteng, dan rumah dalam jarak 28 m dibuat tidak sewarna. Pagar, pot, dan jemuran masih diatur di `gang.ts`. Pilihan khusus lewat `desa.json` belum dibuat.
+- `?ukur=cek`: 288 arah kamera, tidak ada gambar yang berbeda.
 
 ### 4. PBR bergaya
 - `tools/blender/bangunan.py` sudah membuat tekstur dari rumus. Dari rumus yang sama dibuat juga peta tinggi, lalu diubah menjadi peta timbul dan kekasaran. Jadi celah paving di warna dan di timbulannya pas, dan tidak perlu mengunduh aset.
