@@ -44,7 +44,7 @@ function start() {
   renderer.setAnimationLoop((now) => {
     const dt = (now - last) / 1000; last = now;
     game.step(Math.min(0.05, Math.max(0.001, dt))); fps(now); if (document.hasFocus()) penjaga?.catat(dt, tingkat); // browser memperlambat jendela yang tidak aktif
-    const c = game.cermin; efek.update(game.s.hour); if (!c) culling.update(game.camera); renderer.render((c ?? game).scene, (c ?? game).camera);
+    const c = game.cermin; efek.update(game.s.hour); if (!c && !game.ruang.aktif) culling.update(game.camera); renderer.render((c ?? game).scene, (c ?? game).camera);
   });
   if (import.meta.env.DEV) {
     Object.assign(window, { game, renderer, culling, efek, grafis }); culling.enabled = query.get('occlusion') !== 'mati';

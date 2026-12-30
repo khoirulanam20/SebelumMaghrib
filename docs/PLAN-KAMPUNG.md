@@ -11,7 +11,7 @@ Area inti sekitar 85 x 70 meter: Gang Melati, dari rumah tokoh utama sampai jala
 | Rumah Budi dan rumah tetangga di gang | Kota dan Mall Ceria |
 | Warung | Sawah dan kali (tahap 7) |
 | Musala Al-Ikhlas | Sekolah, balai desa, puskesmas, warnet, koperasi (tahap 6) |
-| Pos ronda dan rental PS | Interior rumah |
+| Pos ronda dan rental PS | Interior rumah warga (rumah Budi dan musala sudah bisa dimasuki) |
 | Gang, selokan, pagar, tiang listrik | Menu kustomisasi karakter |
 | Tokoh utama dan warga di area ini | Quest baru dari `CERITA.md` |
 | Lapangan dan pohon mangga (tahap terakhir) | Multiplayer |
@@ -65,7 +65,8 @@ Perbedaan paling besar ada di kepadatan gang dan tekstur. Model rumah yang bagus
 
 ### Perintah yang dipakai
 
-- Buat ulang semua model: `npm run models`. Satu model saja: `npm run models budi`.
+- Buat ulang semua model: `npm run models`. Satu model saja: `npm run models budi`. Satu file dari skrip yang membuat beberapa file: `npm run models kampung kampung_dalam`.
+- Bagian dalam rumah Budi dan musala dibuat `tools/blender/dalam.py`, dipasang `src/world/ruang.ts`. Letaknya sama dengan bangunannya. Folder `design/` tidak punya lembar interior, jadi isinya diturunkan dari lembar rumah, musala, rental PS, mainan, dan jajanan.
 - Lihat model dari empat sisi (server dev harus jalan): `http://localhost:5180/?pratinjau=budi`
 - Lihat satu benda kampung: `http://localhost:5180/?pratinjau=kampung&benda=rumah` (nama lain ada di `tools/blender/kampung.py`)
 - Lihat gerakan: tambahkan `&pose=jalan,lari,udara,sepeda,masak`

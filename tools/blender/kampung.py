@@ -228,6 +228,10 @@ elif BAGIAN == 'kampung_tempat':
         buat(nama, fn, ringan=True)
         if nama != 'pos_ronda':
             buat(nama + '_jauh', fn, jauh=True)
+elif BAGIAN == 'kampung_dalam':
+    from dalam import dalam_musala, dalam_rumah
+    dalam_rumah()
+    dalam_musala()
 else:
     # contoh semua bahan, supaya tekstur untuk dua file lain ikut tersimpan di sini
     r = Rakit()

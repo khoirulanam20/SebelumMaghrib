@@ -54,10 +54,15 @@ export function aturCahaya(malam: number, efek: boolean, t: number) {
   atur(cahaya.layar, efek ? 1.1 : 0.95, 0.7);
 }
 
+/** Kaca jendela dilihat dari dalam ruangan. Warnanya mengikuti langit (world/ruang.ts). */
+export const kacaRuang = new THREE.MeshBasicMaterial({ color: 0xcfe6f0, fog: false });
+
 /** Bahan untuk model GLB: warna dan tekstur dari Blender, pencahayaan dari game. */
 const cache = new Map<string, THREE.MeshToonMaterial>();
 export function softFrom(src: THREE.MeshStandardMaterial, vertexColors: boolean): THREE.MeshToonMaterial | THREE.MeshBasicMaterial {
   if (src.name === 'cahaya') return nightMat;
+  if (src.name === 'kaca_ruang') return kacaRuang;
+  if (src.name === 'lampu_ruang') return cahaya.jendela;
   const key = src.uuid + vertexColors;
   if (!cache.has(key)) cache.set(key, soft({ color: src.color, map: src.map, vertexColors, side: src.side }));
   return cache.get(key)!;

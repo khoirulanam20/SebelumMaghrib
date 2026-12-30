@@ -15,6 +15,10 @@ export class Sky {
   };
   /** Efek layar aktif, jadi benda bercahaya boleh lebih terang dari putih. */
   pendar = false;
+  /** 0 = siang, 1 = malam. */
+  malam = 0;
+  /** Warna langit di dekat cakrawala. */
+  get cakrawala() { return this.u.bot.value; }
   private dome: THREE.Mesh; private lamps: THREE.PointLight[] = [];
   constructor(private scene: THREE.Scene, private w: { cloudMat: THREE.MeshBasicMaterial; mountainMats: THREE.MeshBasicMaterial[] }) {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.09;
@@ -54,7 +58,7 @@ export class Sky {
     // dibulatkan ke texel supaya bayangan tidak bergetar
     const px = Math.round(p.x * 4) / 4, pz = Math.round(p.z * 4) / 4;
     this.sun.target.position.set(px, 0, pz); this.sun.position.set(px + Math.cos(ang) * 80, 28 + Math.sin(ang) * 65, pz + 38);
-    this.dome.position.set(p.x, 0, p.z);
+    this.dome.position.set(p.x, 0, p.z); this.malam = night;
     aturCahaya(night, this.pendar, performance.now() / 1000);
     // matahari yang terlihat lebih rendah dari sumber cahayanya, supaya sempat tampak sebelum terbenam; arah mendatarnya sama dengan bayangan
     this.u.arah.value.set(Math.cos(ang) * 80, day ? Math.sin(ang) * 70 - 4 : -80, 38).normalize(); this.u.surya.value.copy(this.sun.color); this.u.malam.value = Math.max(0, night * 2 - 1);

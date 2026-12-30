@@ -111,6 +111,9 @@ const LAIN: HouseKind[] = ['rumah_a', 'rumah_b2', 'rumah_a2', 'rumah_b', 'rumah_
 const WARGA = D.bangunan.filter((q) => q.nama.startsWith('Warga ')).length;
 export const HOUSES: HouseDef[] = [BUDI, ...Array.from({ length: WARGA }, (_, i): HouseDef => ({ ...tapak(`Warga ${i + 1}`), kind: JENIS[i] ?? LAIN[(i - JENIS.length) % LAIN.length] }))];
 export const TEMPAT = { warung: tapak('Warung Bu Tini'), rental: tapak('Rental PS'), pos: tapak('Pos ronda'), musala: tapak('Musala Al-Ikhlas') };
+/** Bangunan yang bisa dimasuki (world/ruang.ts). Namanya tersimpan di kaleng pemain. */
+export const NAMA_RUANG = ['rumah', 'musala'] as const;
+export type NamaRuang = (typeof NAMA_RUANG)[number];
 /** Pusat desa dan tempat cerita. */
 export const PUSAT = { balai: tapak('Balai desa'), sd: tapak('SD Negeri'), tk: tapak('TK Melati'), puskesmas: tapak('Puskesmas'), kud: tapak('KUD'), warnet: tapak('Warnet'), engkong: tapak('Rumah Engkong') };
 export const SEKOLAH = PUSAT.sd;
