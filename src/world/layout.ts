@@ -326,6 +326,7 @@ const FLOORS: Floor[] = [
   lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18, 'beton'), lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2, 'beton'),
   lantai(TEMPAT.musala, 0, 0, 4.45, 4.45, 0.4, 'keramik'), lantai(TEMPAT.musala, 0, 4.65, 1.5, 0.2, 0.26, 'beton'), lantai(TEMPAT.musala, 0, 5, 1.5, 0.18, 0.13, 'beton'),
   ...Object.values(PUSAT).map((q) => lantai(q, 0, 0, q.w / 2, q.d / 2, 0.25, 'keramik')),
+  ...[HALTE, { x: PLACES.halteKota.x, z: -7, rot: 0 }].map((q) => lantai(q, 0, 0, 2.55, 1.15, 0.16, 'beton')),
   ...ROADS.map((q) => ({ x: q.x, z: q.z, rot: 0, hw: q.w / 2, hd: q.d / 2, h: 0.06, bahan: 'aspal' as const })),
 ];
 function lantaiDi(x: number, z: number) {

@@ -284,8 +284,8 @@ export class Game implements Tuan {
     const k = this.hud.started && !this.sutradara.aktif && !this.adegan ? kini(this.s, 'pandu') : null; if (this.pandu?.p === k?.isi) return;
     this.lepasPandu(); const n = k && this.tokoh[k.isi.siapa]; if (n) this.pandu = new Pemandu(k.isi, n, { farel: this.player, hud: this.hud });
   }
-  /** Farel sudah jauh meninggalkan orang yang diikuti, dan tidak ada obrolan yang terlewat: tidak perlu ditunggu di tujuan. */
-  private get mendahului() { const n = this.pandu && !this.pandu.p.kata.length && this.tokoh[this.pandu.p.siapa]; return !!n && Math.hypot(n.x - this.player.pos.x, n.z - this.player.pos.z) > 20; }
+  /** Farel sudah jauh meninggalkan orang yang diikuti, yang tujuannya sudah jelas: tidak perlu ditunggu di sana. */
+  private get mendahului() { const n = this.pandu?.p.bola && this.tokoh[this.pandu.p.siapa]; return !!n && Math.hypot(n.x - this.player.pos.x, n.z - this.player.pos.z) > 20; }
   private lepasPandu() { this.pandu?.tutup(); this.pandu = null; }
   /** `id` kosong = main ulang di luar misi. */
   private mulaiGiat(id: string, nama: keyof typeof KEGIATAN) {

@@ -25,7 +25,7 @@ const TURUN = dj(0.3, 2.75), H = PLACES.halteKampung, MAINAN = ((o: P2, k: P2): 
 const Y = LETAK.ojek, [dy, y3] = kerangka(Y, Y.yaw);
 // Mbah menunggu di ujung jembatan kecil di depan rumah
 const MB = { x: PLACES.rumah.x - 0.45, z: LETAK.halaman.z - 0.2, yaw: 0 }, [db, b3] = kerangka(MB, MB.yaw), SAMPAI = db(0.56, 0.02);
-const RT = PLACES.balai, RTY = PUSAT.balai.rot, [dr, r3] = kerangka(RT, RTY), ANTAR = dr(0.86, 0);
+const RT = PLACES.balai, RTY = PUSAT.balai.rot, [dr, r3] = kerangka(RT, RTY), ANTAR = dr(0.86, 0), LARI_DAFA = dr(2.6, -7);
 const MAIN = di(0, 4.6);
 /** Letak bola di adegan garam dan di kaki Rangga. */
 export const TITIK_BOLA = { balaiDari: dr(1.5, -5), balaiKe: dr(1.05, -0.62), rangga: di(0.2, -2.15) };
@@ -72,7 +72,7 @@ export const LAKON: Record<string, Lakon> = {
     ],
   },
   garam: {
-    farel: { di: ANTAR, hadap: RT }, pemeran: { 'Pak RT': { ...RT, yaw: RTY }, Dafa: { ...dr(1.7, -10), yaw: 0 } }, langsung: true, tinggal: ['Dafa'], awal: [{ siapa: 'Farel', klip: 'terengah', mood: 'kaget' }, { siapa: 'Pak RT', lihat: 'Farel', mood: 'biasa' }],
+    farel: { di: ANTAR, hadap: RT }, pemeran: { 'Pak RT': { ...RT, yaw: RTY }, Dafa: { ...dr(1.7, -10), yaw: 0 } }, langsung: true, sepi: true, tinggal: ['Dafa'], awal: [{ siapa: 'Farel', klip: 'terengah', mood: 'kaget' }, { siapa: 'Pak RT', lihat: 'Farel', mood: 'biasa' }],
     babak: [
       { lama: 1.7, kamera: { dari: r3(0.55, 1.15, 2.5), ke: r3(0.55, 1.1, 2.25), lihat: r3(0.42, 0.92, 0), fov: 40, lama: 2 } },
       { siapa: 'Farel', teks: 'Permisi, Pak. Ini... garam dari Mbah.', lama: 3.2, jeda: 0.2, kamera: { dari: r3(0.2, 1.2, -1.45), ke: r3(0.22, 1.15, -1.3), lihat: r3(0.62, 0.98, 0), fov: 40, fovKe: 37, lama: 3.6 },
@@ -81,8 +81,15 @@ export const LAKON: Record<string, Lakon> = {
         isyarat: [{ siapa: 'Pak RT', klip: 'bicaraA', mood: 'kaget' }, { siapa: 'Farel', klip: 'garuk', mood: 'malu' }, { t: 1.8, siapa: 'Pak RT', sentuh: { siapa: 'Farel', di: 'kepala' }, klip: 'merendah' }, { t: 2.7, siapa: 'Pak RT', sentuh: null, bawa: 'bulu', klip: 'amati' }], acara: [[2.7, 'cabutBulu']] },
       // bola menggelinding ke kakinya, dan Dafa datang mengejar
       { lama: 2.3, acara: [[0, 'bolaKeFarel']], kamera: { dari: r3(2.7, 0.5, -0.9), ke: r3(2.6, 0.6, -0.95), lihat: r3(0.8, 0.62, -0.5), fov: 48, lama: 2.4 }, isyarat: [{ siapa: 'Pak RT', klip: null }, { t: 1, siapa: 'Farel', hadap: dr(1.1, -2), lihat: r3(1.05, 0.17, -0.62), mood: 'kaget' }, { siapa: 'Dafa', ke: dr(1.15, -1.25), laju: 4 }] },
-      { lama: 2.5, acara: [[0.75, 'bolaDigiring']], kamera: { dari: r3(0.4, 1.35, 1.9), ke: r3(0.4, 1.45, 2.2), lihat: r3(1.0, 0.75, -1.6), fov: 44, lama: 2.6 },
-        isyarat: [{ siapa: 'Dafa', lihat: 'Farel', mood: 'senang' }, { siapa: 'Farel', lihat: 'Dafa', mood: 'biasa' }, { t: 0.75, siapa: 'Dafa', ke: LETAK.ambilBola, laju: 2.6, lihat: null }, { t: 1.5, siapa: 'Farel', hadap: LETAK.ambilBola }] },
+      { siapa: 'Dafa', teks: 'Bolaku! Makasih, ya!', lama: 2, jeda: 0.3, kamera: { dari: r3(-0.75, 1.1, -0.8), ke: r3(-0.6, 1.08, -0.75), lihat: r3(1.0, 0.8, -0.68), fov: 43, fovKe: 40, lama: 2.4 }, isyarat: [{ siapa: 'Dafa', lihat: 'Farel', mood: 'senang' }, { siapa: 'Farel', lihat: 'Dafa', mood: 'biasa' }, { t: 1.2, siapa: 'Farel', mood: 'senang' }] },
+      // Dafa lari lagi, dan Farel memandangi dari jauh
+      { lama: 2.6, acara: [[0.2, 'bolaDigiring']], kamera: { dari: r3(0.75, 0.95, -4.0), ke: r3(0.65, 1.0, -4.4), lihat: r3(0.95, 0.8, -0.6), fov: 42, lama: 2.8 }, isyarat: [{ t: 0.2, siapa: 'Dafa', ke: LARI_DAFA, laju: 3.2, lihat: null }, { t: 0.7, siapa: 'Farel', hadap: LARI_DAFA }, { t: 1.4, siapa: 'Pak RT', bawa: null, lihat: 'Farel', mood: 'senang' }] },
+      { siapa: 'Pak RT', teks: 'Itu Dafa. Anak-anak lagi main bola di lapangan.', jeda: 0.2, kamera: { dari: r3(1.5, 1.2, -2.0), ke: r3(1.4, 1.2, -1.75), lihat: r3(0.36, 1.1, 0), fov: 42, fovKe: 39, lama: 4 },
+        isyarat: [{ siapa: 'Pak RT', lihat: 'Farel' }, { siapa: 'Pak RT', klip: 'bicaraA' }, { t: 0.4, siapa: 'Farel', lihat: 'Pak RT' }, { t: 1.7, siapa: 'Farel', lihat: naik3(LARI_DAFA, 0.9) }] },
+      { siapa: 'Pak RT', teks: 'Sana, ikut. Garamnya aman sama Bapak.', jeda: 0.2, kamera: { dari: r3(1.3, 1.25, -0.85), ke: r3(1.2, 1.25, -0.8), lihat: 'Pak RT', naik: -0.16, fov: 40, lama: 3.6 }, isyarat: [{ siapa: 'Farel', lihat: 'Pak RT' }, { siapa: 'Pak RT', klip: 'angguk', mood: 'senang' }, { t: 1.6, siapa: 'Pak RT', klip: 'bicaraC' }] },
+      { siapa: 'Farel', teks: 'Iya, Pak. Makasih, Pak!', jeda: 0.3, kamera: { dari: r3(0.75, 1.15, -1.6), ke: r3(0.75, 1.12, -1.45), lihat: 'Farel', naik: -0.14, fov: 38, lama: 2.6 }, isyarat: [{ siapa: 'Farel', klip: 'angguk', mood: 'senang' }, { siapa: 'Pak RT', klip: null }] },
+      // Dafa sudah menunggu di depan; kamera lalu turun ke belakang Farel
+      { lama: 1.5, kamera: { dari: r3(0.6, 1.5, 1.7), ke: r3(0.65, 1.55, 2.0), lihat: r3(1.5, 0.8, -4), fov: 46, lama: 1.6 }, isyarat: [{ siapa: 'Farel', hadap: LARI_DAFA, lihat: null, klip: null }, { siapa: 'Dafa', lihat: 'Farel' }, { t: 0.2, siapa: 'Dafa', klip: 'lambai' }, { siapa: 'Pak RT', klip: 'lambai' }] },
     ],
   },
   bolehIkut: {

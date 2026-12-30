@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 320 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 327 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,18 +10,18 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 69 | 2.816 |
+| Farel | 71 | 2.887 |
 | Mbah | 45 | 2.528 |
 | Rangga | 50 | 2.529 |
 | Rizky | 33 | 1.559 |
 | Nabila | 31 | 1.602 |
-| Dafa | 29 | 1.464 |
+| Dafa | 32 | 1.599 |
 | Bu Tejo | 12 | 615 |
-| Pak RT | 18 | 881 |
+| Pak RT | 20 | 989 |
 | Mas Yanto | 11 | 552 |
 | Mbah Karso | 5 | 351 |
 | Pemeran tambahan | 17 | 759 |
-| **Total** | **320** | **15.656** |
+| **Total** | **327** | **15.970** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -47,6 +47,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_01_04` | [nervous] Garam. Pak RT. Garam. Pak RT. Oke... ini belok mana, ya? | Nyasar mengantar garam |
 | `farel_01_05` | [scared] Eh, eh, ayamnya ngejar! MBAAAH! | Dikejar ayam |
 | `farel_01_06` | [out of breath] Permisi, Pak. Ini... garam dari Mbah. | Sampai di rumah Pak RT |
+| `farel_01_07` | [happy] Iya, Pak. Makasih, Pak! | Pamit ke Pak RT |
 
 ### Misi 2: Anak Kota
 
@@ -55,6 +56,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_02_01` | [shy] Boleh ikut main, nggak? | Mendekati anak-anak di lapangan |
 | `farel_02_02` | [embarrassed] Aduh... sandalku! | Sandalnya terbang saat menendang |
 | `farel_02_03` | [quietly] Makasih, ya. Namaku Farel. | Setelah dibela Rangga |
+| `farel_02_04` | [shyly] Kata Pak RT, ada yang main bola. | Berjalan ke lapangan |
 
 ### Misi 3: Pagi di Rumah Mbah
 
@@ -585,6 +587,9 @@ Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, ch
 | File | Teks | Situasi |
 |---|---|---|
 | `dafa_02_01` | [laughs harder] Sandalnya terbang! Anak kota nendangnya pakai sandal! | Menertawakan Farel |
+| `dafa_02_02` | [out of breath, happy] Bolaku! Makasih, ya! | Mengambil bola di depan balai desa |
+| `dafa_02_03` | [curious] Lho, kamu ngikutin aku, ya? | Berjalan ke lapangan |
+| `dafa_02_04` | [cheerful] Ada. Tapi kalau mau ikut, tanya Rangga dulu. | Berjalan ke lapangan |
 
 ### Misi 5: Markas Pos Ronda
 
@@ -720,6 +725,8 @@ Indonesian man, about 55 years old, deep authoritative voice, formal and slightl
 | File | Teks | Situasi |
 |---|---|---|
 | `pak_rt_01_01` | [surprised] Lho, garamnya diantar cucunya Mbah? Kok penuh bulu ayam begitu? | Menerima garam |
+| `pak_rt_01_02` | [warm] Itu Dafa. Anak-anak lagi main bola di lapangan. | Dafa lari membawa bola |
+| `pak_rt_01_03` | [warm, chuckles] Sana, ikut. Garamnya aman sama Bapak. | Menyuruh Farel ikut ke lapangan |
 
 ### Misi 6: Buku Utang Mbah
 
