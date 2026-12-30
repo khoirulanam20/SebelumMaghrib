@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import type { Pose } from './character';
 import { Kid } from './kid';
 import { makeBike } from './vehicles';
-import { BOUNDS, PLACES, walkHeight } from '../world/layout';
+import { BOUNDS, PLACES, permukaan, walkHeight } from '../world/layout';
 import { resolveCircle } from '../world/collision';
 import type { Input } from '../core/input';
-import { sfx } from '../core/audio';
+import { BunyiSepeda, sfx } from '../core/audio';
 
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -16,7 +16,7 @@ export class Player {
   boost = 0;
   char = new Kid();
   bike = makeBike();
-  private strideT = 0; private wasDeep = false;
+  private strideT = 0; private wasDeep = false; private bunyi = new BunyiSepeda(); private jatuh = 0;
 
   constructor(scene: THREE.Scene) {
     scene.add(this.char.root, this.bike.root);
@@ -70,7 +70,7 @@ export class Player {
     this.speed = Math.hypot(this.pos.x - bx, this.pos.z - bz) / Math.max(dt, 1e-4);
     if (this.riding && this.speed < Math.hypot(this.vel.x, this.vel.z) * 0.6) { this.vel.x *= 0.8; this.vel.z *= 0.8; }
 
-    const g = walkHeight(this.pos.x, this.pos.z);
+    const g = walkHeight(this.pos.x, this.pos.z), diUdara = !this.grounded; if (diUdara) this.jatuh = Math.min(this.jatuh, this.vel.y);
     this.pos.y += this.vel.y * dt;
     if (this.pos.y <= g || (this.grounded && this.vel.y <= 0 && this.pos.y - g < 0.35)) {
       this.pos.y = g < this.pos.y ? g : this.pos.y + (g - this.pos.y) * Math.min(1, dt * 18);
@@ -78,12 +78,15 @@ export class Player {
       this.vel.y = 0; this.grounded = true;
     } else this.grounded = false;
 
+    if (this.grounded) { if (diUdara && this.jatuh < -2) sfx.langkah(permukaan(this.pos.x, this.pos.z), 6, true); this.jatuh = 0; }
     if (wet && !this.wasDeep) sfx.splash();
     this.wasDeep = wet;
     if (this.grounded && !this.riding && this.speed > 0.6) {
       this.strideT += dt * (3.5 + this.speed * 1.75);
-      if (this.strideT > Math.PI) { this.strideT = 0; sfx.step(wet); }
+      if (this.strideT > Math.PI) { this.strideT = 0; sfx.langkah(permukaan(this.pos.x, this.pos.z), this.speed); }
     }
+
+    this.bunyi.update(dt, this.riding ? this.speed : 0, has, () => permukaan(this.pos.x, this.pos.z));
 
     this.pose = this.riding ? 'sepeda' : !this.grounded ? 'udara' : this.speed > 0.4 ? (wet ? 'air' : this.speed > 4.6 ? 'lari' : 'jalan') : 'diam';
     this.sync(dt);

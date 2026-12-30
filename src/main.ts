@@ -21,7 +21,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const query = new URLSearchParams(location.search);
 if (import.meta.env.DEV && query.has('pratinjau')) {
-  if (query.get('pratinjau') === 'peta') (await import('./dev/peta')).peta(); else { const { preview } = await import('./dev/preview'); preview(renderer, query); }
+  if (query.get('pratinjau') === 'peta') (await import('./dev/peta')).peta(); else if (query.get('pratinjau') === 'suara') (await import('./dev/suara')).suara(); else { const { preview } = await import('./dev/preview'); preview(renderer, query); }
   loading.remove(); document.getElementById('hud')!.hidden = true;
 } else start();
 
@@ -47,7 +47,7 @@ function start() {
     efek.update(game.s.hour); culling.update(game.camera); renderer.render(game.scene, game.camera);
   });
   if (import.meta.env.DEV) {
-    Object.assign(window, { game, renderer, culling, efek, grafis }); culling.enabled = query.get('occlusion') !== 'mati';
+    Object.assign(window, { game, renderer, culling, efek, grafis }); void Promise.all([import('./core/audio'), import('./world/layout')]).then(([audio, peta]) => Object.assign(window, { audio, peta })); culling.enabled = query.get('occlusion') !== 'mati';
     if (query.has('ukur') || query.get('occlusion') === 'lihat') void import('./dev/ukur').then((m) => m.ukur(game, renderer, culling, query));
   }
   loading.remove();

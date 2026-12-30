@@ -266,25 +266,41 @@ export function terrainHeight(x: number, z: number) {
   return 0;
 }
 export const onBridge = (x: number, z: number) => Math.abs(z) < 4.6 && Math.abs(x - 72) < 13;
+/** Bahan yang diinjak, untuk bunyi langkah dan ban. */
+export type Permukaan = 'aspal' | 'paving' | 'beton' | 'keramik' | 'tanah' | 'rumput' | 'lumpur' | 'air';
 /** Lantai yang lebih tinggi dari tanah: teras, lantai warung, mall. Boleh berputar mengikuti bangunannya. */
-interface Floor { x: number; z: number; rot: number; hw: number; hd: number; h: number }
-const lantai = (t: { x: number; z: number; rot: number }, u: number, v: number, hw: number, hd: number, h: number): Floor => ({ ...diTapak(t, u, v), rot: t.rot, hw, hd, h });
+interface Floor { x: number; z: number; rot: number; hw: number; hd: number; h: number; bahan: Permukaan }
+const lantai = (t: { x: number; z: number; rot: number }, u: number, v: number, hw: number, hd: number, h: number, bahan: Permukaan): Floor => ({ ...diTapak(t, u, v), rot: t.rot, hw, hd, h, bahan });
 const FLOORS: Floor[] = [
-  ...HOUSES.flatMap((q) => [lantai(q, 0, 0, 3.6, 3.25, 0.3), lantai(q, 0, 3.5, 0.85, 0.27, 0.15)]),
-  lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18), lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2),
-  lantai(TEMPAT.musala, 0, 0, 4.45, 4.45, 0.4), lantai(TEMPAT.musala, 0, 4.65, 1.5, 0.2, 0.26), lantai(TEMPAT.musala, 0, 5, 1.5, 0.18, 0.13),
-  ...Object.values(PUSAT).map((q) => lantai(q, 0, 0, q.w / 2, q.d / 2, 0.25)),
-  { ...MALL, rot: 0, h: 0.1 },
-  ...ROADS.map((q) => ({ x: q.x, z: q.z, rot: 0, hw: q.w / 2, hd: q.d / 2, h: 0.06 })),
+  ...HOUSES.flatMap((q) => [lantai(q, 0, 0, 3.6, 3.25, 0.3, 'keramik'), lantai(q, 0, 3.5, 0.85, 0.27, 0.15, 'beton')]),
+  lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18, 'beton'), lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2, 'beton'),
+  lantai(TEMPAT.musala, 0, 0, 4.45, 4.45, 0.4, 'keramik'), lantai(TEMPAT.musala, 0, 4.65, 1.5, 0.2, 0.26, 'beton'), lantai(TEMPAT.musala, 0, 5, 1.5, 0.18, 0.13, 'beton'),
+  ...Object.values(PUSAT).map((q) => lantai(q, 0, 0, q.w / 2, q.d / 2, 0.25, 'keramik')),
+  { ...MALL, rot: 0, h: 0.1, bahan: 'keramik' },
+  ...ROADS.map((q) => ({ x: q.x, z: q.z, rot: 0, hw: q.w / 2, hd: q.d / 2, h: 0.06, bahan: 'aspal' as const })),
 ];
+function lantaiDi(x: number, z: number) {
+  for (const f of FLOORS) {
+    if (Math.abs(x - f.x) > f.hw + f.hd || Math.abs(z - f.z) > f.hw + f.hd) continue;
+    const { u, v } = keTapak(f, x, z); if (Math.abs(u) < f.hw && Math.abs(v) < f.hd) return f;
+  }
+  return null;
+}
 /** Tinggi pijakan pemain. */
 export function walkHeight(x: number, z: number) {
   if (onBridge(x, z)) return 0.08;
   const g = gutterHeight(x, z); if (g !== null) return g;
-  for (const f of FLOORS) {
-    if (Math.abs(x - f.x) > f.hw + f.hd || Math.abs(z - f.z) > f.hw + f.hd) continue;
-    const { u, v } = keTapak(f, x, z); if (Math.abs(u) < f.hw && Math.abs(v) < f.hd) return f.h;
-  }
+  const f = lantaiDi(x, z); if (f) return f.h;
   const j = jalanDi(x, z); if (j) return TINGGI_JALAN[j.jenis];
   return terrainHeight(x, z);
+}
+/** Bahan yang diinjak pemain. Urutannya sama dengan walkHeight. */
+export function permukaan(x: number, z: number): Permukaan {
+  if (onBridge(x, z) || gutterHeight(x, z) !== null) return 'beton';
+  const f = lantaiDi(x, z); if (f) return f.bahan;
+  const j = jalanDi(x, z); if (j) return j.jenis === 'aspal' || j.jenis === 'paving' ? j.jenis : 'tanah';
+  const c = paddyCell(x, z); if (c) return c.depth > 0.5 ? 'lumpur' : 'tanah';
+  if (terrainHeight(x, z) < -0.24) return 'air'; // di bawah muka air saluran
+  if (inYard(x, z)) return 'tanah';
+  return x > CITY_X ? 'beton' : 'rumput';
 }

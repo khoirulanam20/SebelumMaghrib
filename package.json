@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "models": "node tools/models.mjs",
-    "cek-peta": "node tools/cek-peta.mjs"
+    "cek-peta": "node tools/cek-peta.mjs",
+    "suara": "node tools/suara.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^6.0.1",

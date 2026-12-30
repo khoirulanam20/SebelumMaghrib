@@ -8,7 +8,7 @@ import { WARGA } from '../actors/warga';
 import { Critter } from '../actors/critter';
 import { GERAK_IKAN, GERAK_YUYU, bentukIkan, bentukYuyu, type JenisIkan } from '../actors/satwa';
 import { Kawanan, bahanGerak, waktu } from '../core/rakit';
-import { sfx } from '../core/audio';
+import { hewan, sfx } from '../core/audio';
 
 export class Ball {
   pos = new THREE.Vector3(FIELD.x, 0.17, FIELD.z); private vel = new THREE.Vector3(); private cool = 0; private rest = 0;
@@ -93,41 +93,51 @@ export class Crabs {
 
 /** Ikan kali: nila dan mas berenang sendiri-sendiri, wader bergerombol. Satu perintah gambar per jenis. */
 export class Fishes {
-  private jenis: { k: Kawanan; ekor: { off: number; v: number; ph: number; z: number; dy: number }[] }[] = []; private o = new THREE.Object3D();
+  private jenis: { k: Kawanan; ekor: { off: number; v: number; ph: number; z: number; dy: number; lompat: boolean }[] }[] = []; private o = new THREE.Object3D();
   constructor(scene: THREE.Scene) {
     const mat = bahanGerak(GERAK_IKAN);
     for (const [nama, n] of [['nila', 9], ['mas', 7], ['wader', 20]] as [JenisIkan, number][]) {
       const k = new Kawanan(scene, bentukIkan(nama), mat, n, true), ekor = Array.from({ length: n }, (_, i) => {
         const grup = nama === 'wader' ? Math.floor(i / 5) : i, arah = grup % 2 ? 1 : -1, laju = nama === 'wader' ? 0.9 + grup * 0.1 : 0.45 + Math.random() * 0.6;
         k.gerak(i, i * 1.9, 0.8 + laju * 0.4);
-        return { off: nama === 'wader' ? -4 + grup * 1.6 + Math.random() * 0.9 : Math.random() * 8 - 4, v: laju * arah, ph: grup * 1.7 + (nama === 'wader' ? (i % 5) * 0.12 : 0), z: -100 + ((grup + 0.5) / (nama === 'wader' ? 4 : n)) * 200 + (nama === 'wader' ? Math.random() * 1.6 : 0), dy: Math.random() * 0.05 };
+        return { off: nama === 'wader' ? -4 + grup * 1.6 + Math.random() * 0.9 : Math.random() * 8 - 4, v: laju * arah, ph: grup * 1.7 + (nama === 'wader' ? (i % 5) * 0.12 : 0), z: -100 + ((grup + 0.5) / (nama === 'wader' ? 4 : n)) * 200 + (nama === 'wader' ? Math.random() * 1.6 : 0), dy: Math.random() * 0.05, lompat: false };
       });
       this.jenis.push({ k, ekor });
     }
   }
-  update(dt: number, t: number) {
+  update(dt: number, t: number, p: Player) {
     const { o } = this;
     this.jenis.forEach(({ k, ekor }, j) => ekor.forEach((f, i) => {
       f.z += f.v * dt; if (Math.abs(f.z) > 108) f.z = -Math.sign(f.z) * 107;
       // sesekali nila dan mas melompat; badannya mengikuti lengkung lompatannya
       const fase = t * 0.7 + f.ph * 2, lompat = j < 2 ? Math.max(0, Math.sin(fase) - 0.96) * 14 : 0, miring = lompat ? -Math.cos(fase) * 3 : 0, belok = Math.cos(t * 0.6 + f.ph) * 0.3;
       o.position.set(riverX(f.z) + f.off + Math.sin(t * 0.6 + f.ph) * 0.5, RIVER_WATER - 0.13 - f.dy + lompat, f.z);
+      if (f.lompat && !lompat && o.position.distanceToSquared(p.pos) < 200) hewan('plung', o.position, 0.5, 2.5);
+      f.lompat = lompat > 0;
       o.rotation.set(miring, (f.v > 0 ? 0 : Math.PI) + belok * Math.sign(f.v), 0, 'YXZ'); o.updateMatrix(); k.taruh(i, o.matrix);
     }));
   }
 }
 
 export class Chickens {
-  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; peck: number }[] = [];
+  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; peck: number; jago: boolean; bunyi: number; kaget: number }[] = [];
   constructor(scene: THREE.Scene, spots: [number, number][]) {
     for (const [hx, hz] of spots) for (let i = 0; i < 2; i++) {
       const c = new Critter(i ? 'babon' : 'jago'), g = c.root;
-      g.position.set(hx + i, 0, hz); scene.add(g); this.list.push({ c, g, dir: i * 3, t: 0, hx, hz, peck: 0 });
+      g.position.set(hx + i, 0, hz); scene.add(g); this.list.push({ c, g, dir: i * 3, t: 0, hx, hz, peck: 0, jago: !i, bunyi: 3 + Math.random() * 20, kaget: 0 });
     }
   }
-  update(dt: number, p: Player, t: number) {
+  update(dt: number, p: Player, t: number, jam: number) {
     for (const c of this.list) {
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz); let v = 0;
+      c.bunyi -= dt; c.kaget -= dt;
+      if (d < 1.9 && c.kaget < 0) { hewan('ayam_ribut', q, 0.8, 3, c.jago ? 0.85 : 1.05); c.bunyi = Math.max(c.bunyi, 6); }
+      if (d < 1.9) c.kaget = 5;
+      if (c.bunyi < 0) {
+        // jago berkokok jauh lebih sering di pagi hari
+        c.bunyi = c.jago ? (jam > 5 && jam < 9 ? 14 + Math.random() * 22 : 50 + Math.random() * 60) : 7 + Math.random() * 15;
+        if (d < (c.jago ? 110 : 25)) hewan(c.jago ? 'jago' : 'babon', q, c.jago ? 0.9 : 0.45, c.jago ? 9 : 2.5);
+      }
       if (d < 1.9) { c.dir = Math.atan2(dx, dz); v = 3.4; c.t = 1; }
       else { c.t -= dt; if (c.t < 0) { c.t = 2 + Math.random() * 3; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 4 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; } if (c.t < 1.2) v = 0.6; }
       q.x += Math.sin(c.dir) * v * dt; q.z += Math.cos(c.dir) * v * dt; resolveCircle(q, 0.2);
@@ -144,17 +154,19 @@ export class Chickens {
 
 /** Kucing kampung: duduk, jalan-jalan pendek, dan kabur kalau didekati sambil lari. */
 export class Cats {
-  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; sit: number; walk: number; phase: number }[] = [];
+  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; sit: number; walk: number; phase: number; bunyi: number; kaget: number }[] = [];
   constructor(scene: THREE.Scene, spots: [number, number][]) {
     spots.forEach(([hx, hz], i) => {
       const c = new Critter('kucing'), g = c.root; g.position.set(hx, 0, hz); scene.add(g);
-      this.list.push({ c, g, dir: i * 2, t: 4 + i * 3, hx, hz, sit: 1, walk: 0, phase: 0 });
+      this.list.push({ c, g, dir: i * 2, t: 4 + i * 3, hx, hz, sit: 1, walk: 0, phase: 0, bunyi: 4, kaget: 0 });
     });
   }
   update(dt: number, p: Player, t: number) {
     for (const c of this.list) {
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz), scared = d < 2.6 && p.speed > 4.6; let v = 0;
-      if (scared) { c.dir = Math.atan2(dx, dz); c.t = 0.9; }
+      c.kaget -= dt; if (d < 8) c.bunyi -= dt;
+      if (scared) { if (c.kaget < 0) { hewan('kucing_geram', q, 0.7, 2.5); c.bunyi = 12; } c.kaget = 5; c.dir = Math.atan2(dx, dz); c.t = 0.9; }
+      else if (c.bunyi < 0) { c.bunyi = 9 + Math.random() * 16; hewan('kucing', q, 0.6, 2.5); }
       c.t -= dt;
       if (c.t < 0) { c.t = 7 + Math.random() * 6; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 2.5 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; }
       if (scared) v = 4; else if (c.t < 2) v = 0.7;

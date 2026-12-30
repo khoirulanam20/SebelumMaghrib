@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Input } from '../core/input';
-import { sfx } from '../core/audio';
+import { jedaDunia, sfx } from '../core/audio';
 import { buildWorld } from '../world/world';
 import { pointBlocked, resolveCircle } from '../world/collision';
 import { FISHING, MALL, MELATI, PLACES, TEMPAT, diTapak, jalur, padaJalan, walkHeight, terrainHeight, type P2 } from '../world/layout';
@@ -14,6 +14,7 @@ import { Menu, type Tuan } from '../ui/menu';
 import { simpan, type Kaleng, type Letak, type Simpanan } from '../core/simpan';
 import { Ball, Cats, Chickens, Crabs, Fishes } from './activities';
 import { Sky } from './sky';
+import { Suara } from './suara';
 import { HOME_BY, NEED, PRICE, Q, QUESTS, newState, refresh, rupiah } from './state';
 
 const SIMPAN_TIAP = 60; // detik
@@ -27,6 +28,7 @@ const GAME_MIN_PER_SEC = 24 / 48;
 export class Game implements Tuan {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(52, 1, 0.12, 1400);
   s = newState(); input: Input; hud: Hud; player: Player; world; sky: Sky; ball: Ball; crabs: Crabs; fishes: Fishes; chickens: Chickens; cats: Cats; traffic: Traffic;
+  suara = new Suara();
   private npcs: Npc[] = []; private spots: Spot[] = []; private t = 0; private camDist = 5; private marker = new THREE.Group(); private honkT = 0; private warned = false; private busyPose: Pose | null = null;
   private penanda: P2 | null = null; private menu: Menu; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
   /** Dunia berhenti selama menu jeda terbuka. */
@@ -61,6 +63,7 @@ export class Game implements Tuan {
       if (bebas(d.pemain)) { p.teleport(d.pemain.x, d.pemain.z); p.yaw = d.pemain.yaw; if (d.naik) p.toggleBike(); }
       this.input.yaw = p.yaw + Math.PI;
     }
+    this.suara.lupakanJam(); jedaDunia(false);
     this.menu.tutup(); this.hud.mulai(); this.input.aktif = true;
     this.hud.toast(QUESTS[this.s.quest].goal(this.s), 3.5);
     this.simpanOtomatis();
@@ -86,11 +89,11 @@ export class Game implements Tuan {
   }
   tandai(p: P2 | null) { this.penanda = p; }
   private jeda(peta = false) {
-    this.mintaJeda = false; this.dijeda = true; this.kunciLagi ||= this.input.terkunci;
+    jedaDunia(true); this.mintaJeda = false; this.dijeda = true; this.kunciLagi ||= this.input.terkunci;
     this.input.lepas(); this.input.aktif = false; peta ? this.menu.peta() : this.menu.jeda();
   }
   lanjut() {
-    this.menu.tutup(); this.dijeda = false; this.input.aktif = true;
+    jedaDunia(false); this.menu.tutup(); this.dijeda = false; this.input.aktif = true;
     if (this.kunciLagi) this.input.kunci(); this.kunciLagi = false;
   }
 
@@ -211,7 +214,7 @@ export class Game implements Tuan {
   }
   private sleep(text: string, fine = 0) {
     this.hud.fade(text, () => {
-      const s = this.s; s.day++; s.hour = 6.5; s.money = Math.max(0, s.money - fine); this.warned = false;
+      const s = this.s; s.day++; s.hour = 6.5; s.money = Math.max(0, s.money - fine); this.warned = false; this.suara.lupakanJam();
       if (this.player.riding) this.player.toggleBike();
       this.player.parkBike(PLACES.sepeda.x, PLACES.sepeda.z, 1.2); this.player.teleport(PLACES.rumah.x, PLACES.rumah.z); this.player.yaw = 0;
       this.hud.toast(fine ? `Uang jajan dipotong ${rupiah(fine)}` : 'Selamat pagi!');
@@ -236,9 +239,9 @@ export class Game implements Tuan {
     }
     p.update(dt, free ? input : null, input.yaw);
     if (this.busyPose) p.char.update(dt, this.busyPose);
-    this.honkT -= dt; if (this.traffic.update(dt, p.pos) && this.honkT < 0) { this.honkT = 2; sfx.honk(); }
+    this.honkT -= dt; const rem = this.traffic.update(dt, p.pos); if (rem && this.honkT < 0) { this.honkT = 2; sfx.honk(rem.pos, rem.motor); }
     resolveCircle(p.pos, 0.3);
-    this.ball.update(dt, p); this.crabs.update(dt, p); this.fishes.update(dt, this.t); this.chickens.update(dt, p, this.t); this.cats.update(dt, p, this.t); this.world.update(dt, this.camera.position);
+    this.ball.update(dt, p); this.crabs.update(dt, p); this.fishes.update(dt, this.t, p); this.chickens.update(dt, p, this.t, s.hour); this.cats.update(dt, p, this.t); this.world.update(dt, this.camera.position);
     this.updateNpcs(dt);
     this.interact(free);
     const target = QUESTS[s.quest].at(s);
@@ -246,7 +249,7 @@ export class Game implements Tuan {
     if (target) { this.marker.position.set(target.x, Math.max(0, terrainHeight(target.x, target.z)) + 2.5 + Math.sin(this.t * 3) * 0.14, target.z); this.marker.rotation.y = this.t * 1.6; }
     hud.status(s); hud.map(p.pos.x, p.pos.z, p.yaw, target, this.penanda);
     if (free && this.penanda && Math.hypot(this.penanda.x - p.pos.x, this.penanda.z - p.pos.z) < SAMPAI) { this.penanda = null; hud.toast('Sampai di penandamu'); }
-    this.moveCamera(dt); this.sky.update(s.hour, p.pos);
+    this.moveCamera(dt); this.sky.update(s.hour, p.pos); this.suara.update(dt, s.hour, p, input.yaw);
     input.endFrame();
     this.sejakSimpan += dt; if (this.aman && (this.sejakSimpan > SIMPAN_TIAP || this.tanda !== this.tandaKini())) this.simpanOtomatis();
   }

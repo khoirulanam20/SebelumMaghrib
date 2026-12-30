@@ -135,7 +135,7 @@ export class Menu {
 
   private setelan(balik: () => void) {
     const baris = (nama: string, isi: HTMLElement) => el('div', 'atur', el('span', '', nama), isi);
-    const geser = (nama: string, k: 'volume' | 'efek' | 'sensitivitas', min: number, max: number) => {
+    const geser = (nama: string, k: 'volume' | 'efek' | 'suasana' | 'sensitivitas', min: number, max: number) => {
       const i = el('input'), o = el('output'), tulis = () => (o.textContent = `${Math.round(setelan[k] * 100)}%`);
       i.type = 'range'; i.min = String(min); i.max = String(max); i.step = '0.05'; i.value = String(setelan[k]); i.setAttribute('aria-label', nama);
       i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k !== 'sensitivitas') i.onchange = () => sfx.coin();
@@ -164,13 +164,13 @@ export class Menu {
     segarkan();
     const ulang = () => this.tanya('Kembalikan semua setelan ke awal? Progres ceritamu tidak terpengaruh.', 'Kembalikan', () => { ubah({ ...BAWAAN, tombol: { ...BAWAAN.tombol } }); this.setelan(balik); }, () => this.setelan(balik));
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
-      el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1),
+      el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1),
       el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
       pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),
       el('h3', '', 'Tombol'), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
   }
   private kredit(balik: () => void) {
-    this.tampil(this.halaman('Kredit', balik, el('p', '', 'Bocil Simulator, prototipe kampung.'), el('p', '', 'Dibuat dengan Three.js. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.')), balik);
+    this.tampil(this.halaman('Kredit', balik, el('p', '', 'Bocil Simulator, prototipe kampung.'), el('p', '', 'Dibuat dengan Three.js. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.'), el('p', '', 'Rekaman suara dari para pembuat di Freesound, lisensi CC0.')), balik);
   }
 }

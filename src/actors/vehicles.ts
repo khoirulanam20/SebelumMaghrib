@@ -7,6 +7,7 @@ import { PENGENDARA } from './warga';
 import { Kawanan, Rakit, type Cat } from '../core/rakit';
 import { DESA } from '../world/layout';
 import { dekatDi, titikPada, type Jalur } from '../world/jalur.ts';
+import { Loop } from '../core/audio';
 
 const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
 
@@ -220,7 +221,7 @@ const LINTASAN: Jalur = (() => {
 const LAJUR = 1.4;
 
 export class Traffic {
-  private cars: { g: THREE.Group; roda: V3[]; orang: Villager[]; motor: boolean; ke: number; dir: number; u: number; v: number; max: number; len: number }[] = [];
+  private cars: { g: THREE.Group; roda: V3[]; orang: Villager[]; motor: boolean; ke: number; dir: number; u: number; v: number; max: number; len: number; mesin: Loop; nada: number }[] = [];
   private pelek: Record<'mobil' | 'motor', Kawanan>; private o = new THREE.Object3D(); private r = new THREE.Object3D();
   constructor(scene: THREE.Scene) {
     this.r.matrixAutoUpdate = this.o.matrixAutoUpdate = false;
@@ -228,21 +229,21 @@ export class Traffic {
     for (const [k, c, x, dir] of list) {
       const motor = k === 'motor', { g, roda, orang } = makeVehicle(k, c, jumlah.motor / 2), jenis = motor ? 'motor' : 'mobil', ke = jumlah[jenis]; scene.add(g); jumlah[jenis] += roda.length;
       const max = motor ? 9 : k === 'angkot' ? 7 : 8;
-      this.cars.push({ g, roda, orang, motor, ke, dir, u: dekatDi(LINTASAN, x, 0).s, v: max, max, len: k === 'motor' ? 1.2 : 2.3 });
+      this.cars.push({ g, roda, orang, motor, ke, dir, u: dekatDi(LINTASAN, x, 0).s, v: max, max, len: k === 'motor' ? 1.2 : 2.3, mesin: new Loop(motor ? 'motor' : k === 'angkot' ? 'angkot' : 'mobil', { ref: motor ? 5 : 6 }), nada: 0.95 + (this.cars.length % 4) * 0.035 });
     }
     // semua pelek digambar dalam dua perintah, satu untuk mobil dan satu untuk motor
     this.pelek = { mobil: new Kawanan(scene, pelek(false), catKendaraan, jumlah.mobil), motor: new Kawanan(scene, pelek(true), catKendaraan, jumlah.motor) };
     this.update(0, { x: 0, z: 1e3 });
   }
-  /** Mengembalikan true saat ada yang harus mengerem karena pemain (untuk klakson). */
+  /** Mengembalikan kendaraan yang harus mengerem karena pemain (untuk klakson), atau null. */
   update(dt: number, p: { x: number; z: number }) {
-    let honk = false;
+    let honk: { pos: THREE.Vector3; motor: boolean } | null = null;
     // posisi pemain dilihat dari jalan: jarak sepanjang lintasan dan seberapa jauh ke kanannya
     const pp = dekatDi(LINTASAN, p.x, p.z), pt = titikPada(LINTASAN, pp.s), sisi = (p.x - pp.x) * -pt.az + (p.z - pp.z) * pt.ax, dekat = pp.jarak < 8;
     for (const c of this.cars) {
       const lajur = -c.dir * LAJUR, ahead = (pp.s - c.u) * c.dir;
       let blocked = dekat && Math.abs(sisi - lajur) < 1.7 && ahead > -1 && ahead < 9;
-      if (blocked && c.v > 4) honk = true;
+      if (blocked && c.v > 4) honk = { pos: c.g.position, motor: c.motor };
       for (const o of this.cars) if (o !== c && o.dir === c.dir) { const a = (o.u - c.u) * c.dir; if (a > 0 && a < c.len + o.len + 3) blocked = true; }
       c.v += ((blocked ? 0 : c.max) - c.v) * Math.min(1, dt * (blocked ? 6 : 1.2));
       c.u += c.v * c.dir * dt;
@@ -250,6 +251,9 @@ export class Traffic {
       const t = titikPada(LINTASAN, c.u), nx = -t.az, nz = t.ax;
       c.g.position.set(t.x + nx * lajur, 0.09, t.z + nz * lajur); c.g.visible = Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z) < 170 || p.z > 900; c.g.rotation.y = Math.atan2(t.ax * c.dir, t.az * c.dir);
       if (c.g.visible) for (const v of c.orang) { v.detail(Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z)); v.kedip(dt); }
+      // mesin terdengar di bawah 70 m; di luar itu sumbernya dilepas
+      const jauh = Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z), gas = c.v / c.max;
+      c.mesin.atur((c.motor ? 0.9 : 0.8) * (0.55 + 0.45 * gas) * Math.max(0, Math.min(1, (72 - jauh) / 15)), (0.75 + 0.5 * gas) * c.nada, c.g.position);
       c.g.updateMatrix(); const k = this.pelek[c.motor ? 'motor' : 'mobil'];
       c.roda.forEach(([x, jari, z], i) => { if (!c.g.visible) return k.taruh(c.ke + i, null); this.o.position.set(x, jari, z); this.o.rotation.x = (c.u * c.dir) / jari; this.o.updateMatrix(); k.taruh(c.ke + i, this.r.matrix.multiplyMatrices(c.g.matrix, this.o.matrix)); });
       // pemain tidak bisa menembus badan kendaraan: didorong ke samping

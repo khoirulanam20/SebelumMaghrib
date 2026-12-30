@@ -1,0 +1,42 @@
+import { Loop, adzan, pendengar } from '../core/audio';
+import type { Player } from '../actors/player';
+import { FIELD, PINTU_AIR, RIVER_WATER, SALURAN, SALURAN_AIR, TEMPAT, diTapak, paddyCell, riverX } from '../world/layout';
+import { dekatDi, titikPada } from '../world/jalur.ts';
+
+/** Jam adzan. Hari bermain hanya sampai HOME_BY, jadi Subuh dan Isya belum terdengar. */
+export const JADWAL = { Subuh: 4.5, Dzuhur: 11.9, Ashar: 15.2, Magrib: 17.85, Isya: 19.05 };
+/** Lompatan jam yang masih memicu adzan: main PS (0,5) dan naik angkot (0,25). */
+const LOMPATAN = 0.6;
+const TOA = { ...diTapak(TEMPAT.musala, 5.35, -3.3), y: 6.55 };
+const PINTU = { ...titikPada(SALURAN, PINTU_AIR), y: -0.6 };
+const naik = (a: number, b: number, v: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+/** Volume loop di sumber yang makin jauh, nol di `batas` supaya sumbernya bisa dilepas. */
+const jangkau = (jarak: number, batas: number) => 1 - naik(batas * 0.7, batas, jarak);
+
+/** Suara latar kampung dan adzan. */
+export class Suara {
+  private angin = new Loop('angin', { bus: 'suasana' }); private burung = new Loop('burung', { bus: 'suasana' }); private jangkrik = new Loop('jangkrik', { bus: 'suasana' }); private kodok = new Loop('kodok', { bus: 'suasana' });
+  private kali = new Loop('kali', { bus: 'suasana', ref: 6 }); private saluran = new Loop('kali', { bus: 'suasana', ref: 1.5 }); private pintu = new Loop('kali', { bus: 'suasana', ref: 3 });
+  private jam: number | null = null; private t = 0; private cek = 0; private terbuka = 0; private basah = 0; private redup = 1;
+  private di = { terbuka: 0, basah: 0, saluran: { x: 0, y: SALURAN_AIR, z: 0 }, jarak: 99 };
+
+  /** Dipanggil saat jam diloncatkan (memuat simpanan, tidur), supaya adzan yang terlewat tidak berbunyi. */
+  lupakanJam() { this.jam = null; adzan.henti(2); }
+  update(dt: number, jam: number, p: Player, yaw: number) {
+    const { x, z } = p.pos; this.t += dt; pendengar(p.pos, yaw);
+    if (this.jam !== null && jam > this.jam && jam - this.jam < LOMPATAN) for (const w of Object.values(JADWAL)) if (this.jam < w && jam >= w) adzan.mulai(TOA);
+    this.jam = jam;
+    // letak pemain terhadap sawah dan air cukup diperiksa empat kali per detik
+    if ((this.cek -= dt) <= 0) {
+      this.cek = 0.25; const s = dekatDi(SALURAN, x, z), sawah = !!paddyCell(x, z), kali = Math.abs(x - riverX(z));
+      this.di.terbuka = sawah || (Math.abs(x - FIELD.x) < FIELD.hw && Math.abs(z - FIELD.z) < FIELD.hd) || kali < 9 ? 1 : 0;
+      this.di.basah = sawah ? 1 : Math.max(1 - naik(4, 25, s.jarak), 1 - naik(9, 30, kali)); this.di.saluran.x = s.x; this.di.saluran.z = s.z; this.di.jarak = s.jarak;
+    }
+    const k = Math.min(1, dt * 0.8), { t } = this; this.terbuka += (this.di.terbuka - this.terbuka) * k; this.basah += (this.di.basah - this.basah) * k; this.redup += ((adzan.jalan ? 0.63 : 1) - this.redup) * k;
+    const embusan = 0.5 + 0.3 * Math.sin(t * 0.23) + 0.2 * Math.sin(t * 0.61 + 1.7), ngebut = p.riding ? Math.min(1, p.speed / 12) ** 2 : 0, malam = Math.max(naik(17.5, 18.5, jam), 1 - naik(5, 6, jam)), r = this.redup;
+    this.angin.atur(((0.12 + 0.2 * this.terbuka) * (0.5 + embusan) + 0.4 * ngebut) * r, 0.92 + embusan * 0.12 + ngebut * 0.15);
+    this.burung.atur(0.4 * (1 - malam) * r); this.jangkrik.atur(0.4 * malam * r); this.kodok.atur(0.45 * malam * this.basah * r);
+    const xk = riverX(z), dk = Math.abs(x - xk), dp = Math.hypot(x - PINTU.x, z - PINTU.z);
+    this.kali.atur(0.8 * jangkau(dk, 60) * r, 0.95, { x: xk, y: RIVER_WATER, z }); this.saluran.atur(0.5 * jangkau(this.di.jarak, 22) * r, 1.25, this.di.saluran); this.pintu.atur(1.1 * jangkau(dp, 45) * r, 1.1, PINTU);
+  }
+}
