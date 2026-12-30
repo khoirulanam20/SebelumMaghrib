@@ -4,6 +4,7 @@ import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
 import { kampung } from './gang';
+import { jalan, simpang } from './jalan';
 
 const wind = { value: 0 };
 const noise = (x: number, z: number) => Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11 + Math.sin(x * 0.07));
@@ -24,8 +25,10 @@ function terrain() {
     else if (pc) c.copy(pc.depth > 0.5 ? mud : dike);
     else if (x > L.CITY_X) c.copy(city);
     else if (Math.abs(x - L.FIELD.x) < L.FIELD.hw + 1.5 && Math.abs(z - L.FIELD.z) < L.FIELD.hd + 1.5) c.copy(noise(x * 2.1, z * 2.4) > 0.55 ? yard : field);
-    else if (L.PUBLIC_YARDS.some((q) => Math.hypot(Math.max(0, Math.abs(x - q.x) - q.hw), Math.max(0, Math.abs(z - q.z) - q.hd)) < 0.6 + noise(x * 5, z * 5) * 0.8)) c.copy(yard);
-    else for (const h of L.HOUSES) if (Math.hypot(x - h.x, (z - h.z - Math.cos(h.rot) * 2) * 1.05) < 7 + noise(x * 4, z * 4)) { c.copy(yard); break; }
+    else if (L.halamanUmum(x, z, 0.4 + noise(x * 5, z * 5) * 0.6)) c.copy(yard);
+    // bahu tanah di tepi jalan, lebih lebar di Gang Melati supaya menyatu dengan tepi selokan
+    else if (L.tepiJalan(x, z) < 1.1 + noise(x * 4, z * 4) * 0.5 || L.tepiMelati(x, z) < 2.9 + noise(x * 4, z * 4) * 0.5) c.copy(yard);
+    else for (const h of L.HOUSES) { const q = L.diTapak(h, 0, 2); if (Math.hypot(x - q.x, (z - q.z) * 1.05) < 7 + noise(x * 4, z * 4)) { c.copy(yard); break; } }
     c.toArray(col, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -34,7 +37,8 @@ function terrain() {
   const ix = g.index!, parts = new Map<string, number[]>(), mat = toon({ vertexColors: true }), out = new THREE.Group();
   for (let i = 0; i < ix.count; i += 3) {
     const v = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)], x = v.reduce((s, q) => s + p.getX(q), 0) / 3, z = v.reduce((s, q) => s + p.getZ(q), 0) / 3;
-    if (L.inGutter(x, z)) continue;
+    // segitiga yang menyentuh selokan dibuang; di lengkungan tepinya ditutup bahu tanah (jalan.ts)
+    if (L.inGutter(x, z) || v.some((q, k) => { const o = v[(k + 1) % 3]; return L.inGutter(p.getX(q), p.getZ(q), 0.02) || L.inGutter((p.getX(q) + p.getX(o)) / 2, (p.getZ(q) + p.getZ(o)) / 2, 0.02); })) continue;
     const k = `${Math.floor(x / 60)},${Math.floor(z / 60)}`; if (!parts.has(k)) parts.set(k, []); parts.get(k)!.push(...v);
   }
   for (const [k, list] of parts) {
@@ -110,7 +114,8 @@ export function buildWorld(scene: THREE.Scene) {
   }
 
   // jalan
-  L.ROADS.filter((s) => s.kind === 'aspal').forEach((s, k) => {
+  jalan(b);
+  L.ROADS.forEach((s, k) => {
     const y = 0.02 + k * 0.004;
     b.box(s.w, 0.03, s.d, s.x, y, s.z, 0x5f646c);
     const along = s.w > s.d, len = along ? s.w : s.d;
@@ -127,14 +132,25 @@ export function buildWorld(scene: THREE.Scene) {
 
   // kampung
   kampung(b);
-  P.school(b, -92, 20, Math.PI);
-  P.halte(b, L.PLACES.halteKampung.x, 6.2, Math.PI, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'HALTE MALL CERIA');
+  P.school(b, L.SEKOLAH.x, L.SEKOLAH.z, L.SEKOLAH.rot);
+  P.halte(b, L.HALTE.x, L.HALTE.z, L.HALTE.rot, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'HALTE MALL CERIA');
   // gapura
-  for (const s of [-1, 1]) { b.box(0.9, 4.6, 0.9, 10 + s * 2.7, 0, -4.7, 0xe5322d); b.box(0.92, 2.2, 0.92, 10 + s * 2.7, 2.4, -4.7, 0xffffff); b.at(10 + s * 2.7, 0, -4.7, 0, () => b.collide(0.9, 0.9, 0, 0, 4.6)); }
-  b.box(6.6, 0.9, 0.5, 10, 4.5, -4.7, 0xe5322d); b.sign('DIRGAHAYU RI · GANG MELATI', 6.2, 0.75, 10, 4.95, -4.43, '#e5322d', '#ffffff');
+  const gp = L.padaJalan(L.MELATI, 6.5);
+  b.at(gp.x, 0, gp.z, gp.rot + Math.PI, () => {
+    for (const s of [-1, 1]) { b.box(0.9, 4.6, 0.9, s * 2.7, 0, 0, 0xe5322d); b.box(0.92, 2.2, 0.92, s * 2.7, 2.4, 0, 0xffffff); b.collide(0.9, 0.9, s * 2.7, 0, 4.6); }
+    b.box(6.6, 0.9, 0.5, 0, 4.5, 0, 0xe5322d); b.sign('DIRGAHAYU RI · GANG MELATI', 6.2, 0.75, 0, 4.95, 0.27, '#e5322d', '#ffffff');
+  });
   // bendera segitiga di gang
   const flags = [0xe5322d, 0xffffff, 0xf4c542, 0x3f8fd9, 0x58b368];
-  for (let z = -10; z > -60; z -= 8) for (let i = 0; i < 10; i++) b.add(new THREE.ConeGeometry(0.17, 0.35, 3), flags[(i - z) % 5], 7.6 + i * 0.53, 3.9 - Math.sin((i / 9) * 3.14) * 0.5, z, [Math.PI, 0, 0], [1, 1, 0.2]);
+  for (let s = 12, k = 0; s < L.LURUS.dari - 4; s += 8, k++) {
+    const q = L.padaJalan(L.MELATI, s), tepi = [-1, 1].map((o) => L.padaJalan(L.MELATI, s, o * 3.3));
+    // digantung di antara dua tiang bambu; barisnya dilewati kalau tiangnya jatuh di bangunan atau jalan lain
+    if (tepi.some((t) => L.tertutup(t.x, t.z, 1.2) || simpang(L.MELATI, t.x, t.z, 0.6))) continue;
+    b.at(q.x, 0, q.z, q.rot, () => {
+      for (const o of [-3.3, 3.3]) { b.cyl(0.05, 0.035, 4.2, o, 0, 0, 0xc9a84e, 6); b.collide(0.2, 0.2, o, 0, 4.2); }
+      for (let i = 0; i < 12; i++) { const y = 4.05 - Math.sin((i / 11) * 3.14) * 0.5; b.add(new THREE.ConeGeometry(0.17, 0.35, 3), flags[(i + k * 2) % 5], -3.02 + i * 0.55, y, 0, [Math.PI, 0, 0], [1, 1, 0.2]); if (i) b.box(0.56, 0.015, 0.015, -3.02 + (i - 0.5) * 0.55, y + 0.19, 0, 0x33373c); }
+    });
+  }
 
   // lapangan
   const F = L.FIELD, white = 0xffffff;
@@ -169,19 +185,26 @@ export function buildWorld(scene: THREE.Scene) {
   for (let i = 0; i < 12; i++) { const x = 206 + i * 7.6; if (Math.abs(x - 262) > 9 && Math.abs(x - 244) > 4) P.tree(b, x, -10, i + 90, 0.75); }
 
   // tiang listrik & kabel
-  let last: number | null = null;
-  for (let x = -98; x < 335; x += 24) {
-    if (Math.abs(x - 72) < 13 || Math.abs(x - 300) < 5 || Math.abs(x - 198) < 5) continue;
-    P.pole(b, x, 5);
-    if (last !== null) for (const s of [-0.9, 0.9]) b.box(x - last, 0.04, 0.04, (x + last) / 2, 6.95, 5 + s, 0x34373c);
-    last = x;
+  const tiang: { x: number; z: number; rot: number }[] = [];
+  for (let s = 14; s < L.DESA.panjang; s += 24) {
+    // di kampung mengikuti lengkung jalan desa, di sisi selatan
+    let q = L.padaJalan(L.DESA, s, L.DESA.lebar / 2 + 2.25); if (q.x > 58) break;
+    if (simpang(L.DESA, q.x, q.z, 1.5) || Math.hypot(q.x - L.HALTE.x, q.z - L.HALTE.z) < 5) q = L.padaJalan(L.DESA, s + 6, L.DESA.lebar / 2 + 2.25);
+    tiang.push(q);
   }
+  for (let x = 94; x < 335; x += 24) if (Math.abs(x - 300) > 5 && Math.abs(x - 198) > 5) tiang.push({ x, z: 5, rot: Math.PI / 2 });
+  tiang.forEach((q, i) => {
+    b.at(q.x, 0, q.z, q.rot + Math.PI / 2, () => P.pole(b, 0, 0));
+    const o = tiang[i - 1]; if (!o) return;
+    const len = Math.hypot(q.x - o.x, q.z - o.z);
+    b.at((q.x + o.x) / 2, 0, (q.z + o.z) / 2, Math.atan2(q.x - o.x, q.z - o.z), () => { for (const s of [-0.9, 0.9]) b.box(0.04, 0.04, len, s, 6.95, 0, 0x34373c); });
+  });
 
   // tumbuhan: hindari jalan, bangunan, sawah, kali, lapangan
   const free = (x: number, z: number, m: number) => {
     if (L.inYard(x, z) || L.inGutter(x, z) || L.paddyCell(x, z) || Math.abs(x - L.riverX(z)) < 9.5 || x > L.CITY_X - 2) return false;
     if (Math.abs(x - F.x) < F.hw + 3 && Math.abs(z - F.z) < F.hd + 3) return false;
-    if (L.ROADS.some((s) => Math.abs(x - s.x) < s.w / 2 + m && Math.abs(z - s.z) < s.d / 2 + m)) return false;
+    if (L.tepiJalan(x, z) < m + 0.4 || L.ROADS.some((s) => Math.abs(x - s.x) < s.w / 2 + m && Math.abs(z - s.z) < s.d / 2 + m)) return false;
     if (Object.values(L.PLACES).some((q) => Math.hypot(q.x - x, q.z - z) < 3 + m)) return false;
     return !colliders.some((c) => Math.abs(x - c.x) < c.hw + m + 0.8 && Math.abs(z - c.z) < c.hd + m + 0.8);
   };

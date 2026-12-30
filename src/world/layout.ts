@@ -1,13 +1,18 @@
 // Data peta murni (tanpa Three.js), supaya nanti bisa dipakai server multiplayer juga.
-// Satuan meter. +x = timur (arah kota), +z = selatan.
-import gang from './gang.json';
+// Satuan meter. +x = timur (arah kota), +z = selatan. Jalan dan bangunan kampung dibaca dari desa.json.
+import desa from './desa.json';
+import { dekatDi, semuaJalur, titikPada, type DataJalan, type Jalur } from './jalur.ts';
 export interface P2 { x: number; z: number }
 export interface Paddy { x0: number; z0: number; nx: number; nz: number }
+interface Bangunan { nama: string; x: number; z: number; rot: number; w: number; d: number }
+const D = desa as unknown as {
+  jalan: Record<string, DataJalan>; bangunan: Bangunan[]; tempat: Record<string, number[]>;
+  potongan_gang: { nama: string; x0: number; x1: number; z: number; jembatan: number[]; papan: number[][]; polisi: number[] };
+};
 
 export const BOUNDS = { minX: -112, maxX: 334, minZ: -110, maxZ: 110 };
 export const TERRAIN = { minX: -130, maxX: 350, minZ: -130, maxZ: 130 };
 export const CITY_X = 192;
-export const ROAD_HALF = 3.5;
 export const CELL = 14;
 export const PADDY_FLOOR = -0.38;
 export const PADDY_WATER = -0.2;
@@ -22,66 +27,143 @@ export const PADDIES: Paddy[] = [
 /** Petak kosong berair: tempat kepiting. */
 export const isFallow = (i: number, j: number) => (i + j) % 3 === 0;
 
-export interface Strip { x: number; z: number; w: number; d: number; kind: 'aspal' | 'gang' }
+/** Jalan kota, masih berupa kotak lurus. Jalan kampung ada di JALUR. */
+export interface Strip { x: number; z: number; w: number; d: number }
 export const ROADS: Strip[] = [
-  { x: -30, z: 0, w: 190, d: 7, kind: 'aspal' },
-  { x: 214, z: 0, w: 272, d: 7, kind: 'aspal' },
-  { x: 300, z: 0, w: 7, d: 240, kind: 'aspal' },
-  { x: 198, z: 0, w: 7, d: 240, kind: 'aspal' },
-  { x: -40, z: -33, w: 4, d: 60, kind: 'gang' },
-  { x: 10, z: -33, w: 4, d: 60, kind: 'gang' },
-  { x: -14, z: -34, w: 146, d: 4, kind: 'gang' },
-  { x: -20, z: 16, w: 4, d: 26, kind: 'gang' },
+  { x: 214, z: 0, w: 272, d: 7 },
+  { x: 300, z: 0, w: 7, d: 240 },
+  { x: 198, z: 0, w: 7, d: 240 },
 ];
+
+// ---------- jalan kampung: kurva dari desa.json ----------
+export const JALUR = semuaJalur(D.jalan);
+export const jalur = (nama: string) => JALUR.find((j) => j.nama === nama)!;
+export const DESA = jalur('desa'), MELATI = jalur('melati');
+/** Tinggi permukaan tiap jenis jalan. Yang lebih penting lebih tinggi, jadi di pertigaan ia menutupi ujung jalan yang lebih kecil. */
+export const TINGGI_JALAN: Record<string, number> = { aspal: 0.08, paving: 0.06, tanah: 0.03, setapak: 0.03 };
+/** Sisi kanan jalan menurut arah titik-titiknya. Selokan Gang Melati ada di sisi ini. */
+export const normal = (ax: number, az: number): [number, number] => [-az, ax];
+
+// potongan jalan dikelompokkan per petak 8 m, supaya pencarian jalan terdekat tidak memeriksa semuanya
+const PETAK = 8, JANGKAU = 8;
+interface Ruas { j: Jalur; i: number; ax: number; az: number; dx: number; dz: number; l2: number }
+const petak = new Map<number, Ruas[]>(), kunci = (cx: number, cz: number) => cx * 4096 + cz;
+for (const j of JALUR) for (let i = 1; i < j.x.length; i++) {
+  const r: Ruas = { j, i, ax: j.x[i - 1], az: j.z[i - 1], dx: j.x[i] - j.x[i - 1], dz: j.z[i] - j.z[i - 1], l2: 0 }; r.l2 = r.dx * r.dx + r.dz * r.dz || 1;
+  const x0 = Math.min(r.ax, j.x[i]) - JANGKAU, x1 = Math.max(r.ax, j.x[i]) + JANGKAU, z0 = Math.min(r.az, j.z[i]) - JANGKAU, z1 = Math.max(r.az, j.z[i]) + JANGKAU;
+  for (let cx = Math.floor(x0 / PETAK); cx <= Math.floor(x1 / PETAK); cx++) for (let cz = Math.floor(z0 / PETAK); cz <= Math.floor(z1 / PETAK); cz++) {
+    const k = kunci(cx, cz); if (!petak.has(k)) petak.set(k, []); petak.get(k)!.push(r);
+  }
+}
+export interface DiJalan { jalur: Jalur; s: number; jarak: number; sisi: number }
+/** Posisi sebuah titik terhadap jalan: `s` jarak dari awal jalan, `jarak` ke garis tengah, `sisi` positif di kanan arah jalan. Hanya sampai 8 m dari jalan. */
+export function diJalan(x: number, z: number, pilih?: (j: Jalur) => boolean, keTepi = false): DiJalan | null {
+  const list = petak.get(kunci(Math.floor(x / PETAK), Math.floor(z / PETAK))); if (!list) return null;
+  let best: DiJalan | null = null, nilai = JANGKAU;
+  for (const r of list) {
+    if (pilih && !pilih(r.j)) continue;
+    const t = Math.max(0, Math.min(1, ((x - r.ax) * r.dx + (z - r.az) * r.dz) / r.l2)), ox = x - r.ax - r.dx * t, oz = z - r.az - r.dz * t, jarak = Math.hypot(ox, oz), v = keTepi ? jarak - r.j.lebar / 2 : jarak;
+    if (v >= nilai) continue;
+    const l = Math.sqrt(r.l2); nilai = v;
+    best = { jalur: r.j, s: r.j.s[r.i - 1] + l * t, jarak, sisi: (ox * -r.dz + oz * r.dx) / l };
+  }
+  return best;
+}
+/** Jarak ke tepi jalan kampung terdekat. Negatif di atas jalan, 8 kalau jauh dari jalan mana pun. */
+export function tepiJalan(x: number, z: number) { const q = diJalan(x, z, undefined, true); return q ? q.jarak - q.jalur.lebar / 2 : JANGKAU; }
+/** Jalan kampung yang diinjak di titik ini; yang paling tinggi kalau ada dua. */
+export function jalanDi(x: number, z: number): Jalur | null {
+  const list = petak.get(kunci(Math.floor(x / PETAK), Math.floor(z / PETAK))); if (!list) return null;
+  let best: Jalur | null = null;
+  for (const r of list) {
+    if (best && TINGGI_JALAN[r.j.jenis] <= TINGGI_JALAN[best.jenis]) continue;
+    const t = Math.max(0, Math.min(1, ((x - r.ax) * r.dx + (z - r.az) * r.dz) / r.l2));
+    if (Math.hypot(x - r.ax - r.dx * t, z - r.az - r.dz * t) < r.j.lebar / 2) best = r.j;
+  }
+  return best;
+}
+/** Titik di jalan pada jarak `s`, digeser `sisi` meter ke kanan. `rot` = putaran benda yang menghadap searah jalan. */
+export function padaJalan(j: Jalur, s: number, sisi = 0) {
+  const p = titikPada(j, s), [nx, nz] = normal(p.ax, p.az);
+  return { x: p.x + nx * sisi, z: p.z + nz * sisi, ax: p.ax, az: p.az, nx, nz, rot: Math.atan2(p.ax, p.az) };
+}
 
 export const FIELD = { x: -30, z: 49, hw: 27, hd: 19 };
 export const MALL = { x: 262, z: -40, hw: 30, hd: 18 };
-
-export const PLACES = {
-  rumah: { x: -21.4, z: -38.1 },
-  ibu: { x: -19.4, z: -38 },
-  warung: { x: -5, z: -7 },
-  rental: { x: -22, z: -6.8 },
-  udin: { x: -15, z: 31 },
-  siti: { x: -8, z: -59 },
-  tungku: { x: -10, z: -58 },
-  halteKampung: { x: -12, z: 5.4 },
-  halteKota: { x: 244, z: -6 },
-  tokoMainan: { x: 244, z: -44 },
-  sepeda: { x: -26.6, z: -39.4 },
-} satisfies Record<string, P2>;
-
 export const riverX = (z: number) => 72 + 6 * Math.sin(z * 0.03);
 export const FISHING: P2[] = [-62, -24, 26, 58].map((z) => ({ x: riverX(z) - 6.2, z }));
 
-export type HouseKind = 'rumah' | 'rumah_a' | 'rumah_a2' | 'rumah_b' | 'rumah_b2' | 'rumah_c';
-export interface HouseDef { x: number; z: number; rot: number; kind: HouseKind }
-export const BUDI = { x: -22, z: -42.6 };
-const row = (z: number, rot: number, list: [number, HouseKind][]): HouseDef[] => list.map(([x, kind]) => ({ x, z, rot, kind }));
-export const HOUSES: HouseDef[] = [
-  ...row(-12.5, 0, [[-76, 'rumah_b'], [-58, 'rumah_a2'], [28, 'rumah_c']]),
-  ...row(-24.5, Math.PI, [[-76, 'rumah_a'], [-58, 'rumah_c'], [-22, 'rumah_b'], [-5, 'rumah_a2'], [28, 'rumah_b2']]),
-  ...row(-42.6, 0, [[-76, 'rumah_b2'], [-58, 'rumah_a'], [BUDI.x, 'rumah'], [-5, 'rumah_c'], [28, 'rumah_a2'], [44, 'rumah_b']]),
-];
+// ---------- bangunan ----------
+/** Bangunan dengan putaran dalam radian. rot 0 = menghadap selatan (+z). */
+export interface Tapak { x: number; z: number; rot: number; w: number; d: number }
+/** Titik (u, v) di sebuah bangunan: u ke kanannya, v ke depannya. */
+export const diTapak = (t: { x: number; z: number; rot: number }, u: number, v: number): P2 => ({ x: t.x + u * Math.cos(t.rot) + v * Math.sin(t.rot), z: t.z - u * Math.sin(t.rot) + v * Math.cos(t.rot) });
+/** Kebalikannya: posisi dunia dilihat dari bangunan. */
+export const keTapak = (t: { x: number; z: number; rot: number }, x: number, z: number) => { const dx = x - t.x, dz = z - t.z, s = Math.sin(t.rot), c = Math.cos(t.rot); return { u: c * dx - s * dz, v: s * dx + c * dz }; };
+const tapak = (nama: string): Tapak => { const b = D.bangunan.find((q) => q.nama === nama)!; return { x: b.x, z: b.z, rot: (b.rot * Math.PI) / 180, w: b.w, d: b.d }; };
 
-/** Gang melintang (z = GANG_Z) dengan selokan di sisi utara. Ukurannya dipakai juga oleh tools/blender/kampung.py. */
-export const GANG_Z = -34;
-export const GANGS = gang.melintang.map((g) => ({ ...g, covers: [...g.jembatan.map((x) => [x, 1.2]), ...g.papan.map(([x, w]) => [x, w / 2])] }));
-export const LANES = gang.membujur;
-/** Kolom dan baris tanah yang dilubangi untuk selokan. */
-export const inGutter = (x: number, z: number) => z > -37 && z < -36 && GANGS.some((g) => x > g.x0 && x < g.x1);
-function gutterHeight(x: number, z: number) {
-  if (z <= -37 || z >= -36) return null;
-  const g = GANGS.find((q) => x > q.x0 && x < q.x1);
-  if (!g) return null;
-  if (g.covers.some(([c, w]) => Math.abs(x - c) < w)) return 0.14;
-  return Math.abs(z + 36.5) < 0.3 ? -0.28 : 0.1;
+export type HouseKind = 'rumah' | 'rumah_a' | 'rumah_a2' | 'rumah_b' | 'rumah_b2' | 'rumah_c';
+export interface HouseDef extends Tapak { kind: HouseKind }
+export const BUDI: HouseDef = { ...tapak('Rumah Budi'), kind: 'rumah' };
+// Baru rumah di Gang Melati (Warga 1 sampai 13) yang berdiri. Kaveling lain menyusul di tahap D.
+const JENIS: HouseKind[] = ['rumah_a2', 'rumah_b', 'rumah_c', 'rumah_a', 'rumah_b2', 'rumah_c', 'rumah_a', 'rumah_b', 'rumah_a2', 'rumah_c', 'rumah_b2', 'rumah_a', 'rumah_b'];
+export const HOUSES: HouseDef[] = [BUDI, ...JENIS.map((kind, i) => ({ ...tapak(`Warga ${i + 1}`), kind }))];
+export const TEMPAT = { warung: tapak('Warung Bu Tini'), rental: tapak('Rental PS'), pos: tapak('Pos ronda'), musala: tapak('Musala Al-Ikhlas') };
+/** SD masih di tempat lama sampai pusat desa ditata (tahap F). */
+export const SEKOLAH: Tapak = { x: -92, z: 20, rot: Math.PI, w: 28, d: 9 };
+
+// halte kampung berdiri di selatan jalan desa dan menghadap ke jalan
+const dekatHalte = dekatDi(DESA, D.tempat.halteKampung[0], D.tempat.halteKampung[1]), arahHalte = padaJalan(DESA, dekatHalte.s), selatan = arahHalte.nz > 0 ? 1 : -1;
+export const HALTE = { ...padaJalan(DESA, dekatHalte.s, selatan * (DESA.lebar / 2 + 2.7)), rot: Math.atan2(-selatan * arahHalte.nx, -selatan * arahHalte.nz) };
+
+const t = (nama: string): P2 => ({ x: D.tempat[nama][0], z: D.tempat[nama][1] });
+export const PLACES = {
+  rumah: t('rumah'), ibu: t('ibu'), sepeda: t('sepeda'), udin: t('udin'), siti: t('siti'), tungku: t('tungku'),
+  warung: diTapak(TEMPAT.warung, 0, 4.4), rental: diTapak(TEMPAT.rental, 0, 4.6), pakRt: diTapak(TEMPAT.pos, 0.4, 2.7),
+  halteKampung: diTapak(HALTE, 0, 0.8),
+  halteKota: { x: 244, z: -6 },
+  tokoMainan: { x: 244, z: -44 },
+} satisfies Record<string, P2>;
+
+// ---------- selokan Gang Melati ----------
+/** Potongan gang lurus di depan rumah Budi. Modelnya dibuat Blender dari data yang sama; sisanya dibentuk di game. */
+export const POTONGAN = D.potongan_gang;
+const sDari = (x: number) => dekatDi(MELATI, x, POTONGAN.z).s;
+/** Bagian Gang Melati yang lurus, dalam jarak dari awal gang. */
+export const LURUS = { dari: sDari(POTONGAN.x1), sampai: sDari(POTONGAN.x0) };
+/** Selokan di sisi kanan Gang Melati: dari `dari` sampai `sampai` sepanjang gang, `dalam`..`luar` meter dari garis tengah. */
+export const SELOKAN = { dari: 10, sampai: MELATI.panjang - 8, dalam: MELATI.lebar / 2, luar: MELATI.lebar / 2 + 1, tengah: MELATI.lebar / 2 + 0.5 };
+/** Penutup selokan: jembatan ke rumah, papan semen, dan jalan yang menyeberang. [jarak sepanjang gang, setengah lebar]. */
+export const TUTUP: [number, number][] = [...POTONGAN.jembatan.map((x): [number, number] => [sDari(x), 1.2]), ...POTONGAN.papan.map(([x, w]): [number, number] => [sDari(x), w / 2])];
+const diKanan = (x: number, z: number, batas: number) => { const q = dekatDi(MELATI, x, z), p = padaJalan(MELATI, q.s); return q.jarak < batas && (x - p.x) * p.nx + (z - p.z) * p.nz > 0 ? q.s : null; };
+const diLurus = (s: number) => s > LURUS.dari - 1.5 && s < LURUS.sampai + 1.5;
+for (const j of JALUR) if (j !== MELATI && j !== DESA) for (const k of [0, j.x.length - 1]) {
+  // jalan lain yang berpangkal di Gang Melati dan mengarah ke sisi selokan
+  const m = Math.min(j.x.length - 1, Math.max(0, k ? k - 5 : 5)), s = dekatDi(MELATI, j.x[k], j.z[k]);
+  if (s.jarak < 2.5 && diKanan(j.x[m], j.z[m], 12) !== null) TUTUP.push([s.s, j.lebar / 2 + 0.5]);
 }
-/** Halaman tanah di depan warung, rental, pos ronda, dan musala. */
-export const PUBLIC_YARDS = [{ x: -13.5, z: -8.4, hw: 13, hd: 4.2 }, { x: -28, z: 8, hw: 3.4, hd: 3 }, { x: -58, z: 9, hw: 5.5, hd: 4.5 }];
-/** Halaman rumah: tanah bersih, tanpa rumput dan pohon acak. */
+for (const h of [...HOUSES, TEMPAT.musala]) { const p = diTapak(h, 0, h.d / 2 + 0.6), s = diKanan(p.x, p.z, 14); if (s !== null && !diLurus(s)) TUTUP.push([s, 1.2]); }
+const melati = (j: Jalur) => j === MELATI;
+function selokan(x: number, z: number) { const q = diJalan(x, z, melati); return q && q.sisi > SELOKAN.dalam && q.sisi < SELOKAN.luar && q.s > SELOKAN.dari && q.s < SELOKAN.sampai ? q : null; }
+/** Tanah yang dilubangi untuk selokan. */
+export const inGutter = (x: number, z: number, tepi = 0) => { const q = selokan(x, z); return !!q && q.sisi > SELOKAN.dalam + tepi && q.sisi < SELOKAN.luar - tepi; };
+/** Jarak ke tepi Gang Melati, 8 kalau jauh. */
+export const tepiMelati = (x: number, z: number) => { const q = diJalan(x, z, melati); return q ? q.jarak - MELATI.lebar / 2 : JANGKAU; };
+function gutterHeight(x: number, z: number) {
+  const q = selokan(x, z); if (!q) return null;
+  if (TUTUP.some(([s, w]) => Math.abs(q.s - s) < w)) return 0.14;
+  return Math.abs(q.sisi - SELOKAN.tengah) < 0.3 ? -0.28 : 0.1;
+}
+
+// ---------- halaman ----------
+const dalam = (t: Tapak, x: number, z: number, sisi: number, depan: number, belakang = sisi) => { const { u, v } = keTapak(t, x, z); return Math.abs(u) < t.w / 2 + sisi && v < t.d / 2 + depan && v > -t.d / 2 - belakang; };
+/** Halaman tanah di depan warung, rental, pos ronda, dan musala. `lebih` = tambahan meter ke segala arah. */
+export const halamanUmum = (x: number, z: number, lebih = 0) => Object.values(TEMPAT).some((q) => dalam(q, x, z, 1.6 + lebih, 4 + lebih, 1 + lebih));
+/** Halaman dan jalan: tanah bersih, tanpa rumput dan pohon acak. */
 export const inYard = (x: number, z: number) => (x > -29.4 && x < -14.8 && z > -53 && z < -31)
-  || HOUSES.some((h) => Math.abs(x - h.x) < 5.2 && Math.abs(z - h.z) < 5) || PUBLIC_YARDS.some((q) => Math.abs(x - q.x) < q.hw && Math.abs(z - q.z) < q.hd) || (z > -39 && z < -30.5 && x > -88 && x < 60);
+  || HOUSES.some((h) => dalam(h, x, z, 1.5, 1.8)) || halamanUmum(x, z) || tepiJalan(x, z) < 0.5 || tepiMelati(x, z) < 2.4;
+/** Titik ini di dalam tapak bangunan, dengan jarak bebas `m`. */
+export const tertutup = (x: number, z: number, m = 0, kecuali?: Tapak) => [...HOUSES, ...Object.values(TEMPAT), SEKOLAH].some((q) => q !== kecuali && dalam(q, x, z, m, m));
 
 export function paddyCell(x: number, z: number) {
   for (const p of PADDIES) {
@@ -107,18 +189,25 @@ export function terrainHeight(x: number, z: number) {
   return c ? PADDY_FLOOR * c.depth : 0;
 }
 export const onBridge = (x: number, z: number) => Math.abs(z) < 4.6 && Math.abs(x - 72) < 13;
-/** Lantai yang lebih tinggi dari tanah: teras, jalan, mall. */
-const FLOORS: { x: number; z: number; hw: number; hd: number; h: number }[] = [
-  ...HOUSES.flatMap((q) => [{ x: q.x, z: q.z, hw: 3.6, hd: 3.25, h: 0.3 }, { x: q.x, z: q.z + Math.cos(q.rot) * 3.5, hw: 0.85, hd: 0.27, h: 0.15 }]),
-  { x: -5, z: -11.85, hw: 3.2, hd: 2.75, h: 0.18 }, { x: -22, z: -12, hw: 3.5, hd: 3.2, h: 0.2 },
-  { x: -92, z: 20, hw: 14, hd: 4.5, h: 0.25 }, { x: -58, z: 15, hw: 4.45, hd: 4.45, h: 0.4 }, { x: -58, z: 10.35, hw: 1.5, hd: 0.2, h: 0.26 }, { x: -58, z: 10, hw: 1.5, hd: 0.18, h: 0.13 },
-  { ...MALL, h: 0.1 },
-  ...ROADS.map((q) => ({ x: q.x, z: q.z, hw: q.w / 2, hd: q.d / 2, h: 0.06 })),
+/** Lantai yang lebih tinggi dari tanah: teras, lantai warung, mall. Boleh berputar mengikuti bangunannya. */
+interface Floor { x: number; z: number; rot: number; hw: number; hd: number; h: number }
+const lantai = (t: { x: number; z: number; rot: number }, u: number, v: number, hw: number, hd: number, h: number): Floor => ({ ...diTapak(t, u, v), rot: t.rot, hw, hd, h });
+const FLOORS: Floor[] = [
+  ...HOUSES.flatMap((q) => [lantai(q, 0, 0, 3.6, 3.25, 0.3), lantai(q, 0, 3.5, 0.85, 0.27, 0.15)]),
+  lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18), lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2),
+  lantai(TEMPAT.musala, 0, 0, 4.45, 4.45, 0.4), lantai(TEMPAT.musala, 0, 4.65, 1.5, 0.2, 0.26), lantai(TEMPAT.musala, 0, 5, 1.5, 0.18, 0.13),
+  lantai(SEKOLAH, 0, 0, 14, 4.5, 0.25),
+  { ...MALL, rot: 0, h: 0.1 },
+  ...ROADS.map((q) => ({ x: q.x, z: q.z, rot: 0, hw: q.w / 2, hd: q.d / 2, h: 0.06 })),
 ];
 /** Tinggi pijakan pemain. */
 export function walkHeight(x: number, z: number) {
   if (onBridge(x, z)) return 0.08;
   const g = gutterHeight(x, z); if (g !== null) return g;
-  for (const f of FLOORS) if (Math.abs(x - f.x) < f.hw && Math.abs(z - f.z) < f.hd) return f.h;
+  for (const f of FLOORS) {
+    if (Math.abs(x - f.x) > f.hw + f.hd || Math.abs(z - f.z) > f.hw + f.hd) continue;
+    const { u, v } = keTapak(f, x, z); if (Math.abs(u) < f.hw && Math.abs(v) < f.hd) return f.h;
+  }
+  const j = jalanDi(x, z); if (j) return TINGGI_JALAN[j.jenis];
   return terrainHeight(x, z);
 }

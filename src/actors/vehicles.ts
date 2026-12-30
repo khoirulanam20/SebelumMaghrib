@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { part } from './character';
+import { DESA } from '../world/layout';
+import { dekatDi, titikPada, type Jalur } from '../world/jalur.ts';
 
 const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
 const wheels: THREE.Object3D[] = [];
@@ -50,31 +52,43 @@ function makeVehicle(kind: Kind, color: number) {
   return g;
 }
 
+// Lintasan kendaraan: lengkung jalan desa, lalu lurus lewat jembatan sampai ujung kota.
+const LINTASAN: Jalur = (() => {
+  const x = [...DESA.x], z = [...DESA.z], s = [...DESA.s], ax = [...DESA.ax], az = [...DESA.az];
+  for (let q = Math.ceil(x[x.length - 1]) + 1; q <= 345; q++) { s.push(s[s.length - 1] + q - x[x.length - 1]); x.push(q); z.push(0); ax.push(1); az.push(0); }
+  return { nama: 'lintasan', lebar: DESA.lebar, jenis: 'aspal', x, z, s, ax, az, panjang: s[s.length - 1] };
+})();
+const LAJUR = 1.4;
+
 export class Traffic {
-  private cars: { g: THREE.Group; dir: number; v: number; max: number; len: number }[] = [];
+  private cars: { g: THREE.Group; dir: number; u: number; v: number; max: number; len: number }[] = [];
   constructor(scene: THREE.Scene) {
     const list: [Kind, number, number, number][] = [['angkot', 0x2f9e6b, -60, 1], ['motor', 0xd8322c, -10, 1], ['mobil', 0xf2f2ee, 90, 1], ['angkot', 0x3f7fd0, 210, 1], ['motor', 0x2d5fb5, 290, 1], ['motor', 0x333333, 20, -1], ['angkot', 0x2f9e6b, 130, -1], ['mobil', 0xc0392b, 230, -1], ['motor', 0xe88b2c, 300, -1]];
     for (const [k, c, x, dir] of list) {
-      const g = makeVehicle(k, c); g.position.set(x, 0.07, -dir * 1.75); g.rotation.y = (dir * Math.PI) / 2; scene.add(g);
+      const g = makeVehicle(k, c); scene.add(g);
       const max = k === 'motor' ? 9 : k === 'mobil' ? 8 : 7;
-      this.cars.push({ g, dir, v: max, max, len: k === 'motor' ? 1.2 : 2.3 });
+      this.cars.push({ g, dir, u: dekatDi(LINTASAN, x, 0).s, v: max, max, len: k === 'motor' ? 1.2 : 2.3 });
     }
+    this.update(0, { x: 0, z: 1e3 });
   }
   /** Mengembalikan true saat ada yang harus mengerem karena pemain (untuk klakson). */
   update(dt: number, p: { x: number; z: number }) {
     let honk = false;
+    // posisi pemain dilihat dari jalan: jarak sepanjang lintasan dan seberapa jauh ke kanannya
+    const pp = dekatDi(LINTASAN, p.x, p.z), pt = titikPada(LINTASAN, pp.s), sisi = (p.x - pp.x) * -pt.az + (p.z - pp.z) * pt.ax, dekat = pp.jarak < 8;
     for (const c of this.cars) {
-      const { x, z } = c.g.position;
-      const ahead = (p.x - x) * c.dir;
-      let blocked = Math.abs(p.z - z) < 1.7 && ahead > -1 && ahead < 9;
+      const lajur = -c.dir * LAJUR, ahead = (pp.s - c.u) * c.dir;
+      let blocked = dekat && Math.abs(sisi - lajur) < 1.7 && ahead > -1 && ahead < 9;
       if (blocked && c.v > 4) honk = true;
-      for (const o of this.cars) if (o !== c && o.dir === c.dir) { const a = (o.g.position.x - x) * c.dir; if (a > 0 && a < c.len + o.len + 3) blocked = true; }
+      for (const o of this.cars) if (o !== c && o.dir === c.dir) { const a = (o.u - c.u) * c.dir; if (a > 0 && a < c.len + o.len + 3) blocked = true; }
       c.v += ((blocked ? 0 : c.max) - c.v) * Math.min(1, dt * (blocked ? 6 : 1.2));
-      c.g.position.x += c.v * c.dir * dt;
-      if (c.dir > 0 && c.g.position.x > 345) c.g.position.x = -124; if (c.dir < 0 && c.g.position.x < -124) c.g.position.x = 345;
-      // pemain tidak bisa menembus badan kendaraan
-      const dx = p.x - c.g.position.x, dz = p.z - z, hw = c.len + 0.3, hd = c.len > 2 ? 1.2 : 0.6;
-      if (Math.abs(dx) < hw && Math.abs(dz) < hd) p.z = z + (Math.sign(dz) || 1) * hd;
+      c.u += c.v * c.dir * dt;
+      if (c.u > LINTASAN.panjang) c.u = 0; if (c.u < 0) c.u = LINTASAN.panjang;
+      const t = titikPada(LINTASAN, c.u), nx = -t.az, nz = t.ax;
+      c.g.position.set(t.x + nx * lajur, 0.09, t.z + nz * lajur); c.g.rotation.y = Math.atan2(t.ax * c.dir, t.az * c.dir);
+      // pemain tidak bisa menembus badan kendaraan: didorong ke samping
+      const dx = pp.s - c.u, dz = sisi - lajur, hw = c.len + 0.3, hd = c.len > 2 ? 1.2 : 0.6;
+      if (dekat && Math.abs(dx) < hw && Math.abs(dz) < hd) { const geser = lajur + (Math.sign(dz) || 1) * hd - sisi; p.x += pt.az * -geser; p.z += pt.ax * geser; }
     }
     return honk;
   }

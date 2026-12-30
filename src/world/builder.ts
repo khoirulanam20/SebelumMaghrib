@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { colliders } from './collision';
-import { model, partOf, type ModelName } from '../core/assets';
+import { material, model, partOf, type ModelName } from '../core/assets';
 import { nightMat, soft, softFrom } from '../core/materials';
 
 export const toon = soft;
@@ -78,6 +78,12 @@ export class Builder {
       add(lod.near, 1e6, part); add(lod.far, 1e6, far); this.lods.push(lod);
     } else if (DETAIL.test(part)) add(this.detail, DETAIL_CHUNK, part);
     else add(this.textured, CHUNK, part);
+  }
+  /** Bentuk buatan game dengan bahan bertekstur dari kampung.glb. Geometri tanpa indeks, dalam koordinat dunia, dengan position, normal, uv, dan color. */
+  shape(geo: THREE.BufferGeometry, bahan: string, x: number, z: number) {
+    const mat = softFrom(material(bahan), true), key = `bentuk,${mat.uuid},${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`;
+    if (!this.textured.has(key)) this.textured.set(key, { mat, cast: false, list: [] });
+    this.textured.get(key)!.list.push(geo);
   }
   private build(scene: THREE.Scene, bucket: Bucket) {
     return [...bucket.values()].map(({ mat, cast, list }) => {

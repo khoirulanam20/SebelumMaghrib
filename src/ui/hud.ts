@@ -93,10 +93,16 @@ export class Hud {
     g.strokeStyle = '#4bb7d8'; g.lineWidth = 13; g.beginPath(); for (let z = -130; z <= 130; z += 4) g.lineTo(L.riverX(z), z); g.stroke();
     for (const p of L.PADDIES) for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) r(p.x0 + i * 14 + 7.5, p.z0 + j * 14 + 7.5, 12.6, 12.6, p.x0 < 50 && L.isFallow(i, j) ? '#8fc9c9' : '#c5dc58');
     r(L.FIELD.x, L.FIELD.z, 54, 38, '#b5d971');
-    for (const s of L.ROADS) r(s.x, s.z, s.w, s.d, s.kind === 'aspal' ? '#6a6f78' : '#e3cfa8');
+    g.lineCap = g.lineJoin = 'round';
+    for (const j of [...L.JALUR].sort((a, b) => L.TINGGI_JALAN[a.jenis] - L.TINGGI_JALAN[b.jenis])) {
+      g.strokeStyle = j.jenis === 'aspal' ? '#6a6f78' : j.jenis === 'paving' ? '#cfc8b8' : '#e3cfa8'; g.lineWidth = Math.max(j.lebar, 2.4);
+      g.beginPath(); j.x.forEach((x, i) => g.lineTo(x, j.z[i])); g.stroke();
+    }
+    for (const s of L.ROADS) r(s.x, s.z, s.w, s.d, '#6a6f78');
+    const kotak = (t: L.Tapak, f: string) => { g.save(); g.translate(t.x, t.z); g.rotate(-t.rot); g.fillStyle = f; g.fillRect(-t.w / 2, -t.d / 2, t.w, t.d); g.restore(); };
     r(72, 0, 24, 8, '#a9adb3');
-    for (const h of L.HOUSES) r(h.x, h.z, 8, 7, h.kind === 'rumah' ? '#d9382e' : '#c4552f');
-    r(-5, -12, 6.4, 5.5, '#f7c93e'); r(-22, -12, 7, 6.4, '#4a55b8'); r(-92, 20, 28, 9, '#b8443a'); r(-58, 15, 10, 10, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
+    for (const h of L.HOUSES) kotak(h, h.kind === 'rumah' ? '#d9382e' : '#c4552f');
+    kotak(L.TEMPAT.warung, '#f7c93e'); kotak(L.TEMPAT.rental, '#4a55b8'); kotak(L.TEMPAT.pos, '#8a6a4a'); kotak(L.SEKOLAH, '#b8443a'); kotak(L.TEMPAT.musala, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
   }
   map(x: number, z: number, yaw: number, target: L.P2 | null) {
     const g = $<HTMLCanvasElement>('map').getContext('2d')!, k = 1.35, T = L.TERRAIN;

@@ -129,7 +129,7 @@ def rumah(nama='rumah', jenis='budi', mat='tembok', cat=(1, 1, 1), palet=None, j
 
 
 # ---------- gang, ukurannya dibaca dari data yang sama dengan game ----------
-DATA = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/world/gang.json'), encoding='utf8'))
+DATA = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/world/desa.json'), encoding='utf8'))
 
 
 def kanstin(r, a, b, z, sumbu=0):
@@ -153,8 +153,7 @@ def gang(g):
     for z in (-2.1, -2.9):
         for i in range(n):
             r.kotak((-H + (i + .5) * 2 * H / n, -.2 + acak.uniform(-.008, .008), z), (2 * H / n - .015, .62, .2), 'semen', acak.uniform(.9, 1.06), .02)
-    for s in (-1, 1):
-        r.kotak((s * (H - .1), -.17, -2.5), (.2, .6, .62), 'semen', .95, .02)
+    # ujungnya terbuka: selokan bersambung dengan bagian melengkung yang dibentuk di game
     r.lempeng((-H, -.42, -2.18), (H, -.42, -2.18), (H, -.42, -2.82), (-H, -.42, -2.82), n, 1, 'semen', lambda p: (p[0] / 2, p[2] / 2), .6)
     P, F, C = [], [], []
     m = int(H * 5)
@@ -235,10 +234,8 @@ else:
     for i, m in enumerate([*TEKSTUR, 'polos', 'daun', 'cahaya']):
         r.lempeng((i, 0, 0), (i + .1, 0, 0), (i + .1, .1, 0), (i, .1, 0), 1, 1, m, lambda p: (p[0], p[1]))
     r.jadi('bahan', ao=0)
-    for g in DATA['melintang']:
-        gang(g)
-    for g in DATA['membujur']:
-        jalan(g)
+    # hanya potongan lurus di depan rumah Budi; gang lain dibentuk di game (src/world/jalan.ts)
+    gang(DATA['potongan_gang'])
     for nama, fn in (('gerobak', gerobak), ('telepon', telepon_umum), ('pompa', pompa), ('ban', tong_ban), ('toren', toren), ('tiang', tiang_listrik)):
         buat(nama, fn, ringan=nama == 'toren')
     for nama, fn, a in (('antena', antena, ()), ('sepeda', sepeda, ()), ('pagar', pagar_bambu, (2.4, 1)), ('pagar2', pagar_bambu, (2.4, 2)), ('jemuran', jemuran, ()), ('pohon', pohon, ()), ('semak', semak, (1,)), ('semak_bunga', semak, (2, '#e8a5b0')), ('rumput', rumput, (4,))):

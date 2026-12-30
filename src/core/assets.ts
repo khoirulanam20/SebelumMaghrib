@@ -37,3 +37,10 @@ export function model(name: ModelName, part?: string) {
 }
 /** File yang berisi benda kampung bernama `part`. */
 export const partOf = (part: string): ModelName | undefined => (['kampung', 'kampung_rumah', 'kampung_tempat'] as const).find((n) => store.get(n)?.getObjectByName(part));
+/** Bahan bertekstur dari kampung.glb menurut namanya: paving, semen, dan lain-lain. */
+export function material(nama: string) {
+  let found: THREE.MeshStandardMaterial | undefined;
+  store.get('kampung')!.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.name === nama) found = m; });
+  if (!found) throw new Error(`Bahan "${nama}" tidak ada di kampung.glb`);
+  return found;
+}

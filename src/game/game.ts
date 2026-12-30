@@ -3,7 +3,7 @@ import { Input } from '../core/input';
 import { sfx } from '../core/audio';
 import { buildWorld } from '../world/world';
 import { pointBlocked, resolveCircle } from '../world/collision';
-import { FISHING, MALL, PLACES, walkHeight, terrainHeight, type P2 } from '../world/layout';
+import { FISHING, MALL, MELATI, PLACES, TEMPAT, diTapak, jalur, padaJalan, walkHeight, terrainHeight, type P2 } from '../world/layout';
 import { Player, wrap } from '../actors/player';
 import { part, type Look, type Pose } from '../actors/character';
 import { Villager } from '../actors/villager';
@@ -28,7 +28,7 @@ export class Game {
     this.world = buildWorld(this.scene); this.sky = new Sky(this.scene, this.world);
     this.player = new Player(this.scene);
     this.traffic = new Traffic(this.scene); this.crabs = new Crabs(this.scene); this.fishes = new Fishes(this.scene);
-    this.chickens = new Chickens(this.scene, [[-30, -34.5], [2, -56], [20, -38], [-66, -34]]);
+    this.chickens = new Chickens(this.scene, [[-30, -34.5], [2, -56], [20, -38], [-71, -42]]);
     this.cats = new Cats(this.scene, [[-24.6, -38.2], [-3.4, -28.6]]);
     this.ball = new Ball(this.scene, (east) => this.goal(east));
     this.hud = new Hud(() => this.hud.toast('Temui Ibu di depan rumah', 3.5));
@@ -43,15 +43,17 @@ export class Game {
   private setupNpcs() {
     const W = WARGA;
     this.npc(W.ibu, PLACES.ibu, 0);
-    this.npc(W.warung, { x: -5, z: -12 }, 0);
+    this.npc(W.warung, TEMPAT.warung, TEMPAT.warung.rot);
     this.npc(W.udin, PLACES.udin, 0.2);
     this.npc(W.siti, PLACES.siti, -2.2, 'masak');
     this.npc(W.toko, { x: 244, z: -51 }, 0);
-    this.npc(W.pakrt, { x: -31, z: 5.6 }, 2.8);
-    this.npc(W.anakRental, { x: -20, z: -6.9 }, 0.3);
+    this.npc(W.pakrt, PLACES.pakRt, TEMPAT.pos.rot);
+    this.npc(W.anakRental, diTapak(TEMPAT.rental, 2.2, 4.3), TEMPAT.rental.rot + 0.3);
     const walk = (look: Look, path: P2[]) => this.npc(look, path[0], 0, 'jalan', path);
-    walk(W.bapak, [{ x: -70, z: -33.4 }, { x: 40, z: -33.4 }]);
-    walk(W.ibuPasar, [{ x: 10.8, z: -56 }, { x: 10.8, z: -35 }, { x: -39, z: -35 }, { x: -39, z: -8 }, { x: -39, z: -35 }, { x: 10.8, z: -35 }]);
+    // warga berjalan bolak-balik mengikuti lengkung gang
+    const rute = (nama: string, dari: number, sampai: number, sisi: number): P2[] => { const j = jalur(nama), pergi: P2[] = []; for (let s = dari; s <= sampai; s += 5) pergi.push(padaJalan(j, s, sisi)); return [...pergi, ...pergi.slice(1, -1).reverse()]; };
+    walk(W.bapak, rute('melati', 12, MELATI.panjang - 12, -1));
+    walk(W.ibuPasar, rute('kebon', 4, jalur('kebon').panjang - 4, 0.3));
     walk(W.anakBola, [{ x: -50, z: 38 }, { x: -44, z: 60 }, { x: -30, z: 64 }]);
     walk(W.orangKota, [{ x: 210, z: -5.2 }, { x: 292, z: -5.2 }]);
     walk(W.ibuKota, [{ x: 262, z: -16 }, { x: 256, z: -32 }, { x: 272, z: -48 }, { x: 276, z: -28 }]);
@@ -63,7 +65,7 @@ export class Game {
     add(PLACES.udin, 2, () => 'Ngobrol sama Udin', () => this.talkUdin());
     add(PLACES.siti, 1.8, () => (s.quest === Q.masak ? null : 'Ngobrol sama Siti'), () => this.talkSiti());
     add(PLACES.tungku, 2.4, () => (s.quest === Q.masak ? 'Mulai masak' : null), () => this.cook());
-    add({ x: -31, z: 5.6 }, 2, () => 'Sapa Pak RT', () => h.say([['Pak RT', 'Main yang jauh boleh, tapi magrib pulang, ya. Nanti ibumu teriak sekampung.']]));
+    add(PLACES.pakRt, 2, () => 'Sapa Pak RT', () => h.say([['Pak RT', 'Main yang jauh boleh, tapi magrib pulang, ya. Nanti ibumu teriak sekampung.']]));
     add({ x: -22, z: -40.8 }, 1.1, () => 'Tidur sampai besok', () => h.ask('Rumah', 'Tidur sampai besok pagi?', [{ text: 'Tidur', run: () => this.sleep('Zzz...') }, { text: 'Nanti dulu' }]));
     add(PLACES.warung, 2.6, () => (s.quest === Q.beliGaram ? `Beli garam (${rupiah(PRICE.garam)})` : 'Jajan di warung'), () => this.warung());
     add(PLACES.rental, 1.9, () => `Main PS 30 menit (${rupiah(PRICE.ps)})`, () => this.pay(PRICE.ps, () => h.fade('Main PS... satu ronde lagi... satu ronde lagi...', () => { s.hour += 0.5; h.toast('Menang 3-2 lawan anak gang sebelah!'); })));
@@ -73,7 +75,7 @@ export class Game {
       h.ask('Kenek Angkot', `${name}, ${name}! ${rupiah(PRICE.angkot)} aja, Dek!`, [{ text: `Naik (${rupiah(PRICE.angkot)})`, run: () => this.pay(PRICE.angkot, () => h.fade(`Naik angkot ke ${name}...`, () => { s.hour += 0.25; this.player.teleport(to.x, to.z); this.input.yaw = to.x > 100 ? 0 : Math.PI; })) }, { text: 'Nggak jadi' }]);
     };
     add(PLACES.halteKampung, 2.4, () => 'Naik angkot ke kota', ride({ x: PLACES.halteKota.x, z: -5 }, 'Kota'));
-    add(PLACES.halteKota, 2.4, () => 'Naik angkot ke kampung', ride({ x: PLACES.halteKampung.x, z: 4.4 }, 'Kampung'));
+    add(PLACES.halteKota, 2.4, () => 'Naik angkot ke kampung', ride(PLACES.halteKampung, 'Kampung'));
     add({ x: 244, z: -47.4 }, 3.2, () => 'Lihat mainan', () => this.toyShop());
     add({ x: 282, z: -52 }, 3.6, () => `Main ding dong (${rupiah(PRICE.dingdong)})`, () => this.pay(PRICE.dingdong, () => h.timing('Hajar bosnya!', 1.9, 0.16, (ok) => { ok ? sfx.win() : sfx.fail(); h.toast(ok ? 'Tamat! Namamu masuk papan skor' : 'Game over. Koinnya habis...'); })));
     add({ x: 277.4, z: -30 }, 2.2, () => `Beli es krim (${rupiah(PRICE.esKrim)})`, () => this.pay(PRICE.esKrim, () => { this.player.boost = 90; h.toast('Segar! Larimu lebih cepat sebentar'); }));

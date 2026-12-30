@@ -107,11 +107,16 @@ Tiap tahap berakhir dengan game yang bisa dimainkan.
 
 **Selesai kalau:** pemeriksa lolos dan peta di pratinjau sama dengan gambar di atas. Dunia game belum berubah.
 
-### B. Jalan dan tanah
+### B. Jalan dan tanah (selesai 30 Desember 2026)
 - Pita jalan melengkung, bahu tanah, selokan yang mengikuti Gang Melati, pertigaan yang rapi.
 - `walkHeight`, minimap, dan kendaraan memakai kurva.
 
 **Selesai kalau:** pemain bisa jalan dan bersepeda di semua gang tanpa tersangkut, dan angkot melewati lengkungan tanpa keluar jalur.
+
+**Catatan hasil:**
+- Gang Melati dibuat 4 m di seluruh panjangnya (plan: 3,2 m), supaya sama lebar dengan potongan lurus di depan rumah Budi.
+- Jalan baru menabrak rumah lama, jadi 13 rumah yang sudah ada, warung, rental, pos ronda, dan musala langsung dipindah ke tapaknya di `desa.json`. Pagar dan isi kaveling belum ditata (tahap C). Kaveling lain dan SD masih kosong atau di tempat lama (tahap D dan F).
+- Sawah, saluran, dan kepiting belum mengikuti peta baru (tahap E).
 
 ### C. Rumah di Gang Melati
 - Rumah, warung, rental, pos ronda, dan musala pindah ke posisi baru. Titik quest dan rute NPC ikut pindah.
