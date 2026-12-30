@@ -47,6 +47,13 @@ function baca(): Setelan {
 
 export const setelan = baca();
 const pendengar: ((s: Setelan) => void)[] = [];
+/** Cara main sekarang: `sentuh` menyala saat layar disentuh, dan mati saat keyboard atau mouse dipakai (input.ts). */
+export const layar = { sentuh: false };
+/** Ganti cara main. Yang mengikuti setelan ikut diberi tahu, karena tulisan tombolnya berganti. */
+export function aturSentuh(v: boolean) {
+  if (v === layar.sentuh) return; layar.sentuh = v;
+  document.documentElement.classList.toggle('sentuh', v); for (const fn of pendengar) fn(setelan);
+}
 /** Jalankan sekarang dan setiap kali setelan berubah. */
 export function ikuti(fn: (s: Setelan) => void) { pendengar.push(fn); fn(setelan); }
 export function ubah(d: Partial<Setelan>) {
@@ -63,3 +70,5 @@ export function pasangTombol(aksi: Aksi, kode: string) {
 
 const TULISAN: Record<string, string> = { Space: 'Spasi', ShiftLeft: 'Shift', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\', Minus: '-', Equal: '=', Backquote: '`', CapsLock: 'Caps Lock' };
 export const tulisanTombol = (aksi: Aksi) => { const k = setelan.tombol[aksi]; return TULISAN[k] ?? k.replace('Key', ''); };
+/** Tulisan untuk interaksi menurut cara mainnya: tombolnya, atau "Ketuk" di layar sentuh. */
+export const tulisanInteraksi = () => (layar.sentuh ? 'Ketuk' : tulisanTombol('interaksi'));

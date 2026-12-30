@@ -22,19 +22,29 @@ let ctx: AudioContext | null = null, utama: GainNode, efek: GainNode, suasana: G
 /** Gerbang suara dunia. Ditutup saat jeda, sedangkan bunyi menu langsung ke `efek`. */
 let gerbang: Record<Bus, GainNode>;
 const isi = new Map<string, AudioBuffer>(), terakhir = new Map<Pendek, number>(), aktif = new Set<AudioScheduledSourceNode>();
+/** Rekaman hening yang sangat pendek. */
+const HENING = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 const alamat = (nama: string) => `${import.meta.env.BASE_URL}suara/${nama}.mp3`;
 
 function nyalakan() {
-  if (ctx) { if (ctx.state === 'suspended' && !document.hidden) void ctx.resume(); return; }
+  if (ctx) { bangun(); return; }
   ctx = new AudioContext(); const buat = (ke: AudioNode, v: number) => { const g = ctx!.createGain(); g.gain.value = v; g.connect(ke); return g; };
   utama = buat(ctx.destination, setelan.volume); efek = buat(utama, setelan.efek); suasana = buat(utama, setelan.suasana);
   gerbang = { efek: buat(efek, dijeda ? 0 : 1), suasana: buat(suasana, dijeda ? 0 : 1) };
   adzan.siapkan(); suaraDialog.siapkan(); void muatSuara();
 }
+/** Safari memberi keadaan "interrupted" sesudah pindah aplikasi atau ditelepon, dan bisa menolak bangun sebelum layar diketuk lagi. */
+function bangun() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {}); }
 addEventListener('pointerdown', nyalakan); addEventListener('keydown', nyalakan);
+// Di iPhone yang dianggap ketukan adalah saat jarinya diangkat. Pemutar adzan dan dialog juga harus pernah diputar dari ketukan, supaya boleh berbunyi sendiri sesudahnya.
+let terbuka = false;
+addEventListener('touchend', () => {
+  nyalakan(); if (terbuka) return; terbuka = true;
+  for (const q of [adzan, suaraDialog]) if (q.el && !q.jalan) { if (!q.el.src) q.el.src = HENING; q.el.play().catch(() => {}); q.el.pause(); }
+}, true);
 ikuti((s) => { if (ctx) { utama.gain.value = s.volume; efek.gain.value = s.efek; suasana.gain.value = s.suasana; suaraDialog.g!.gain.value = s.dialog; } });
 // loop gambar berhenti di tab tersembunyi, jadi suara dihentikan dari sini, bukan dari game.step
-addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) void ctx.suspend(); else void ctx.resume(); adzan.sesuaikan(); suaraDialog.sesuaikan(); });
+addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) void ctx.suspend(); else bangun(); adzan.sesuaikan(); suaraDialog.sesuaikan(); });
 
 /** Mencampur ujung rekaman ke awalnya supaya sambungannya tidak terdengar. Tepinya dibuang sedikit karena MP3 menambah hening di sana. */
 function sambung(b: AudioBuffer, detik: number) {

@@ -1,8 +1,8 @@
 # Rencana kontrol mobile
 
-Tujuannya: game yang sama bisa dimainkan di HP lewat browser, dengan kontrol yang langsung dimengerti tanpa membaca petunjuk. Cerita dan misinya tidak berubah. Belum ada yang dikerjakan.
+Tujuannya: game yang sama bisa dimainkan di HP lewat browser, dengan kontrol yang langsung dimengerti tanpa membaca petunjuk. Cerita dan misinya tidak berubah. Tahap 1 dan 2 sudah jadi dan lolos di simulasi, tetapi belum dicoba di iPhone sungguhan. Berikutnya tahap 3.
 
-## Kondisi sekarang
+## Kondisi sebelum dikerjakan
 
 - Gerak, interaksi, dan menu hanya membaca keyboard. Kamera hanya membaca mouse (`src/core/input.ts`).
 - Tulisan di layar menyebut nama tombol keyboard, misalnya "E" dan "1 2 3".
@@ -68,15 +68,23 @@ Sasaran: 30 gambar per detik di HP kelas menengah berumur sekitar 3 tahun, selam
 
 ## Urutan kerja
 
-1. **Bisa jalan-jalan.** Joystick, kamera, tombol interaksi, lompat, HP tegak, dan tata letak baru. Setelah tahap ini hari 1 sudah bisa dimainkan.
-2. **Dialog dan menu.** Pilihan, lewati, jeda, setelan, peta, cermin.
+1. **Bisa jalan-jalan (selesai).** Joystick, kamera, tombol interaksi, lompat, HP tegak, dan tata letak baru. Setelah tahap ini hari 1 sudah bisa dimainkan.
+2. **Dialog dan menu (selesai).** Pilihan, lewati, jeda, setelan, peta, cermin.
 3. **Kegiatan.** Kendaraan, kelereng, mancing, lalu sisanya.
 4. **Performa dan ukuran unduhan.**
 5. **Pasang ke layar utama** dan uji hari 1 sampai 4 penuh.
 
-Cek di tiap tahap: Chrome Android dan Safari iPhone sungguhan. Simulasi di komputer tidak cukup untuk mengukur kelancaran dan rasa joystick.
+Cek di tiap tahap: Safari di iPhone 15 Pro sungguhan. Simulasi di komputer tidak cukup untuk mengukur kelancaran dan rasa joystick.
 
-## Yang perlu diputuskan
+## Keputusan
 
-1. **Posisi HP.** Saran: mendatar saja. Posisi tegak butuh tata letak dan kamera adegan yang berbeda.
-2. **HP untuk uji.** Perlu tahu HP apa yang tersedia, minimal satu Android.
+1. **Posisi HP:** mendatar saja. Kalau dipegang tegak, muncul gambar putar HP dan game berhenti.
+2. **HP untuk uji:** iPhone 15 Pro dengan Safari. Layar mendatarnya sekitar 852 x 393 titik, dengan Dynamic Island di sisi pendek. Bilah Safari bisa mengurangi tingginya, jadi tata letak juga diuji di 852 x 340. Belum ada HP Android untuk uji.
+
+## Catatan dari tahap 1 dan 2
+
+- Keadaan cara main ada di `layar.sentuh` (`src/core/setelan.ts`). Di CSS, tata letak HP ada di bawah kelas `.sentuh`.
+- Layar yang hanya bisa disentuh langsung memakai mode sentuh sejak awal, supaya menu pertamanya sudah pas. Yang dibaca adalah kemampuan layarnya, bukan nama perangkatnya.
+- Ketuk tulisan tugas untuk membuka Buku Tulis.
+- Selama naik sepeda, tombol "Turun" selalu tampil di HP. Di komputer tulisannya tetap hilang setelah 5 detik.
+- Untuk tahap 3: di sepeda, mendorong joystick sedikit ke bawah sudah berarti mundur, dan jauhnya dorongan belum mengatur laju.

@@ -4,7 +4,7 @@ import { ringkas } from '../game/misi';
 import * as L from '../world/layout';
 import type { Input } from '../core/input';
 import { sfx, suaraDialog } from '../core/audio';
-import { ikuti, tulisanTombol } from '../core/setelan';
+import { ikuti, layar, tulisanInteraksi } from '../core/setelan';
 import { panah, tanda } from './peta';
 
 export interface Choice { text: string; run?: () => void }
@@ -44,8 +44,10 @@ export class Hud {
     ikuti((s) => {
       document.documentElement.style.setProperty('--teks', String(s.teks)); $('hud').classList.toggle('minimal', s.hud === 'minimal');
       // tulisan tombol yang sedang tampil ikut berganti
-      delete $('prompt').dataset.t; document.querySelectorAll('#hud kbd.aksi').forEach((e) => (e.textContent = tulisanTombol('interaksi')));
+      delete $('prompt').dataset.t; document.querySelectorAll('#hud kbd.aksi').forEach((e) => (e.textContent = tulisanInteraksi())); this.tulisLewati();
     });
+    // di layar sentuh, peta kecil dan petunjuk diletakkan di bawah tugas yang tingginya berubah-ubah
+    new ResizeObserver(() => { const q = $('quest'); $('hud').parentElement!.style.setProperty('--bawah-tugas', `${q.offsetTop + q.offsetHeight}px`); }).observe($('quest'));
     this.drawBase();
   }
   mulai() { this.started = true; this.setVisible(true); }
@@ -58,12 +60,15 @@ export class Hud {
   get adegan() { return this._adegan; }
   set adegan(v: boolean) {
     this._adegan = v; $('hud').classList.toggle('adegan', v); if (!v) { this.lines = []; this.after = undefined; $('dialog').hidden = true; suaraDialog.henti(); }
-    $('lewati').lastElementChild!.replaceChildren('Tahan ', this.kbd(), 'untuk lewati'); this.lewati(0);
+    this.tulisLewati(); this.lewati(0);
+  }
+  private tulisLewati(lakon = $('hud').classList.contains('lakon')) {
+    $('lewati').lastElementChild!.replaceChildren(...(layar.sentuh ? [lakon ? 'Ketuk untuk lanjut, tahan untuk lewati' : 'Tahan layar untuk lewati'] : lakon ? [this.kbd(), 'lanjut, tahan untuk lewati'] : ['Tahan ', this.kbd(), 'untuk lewati']));
   }
   /** Cutscene yang mengalir sendiri: kalimatnya ada di bar hitam. */
   lakon(v: boolean) {
     this.prompt(null); this.gumam(null); this.adegan = v; $('hud').classList.toggle('lakon', v); this.tutupPilihan(); this.kataLakon(null); const l = $('lewati'); l.classList.remove('on');
-    if (v) { l.lastElementChild!.replaceChildren(this.kbd(), 'lanjut, tahan untuk lewati'); this.kilas(l, 'on', 3500); }
+    this.tulisLewati(v); if (v) this.kilas(l, 'on', 3500);
   }
   kataLakon(siapa: string | null, teks = '') {
     const k = $('kata-lakon'); k.classList.toggle('on', !!teks); suaraDialog.henti(); if (!teks) return;
@@ -96,8 +101,14 @@ export class Hud {
     else { const n = document.createElement('div'); n.className = 'next'; n.append(this.kbd(), 'lanjut'); d.append(n); }
     if (this.choices) this.lepasMouse?.();
   }
-  private kbd() { const k = document.createElement('kbd'); k.className = 'aksi'; k.textContent = tulisanTombol('interaksi'); return k; }
+  private kbd() { const k = document.createElement('kbd'); k.className = 'aksi'; k.textContent = tulisanInteraksi(); return k; }
   private pick(i: number) { const c = this.choices![i]; this.choices = null; $('dialog').hidden = true; suaraDialog.henti(); c.run?.(); }
+  /** Sedang menunggu ketukan yang tepat waktunya. */
+  get menghitung() { return !!this.mini; }
+  /** Ada kalimat yang bisa dilanjutkan atau dilewati, bukan pilihan. */
+  get berkalimat() { return !!this.lines.length && !this.adegan; }
+  /** Tutup dialog tanpa membaca sisanya. Kelanjutan ceritanya tetap jalan. */
+  lewatiKalimat() { if (this.lines.length) { this.lines.length = 1; this.clicked = true; } }
   /** Ucapan yang lewat begitu saja: tampil di bawah layar tanpa menghentikan permainan. */
   gumam(siapa: string | null, teks = '', detik = 3.5) {
     const g = $('gumam'); if (siapa === null) { g.classList.remove('on'); this.gumamT = 0; return; }
@@ -127,8 +138,10 @@ export class Hud {
     } else if (this.choices) for (let i = 0; i < this.choices.length; i++) if (input.hitKode(`Digit${i + 1}`, `Numpad${i + 1}`)) { this.pick(i); break; }
   }
   toast(t: string, s = 2.6) { $('toast').textContent = t; $('toast').classList.add('on'); this.toastT = s; }
+  /** Interaksi yang bisa dipakai sekarang, untuk tombol di layar sentuh. */
+  tawaran: string | null = null;
   /** `ringkas` = pemain sudah hafal, cukup tombolnya. */
-  prompt(t: string | null, ringkas = false) { const p = $('prompt'), k = `${+ringkas}${t}`; p.classList.toggle('on', !!t); if (t && p.dataset.t !== k) { p.dataset.t = k; p.setAttribute('aria-label', t); p.replaceChildren(this.kbd(), ringkas ? '' : t); } }
+  prompt(t: string | null, ringkas = false) { this.tawaran = t; const p = $('prompt'), k = `${+ringkas}${t}`; p.classList.toggle('on', !!t); if (t && p.dataset.t !== k) { p.dataset.t = k; p.setAttribute('aria-label', t); p.replaceChildren(this.kbd(), ringkas ? '' : t); } }
   /** Petunjuk tombol yang sedang dibutuhkan: pasangan tombol dan gunanya. */
   ajar(isi: [tombol: string, kata: string][] | null) {
     const a = $('ajar'); a.hidden = !isi; if (!isi) return;

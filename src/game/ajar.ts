@@ -2,7 +2,7 @@ import type { Input } from '../core/input';
 import type { Player } from '../actors/player';
 import type { Hud } from '../ui/hud';
 import { inGutter, type P2 } from '../world/layout';
-import { tulisanTombol, type Aksi } from '../core/setelan';
+import { ikuti, layar, tulisanTombol, type Aksi } from '../core/setelan';
 import { sedang } from './misi';
 import type { GameState } from './state';
 
@@ -17,6 +17,14 @@ const ISI: Record<Pelajaran, () => [tombol: string, kata: string][]> = {
   peta: () => [[T('peta'), 'buka peta']],
   buku: () => [[T('buku'), 'buka Buku Tulis']],
 };
+const ISI_SENTUH: Record<Pelajaran, [tombol: string, kata: string][]> = {
+  jalan: [['Jempol kiri', 'geser untuk jalan']],
+  kamera: [['Sisi kanan', 'geser untuk lihat sekitar']],
+  lari: [['Dorong penuh', 'untuk lari']],
+  lompat: [['Lompat', 'untuk keluar dari selokan']],
+  peta: [['Ketuk peta', 'untuk membukanya']],
+  buku: [['Ketuk tugas', 'untuk membuka Buku Tulis']],
+};
 /** Lama pemain harus melakukannya (detik, atau radian untuk kamera) sampai dianggap bisa. */
 const CUKUP: Record<Pelajaran, number> = { jalan: 1.2, kamera: 0.9, lari: 1, lompat: 0.01, peta: 0.01, buku: 0.01 };
 /** Petunjuk yang tidak mendesak menyerah setelah selama ini (detik). */
@@ -28,10 +36,11 @@ const PENTING = /Rp|[Tt]idur/;
 
 export class Ajar {
   private kini: Pelajaran | null = null; private t = 0; private maju = 0; private yaw = 0; private jauh = 0; private dekat = Infinity; private kunciTujuan = '';
-  constructor(private a: { s: () => GameState; hud: Hud; input: Input; player: Player }) {}
+  constructor(private a: { s: () => GameState; hud: Hud; input: Input; player: Player }) { ikuti(() => this.tulis()); }
   sudah(p: Pelajaran) { return !!this.a.s().ajar[p]; }
   bisa(p: Pelajaran) { this.a.s().ajar[p] = 1; if (this.kini === p) this.ganti(null); }
-  private ganti(p: Pelajaran | null) { this.kini = p; this.t = this.maju = 0; this.a.hud.ajar(p && ISI[p]()); }
+  private ganti(p: Pelajaran | null) { this.kini = p; this.t = this.maju = 0; this.tulis(); }
+  private tulis() { const p = this.kini; this.a.hud.ajar(p && (layar.sentuh ? ISI_SENTUH[p] : ISI[p]())); }
 
   /** `bebas` = pemain sedang menggerakkan Farel. `minta` = pelajaran yang diminta kegiatan yang sedang berjalan. */
   update(dt: number, bebas: boolean, minta: Pelajaran | undefined, tujuan: P2 | null) {
@@ -40,7 +49,7 @@ export class Ajar {
     const mau = this.pilih(dt, minta, tujuan); if (mau !== this.kini) this.ganti(mau);
     const k = this.kini; if (!k) return; this.t += dt;
     const jalan = !p.riding && p.speed > 0.6 && ARAH.some((q) => input.held(q));
-    if (k === 'jalan' || k === 'lari') { if (jalan && (k === 'jalan' || input.held('lari'))) this.maju += dt; } else if (k === 'kamera') this.maju += Math.min(putar, 0.3); else if (k === 'lompat' && input.hit('lompat')) this.maju = 1;
+    if (k === 'jalan' || k === 'lari') { if (jalan && (k === 'jalan' || input.held('lari'))) this.maju += dt; } else if (k === 'kamera') { if (!layar.sentuh || input.memutar) this.maju += Math.min(putar, 0.3); } else if (k === 'lompat' && input.hit('lompat')) this.maju = 1;
     if (this.maju >= CUKUP[k]) return this.bisa(k);
     if ((k === 'kamera' || k === 'peta' || k === 'buku') && this.t > SABAR) s.ajar[k] = 1;
   }
