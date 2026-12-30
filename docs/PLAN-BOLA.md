@@ -1,0 +1,89 @@
+# Plan main bola di lapangan (hari 1)
+
+**Status:** rencana, belum dikerjakan (31 Desember 2026). Dimainkan langsung setelah adegan "sandal terbang", sekaligus mengenalkan cara main bola.
+
+## Hasil yang dituju
+
+Farel baru saja dibela Rangga. Tanpa jeda, Rangga mengajaknya main, dan pemain belajar main bola dari ajakan teman, bukan dari daftar tombol. Lamanya sekitar 3 menit. Hari 1 jadi berakhir dengan senang: datang sendirian, ditertawakan, dibela, lalu ikut bikin gol.
+
+Cara mainnya dipakai lagi di pertandingan hari 11, jadi di sini dibuat yang sederhana dulu.
+
+## Alurnya
+
+| No | Bagian | Yang terjadi | Yang dipelajari |
+|---|---|---|---|
+| 1 | **Diajak main** | Adegan sandal terbang tidak ditutup. Setelah "Aku Rangga", ia mengoper bola ke kaki Farel, kamera turun ke belakang Farel, dan pemain langsung pegang kendali | - |
+| 2 | **Giring** | Rangga berlari ke arah gawang dan memanggil. Pemain membawa bola mengikutinya | Bola menempel di kaki saat jalan, lebih gampang lepas saat lari |
+| 3 | **Oper** | Rangga minta bola, lalu mengembalikannya. Dua kali berhasil sudah cukup | Ketuk untuk mengoper |
+| 4 | **Tendang** | Gawang masih kosong. Tendang sampai masuk sekali | Tahan untuk mengumpulkan tenaga, lepas untuk menendang |
+| 5 | **Main beneran** | Farel dan Rangga melawan Dafa dan anak bola, ditambah kiper. Dua gol, selesai | Merebut bola: dekati lawan yang membawanya |
+| 6 | **Bubar** | Gol terakhir dirayakan. Dafa mengaku kalah dengan gengsi, Rangga pamit, dan misinya selesai | - |
+
+Rizky dan Nabila hanya menonton dari pinggir dan tidak bicara dengan Farel, karena mereka baru berkenalan di hari 3.
+
+Tidak ada kalah. Kalau lawan mencetak gol, mainnya lanjut. Kalau pemain lama tidak mencetak gol, lawan dan kiper pelan-pelan jadi lebih lambat.
+
+## Cara main
+
+| Gerakan | PC | HP |
+|---|---|---|
+| Lari dan menggiring | W A S D, Shift | Joystick |
+| Oper | Ketuk E atau klik kiri | Ketuk tombol aksi |
+| Tendang | Tahan, lalu lepas | Tahan tombol aksi, lalu lepas |
+| Merebut bola | Dekati lawan | Dekati lawan |
+
+- **Satu tombol saja,** supaya sama gampangnya di HP.
+- **Oper** mengarah ke teman yang paling searah dengan hadapan Farel, jadi tidak perlu membidik tepat.
+- **Tendangan** mengikuti arah hadap Farel, dengan sedikit bantuan kalau gawangnya sudah di depan. Makin lama ditahan makin kencang. Terlalu lama, bolanya melambung.
+- **Sandal ikut terbang** sesekali kalau tenaganya penuh. Lucu-lucuan saja: sandalnya kembali sendiri setelah beberapa detik.
+- **Kamera** sedikit lebih tinggi dan jauh, dengan bola dan gawang terlihat.
+- **Petunjuk tombol** muncul satu per satu, dan hilang begitu pemain melakukannya.
+
+## Yang perlu dibenahi di lapangan
+
+- **Bola** sekarang terpental sendiri begitu disentuh. Diganti jadi bisa digiring, dioper, dan ditendang.
+- **Jaring gawang** masih bolong. Bola harus tertahan dan jaringnya bergoyang, tidak langsung kembali ke tengah.
+- **Ukuran main:** lapangannya 54 × 38 m, terlalu luas untuk 2 lawan 2. Bagian ini memakai separuh sisi timur, di depan gawang yang ada kipernya. Lapangannya tidak diubah.
+- **Bola keluar** dilempar masuk oleh anak terdekat, tidak hilang lalu muncul lagi.
+- **Teman dan lawan** perlu bisa mengejar bola, mencari tempat kosong, mengoper, dan menendang.
+
+Setelah hari 1, bolanya tetap ada di lapangan dan bisa ditendang bebas. Main lagi bersama Rangga dan Dafa bisa menyusul sebagai kegiatan harian.
+
+## Dialog
+
+Sudah ada rekamannya: Rangga, "Oper! Oper sini!"
+
+Kalimat baru untuk disetujui, memakai suara tokoh yang sama:
+
+| Bagian | Kalimat |
+|---|---|
+| 1 | **Rangga:** "Sekarang main beneran. Kamu satu tim sama aku." |
+| 1 | **Farel:** "Tapi tendanganku jelek." |
+| 1 | **Rangga:** "Makanya latihan. Bawa bolanya ke sini!" |
+| 2 | **Rangga:** "Pelan aja. Kalau lari, bolanya gampang lepas." |
+| 3 | **Rangga:** "Nah, gitu. Sekali lagi!" |
+| 4 | **Rangga:** "Tuh, gawangnya kosong. Tendang yang kencang!" |
+| 4 | **Rangga:** "Pegangin sandalmu!" |
+| 5 | **Dafa:** "Dua gol, ya! Yang kalah beliin es!" |
+| 5 | **Farel:** "Gol! Gol!" |
+| 5 | **Rangga:** "Rebut, Rel! Jangan dilihatin doang!" |
+| 6 | **Dafa:** "Aku ngalah. Dia kan anak baru." |
+| 6 | **Rangga:** "Besok main lagi. Pakai sepatu, ya." |
+
+## Urutan kerja
+
+1. **Bola dan gawang:** giring, oper, tendang, jaring, dan bola keluar. Bisa dicoba sendirian di lapangan. *Kamu nilai rasanya dulu di sini.*
+2. **Belajar bersama Rangga:** bagian 1 sampai 4, menyambung dari adegan sandal terbang.
+3. **2 lawan 2:** lawan, kiper, perayaan gol, dan bagian 6.
+4. **Suara dan HP:** rekam kalimatnya, lalu uji dengan tombol sentuh.
+
+## Selesai kalau
+
+- Dari sandal terbang sampai mulai menggiring tidak ada layar gelap atau kotak dialog.
+- Pemain yang belum pernah main bisa mencetak gol tanpa membaca daftar tombol.
+- Bagian belajar bisa dilewati dengan menahan E, dan hasilnya sama dengan memainkannya.
+- Meninggalkan lapangan atau menutup game di tengah main tidak merusak misinya: Rangga menunggu dan pemain bisa mulai lagi dari bagian terakhir.
+- Kalau hari sudah menjelang magrib, mainnya dipersingkat dan anak-anak bubar. Misi tetap selesai.
+- Simpanan lama yang sudah menamatkan hari 1 tetap aman dan tidak disuruh mengulang.
+- Bola tidak menembus jaring, tiang, atau orang.
+- Pemeriksaan otomatis lolos, dan di HP kelancarannya tidak turun dibanding jalan-jalan di lapangan.

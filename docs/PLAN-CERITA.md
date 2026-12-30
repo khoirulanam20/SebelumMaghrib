@@ -142,7 +142,7 @@ Misi 8 sampai 12.
 
 - **Benteng:** punya tiga keadaan, yaitu utuh, roboh, dan dibangun lagi.
 - **Malam petasan dan malam tahun baru:** cutscene dengan suara dan kembang api.
-- **Pertandingan bola:** tim kecil dengan lawan sederhana, 3 gol menang.
+- **Pertandingan bola:** tim kecil dengan lawan sederhana, 3 gol menang. Dasar permainannya dibuat lebih dulu untuk hari 1, lihat [PLAN-BOLA.md](PLAN-BOLA.md).
   - Tempatnya tetap di lapangan yang sekarang, tidak dipindah.
   - Kontrol: lari, oper, dan tendang. Tombol tendang ditahan lebih lama, tendangannya makin kencang.
   - Kalau menendang terlalu keras, sesekali sandalnya ikut terbang.

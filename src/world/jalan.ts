@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { soft } from '../core/materials';
 import type { Builder } from './builder';
 import * as L from './layout';
-import type { Jalur } from './jalur.ts';
+import { buatJalur, type Jalur } from './jalur.ts';
 
 type Titik = [sisi: number, y: number];
 /**
@@ -70,9 +70,33 @@ function melati(b: Builder) {
     const n = Math.round((c - a) / 0.5);
     for (let i = 0; i < n; i++) {
       const s0 = a + ((c - a) * i) / n, s1 = a + ((c - a) * (i + 1)) / n, p = L.padaJalan(j, (s0 + s1) / 2, -h - 0.09);
-      if (simpang(j, p.x, p.z)) continue;
+      if (L.MULUT.some((m) => m.sudut.some((q) => q.o < 0 && (s0 - q.sa) * m.arah < -0.05)) || simpang(j, p.x, p.z)) continue;
       b.shape(pita(j, s0 + 0.005, s1 - 0.005, 1, [[-h - 0.175, -0.05], [-h - 0.175, 0.15], [-h - 0.005, 0.15], [-h - 0.005, 0.03]], uvSemen, () => (i % 2 ? 1.18 : 0.42)), 'semen', p.x, p.z);
     }
+  }
+  for (const m of L.MULUT) {
+    const kanstin = (lengkung: Jalur, o: number, mulai: number) => {
+      const n = Math.max(1, Math.round(lengkung.panjang / 0.5)), p = o * m.arah; // lengkungnya berjalan dari gang ke jalan raya
+      const profil: Titik[] = p > 0 ? [[-0.175, -0.05], [-0.175, 0.15], [-0.005, 0.15], [-0.005, 0.03]] : [[0.005, 0.03], [0.005, 0.15], [0.175, 0.15], [0.175, -0.05]];
+      for (let i = 0; i < n; i++) { const s0 = (lengkung.panjang * i) / n, s1 = (lengkung.panjang * (i + 1)) / n, q = L.padaJalan(lengkung, s0); b.shape(pita(lengkung, s0 + 0.005, s1 - 0.005, 0.25, profil, uvSemen, () => ((i + mulai) % 2 ? 1.18 : 0.42)), 'semen', q.x, q.z); }
+    };
+    for (const q of m.sudut) {
+      const N = 14, luarnya: [number, number][] = [], dalamnya: [number, number][] = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N, u = (1 - t) ** 2, v = t * t; luarnya.push([q.k.x + (q.a.x - q.k.x) * u + (q.b.x - q.k.x) * v, q.k.z + (q.a.z - q.k.z) * u + (q.b.z - q.k.z) * v]);
+        const e = t < 0.5 ? L.padaJalan(j, q.sa + (q.sk - q.sa) * t * 2, q.o * (h - 0.05)) : L.padaJalan(L.DESA, q.jk + (q.jb - q.jk) * (t * 2 - 1), m.sisi * (L.TEPI_ASPAL - 0.02)); dalamnya.push([e.x, e.z]);
+      }
+      const pos: number[] = [], tex: number[] = [], titik = (p: [number, number]) => { const w = L.diJalan(p[0], p[1], (o) => o === j)!; pos.push(p[0], 0.0595, p[1]); tex.push(...uvPaving(w.s, w.sisi)); };
+      for (let i = 0; i < N; i++) for (const s of [[dalamnya[i], luarnya[i], dalamnya[i + 1]], [luarnya[i], luarnya[i + 1], dalamnya[i + 1]]]) { const [A, B, C] = s, atas = (B[1] - A[1]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[1] - A[1]) > 0; for (const p of atas ? s : [A, C, B]) titik(p); }
+      const g = new THREE.BufferGeometry(), banyak = pos.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: banyak * 3 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(tex, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(banyak * 3).fill(1), 3)); b.shape(g, 'paving', q.k.x, q.k.z);
+      // kanstinnya ikut melengkung sampai ke tepi aspal
+      kanstin(buatJalur('sudut', { lebar: 0, jenis: 'paving', titik: luarnya }, 0.2), q.o, 0);
+      if (q.o > 0) { const ujung = m.arah > 0 ? S.dari - 0.3 : S.sampai + 0.3; kanstin(buatJalur('tepi', { lebar: 0, jenis: 'paving', titik: Array.from({ length: 8 }, (_, i) => { const p = L.padaJalan(j, ujung + ((q.sa - ujung) * i) / 7, h); return [p.x, p.z]; }) }, 0.5), q.o, 1); }
+    }
+    // pembatas semen rata di antara paving dan aspal
+    const [p, r] = m.sisi > 0 ? [L.TEPI_ASPAL - 0.12, L.TEPI_ASPAL + 0.14] : [-L.TEPI_ASPAL - 0.14, -L.TEPI_ASPAL + 0.12];
+    b.shape(pita(L.DESA, m.dari, m.sampai, 0.5, [[p, 0.04], [p, 0.09], [r, 0.09], [r, 0.04]], uvSemen, () => 0.92), 'semen', m.sudut[0].k.x, m.sudut[0].k.z);
   }
   for (const [a, c] of [[S.dari, LR.dari], [LR.sampai, S.sampai]]) {
     // selokan: dinding dan dasar; airnya di airSelokan()

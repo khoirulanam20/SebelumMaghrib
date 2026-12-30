@@ -166,7 +166,7 @@ const tinggiJalan = (x: number) => { const m = THREE.MathUtils.smoothstep; retur
 
 /** Dalamnya lubang aspal di lintasan, `sisi` meter di kanan garis tengah. */
 const AKHIR = LINTASAN.x[LINTASAN.x.length - 1];
-function lubangJalan(s: number, sisi: number) { return s < ASPAL[0].sampai ? dalamLubang(0, s, sisi, ASPAL[0].zebra) : dalamLubang(1, AKHIR - (LINTASAN.panjang - s) - RAYA.x[0], sisi, ASPAL[1].zebra); }
+function lubangJalan(s: number, sisi: number) { return s < ASPAL[0].sampai ? dalamLubang(0, s, sisi, ASPAL[0].utuh) : dalamLubang(1, AKHIR - (LINTASAN.panjang - s) - RAYA.x[0], sisi, ASPAL[1].utuh); }
 
 /** Zebra cross dalam jarak dari awal lintasan. */
 export const ZEBRA = [...ASPAL[0].zebra, ...ASPAL[1].zebra.map((q) => LINTASAN.panjang - (AKHIR - RAYA.x[0] - q))];

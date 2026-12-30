@@ -70,7 +70,7 @@ Kolom "Lama" adalah perkiraan, dihitung dari panjang rekaman ditambah waktu untu
 | 5 | **Dikejar ayam** | Sekilas saja: Farel berhenti di pertigaan dan menggaruk kepala. Ayam menoleh, Farel menoleh, lalu ayamnya lari. Pemain langsung berlari | 5 dtk |
 | 6 | **Garam untuk Pak RT** | Farel terengah-engah penuh bulu dan mengulurkan garam. Pak RT mencabut sehelai bulu dari rambutnya dan melihatnya heran | 11 dtk |
 | 7 | **Boleh ikut main?** | Farel mendekat pelan sambil memegang tali tas. Anak-anak saling lihat, Dafa mengangkat bahu, lalu Rangga menggulirkan bola ke kaki Farel | 8 dtk |
-| 8 | **Sandal terbang** | Sudah jadi | 38 dtk |
+| 8 | **Sandal terbang** | Sudah jadi. Nanti disambung langsung ke main bola bersama Rangga, lihat [PLAN-BOLA.md](PLAN-BOLA.md) | 38 dtk |
 
 ### Hari 2: Pagi di Rumah Mbah
 

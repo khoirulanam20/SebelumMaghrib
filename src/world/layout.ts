@@ -93,6 +93,31 @@ export function padaJalan(j: Jalur, s: number, sisi = 0) {
   return { x: p.x + nx * sisi, z: p.z + nz * sisi, ax: p.ax, az: p.az, nx, nz, rot: Math.atan2(p.ax, p.az) };
 }
 
+/**
+ * Mulut Gang Melati di jalan desa, di kedua ujungnya. Sudutnya melengkung: `k` = pojok, `a` = awal lengkungan di tepi gang, `b` = akhirnya di tepi aspal.
+ * `dari`, `sampai` = rentangnya di jalan desa, `sisi` = sisi jalan desa tempat gang itu masuk.
+ */
+export const TEPI_ASPAL = 2.78, LENGKUNG = 2.3;
+export interface Sudut { o: 1 | -1; sk: number; sa: number; jk: number; jb: number; k: P2; a: P2; b: P2 }
+export const MULUT = [1, -1].map((arah) => {
+  const ujung = arah > 0 ? 0 : MELATI.panjang, dalam = padaJalan(MELATI, ujung + arah * 5), sisi = Math.sign(diJalan(dalam.x, dalam.z, (j) => j === DESA)!.sisi);
+  const sudut = ([-1, 1] as const).map((o): Sudut => {
+    let sk = ujung; const di = (s: number) => { const p = padaJalan(MELATI, s, (o * MELATI.lebar) / 2); return { p, q: diJalan(p.x, p.z, (j) => j === DESA)! }; };
+    while (di(sk).q.sisi * sisi < TEPI_ASPAL) sk += arah * 0.02;
+    const { p, q } = di(sk), tengah = diJalan(dalam.x, dalam.z, (j) => j === DESA)!.s, jb = q.s + Math.sign(q.s - tengah) * LENGKUNG, sa = sk + arah * LENGKUNG;
+    return { o, sk, sa, jk: q.s, jb, k: { x: p.x, z: p.z }, a: padaJalan(MELATI, sa, (o * MELATI.lebar) / 2), b: padaJalan(DESA, jb, sisi * TEPI_ASPAL) };
+  });
+  return { arah, sisi, sudut, dari: Math.min(...sudut.map((q) => q.jb)), sampai: Math.max(...sudut.map((q) => q.jb)) };
+});
+/** Di atas sudut melengkung sebuah mulut gang. */
+function diMulut(x: number, z: number) {
+  for (const m of MULUT) for (const { k, a, b } of m.sudut) {
+    const ax = a.x - k.x, az = a.z - k.z, bx = b.x - k.x, bz = b.z - k.z, d = ax * bz - az * bx, u = ((x - k.x) * bz - (z - k.z) * bx) / d, v = (ax * (z - k.z) - az * (x - k.x)) / d;
+    if (u >= 0 && v >= 0 && Math.sqrt(u) + Math.sqrt(v) <= 1) return true;
+  }
+  return false;
+}
+
 export const FIELD = { x: -30, z: 49, hw: 27, hd: 19 };
 /** Pelataran pasar kecamatan. Gerbangnya di tengah sisi selatan. */
 export const PASAR = { x: 262, z: -37, hw: 35, hd: 28 };
@@ -158,15 +183,15 @@ export const DENAH_MBAH = { bangku: diTapak(BUDI, -1.85, 1.66) };
 // ---------- aspal ----------
 const sZebra = (x: number, z: number) => dekatDi(DESA, x, z).s;
 /** Semua jalan beraspal yang dilukis world/aspal.ts, dan letak zebra cross-nya dalam jarak dari awal jalan: depan SD, antara lapangan dan halte, serta gerbang pasar. Urutannya menentukan letak lubang. */
-export const ASPAL: { jalur: Jalur; dari: number; sampai: number; y: number; zebra: number[] }[] = [
+export const ASPAL: { jalur: Jalur; dari: number; sampai: number; y: number; zebra: number[]; /** Ubin di sini tanpa lubang: zebra cross dan mulut gang. */ utuh: number[] }[] = [
   // berhenti di jembatan; dari sana disambung RAYA
-  { jalur: DESA, dari: 0, sampai: DESA.s[DESA.x.findIndex((x) => x > 65)], y: 0.075, zebra: [sZebra(PLACES.sd.x, PLACES.sd.z), sZebra(-16.5, 0)] },
-  { jalur: RAYA, dari: 0, sampai: RAYA.panjang, y: 0.05, zebra: [PASAR.x - 5 - RAYA.x[0]] },
+  { jalur: DESA, dari: 0, sampai: DESA.s[DESA.x.findIndex((x) => x > 65)], y: 0.075, zebra: [sZebra(PLACES.sd.x, PLACES.sd.z), sZebra(-16.5, 0)], utuh: [sZebra(PLACES.sd.x, PLACES.sd.z), sZebra(-16.5, 0), ...MULUT.map((m) => (m.dari + m.sampai) / 2)] },
+  { jalur: RAYA, dari: 0, sampai: RAYA.panjang, y: 0.05, zebra: [PASAR.x - 5 - RAYA.x[0]], utuh: [PASAR.x - 5 - RAYA.x[0]] },
 ];
 /** Dalamnya lubang aspal di titik ini, dalam meter. */
 function lubangAspal(nomor: number, x: number, z: number) {
-  const { jalur: j, zebra } = ASPAL[nomor]; if (j === RAYA) return dalamLubang(nomor, x - j.x[0], z, zebra);
-  const q = diJalan(x, z, (o) => o === j); return q ? dalamLubang(nomor, q.s, q.sisi, zebra) : 0;
+  const { jalur: j, utuh } = ASPAL[nomor]; if (j === RAYA) return dalamLubang(nomor, x - j.x[0], z, utuh);
+  const q = diJalan(x, z, (o) => o === j); return q ? dalamLubang(nomor, q.s, q.sisi, utuh) : 0;
 }
 
 // ---------- pasar ----------
@@ -345,6 +370,7 @@ export function walkHeight(x: number, z: number) {
   const f = lantaiDi(x, z); if (f) return f.bahan === 'aspal' ? f.h - lubangAspal(1, x, z) : f.h;
   const t = polisiTidur(x, z); if (t !== null) return t;
   const j = jalanDi(x, z); if (j) return j === DESA ? TINGGI_JALAN.aspal - lubangAspal(0, x, z) : TINGGI_JALAN[j.jenis];
+  if (diMulut(x, z)) return TINGGI_JALAN.paving;
   return terrainHeight(x, z);
 }
 /** Bahan yang diinjak pemain. Urutannya sama dengan walkHeight. */
@@ -352,6 +378,7 @@ export function permukaan(x: number, z: number): Permukaan {
   if (onBridge(x, z) || gutterHeight(x, z) !== null) return 'beton';
   const f = lantaiDi(x, z); if (f) return f.bahan;
   const j = jalanDi(x, z); if (j) return j.jenis === 'aspal' || j.jenis === 'paving' ? j.jenis : 'tanah';
+  if (diMulut(x, z)) return 'paving';
   const c = paddyCell(x, z); if (c) return c.depth > 0.5 ? 'lumpur' : 'tanah';
   if (terrainHeight(x, z) < -0.24) return 'air'; // di bawah muka air saluran
   if (inYard(x, z)) return 'tanah';

@@ -113,17 +113,22 @@ function bahanAspal() {
   const m = toon({ map: lukis(), transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), uButir = { value: butir() };
   m.onBeforeCompile = (s) => {
     s.uniforms.uButir = uButir;
-    s.vertexShader = 'varying vec3 vDunia;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDunia = (modelMatrix * vec4(position, 1.)).xyz;');
-    s.fragmentShader = 'varying vec3 vDunia; uniform sampler2D uButir;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      float tepi = abs(fract(vMapUv.x * ${KOLOM}.) - .5) * 2.;
+    s.vertexShader = 'attribute vec2 aMulut; varying vec2 vMulut; varying vec3 vDunia;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMulut = aMulut; vDunia = (modelMatrix * vec4(position, 1.)).xyz;');
+    s.fragmentShader = 'varying vec3 vDunia; varying vec2 vMulut; uniform sampler2D uButir;\n' + s.fragmentShader.replace('#include <map_fragment>', `
       vec2 bt = texture2D(uButir, vDunia.xz * .9).rg, bj = texture2D(uButir, vDunia.zx * .043).rg;
+      // di mulut gang, tepi rompalnya diganti cermin dari tengah jalan; batasnya melengkung dan tidak rata
+      vec2 uvGang = vMapUv; uvGang.x -= sign(vMulut.y) * 2. * max(0., vMulut.x - 1.5) * ${(0.992 / (SETENGAH * 2) / KOLOM).toFixed(6)};
+      float gang = abs(vMulut.y) < .001 ? 0. : smoothstep(.42, .56, abs(vMulut.y) + (bt.r - .5) * .2 + (bj.r - .5) * .2 - max(0., vMulut.x - 2.2) * .22);
+      diffuseColor *= mix(texture2D(map, vMapUv), texture2D(map, uvGang), gang);
+      float tepi = mix(abs(fract(vMapUv.x * ${KOLOM}.) - .5), abs(fract(uvGang.x * ${KOLOM}.) - .5), gang) * 2.;
       float genang = smoothstep(.012, .04, diffuseColor.b - diffuseColor.r);
       diffuseColor.rgb *= 1. + ((bt.r - .5) * .55 + (bj.g - .5) * .5) * (1. - genang);
       // genangan memantulkan langit, makin landai makin terang
       vec3 arahMata = normalize(cameraPosition - vDunia); float pantul = pow(1. - max(arahMata.y, 0.), 3.);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.46, .62, .78), genang * clamp(pantul * 1.1 + .08, 0., .75));
       // bahu tanahnya memudar ke tanah di bawahnya
-      diffuseColor.a = 1. - smoothstep(.86, .985, tepi + (bj.r - .5) * .1 + (bt.r - .5) * .08);`);
+      diffuseColor.a = 1. - smoothstep(.86, .985, tepi + (bj.r - .5) * .1 + (bt.r - .5) * .08);
+      diffuseColor.a *= 1. - gang * smoothstep(2.86, 2.92, vMulut.x); // di balik kanstin kembali tanah`);
   };
   return m;
 }
@@ -145,12 +150,15 @@ function catZebra() {
 export function aspal(scene: THREE.Scene) {
   const mat = bahanAspal(), cat = toon({ color: 0xeee8d6, alphaMap: catZebra(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   const pasang = (geo: THREE.BufferGeometry, m: THREE.Material, urut: number) => { const q = new THREE.Mesh(geo, m); q.receiveShadow = true; q.renderOrder = urut; q.name = 'aspal'; scene.add(q); };
-  L.ASPAL.forEach(({ jalur: j, dari, sampai, y, zebra }, nomor) => {
+  L.ASPAL.forEach(({ jalur: j, dari, sampai, y, zebra, utuh }, nomor) => {
     const potongan: THREE.BufferGeometry[] = [], kirim = () => { if (potongan.length) pasang(mergeGeometries(potongan.splice(0)), mat, -2); };
     for (let n = Math.floor(dari / UBIN); n * UBIN < sampai; n++) {
-      const a = n * UBIN, q = ubin(nomor, n, zebra), kol = q.ragam % KOLOM, bar = Math.floor(q.ragam / KOLOM), s0 = Math.max(dari, a), s1 = Math.min(sampai, a + UBIN);
+      const a = n * UBIN, q = ubin(nomor, n, utuh), kol = q.ragam % KOLOM, bar = Math.floor(q.ragam / KOLOM), s0 = Math.max(dari, a), s1 = Math.min(sampai, a + UBIN);
       const uv = (s: number, sisi: number): [number, number] => { const u = (q.cerminU ? -sisi : sisi) / SETENGAH / 2 + 0.5, t = (q.cerminS ? a + UBIN - s : s - a) / UBIN; return [(kol + 0.004 + u * 0.992) / KOLOM, 1 - (bar + 0.0015 + t * 0.997) / BARIS]; };
-      const g = pita(j, s0, s1, lurus(j) ? 7 : 1, [[-SETENGAH, 0.008], [-ASPAL + 0.1, y], [ASPAL - 0.1, y], [SETENGAH, 0.008]], uv); g.deleteAttribute('color'); potongan.push(g);
+      const g = pita(j, s0, s1, lurus(j) ? 7 : 1, [[-SETENGAH, 0.008], [-ASPAL + 0.1, y], [ASPAL - 0.1, y], [SETENGAH, 0.008]], uv); g.deleteAttribute('color');
+      // di mulut gang bahu tanahnya diganti aspal. Isi aMulut: jarak dari garis tengah ke arah gang, lalu kuatnya (tandanya = arah ubin)
+      const gang = j === L.DESA ? L.MULUT.find((m) => m.sampai + 1 > s0 && m.dari - 1 < s1) : undefined, kuat = (s: number) => (gang ? Math.max(0, Math.min(1, Math.min(s - gang.dari, gang.sampai - s) / 1.2 + 0.35)) : 0);
+      g.setAttribute('aMulut', pita(j, s0, s1, lurus(j) ? 7 : 1, [[-SETENGAH, 0.008], [-ASPAL + 0.1, y], [ASPAL - 0.1, y], [SETENGAH, 0.008]], (s, sisi) => [sisi * (gang?.sisi ?? 1), kuat(s) * (gang?.sisi ?? 1) * (q.cerminU ? -1 : 1)]).getAttribute('uv')); potongan.push(g);
       if (potongan.length === 4) kirim();
     }
     kirim();

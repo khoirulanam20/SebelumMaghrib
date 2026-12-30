@@ -1,21 +1,17 @@
 import * as THREE from 'three';
 import type { Builder } from './builder';
-import { BUDI, HOUSES, JALUR, LURUS, MELATI, POTONGAN, SELOKAN, TEMPAT, TUTUP, diTapak, padaJalan, tepiJalan, tertutup, type HouseDef } from './layout';
+import { BUDI, HOUSES, JALUR, LURUS, MULUT, MELATI, POTONGAN, SELOKAN, TEMPAT, TUTUP, diTapak, padaJalan, tepiJalan, tertutup, type HouseDef } from './layout';
 import { terdekat } from './jalur.ts';
 import { pompa, tempatDuduk } from './benda';
 import * as P from './props';
 import { catRumah } from './ragam';
 import { simpang } from './jalan';
+import { TIANG, kabel } from './listrik';
 import { bush, rumpun, tree } from './tumbuhan';
 
 /** Tempat parkir sepeda milik warga. Diisi saat kampung dibangun; sepedanya sendiri dibuat di actors/player.ts. */
 export const SEPEDA_WARGA: { x: number; z: number; yaw: number }[] = [];
 
-/** Kabel melengkung di antara dua titik. */
-export function cable(a: THREE.Vector3, b: THREE.Vector3, sag: number) {
-  const pts = Array.from({ length: 13 }, (_, i) => { const t = i / 12, p = a.clone().lerp(b, t); p.y -= sag * 4 * t * (1 - t); return p; });
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.014, 4);
-}
 /** Deretan pagar dari satu titik ke titik lain, beserta tabrakannya. */
 function fence(b: Builder, parts: string[], x0: number, z0: number, x1: number, z1: number) {
   const len = Math.hypot(x1 - x0, z1 - z0), n = Math.round(len / 2.4), rot = -Math.atan2(z1 - z0, x1 - x0);
@@ -127,15 +123,16 @@ function street(b: Builder) {
   trees.forEach(([x, z, s], i) => { if (!kosong(x, z, 1.2)) return; tree(b, x, z, i * 4 + (i % 2), s); });
 
   // tiang listrik di sisi tanpa selokan, kabelnya mengikuti lengkung gang
-  const wires: THREE.BufferGeometry[] = [], poles: ReturnType<typeof padaJalan>[] = [];
+  const poles: ReturnType<typeof padaJalan>[] = [];
   for (let s = LURUS.dari + 1.4 - 22.2 * 2; s < j.panjang - 6; s += 22.2) {
     let q = padaJalan(j, s, -h - 0.15); if (simpang(j, q.x, q.z, 1.2)) q = padaJalan(j, s + 4, -h - 0.15);
+    // di mulut gang kanstinnya melengkung keluar, jadi tiangnya mundur ke belakang lengkungan
+    for (const m of MULUT) { const { sa } = m.sudut[0]; if ((s - sa) * m.arah < 0.8) q = padaJalan(j, sa + m.arah * 0.8, -h - 0.5); }
     poles.push(q); b.prop('tiang', q.x, 0, q.z, Math.atan2(q.nx, q.nz)); b.at(q.x, 0, q.z, Math.atan2(q.nx, q.nz), () => b.add(new THREE.SphereGeometry(0.13, 10, 6), 0xffe2a8, 0, 5.29, -1.12, undefined, undefined, 'jalan')); b.at(q.x, 0, q.z, 0, () => b.collide(0.3, 0.3, 0, 0, 3));
   }
   const at = (q: (typeof poles)[number], o: number) => new THREE.Vector3(q.x + q.nx * o, 6.78, q.z + q.nz * o);
-  for (let i = 1; i < poles.length; i++) for (const o of [-0.65, -0.3, 0.3, 0.65]) wires.push(cable(at(poles[i - 1], o), at(poles[i], o), 0.45 + Math.abs(o) * 0.35));
-  wires.push(cable(at(poles[2], 0.65), new THREE.Vector3(BUDI.x + 2.85, 3.3, BUDI.z + 1.3), 0.35));
-  for (const g of wires) b.add(g, 0x33373c);
+  for (let i = 1; i < poles.length; i++) for (const o of [-0.65, -0.3, 0.3, 0.65]) kabel(b, at(poles[i - 1], o), at(poles[i], o), 0.45 + Math.abs(o) * 0.35);
+  TIANG.push(poles.map((q) => ({ gantungan: [at(q, -0.65), at(q, 0.65)] })));
 
   const thing = (part: string, q: { x: number; z: number }, rot: number, w: number, d: number, h: number) => { if (!kosong(q.x, q.z, 0.5)) return; b.prop(part, q.x, 0.02, q.z, rot); b.at(q.x, 0, q.z, rot, () => b.collide(w, d, 0, 0, h)); };
   const R = TEMPAT.rental;

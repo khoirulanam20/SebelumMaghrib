@@ -2,7 +2,7 @@
 
 Tujuan: game terlihat lebih hidup dan sinematik lewat enam teknik, **tanpa mengubah gaya kartun yang sudah disetujui** dan tanpa membuat game berat.
 
-Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Berikutnya tahap 4.
+Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Berikutnya tahap 4. Mode Ultimate untuk PC dicatat 31 Desember 2026 dan belum dikerjakan.
 
 ## Kesimpulan
 
@@ -183,6 +183,27 @@ Dikerjakan dari yang paling murah:
 **Kenapa bukan *god rays* biasa:** cara itu butuh matahari terlihat di layar. Di game ini matahari paling rendah sekitar 17 derajat, sedangkan kamera bawaan hanya melihat sampai sekitar 10 derajat di atas cakrawala. Sinarnya hampir tidak pernah muncul.
 
 **Selesai kalau:** kabut pagi di sawah dan sinar sore di teras rumah Budi terlihat jelas, tanpa kotak-kotak atau kedipan saat kamera bergerak.
+
+### 7. Mode Ultimate untuk PC (belum dikerjakan)
+Permintaanmu: di PC grafisnya penuh, tanpa dihemat. Dikerjakan nanti, sesudah tahap 4 sampai 6, karena sebagian besar isinya dari sana.
+
+**Kondisi sekarang:** PC mulai dari mode Sedang. Bedanya dengan Tinggi hanya ketajaman pendar cahaya (270 dan 540 piksel), jadi memilih Tinggi hampir tidak mengubah gambar.
+
+| | Tinggi sekarang | Ultimate (usulan) |
+|---|---|---|
+| Ketajaman gambar | Paling banyak 1,75 kali | Mengikuti layar, paling banyak 2 kali |
+| Bayangan | 2048 | 4096, tepinya lebih halus |
+| Pendar cahaya | 540 piksel | 1080 piksel |
+| Benda jauh | Cepat diganti versi sederhana | Versi lengkap sampai jarak lebih jauh |
+| Rumput dan padi | Disederhanakan sesudah 18 m | Lengkap sampai jarak lebih jauh |
+| Lampu malam yang menerangi sekitar | Lima | Lebih banyak, jumlahnya menurut hasil ukur |
+| Permukaan, pantulan air, sinar matahari | Belum ada | Versi penuh dari tahap 4, 5, dan 6 |
+
+- **Pilihan baru "Ultimate" di Setelan.** Di PC, "Otomatis" mulai dari Ultimate dan turun sendiri kalau lambat. HP tetap mulai dari Rendah dan tidak pernah naik ke Ultimate sendiri.
+- Isi dan cerita game sama di semua mode. Gaya kartunnya juga tetap.
+- Batasnya 60 fps di PC kamu (RTX 3050), bukan 12 ms seperti mode lain. Yang membuatnya di bawah itu dikurangi.
+
+**Selesai kalau:** gambar Ultimate dan Sedang jelas berbeda saat disandingkan di gang, warung, kali, dan pasar malam. PC kamu tetap 60 fps di semua titik ukur, dan angka di HP tidak berubah.
 
 ## Batas biaya
 
