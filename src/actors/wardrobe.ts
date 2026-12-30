@@ -6,17 +6,25 @@ export type Eyes = 'buka' | 'tutup';
 export interface Outfit { skin: string; hair: string; shirt: 'raglan'; sleeve: string; body: string; pants: string; sandals: string; bag: string | null }
 export const BUDI: Outfit = { skin: '#fab583', hair: '#4a3734', shirt: 'raglan', sleeve: '#cb3a37', body: '#f3ebe2', pants: '#6f6c48', sandals: '#3d63a6', bag: '#35508c' };
 
-function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const; }
-function texture(c: HTMLCanvasElement) {
+export function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const; }
+export function texture(c: HTMLCanvasElement) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
   return t;
 }
 
 /** Wajah dalam satuan meter: x = kiri tokoh, y = tinggi. Kotaknya sama dengan UV kepala di budi.py. */
 export function drawFace(o: Outfit, mood: Mood, eyes: Eyes, look = 0) {
-  const S = 1024, [c, g] = canvas(S, S), k = S / 0.44;
-  g.fillStyle = o.skin; g.fillRect(0, 0, S, S);
-  g.setTransform(k, 0, 0, -k, S / 2, S * (1.25 / 0.44)); g.lineCap = g.lineJoin = 'round';
+  const S = 1024, [c, g] = canvas(S, S); paintFace(g, 0, 0, S, o, mood, eyes, look);
+  return texture(c);
+}
+/** Ciri wajah warga. Tanpa ciri = wajah anak seperti Budi. */
+export interface Features { skin: string; hair: string; eye?: number; lash?: boolean; moustache?: boolean; lines?: boolean; smirk?: boolean }
+/** Gambar wajah di satu kotak kanvas berukuran S. */
+export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S: number, o: Features, mood: Mood, eyes: Eyes, look = 0) {
+  const k = S / 0.44, size = o.eye ?? 1;
+  g.save(); g.beginPath(); g.rect(x0, y0, S, S); g.clip();
+  g.fillStyle = o.skin; g.fillRect(x0, y0, S, S);
+  g.setTransform(k, 0, 0, -k, x0 + S / 2, y0 + S * (1.25 / 0.44)); g.lineCap = g.lineJoin = 'round';
   const glow = (x: number, y: number, r: number, col: string) => {
     const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, col.slice(0, 7) + '00');
     g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
@@ -26,7 +34,8 @@ export function drawFace(o: Outfit, mood: Mood, eyes: Eyes, look = 0) {
   const ink = '#33211f', closed = eyes === 'tutup' || mood === 'senang' && eyes !== 'buka';
   for (const s of [-1, 1]) {
     const ex = s * 0.096, ey = 1.005;
-    g.save(); g.translate(ex, ey);
+    g.save(); g.translate(ex, ey); g.scale(size, size);
+    if (o.lash) { g.strokeStyle = ink; g.lineWidth = 0.006; for (const [a, l] of closed ? [[-0.15, 0.016], [0.25, 0.015]] : [[0.42, 0.02], [0.78, 0.018]]) { const c = Math.cos(a), n = Math.sin(a), y = closed ? -0.004 : 0; g.beginPath(); g.moveTo(s * c * 0.05, y + n * 0.052); g.lineTo(s * (c * 0.05 + l), y + n * 0.052 + l * 0.7); g.stroke(); } }
     if (closed) {
       g.strokeStyle = ink; g.lineWidth = 0.0085; g.beginPath();
       if (mood === 'senang') g.ellipse(0, -0.016, 0.043, 0.032, 0, 0.35, Math.PI - 0.35); else g.ellipse(0, 0.012, 0.043, 0.03, 0, Math.PI + 0.3, -0.3);
@@ -54,6 +63,10 @@ export function drawFace(o: Outfit, mood: Mood, eyes: Eyes, look = 0) {
     const x0 = s * 0.052, x1 = s * 0.142, mx = (x0 + x1) / 2, my = (inY + outY) / 2 + arch;
     g.fillStyle = o.hair; g.strokeStyle = o.hair; g.lineWidth = 0.006; g.beginPath(); g.moveTo(x0, inY - 0.005); g.quadraticCurveTo(mx, my + 0.012, x1, outY); g.quadraticCurveTo(mx, my - 0.02, x0, inY - 0.005); g.fill(); g.stroke();
   }
+  if (o.lines) { // garis senyum dan kerut mata
+    g.strokeStyle = '#8a4a3066'; g.lineWidth = 0.0035;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 0.052, 0.95); g.quadraticCurveTo(s * 0.078, 0.93, s * 0.074, 0.9); g.stroke(); g.beginPath(); g.moveTo(s * 0.06, 0.95); g.quadraticCurveTo(s * 0.1, 0.932, s * 0.135, 0.948); g.stroke(); }
+  }
   // mulut
   const lip = '#8c3a2c', open = (w: number, top: number, bottom: number, y: number) => {
     const m = new Path2D(); m.moveTo(-w, y); m.quadraticCurveTo(0, y + top, w, y); m.bezierCurveTo(w * 0.8, y + bottom, -w * 0.8, y + bottom, -w, y); m.closePath();
@@ -62,11 +75,13 @@ export function drawFace(o: Outfit, mood: Mood, eyes: Eyes, look = 0) {
     g.fillStyle = '#fffaf2'; g.beginPath(); g.ellipse(0, y + top * 0.5 + 0.004, w * 0.86, 0.0125, 0, 0, 7); g.fill(); g.restore();
     g.strokeStyle = lip; g.lineWidth = 0.004; g.stroke(m);
   };
-  if (mood === 'biasa') open(0.039, -0.014, -0.036, 0.908);
+  if (mood === 'biasa' && o.smirk) { g.strokeStyle = lip; g.lineWidth = 0.006; g.beginPath(); g.moveTo(-0.046, 0.9); g.quadraticCurveTo(0.006, 0.872, 0.05, 0.908); g.stroke(); }
+  else if (mood === 'biasa') open(0.039, -0.014, -0.036, 0.908);
   else if (mood === 'senang') open(0.054, -0.014, -0.066, 0.914);
   else if (mood === 'kaget') open(0.034, 0.034, -0.05, 0.89);
   else { g.strokeStyle = lip; g.lineWidth = 0.0055; g.beginPath(); g.moveTo(-0.03, 0.884); g.quadraticCurveTo(0, 0.902, 0.03, 0.884); g.stroke(); }
-  return texture(c);
+  if (o.moustache) { g.fillStyle = o.hair; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0.932); g.quadraticCurveTo(s * 0.03, 0.944, s * 0.062, 0.906); g.quadraticCurveTo(s * 0.034, 0.914, 0, 0.912); g.fill(); } }
+  g.restore();
 }
 
 /** Atlas depan (kiri) dan belakang (kanan). Kotak UV sama dengan budi.py. */
@@ -79,7 +94,7 @@ function atlas(x0: number, x1: number, z0: number, z1: number, paint: (g: Canvas
   }
   return texture(c);
 }
-const shade = (hex: string, m: number) => '#' + new THREE.Color(hex).multiplyScalar(m).getHexString();
+export const shade = (hex: string, m: number) => '#' + new THREE.Color(hex).multiplyScalar(m).getHexString();
 
 export const drawShirt = (o: Outfit) => atlas(-0.26, 0.26, 0.45, 0.82, (g, front) => {
   g.fillStyle = o.body; g.fillRect(-1, 0, 2, 2);

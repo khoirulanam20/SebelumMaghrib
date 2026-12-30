@@ -5,20 +5,22 @@ import { buildWorld } from '../world/world';
 import { pointBlocked, resolveCircle } from '../world/collision';
 import { FISHING, MALL, PLACES, walkHeight, terrainHeight, type P2 } from '../world/layout';
 import { Player, wrap } from '../actors/player';
-import { Character, part, type Look, type Pose } from '../actors/character';
+import { part, type Look, type Pose } from '../actors/character';
+import { Villager } from '../actors/villager';
+import { WARGA } from '../actors/warga';
 import { Traffic } from '../actors/vehicles';
 import { Hud } from '../ui/hud';
-import { Ball, Chickens, Crabs, Fishes } from './activities';
+import { Ball, Cats, Chickens, Crabs, Fishes } from './activities';
 import { Sky } from './sky';
 import { HOME_BY, NEED, PRICE, Q, QUESTS, newState, refresh, rupiah } from './state';
 
 interface Spot { x: number; z: number; r: number; label: () => string | null; use: () => void }
-interface Npc { c: Character; x: number; z: number; yaw: number; pose: Pose; path?: P2[]; i: number; wait: number }
+interface Npc { c: Villager; x: number; z: number; yaw: number; pose: Pose; path?: P2[]; i: number; wait: number }
 const GAME_MIN_PER_SEC = 1;
 
 export class Game {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(52, 1, 0.12, 1400);
-  s = newState(); input: Input; hud: Hud; player: Player; world; sky: Sky; ball: Ball; crabs: Crabs; fishes: Fishes; chickens: Chickens; traffic: Traffic;
+  s = newState(); input: Input; hud: Hud; player: Player; world; sky: Sky; ball: Ball; crabs: Crabs; fishes: Fishes; chickens: Chickens; cats: Cats; traffic: Traffic;
   private npcs: Npc[] = []; private spots: Spot[] = []; private t = 0; private camDist = 5; private marker = new THREE.Group(); private honkT = 0; private warned = false; private busyPose: Pose | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -27,6 +29,7 @@ export class Game {
     this.player = new Player(this.scene);
     this.traffic = new Traffic(this.scene); this.crabs = new Crabs(this.scene); this.fishes = new Fishes(this.scene);
     this.chickens = new Chickens(this.scene, [[-30, -34.5], [2, -56], [20, -38], [-66, -34]]);
+    this.cats = new Cats(this.scene, [[-24.6, -38.2], [-3.4, -28.6]]);
     this.ball = new Ball(this.scene, (east) => this.goal(east));
     this.hud = new Hud(() => this.hud.toast('Temui Ibu di depan rumah', 3.5));
     const cone = part(this.marker, new THREE.ConeGeometry(0.28, 0.5, 4), 0xf7c93e, 0, 0, 0); cone.rotation.x = Math.PI; cone.castShadow = false; this.scene.add(this.marker);
@@ -34,24 +37,24 @@ export class Game {
   }
 
   private npc(look: Look, at: P2, yaw: number, pose: Pose = 'diam', path?: P2[]) {
-    const n: Npc = { c: new Character(look), x: at.x, z: at.z, yaw, pose, path, i: 0, wait: 0 };
+    const n: Npc = { c: new Villager(look), x: at.x, z: at.z, yaw, pose, path, i: 0, wait: 0 };
     this.scene.add(n.c.root); this.npcs.push(n); return n;
   }
   private setupNpcs() {
-    const sk = [0xc98a5c, 0xe0a877, 0xb97a4e];
-    this.npc({ skin: sk[1], hair: 0x2c1d1c, shirt: 0xe88fa8, pants: 0x9b4f7c, style: 'kerudung', skirt: true, adult: true }, PLACES.ibu, 0);
-    this.npc({ skin: sk[0], hair: 0x2c1d1c, shirt: 0xf49b42, pants: 0x4f7f77, style: 'bob', skirt: true, adult: true }, { x: -5, z: -12 }, 0);
-    this.npc({ skin: sk[2], hair: 0x1f1716, shirt: 0xe0382f, pants: 0xf4f4f4, style: 'cepak' }, PLACES.udin, 0.2);
-    this.npc({ skin: sk[1], hair: 0x33201c, shirt: 0xb58be0, pants: 0xe9698a, style: 'kuncir', skirt: true }, PLACES.siti, -2.2, 'masak');
-    this.npc({ skin: sk[0], hair: 0x2c1d1c, shirt: 0x2466ab, pants: 0x333a55, style: 'topi', adult: true }, { x: 244, z: -51 }, 0);
-    this.npc({ skin: sk[2], hair: 0x8d8d92, shirt: 0xf7f0dc, pants: 0x6b4c3a, style: 'cepak', adult: true }, { x: -31, z: 5.6 }, 2.8);
-    this.npc({ skin: sk[1], hair: 0x2c1d1c, shirt: 0x58b368, pants: 0x33456f, style: 'pendek' }, { x: -20, z: -6.9 }, 0.3);
+    const W = WARGA;
+    this.npc(W.ibu, PLACES.ibu, 0);
+    this.npc(W.warung, { x: -5, z: -12 }, 0);
+    this.npc(W.udin, PLACES.udin, 0.2);
+    this.npc(W.siti, PLACES.siti, -2.2, 'masak');
+    this.npc(W.toko, { x: 244, z: -51 }, 0);
+    this.npc(W.pakrt, { x: -31, z: 5.6 }, 2.8);
+    this.npc(W.anakRental, { x: -20, z: -6.9 }, 0.3);
     const walk = (look: Look, path: P2[]) => this.npc(look, path[0], 0, 'jalan', path);
-    walk({ skin: sk[0], hair: 0x2c1d1c, shirt: 0x7fa7e0, pants: 0x4a4a55, style: 'pendek', adult: true }, [{ x: -70, z: -33.4 }, { x: 40, z: -33.4 }]);
-    walk({ skin: sk[1], hair: 0x2c1d1c, shirt: 0x5bb8a5, pants: 0x35707a, style: 'kerudung', skirt: true, adult: true }, [{ x: 10.8, z: -56 }, { x: 10.8, z: -35 }, { x: -39, z: -35 }, { x: -39, z: -8 }]);
-    walk({ skin: sk[2], hair: 0x2c1d1c, shirt: 0xf4c542, pants: 0xc0392b, style: 'topi' }, [{ x: -50, z: 38 }, { x: -44, z: 60 }, { x: -30, z: 64 }]);
-    walk({ skin: sk[0], hair: 0x2c1d1c, shirt: 0xffffff, pants: 0x39405c, style: 'pendek', adult: true }, [{ x: 210, z: -5.2 }, { x: 292, z: -5.2 }]);
-    walk({ skin: sk[1], hair: 0x5b3422, shirt: 0xf07aa2, pants: 0x4b5a9b, style: 'bob', skirt: true, adult: true }, [{ x: 262, z: -16 }, { x: 256, z: -32 }, { x: 272, z: -48 }, { x: 276, z: -28 }]);
+    walk(W.bapak, [{ x: -70, z: -33.4 }, { x: 40, z: -33.4 }]);
+    walk(W.ibuPasar, [{ x: 10.8, z: -56 }, { x: 10.8, z: -35 }, { x: -39, z: -35 }, { x: -39, z: -8 }]);
+    walk(W.anakBola, [{ x: -50, z: 38 }, { x: -44, z: 60 }, { x: -30, z: 64 }]);
+    walk(W.orangKota, [{ x: 210, z: -5.2 }, { x: 292, z: -5.2 }]);
+    walk(W.ibuKota, [{ x: 262, z: -16 }, { x: 256, z: -32 }, { x: 272, z: -48 }, { x: 276, z: -28 }]);
   }
 
   private setupSpots() {
@@ -170,7 +173,7 @@ export class Game {
     if (this.busyPose) p.char.update(dt, this.busyPose);
     this.honkT -= dt; if (this.traffic.update(dt, p.pos) && this.honkT < 0) { this.honkT = 2; sfx.honk(); }
     resolveCircle(p.pos, 0.3);
-    this.ball.update(dt, p); this.crabs.update(dt, p); this.fishes.update(dt, this.t); this.chickens.update(dt, p, this.t); this.world.update(dt);
+    this.ball.update(dt, p); this.crabs.update(dt, p); this.fishes.update(dt, this.t); this.chickens.update(dt, p, this.t); this.cats.update(dt, p, this.t); this.world.update(dt);
     this.updateNpcs(dt);
     this.interact(free);
     const target = QUESTS[s.quest].at(s);
@@ -213,7 +216,7 @@ export class Game {
       if (d < 3.2 && pose !== 'jalan') want = Math.atan2(dx, dz);
       const r = n.c.root; r.rotation.y += wrap(want - r.rotation.y) * Math.min(1, dt * 7);
       r.position.set(n.x, walkHeight(n.x, n.z), n.z);
-      r.visible = d < 110; if (r.visible) n.c.update(dt, pose, 1.4);
+      r.visible = d < 110; n.c.detail(d); if (r.visible) n.c.update(dt, pose, 1.4);
       if (d < 0.5 && d > 0.01) { p.x += (dx / d) * (0.5 - d); p.z += (dz / d) * (0.5 - d); }
     }
   }

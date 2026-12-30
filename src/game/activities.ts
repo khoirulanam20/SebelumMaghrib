@@ -1,15 +1,17 @@
 import * as THREE from 'three';
 import { part } from '../actors/character';
-import type { Player } from '../actors/player';
+import { wrap, type Player } from '../actors/player';
 import { FIELD, PADDIES, CELL, PADDY_FLOOR, RIVER_WATER, isFallow, riverX, walkHeight } from '../world/layout';
 import { resolveCircle } from '../world/collision';
-import { Character } from '../actors/character';
+import { Villager } from '../actors/villager';
+import { WARGA } from '../actors/warga';
+import { Critter } from '../actors/critter';
 import { sfx } from '../core/audio';
 
 export class Ball {
   pos = new THREE.Vector3(FIELD.x, 0.17, FIELD.z); private vel = new THREE.Vector3(); private cool = 0; private rest = 0;
   private mesh: THREE.Group;
-  keeper = new Character({ skin: 0xb97a4e, hair: 0x1f1716, shirt: 0x58b368, pants: 0x333a55, style: 'cepak' });
+  keeper = new Villager(WARGA.kiper);
   private kz = FIELD.z;
   constructor(scene: THREE.Scene, private onGoal: (east: boolean) => void) {
     this.mesh = new THREE.Group();
@@ -30,7 +32,7 @@ export class Ball {
     // kiper cuma menjaga gawang timur
     const kx = FIELD.x + FIELD.hw - 0.9, tz = Math.max(FIELD.z - 2.1, Math.min(FIELD.z + 2.1, this.pos.z)), mv = Math.max(-1.1 * dt, Math.min(1.1 * dt, tz - this.kz));
     this.kz += mv;
-    this.keeper.root.position.set(kx, 0, this.kz); this.keeper.root.rotation.y = -Math.PI / 2; this.keeper.update(dt, Math.abs(mv) > 0.004 ? 'jalan' : 'diam', 1.7);
+    this.keeper.root.position.set(kx, 0, this.kz); this.keeper.root.rotation.y = -Math.PI / 2; this.keeper.detail(Math.hypot(kx - p.pos.x, this.kz - p.pos.z)); this.keeper.update(dt, Math.abs(mv) > 0.004 ? 'jalan' : 'diam', 1.7);
     if (Math.hypot(this.pos.x - kx, this.pos.z - this.kz) < 0.42 && this.pos.y < 1.1 && this.vel.x > 0) { this.vel.x *= -0.5; this.vel.z += (Math.random() - 0.5) * 4; sfx.kick(); }
 
     const px = this.pos.x;
@@ -108,26 +110,53 @@ export class Fishes {
 }
 
 export class Chickens {
-  private list: { g: THREE.Group; head: THREE.Object3D; dir: number; t: number; hx: number; hz: number }[] = [];
+  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; peck: number }[] = [];
   constructor(scene: THREE.Scene, spots: [number, number][]) {
     for (const [hx, hz] of spots) for (let i = 0; i < 2; i++) {
-      const g = new THREE.Group(), c = i ? 0xffffff : 0xb5622e;
-      part(g, new THREE.SphereGeometry(0.17, 12, 10), c, 0, 0.27, 0).scale.set(0.85, 0.9, 1.2);
-      part(g, new THREE.ConeGeometry(0.1, 0.25, 6), i ? 0xe6e2da : 0x2f4a40, 0, 0.38, -0.22).rotation.x = -0.9;
-      const head = new THREE.Group(); head.position.set(0, 0.45, 0.17); g.add(head);
-      part(head, new THREE.SphereGeometry(0.085, 10, 8), c); part(head, new THREE.ConeGeometry(0.03, 0.08, 5), 0xf2a62e, 0, 0, 0.1, false).rotation.x = Math.PI / 2; part(head, new THREE.SphereGeometry(0.04, 8, 6), 0xd9382e, 0, 0.09, 0, false);
-      for (const s of [-1, 1]) part(g, new THREE.CylinderGeometry(0.013, 0.013, 0.16, 4), 0xf2a62e, s * 0.06, 0.08, 0, false);
-      g.position.set(hx + i, 0, hz); scene.add(g); this.list.push({ g, head, dir: i * 3, t: 0, hx, hz });
+      const c = new Critter(i ? 'babon' : 'jago'), g = c.root;
+      g.position.set(hx + i, 0, hz); scene.add(g); this.list.push({ c, g, dir: i * 3, t: 0, hx, hz, peck: 0 });
     }
   }
   update(dt: number, p: Player, t: number) {
     for (const c of this.list) {
-      const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z; let v = 0;
-      if (Math.hypot(dx, dz) < 1.9) { c.dir = Math.atan2(dx, dz); v = 3.4; c.t = 1; }
+      const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz); let v = 0;
+      if (d < 1.9) { c.dir = Math.atan2(dx, dz); v = 3.4; c.t = 1; }
       else { c.t -= dt; if (c.t < 0) { c.t = 2 + Math.random() * 3; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 4 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; } if (c.t < 1.2) v = 0.6; }
       q.x += Math.sin(c.dir) * v * dt; q.z += Math.cos(c.dir) * v * dt; resolveCircle(q, 0.2);
-      c.g.rotation.y = c.dir; q.y = v > 2 ? Math.abs(Math.sin(t * 18)) * 0.13 : 0;
-      c.head.rotation.x = v ? 0 : Math.max(0, Math.sin(t * 5 + c.hx)) * 1; c.head.position.y = v ? 0.45 : 0.45 - Math.max(0, Math.sin(t * 5 + c.hx)) * 0.22;
+      c.g.rotation.y += wrap(c.dir - c.g.rotation.y) * Math.min(1, dt * 9); q.y = walkHeight(q.x, q.z) + (v > 2 ? Math.abs(Math.sin(t * 18)) * 0.13 : 0);
+      if (!c.c.near(d)) continue;
+      // mematuk saat diam, mengangguk saat berjalan
+      const want = v ? 0 : Math.max(0, Math.sin(t * 5 + c.hx + c.g.id)); c.peck += (want - c.peck) * Math.min(1, dt * 14);
+      const step = Math.sin(t * (v > 2 ? 26 : 9) + c.hx) * (v ? (v > 2 ? 0.8 : 0.45) : 0);
+      c.c.j.badan.set(c.peck * 0.42 + (v > 2 ? 0.12 : 0)); c.c.j.kepala.set(c.peck * 1.15 + (v ? Math.sin(t * 18 + c.hx) * 0.1 : 0));
+      c.c.j.kakiL.set(step - c.peck * 0.42); c.c.j.kakiR.set(-step - c.peck * 0.42);
+    }
+  }
+}
+
+/** Kucing kampung: duduk, jalan-jalan pendek, dan kabur kalau didekati sambil lari. */
+export class Cats {
+  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; sit: number; walk: number; phase: number }[] = [];
+  constructor(scene: THREE.Scene, spots: [number, number][]) {
+    spots.forEach(([hx, hz], i) => {
+      const c = new Critter('kucing'), g = c.root; g.position.set(hx, 0, hz); scene.add(g);
+      this.list.push({ c, g, dir: i * 2, t: 4 + i * 3, hx, hz, sit: 1, walk: 0, phase: 0 });
+    });
+  }
+  update(dt: number, p: Player, t: number) {
+    for (const c of this.list) {
+      const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz), scared = d < 2.6 && p.speed > 4.6; let v = 0;
+      if (scared) { c.dir = Math.atan2(dx, dz); c.t = 0.9; }
+      c.t -= dt;
+      if (c.t < 0) { c.t = 7 + Math.random() * 6; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 2.5 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; }
+      if (scared) v = 4; else if (c.t < 2) v = 0.7;
+      q.x += Math.sin(c.dir) * v * dt; q.z += Math.cos(c.dir) * v * dt; resolveCircle(q, 0.2); q.y = walkHeight(q.x, q.z);
+      const watch = !v && d < 3 ? wrap(Math.atan2(-dx, -dz) - c.g.rotation.y) : 0;
+      if (Math.abs(watch) > 1.1) c.dir = Math.atan2(-dx, -dz);
+      c.g.rotation.y += wrap(c.dir - c.g.rotation.y) * Math.min(1, dt * 6);
+      if (!c.c.near(d)) continue;
+      const ease = (a: number, b: number) => a + (b - a) * Math.min(1, dt * 6); c.sit = ease(c.sit, v ? 0 : 1); c.walk = ease(c.walk, v ? 1 : 0); c.phase += dt * (6 + v * 5);
+      c.c.cat(c.sit, c.walk, c.phase, t, Math.max(-0.9, Math.min(0.9, watch)));
     }
   }
 }

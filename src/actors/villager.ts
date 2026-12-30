@@ -1,0 +1,186 @@
+import * as THREE from 'three';
+import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
+import { model } from '../core/assets';
+import { soft } from '../core/materials';
+import type { Look, Pose } from './character';
+import { Joint, Rig } from './rig';
+import { canvas, paintFace, shade, texture, type Mood } from './wardrobe';
+
+// Warga dirakit dari bagian di warga.glb jadi SATU mesh dengan satu tekstur, supaya tiap orang cukup satu draw call.
+// Menambah bagian baru (misalnya kacamata untuk Raka): buat mesh-nya di warga.py, lalu sebut namanya di `Look.extras`.
+
+/** Kotak di atlas 1024 x 1024: enam wajah di atas, baju dan bawahan di bawahnya, sisanya putih polos. */
+const SIZE = 1024, CELL = 340, FACE_ROWS = 2;
+type Box = [x: number, y: number, w: number, h: number];
+const SHIRT: Box = [0, 684, 680, 240], BOTTOM: Box = [686, 684, 338, 338], HAIR: Box = [0, 930, 400, 92], PLAIN: Box = [600, 970, 1, 1];
+/** Rok dibungkus keliling badan; ujung kanan kotaknya mengulang bagian kiri supaya sambungannya tidak terlihat. */
+const WRAP = 1.12;
+
+interface Part { name: string; color?: number; second?: number; box?: Box; wrap?: boolean; skin?: boolean }
+const WHITE = 0xffffff, HAIR_PART = { pendek: 'pendek', bob: 'bob', kuncir: 'kuncir', cepak: 'cepak', topi: 'cepak', kerudung: 'kerudung' } as const;
+
+function partsOf(l: Look): Part[] {
+  const list: Part[] = [{ name: l.style === 'kerudung' ? 'wajah' : 'kepala', skin: true, box: [0, 0, CELL, CELL] }], body = l.adult ? 'dewasa' : 'anak';
+  if (l.style === 'kerudung') list.push({ name: 'kerudung', color: l.veil ?? l.shirt });
+  else if (l.style === 'pendek' || l.style === 'bob') list.push({ name: HAIR_PART[l.style], box: HAIR }, { name: 'alas_rambut', color: l.hair });
+  else list.push({ name: HAIR_PART[l.style], color: l.hair });
+  if (l.style === 'topi' && !l.extras?.some((e) => e.part.startsWith('topi'))) list.push({ name: 'topi', color: 0xc8402f, second: 0xa8301f });
+  for (const e of l.extras ?? []) list.push({ name: e.part, color: e.color, second: e.second });
+  const feet = l.feet ?? 0x6b4a35;
+  if (body === 'anak') list.push({ name: 'anak_kulit', color: l.skin, skin: true }, { name: 'anak_kaus', box: SHIRT }, l.skirt ? { name: 'anak_rok', box: BOTTOM, wrap: true } : { name: 'anak_celana', box: BOTTOM },
+    l.shoes ? { name: 'anak_sepatu', color: feet, second: 0xf4efe6 } : { name: 'anak_sandal', color: feet });
+  else {
+    list.push({ name: 'dewasa_lengan', color: l.skin, skin: true }, { name: 'dewasa_kaki', color: l.skin, skin: true }, { name: 'dewasa_sandal', color: feet });
+    list.push({ name: l.skirt ? 'blus' : 'kemeja', box: SHIRT }, l.skirt ? { name: 'rok_panjang', box: BOTTOM, wrap: true } : { name: 'celana_panjang', box: BOTTOM });
+    if (l.sleeves ?? l.style === 'kerudung') list.push({ name: 'lengan_panjang', color: l.shirt });
+  }
+  return list;
+}
+
+// ---------- merakit mesh ----------
+interface Source { meshes: Map<string, THREE.SkinnedMesh>; hips: Record<'anak' | 'dewasa', THREE.Object3D> }
+let source: Source | null = null;
+function load(): Source {
+  if (source) return source;
+  const g = model('warga'), meshes = new Map<string, THREE.SkinnedMesh>();
+  g.traverse((n) => { if ((n as THREE.SkinnedMesh).isSkinnedMesh) meshes.set(n.name, n as THREE.SkinnedMesh); });
+  return (source = { meshes, hips: { anak: g.getObjectByName('pinggul')!, dewasa: g.getObjectByName('pinggul2')! } });
+}
+/** Kepala dibuat di ruang anak. Untuk orang dewasa dikecilkan terhadap sendi leher (SKALA_KEPALA di dewasa.py). */
+const HEAD_SCALE = 0.88;
+const jointAt = (s: THREE.Skeleton, name: string) => new THREE.Vector3().setFromMatrixPosition(s.boneInverses[s.bones.findIndex((b) => b.name === name)].clone().invert());
+
+function assemble(parts: Part[], skeleton: THREE.Skeleton, adult: boolean) {
+  const { meshes } = load(), list = parts.map((p) => { const m = meshes.get(p.name); if (!m) throw new Error(`Bagian "${p.name}" tidak ada di warga.glb`); return { p, m, g: m.geometry }; });
+  const n = list.reduce((a, q) => a + q.g.attributes.position.count, 0), ni = list.reduce((a, q) => a + q.g.index!.count, 0);
+  const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), uv = new Uint16Array(n * 2), col = new Uint16Array(n * 4), ji = new Uint8Array(n * 4), jw = new Uint8Array(n * 4), hi = new Uint32Array(ni);
+  const slot = new Map(skeleton.bones.map((b, i) => [b.name, i])), neck = adult ? jointAt(skeleton, 'leher') : null;
+  const a = new THREE.Color(), b = new THREE.Color(); let v = 0, f = 0;
+  for (const { p, m, g } of list) {
+    const { position: P, normal: N, uv: T, color: C, skinIndex: J, skinWeight: W } = g.attributes, bones = m.skeleton.bones.map((q) => slot.get(q.name.replace('2', ''))!);
+    const child = !m.skeleton.bones[0].name.endsWith('2'), from = adult && child ? jointAt(m.skeleton, 'leher') : null;
+    const [x, y, w, h] = p.box ?? PLAIN; a.set(p.box ? WHITE : p.color!); b.set(p.second ?? p.color ?? WHITE); // di memori warna sudah linear
+    for (let i = 0; i < P.count; i++) {
+      const k = v + i, q = [P.getX(i), P.getY(i), P.getZ(i)];
+      if (from && neck) { q[0] = (q[0] - from.x) * HEAD_SCALE + neck.x; q[1] = (q[1] - from.y) * HEAD_SCALE + neck.y; q[2] = (q[2] - from.z) * HEAD_SCALE + neck.z; }
+      pos.set(q, k * 3); nor.set([N.getX(i) * 127, N.getY(i) * 127, N.getZ(i) * 127], k * 4);
+      let s = 0.5, t = 0.5; if (p.box && T) { s = T.getX(i) * 2.5 - 0.5; t = T.getY(i) * 2.5 - 0.5; if (p.wrap) s /= WRAP; } // lihat hemat.py
+      uv.set([((x + s * w) / SIZE) * 65535, ((y + t * h) / SIZE) * 65535].map((u) => Math.max(0, Math.min(65535, u))), k * 2);
+      const mix = C.getW(i), c = (u: number, base: 'r' | 'g' | 'b') => Math.min(65535, u * (b[base] + (a[base] - b[base]) * mix) * 65535);
+      col.set([c(C.getX(i), 'r'), c(C.getY(i), 'g'), c(C.getZ(i), 'b'), p.skin ? 65535 : 0], k * 4);
+      ji.set([bones[J.getX(i)], bones[J.getY(i)], bones[J.getZ(i)], bones[J.getW(i)]], k * 4);
+      jw.set([W.getX(i) * 255, W.getY(i) * 255, W.getZ(i) * 255, W.getW(i) * 255].map(Math.round), k * 4);
+    }
+    for (let i = 0; i < g.index!.count; i++) hi[f++] = v + g.index!.getX(i);
+    v += P.count;
+  }
+  const g = new THREE.BufferGeometry(), set = (k: string, d: THREE.TypedArray, size: number, norm = false) => g.setAttribute(k, new THREE.BufferAttribute(d, size, norm));
+  set('position', pos, 3); set('normal', nor, 4, true); set('uv', uv, 2, true); set('color', col, 4, true); set('skinIndex', ji, 4); set('skinWeight', jw, 4, true);
+  // versi sederhana di belakang indeks yang sama: dipakai untuk bayangan dan dari jauh
+  const [low] = MeshoptSimplifier.simplify(hi, pos, 3, Math.floor((ni * LOW) / 3) * 3, 0.03, []);
+  const idx = new Uint16Array(ni + low.length); idx.set(hi); idx.set(low, ni);
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); return { g, full: ni, low: low.length };
+}
+/** Bagian segitiga yang disisakan di versi sederhana, dan jarak mulai dipakainya. */
+const LOW = 0.24, FAR = 12;
+await MeshoptSimplifier.ready;
+
+// ---------- tekstur ----------
+const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
+/** Sel wajah berurutan: lurus, lirik kiri, lirik kanan, berkedip, senang, kaget. */
+const CELLS = (m: Mood): [Mood, 'buka' | 'tutup', number][] => [[m, 'buka', 0], [m, 'buka', -1], [m, 'buka', 1], [m, 'tutup', 0], ['senang', 'buka', 0], ['kaget', 'buka', 0]];
+
+function star(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.5 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath();
+}
+function flower(g: CanvasRenderingContext2D, x: number, y: number, r: number, petal: string, heart: string) {
+  g.fillStyle = petal; for (let i = 0; i < 5; i++) { const a = (i * Math.PI * 2) / 5 - Math.PI / 2; g.beginPath(); g.arc(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.46, 0, 7); g.fill(); }
+  g.fillStyle = heart; g.beginPath(); g.arc(x, y, r * 0.34, 0, 7); g.fill();
+}
+/** Motif kain. Ukuran dalam piksel atlas. */
+function pattern(g: CanvasRenderingContext2D, [x, y, w, h]: Box, kind: Look['print'], ink: string) {
+  g.fillStyle = g.strokeStyle = ink;
+  if (kind === 'garis') { g.lineWidth = 3; for (let i = 8; i < w; i += 17) { g.beginPath(); g.moveTo(x + i, y); g.lineTo(x + i, y + h); g.stroke(); } }
+  if (kind === 'kotak') { g.globalAlpha = 0.5; for (let i = 0; i < w; i += 30) g.fillRect(x + i, y, 11, h); for (let i = 0; i < h; i += 30) g.fillRect(x, y + i, w, 11); g.globalAlpha = 1; }
+  if (kind === 'bunga') for (let j = 0, r = 0; j < h + 20; j += 27, r++) for (let i = r % 2 ? 0 : 17; i < w + 10; i += 34) flower(g, x + i, y + j, 9, ink, '#fff3cf');
+  if (kind === 'batik') for (let j = 0, r = 0; j < h + 20; j += 20, r++) for (let i = r % 2 ? 0 : 17; i < w + 20; i += 34) {
+    g.lineWidth = 2.2; g.beginPath(); g.moveTo(x + i, y + j - 12); g.quadraticCurveTo(x + i + 13, y + j, x + i, y + j + 12); g.quadraticCurveTo(x + i - 13, y + j, x + i, y + j - 12); g.stroke();
+    g.beginPath(); g.arc(x + i, y + j, 2.6, 0, 7); g.fill();
+  }
+}
+
+function atlas(l: Look) {
+  const [c, g] = canvas(SIZE, SIZE), skin = hex(l.skin), hair = hex(l.hair), shirt = hex(l.shirt), pants = hex(l.pants);
+  const face = { skin, hair, eye: l.adult ? 0.84 : l.face?.smirk ? 0.94 : 1, ...l.face };
+  g.fillStyle = skin; g.fillRect(0, 0, SIZE, CELL * FACE_ROWS + 3);
+  CELLS(l.face?.mood ?? 'biasa').forEach(([m, eyes, look], i) => paintFace(g, (i % 3) * CELL, Math.floor(i / 3) * CELL, CELL, face, m, eyes, look));
+  g.fillStyle = '#fff'; g.fillRect(0, SHIRT[1] - 1, SIZE, SIZE);
+  const inBox = (b: Box, color: string, paint: () => void) => { g.save(); g.beginPath(); g.rect(b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6); g.clip(); g.fillStyle = color; g.fillRect(b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6); paint(); g.restore(); };
+
+  const [sx, sy, sw] = SHIRT, mid = sx + sw / 4, ink = l.printColor === undefined ? shade(shirt, 0.7) : hex(l.printColor), seam = shade(shirt, 0.72);
+  inBox(SHIRT, shirt, () => {
+    if (l.print === 'bintang') { g.fillStyle = ink; g.strokeStyle = shade(ink, 0.75); g.lineWidth = 2.5; star(g, mid, sy + 132, 42); g.fill(); g.stroke(); }
+    else if (l.print === 'nomor') { g.fillStyle = ink; g.font = '800 104px "Baloo 2", sans-serif'; g.textAlign = 'center'; g.fillText('1', mid, sy + 172); g.save(); g.translate(mid + sw / 2, 0); g.scale(-1, 1); g.fillText('1', 0, sy + 172); g.restore(); } // sisi belakang tercermin
+    else pattern(g, SHIRT, l.print, ink);
+    g.strokeStyle = seam; g.lineWidth = 1.8; const line = (x0: number, y0: number, x1: number, y1: number) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+    if (!l.adult) for (const m of [mid, mid + sw / 2]) line(m - 130, sy + 219, m + 130, sy + 219); // kelim bawah
+    else for (const m of [mid, mid + sw / 2]) line(m - 90, sy + (l.skirt ? 214 : 222), m + 90, sy + (l.skirt ? 214 : 222));
+    if (l.adult && !l.skirt) { // belahan kancing dan saku kemeja
+      line(mid - 6, sy + 24, mid - 6, sy + 240); line(mid + 6, sy + 24, mid + 6, sy + 240);
+      for (let i = 0; i < 5; i++) { g.fillStyle = '#fff9ec'; g.beginPath(); g.arc(mid, sy + 58 + i * 36, 3.6, 0, 7); g.fill(); g.stroke(); }
+      g.strokeRect(mid + 24, sy + 74, 38, 40); line(mid + 24, sy + 83, mid + 62, sy + 83);
+    }
+  });
+  const [bx, by, bw, bh] = BOTTOM, low = shade(pants, 0.66);
+  inBox(BOTTOM, pants, () => {
+    if (l.skirtPrint) pattern(g, BOTTOM, l.skirtPrint, l.skirtColor === undefined ? low : hex(l.skirtColor));
+    g.strokeStyle = low; g.lineWidth = 2; const line = (...p: number[]) => { g.beginPath(); g.moveTo(bx + p[0] * bw, by + p[1] * bh); for (let i = 2; i < p.length; i += 2) g.lineTo(bx + p[i] * bw, by + p[i + 1] * bh); g.stroke(); };
+    if (l.skirt) { line(0, 0.93, 1, 0.93); if (!l.adult) { line(0, 0.13, 1, 0.13); const f = 0.5 / WRAP; line(f, 0.13, f, 0.93); line(f - 0.1, 0.13, f - 0.13, 0.3, f - 0.19, 0.34); line(f + 0.1, 0.13, f + 0.13, 0.3, f + 0.19, 0.34); g.fillStyle = '#c9b58a'; g.fillRect(bx + f * bw - 9, by + 0.045 * bh, 18, 20); } }
+    else if (!l.adult) { line(0, 0.81, 1, 0.81); line(0.25, 0.07, 0.25, 0.53); line(0.75, 0.07, 0.75, 0.53); }
+    else { line(0.25, 0.03, 0.25, 0.3); line(0.75, 0.03, 0.75, 0.3); line(0, 0.95, 1, 0.95); for (const m of [0.25, 0.75]) for (const s of [-1, 1]) line(m + s * 0.09, 0.32, m + s * 0.1, 0.93); }
+  });
+  inBox(HAIR, hair, () => {
+    const q = g.createLinearGradient(0, HAIR[1] + HAIR[3], 0, HAIR[1]); for (const [t, a] of [[0, 0], [0.3, 0.02], [0.52, 0.13], [0.72, 0.03], [1, 0]]) q.addColorStop(t, `rgba(255,214,186,${a})`);
+    g.fillStyle = q; g.fillRect(...HAIR);
+  });
+  return texture(c);
+}
+
+/** Bahan warga: wajah berganti lewat geseran UV, dan kulit (alfa warna titik) diberi sedikit merah seperti Budi. */
+function material(map: THREE.Texture, cell: THREE.Vector2) {
+  const m = soft({ map, vertexColors: true, shadowSide: THREE.FrontSide, emissive: 0x2a0d05 });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uCell = { value: cell };
+    s.vertexShader = 'uniform vec2 uCell;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\nif (vMapUv.y < ${((CELL * FACE_ROWS) / SIZE).toFixed(4)}) vMapUv += uCell;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.a;');
+  };
+  m.customProgramCacheKey = () => 'warga'; return m;
+}
+
+/** Warga kampung, anak maupun dewasa. Cara pakainya sama dengan `Kid`. */
+export class Villager extends Rig {
+  readonly mesh: THREE.SkinnedMesh; private cell = new THREE.Vector2(); private far = false;
+  constructor(look: Look) {
+    super();
+    const adult = !!look.adult, src = load(), hips = src.hips[adult ? 'dewasa' : 'anak'].clone(true), any = src.meshes.get(adult ? 'dewasa_kaki' : 'kepala')!.skeleton;
+    const bones = any.bones.map((b) => hips.getObjectByName(b.name) as THREE.Bone ?? (hips as THREE.Bone)), skeleton = new THREE.Skeleton(bones, any.boneInverses);
+    for (const b of bones) b.name = b.name.replace('2', '');
+    const { g, full, low } = assemble(partsOf(look), skeleton, adult);
+    this.mesh = new THREE.SkinnedMesh(g, material(atlas(look), this.cell));
+    this.mesh.onBeforeShadow = () => g.setDrawRange(full, low);
+    this.mesh.onAfterShadow = this.mesh.onBeforeRender = () => (this.far ? g.setDrawRange(full, low) : g.setDrawRange(0, full));
+    this.body.add(hips, this.mesh); this.root.updateMatrixWorld(true); this.mesh.bind(skeleton, new THREE.Matrix4());
+    for (const b of bones) this.j[b.name] = new Joint(b, this.root);
+    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, adult ? 0.86 : 0.66, 0), adult ? 1.15 : 0.95); // supaya tidak dihitung ulang dari tulang
+    if (look.skirt) { this.stride = adult ? 0.62 : 0.85; this.armOut = adult ? 0.1 : 0.12; }
+    if (look.size) this.root.scale.setScalar(look.size);
+  }
+  /** Hemat gambar menurut jarak ke pemain. */
+  detail(d: number) { this.far = d > FAR; this.mesh.castShadow = d < 40; }
+  update(dt: number, pose: Pose, speed = 0) {
+    this.move(dt, pose, speed); const { t } = this;
+    const i = t % 3.4 < 0.12 ? 3 : pose === 'masak' ? 4 : pose === 'udara' ? 5 : pose === 'diam' ? [0, 0, 1, 0, 2][Math.floor(t / 1.7) % 5] : 0;
+    this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE);
+  }
+}

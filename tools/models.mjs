@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 const base = 'C:/Program Files/Blender Foundation';
 const found = existsSync(base) ? readdirSync(base).sort().reverse().map((d) => join(base, d, 'blender.exe')).find(existsSync) : null;
 const blender = process.env.BLENDER ?? found ?? 'blender';
-const skip = new Set(['bentuk', 'bangunan', 'tempat']);
+const skip = new Set(['bentuk', 'bangunan', 'tempat', 'anak', 'dewasa', 'hemat']);
 const names = process.argv[2] ? [process.argv[2]] : readdirSync('tools/blender').filter((f) => f.endsWith('.py')).map((f) => f.slice(0, -3)).filter((f) => !skip.has(f));
 for (const n of names) {
   console.log(`> ${n}`);
