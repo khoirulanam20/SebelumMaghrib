@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { part } from '../actors/character';
 import { wrap, type Player } from '../actors/player';
-import { FIELD, PADDIES, CELL, PADDY_FLOOR, RIVER_WATER, isFallow, riverX, walkHeight } from '../world/layout';
+import { FIELD, PADDY_FLOOR, PETAK_KEPITING, RIVER_WATER, paddyCell, riverX, walkHeight, type P2 } from '../world/layout';
 import { resolveCircle } from '../world/collision';
 import { Villager } from '../actors/villager';
 import { WARGA } from '../actors/warga';
@@ -53,12 +53,12 @@ export class Ball {
   }
 }
 
-interface Crab { g: THREE.Group; x0: number; z0: number; dir: number; t: number; gone: number; legs: THREE.Object3D[] }
+interface Crab { g: THREE.Group; i: number; j: number; titik: P2[]; dir: number; t: number; gone: number; legs: THREE.Object3D[] }
 export class Crabs {
   list: Crab[] = [];
   constructor(scene: THREE.Scene) {
-    const p = PADDIES[0];
-    for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) if (isFallow(i, j)) for (let k = 0; k < 2; k++) {
+    // dua kepiting di tiap petak berair tanpa padi
+    for (const petak of PETAK_KEPITING) for (let k = 0; k < 2; k++) {
       const g = new THREE.Group(), c = 0xe0592f, legs: THREE.Object3D[] = [];
       const body = part(g, new THREE.SphereGeometry(0.17, 14, 10), c, 0, 0.17, 0); body.scale.set(1.25, 0.6, 0.9);
       for (const s of [-1, 1]) {
@@ -66,11 +66,11 @@ export class Crabs {
         for (let q = 0; q < 3; q++) { const l = part(g, new THREE.CapsuleGeometry(0.018, 0.15, 3, 6), c, s * 0.24, 0.1, -0.08 + q * 0.08, false); l.rotation.z = s * 0.9; legs.push(l); }
       }
       g.scale.setScalar(1.15); scene.add(g);
-      const cr: Crab = { g, x0: p.x0 + i * CELL + 2.5, z0: p.z0 + j * CELL + 2.5, dir: Math.random() * 6.28, t: 0, gone: 0, legs };
+      const cr: Crab = { g, i: petak.i, j: petak.j, titik: petak.titik, dir: Math.random() * 6.28, t: 0, gone: 0, legs };
       this.place(cr); this.list.push(cr);
     }
   }
-  private place(c: Crab) { c.g.position.set(c.x0 + Math.random() * 10, PADDY_FLOOR + 0.08, c.z0 + Math.random() * 10); }
+  private place(c: Crab) { const q = c.titik[Math.floor(Math.random() * c.titik.length)]; c.g.position.set(q.x, PADDY_FLOOR + 0.08, q.z); }
   near(p: THREE.Vector3) { return this.list.find((c) => !c.gone && Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z) < 1.25) ?? null; }
   take(c: Crab) { c.gone = 25; c.g.visible = false; }
   update(dt: number, p: Player) {
@@ -81,7 +81,9 @@ export class Crabs {
       // lari bikin kepiting kabur; jalan pelan bisa mendekat
       if (d < 6 && p.speed > 2.9) { c.dir = Math.atan2(dx, dz); v = 3; } else if (d < 2.2) { c.dir = Math.atan2(dx, dz) + 0.7; v = 0.9; }
       else { c.t -= dt; if (c.t < 0) { c.t = 1 + Math.random() * 3; c.dir = Math.random() * 6.28; } if (c.t < 1) v = 0.6; }
-      q.x = Math.max(c.x0, Math.min(c.x0 + 10, q.x + Math.sin(c.dir) * v * dt)); q.z = Math.max(c.z0, Math.min(c.z0 + 10, q.z + Math.cos(c.dir) * v * dt));
+      // tetap di dasar petaknya sendiri; kalau menabrak pematang, ganti arah
+      const nx = q.x + Math.sin(c.dir) * v * dt, nz = q.z + Math.cos(c.dir) * v * dt, sel = paddyCell(nx, nz);
+      if (sel && sel.i === c.i && sel.j === c.j && sel.depth > 0.85) { q.x = nx; q.z = nz; } else { c.dir += 2 + Math.random() * 2; c.t = 1; }
       c.g.rotation.y = c.dir + Math.PI / 2; // kepiting jalan menyamping
       if (v) c.legs.forEach((l, i) => (l.rotation.x = Math.sin(performance.now() * 0.02 * (0.5 + v) + i * 1.7) * 0.4));
     }

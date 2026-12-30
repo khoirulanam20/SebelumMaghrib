@@ -4,7 +4,7 @@ import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
 import { kampung } from './gang';
-import { jalan, simpang } from './jalan';
+import { balok, jalan, pita, simpang } from './jalan';
 
 const wind = { value: 0 };
 const noise = (x: number, z: number) => Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11 + Math.sin(x * 0.07));
@@ -23,6 +23,7 @@ function terrain() {
     const rd = Math.abs(x - L.riverX(z));
     if (rd < 9.5) c.copy(sand).lerp(mud, Math.min(1, -y / 1.2));
     else if (pc) c.copy(pc.depth > 0.5 ? mud : dike);
+    else if (y < -0.03) c.copy(sand).lerp(mud, Math.min(1, -y / 0.5));
     else if (x > L.CITY_X) c.copy(city);
     else if (Math.abs(x - L.FIELD.x) < L.FIELD.hw + 1.5 && Math.abs(z - L.FIELD.z) < L.FIELD.hd + 1.5) c.copy(noise(x * 2.1, z * 2.4) > 0.55 ? yard : field);
     else if (L.halamanUmum(x, z, 0.4 + noise(x * 5, z * 5) * 0.6)) c.copy(yard);
@@ -111,6 +112,26 @@ export function buildWorld(scene: THREE.Scene) {
   for (const p of L.PADDIES) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(p.nx * L.CELL, p.nz * L.CELL).rotateX(-Math.PI / 2), pw);
     m.position.set(p.x0 + (p.nx * L.CELL) / 2 + 0.5, L.PADDY_WATER, p.z0 + (p.nz * L.CELL) / 2 + 0.5); scene.add(m);
+  }
+  // air di hamparan sawah kampung: satu lembar per hamparan, pematangnya menyembul dari tanah
+  for (const h of L.HAMPARAN) {
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(h.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2), pw);
+    m.position.y = L.PADDY_WATER; scene.add(m);
+  }
+  // saluran irigasi: air mengalir di parit, pintu air di pangkalnya, gorong-gorong di bawah jalan
+  const S = L.SALURAN;
+  for (let s = 0; s < S.panjang; s += 30) scene.add(new THREE.Mesh(pita(S, s, Math.min(S.panjang, s + 30), 1.5, [[-1.5, L.SALURAN_AIR], [1.5, L.SALURAN_AIR]], () => [0, 0]), pw));
+  const pa = L.padaJalan(S, 9);
+  b.at(pa.x, 0, pa.z, pa.rot, () => {
+    for (const s of [-1, 1]) { b.box(0.45, 3, 0.6, s * 1.45, -0.7, 0, 0xb9b6ad); b.collide(0.45, 0.6, s * 1.45, 0, 2.3); }
+    b.box(3.5, 0.32, 0.7, 0, 2.2, 0, 0xa9a69d); b.box(2.5, 1.5, 0.1, 0, -0.6, 0, 0x4f6f8a); b.collide(2.5, 0.2, 0, 0, 0.9);
+    b.cyl(0.035, 0.035, 2, 0, 0.9, 0, 0x55585c, 6); b.add(new THREE.TorusGeometry(0.32, 0.04, 6, 14).rotateX(Math.PI / 2), 0xb33a2e, 0, 2.95, 0);
+  });
+  let diBawahJalan = false;
+  for (let s = 0; s <= S.panjang; s += 0.25) {
+    const q = L.padaJalan(S, s), bawah = L.tepiJalan(q.x, q.z) < 0.7;
+    if (bawah !== diBawahJalan) { const m = L.padaJalan(S, s + (bawah ? -0.35 : 0.1)); balok(b, m, 3.6, 0.95, 0.35, -0.55); b.at(m.x, 0, m.z, m.rot, () => b.box(1.5, 0.5, 0.37, 0, -0.5, 0, 0x2b2d30)); }
+    diBawahJalan = bawah;
   }
 
   // jalan
@@ -204,6 +225,7 @@ export function buildWorld(scene: THREE.Scene) {
   const free = (x: number, z: number, m: number) => {
     if (L.inYard(x, z) || L.inGutter(x, z) || L.paddyCell(x, z) || Math.abs(x - L.riverX(z)) < 9.5 || x > L.CITY_X - 2) return false;
     if (Math.abs(x - F.x) < F.hw + 3 && Math.abs(z - F.z) < F.hd + 3) return false;
+    if (L.keSaluran(x, z) < 2 + m) return false;
     if (L.tepiJalan(x, z) < m + 0.4 || L.ROADS.some((s) => Math.abs(x - s.x) < s.w / 2 + m && Math.abs(z - s.z) < s.d / 2 + m)) return false;
     if (Object.values(L.PLACES).some((q) => Math.hypot(q.x - x, q.z - z) < 3 + m)) return false;
     return !colliders.some((c) => Math.abs(x - c.x) < c.hw + m + 0.8 && Math.abs(z - c.z) < c.hd + m + 0.8);
@@ -220,9 +242,16 @@ export function buildWorld(scene: THREE.Scene) {
   scatter(scene, tuft(5, 0.34, 0.035, 0.16), grass, [0x86b24f, 0xa3c263, 0x6f9c48], 0.25);
 
   const rice: typeof grass = [], gold: typeof grass = [];
+  // sawah kampung: padi mengikuti petak, petak kepiting dibiarkan berair saja
+  for (const h of L.HAMPARAN) {
+    const xs = h.map((q) => q[0]), zs = h.map((q) => q[1]);
+    for (let x = Math.max(L.TERRAIN.minX, Math.min(...xs)); x <= Math.max(...xs); x += 1.1) for (let z = Math.max(L.TERRAIN.minZ, Math.min(...zs)); z <= Math.min(L.TERRAIN.maxZ, Math.max(...zs)); z += 1.1) {
+      const px = x + r() * 0.3, pz = z + r() * 0.3, c = L.paddyCell(px, pz); if (!c || c.k > 99 || c.kosong || c.depth < 0.9) continue;
+      ((c.i * 2 + c.j + c.k) % 5 === 0 ? gold : rice).push([px, L.PADDY_FLOOR, pz, 1 + r() * 0.35]);
+    }
+  }
   L.PADDIES.forEach((p, k) => {
     for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) {
-      if (isDry(k, i, j)) continue;
       const out = (i * 2 + j + k) % 5 === 0 ? gold : rice;
       for (let u = 2; u <= 13; u += 0.85) for (let v = 2; v <= 13; v += 0.85) out.push([p.x0 + i * L.CELL + u + r() * 0.15, L.PADDY_FLOOR, p.z0 + j * L.CELL + v + r() * 0.15, 0.85 + r() * 0.3]);
     }
@@ -255,5 +284,3 @@ export function buildWorld(scene: THREE.Scene) {
     },
   };
 }
-/** Petak tanpa padi. Hanya sawah dekat kampung (indeks 0) yang punya kepiting. */
-const isDry = (k: number, i: number, j: number) => k === 0 && L.isFallow(i, j);

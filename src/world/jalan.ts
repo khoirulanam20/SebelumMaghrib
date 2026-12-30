@@ -8,7 +8,7 @@ type Titik = [sisi: number, y: number];
  * Pita yang mengikuti jalan dari s0 sampai s1. `profil` = penampang melintang sebagai titik (sisi, y).
  * Muka yang terlihat: sisi bertambah untuk muka atas, y bertambah untuk muka yang menghadap ke kiri jalan.
  */
-function pita(j: Jalur, s0: number, s1: number, langkah: number, profil: Titik[], uv: (s: number, sisi: number, keliling: number) => [number, number], warna: (s: number, k: number) => number = () => 1) {
+export function pita(j: Jalur, s0: number, s1: number, langkah: number, profil: Titik[], uv: (s: number, sisi: number, keliling: number) => [number, number], warna: (s: number, k: number) => number = () => 1) {
   const n = Math.max(1, Math.round((s1 - s0) / langkah)), pos: number[] = [], nor: number[] = [], tex: number[] = [], col: number[] = [];
   const kel = [0]; for (let k = 1; k < profil.length; k++) kel.push(kel[k - 1] + Math.hypot(profil[k][0] - profil[k - 1][0], profil[k][1] - profil[k - 1][1]));
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3(), nrm = new THREE.Vector3();
@@ -42,7 +42,7 @@ function tekstur(b: Builder, bahan: string, j: Jalur, s0: number, s1: number, la
   potong(s0, s1, (a, c, x, z) => b.shape(pita(j, a, c, langkah, profil, uv, warna), bahan, x, z), j);
 }
 /** Balok semen bertekstur, memanjang searah jalan. */
-function balok(b: Builder, p: { x: number; z: number; rot: number }, lebar: number, tinggi: number, panjang: number, y: number, terang = 1) {
+export function balok(b: Builder, p: { x: number; z: number; rot: number }, lebar: number, tinggi: number, panjang: number, y: number, terang = 1) {
   const g = new THREE.BoxGeometry(lebar, tinggi, panjang).toNonIndexed(), n = g.attributes.position.count;
   g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(terang), 3));
   g.applyMatrix4(new THREE.Matrix4().makeRotationY(p.rot).setPosition(p.x, y + tinggi / 2, p.z));

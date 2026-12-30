@@ -107,7 +107,10 @@ export class Hud {
     const r = (x: number, z: number, w: number, d: number, f: string) => { g.fillStyle = f; g.fillRect(x - w / 2, z - d / 2, w, d); };
     r(110, 0, 600, 400, '#86c653'); r(L.CITY_X + 100, 0, 200, 400, '#d3cfc4');
     g.strokeStyle = '#4bb7d8'; g.lineWidth = 13; g.beginPath(); for (let z = -130; z <= 130; z += 4) g.lineTo(L.riverX(z), z); g.stroke();
-    for (const p of L.PADDIES) for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) r(p.x0 + i * 14 + 7.5, p.z0 + j * 14 + 7.5, 12.6, 12.6, p.x0 < 50 && L.isFallow(i, j) ? '#8fc9c9' : '#c5dc58');
+    for (const p of L.PADDIES) for (let i = 0; i < p.nx; i++) for (let j = 0; j < p.nz; j++) r(p.x0 + i * 14 + 7.5, p.z0 + j * 14 + 7.5, 12.6, 12.6, '#c5dc58');
+    g.fillStyle = '#c5dc58'; for (const h of L.HAMPARAN) { g.beginPath(); h.forEach(([x, z]) => g.lineTo(x, z)); g.fill(); }
+    g.fillStyle = '#8fc9c9'; for (const q of L.PETAK_KEPITING) for (const t of q.titik) g.fillRect(t.x - 0.5, t.z - 0.5, 1, 1);
+    g.strokeStyle = '#4bb7d8'; g.lineWidth = 2; g.beginPath(); L.SALURAN.x.forEach((x, i) => g.lineTo(x, L.SALURAN.z[i])); g.stroke();
     r(L.FIELD.x, L.FIELD.z, 54, 38, '#b5d971');
     g.lineCap = g.lineJoin = 'round';
     for (const j of [...L.JALUR].sort((a, b) => L.TINGGI_JALAN[a.jenis] - L.TINGGI_JALAN[b.jenis])) {
