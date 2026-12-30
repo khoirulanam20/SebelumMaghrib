@@ -7,7 +7,7 @@ import * as P from './props';
 import { kampung } from './gang';
 import { BAHU, balok, jalan, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
-import { gapura, pusat } from './pusat';
+import { batang, gapura, pusat } from './pusat';
 import * as V from './tumbuhan';
 
 const wind = { value: 0 };
@@ -258,7 +258,11 @@ export function buildWorld(scene: THREE.Scene) {
     if (tepi.some((t) => L.tertutup(t.x, t.z, 1.2) || simpang(L.MELATI, t.x, t.z, 0.6))) continue;
     b.at(q.x, 0, q.z, q.rot, () => {
       for (const o of [-3.3, 3.3]) { b.cyl(0.05, 0.035, 4.2, o, 0, 0, 0xc9a84e, 6); b.collide(0.2, 0.2, o, 0, 4.2); }
-      for (let i = 0; i < 12; i++) { const y = 4.05 - Math.sin((i / 11) * 3.14) * 0.5; b.add(new THREE.ConeGeometry(0.17, 0.35, 3), flags[(i + k * 2) % 5], -3.02 + i * 0.55, y, 0, [Math.PI, 0, 0], [1, 1, 0.2]); if (i) b.box(0.56, 0.015, 0.015, -3.02 + (i - 0.5) * 0.55, y + 0.19, 0, 0x33373c); }
+      // satu tali yang melendut dari tiang ke tiang; benderanya dijahit di tali dan miring mengikutinya
+      const tali = (x: number) => 4.08 - 0.5 * (1 - (x / 3.3) ** 2);
+      for (let i = 0; i < 24; i++) { const x0 = -3.3 + i * 0.275, x1 = x0 + 0.275; batang(b, [x0, tali(x0), 0], [x1, tali(x1), 0], 0.012, 0x4a4038, 5); }
+      for (const o of [-3.3, 3.3]) b.cyl(0.062, 0.062, 0.07, o, 4.045, 0, 0x4a4038, 8);
+      for (let i = 0; i < 12; i++) { const x = -3.025 + i * 0.55; b.add(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-0.18, 0.01), new THREE.Vector2(0, -0.36), new THREE.Vector2(0.18, 0.01)]), { depth: 0.012, bevelEnabled: false }).translate(0, 0, -0.006), flags[(i + k * 2) % 5], x, tali(x), 0, [Math.sin(i * 2.3 + k) * 0.16, 0, Math.atan(x / 10.89)]); }
     });
   }
 
