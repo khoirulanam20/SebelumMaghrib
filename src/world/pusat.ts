@@ -77,10 +77,52 @@ function gedung(b: Builder, t: L.Tapak, g: Gaya) {
   });
   return { G, y0, H, w, z0, z1, zc, zt: t.d / 2 - 0.22, teras };
 }
-const tiangBendera = (b: Builder, x: number, z: number, h = 7) => {
-  b.cyl(0.06, 0.045, h, x, 0, z, 0xe5e8eb, 6); b.box(0.5, 0.3, 0.5, x, 0, z, 0xbdb7aa); b.collide(0.3, 0.3, x, z, 3);
-  b.box(1.5, 0.48, 0.03, x + 0.8, h - 0.6, z, 0xe5322d); b.box(1.5, 0.48, 0.03, x + 0.8, h - 1.08, z, 0xffffff);
+/** Batang bulat dari titik a ke titik c. */
+const batang = (b: Builder, a: V3, c: V3, r: number, warna: number, seg = 6) => {
+  const d = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()));
+  b.add(new THREE.CylinderGeometry(r, r, d.length(), seg), warna, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2, [e.x, e.y, e.z]);
 };
+/** Tiang bendera: umpak dua tingkat, kuncup kuningan, tali, dan Merah Putih yang berkibar. */
+const tiangBendera = (b: Builder, x: number, z: number, h = 7) => {
+  b.box(0.7, 0.18, 0.7, x, 0, z, 0xa9a396); b.box(0.46, 0.2, 0.46, x, 0.18, z, 0xbdb7aa); b.collide(0.45, 0.45, x, z, 3);
+  b.cyl(0.055, 0.04, h, x, 0.3, z, 0xe5e8eb, 8); b.blob(0.09, x, h + 0.37, z, 0xe3b13e);
+  batang(b, [x + 0.075, 1.25, z], [x + 0.075, h + 0.2, z], 0.008, 0xd8d2c4, 4); b.box(0.13, 0.04, 0.04, x + 0.07, 1.22, z, 0x6b6f75);
+  for (const [k, warna] of [[0, 0xd9322d], [1, 0xf7f4ee]] as const) {
+    const g = new THREE.BoxGeometry(1.5, 0.5, 0.016, 14, 3, 1), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      // kain melambai makin lebar ke ujung dan sedikit terkulai
+      const u = (p.getX(i) + 0.75) / 1.5, v = p.getY(i) - k * 0.5;
+      p.setXYZ(i, p.getX(i) - u * u * 0.09, p.getY(i) - u * u * 0.17 + Math.sin(u * 5) * 0.02, p.getZ(i) + Math.sin(u * 7.5 + v * 1.3) * 0.1 * u);
+    }
+    g.computeVertexNormals();
+    b.add(g, warna, x + 0.81, h - k * 0.5, z);
+  }
+};
+/** Gapura kampung: dua pilar bercat merah putih dengan umpak dan kemuncak, balok berpapan nama, dan atap genteng kecil. */
+export function gapura(b: Builder, x: number, z: number, rot: number) {
+  const G = new Gedung(b, { x, z, rot } as L.Tapak), merah = W(0xd9453c), krem = W(0xf6ecd4), putih = W(0xfbf7ee);
+  for (const s of [-1, 1]) {
+    const px = s * 2.7;
+    G.kotak('semen', 1.3, 0.3, 1.3, px, 0, 0); G.kotak('plester', 1.12, 0.14, 1.12, px, 0.3, 0, putih);
+    G.kotak('plester', 0.95, 1.5, 0.95, px, 0.44, 0, merah); G.kotak('plester', 1.06, 0.12, 1.06, px, 1.94, 0, putih);
+    G.kotak('plester', 0.9, 2.3, 0.9, px, 2.06, 0, krem); G.kotak('plester', 1.12, 0.14, 1.12, px, 4.36, 0, merah);
+    G.kotak('plester', 0.9, 0.95, 0.9, px, 4.5, 0, krem); G.kotak('plester', 1.16, 0.14, 1.16, px, 5.45, 0, putih);
+    G.di(() => {
+      b.cyl(0.66, 0.03, 0.6, px, 5.59, 0, 0xd9453c, 4, [0, Math.PI / 4, 0]); b.blob(0.13, px, 6.28, 0, 0xe3b13e);
+      // garis bata timbul di badan pilar
+      for (const y of [2.6, 3.2, 3.8]) for (const q of [-1, 1]) b.box(0.6, 0.05, 0.02, px, y, q * 0.46, 0xe9dcc0);
+      b.collide(1.1, 1.1, px, 0, 4.6);
+    });
+  }
+  G.kotak('plester', 4.5, 0.86, 0.5, 0, 4.5, 0, merah, 1.5);
+  G.di(() => {
+    for (const y of [4.42, 5.36]) b.box(4.5, 0.08, 0.6, 0, y, 0, 0xfbf7ee);
+    for (const q of [1, -1]) b.sign('DIRGAHAYU RI · GANG MELATI', 4.3, 0.56, 0, 4.93, q * 0.26, '#d9453c', '#ffffff', q > 0 ? 0 : Math.PI);
+    // lampu gantung di bawah balok
+    for (const s of [-1.2, 1.2]) { b.box(0.02, 0.3, 0.02, s, 4.12, 0, 0x3b3d42); b.cyl(0.07, 0.11, 0.2, s, 3.94, 0, 0x3b3d42, 6); b.light(0.12, 0.14, 0.12, s, 3.82, 0, 0xffd68a, 'lampu'); }
+  });
+  G.atap(5.3, 1.15, 0.42, 4.5, 5.44, 0, 0xc8603a, 1.2);
+}
 const bangku = (b: Builder, x: number, y: number, z: number, w = 1.6, c = 0x8a5a35) => { b.box(w, 0.07, 0.36, x, y + 0.4, z, c); for (const s of [-1, 1]) b.box(0.07, 0.4, 0.32, x + s * (w / 2 - 0.12), y, z, c); };
 /** Titik bebas di depan bangunan: tidak di jalan, tidak di bangunan lain. */
 const bebas = (t: L.Tapak, u: number, v: number, m = 0.6) => { const p = L.diTapak(t, u, v); return L.tepiJalan(p.x, p.z) > m && !L.tertutup(p.x, p.z, m, t) && L.keSaluran(p.x, p.z) > 2 + m; };
@@ -124,14 +166,32 @@ export function pusat(b: Builder) {
       const warna = [0xe8534f, 0xf4c542, 0x58b368, 0x3f8fd9, 0xf08fb0];
       for (let i = 0; i < 9; i++) b.box(0.5, 0.5, 0.03, -k.w / 2 + 0.6 + i * ((k.w - 1.2) / 8), k.y0 + 0.1 + (i % 2) * 0.12, k.z1 + 0.05, warna[i % 5], [0, 0, 0.78]);
       const zh = t.d / 2 + 2.4;
-      if (bebas(t, -2.2, zh, 1)) { // ayunan
-        const x = -2.2; for (const s of [-1.1, 1.1]) for (const q of [-0.5, 0.5]) b.box(0.08, 2.1, 0.08, x + s, 0, zh + q, 0x3f8fd9, [q * 0.5, 0, 0]);
-        b.box(2.4, 0.08, 0.08, x, 2, zh, 0xe8534f); for (const s of [-0.5, 0.5]) { b.box(0.02, 1.5, 0.02, x + s - 0.18, 0.5, zh, 0x55585c); b.box(0.02, 1.5, 0.02, x + s + 0.18, 0.5, zh, 0x55585c); b.box(0.45, 0.04, 0.2, x + s, 0.48, zh, 0xf4c542); }
-        b.collide(0.2, 1.2, x - 1.1, zh, 2); b.collide(0.2, 1.2, x + 1.1, zh, 2);
+      if (bebas(t, -2.2, zh, 1)) { // ayunan: rangka pipa berbentuk A, rantai, dan dua dudukan
+        const x = -2.2, H = 2.15;
+        for (const s of [-1.25, 1.25]) {
+          for (const q of [-0.75, 0.75]) { batang(b, [x + s, H, zh], [x + s * 1.08, 0, zh + q], 0.045, s < 0 ? 0x3f8fd9 : 0xe8534f, 7); b.cyl(0.07, 0.07, 0.05, x + s * 1.08, 0, zh + q, 0x6b6f75, 7); }
+          batang(b, [x + s * 1.05, 0.8, zh - 0.47], [x + s * 1.05, 0.8, zh + 0.47], 0.03, 0xf4c542, 6);
+        }
+        batang(b, [x - 1.33, H, zh], [x + 1.33, H, zh], 0.05, 0xf4c542, 8);
+        [-0.55, 0.55].forEach((s, i) => {
+          for (const d of [-0.2, 0.2]) { batang(b, [x + s + d, H, zh], [x + s + d, 0.5, zh], 0.012, 0x7b8087, 4); b.cyl(0.03, 0.03, 0.05, x + s + d, H - 0.07, zh, 0x55585c, 6); }
+          b.box(0.5, 0.045, 0.22, x + s, 0.46, zh, [0xe8534f, 0x58b368][i]); b.box(0.5, 0.012, 0.23, x + s, 0.45, zh, 0x3b3d42);
+        });
+        b.collide(0.25, 1.6, x - 1.3, zh, 2); b.collide(0.25, 1.6, x + 1.3, zh, 2);
       }
-      if (bebas(t, 2.2, zh, 1)) { // perosotan
-        const x = 2.2; b.box(0.9, 1.3, 0.9, x, 0, zh - 0.9, 0x58b368); b.box(0.7, 0.06, 2.4, x, 0.62, zh + 0.6, 0xf4c542, [0.52, 0, 0]); for (const s of [-0.38, 0.38]) b.box(0.05, 0.2, 2.4, x + s, 0.68, zh + 0.6, 0xe8534f, [0.52, 0, 0]);
-        b.collide(0.9, 0.9, x, zh - 0.9, 1.3); b.collide(0.8, 2, x, zh + 0.6, 0.7);
+      if (bebas(t, 2.2, zh, 1)) { // perosotan: menara beratap, tangga, dan papan luncur melengkung
+        const x = 2.2, Hp = 1.3, zp = zh - 0.9;
+        for (const s of [-0.4, 0.4]) { for (const q of [-0.4, 0.4]) batang(b, [x + s, 0, zp + q], [x + s, Hp + 0.78, zp + q], 0.04, 0x3f8fd9, 7); batang(b, [x + s, Hp + 0.5, zp - 0.4], [x + s, Hp + 0.5, zp + 0.4], 0.028, 0xe8534f, 6); }
+        b.box(0.9, 0.06, 0.9, x, Hp - 0.06, zp, 0xf4c542); b.roof(1.15, 1.15, 0.42, 0, x, Hp + 0.78, zp, 0xe8534f);
+        for (const s of [-0.3, 0.3]) batang(b, [x + s, 0, zp - 1.05], [x + s, Hp + 0.3, zp - 0.42], 0.03, 0x58b368, 6);
+        for (let i = 1; i <= 4; i++) { const f = (Hp * i) / 5, zz = zp - 1.05 + (0.63 * f) / (Hp + 0.3); batang(b, [x - 0.3, f, zz], [x + 0.3, f, zz], 0.024, 0xf4c542, 6); }
+        const lintas = (f: number): [number, number] => [zp + 0.45 + f * 2.5, 0.2 + (Hp - 0.2) * Math.pow(1 - f, 1.7)];
+        for (let i = 0; i < 7; i++) {
+          const [z0, y0] = lintas(i / 7), [z1, y1] = lintas((i + 1) / 7), len = Math.hypot(z1 - z0, y1 - y0) + 0.03, a = Math.atan2(y0 - y1, z1 - z0), cz = (z0 + z1) / 2, cy = (y0 + y1) / 2;
+          b.box(0.62, 0.04, len, x, cy - 0.02, cz, 0xf4c542, [a, 0, 0]); for (const s of [-0.33, 0.33]) b.box(0.05, 0.2, len, x + s, cy - 0.02, cz, 0xe8534f, [a, 0, 0]);
+        }
+        const [zt, yt] = lintas(0.45); for (const s of [-0.3, 0.3]) batang(b, [x + s, 0, zt], [x + s, yt, zt], 0.03, 0x3f8fd9, 6);
+        b.collide(0.95, 0.95, x, zp, 2.2); b.collide(0.8, 2.5, x, zp + 1.7, 0.7);
       }
     });
   }
@@ -177,7 +237,17 @@ export function pusat(b: Builder) {
     const t = P.engkong, k = gedung(b, t, { dinding: 'kayu', cat: [0.72, 0.62, 0.52], lis: 0x4a3324, pintu: 0x3d2a1c, papan: 'MAHMUD', bg: '#4a3324', fg: '#d9c9a0', teras: 2.3, atap: 0x8a5a42, atapTinggi: 2.5 });
     k.G.di(() => {
       // kursi goyang, lampu minyak, dan sangkar burung
-      const x = -2, z = k.z1 + 1; b.box(0.6, 0.06, 0.55, x, k.y0 + 0.42, z, 0x6b4226); b.box(0.6, 0.75, 0.06, x, k.y0 + 0.42, z - 0.27, 0x6b4226, [-0.18, 0, 0]); for (const s of [-0.27, 0.27]) b.box(0.05, 0.05, 0.95, x + s, k.y0 + 0.02, z, 0x6b4226);
+      const x = -2, z = k.z1 + 1, y = k.y0, kayu = 0x7a4c2b, tua = 0x55331d;
+      for (const s of [-0.29, 0.29]) {
+        // lengkung goyang dari tiga ruas, kaki, sandaran tangan, dan tiang sandaran
+        b.box(0.05, 0.045, 0.5, x + s, y + 0.01, z, tua); b.box(0.05, 0.045, 0.32, x + s, y + 0.05, z + 0.39, tua, [-0.3, 0, 0]); b.box(0.05, 0.045, 0.36, x + s, y + 0.055, z - 0.41, tua, [0.32, 0, 0]);
+        b.box(0.05, 0.4, 0.05, x + s, y + 0.05, z + 0.2, kayu); b.box(0.05, 0.4, 0.05, x + s, y + 0.05, z - 0.22, kayu);
+        b.box(0.05, 0.2, 0.05, x + s, y + 0.47, z + 0.2, kayu); b.box(0.075, 0.035, 0.58, x + s, y + 0.66, z - 0.03, tua);
+        b.box(0.05, 0.8, 0.05, x + s, y + 0.44, z - 0.31, kayu, [-0.2, 0, 0]);
+      }
+      for (let i = 0; i < 5; i++) b.box(0.6, 0.03, 0.09, x, y + 0.44, z - 0.2 + i * 0.105, kayu);
+      for (let i = -2; i <= 2; i++) b.box(0.075, 0.6, 0.025, x + i * 0.105, y + 0.52, z - 0.315, kayu, [-0.2, 0, 0]);
+      b.box(0.66, 0.1, 0.045, x, y + 1.14, z - 0.39, tua, [-0.2, 0, 0]);
       b.cyl(0.07, 0.05, 0.16, 2.6, k.y0 + 2.2, k.zt - 0.3, 0x8d6b2c, 6); b.light(0.07, 0.12, 0.07, 2.6, k.y0 + 2.36, k.zt - 0.3, 0xffc36b, 'api');
       b.cyl(0.2, 0.2, 0.34, 0.9, k.y0 + 2.1, k.zt - 0.2, 0xc9a84e, 8); b.cyl(0.02, 0.2, 0.14, 0.9, k.y0 + 2.44, k.zt - 0.2, 0xc9a84e, 8);
       // pagar bambu yang sudah miring

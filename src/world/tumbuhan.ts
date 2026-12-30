@@ -141,7 +141,7 @@ class Jala {
   }
   /** Gumpalan tak beraturan. Dengan `sel`, permukaannya ditumbuhi lembar daun sehingga tepinya tidak mulus. */
   gumpal(x: number, y: number, z: number, rad: number, sy: number, bawah: V3, atas: V3, seed: number, g = 0.5, detail = 1, setengah = false, sel?: Sel, rapat = 1) {
-    const s = ICO[detail], inti = sel ? 0.8 : 1, v = (i: number) => {
+    const s = ICO[detail], inti = sel ? 0.9 : 1, v = (i: number) => {
       const d: V3 = [s[i], s[i + 1], s[i + 2]], f = inti * (1 + 0.2 * Math.sin(d[0] * 3.1 + seed) * Math.sin(d[1] * 2.7 + seed * 1.3) + 0.12 * Math.sin(d[2] * 4.3 + seed * 0.7));
       return { p: [x + d[0] * rad * f, y + d[1] * rad * f * sy, z + d[2] * rad * f] as V3, n: norm([d[0], d[1] / sy, d[2]]), c: mix(bawah, atas, Math.max(0, Math.min(1, d[1] * 0.62 + 0.5 + 0.12 * Math.sin(d[0] * 5 + seed)))), g: g * (0.6 + 0.4 * d[1]), uv: [(Math.atan2(d[2], d[0]) / 6.2832) * Math.max(1, Math.round(rad * 1.5)) + seed * 0.37, vPita(3, d[1] * 0.5 + 0.5)] };
     };
@@ -280,22 +280,22 @@ export function tree(b: Builder, x: number, z: number, seed: number, s = 1) {
   const r = rng(seed), j = new Jala(), jenis = seed % 4, hue = r() * 0.14 - 0.07, geser = (c: V3): V3 => [c[0] * (1 + hue), c[1], c[2] * (1 - hue)];
   const lean = r() * 0.5 - 0.25, h0 = 2.1 + r() * 0.7;
   j.tabung([[0, -0.1, 0], [0, 0.35, 0], [lean * 0.3, h0 * 0.5, 0], [lean, h0, 0], [lean * 1.3, h0 + 0.9, 0]], 0.46, 0.2, 8, KAYU_GELAP, KAYU);
-  const dahan = (a: number, d: number, y: number) => j.tabung([[lean, h0 * 0.82, 0], [lean + Math.cos(a) * d * 0.5, h0 + (y - h0) * 0.45, Math.sin(a) * d * 0.5], [lean + Math.cos(a) * d, y, Math.sin(a) * d]], 0.15, 0.06, 5, KAYU, KAYU);
+  /** Dahan dari batang ke pusat sebuah gumpalan tajuk, supaya tidak ada tajuk yang melayang. */
+  const dahan = (a: number, d: number, y: number, y0 = h0 * 0.82, tebal = 0.15) => j.tabung([[lean, y0, 0], [lean + Math.cos(a) * d * 0.5, y0 + (y - y0) * 0.55, Math.sin(a) * d * 0.5], [lean + Math.cos(a) * d, y, Math.sin(a) * d]], tebal, tebal * 0.4, 5, KAYU, KAYU);
   if (jenis === 2) {
-    // ketapang: tajuk bertingkat seperti payung
+    // ketapang: tajuk bertingkat seperti payung, batangnya menerus sampai tingkat teratas
+    j.tabung([[lean * 1.3, h0 + 0.8, 0], [lean * 1.15, h0 + 2, 0], [lean, h0 + 3.2, 0]], 0.2, 0.07, 6, KAYU, KAYU);
     for (let k = 0; k < 3; k++) {
       const y = h0 + 0.5 + k * 1.25, rad = 2.5 - k * 0.6;
-      for (let i = 0; i < 3; i++) { const a = i * 2.09 + k + r(); if (!k) dahan(a, rad * 0.45, y); j.gumpal(lean + Math.cos(a) * rad * 0.45, y + r() * 0.2, Math.sin(a) * rad * 0.45, rad * 0.62, 0.36, geser(TUA), geser(k === 2 ? MUDA : SEDANG), seed + i + k * 3, 0.5, 1, false, 'gerombol2', 1.2); }
+      for (let i = 0; i < 3; i++) { const a = i * 2.09 + k + r(), yy = y + r() * 0.2; dahan(a, rad * 0.45, yy, y - 0.45, 0.11 - k * 0.02); j.gumpal(lean + Math.cos(a) * rad * 0.45, yy, Math.sin(a) * rad * 0.45, rad * 0.62, 0.36, geser(TUA), geser(k === 2 ? MUDA : SEDANG), seed + i + k * 3, 0.5, 1, false, 'gerombol2', 1.3); }
     }
   } else if (jenis === 3) {
     // flamboyan: tajuk lebar dan datar, bunganya jingga di atas
-    for (let i = 0; i < 4; i++) dahan(i * 1.57 + r(), 1.5, h0 + 1.1);
-    for (let i = 0; i < 6; i++) { const a = i * 1.05 + r() * 0.5, d = i ? 1.9 : 0; j.gumpal(lean + Math.cos(a) * d, h0 + 1.5 + r() * 0.4, Math.sin(a) * d, 1.45 + r() * 0.3, 0.44, geser(SEDANG), i % 2 ? C(0xd9622f) : geser(MUDA), seed + i, 0.55, 1, false, 'gerombol2', 1.1); }
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + r() * 0.5, d = i ? 1.9 : 0, y = h0 + 1.5 + r() * 0.4; if (i) dahan(a, d * 0.85, y - 0.15); j.gumpal(lean + Math.cos(a) * d, y, Math.sin(a) * d, 1.45 + r() * 0.3, 0.44, geser(SEDANG), i % 2 ? C(0xd9622f) : geser(MUDA), seed + i, 0.55, 1, false, 'gerombol2', 1.2); }
   } else {
     // mangga: tajuk bulat padat
-    for (let i = 0; i < 3; i++) dahan(i * 2.09 + r(), 1.1, h0 + 0.9);
-    j.gumpal(lean, h0 + 1.9, 0, 1.75, 0.82, geser(TUA), geser(SEDANG), seed, 0.5, 1, false, 'gerombol');
-    for (let i = 0; i < 5; i++) { const a = i * 1.26 + r() * 0.6, d = 1.25 + r() * 0.3; j.gumpal(lean + Math.cos(a) * d, h0 + 1.0 + r() * 1.5, Math.sin(a) * d, 1.05 + r() * 0.4, 0.78, geser(TUA), geser(i % 2 ? MUDA : SEDANG), seed + i * 7, 0.55, 1, false, 'gerombol'); }
+    j.gumpal(lean, h0 + 1.9, 0, 1.75, 0.82, geser(TUA), geser(SEDANG), seed, 0.5, 1, false, 'gerombol', 1.15);
+    for (let i = 0; i < 5; i++) { const a = i * 1.26 + r() * 0.6, d = 1.25 + r() * 0.3, y = h0 + 1.0 + r() * 1.5; dahan(a, d * 0.8, y - 0.2); j.gumpal(lean + Math.cos(a) * d, y, Math.sin(a) * d, 1.05 + r() * 0.4, 0.78, geser(TUA), geser(i % 2 ? MUDA : SEDANG), seed + i * 7, 0.55, 1, false, 'gerombol', 1.15); }
   }
   tabrak(tanam(b, j, x, z, r() * 6.28, s), 0.45 * s, 2.4 * s);
 }
