@@ -23,6 +23,7 @@ function house(b: Builder, h: HouseDef, i: number) {
   b.at(h.x, 0, h.z, h.rot, () => {
     const c = h.kind === 'rumah_c', B = h.kind.startsWith('rumah_b');
     b.collide(c ? 6.3 : 6.9, 4.25, 0, -0.93, c ? 5.6 : 3.6);
+    b.occlude(c ? 6 : 6.7, 4.05, 0, -0.93, c ? 5 : 3.1); b.occlude(c ? 6 : 6.7, 1.7, 0, -0.87, c ? 5.8 : 4, c ? 4.9 : 3); // badan, lalu isi atap
     for (const s of [-1, 1]) b.collide(0.3, 0.3, s * 3.3, 2.98, 2.6);
     b.collide(c ? 7 : 8, c ? 2.2 : 2.7, 0, 2.4, c ? 5.2 : 3.4, 2.5); // atap teras atau balkon: hanya menghalangi kamera
     if (c) { b.collide(0.95, 4.6, 3.66, 0.2, 2.7); b.collide(1.3, 0.4, -1.6, 1.65, 0.8); }
@@ -144,6 +145,7 @@ function places(b: Builder) {
   b.at(W.x, 0, W.z, W.rot, () => {
     b.collide(5.6, 3.6, 0, -0.65, 3.6); b.collide(5.9, 1.7, 0, 1.95, 3.4, 2.5);
     b.collide(1.8, 0.4, -1.4, 2.2, 0.6); b.collide(1.3, 0.9, 2.2, 1.85, 0.9); b.collide(0.5, 1.2, 3.05, 0.25, 0.9);
+    // tanpa b.occlude: papan dindingnya bercelah, Bu Tini sedikit terlihat dari belakang
     b.sign('WARUNG BU TINI', 2.8, 0.54, 0, 3.08, 1.19, '#f3e4c0', '#6b3f22');
   });
   b.prop('rental', R.x, 0, R.z, R.rot);
@@ -151,6 +153,7 @@ function places(b: Builder) {
     b.collide(6.4, 0.3, 0, -2.75, 4.2); for (const s of [-1, 1]) { b.collide(1.1, 4.4, s * 2.65, -0.7, 4.2); }
     b.collide(5, 0.9, 0, -2.3, 1.3); b.collide(7.1, 5.8, 0, -0.55, 4.6, 3);
     b.collide(1.7, 0.4, -2, 2.5, 0.7); b.collide(0.7, 0.4, 2.45, 2.45, 1); b.collide(0.4, 1.7, 3.55, 0.3, 0.7);
+    b.occlude(6.2, 0.04, 0, -2.87, 3); for (const s of [-1, 1]) b.occlude(0.04, 4.2, s * 3.17, -0.7, 3);
     b.sign('RENTAL PS JAYA', 4.3, 0.78, 0, 3.95, 2.08, '#f6edd2', '#24548a');
     b.at(2.45, 0.2, 2.45, -0.25, () => b.sign('PS 1000/JAM', 0.5, 0.2, 0, 0.7, 0.03, '#33413a', '#f4ecd2'));
   });
@@ -162,6 +165,7 @@ function places(b: Builder) {
     for (const x of [-4.1, -1.45, 1.45, 4.1]) b.collide(0.3, 0.3, x, 4.1, 3);
     for (const s of [-1, 1]) { b.collide(2.5, 0.16, s * 2.78, 4.1, 1.2); b.collide(0.16, 2.2, s * 4.1, 3, 1.2); }
     b.collide(1.8, 1.8, 5.35, -3.3, 8); b.collide(1, 3.5, -5, -0.9, 1.5); b.collide(1.1, 0.35, -2.7, 4.75, 0.6); b.collide(1.3, 1.6, 3.1, 5.15, 2);
+    b.occlude(7.2, 5.6, 0, -1, 3.6); b.occlude(3.2, 3.2, 0, 0, 5.4, 3.5);
     b.sign('MUSALA AL-IKHLAS', 2.5, 0.34, 0, 3.12, 4.22, '#f3e4c0', '#2f6b45');
   });
 }

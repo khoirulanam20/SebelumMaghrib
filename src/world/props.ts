@@ -81,7 +81,7 @@ export function pole(b: Builder, x: number, z: number) {
 export function school(b: Builder, x: number, z: number, rot: number) {
   b.at(x, 0, z, rot, () => {
     b.box(28, 0.25, 9, 0, 0, 0, 0xcfc5b4);
-    b.box(27, 3.3, 6, 0, 0.2, -1, 0xfdf3d0); b.collide(27, 6, 0, -1, 4);
+    b.box(27, 3.3, 6, 0, 0.2, -1, 0xfdf3d0); b.collide(27, 6, 0, -1, 4); b.occlude(26.8, 5.8, 0, -1, 3.4);
     b.box(27.1, 0.9, 6.1, 0, 0.2, -1, 0xb8443a);
     b.roof(29, 10, 2.4, 25, 0, 3.4, 0, 0xc4552f);
     for (let i = -2; i <= 2; i++) {
@@ -107,7 +107,7 @@ export function halte(b: Builder, x: number, z: number, rot: number, label: stri
 export function building(b: Builder, x: number, z: number, w: number, h: number, d: number, color: number, seed: number) {
   const r = rng(seed);
   b.at(x, 0, z, 0, () => {
-    b.box(w, h, d, 0, 0, 0, color); b.collide(w, d, 0, 0, h);
+    b.box(w, h, d, 0, 0, 0, color); b.collide(w, d, 0, 0, h); b.occlude(w - 0.2, d - 0.2, 0, 0, h - 0.1);
     b.box(w + 0.5, 0.6, d + 0.5, 0, h, 0, 0xe8e4da); b.box(2.5, 1.8, 2.5, w * 0.2, h, 0, 0xb9bec4);
     for (let y = 2; y < h - 2; y += 3.2) {
       for (let q = -w / 2 + 1.7; q < w / 2 - 1; q += 2.6) for (const s of [-1, 1])
@@ -120,7 +120,7 @@ export function building(b: Builder, x: number, z: number, w: number, h: number,
 export function ruko(b: Builder, x: number, z: number, rot: number, name: string, color: number, i: number) {
   b.at(x, 0, z, rot, () => {
     const h = 7 + (i % 3) * 1.4;
-    b.box(7, h, 9, 0, 0, 0, color); b.collide(7, 9, 0, 0, h);
+    b.box(7, h, 9, 0, 0, 0, color); b.collide(7, 9, 0, 0, h); b.occlude(6.8, 8.8, 0, 0, h - 0.1);
     b.box(7.3, 0.5, 9.3, 0, h, 0, 0xf3ead6);
     if (i % 2) { b.box(5.8, 2.7, 0.1, 0, 0.1, 4.5, 0x9aa7b1); for (let k = 0; k < 6; k++) b.box(5.8, 0.05, 0.14, 0, 0.5 + k * 0.4, 4.52, 0x75828d); }
     else { b.light(5.8, 2.6, 0.1, 0, 0.2, 4.5, 0xfff0c2); for (let k = 0; k < 6; k++) b.box(0.6, 1 + (k % 3) * 0.3, 0.12, -2.4 + k * 0.95, 0.2, 4.54, [0xe8534f, 0x3f8fd9, 0x58b368][k % 3]); }
@@ -135,11 +135,11 @@ export function mall(b: Builder, x: number, z: number) {
     const C = 0xf7e6cf, P = 0xe9698a, T = 0x35a7a5;
     b.box(60, 0.08, 36, 0, 0, 0, 0xf1ece0);
     for (let i = -14; i <= 14; i++) for (let j = -8; j <= 8; j++) if ((i + j) % 2 === 0) b.box(2, 0.02, 2, i * 2, 0.075, j * 2, 0xe0c9a8);
-    const wall = (w: number, d: number, px: number, pz: number) => { b.box(w, 9, d, px, 0, pz, C); b.collide(w, d, px, pz, 9); };
+    const wall = (w: number, d: number, px: number, pz: number) => { b.box(w, 9, d, px, 0, pz, C); b.collide(w, d, px, pz, 9); b.occlude(w - 0.2, d - 0.2, px, pz, 8.9); };
     wall(60, 0.6, 0, -18); wall(0.6, 36, -30, 0); wall(0.6, 36, 30, 0);
     wall(23, 0.6, -18.5, 18); wall(23, 0.6, 18.5, 18);
     b.box(14, 3.6, 0.6, 0, 5.4, 18, T);
-    b.box(60.8, 7, 36.8, 0, 9, 0, C);
+    b.box(60.8, 7, 36.8, 0, 9, 0, C); b.occlude(60.6, 36.6, 0, 0, 15.9, 9.1);
     b.box(61, 0.8, 37, 0, 9, 0, P); b.box(61.4, 0.9, 37.4, 0, 16, 0, T);
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
       b.light(4.2, 5, 0.2, s * (10 + i * 5.3), 1.2, 18.3, 0xbfeaf5);

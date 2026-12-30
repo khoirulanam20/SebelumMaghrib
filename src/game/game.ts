@@ -28,7 +28,7 @@ export class Game implements Tuan {
   private npcs: Npc[] = []; private spots: Spot[] = []; private t = 0; private camDist = 5; private marker = new THREE.Group(); private honkT = 0; private warned = false; private busyPose: Pose | null = null;
   private menu: Menu; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
   /** Dunia berhenti selama menu jeda terbuka. */
-  dijeda = false; private mintaJeda = false; private kunciLagi = false;
+  dijeda = false; /** Dimatikan alat ukur supaya tab yang tersembunyi tidak menghentikan pengukuran. */ bisaJeda = true; private mintaJeda = false; private kunciLagi = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.input = new Input(canvas); this.input.yaw = 0.5;
@@ -74,7 +74,7 @@ export class Game implements Tuan {
   }
   private tandaKini() { return `${this.s.quest}/${this.s.day}`; }
   private simpanOtomatis() {
-    if (!this.aman) return; // di tengah dialog atau minigame: simpanan terakhir yang dipakai
+    if (!this.kaleng || !this.aman) return; // di tengah dialog atau minigame: simpanan terakhir yang dipakai
     if (this.simpan()) { this.gagal = false; this.hud.tersimpan(); }
     else if (!this.gagal) { this.gagal = true; this.hud.toast('Progres gagal disimpan. Penyimpanan browser penuh atau diblokir.', 6); }
   }
@@ -215,7 +215,7 @@ export class Game implements Tuan {
     const { s, hud, input, player: p } = this;
     if (this.dijeda) return;
     // layar yang sedang memudar tidak bisa dijeda, jadi permintaannya ditunggu
-    if (hud.started && !hud.busyFade && (this.mintaJeda || input.hit('jeda'))) return this.jeda();
+    if (hud.started && this.bisaJeda && !hud.busyFade && (this.mintaJeda || input.hit('jeda'))) return this.jeda();
     if (hud.started) this.lama += dt;
     this.t += dt;
     // tombol yang menutup dialog tidak boleh sekaligus memicu interaksi baru
