@@ -250,7 +250,7 @@ export function buildWorld(scene: THREE.Scene) {
   const t = L.PLACES.tungku;
   b.box(3, 0.04, 2.2, t.x + 1.8, 0.01, t.z + 0.6, 0x4f7fc0); b.box(2.6, 0.045, 1.8, t.x + 1.8, 0.012, t.z + 0.6, 0xf4c542);
   for (let i = 0; i < 3; i++) b.box(0.36, 0.28, 0.2, t.x + Math.cos(i * 2.1) * 0.34, 0, t.z + Math.sin(i * 2.1) * 0.34, 0xb8553a, [0, -i * 2.1, 0]);
-  b.cyl(0.2, 0.32, 0.26, t.x, 0.28, t.z, 0x3b3d42, 12); b.light(0.25, 0.14, 0.25, t.x, 0.04, t.z, 0xff8a2c);
+  b.cyl(0.2, 0.32, 0.26, t.x, 0.28, t.z, 0x3b3d42, 12); b.light(0.25, 0.14, 0.25, t.x, 0.04, t.z, 0xff8a2c, 'api');
 
   // krat di teras rumah tokoh utama
   b.model('krat', -19.2, 0.3, -40.9, 0.2); b.at(-19.2, 0, -40.9, 0.2, () => b.collide(0.48, 0.38, 0, 0, 0.7));
@@ -348,9 +348,9 @@ export function buildWorld(scene: THREE.Scene) {
   b.at(121, 0, 22, 0, () => P.gubuk(b));
   for (const [x, z] of [[118, -30], [150, 40], [36, 50]]) { b.cyl(0.06, 0.06, 2, x, -0.3, z, 0x8a5a35, 5); b.box(1.5, 0.1, 0.1, x, 1.2, z, 0x8a5a35); b.box(0.7, 0.8, 0.25, x, 0.7, z, 0xe8534f); b.blob(0.24, x, 1.75, z, 0xf0d9a4); b.cyl(0.5, 0.02, 0.35, x, 1.85, z, 0xd9b45c, 9); }
 
-  // gunung & awan
+  // gunung dan awan; di barat-barat daya ada celah tempat matahari terbenam
   const mt = new THREE.MeshBasicMaterial({ color: 0x8fb7d6, fog: false }), mt2 = new THREE.MeshBasicMaterial({ color: 0xa9cbe2, fog: false });
-  for (const [x, z, rad, h, m] of [[-420, -260, 210, 190, mt], [-250, -470, 230, 150, mt2], [-60, -520, 260, 210, mt], [180, -540, 200, 110, mt2], [-520, 40, 200, 120, mt2], [-440, 330, 230, 150, mt]] as const) {
+  for (const [x, z, rad, h, m] of [[-420, -260, 210, 190, mt], [-250, -470, 230, 150, mt2], [-60, -520, 260, 210, mt], [180, -540, 200, 110, mt2], [-520, 40, 200, 120, mt2], [-360, 430, 230, 150, mt]] as const) {
     const g = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 9, 1), m); g.position.set(x, h / 2 - 4, z); g.rotation.y = x; scene.add(g);
   }
   const clouds = new THREE.Group(), cm = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), cg = new THREE.IcosahedronGeometry(1, 2);
@@ -364,7 +364,7 @@ export function buildWorld(scene: THREE.Scene) {
   b.finish(scene);
 
   return {
-    glowMat: b.glowMat, cloudMat: cm, mountainMats: [mt, mt2],
+    cloudMat: cm, mountainMats: [mt, mt2],
     update(dt: number, eye: THREE.Vector3) {
       wind.value += dt; V.angin.value = wind.value; b.updateDetail(eye);
       for (const c of clouds.children) { c.position.x += dt * 1.5; if (c.position.x > 560) c.position.x = -460; }

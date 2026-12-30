@@ -125,7 +125,7 @@ function street(b: Builder) {
   const wires: THREE.BufferGeometry[] = [], poles: ReturnType<typeof padaJalan>[] = [];
   for (let s = LURUS.dari + 1.4 - 22.2 * 2; s < j.panjang - 6; s += 22.2) {
     let q = padaJalan(j, s, -h - 0.15); if (simpang(j, q.x, q.z, 1.2)) q = padaJalan(j, s + 4, -h - 0.15);
-    poles.push(q); b.prop('tiang', q.x, 0, q.z, Math.atan2(q.nx, q.nz)); b.at(q.x, 0, q.z, 0, () => b.collide(0.3, 0.3, 0, 0, 3));
+    poles.push(q); b.prop('tiang', q.x, 0, q.z, Math.atan2(q.nx, q.nz)); b.at(q.x, 0, q.z, Math.atan2(q.nx, q.nz), () => b.add(new THREE.SphereGeometry(0.13, 10, 6), 0xffe2a8, 0, 5.29, -1.12, undefined, undefined, 'jalan')); b.at(q.x, 0, q.z, 0, () => b.collide(0.3, 0.3, 0, 0, 3));
   }
   const at = (q: (typeof poles)[number], o: number) => new THREE.Vector3(q.x + q.nx * o, 6.78, q.z + q.nz * o);
   for (let i = 1; i < poles.length; i++) for (const o of [-0.65, -0.3, 0.3, 0.65]) wires.push(cable(at(poles[i - 1], o), at(poles[i], o), 0.45 + Math.abs(o) * 0.35));
