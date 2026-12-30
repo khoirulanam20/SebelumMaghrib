@@ -98,7 +98,20 @@ Bukan bagian dari 20 momen di atas, jadi dibuat paling akhir dan lebih pendek:
 - **Pulang telat:** Mbah berdiri dari bangku teras.
 - **Dijemput Mas Yanto:** motor berhenti di samping Farel dan Mas Yanto menepuk jok.
 
-Obrolan kecil dan sapaan tidak memakai bar hitam. Teksnya muncul di bawah, orangnya menoleh dan memberi isyarat, dan Farel tetap bisa berjalan. Belanja, angkot, dan tidur tetap memakai kotak pilihan.
+Sapaan dan obrolan kecil dijelaskan di bagian berikutnya. Belanja, angkot, dan tidur tetap memakai kotak pilihan.
+
+## Menyapa orang
+
+Sekarang menyapa membuka kotak dialog, gamenya berhenti, dan pemain harus menekan E untuk menutupnya. Diubah menjadi:
+
+- **Tekan E, orangnya langsung bicara.** Tidak ada kotak dialog, tidak ada tombol lanjut, dan Farel tetap bisa berjalan.
+- **Farel menyapa sambil jalan.** Ia menoleh dan mengangguk atau melambai, lalu orangnya menoleh dan menjawab dengan suara, mulut, dan gerakan tangan.
+- **Warga yang sedang berjalan** melambatkan langkah sebentar, lalu jalan lagi.
+- **Teksnya kecil di bawah layar,** tanpa kotak, dan hilang sendiri setelah kalimatnya selesai.
+- Kalau Farel menjauh, obrolannya berhenti sendiri.
+- Menyapa orang yang sama berulang kali memberi jawaban yang lebih pendek, tidak selalu kalimat yang sama.
+
+Berlaku untuk warga dan semua tokoh: Rangga, Dafa, Rizky, Nabila, Mas Yanto, dan Pak RT. Termasuk menyalakan radio di markas. Yang tetap memakai pilihan hanya yang memang perlu dijawab, seperti belanja, menerima misi sampingan, dan minta izin ke Mbah.
 
 ## Pilihan 1, 2, 3
 
@@ -211,7 +224,7 @@ Tiap tahap berhenti di titik yang bisa langsung kamu mainkan.
 5. **Hari 2:** adegan 9 sampai 12, jalan bersama Mbah, dan kamera warung. *Kamu mainkan.*
 6. **Hari 3:** adegan 13 sampai 16, jalan bersama Rizky, dan bidikan kelereng.
 7. **Sisa hari 4:** adegan 19 dan 20. *Kamu mainkan hari 3 dan 4.*
-8. **Kejadian malam dan obrolan kecil.**
+8. **Kejadian malam, menyapa, dan obrolan kecil.**
 9. **Pemeriksaan akhir:** main hari 1 sampai 4 penuh, dengan ketiga jalan di hari 4.
 
 Tombol pengembang **J** diubah menjadi daftar adegan, supaya tiap adegan bisa ditonton langsung tanpa main dari awal.
@@ -224,6 +237,7 @@ Tombol pengembang **J** diubah menjadi daftar adegan, supaya tiap adegan bisa di
 - Farel bisa berjalan kaki, berlari, bersepeda, atau tertinggal saat mengikuti orang, dan misinya tetap sampai tujuan.
 - Kelereng meluncur ke arah yang ditunjukkan garis bidikan.
 - Orang yang memandu tidak menembus rumah, pagar, atau selokan, dan tidak tersangkut.
+- Menyapa siapa pun tidak pernah membuka kotak dialog atau menghentikan Farel.
 - Tidak ada narasi "kamu..." yang tersisa di momen cerita.
 - `npm run cek-misi` memeriksa bahwa tiap adegan punya akhir, tiap pilihan punya lanjutan, dan tiap kalimat punya rekaman atau lama baca.
 - Tidak membuat game lebih berat dari adegan contoh di grafis rendah.

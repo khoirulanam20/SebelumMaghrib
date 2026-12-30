@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 296 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 300 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,9 +10,9 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 67 | 2.764 |
+| Farel | 68 | 2.786 |
 | Mbah | 40 | 2.261 |
-| Rangga | 45 | 2.289 |
+| Rangga | 48 | 2.424 |
 | Rizky | 29 | 1.337 |
 | Nabila | 28 | 1.448 |
 | Dafa | 28 | 1.439 |
@@ -21,7 +21,7 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Mas Yanto | 11 | 552 |
 | Mbah Karso | 5 | 351 |
 | Pemeran tambahan | 13 | 558 |
-| **Total** | **296** | **14.495** |
+| **Total** | **300** | **14.652** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -83,6 +83,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_05_04` | [whispers] Uangnya kutaruh di sini. Yang penting mereka nggak tahu. | Pilihan: bayar, lalu mengaku mencuri |
 | `farel_05_05` | [nervous] Nih. Aku... aku ambil dari warung. | Pilihan: bayar, saat menyerahkan permen |
 | `farel_05_06` | [firm] Nggak. Itu warung Mbahku. | Pilihan: menolak |
+| `farel_05_07` | [curious] Jauh, nggak? | Sambil jalan ke markas |
 
 ### Misi 6: Buku Utang Mbah
 
@@ -300,6 +301,9 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 | `rangga_05_03` | [laughs] Mantap! Mulai sekarang, kamu anak pos ronda. | Permen diserahkan |
 | `rangga_05_04` | [impressed] Hm. Baru kamu yang berani nolak. | Farel menolak |
 | `rangga_05_05` | [chuckles] Ya udah, kamu tamu. Tapi tamu nggak boleh megang radio. | Farel menolak |
+| `rangga_05_06` | [excited] Ikut aku. Ada yang mau kutunjukin. | Mengajak Farel jalan ke markas |
+| `rangga_05_07` | [chuckles] Nggak. Kenapa, takut nyasar? | Sambil jalan ke markas |
+| `rangga_05_08` | [mischievously] Kalau Mbahmu nanya, bilang aja main. | Sambil jalan ke markas |
 
 ### Misi 6: Buku Utang Mbah
 

@@ -163,6 +163,8 @@ export class Rig {
   }
   /** Letak telapak tangan di dunia, sesudah semua sendi diatur. */
   telapakTangan(n: 'L' | 'R', v: THREE.Vector3) { const b = this.j['siku' + n].bone; b.updateWorldMatrix(true, false); return v.set(n === 'L' ? 0.028 : -0.028, -0.215, 0.04).applyMatrix4(b.matrixWorld); }
+  /** Letak pangkal lengan di dunia. */
+  bahu(n: 'L' | 'R', v: THREE.Vector3) { return this.j['lengan' + n].bone.getWorldPosition(v); }
   /** Letak kepala di dunia. */
   kepala(v: THREE.Vector3) { return this.j.leher.bone.getWorldPosition(v).add(q3.set(0, 0.16 * this.root.scale.x, 0)); }
 

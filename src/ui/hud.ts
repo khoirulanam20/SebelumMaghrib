@@ -35,7 +35,7 @@ export class Hud {
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
       <div id="ukur" class="card" hidden><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
       <div id="kabar" role="status"><small></small><b></b><span></span></div>
-      <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="kata-lakon"><b></b><span></span></div><div id="lewati"><i></i><span></span></div>
+      <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="kata-lakon"><b></b><span></span></div><div id="pilih-lakon"></div><div id="lewati"><i></i><span></span></div>
       <div id="kartu"><small></small><b></b></div>
       <div id="dialog" class="card" hidden></div>
       <div id="fade"></div>`;
@@ -64,13 +64,20 @@ export class Hud {
   }
   /** Cutscene yang mengalir sendiri: kalimatnya ada di bar hitam. */
   lakon(v: boolean) {
-    this.prompt(null); this.gumam(null); this.adegan = v; $('hud').classList.toggle('lakon', v); this.kataLakon(null); const l = $('lewati'); l.classList.remove('on');
+    this.prompt(null); this.gumam(null); this.adegan = v; $('hud').classList.toggle('lakon', v); this.tutupPilihan(); this.kataLakon(null); const l = $('lewati'); l.classList.remove('on');
     if (v) { l.lastElementChild!.replaceChildren(this.kbd(), 'lanjut, tahan untuk lewati'); this.kilas(l, 'on', 3500); }
   }
   kataLakon(siapa: string | null, teks = '') {
     const k = $('kata-lakon'); k.classList.toggle('on', !!teks); suaraDialog.henti(); if (!teks) return;
     k.children[0].textContent = siapa; k.children[1].textContent = this.isi(teks); suaraDialog.ucap(teks);
   }
+  private opsiLakon: Choice[] | null = null;
+  /** Pilihan di bar hitam, dijawab dengan tombol 1, 2, 3. */
+  pilihLakon(opsi: Choice[]) {
+    this.opsiLakon = opsi; $('pilih-lakon').replaceChildren(...opsi.map((c, i) => { const b = document.createElement('button'), k = document.createElement('kbd'); k.textContent = String(i + 1); b.append(k, c.text); b.onclick = () => this.jawabLakon(i); return b; })); $('pilih-lakon').classList.add('on');
+  }
+  private jawabLakon(i: number) { const c = this.opsiLakon?.[i]; if (!c) return; this.tutupPilihan(); sfx.blip(); c.run?.(); }
+  private tutupPilihan() { this.opsiLakon = null; $('pilih-lakon').classList.remove('on'); }
   /** Isi lingkar tombol lewati, 0..1. */
   lewati(t: number) { $('lewati').classList.toggle('tahan', t > 0); ($('lewati').firstElementChild as HTMLElement).style.setProperty('--isi', String(t)); }
   /** Kartu bab, tampil sebentar tanpa menghentikan permainan. */
@@ -109,6 +116,7 @@ export class Hud {
   }
   update(dt: number, input: Input) {
     const ok = input.hit('interaksi') || input.hitKode('Space', 'Enter') || this.clicked; this.clicked = false;
+    if (this.opsiLakon) for (let i = 0; i < this.opsiLakon.length; i++) if (input.hitKode(`Digit${i + 1}`, `Numpad${i + 1}`)) { this.jawabLakon(i); break; }
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) $('toast').classList.remove('on');
     if (this.gumamT > 0 && (this.gumamT -= dt) <= 0) this.gumam(null);
     if (this.mini) {

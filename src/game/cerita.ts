@@ -78,13 +78,14 @@ export const MISI: Record<string, Misi> = {
       tolak: 'Aku nolak. Diejek cucu kesayangan. Tapi Rangga ngelihatin aku lama banget, kayak kaget.',
     })[hasilMarkas(s) ?? 'tolak'],
     langkah: {
-      dipanggil: { sampai: [17, 'Rangga sudah pulang.'], tugas: () => 'Ada yang manggil di depan rumah', di: () => 'Rangga', letak: { Rangga: LETAK.depanRumah, Dafa: LETAK.markas.Dafa }, tiba: { r: 7, kata: [['Rangga', 'Woi, Rel! Sini!'], ['', 'Rangga melambaikan tangan ke arah barat, ke ujung desa. Ada yang mau dia tunjukkan.']] } },
+      dipanggil: { sampai: [17, 'Rangga sudah pulang.'], tugas: () => 'Ada yang manggil di depan rumah', di: () => 'Rangga', letak: { Rangga: LETAK.depanRumah, Dafa: LETAK.markas.Dafa }, tiba: { r: 7, adegan: 'dipanggil', kata: [] } },
       tantangan: {
         sampai: [17.6, 'Rangga sudah pulang.'],
-        tugas: () => 'Datang ke pos ronda tua di batas desa', di: keMarkas, letak: LETAK.markas,
+        tugas: () => 'Ikuti Rangga', di: keMarkas, letak: LETAK.markas,
+        pandu: { siapa: 'Rangga', dari: LETAK.depanRumah, ke: LETAK.markas.Rangga, kata: [[0.6, 'Rangga', 'Ikut aku. Ada yang mau kutunjukin.'], [0.5, 'Farel', 'Jauh, nggak?'], [0.35, 'Rangga', 'Nggak. Kenapa, takut nyasar?'], [5, 'Rangga', 'Kalau Mbahmu nanya, bilang aja main.']] },
         tiba: {
-          r: 2.6, kata: [['Rangga', 'Selamat datang di markas. Nggak semua orang boleh masuk sini.'], ['Farel', 'Kalian punya radio juga?'], ['Dafa', 'Ini petasan buatanku. Jangan disentuh. Jangan dilihat lama-lama juga.'], ['Rangga', 'Syaratnya gampang. Ambil permen dari warung Mbahmu. Segenggam aja.']],
-          pilih: { tanya: ['Farel', 'Ambil permen? Dari warung Mbah?'], opsi: { terima: { teks: 'Mengangguk pelan', kata: [['', 'Dafa bersiul. Rangga menepuk bahumu, seperti menepuk teman lama.']] }, tolak: { teks: 'Nggak mau', bobot: 8, kata: TOLAK, ke: 'tamat' } } },
+          r: 6, adegan: 'tantangan', kata: [],
+          pilih: { tanya: ['Farel', 'Ambil permen? Dari warung Mbah?'], opsi: { terima: { teks: 'Mengangguk pelan' }, tolak: { teks: 'Nggak mau', bobot: 8, ke: 'tamat' } } },
         },
       },
       permen: { sampai: [17, 'Warungnya sudah tutup.'], tugas: () => 'Ke warung Mbah. Permennya di toples', di: () => PLACES.warung, letak: { Mbah: LETAK.rak, ...LETAK.markas }, kegiatan: { nama: 'permen', label: 'Dekati toples permen', r: 2.6 } },

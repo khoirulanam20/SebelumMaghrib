@@ -1,6 +1,7 @@
 import type { P2 } from '../world/layout';
 import { BAB, MISI } from './cerita';
 import { newState, type GameState } from './state';
+import type { Panduan } from './pemandu';
 import { geser } from './timbangan';
 import { SEHARI_HARI, type Tempat, type Tokoh } from './tokoh';
 
@@ -62,6 +63,8 @@ export interface Langkah {
   bicara?: Partial<Record<Tokoh, Obrolan>>;
   /** Obrolan yang mulai sendiri begitu pemain sedekat `r` meter dari `di`. `adegan` = diputar sebagai cutscene. `gumam` = tampil sambil pemain tetap bergerak. */
   tiba?: Obrolan & { r: number; adegan?: string; gumam?: boolean };
+  /** Seseorang berjalan di depan dan Farel mengikutinya. `tiba` baru mulai setelah keduanya sampai. */
+  pandu?: Panduan;
   /** Kegiatan yang memajukan langkah. Tanpa `label` mulai sendiri dalam `r` meter; dengan `label` lewat tombol interaksi. Hasilnya tersimpan di `s.pilih`. */
   kegiatan?: { nama: NamaKegiatan; r: number; label?: string };
   /** Pengingat dari tokoh lain, tidak memajukan apa pun. */
@@ -150,7 +153,7 @@ export function berjalan(s: GameState): string[] {
 }
 const aktif = (s: GameState) => berjalan(s).filter((id) => !menunggu(s, id));
 /** Langkah pertama yang bisa dikerjakan dan punya `apa`. */
-export function kini<K extends 'tiba' | 'kegiatan'>(s: GameState, apa: K): { id: string; isi: NonNullable<Langkah[K]>; di: P2 | null } | null {
+export function kini<K extends 'tiba' | 'kegiatan' | 'pandu'>(s: GameState, apa: K): { id: string; isi: NonNullable<Langkah[K]>; di: P2 | null } | null {
   for (const id of aktif(s)) { const l = langkah(s, id)!, isi = l[apa]; if (isi) return { id, isi, di: tugasKini(s, id).di }; }
   return null;
 }

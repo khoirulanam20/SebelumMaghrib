@@ -175,6 +175,29 @@ export class BunyiSepeda {
   }
 }
 
+/** Radio tua di markas: lagu pendek yang dirakit sendiri, terdengar tipis dan berkeresek. */
+export const radio = {
+  s: null as AudioBufferSourceNode | null, g: null as GainNode | null, b: null as AudioBuffer | null,
+  rakit() {
+    const r = 22050, ketuk = 0.27, lagu = [0, 3, 5, 7, 5, 3, 5, 0, 0, 3, 5, 8, 7, 5, 3, 3, 7, 7, 8, 10, 8, 7, 5, 7, 5, 3, 5, 3, 0, -2, 0, 0], bas = [0, 0, 5, 5, 8, 7, 5, 0], n = Math.round(r * ketuk * lagu.length), b = ctx!.createBuffer(1, n, r), y = b.getChannelData(0);
+    const nada = (k: number) => 220 * 2 ** (k / 12), acak = (i: number) => { const q = Math.sin(i * 127.1) * 43758.5; return (q - Math.floor(q)) * 2 - 1; };
+    for (let i = 0; i < n; i++) {
+      const t = i / r, k = Math.floor(t / ketuk), u = t - k * ketuk, f = nada(lagu[k % lagu.length]) * 2, fb = nada(bas[Math.floor(k / 4) % 8]) / 2, a = Math.min(1, u * 60) * Math.exp(-u * 3.2), p = t * f + 0.004 * Math.sin(t * 34) * f * 0.1;
+      const suling = Math.sin(6.283 * p) + 0.35 * Math.sin(12.566 * p) + 0.2 * Math.sin(18.85 * p), dung = u < 0.16 && k % 4 !== 1 ? Math.sin(6.283 * (150 - 180 * u) * u) * Math.exp(-u * 16) : 0;
+      y[i] = 0.3 * suling * a + 0.3 * Math.sign(Math.sin(6.283 * t * fb)) * 0.4 * Math.exp(-u * 4) + 0.5 * dung + 0.05 * acak(i) + (acak(Math.floor(i / 9)) > 0.996 ? 0.35 * acak(i) : 0);
+    }
+    return b;
+  },
+  /** Volume 0..1. Nol = mati. */
+  atur(v: number) {
+    if (!ctx) return; if (v <= 0) { const { s, g } = this; if (s && g) { this.s = this.g = null; halus(g.gain, 0, 0.3); s.stop(ctx.currentTime + 1.5); s.onended = () => g.disconnect(); } return; }
+    if (!this.s) {
+      this.s = ctx.createBufferSource(); this.s.buffer = this.b ??= this.rakit(); this.s.loop = true; this.g = ctx.createGain(); this.g.gain.value = 0;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 0.8; this.s.connect(f).connect(this.g).connect(gerbang.suasana); this.s.start();
+    }
+    halus(this.g!.gain, v * (suaraDialog.jalan ? 0.09 : 0.2), 0.25);
+  },
+};
 export const sfx = {
   blip: () => { mainkan('klik', { menu: true, vol: 0.3 }); },
   coin: () => { mainkan('koin', { menu: true, vol: 0.35 }); },
@@ -187,6 +210,13 @@ export const sfx = {
   tabur: () => { mainkan('langkah_rumput_jalan', { vol: 0.7, laju: 1.6 }); },
   /** Dua kelereng beradu. */
   kelereng: (keras: number) => { mainkan('klik', { vol: 0.25 + 0.6 * Math.min(1, keras), laju: 1.7 + Math.random() * 0.3 }); },
+  /** Siulan dua jari: naik tajam, lalu turun panjang. */
+  siul: () => {
+    if (!ctx || dijeda || ctx.state !== 'running') return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f = o.frequency, v = g.gain; o.type = 'sine';
+    f.setValueAtTime(1500, t); f.exponentialRampToValueAtTime(2700, t + 0.22); f.setValueAtTime(1700, t + 0.34); f.exponentialRampToValueAtTime(2500, t + 0.48); f.exponentialRampToValueAtTime(1300, t + 0.95);
+    v.setValueAtTime(0, t); v.linearRampToValueAtTime(0.13, t + 0.05); v.linearRampToValueAtTime(0.11, t + 0.2); v.linearRampToValueAtTime(0, t + 0.27); v.setValueAtTime(0, t + 0.34); v.linearRampToValueAtTime(0.14, t + 0.42); v.linearRampToValueAtTime(0, t + 0.97);
+    o.connect(g).connect(gerbang.efek); o.start(t); o.stop(t + 1); o.onended = () => g.disconnect();
+  },
   splash: () => { mainkan('cebur', { vol: 0.6 }); },
   bell: () => { mainkan('bel', { vol: 0.45 }); },
   /** Sepeda jatuh ke tanah: gedebuk, lalu belnya ikut berdenting. */

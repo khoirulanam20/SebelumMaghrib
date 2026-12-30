@@ -54,6 +54,18 @@ export const KLIP = {
   angkatBahu: { lama: 1.2, kunci: [[0, NOL], [0.3, { L: [-0.35, 0, 0.6, -1.35, 0.75], R: [-0.35, 0, 0.6, -1.35, 0.75], leher: [0.05, 0, 0.14], naik: 0.012 }], [0.75, { L: [-0.35, 0, 0.6, -1.3, 0.75], R: [-0.35, 0, 0.6, -1.3, 0.75], leher: [0.05, 0, 0.14] }], [1.2, NOL]] },
   /** Condong ke samping untuk berbisik. */
   bisik: { lama: 1, ulang: true, kunci: [[0, { dada: [0.1, 0, 0.14], leher: [0.08, 0, 0.1], R: [-1.2, 0, 0.1, -2.15, -0.45] }], [1, { dada: [0.1, 0, 0.14], leher: [0.08, 0, 0.1], R: [-1.2, 0, 0.1, -2.15, -0.45] }]] },
+  /** Dua tangan terbuka lebar: selamat datang. */
+  rentang: { lama: 2.4, kunci: [[0, NOL], [0.45, { L: [-0.55, 0, 1.15, -0.45, 0.2], R: [-0.55, 0, 1.15, -0.45, 0.2], dada: [-0.12, 0, 0], leher: [-0.08, 0, 0] }], [1.6, { L: [-0.5, 0, 1.05, -0.5, 0.25], R: [-0.5, 0, 1.05, -0.5, 0.25], dada: [-0.1, 0.06, 0], leher: [-0.05, 0, 0.05] }], [2.4, NOL]] },
+  /** Memamerkan barang di tangan kanan. */
+  pamer: { lama: 1, ulang: true, kunci: [[0, { R: [-1.15, 0, 0.18, -0.95, -0.1], dada: [0.06, 0.12, 0] }], [0.5, { R: [-1.22, 0, 0.2, -0.9, -0.05], dada: [0.07, 0.14, 0] }], [1, { R: [-1.15, 0, 0.18, -0.95, -0.1], dada: [0.06, 0.12, 0] }]] },
+  /** Menarik barangnya ke dada, menjauh dari orang lain. */
+  lindungi: { lama: 1, ulang: true, kunci: [[0, { R: [-0.55, 0, 0.1, -2.05, -0.75], L: [-0.75, 0, 0.15, -1.6, -0.95], dada: [0.05, -0.38, 0], leher: [0.02, 0.2, 0] }], [1, { R: [-0.55, 0, 0.1, -2.05, -0.75], L: [-0.75, 0, 0.15, -1.6, -0.95], dada: [0.05, -0.38, 0], leher: [0.02, 0.2, 0] }]] },
+  /** Bahu kanan maju supaya tangannya sampai ke bahu orang di depannya. */
+  tepuk: { lama: 1, ulang: true, kunci: [[0, { dada: [0.12, 0.42, 0], leher: [-0.08, -0.25, 0] }], [1, { dada: [0.12, 0.42, 0], leher: [-0.08, -0.25, 0] }]] },
+  /** Dua jari di mulut. */
+  siul: { lama: 1.35, kunci: [[0, NOL], [0.3, { R: [-1.25, 0, 0.2, -2.25, -0.55], dada: [-0.08, 0, 0], leher: [-0.1, 0, 0] }], [1, { R: [-1.25, 0, 0.2, -2.25, -0.55], dada: [0.04, 0, 0], leher: [0.02, 0, 0] }], [1.35, NOL]] },
+  /** Condong ke depan, bicara pelan. */
+  rahasia: { lama: 1.6, ulang: true, kunci: [[0, { dada: [0.2, 0, 0], leher: [-0.05, 0, 0.04], R: [-0.6, 0, 0.25, -1.4, 0] }], [0.8, { dada: [0.23, 0, 0.02], leher: [-0.05, 0, -0.03], R: [-0.75, 0, 0.35, -1.15, 0.15] }], [1.6, { dada: [0.2, 0, 0], leher: [-0.05, 0, 0.04], R: [-0.6, 0, 0.25, -1.4, 0] }]] },
 } satisfies Record<string, Klip>;
 export type NamaKlip = keyof typeof KLIP;
 

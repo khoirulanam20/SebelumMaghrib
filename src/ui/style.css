@@ -118,6 +118,10 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #hud.adegan #lewati { display: flex; } #lewati kbd { background: #fff; color: #000; margin: 0 6px 0 2px; }
 #lewati i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(#fff calc(var(--isi, 0) * 1turn), #fff4 0); }
 #kata-lakon { position: absolute; left: 50%; bottom: 0; height: 11vh; width: min(980px, 74vw); transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-weight: 700; font-size: calc(clamp(15px, 2.7vh, 24px) * var(--teks, 1)); line-height: 1.25; opacity: 0; transition: opacity .15s; }
+#pilih-lakon { position: absolute; left: 50%; bottom: 0; height: 11vh; transform: translateX(-50%); display: none; align-items: center; gap: 14px; }
+#hud.lakon #pilih-lakon.on { display: flex; } #hud.lakon #pilih-lakon.on ~ #lewati { opacity: 0; }
+#pilih-lakon button { display: flex; align-items: center; gap: 10px; padding: 6px 18px 6px 8px; border: 2px solid #fff5; border-radius: 12px; background: #fff1; color: #fff; font: inherit; font-weight: 700; font-size: calc(clamp(15px, 2.5vh, 22px) * var(--teks, 1)); white-space: nowrap; pointer-events: auto; cursor: pointer; }
+#pilih-lakon button:hover { background: #fff3; border-color: #fff; } #pilih-lakon kbd { background: var(--sun); color: #000; margin: 0; }
 #hud.lakon #kata-lakon.on { opacity: 1; } #kata-lakon b { color: var(--sun); flex: none; }
 #hud.lakon #lewati { opacity: 0; transition: opacity .4s; font-size: calc(13px * var(--teks, 1)); bottom: calc(11vh + 12px); text-shadow: 0 1px 4px #000; } #hud.lakon #lewati:is(.on, .tahan) { opacity: .9; }
 /* kartu bab dan kabar misi */

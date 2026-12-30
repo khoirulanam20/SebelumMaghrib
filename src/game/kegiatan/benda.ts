@@ -21,6 +21,11 @@ export function sandal() {
   const sol = new THREE.CapsuleGeometry(0.045, 0.1, 4, 12).rotateX(Math.PI / 2).scale(1, 0.32, 1), tali = (s: number) => new THREE.CylinderGeometry(0.008, 0.008, 0.085, 6).rotateX(1.1).rotateY(s * 0.75).translate(s * 0.022, 0.026, 0.028);
   return rakit([[sol, 0x2f6fc4], [tali(1), 0xf4efe6], [tali(-1), 0xf4efe6]]);
 }
+/** Seikat petasan buatan Dafa. */
+export function petasan() {
+  const b: [THREE.BufferGeometry, number][] = [[-0.024, 0], [0.024, 0], [0, 0.04], [0, -0.04]].flatMap(([x, z], i): [THREE.BufferGeometry, number][] => [[silinder(0.02, 0.02, 0.13, x, 0.05, z), i % 2 ? 0xd83a2c : 0xc22f24], [silinder(0.003, 0.003, 0.05, x, 0.135, z, 5), 0x6b5a3a]]);
+  return rakit([...b, [silinder(0.058, 0.058, 0.02, 0, 0.05, 0, 14), 0xf0c84a]]);
+}
 /** Sapu lidi. Pegangannya di titik nol, ujungnya ke bawah. */
 export function sapuLidi() {
   const bagian: [THREE.BufferGeometry, number][] = [[silinder(0.02, 0.02, 0.22, 0, -0.02, 0, 8), 0x7a4a2a]];

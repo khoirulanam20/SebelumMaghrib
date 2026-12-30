@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const isi = new Map(); globalThis.localStorage = { getItem: (k) => isi.get(k) ?? null, setItem: (k, v) => void isi.set(k, v), removeItem: (k) => void isi.delete(k) };
-const { output } = await build({ write: false, logLevel: 'silent', input: 'uji', platform: 'node', plugins: [{ name: 'uji', resolveId: (i) => (i === 'uji' ? '\0uji' : null), load: (i) => (i === '\0uji' ? `export * from ${JSON.stringify(process.cwd() + '/src/game/misi.ts')}; export { hasilMarkas } from ${JSON.stringify(process.cwd() + '/src/game/cerita.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/state.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/core/simpan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/aku.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/timbangan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/hari.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/dev/contoh.ts')};` : null) }] });
+const { output } = await build({ write: false, logLevel: 'silent', input: 'uji', platform: 'node', plugins: [{ name: 'uji', resolveId: (i) => (i === 'uji' ? '\0uji' : null), load: (i) => (i === '\0uji' ? `export * from ${JSON.stringify(process.cwd() + '/src/game/misi.ts')}; export { hasilMarkas } from ${JSON.stringify(process.cwd() + '/src/game/cerita.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/state.ts')}; export { LAKON } from ${JSON.stringify(process.cwd() + '/src/game/lakon.ts')}; export { cariRute } from ${JSON.stringify(process.cwd() + '/src/game/rute.ts')}; export { inGutter, tertutup } from ${JSON.stringify(process.cwd() + '/src/world/layout.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/core/simpan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/aku.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/timbangan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/hari.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/dev/contoh.ts')};` : null) }] });
 const M = await import('data:text/javascript;base64,' + Buffer.from(output[0].code).toString('base64'));
 const uji = (nama, fn) => { try { fn(); console.log('  ok    ' + nama); } catch (e) { console.error(`  GAGAL ${nama}\n        ${e.message}`); process.exitCode = 1; } };
 const letak = { x: 0, z: 0, yaw: 0 };
@@ -88,6 +88,21 @@ uji('pulang malam: bobot, sekali per tanggal, dan izin', () => {
 uji('tokoh pulang saat magrib, dan tugasnya memberi tahu', () => {
   const s = { ...M.awalCerita(), day: 3, misi: { temanPertama: 'rizky' }, tamat: { turunBus: 1, anakKota: 1, pagiMbah: 2 } };
   s.hour = 12; assert.ok(M.letakTokoh(s, 'Rizky')); assert.ok(M.ringkas(s).di); s.hour = 18; assert.equal(M.letakTokoh(s, 'Rizky'), null); assert.equal(M.ringkas(s).di, null); assert.match(M.ringkas(s).tugas, /Rizky sudah pulang/); assert.ok(M.letakTokoh(s, 'Mbah'));
+});
+
+console.log('Adegan dan jalan bareng:');
+const semuaLangkah = Object.values(M.MISI).flatMap((m) => Object.values(m.langkah)), berekaman = JSON.parse(readFileSync('src/game/rekaman.json', 'utf8'));
+for (const [n, l] of Object.entries(M.LAKON)) uji(`${n}: tokoh, pilihan, dan rekamannya lengkap`, () => {
+  const ada = new Set(['Farel', ...Object.keys(l.pemeran), ...Object.keys(l.tamu ?? {})]), babak = [...l.babak, ...Object.values(l.cabang ?? {}).flat()]; assert.ok(l.babak[0].kamera, 'bidikan pertama tanpa kamera');
+  for (const i of [...(l.awal ?? []), ...babak.flatMap((b) => [...(b.isyarat ?? []), ...(b.tunggu ?? [])])]) for (const o of [i.siapa].flat()) assert.ok(ada.has(o), `${o} tidak ada di adegan`);
+  for (const b of babak) { if (b.teks) { assert.ok(b.teks in berekaman, `belum direkam: ${b.teks}`); assert.ok(b.mulut || ada.has(b.siapa), `${b.siapa} bicara tapi tidak ada`); } else assert.ok(b.lama || b.pilih, 'babak tanpa lama'); }
+  const opsi = semuaLangkah.filter((q) => q.tiba?.adegan === n).flatMap((q) => Object.keys(q.tiba.pilih?.opsi ?? {})); assert.equal(l.babak.filter((b) => b.pilih).length, opsi.length ? 1 : 0); assert.deepEqual(Object.keys(l.cabang ?? {}).sort(), opsi.sort(), 'kelanjutan pilihan tidak cocok dengan misinya');
+});
+uji('yang memandu jalan punya rute yang aman dan suara', () => {
+  for (const { pandu: p } of semuaLangkah) if (p) {
+    const r = M.cariRute(p.dari, p.ke); assert.ok(r.length > 10); for (const q of r.slice(3, -3)) assert.ok(!M.inGutter(q.x, q.z) && !M.tertutup(q.x, q.z), `rutenya menabrak di ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`);
+    for (const [, , t] of p.kata) assert.ok(t in berekaman, `belum direkam: ${t}`);
+  }
 });
 
 console.log('Misi contoh bercabang:');

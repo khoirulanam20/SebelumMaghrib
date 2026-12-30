@@ -2,19 +2,19 @@ import * as THREE from 'three';
 import type { Player } from '../actors/player';
 import type { Look } from '../actors/character';
 import type { Rig } from '../actors/rig';
-import { KLIP, N, PANJANG, Pegas, ambil, type NamaKlip } from '../actors/gerak';
-import type { Bibir, Mood } from '../actors/wardrobe';
-import { sfx, suaraDialog } from '../core/audio';
+import type { NamaKlip } from '../actors/gerak';
+import type { Mood } from '../actors/wardrobe';
+import { radio, sfx, suaraDialog } from '../core/audio';
 import type { Input } from '../core/input';
 import type { Hud } from '../ui/hud';
+import { resolveCircle } from '../world/collision';
 import { walkHeight, type P2 } from '../world/layout';
 import type { Orang } from './kegiatan/jenis';
-import { sandal } from './kegiatan/benda';
+import { petasan, sandal } from './kegiatan/benda';
+import { Pemeran, bacaan, type P3, type Titik } from './pemeran';
 
 // Memutar cutscene tanpa tombol: tiap babak berisi satu kalimat, gerakan, dan kamera, lalu babak berikutnya mulai sendiri.
-export type P3 = [x: number, y: number, z: number];
-/** Nama tokoh (kepalanya diikuti), 'sandal', atau titik di dunia. */
-export type Titik = string | P3;
+export type { P3, Titik };
 export interface Kamera {
   dari: P3; ke?: P3; lihat: Titik; lihatKe?: Titik; /** Geser titik yang dilihat ke atas atau ke bawah (m). */ naik?: number;
   fov?: number; fovKe?: number; /** Lama gerakannya (detik). Sesudah itu kamera tetap hanyut pelan. */ lama: number;
@@ -25,19 +25,23 @@ export interface Isyarat {
   /** null = berhenti dan berdiri biasa. */ klip?: NamaKlip | null; mood?: Mood; /** null = lihat ke depan. */ lihat?: Titik | null;
   ke?: P2; laju?: number; /** Melangkah mundur, tetap menghadap ke depan. */ mundur?: boolean; hadap?: P2;
   /** Tangan kanan menuju sandal, lalu memegangnya, lalu melepasnya. */ tangan?: 'raih' | 'pegang' | 'lepas';
+  /** Tangan kanan menepuk bahu orang ini; null = ditarik lagi. */ tepuk?: string | null; /** Barang di tangan kanan; null = disimpan. */ bawa?: 'petasan' | null; bunyi?: 'siul';
 }
 export interface Babak {
   siapa?: string; teks?: string; /** Yang mulutnya ikut bergerak kalau `siapa` bukan satu tokoh. */ mulut?: string[];
   /** Paling sebentar (detik). */ lama?: number; /** Jeda sesudah kalimatnya selesai. Negatif = babak berikutnya menyela. */ jeda?: number;
   kamera?: Kamera; isyarat?: Isyarat[]; /** Benda: [detik, yang dilakukan]. */ benda?: [t: number, lakukan: (b: Benda) => void][];
+  /** Pilihan 1, 2, 3 muncul dan adegannya menunggu. Kelanjutannya ada di `Lakon.cabang`. */ pilih?: boolean; /** Dilakukan kalau pemain lama tidak menjawab. */ tunggu?: Isyarat[];
 }
 export interface Lakon {
-  farel: { di: P2; hadap: P2 }; pemeran: Record<string, P2 & { yaw: number }>; /** Anak tambahan yang pulang sendiri setelah tidak terlihat. */ tamu?: Record<string, { look: Look; di: P2; yaw: number }>;
+  /** Farel berjalan sendiri ke `di` kalau sudah dekat. */ farel: { /** Kosong = tetap di tempatnya. */ di?: P2; hadap: P2 }; pemeran: Record<string, P2 & { yaw: number }>; /** Anak tambahan yang pulang sendiri setelah tidak terlihat. */ tamu?: Record<string, { look: Look; di: P2; yaw: number }>;
   /** Keadaan sejak gambar pertama. */ awal?: Isyarat[]; babak: Babak[]; /** Farel mulai dengan sandal kiri terlepas. */ sandal?: boolean;
+  /** Kelanjutan sesudah pilihan, menurut nama opsinya di cerita.ts. */ cabang?: Record<string, Babak[]>; /** Radio tua berbunyi selama adegan. */ radio?: boolean; /** Tidak kembali ke tempat semula sesudah adegan. */ tinggal?: string[];
 }
 
 const JEDA = 0.28, TAHAN = 0.8, KETUK = 0.35;
-const bacaan = (t: string) => Math.max(1.3, 0.7 + t.length * 0.062);
+/** Sedekat ini (m) orangnya berjalan ke tempatnya; lebih jauh dari itu langsung di tempat. Dan lama menunggu jawaban sebelum ada yang gelisah (detik). */
+const BERJALAN = 6.5, GELISAH = 8;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), halus = (u: number) => u * u * (3 - 2 * u), batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /** Sandal yang terbang, tergeletak, atau dipegang. */
@@ -60,86 +64,93 @@ export class Benda {
   buang() { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); }
 }
 
-type Badan = Rig & { ekspresi(m: Mood, b: Bibir, l: -1 | 0 | 1, k: boolean): void; usaiEkspresi(): void };
-class Pemeran {
-  readonly pegas = new Pegas(); mood: Mood = 'biasa'; lihat: Titik | null = null; raih = 0; raihKe = 0; private klip: NamaKlip | null = null; private t = 0; private umur = Math.random() * 20; private kedip = 1 + Math.random() * 3; private ke = new Float32Array(PANJANG);
-  private giliran = Math.floor(Math.random() * 3); private bibir: Bibir = 0; private bibirT = 0; private maju = Math.random() * 6;
-  constructor(readonly nama: string, readonly rig: Badan, readonly orang: Orang | null) {}
-  main(k: NamaKlip | null) { this.klip = k; this.t = 0; }
-  /** `keras` = kerasnya suara 0..1 kalau sedang bicara, atau -1. */
-  update(dt: number, keras: number, titik: (q: Titik, ke: THREE.Vector3) => THREE.Vector3, aktif: boolean, sandal: THREE.Vector3) {
-    const { ke, rig } = this; this.umur += dt; this.t += dt; const bicara = keras >= 0;
-    if (this.klip && !(KLIP[this.klip] as { ulang?: boolean }).ulang && this.t >= KLIP[this.klip].lama) this.klip = null;
-    if (!aktif) this.klip = null; else if (bicara && !this.klip) { this.klip = (['bicaraA', 'bicaraB', 'bicaraC'] as const)[this.giliran++ % 3]; this.t = 0; }
-    if (this.klip) ambil(KLIP[this.klip], this.t, ke); else ke.fill(0);
-    let lirik: -1 | 0 | 1 = 0;
-    if (aktif) {
-      // berat badan berpindah kaki, dan badan tidak pernah benar-benar diam
-      const u = this.umur + this.maju, geser = Math.tanh(Math.sin(u * 0.62) * 2.2); ke[N.geser] += geser * 0.022; ke[N.pinggul + 2] += geser * 0.035; ke[N.dada + 2] -= geser * 0.04; ke[N.dada] += Math.sin(u * 1.9) * 0.012; ke[N.leher + 2] += Math.sin(u * 0.83) * 0.03;
-      if (bicara) { ke[N.leher] += Math.sin(u * 7.3) * 0.05 * keras + 0.04 * keras; ke[N.leher + 1] += Math.sin(u * 2.7) * 0.07; ke[N.leher + 2] += Math.sin(u * 3.9) * 0.04; }
-      if (this.lihat) {
-        const q = titik(this.lihat, V), k = rig.kepala(W), dx = q.x - k.x, dz = q.z - k.z, d = wrap(Math.atan2(dx, dz) - rig.root.rotation.y), a = batas(d, -1.35, 1.35);
-        ke[N.leher + 1] += a * 0.62; ke[N.dada + 1] += a * 0.22; ke[N.leher] += batas(-Math.atan2(q.y - k.y, Math.hypot(dx, dz)), -0.45, 0.6) * 0.85;
-        const sisa = d - (this.pegas.v[N.leher + 1] + this.pegas.v[N.dada + 1]); lirik = sisa > 0.24 ? 1 : sisa < -0.24 ? -1 : 0; // mata sampai lebih dulu daripada kepala
-      }
-    }
-    this.pegas.update(dt, ke); rig.lakon(this.pegas.v);
-    this.raih += (this.raihKe - this.raih) * Math.min(1, dt * 7); if (this.raih > 0.01) rig.raih('R', sandal, this.raih);
-    if (!aktif) return;
-    if ((this.kedip -= dt) < -0.11) this.kedip = 1.6 + Math.random() * 3.2;
-    if ((this.bibirT -= dt) <= 0) { const b: Bibir = !bicara ? 0 : keras > 0.5 ? 2 : keras > 0.12 ? 1 : 0; if (b !== this.bibir) { this.bibir = b; this.bibirT = 0.07; } }
-    rig.ekspresi(this.mood, this.bibir, lirik, this.kedip < 0);
-  }
-}
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion();
 
 interface Alat { scene: THREE.Scene; camera: THREE.PerspectiveCamera; hud: Hud; input: Input; farel: Player; orang(n: string): Orang | undefined; tamu(n: string, look: Look, di: P2, yaw: number): Orang }
 
 export class Sutradara {
   aktif = false; readonly lihat = new THREE.Vector3();
-  private l!: Lakon; private i = 0; private t = 0; private bicara = 0; private tahan = 0; private tertahan = false; private usai: () => void = () => {};
+  private l!: Lakon; private i = 0; private t = 0; private bicara = 0; private tahan = 0; private tertahan = false; private usai: (jawab?: string) => void = () => {};
   private main = new Map<string, Pemeran>(); private benda: Benda | null = null; private isyarat: Isyarat[] = []; private aksi: [number, (b: Benda) => void][] = []; private letak = new Map<string, { x: number; z: number; yaw: number; patuh?: boolean; laju?: number }>();
   private kam: Kamera | null = null; private kamT = 0; private dariPos = new THREE.Vector3(); private dariLihat = new THREE.Vector3(); private dariFov = 50; private umur = 0;
+  private opsi: [nama: string, teks: string][] = []; private jawab: string | undefined; private gelisah = false; private farelKe: { di: P2; laju: number; t: number } | null = null; private farelHadap: number | null = null; private bawaan = new Map<string, THREE.Mesh>();
   private surut = 0; private lepas = 9; private lepasPos = new THREE.Vector3(); private lepasQ = new THREE.Quaternion(); private lepasFov = 50;
   constructor(private a: Alat) {}
   /** Tokoh ini sedang dipegang adegan. */
   punya(n: string) { return this.aktif && this.main.has(n); }
+  /** Badan seseorang masih dipegang, termasuk saat gerakannya memudar. */
+  get sibuk() { return this.main.size > 0; }
 
-  mulai(l: Lakon, usai: () => void) {
-    this.bersihkan(); const { farel: p, hud, camera } = this.a; Object.assign(this, { l, usai, aktif: true, i: -1, tahan: 0, tertahan: true, kam: null, umur: 0 });
-    hud.lakon(true); if (p.riding) p.toggleBike(); p.teleport(l.farel.di.x, l.farel.di.z); p.yaw = Math.atan2(l.farel.hadap.x - l.farel.di.x, l.farel.hadap.z - l.farel.di.z); p.char.root.rotation.y = p.yaw; p.char.root.position.copy(p.pos);
+  /** `opsi` = [nama, tulisan] untuk babak `pilih`. */
+  mulai(l: Lakon, usai: (jawab?: string) => void, opsi: [string, string][] = []) {
+    this.bersihkan(); const { farel: p, hud, camera } = this.a; Object.assign(this, { l, usai, opsi, jawab: undefined, gelisah: false, farelKe: null, farelHadap: null, aktif: true, i: -1, tahan: 0, tertahan: true, kam: null, umur: 0 });
+    hud.lakon(true); if (p.riding) p.toggleBike(); const F = { di: l.farel.di ?? { x: p.pos.x, z: p.pos.z }, hadap: l.farel.hadap }, jauh = Math.hypot(F.di.x - p.pos.x, F.di.z - p.pos.z); this.farelHadap = Math.atan2(F.hadap.x - F.di.x, F.hadap.z - F.di.z);
+    if (!l.sandal && jauh < BERJALAN) { if (jauh > 0.15) this.jalanFarel(F.di, batas(jauh / 1.7, 1.4, 3.1)); }
+    else { p.teleport(F.di.x, F.di.z); p.yaw = this.farelHadap; p.char.root.rotation.y = p.yaw; p.char.root.position.copy(p.pos); }
     if (l.sandal) p.char.sandalSebelah(true); this.benda = new Benda(this.a.scene, p);
     for (const [n, q] of Object.entries(l.tamu ?? {})) this.a.tamu(n, q.look, q.di, q.yaw);
     this.main.set('Farel', new Pemeran('Farel', p.char, null));
     for (const n of [...Object.keys(l.pemeran), ...Object.keys(l.tamu ?? {})]) {
-      const o = this.a.orang(n) as (Orang & { laju?: number }) | undefined, q = l.pemeran[n]; if (!o) continue; if (q) { Object.assign(o, { x: q.x, z: q.z, yaw: q.yaw, pergi: false }); o.c.root.rotation.y = q.yaw; }
-      this.letak.set(n, { x: o.x, z: o.z, yaw: o.yaw, patuh: o.patuh, laju: o.laju }); o.patuh = true; o.ke = undefined; this.main.set(n, new Pemeran(n, o.c, o));
+      const o = this.a.orang(n) as (Orang & { laju?: number }) | undefined, q = l.pemeran[n]; if (!o) continue; const dekat = !!q && !o.pergi && !l.sandal && Math.hypot(o.x - q.x, o.z - q.z) < BERJALAN;
+      if (q && !dekat) { Object.assign(o, { x: q.x, z: q.z, yaw: q.yaw, pergi: false }); o.c.root.rotation.y = q.yaw; }
+      this.letak.set(n, { x: q?.x ?? o.x, z: q?.z ?? o.z, yaw: q?.yaw ?? o.yaw, patuh: o.patuh, laju: o.laju }); o.patuh = true; o.ke = dekat && Math.hypot(o.x - q.x, o.z - q.z) > 0.15 ? { x: q.x, z: q.z } : undefined; if (dekat) o.laju = 1.6; if (dekat && !o.ke) o.yaw = q.yaw; this.main.set(n, new Pemeran(n, o.c, o));
     }
     this.dariPos.copy(camera.position); camera.getWorldDirection(V); this.dariLihat.copy(camera.position).addScaledVector(V, 3); this.dariFov = camera.fov;
     for (const q of l.awal ?? []) this.jalankan(q); this.lanjut();
   }
-  private jalankan(q: Isyarat) {
+  /** Farel berjalan sendiri. Kalau tersangkut, ia langsung di tempatnya. */
+  private jalanFarel(di: P2, laju: number) {
+    const p = this.a.farel, k = (this.farelKe = { di, laju, t: 0 });
+    p.kendali = (dt) => {
+      const dx = di.x - p.pos.x, dz = di.z - p.pos.z, d = Math.hypot(dx, dz), v = Math.min(laju, 0.5 + d * 4); k.t += dt;
+      if (d < 0.06 || k.t > 4.5) return this.farelSampai();
+      p.pos.x += (dx / d) * Math.min(d, v * dt); p.pos.z += (dz / d) * Math.min(d, v * dt); if (k.t < 3) resolveCircle(p.pos, 0.28); p.pos.y += (walkHeight(p.pos.x, p.pos.z) - p.pos.y) * Math.min(1, dt * 18);
+      p.yaw += wrap((d > 0.4 ? Math.atan2(dx, dz) : this.farelHadap ?? p.yaw) - p.yaw) * Math.min(1, dt * 9); p.speed = v; p.pose = v > 3.6 ? 'lari' : v > 0.6 ? 'jalan' : 'diam'; p.sync(dt);
+    };
+  }
+  private farelSampai() { const p = this.a.farel, k = this.farelKe; p.kendali = null; if (!k) return; this.farelKe = null; p.pos.set(k.di.x, walkHeight(k.di.x, k.di.z), k.di.z); p.speed = 0; p.pose = 'diam'; p.sync(0); }
+  /** `langsung` = adegannya dilewati, jadi yang berjalan sudah sampai. */
+  private jalankan(q: Isyarat, langsung = false) {
     for (const n of Array.isArray(q.siapa) ? q.siapa : [q.siapa]) {
       const m = this.main.get(n); if (!m) continue; const o = m.orang as (Orang & { laju?: number }) | null;
       if (q.klip !== undefined) m.main(q.klip); if (q.mood) m.mood = q.mood; if (q.lihat !== undefined) m.lihat = q.lihat;
-      if (o && q.ke) { o.ke = { ...q.ke }; o.laju = q.laju ?? 1.3; o.mundur = q.mundur; } if (o && q.hadap) o.yaw = Math.atan2(q.hadap.x - o.x, q.hadap.z - o.z);
-      if (q.tangan === 'raih') m.raihKe = 1; if (q.tangan === 'pegang') { m.raihKe = 0; this.benda!.pemegang = m.rig; } if (q.tangan === 'lepas') m.raihKe = 0;
+      if (n === 'Farel' && q.hadap) this.farelHadap = Math.atan2(q.hadap.x - this.a.farel.pos.x, q.hadap.z - this.a.farel.pos.z);
+      if (n === 'Farel' && q.ke) { this.jalanFarel(q.ke, q.laju ?? 1.3); if (langsung) this.farelSampai(); }
+      if (q.tepuk !== undefined) { const lawan = q.tepuk && this.main.get(q.tepuk); m.raihKe = lawan ? 1 : 0; if (lawan) m.tuju = (v) => { lawan.rig.bahu(this.sisiDekat(m.rig, lawan.rig), v); v.y += 0.05 + Math.max(0, Math.sin(this.t * 9)) * 0.05; return v; }; }
+      if (q.bawa !== undefined) { this.bawaan.get(n)?.removeFromParent(); this.bawaan.delete(n); if (q.bawa) { const b = petasan(); this.a.scene.add(b); this.bawaan.set(n, b); } }
+      if (q.bunyi && !langsung) sfx.siul();
+      if (o && q.ke && langsung) { o.x = q.ke.x; o.z = q.ke.z; o.ke = undefined; } else if (o && q.ke) { o.ke = { ...q.ke }; o.laju = q.laju ?? 1.3; o.mundur = q.mundur; } if (o && q.hadap) o.yaw = Math.atan2(q.hadap.x - o.x, q.hadap.z - o.z);
+      if (q.tangan === 'raih') { m.raihKe = 1; m.tuju = null; } if (q.tangan === 'pegang') { m.raihKe = 0; this.benda!.pemegang = m.rig; } if (q.tangan === 'lepas') m.raihKe = 0;
     }
   }
+  private sisiDekat(a: Rig, b: Rig): 'L' | 'R' { b.bahu('L', V); const l = V.distanceTo(a.root.position); b.bahu('R', V); return V.distanceTo(a.root.position) < l ? 'R' : 'L'; }
+  /** Lewati semuanya sampai pilihan berikutnya. Pilihannya sendiri tidak pernah terlewat. */
+  private loncat(ke: number) {
+    for (const q of this.isyarat) this.jalankan(q, true); for (const [, f] of this.aksi) f(this.benda!);
+    for (let i = this.i + 1; i < ke; i++) { const b = this.l.babak[i]; for (const q of [...(b.isyarat ?? [])].sort((x, y) => (x.t ?? 0) - (y.t ?? 0))) this.jalankan(q, true); for (const [, f] of b.benda ?? []) f(this.benda!); }
+    this.farelSampai(); for (const m of this.main.values()) if (m.orang?.ke) { const o = m.orang; o.x = o.ke!.x; o.z = o.ke!.z; o.ke = undefined; }
+    this.isyarat = []; this.aksi = []; this.i = ke - 1; this.tahan = 0; this.tertahan = true; this.lanjut();
+  }
+  private pilih(nama: string) { this.jawab = nama; this.tahan = 0; this.tertahan = true; this.l = { ...this.l, babak: [...this.l.babak.slice(0, this.i + 1), ...(this.l.cabang?.[nama] ?? [])] }; this.lanjut(); }
   /** Babak berikutnya. Isyarat yang belum sempat terjadi dijalankan dulu, supaya melewati satu kalimat tidak merusak kelanjutannya. */
   private lanjut() {
     for (const q of this.isyarat) this.jalankan(q); for (const [, f] of this.aksi) f(this.benda!);
     this.i++; this.t = 0; const b = this.l.babak[this.i]; if (!b) return this.selesai(false);
     this.isyarat = [...(b.isyarat ?? [])].sort((x, y) => (x.t ?? 0) - (y.t ?? 0)); this.aksi = [...(b.benda ?? [])];
     if (b.kamera) { if (b.kamera.geser) { this.dariPos.copy(this.a.camera.position); this.dariLihat.copy(this.lihat); this.dariFov = this.a.camera.fov; } this.kam = b.kamera; this.kamT = 0; }
-    this.bicara = b.teks ? bacaan(b.teks) : 0; this.a.hud.kataLakon(b.siapa ?? null, b.teks); this.waktunya();
+    this.bicara = b.teks ? bacaan(b.teks) : 0; this.a.hud.kataLakon(b.siapa ?? null, b.teks); this.gelisah = false;
+    if (b.pilih) this.a.hud.pilihLakon(this.opsi.map(([nama, teks]) => ({ text: teks, run: () => this.pilih(nama) })));
+    this.waktunya();
   }
   /** Dipanggil tiap frame sebelum pemain dan warga digerakkan. */
   update(dt: number) {
     if (!this.aktif) return; const { input, hud } = this.a, tekan = input.held('interaksi'); this.t += dt; this.umur += dt;
+    if (this.farelHadap !== null && !this.farelKe) this.a.farel.yaw += wrap(this.farelHadap - this.a.farel.yaw) * Math.min(1, dt * 7);
+    const kini = this.l.babak[this.i], menunggu = !!kini.pilih;
+    if (menunggu) { this.waktunya(); this.tertahan ||= tekan; hud.lewati(0); if (this.t > GELISAH && !this.gelisah) { this.gelisah = true; for (const q of kini.tunggu ?? []) this.jalankan(q); } return; }
     // ketuk = kalimat berikutnya, tahan = lewati semuanya. Tombol yang masih ditekan sejak sebelum adegan tidak dihitung.
     if (!tekan) { if (this.tahan > 0 && this.tahan < KETUK) { this.tahan = 0; return this.lanjut(); } this.tahan = 0; this.tertahan = false; } else if (!this.tertahan) this.tahan += dt;
-    hud.lewati(Math.min(1, Math.max(0, this.tahan - 0.15) / (TAHAN - 0.15))); if (this.tahan >= TAHAN) return this.selesai(true);
+    hud.lewati(Math.min(1, Math.max(0, this.tahan - 0.15) / (TAHAN - 0.15))); if (this.tahan >= TAHAN) { const ke = this.l.babak.findIndex((b, i) => i > this.i && b.pilih); return ke > 0 && !this.jawab ? this.loncat(ke) : this.selesai(true); }
     this.waktunya();
     const b = this.l.babak[this.i], jeda = b.jeda ?? JEDA;
     // selama rekamannya masih berbunyi, waktunya mengikuti rekaman
@@ -155,8 +166,9 @@ export class Sutradara {
   akhir(dt: number) {
     if (!this.main.size) return; if (!this.aktif && (this.surut -= dt) <= 0) return this.bersihkan();
     const keras = suaraDialog.sisa() === null ? batas(0.45 + 0.75 * Math.sin(this.umur * 17) * Math.sin(this.umur * 5.3), 0, 1) : suaraDialog.keras();
-    for (const [n, m] of this.main) m.update(dt, this.aktif && this.bicaraKini(n) ? keras : -1, this.titik, this.aktif, this.benda!.pos);
-    this.benda!.update(dt);
+    for (const [n, m] of this.main) m.update(dt, this.aktif && this.bicaraKini(n) ? keras : -1, this.titik, this.aktif, this.benda!.pos, n === 'Farel' ? !!this.farelKe : !!m.orang?.ke);
+    this.benda!.update(dt); if (this.l.radio) radio.atur(this.aktif ? 0.5 : 0);
+    for (const [n, b] of this.bawaan) { const r = this.main.get(n)!.rig; r.telapakTangan('R', b.position); b.rotation.set(0.25, r.root.rotation.y, 0.15); }
   }
   private titik = (q: Titik, ke: THREE.Vector3) => (typeof q !== 'string' ? ke.set(...q) : q === 'sandal' ? ke.copy(this.benda!.pos) : this.main.get(q)?.rig.kepala(ke) ?? ke);
 
@@ -179,15 +191,16 @@ export class Sutradara {
     c.position.lerpVectors(this.lepasPos, c.position, e); Q.copy(c.quaternion); c.quaternion.copy(this.lepasQ).slerp(Q, e); c.fov = this.lepasFov + (c.fov - this.lepasFov) * e; c.updateProjectionMatrix();
   }
   private selesai(dilewati: boolean) {
-    const { farel: p, camera: c, hud, input } = this.a; this.aktif = false; this.isyarat = []; this.aksi = []; this.surut = 0.7;
+    if (dilewati) { for (const q of this.isyarat) if (q.siapa === 'Farel') this.jalankan(q, true); for (const b of this.l.babak.slice(this.i + 1)) for (const q of b.isyarat ?? []) if (q.siapa === 'Farel' && (q.ke || q.hadap)) this.jalankan(q, true); }
+    this.farelSampai(); const { farel: p, camera: c, hud, input } = this.a; if (this.farelHadap !== null) p.yaw = this.farelHadap; this.aktif = false; this.isyarat = []; this.aksi = []; this.surut = 0.7;
     for (const [n, m] of this.main) {
       m.main(null); m.lihat = null; m.raihKe = 0; m.rig.usaiEkspresi(); const o = m.orang as (Orang & { laju?: number }) | null, q = this.letak.get(n); if (!o || !q) continue;
       // pulang ke tempatnya: berjalan kalau adegannya ditonton, langsung kalau dilewati
-      o.patuh = q.patuh; o.laju = q.laju; o.ke = undefined; o.mundur = false; if (dilewati) { o.x = q.x; o.z = q.z; o.yaw = q.yaw; } else if (Math.hypot(o.x - q.x, o.z - q.z) > 0.15) o.ke = { x: q.x, z: q.z }; else o.yaw = q.yaw;
+      o.patuh = q.patuh; o.laju = q.laju; o.mundur = false; if (this.l.tinggal?.includes(n)) continue; o.ke = undefined; if (dilewati) { o.x = q.x; o.z = q.z; o.yaw = q.yaw; } else if (Math.hypot(o.x - q.x, o.z - q.z) > 0.15) o.ke = { x: q.x, z: q.z }; else o.yaw = q.yaw;
     }
-    this.benda!.pemegang = null; this.benda!.pakai(); input.yaw = p.yaw + Math.PI; input.pitch = 0.3;
+    this.benda!.pemegang = null; this.benda!.pakai(); for (const b of this.bawaan.values()) b.removeFromParent(); this.bawaan.clear(); input.yaw = p.yaw + Math.PI; input.pitch = 0.3;
     this.lepas = 0; this.lepasPos.copy(c.position); this.lepasQ.copy(c.quaternion); this.lepasFov = c.fov;
-    suaraDialog.henti(); hud.lakon(false); this.usai();
+    suaraDialog.henti(); hud.lakon(false); this.usai(this.jawab);
   }
-  private bersihkan() { this.main.clear(); this.letak.clear(); this.benda?.buang(); this.benda = null; }
+  private bersihkan() { radio.atur(0); this.main.clear(); this.letak.clear(); this.benda?.buang(); this.benda = null; }
 }
