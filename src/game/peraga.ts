@@ -3,7 +3,7 @@ import { soft } from '../core/materials';
 import { makeVehicle } from '../actors/vehicles';
 import { TEMPAT, DESA, HALTE, diTapak, padaJalan, walkHeight } from '../world/layout';
 import { dekatDi } from '../world/jalur.ts';
-import { bersihkan, kotak, rakit, silinder } from './kegiatan/benda';
+import { kotak, rakit, silinder } from './kegiatan/benda';
 
 // Benda cerita yang muncul dan hilang menurut keadaan: senter Mbah, toples permen, papan tutup, dan angkot pembuka.
 
@@ -49,14 +49,13 @@ export const LETAK_TOPLES: [number, number, number] = [0.98, 1.115, 1.08];
 
 /** Angkot yang menurunkan Farel, lalu pergi ke arah kota. */
 export class AngkotPembuka {
-  private g: THREE.Group; private s: number; private v = 0; private roda: THREE.Object3D[] = [];
-  constructor(private scene: THREE.Scene) {
-    const k = makeVehicle('angkot', 0x2f7fc4); this.g = k.g; this.s = dekatDi(DESA, HALTE.x, HALTE.z).s + 1;
-    for (const [x, y, z] of k.roda) { const m = rakit([[silinder(y, y, 0.2, 0, 0, 0, 18).rotateZ(Math.PI / 2), 0x26272b], [silinder(y * 0.55, y * 0.55, 0.215, 0, 0, 0, 14).rotateZ(Math.PI / 2), 0xb9bec2]]); m.position.set(x, y, z); this.g.add(m); this.roda.push(m); }
-    scene.add(this.g); this.taruh();
-  }
-  private taruh() { const p = padaJalan(DESA, this.s, 1.4), q = padaJalan(DESA, this.s + 0.5, 1.4); this.g.position.set(p.x, walkHeight(p.x, p.z), p.z); this.g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
+  private k = makeVehicle('angkot', 0x2f7fc4); private s = dekatDi(DESA, HALTE.x, HALTE.z).s + 1; private v = 0; private yaw = 0;
+  constructor(scene: THREE.Scene) { this.taruh(); scene.add(this.k.g); }
+  private taruh() { const p = padaJalan(DESA, this.s, 1.4), q = padaJalan(DESA, this.s + 0.5, 1.4), g = this.k.g; g.position.set(p.x, walkHeight(p.x, p.z), p.z); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
   /** Mengembalikan false kalau sudah jauh dan boleh dibuang. */
-  update(dt: number, jalan: boolean) { if (jalan) this.v = Math.min(9, this.v + dt * 2.6); this.s += this.v * dt; this.taruh(); for (const r of this.roda) r.rotation.x += (this.v * dt) / r.position.y; return this.s < DESA.panjang - 6 && this.v < 9 + 1; }
-  buang() { this.scene.remove(this.g); bersihkan(...(this.roda as THREE.Mesh[])); }
+  update(dt: number, jalan: boolean) {
+    const g = this.k.g, yaw = g.rotation.y, y = g.position.y; if (jalan) this.v = Math.min(9, this.v + dt * 2.6); this.s += this.v * dt; this.taruh();
+    if (dt > 0) this.yaw += ((g.rotation.y - yaw) / dt - this.yaw) * Math.min(1, dt * 8); this.k.maju(dt, this.v, { putar: this.yaw, naik: g.position.y - y }); return this.s < DESA.panjang - 6 && this.v < 9 + 1;
+  }
+  buang() { this.k.buang(); }
 }

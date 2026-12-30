@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Villager } from '../actors/villager';
 import { kendaraanParkir } from '../actors/vehicles';
 import type { Look, Pose } from '../actors/character';
+import type { GAYA } from '../actors/sepeda';
 import { daftar } from '../render/kumpulan';
 import { barang } from './barang';
 import { Builder, rng, toon } from './builder';
@@ -20,6 +21,12 @@ const G = (b: Builder, x: number, z: number, rot: number) => new Gedung(b, { x, 
 const TERPAL = { biru: 0x2f6aa8, jingga: 0xd9762e, hijau: 0x3f7f55, merah: 0xb8443a, kuning: 0xd9a93a };
 type Terpal = keyof typeof TERPAL;
 const P = L.PASAR;
+/** Yang diparkir di depan pasar dan boleh dinaiki. Dibuat di actors/player.ts, dan urutannya tersimpan di kaleng: tambahkan hanya di belakang. */
+export const PARKIRAN: ({ x: number; z: number; yaw: number } & ({ jenis: 'becak'; ragam: number } | { jenis: 'motor'; warna: number } | { jenis: 'sepeda'; gaya: keyof typeof GAYA }))[] = [
+  ...([[249.4, 0.12], [251.9, -0.06], [254.5, 0.1]] as const).map(([x, yaw], ragam) => ({ jenis: 'becak' as const, x, z: -8.6, yaw, ragam })),
+  ...([[280.4, 0.35, 0x2d5fb5], [281.7, 0.3, 0xa83028], [283, 0.28, 0x2d5fb5], [284.3, 0.4, 0xa83028]] as const).map(([x, yaw, warna]) => ({ jenis: 'motor' as const, x, z: -9.2, yaw, warna })),
+  ...(['jengki', 'miniTosca', 'bmxBiru', 'gunungKuning'] as const).map((gaya, i) => ({ jenis: 'sepeda' as const, x: 271 + i * 0.95, z: -9.4, yaw: 0.35 + (i % 2) * 0.1, gaya })),
+];
 
 const halus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Bobot tanah terinjak dan tanah becek di sebuah titik, untuk warna tanah di world.ts. */
@@ -299,11 +306,8 @@ export function pasar(b: Builder, scene: THREE.Scene) {
     b.at(x, 0, z, rot, () => { if (payung) barang(b, payung, 0.75, 0.02, -0.5); barang(b, 'tikar', 0, 0.01, 0); isi.forEach((n, i) => barang(b, n, -0.62 + (1.24 * (i + 0.5)) / isi.length, 0.035, 0.1, 0, 0.9)); b.collide(1.7, 1.1, 0, 0, 0.5); });
   for (const [n, x, z, rot, s] of [['karung', 257.6, -17.2, 0.4, 1], ['kelapa', 266.8, -17, 0, 1.1], ['keranjang', 258.4, -21.4, 0, 1], ['keranjang', 257.9, -20.6, 0, 0.85], ['karung', 230.4, -33.2, 1.5, 1], ['beras', 257.9, -32.4, 1.2, 1], ['ember', 270.4, -29, 0.4, 1], ['keranjang', 269.4, -34.8, 0, 1.1], ['keranjang', 270.2, -34.4, 0, 0.9], ['karung', 294.6, -30.8, 0.9, 1], ['anyaman', 257.4, -44.8, 1.2, 1.1], ['sapu', 249.6, -48.3, 0, 1], ['kelapa', 288.8, -17.2, 0, 1], ['kol', 246.2, -32.3, 0.4, 1]] as const) b.at(x, 0, z, rot, () => { barang(b, n, 0, 0, 0, 0, s); if (n !== 'sapu') b.collide(0.75 * s, 0.6 * s, 0, 0, 0.6); });
 
-  // --- depan pasar: becak, motor, sepeda, angkot ngetem ---
-  for (const [x, z, rot] of [[249.7, -8.6, 0.12], [251.9, -8.8, -0.06], [254.2, -8.5, 0.1]]) b.at(x, 0, z, rot, () => { barang(b, 'becak', 0, 0, 0); b.collide(1.1, 2.2, 0, -0.25, 1.5); });
-  const parkir = (jenis: 'angkot' | 'motor', warna: number, letak: number[][]) => { const { geo, mat } = kendaraanParkir(jenis, warna); for (const [x, z, rot] of letak) { const m = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z), p = [{ geo, mat, m }]; daftar('parkir', x, z, Infinity, p, [], { bayang: p }); b.at(x, 0, z, rot, () => (jenis === 'motor' ? b.collide(0.6, 1.8, 0, 0, 1) : b.collide(1.7, 4, 0, 0, 1.9))); } };
-  parkir('angkot', 0x2f9e6b, [[235.4, -5.9, Math.PI / 2], [229.9, -6.1, Math.PI / 2 + 0.03]]); parkir('motor', 0x2d5fb5, [[280.4, -9.2, 0.35], [282.9, -9.3, 0.28]]); parkir('motor', 0xa83028, [[281.6, -9.1, 0.3], [284.2, -9.2, 0.4]]);
-  for (let i = 0; i < 4; i++) b.at(271 + i * 0.85, 0, -9.4, 0.35 + (i % 2) * 0.1, () => { b.prop('sepeda', 0, 0, 0); b.collide(0.45, 1.5, 0, 0, 0.9); });
+  // --- depan pasar: angkot ngetem. Becak, motor, dan sepedanya ada di PARKIRAN ---
+  { const { geo, mat } = kendaraanParkir('angkot', 0x2f9e6b); for (const [x, z, rot] of [[235.4, -5.9, Math.PI / 2], [229.9, -6.1, Math.PI / 2 + 0.03]]) { const m = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z), p = [{ geo, mat, m }]; daftar('parkir', x, z, Infinity, p, [], { bayang: p }); b.at(x, 0, z, rot, () => b.collide(1.7, 4, 0, 0, 1.9)); } }
   b.at(228.6, 0, -11, 0, () => { papan(b, 'ANGKOT 03  KAMPUNG - PASAR', 2, 0.42, 0, 2.25, 0.04, '#ffffff', '#1d5fa8'); b.cyl(0.04, 0.04, 2.5, 0, 0, 0, 0x6f747b, 6); b.collide(0.2, 0.2, 0, 0, 2.5); });
 
   // --- ruko tua di seberang jalan dan di belakang pasar ---

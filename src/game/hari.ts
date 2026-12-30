@@ -9,6 +9,9 @@ export const JAM = { bangun: 6.5, pamit: 15, dipanggil: 17.5, magrib: 17.75, kha
 export const DENDA = 500;
 export type Kejadian = 'dipanggil' | 'khawatir' | 'dicari' | 'dijemput' | 'tertidur';
 
+/** Tanggal cerita saat Farel mulai boleh naik motor: setelah cerita hari 4 selesai. Ubah angka ini saja untuk memajukan atau memundurkannya. */
+export const HARI_MOTOR = 5;
+
 /** Boleh di luar sampai malam: sudah pamit, atau sedang menjalankan misi malam. */
 export const berizin = (s: GameState) => s.izin || berizinMalam(s);
 
