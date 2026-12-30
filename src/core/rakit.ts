@@ -54,19 +54,23 @@ export function bahanGerak(glsl: string) {
 
 /** Banyak benda bergerak berbentuk sama dalam satu perintah gambar. */
 export class Kawanan {
-  /** Letak kamera; kawanan yang semuanya jauh darinya tidak digambar. */
+  /** Letak kamera. Yang lebih jauh dari `jarak` darinya tidak digambar. */
   static mata = new THREE.Vector3();
-  private jauh: Float32Array; readonly mesh: THREE.InstancedMesh; private ragam?: THREE.InstancedBufferAttribute; private m = new THREE.Matrix4();
-  constructor(scene: THREE.Scene, geo: THREE.BufferGeometry, mat: THREE.Material, n: number, ragam = false) {
-    this.jauh = new Float32Array(n).fill(Infinity); this.mesh = new THREE.InstancedMesh(geo, mat, n); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true;
+  private asli: Float32Array; private n = 0; readonly mesh: THREE.InstancedMesh; private ragam?: THREE.InstancedBufferAttribute;
+  constructor(scene: THREE.Scene, geo: THREE.BufferGeometry, mat: THREE.Material, n: number, ragam = false, private jarak = 45) {
+    this.asli = new Float32Array(n * 2); this.mesh = new THREE.InstancedMesh(geo, mat, n); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true;
     if (ragam) geo.setAttribute('ragam', (this.ragam = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2)));
     // dibungkus grup supaya culling.ts tidak menganggapnya benda diam
     const g = new THREE.Group(); g.add(this.mesh); scene.add(g);
   }
-  /** `o` null = disembunyikan. */
+  /** Panggil untuk semua ekor tiap frame, urut dari 0. Yang tampak dirapatkan ke depan. `o` null = disembunyikan. */
   taruh(i: number, o: THREE.Matrix4 | null) {
-    this.mesh.setMatrixAt(i, o ?? this.m.makeScale(0, 0, 0)); this.mesh.instanceMatrix.needsUpdate = true;
-    const e = o?.elements, p = Kawanan.mata; this.jauh[i] = e ? Math.hypot(e[12] - p.x, e[14] - p.z) : Infinity; this.mesh.visible = this.jauh.some((d) => d < 45);
+    if (i === 0) this.n = 0; const { mesh, ragam, asli } = this, p = Kawanan.mata;
+    if (o && Math.hypot(o.elements[12] - p.x, o.elements[14] - p.z) < this.jarak) {
+      mesh.setMatrixAt(this.n, o); mesh.instanceMatrix.needsUpdate = true;
+      if (ragam) { ragam.setXY(this.n, asli[i * 2], asli[i * 2 + 1]); ragam.needsUpdate = true; } this.n++;
+    }
+    mesh.count = this.n;
   }
-  gerak(i: number, fase: number, kuat: number) { this.ragam!.setXY(i, fase, kuat); this.ragam!.needsUpdate = true; }
+  gerak(i: number, fase: number, kuat: number) { this.asli[i * 2] = fase; this.asli[i * 2 + 1] = kuat; }
 }

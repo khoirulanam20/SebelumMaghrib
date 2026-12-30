@@ -84,7 +84,7 @@ export class Crabs {
       const c: Crab = { g: new THREE.Object3D(), s: 0, sisi: 0, arah: 1, t: 0, gone: 0, laju: 0, hadap: 0 }; c.g.scale.setScalar(KECIL[0] + Math.random() * (KECIL[1] - KECIL[0]));
       this.place(c, k); this.list.push(c);
     }
-    this.kawanan = new Kawanan(scene, bentukYuyu(), bahanGerak(GERAK_YUYU), YUYU, true);
+    this.kawanan = new Kawanan(scene, bentukYuyu(), bahanGerak(GERAK_YUYU), YUYU, true, 16);
   }
   private terbuka(s: number, sisi: number) { const q = padaJalan(MELATI, s, SELOKAN.tengah + sisi); return s > SELOKAN.dari + 0.5 && s < SELOKAN.sampai - 0.5 && diSelokan(q.x, q.z); }
   /** Yuyu ke-`k` punya ruas selokannya sendiri, supaya tersebar merata. */
@@ -108,7 +108,7 @@ export class Crabs {
       if (v) { c.sisi = THREE.MathUtils.clamp(c.sisi + Math.sin(c.s * 5 + n) * v * dt * 0.4, -TEPI, TEPI); const x = q.x, z = q.z; this.taruh(c); if (Math.hypot(q.x - x, q.z - z) > 1e-5) c.hadap = Math.atan2(q.x - x, q.z - z) + Math.PI / 2; } // yuyu berjalan menyamping
       c.g.rotation.y += wrap(c.hadap - c.g.rotation.y) * Math.min(1, dt * 8);
       c.laju += (Math.min(1.4, v * 2.5) - c.laju) * Math.min(1, dt * 10); dekat ||= d < 35;
-      c.g.updateMatrix(); this.kawanan.taruh(n, c.g.matrix); this.kawanan.gerak(n, n, c.laju);
+      c.g.updateMatrix(); this.kawanan.gerak(n, n, c.laju); this.kawanan.taruh(n, c.g.matrix);
     }
     this.kawanan.mesh.visible = dekat;
   }
@@ -120,7 +120,7 @@ export class Fishes {
   constructor(scene: THREE.Scene) {
     const mat = bahanGerak(GERAK_IKAN);
     for (const [nama, n] of [['nila', 9], ['mas', 7], ['wader', 20]] as [JenisIkan, number][]) {
-      const k = new Kawanan(scene, bentukIkan(nama), mat, n, true), ekor = Array.from({ length: n }, (_, i) => {
+      const k = new Kawanan(scene, bentukIkan(nama), mat, n, true, 30), ekor = Array.from({ length: n }, (_, i) => {
         const grup = nama === 'wader' ? Math.floor(i / 5) : i, arah = grup % 2 ? 1 : -1, laju = nama === 'wader' ? 0.9 + grup * 0.1 : 0.45 + Math.random() * 0.6;
         k.gerak(i, i * 1.9, 0.8 + laju * 0.4);
         return { off: nama === 'wader' ? -4 + grup * 1.6 + Math.random() * 0.9 : Math.random() * 8 - 4, v: laju * arah, ph: grup * 1.7 + (nama === 'wader' ? (i % 5) * 0.12 : 0), z: -100 + ((grup + 0.5) / (nama === 'wader' ? 4 : n)) * 200 + (nama === 'wader' ? Math.random() * 1.6 : 0), dy: Math.random() * 0.05, lompat: false };

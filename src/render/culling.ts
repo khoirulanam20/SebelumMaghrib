@@ -16,6 +16,9 @@ export class Culling {
   /** `skip` = benda yang tidak boleh dibuang, misalnya tokoh pemain. */
   constructor(scene: THREE.Scene, private sun: THREE.DirectionalLight, skip: THREE.Object3D[]) {
     scene.updateMatrixWorld(true);
+    // yang tidak terlihat tidak perlu dihitung letaknya, dan hamparan rumput tidak pernah pindah
+    scene.updateMatrixWorld = (paksa) => { for (const o of scene.children) if (o.visible) o.updateMatrixWorld(paksa); };
+    for (const o of scene.children) if ((o as THREE.InstancedMesh).isInstancedMesh) o.matrixAutoUpdate = false;
     // kamera bayangan hanya melihat layer 1. Benda tertutup dilepas dari layer 0, jadi bayangannya tetap ada
     sun.shadow.camera.layers.set(LAYER_BAYANGAN); scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.layers.enable(LAYER_BAYANGAN); });
     for (const o of scene.children) {

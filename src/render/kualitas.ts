@@ -30,7 +30,7 @@ export class Penjaga {
     this.waktu += dt; this.frame++;
     if (this.waktu < JENDELA) return;
     const rata = this.waktu / this.frame; this.waktu = this.frame = 0;
-    if (this.sebelum && rata > this.sebelum.rata * 0.9) { this.selesai = true; this.ganti(this.sebelum.tingkat); return; }
+    if (this.sebelum && rata > this.sebelum.rata * 0.96) { this.selesai = true; this.ganti(this.sebelum.tingkat); return; }
     this.sebelum = null;
     const i = URUT.indexOf(tingkat); if (rata < LAMBAT || i === 0) return;
     this.sebelum = { tingkat, rata }; this.lewati = 1; this.ganti(URUT[i - 1]);

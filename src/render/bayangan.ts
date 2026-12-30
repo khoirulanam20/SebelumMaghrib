@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { hemat } from './kualitas';
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
 
 /** Layer 0 = kamera, layer 1 = kamera bayangan. Benda yang hanya di layer 1 tidak terlihat, tapi bayangannya ada. */
@@ -66,10 +67,12 @@ export function bayanganDiam(scene: THREE.Scene, bentuk: THREE.BufferGeometry[],
   }
 }
 
-/** Pakai versi sederhana dari mesh yang sama (indeksnya disambung di belakang) khusus saat menggambar bayangan. */
-export function bayanganRingan(m: THREE.Mesh, galat: number) {
+/** Pakai versi sederhana dari mesh yang sama (indeksnya disambung di belakang) khusus saat menggambar bayangan. `galatHemat` = versi ringan lain untuk gambar biasa di grafis hemat; sambungan teksturnya dijaga. */
+export function bayanganRingan(m: THREE.Mesh, galat: number, galatHemat = 0) {
   const g = (m.geometry = m.geometry.clone()), asli = g.index!, low = ringkas(posisi(g), asli.array, galat);
-  const idx = g.attributes.position.count > 65535 ? new Uint32Array(asli.count + low.length) : new Uint16Array(asli.count + low.length);
-  idx.set(asli.array); idx.set(low, asli.count); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, asli.count);
+  const sedang = galatHemat ? MeshoptSimplifier.simplify(new Uint32Array(asli.array), posisi(g), 3, 0, galatHemat, ['ErrorAbsolute'])[0] : [], n = asli.count + low.length + sedang.length;
+  const idx = g.attributes.position.count > 65535 ? new Uint32Array(n) : new Uint16Array(n);
+  idx.set(asli.array); idx.set(low, asli.count); idx.set(sedang, asli.count + low.length); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, asli.count);
   m.onBeforeShadow = () => g.setDrawRange(asli.count, low.length); m.onAfterShadow = () => g.setDrawRange(0, asli.count);
+  if (galatHemat) m.onBeforeRender = () => (hemat.aktif ? g.setDrawRange(asli.count + low.length, sedang.length) : g.setDrawRange(0, asli.count));
 }

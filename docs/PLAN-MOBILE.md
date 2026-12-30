@@ -89,3 +89,8 @@ Cek di tiap tahap: Safari di iPhone 15 Pro sungguhan. Simulasi di komputer tidak
 - Ketuk tulisan tugas untuk membuka Buku Tulis.
 - Selama naik sepeda, tombol "Turun" selalu tampil di HP. Di komputer tulisannya tetap hilang setelah 5 detik.
 - Untuk tahap 3: di sepeda, mendorong joystick sedikit ke bawah sudah berarti mundur, dan jauhnya dorongan belum mengatur laju.
+
+## Hasil di HP sungguhan
+
+- **iPhone 15 Pro:** 60 fps setelah grafis diringankan.
+- **Itel S25 (Unisoc T620, Mali-G57 satu inti):** 36 fps, dan ada gambar yang tidak muncul. Sesudah laporan ini segitiga dan kerja CPU dikurangi lagi, tetapi belum dicoba ulang di HP-nya. Penyebab gambar hilang belum diketahui. Cara mencarinya: tangkapan layar tempat yang hilang, tabel `?ukur=hp` (memuat jumlah shader yang gagal), lalu bandingkan dengan `?multi=mati`.

@@ -16,10 +16,14 @@ await Promise.all([loadAssets((t) => (bar.style.width = `${t * 100}%`)), ...['60
   loading.querySelector('p')!.textContent = 'Gagal memuat game. Coba muat ulang halaman ini.';
   throw err;
 });
+const query = new URLSearchParams(location.search);
+// ?multi=mati: untuk mengecek apakah gambar yang hilang di suatu HP berasal dari perintah gambar gabungan
+if (import.meta.env.DEV && query.get('multi') === 'mati') { const asli = WebGL2RenderingContext.prototype.getExtension; WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, n: string) { return n === 'WEBGL_multi_draw' ? null : (asli as (n: string) => unknown).call(this, n); } as typeof asli; }
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', outputBufferType: THREE.HalfFloatType });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
-const query = new URLSearchParams(location.search);
+const shaderGagal: string[] = [];
+if (import.meta.env.DEV) renderer.debug.onShaderError = (gl, p, vs, fs) => { const s = [gl.getProgramInfoLog(p), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)].filter(Boolean).join(' | '); shaderGagal.push(s); console.error('Shader gagal:', s); };
 if (import.meta.env.DEV && query.has('pratinjau')) {
   if (query.get('pratinjau') === 'peta') (await import('./dev/peta')).peta(); else if (query.get('pratinjau') === 'suara') (await import('./dev/suara')).suara(); else { const { preview } = await import('./dev/preview'); preview(renderer, query); }
   loading.remove(); document.getElementById('hud')!.hidden = true;
@@ -57,7 +61,7 @@ function start() {
   if (import.meta.env.DEV) {
     void import('./dev/lompat').then((m) => m.pasangLompat(game));
     Object.assign(window, { game, renderer, culling, efek, grafis }); void Promise.all([import('./core/audio'), import('./world/layout')]).then(([audio, peta]) => Object.assign(window, { audio, peta })); culling.enabled = query.get('occlusion') !== 'mati';
-    if (query.get('ukur') === 'hp') void import('./dev/ukurHp').then((m) => m.ukurHp(game, renderer, culling, grafis));
+    if (query.get('ukur') === 'hp') void import('./dev/ukurHp').then((m) => m.ukurHp(game, renderer, culling, grafis, shaderGagal));
     else if (query.has('ukur') || query.get('occlusion') === 'lihat') void import('./dev/ukur').then((m) => m.ukur(game, renderer, culling, query));
   }
   loading.remove();

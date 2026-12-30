@@ -98,7 +98,7 @@ export class Kid extends Rig {
     this.tambahan = []; this.buang = []; this.faces.clear(); this.head.map = null;
   }
   private bahan(p: Bahan) { const m = soft({ vertexColors: true, shadowSide: THREE.FrontSide, ...p }); this.buang.push(m); return m; }
-  private siapkan(s: THREE.SkinnedMesh) { s.castShadow = s.receiveShadow = true; s.frustumCulled = false; s.layers.enable(LAYER_BAYANGAN); s.layers.mask |= this.root.layers.mask; /* layer ruangan ikut induknya */ bayanganRingan(s, 0.01); }
+  private siapkan(s: THREE.SkinnedMesh) { s.castShadow = s.receiveShadow = true; s.frustumCulled = false; s.layers.enable(LAYER_BAYANGAN); s.layers.mask |= this.root.layers.mask; /* layer ruangan ikut induknya */ bayanganRingan(s, 0.01, 0.0025); }
   private pasang(g: THREE.BufferGeometry, p: Bahan | THREE.Material, bones: THREE.Bone[], inv: THREE.Matrix4[], nama = '') {
     const s = new THREE.SkinnedMesh(g, p instanceof THREE.Material ? p : this.bahan(p)); s.name = nama; this.body.add(s); s.updateWorldMatrix(true, false);
     s.bind(new THREE.Skeleton(bones, inv), new THREE.Matrix4()); this.siapkan(s); g.dispose(); this.tambahan.push(s);

@@ -47,6 +47,7 @@ export function pointBlocked(x: number, y: number, z: number, pad = 0.25) {
   for (const c of aktif) {
     if (y > c.h + pad || y < c.y0 - pad) continue;
     if (Math.min(c.hw, c.hd) < 0.3 && c.h < 4) continue; // pagar & tiang tidak menghalangi kamera
+    const jauh = c.hw + c.hd + pad; if (Math.abs(x - c.x) > jauh || Math.abs(z - c.z) > jauh) continue;
     const l = local(c, x, z);
     if (Math.abs(l.x) < c.hw + pad && Math.abs(l.z) < c.hd + pad) return true;
   }
