@@ -1,0 +1,899 @@
+# Daftar Dialog Chapter 1
+
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 296 kalimat.
+
+Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
+
+**Arti kode file:** `01` sampai `12` adalah misi utama, `sq01` sampai `sq10` misi sampingan, dan `um` kalimat pendek yang bisa muncul kapan saja.
+
+## Daftar tokoh
+
+| Tokoh | Kalimat | Karakter teks |
+|---|---|---|
+| Farel | 67 | 2.764 |
+| Mbah | 40 | 2.261 |
+| Rangga | 45 | 2.289 |
+| Rizky | 29 | 1.337 |
+| Nabila | 28 | 1.448 |
+| Dafa | 28 | 1.439 |
+| Bu Tejo | 12 | 615 |
+| Pak RT | 18 | 881 |
+| Mas Yanto | 11 | 552 |
+| Mbah Karso | 5 | 351 |
+| Pemeran tambahan | 13 | 558 |
+| **Total** | **296** | **14.495** |
+
+Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
+
+---
+
+## Farel
+
+**Watak:** Tokoh utama, anak SD dari kota. Canggung, sopan, sering ragu, tetapi bisa tegas.
+
+**Deskripsi suara:**
+
+```text
+Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, natural and sincere, hesitates when nervous. Clean studio recording.
+```
+
+### Misi 1: Turun dari Bus
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_01_01` | [tired] Akhirnya sampai juga. Yah... baterainya habis. | Turun dari bus, melihat Game Boy |
+| `farel_01_02` | [curious] Mas, rumah Mbah masih jauh, ya? | Dibonceng Mas Yanto |
+| `farel_01_03` | [happy] Mbah! Farel datang! | Tiba di rumah Mbah |
+| `farel_01_04` | [nervous] Garam. Pak RT. Garam. Pak RT. Oke... ini belok mana, ya? | Nyasar mengantar garam |
+| `farel_01_05` | [scared] Eh, eh, ayamnya ngejar! MBAAAH! | Dikejar ayam |
+| `farel_01_06` | [out of breath] Permisi, Pak. Ini... garam dari Mbah. | Sampai di rumah Pak RT |
+
+### Misi 2: Anak Kota
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_02_01` | [shy] Boleh ikut main, nggak? | Mendekati anak-anak di lapangan |
+| `farel_02_02` | [embarrassed] Aduh... sandalku! | Sandalnya terbang saat menendang |
+| `farel_02_03` | [quietly] Makasih, ya. Namaku Farel. | Setelah dibela Rangga |
+
+### Misi 3: Pagi di Rumah Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_03_01` | [sleepy] Ini masih jam enam, Mbah... | Dibangunkan pagi |
+| `farel_03_02` | [curious] Itu buku apa, Mbah? | Mbah menutup buku utang |
+| `farel_03_03` | Bu, ini uangnya kelebihan lima ratus. | Pilihan: kembalikan |
+| `farel_03_04` | [whispers] Lima ratus... nggak ada yang lihat, kan? | Pilihan: simpan |
+
+### Misi 4: Teman Pertama
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_04_01` | [excited] Dapat! Rizky, aku dapat ikan! | Pertama kali memancing |
+| `farel_04_02` | [impressed] Wah... ini benteng siapa yang bikin? | Melihat benteng beringin |
+| `farel_04_03` | Nggak apa-apa, Riz. Aku juga pasti takut. | Rizky minta maaf |
+
+### Misi 5: Markas Pos Ronda
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_05_01` | [impressed] Kalian punya radio juga? | Masuk markas |
+| `farel_05_02` | [nervous] Ambil permen? Dari warung Mbah? | Mendengar syarat masuk |
+| `farel_05_03` | [whispers] Maaf ya, Mbah... satu genggam aja. | Pilihan: ambil diam-diam |
+| `farel_05_04` | [whispers] Uangnya kutaruh di sini. Yang penting mereka nggak tahu. | Pilihan: bayar, lalu mengaku mencuri |
+| `farel_05_05` | [nervous] Nih. Aku... aku ambil dari warung. | Pilihan: bayar, saat menyerahkan permen |
+| `farel_05_06` | [firm] Nggak. Itu warung Mbahku. | Pilihan: menolak |
+
+### Misi 6: Buku Utang Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_06_01` | [worried] Aku yang nagih, Mbah? Sendirian? | Menerima buku utang |
+| `farel_06_02` | [laughs] Mas Yanto! Aku lihat kakinya, lho! | Mas Yanto bersembunyi di balik jemuran |
+| `farel_06_03` | [firm] Empat ribu, Mas. Hari ini, ya. | Mas Yanto, pilihan: baik-baik |
+| `farel_06_04` | [shouting] Bapak-bapak! Mas Yanto utangnya belum dibayar, nih! | Mas Yanto, pilihan: permalukan |
+| `farel_06_05` | Maaf, Pak. Uangnya aku kembalikan. Kita ngobrol berdua aja, ya. | Pak RT, pilihan: tolak suap |
+| `farel_06_06` | [hesitant] Ya udah... nanti aku bilang Bapak lagi pergi. | Pak RT, pilihan: terima suap |
+| `farel_06_07` | [loudly] Pak RT utangnya sepuluh ribu! | Pak RT, pilihan: bongkar |
+| `farel_06_08` | [softly] Nggak usah sekarang, Bu. Nanti aku yang ngomong ke Mbah. | Bu Tejo, pilihan: minta kelonggaran |
+| `farel_06_09` | [softly] Aku tulis lunas aja, Bu. Biar aku yang urus. | Bu Tejo, pilihan: bohong |
+| `farel_06_10` | [cold] Maaf, Bu. Kata Mbah harus dibayar. | Bu Tejo, pilihan: tagih paksa |
+| `farel_06_11` | [whispers] Tunggu... itu kan sandalnya Rangga. | Melihat sandal beda warna |
+| `farel_06_12` | [sad] Mbah... ada yang belum aku ceritain. | Mengaku malam itu |
+| `farel_06_13` | [quietly] Udah semua kok, Mbah. | Diam, tidak mengaku |
+
+### Misi 7: Rahasia Rangga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_07_01` | [softly] Bapakmu... kapan pulang? | Memancing berdua |
+| `farel_07_02` | [firm] Itu urusan Mbah. Bukan urusan kita. | Pilihan: jaga rahasia |
+| `farel_07_03` | [nervous laugh] Pak RT, tuh! Sepuluh ribu! | Pilihan: alihkan |
+| `farel_07_04` | [hesitant] Ada... Bu Tejo. | Pilihan: sebut Bu Tejo |
+| `farel_07_05` | [thoughtful] Baik, Mbah. Kadang-kadang. | Jawaban untuk Mbah, tidak dinilai |
+| `farel_07_06` | [quietly] Nggak tahu, Mbah. | Jawaban lain untuk Mbah, tidak dinilai |
+
+### Misi 8: Beringin Direbut
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_08_01` | Ini kelerengmu, Riz. Masih lengkap. | Mengembalikan kelereng |
+| `farel_08_02` | [hesitant] Nih, Daf. Ambil aja. | Menyerahkan kelereng kepada Dafa |
+
+### Misi 9: Siapa yang Merusak?
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_09_01` | [gasps] Dafa? Kamu ngapain? | Malam, melihat benteng roboh |
+| `farel_09_02` | [firm] Bukan Rizky. Dafa yang main petasan. Aku lihat sendiri. | Pilihan: jujur |
+| `farel_09_03` | [quietly] Aku... nggak tahu. | Pilihan: diam |
+| `farel_09_04` | [hesitant] Iya. Rizky yang ngerusak. | Pilihan: menuduh Rizky |
+| `farel_09_05` | [ashamed] Rang, tadi aku bohong. Aku lihat semuanya. Itu Dafa. | Kesempatan kedua, berdua dengan Rangga |
+
+### Misi 10: Hari Penentuan
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_10_01` | Perang lumpur aja! Di sawah kosong. | Hari 11, memilih lumpur |
+| `farel_10_02` | Main bola aja. Tiga gol, selesai. | Hari 11, memilih bola |
+| `farel_10_03` | [sad] Kalau aku salah pilih, gimana, Mbah? | Malam tahun baru |
+| `farel_10_04` | [firm] Aku bareng Rizky sama Nabila. | Pilihan: bela |
+| `farel_10_05` | [hesitant] Aku... ikut Rangga. | Pilihan: ikut Rangga |
+| `farel_10_06` | [nervous] Aku jadi wasit aja, ya? | Pilihan: tidak memihak |
+| `farel_10_07` | [softly] Rang, bapakmu bikin benteng itu buat dimainin. Bukan buat dijaga sendirian. | Pilihan: berdamai |
+
+### Misi 11: Keliling Sekali Lagi
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_11_01` | [sad] Besok aku pulang. Mau pamit. | Pamit kepada warga |
+| `farel_11_02` | [ashamed] Aku minta maaf, ya. Aku salah. | Meminta maaf |
+| `farel_11_03` | [crying] Kok Mbah nggak bilang kalau udah tahu? | Mbah sudah tahu kebohongannya |
+
+### Misi 12: Halte
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_12_01` | [sad] Farel pulang dulu ya, Mbah. | Semua ending |
+| `farel_12_02` | [happy] Tahun depan aku ke sini lagi! Janji! | Ending 1 |
+| `farel_12_03` | [quietly] Semuanya temanku kok, Mbah. | Ending 2, menjawab Mbah |
+| `farel_12_04` | [sad] Aku kan... cuma nggak mau ada yang marah. | Ending 3, menjawab Nabila |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_um_01` | Pagi, Bu! | Menyapa |
+| `farel_um_02` | Permisi, Pak! | Menyapa |
+| `farel_um_03` | [apologetic] Maaf, Bu, potnya aku yang mecahin. | Mengaku memecahkan pot |
+| `farel_um_04` | Mbah, aku main dulu, ya! Pulangnya agak malam. | Pamit |
+| `farel_um_05` | [ashamed] Maaf, Mbah. Tadi keasyikan main. | Pulang terlambat |
+
+---
+
+## Mbah
+
+**Watak:** Nenek Farel, pemilik warung. Hangat, tegas, tenang. Tidak pernah berteriak karena marah.
+
+**Deskripsi suara:**
+
+```text
+Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly raspy voice, slow and calm pace, gentle but firm, soft Javanese accent. Clean studio recording.
+```
+
+### Misi 1: Turun dari Bus
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_01_01` | [warm] Walah, Le... udah gede sekarang. Sini, Mbah lihat dulu. | Menyambut Farel |
+| `mbah_01_02` | [chuckles] Mainannya mati? Ya syukur. Berarti kamu bisa lihat jalan. | Melihat Game Boy |
+| `mbah_01_03` | Tolong antar garam ini ke Pak RT, ya. Rumahnya dekat balai. | Memberi tugas |
+| `mbah_01_04` | [amused] Pelan-pelan aja, Le. Di sini nggak ada yang ngejar. Kecuali ayam. | Farel berangkat |
+
+### Misi 3: Pagi di Rumah Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_03_01` | Bangun, Le. Ayamnya udah sarapan duluan, lho. Eh, belum. Kan kamu yang ngasih. | Membangunkan |
+| `mbah_03_02` | Nyapunya dari pojok ke tengah. Biar nggak kerja dua kali. | Mengajari menyapu |
+| `mbah_03_03` | [quickly] Bukan apa-apa. Cuma catatan orang tua. | Menutup buku utang |
+| `mbah_03_04` | Jaga warung sebentar, ya. Mbah ke belakang dulu. | Meninggalkan Farel |
+| `mbah_03_05` | [warm] Orang jujur itu tidurnya nyenyak, Le. | Kalau uang dikembalikan |
+| `mbah_03_06` | [thoughtful] Kok uangnya lebih, ya? Ya sudah... mungkin Mbah salah hitung. | Kalau uang disimpan |
+
+### Misi 5: Markas Pos Ronda
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_05_01` | [thoughtful] Permennya kok tinggal sedikit, ya, Le? | Malamnya, kalau permen diambil |
+
+### Misi 6: Buku Utang Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_06_01` | [sighs] Berasnya tinggal dua karung. Uang belanjanya kurang. | Membuka misi |
+| `mbah_06_02` | Kamu bantu Mbah nagih, ya. Tiga orang aja. | Memberi buku utang |
+| `mbah_06_03` | [firm] Ditagih yang tegas, Le. Tapi jangan sampai bikin orang malu. | Pesan utama |
+| `mbah_06_04` | [softly] Bu Tejo, ya... Ya sudah. Dicicil semampunya aja. Makasih udah cerita. | Farel jujur soal Bu Tejo |
+| `mbah_06_05` | [thoughtful] Lunas? Tapi uangnya kok nggak ada, Le? | Farel berbohong bahwa utang lunas |
+| `mbah_06_06` | [short pause] Ada lagi yang mau kamu ceritakan? | Memberi kesempatan mengaku |
+| `mbah_06_07` | [warm] Berani ngaku itu lebih mahal dari sepuluh ribu. | Farel mengaku |
+| `mbah_06_08` | [quietly] Ya sudah. Tidur, sudah malam. | Farel diam |
+
+### Misi 7: Rahasia Rangga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_07_01` | Rangga itu anaknya baik, to? | Malam hari 8 |
+| `mbah_07_02` | [softly] Anak yang paling keras itu biasanya yang paling sering nunggu. | Setelah Farel menjawab |
+
+### Misi 9: Siapa yang Merusak?
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_09_01` | Le, tolong antar rantang ini. Mbah kasih izin, tapi langsung pulang, ya. | Malam hari 9 |
+| `mbah_09_02` | [worried] Kamu kenapa? Kok makannya nggak habis? | Setelah Farel pulang |
+
+### Misi 10: Hari Penentuan
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_10_01` | [happy] Wah, kembang apinya bagus, ya. Dulu Mbahkung paling suka ini. | Malam tahun baru |
+| `mbah_10_02` | [softly] Menang itu sehari, Le. Yang diingat orang, kamu berdiri di sebelah siapa. | Nasihat malam tahun baru |
+| `mbah_10_03` | [warm] Salah itu boleh. Yang nggak boleh itu pura-pura nggak tahu. | Menjawab ketakutan Farel |
+
+### Misi 11: Keliling Sekali Lagi
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_11_01` | [softly] Mbah udah tahu, Le. Mbah nunggu kamu cerita sendiri. | Kebohongan terbuka |
+| `mbah_11_02` | [warm] Sana, pamitan dulu. Orang yang pamit itu biasanya kembali. | Pagi hari 13 |
+
+### Misi 12: Halte
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_12_01` | [emotional] Mbah bangga sama kamu. Bukan karena kamu pinter. Karena kamu jujur. | Ending 1 |
+| `mbah_12_02` | [quietly] Temanmu banyak ya, Le. [long pause] Yang mana yang mau kamu ceritakan ke ibumu? | Ending 2 |
+| `mbah_12_03` | [softly] Disukai semua orang itu capek ya, Le? | Ending 3 |
+| `mbah_12_04` | [warm] Hati-hati di jalan. Jangan lupa makan. | Semua ending |
+
+### Umum: Pulang malam dan kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_um_01` | [calling out] Rel! Pulang, udah mau magrib! | Pukul setengah enam sore |
+| `mbah_um_02` | [relieved] Nah, gitu. Sana mandi, terus makan. | Pulang sebelum azan |
+| `mbah_um_03` | [calling out, worried] Farel! Le! Kamu di mana? | Mencari dengan senter |
+| `mbah_um_04` | [relieved] Ya Allah, Le... Mbah cariin ke mana-mana. | Farel menghampiri |
+| `mbah_um_05` | [sad] Mbah nggak marah, Le. Mbah cuma takut. | Farel sudah sering pulang malam |
+| `mbah_um_06` | Makanannya udah dingin. Mbah angetin dulu. | Farel sudah sering pulang malam |
+| `mbah_um_07` | Izin boleh. Tapi jangan lewat jam sembilan, ya. | Farel pamit dulu |
+| `mbah_um_08` | Mau jajan apa, Le? | Di warung |
+
+---
+
+## Rangga
+
+**Watak:** Ketua geng. Berani, seru, gampang meledak, menyimpan rindu kepada bapaknya. Bukan penjahat.
+
+**Deskripsi suara:**
+
+```text
+Indonesian boy, about 12 years old, confident and slightly husky voice, charismatic, quick and bold, can turn quiet and vulnerable. Clean studio recording.
+```
+
+### Misi 2: Anak Kota
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_02_01` | [angry] Yang ketawa lagi, lawan aku. Dia bareng aku. | Membela Farel |
+| `rangga_02_02` | [laughs] Tendanganmu jelek. Tapi sandalmu jago terbang. | Setelah anak lain diam |
+| `rangga_02_03` | [confident] Aku Rangga. Kalau ada yang ganggu, bilang aja namaku. | Berkenalan |
+
+### Misi 5: Markas Pos Ronda
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_05_01` | [excited] Selamat datang di markas. Nggak semua orang boleh masuk sini. | Farel masuk |
+| `rangga_05_02` | [mischievously] Syaratnya gampang. Ambil permen dari warung Mbahmu. Segenggam aja. | Memberi syarat |
+| `rangga_05_03` | [laughs] Mantap! Mulai sekarang, kamu anak pos ronda. | Permen diserahkan |
+| `rangga_05_04` | [impressed] Hm. Baru kamu yang berani nolak. | Farel menolak |
+| `rangga_05_05` | [chuckles] Ya udah, kamu tamu. Tapi tamu nggak boleh megang radio. | Farel menolak |
+
+### Misi 6: Buku Utang Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_06_01` | [mischievously] Baca aja keras-keras di depan orang. Pasti langsung bayar! | Memanasi Farel di jalan |
+| `rangga_06_02` | [laughs harder] Mukanya Mas Yanto! Kamu lihat, nggak? | Mas Yanto dipermalukan |
+
+### Misi 7: Rahasia Rangga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_07_01` | [awkward] Nih, ketapel. Buat kamu. [short pause] Jangan bilang siapa-siapa. | Kemarin Farel minta kelonggaran |
+| `rangga_07_02` | [quietly] Makasih yang kemarin. Kamu jago juga bohongnya. | Kemarin Farel berbohong |
+| `rangga_07_03` | [cold] Semalam ibuku nggak makan. | Kemarin Farel menagih paksa |
+| `rangga_07_04` | [quietly] Bapakku di Kalimantan. Katanya lebaran pulang. [short pause] Lebaran yang mana, nggak tahu. | Memancing berdua |
+| `rangga_07_05` | [firm] Itu bukan tempatnya Rizky. Itu punya bapakku. | Bercerita soal benteng |
+| `rangga_07_06` | [softly] Huruf R itu dia yang ukir. Pakai paku. | Bercerita soal benteng |
+| `rangga_07_07` | [quietly] Yang tadi... makasih, ya. | Farel menjaga rahasia |
+| `rangga_07_08` | [trembling] Kamu... [long pause] Udah. Aku pulang. | Farel menyebut Bu Tejo |
+
+### Misi 8: Beringin Direbut
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_08_01` | [shouting] Mulai hari ini, ini wilayah kita! | Datang membawa papan |
+| `rangga_08_02` | [firm] Aku nggak ngusir. Aku ngambil lagi. | Dibantah Nabila |
+| `rangga_08_03` | [serious] Sampai tahun baru. Kamu ikut siapa, Rel? | Memberi batas waktu |
+| `rangga_08_04` | [cold] Atau mulutmu mau kamu pakai lagi buat cerita ke orang? | Hanya kalau rahasianya pernah dibongkar |
+
+### Misi 9: Siapa yang Merusak?
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_09_01` | [shocked] Siapa... [long pause] siapa yang ngerusak ini? | Melihat reruntuhan |
+| `rangga_09_02` | [crying, angry] Ini bapakku yang bikin! | Di depan warga |
+| `rangga_09_03` | [angry] Jawab, Rel! Kamu lihat, nggak? | Menekan Farel |
+| `rangga_09_04` | [hurt] Dafa? Bener itu? | Farel jujur |
+| `rangga_09_05` | [cold] Kenapa baru bilang sekarang? | Farel mengaku belakangan |
+| `rangga_09_06` | [angry] Pas tahun baru. Kalian lawan kami. Yang kalah pergi dari beringin. | Menantang Rizky dan Nabila |
+
+### Misi 10: Hari Penentuan
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_10_01` | [confident] Lumpur? Boleh. Siap-siap cuci baju, ya! | Lomba lumpur |
+| `rangga_10_02` | [confident] Bola? Kalian salah pilih lawan. | Lomba bola |
+| `rangga_10_03` | [hurt] Padahal aku duluan yang nerima kamu. | Farel membela Rizky |
+| `rangga_10_04` | [excited] Nah! Itu baru temanku! | Farel ikut Rangga |
+| `rangga_10_05` | [annoyed] Wasit? Kamu tuh di mana-mana, tapi nggak di sini. | Farel tidak memihak |
+| `rangga_10_06` | [quietly] Bapak juga pernah ngomong gitu. | Farel mengajak damai |
+| `rangga_10_07` | [sighs] Ya udah. Tapi papan pertamanya aku yang pasang. | Setuju berdamai |
+| `rangga_10_08` | [laughs] Kena! Mukamu jadi kayak kerbau! | Saat perang lumpur |
+| `rangga_10_09` | [shouting] Oper! Oper sini! | Saat main bola |
+| `rangga_10_10` | [out of breath] Oke. Kalian menang. Aku nggak ingkar. | Tim Rangga kalah |
+
+### Misi 11: Keliling Sekali Lagi
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_11_01` | [quietly] Besok jam berapa busnya? | Berpapasan di hari 13 |
+
+### Misi 12: Halte
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_12_01` | [out of breath] Tunggu! TUNGGU! Busnya jangan jalan dulu! | Ending 1, jalan damai |
+| `rangga_12_02` | [softly] Tahun depan ke sini lagi. Bentengnya belum selesai. | Ending 1, jalan damai |
+| `rangga_12_03` | [loudly] Hormat buat Letnan Farel! [short pause] Udah, yuk, main lagi. | Ending 2, rahasianya tidak dibongkar |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_um_01` | Woi, Rel! Sini! | Memanggil |
+| `rangga_um_02` | [mischievously] Udah magrib, takut dicari Mbah? | Farel mau pulang |
+| `rangga_um_03` | [laughs] Tuh kan, malam lebih seru! | Farel ikut nongkrong malam |
+
+---
+
+## Rizky
+
+**Watak:** Anak desa yang lugu dan setia, jago mancing. Pelan, sering ragu sebelum bicara.
+
+**Deskripsi suara:**
+
+```text
+Indonesian village boy, about 10 years old, gentle and innocent voice, a little slow and hesitant, sweet and honest. Clean studio recording.
+```
+
+### Misi 2: Anak Kota
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_02_01` | [whispers] Kasihan... tapi nanti kita ikut kena. | Kepada Nabila, saat Farel ditertawakan |
+
+### Misi 4: Teman Pertama
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_04_01` | [shy] Kamu yang sandalnya terbang, kan? Aku Rizky. | Berkenalan |
+| `rizky_04_02` | Kalau umpannya goyang, jangan langsung ditarik. Tunggu dulu. | Mengajari memancing |
+| `rizky_04_03` | [happy] Tuh, kan! Kamu bisa! | Farel dapat ikan |
+| `rizky_04_04` | [amused] Ada huruf R-nya, lho. Kayak namaku. Kebetulan banget, ya? | Di benteng |
+| `rizky_04_05` | [ashamed] Kemarin aku mau belain. Tapi mulutku nggak mau kebuka. | Meminta maaf |
+
+### Misi 8: Beringin Direbut
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_08_01` | [scared] Kita... kita cuma main kelereng. | Geng datang |
+| `rizky_08_02` | [relieved] Makasih, Rel. Yang bening ini paling kusayang. | Kelereng dikembalikan |
+| `rizky_08_03` | [hurt] Itu kan punyaku, Rel... | Kelereng diserahkan kepada Dafa |
+
+### Misi 9: Siapa yang Merusak?
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_09_01` | [panicked] Bukan aku! Sumpah, bukan aku! | Dituduh Dafa |
+| `rizky_09_02` | [pleading] Kamu lihat, kan, Rel? [short pause] Kamu lihat, kan? | Meminta pembelaan |
+| `rizky_09_03` | [crying, relieved] Makasih... makasih, Rel. | Farel jujur |
+| `rizky_09_04` | [sad] Nggak apa-apa. Aku beresin aja. | Farel diam |
+| `rizky_09_05` | [heartbroken] Kukira kita teman. | Farel menuduhnya |
+
+### Misi 10: Hari Penentuan
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_10_01` | [nervous] Aku nggak jago lempar. Tapi aku jago sembunyi. | Lomba lumpur |
+| `rizky_10_02` | [nervous] Aku jadi kiper aja, ya? Biar nggak usah lari. | Lomba bola |
+| `rizky_10_03` | [surprised] Kamu... bela kami? | Farel membelanya |
+| `rizky_10_04` | [sad] Oh. Ya udah. Semoga menang, ya. | Farel ikut Rangga |
+| `rizky_10_05` | [excited] Kena! Aku ngenain orang, Bil! | Saat perang lumpur |
+| `rizky_10_06` | [shouting] Awas, Rel! Kiri, kiri! | Saat lomba |
+
+### Misi 11: Keliling Sekali Lagi
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_11_01` | [sad] Cepet banget, ya, dua minggu. | Farel berpamitan |
+
+### Misi 12: Halte
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_12_01` | [emotional] Ini kelerengku yang bening. Buat kamu. Jangan hilang, ya. | Ending 1 |
+| `rizky_12_02` | [quietly] Satu... dua... yah, meleset. | Ending 2, main kelereng sendirian dari kejauhan |
+| `rizky_12_03` | Hati-hati, ya, Rel. | Ending 3 |
+
+### Sampingan 4: Mancing Bareng Rizky
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_sq04_01` | [whispers] Sst. Yang besar itu namanya Si Mbah. Udah tiga tahun nggak ada yang bisa nangkap. | Membuka misi |
+| `rizky_sq04_02` | [shouting] Tarik, Rel! Tarik! Jangan dilepas! | Ikan besar menyambar |
+| `rizky_sq04_03` | [laughs] Kita lepas lagi aja, ya? Biar tahun depan masih ada. | Setelah tertangkap |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_um_01` | [happy] Rel! Mancing, yuk! | Memanggil |
+| `rizky_um_02` | [worried] Udah magrib. Aku pulang dulu, ya. | Menjelang malam |
+
+---
+
+## Nabila
+
+**Watak:** Teman Rizky. Galak, teliti, pintar menyusun rencana. Tidak suka jawaban yang tidak jelas.
+
+**Deskripsi suara:**
+
+```text
+Indonesian girl, about 11 years old, clear and sharp voice, smart, assertive, fast talker, caring underneath. Clean studio recording.
+```
+
+### Misi 2: Anak Kota
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_02_01` | [whispers] Udah, diam aja. Nanti kita dibales. | Kepada Rizky |
+
+### Misi 4: Teman Pertama
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_04_01` | [suspicious] Kamu yang dibelain Rangga, ya? Hm. | Berkenalan |
+| `nabila_04_02` | [proud] Ini tempat kita. Peraturannya satu: kelereng yang kalah harus ikhlas. | Menunjukkan beringin |
+| `nabila_04_03` | [annoyed] Jangan main curang. Aku lihat, lho. | Main kelereng |
+
+### Misi 8: Beringin Direbut
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_08_01` | [angry] Ini tempat semua orang! | Melawan geng |
+| `nabila_08_02` | [frustrated] Kamu dari tadi diam aja, Rel. Kamu ikut siapa? | Setelah geng pergi |
+
+### Misi 9: Siapa yang Merusak?
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_09_01` | [angry] Rizky semalam di rumahku! Tanya aja ibuku! | Membela Rizky |
+| `nabila_09_02` | [suspicious] Kamu nyembunyiin sesuatu, kan? | Farel diam |
+| `nabila_09_03` | [cold] Jangan dekat-dekat Rizky lagi. | Farel menuduh Rizky |
+| `nabila_09_04` | [relieved] Akhirnya. Ada juga yang berani ngomong. | Farel jujur |
+
+### Misi 10: Hari Penentuan
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_10_01` | [confident] Lumpur? Bagus. Aku udah punya petanya. | Lomba lumpur |
+| `nabila_10_02` | [sighs] Bola? Ya udah. Kita kalah badan, jadi harus menang otak. | Lomba bola |
+| `nabila_10_03` | [whispers] Rizky umpan dari kiri. Kamu lari ke bendera. Paham? | Menyusun rencana, lumpur |
+| `nabila_10_04` | [whispers] Oper pendek aja. Mereka cepat, tapi gampang capek. | Menyusun rencana, bola |
+| `nabila_10_05` | [surprised] Eh? [short pause] Bagus. Berdiri sini. | Farel membelanya |
+| `nabila_10_06` | [cold] Udah kuduga. | Farel ikut Rangga |
+| `nabila_10_07` | [annoyed] Wasit? Ini bukan soal peluit, Rel. | Farel tidak memihak |
+| `nabila_10_08` | [hesitant] Damai? Hm. Asal papan namanya diturunin. | Farel mengajak damai |
+| `nabila_10_09` | [excited] KITA MENANG! Rizky, kita menang! | Menang |
+
+### Misi 11: Keliling Sekali Lagi
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_11_01` | [softly] Aku nggak pinter pamitan. Jadi... ya udah. Dadah. | Farel berpamitan |
+
+### Misi 12: Halte
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_12_01` | [emotional] Aku nggak nangis. Ini kena debu bus. | Ending 1 |
+| `nabila_12_02` | [softly] Kamu baik kok, Rel. Aku cuma nggak pernah tahu kamu di pihak siapa. | Ending 3 |
+
+### Sampingan 3: Masak-masakan
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_sq03_01` | Aku yang masak, kamu yang cari bahan. Dua ikan, tiga yuyu. | Membuka misi |
+| `nabila_sq03_02` | [annoyed] Aduk pelan-pelan! Ini masak, bukan nyuci. | Saat memasak |
+| `nabila_sq03_03` | [quietly] Dulu aku pernah ikut geng. Terus Rizky disuruh nyebur ke got, dan aku malah ketawa. [short pause] Itu terakhir kalinya. | Bercerita kenapa tidak suka geng |
+| `nabila_sq03_04` | [laughs] Gosong dikit. Tapi enak, kan? | Selesai |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_um_01` | Rel, sini bentar. | Memanggil |
+| `nabila_um_02` | [firm] Aku pulang. Kamu juga harusnya pulang. | Menjelang malam |
+
+---
+
+## Dafa
+
+**Watak:** Anggota geng, tukang petasan. Banyak omong, suka mengejek, tetapi penakut.
+
+**Deskripsi suara:**
+
+```text
+Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, cheeky, easily panicked, comic timing. Clean studio recording.
+```
+
+### Misi 2: Anak Kota
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_02_01` | [laughs harder] Sandalnya terbang! Anak kota nendangnya pakai sandal! | Menertawakan Farel |
+
+### Misi 5: Markas Pos Ronda
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_05_01` | [proud] Ini petasan buatanku. Jangan disentuh. Jangan dilihat lama-lama juga. | Memamerkan petasan |
+| `dafa_05_02` | [sarcastic] Cieee, cucu kesayangan Mbah! | Farel menolak |
+| `dafa_05_03` | [excited] Wah, permen susu! Bagi dua, bagi dua! | Permen diserahkan |
+
+### Misi 7: Rahasia Rangga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_07_01` | [laughs] Masa beli garam aja ngutang! Malu-maluin! | Menertawakan orang yang berutang |
+| `dafa_07_02` | [curious] Kamu kan pegang bukunya. Siapa aja yang ngutang? | Bertanya kepada Farel |
+| `dafa_07_03` | [sarcastic] Halah, sok suci. | Farel menjaga rahasia |
+| `dafa_07_04` | [laughs harder] Pak RT?! Yang suka nyuruh kita kerja bakti itu?! | Farel mengalihkan |
+| `dafa_07_05` | [quietly] Bu Tejo? [short pause] Itu kan... eh. | Farel menyebut Bu Tejo |
+
+### Misi 8: Beringin Direbut
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_08_01` | [shouting] Minggir, minggir! Ini papannya udah jadi! | Membawa papan |
+| `dafa_08_02` | [mischievously] Kelerengnya bagus. Buat aku, ya. | Memungut kelereng |
+
+### Misi 9: Siapa yang Merusak?
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_09_01` | [panicked] Aduh... aduh, roboh! Aku nggak sengaja! | Malam, benteng roboh |
+| `dafa_09_02` | [pleading, whispers] Jangan bilang Rangga. Dia bisa ngamuk. | Memohon kepada Farel |
+| `dafa_09_03` | [nervous] Rizky! Semalam aku lihat Rizky di sini! | Pagi, menuduh |
+| `dafa_09_04` | [crying] Aku takut, Rang... Aku takut nggak diajak lagi. | Farel jujur |
+| `dafa_09_05` | [angry] Dasar pengadu! | Farel jujur, setelah Rangga pergi |
+
+### Misi 10: Hari Penentuan
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_10_01` | [disgusted] Hiii, lumpurnya ada lintahnya! | Lomba lumpur |
+| `dafa_10_02` | [nervous] Aku bek aja. Bek nggak usah ngapa-ngapain, kan? | Lomba bola |
+| `dafa_10_03` | [nervous laugh] Jadi... aku boleh ikut bangun bentengnya? | Jalan damai |
+
+### Misi 12: Halte
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_12_01` | [loudly] Dadah, Letnan! Kirimin komik, ya! | Ending 2 |
+
+### Sampingan 9: Uji Nyali
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_sq09_01` | [mischievously] Berani masuk kebun bambu sendirian? Katanya ada yang suka nangis di situ. | Membuka misi |
+| `dafa_sq09_02` | [crying, scared] Huhuhu... huhu... | Terdengar dari balik bambu |
+| `dafa_sq09_03` | [screaming] HUAAA! HANTU! [short pause] Eh... Farel? | Bertemu Farel |
+| `dafa_sq09_04` | [pleading] Jangan bilang yang lain, ya. Senterku mati. | Setelah ketahuan |
+
+### Sampingan 8: Mangga Pak RT
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_sq08_01` | [whispers] Kamu yang manjat, aku yang jaga. Kalau Pak RT datang, aku bersiul. | Membuka misi |
+| `dafa_sq08_02` | [whispers] Aduh, aku nggak bisa bersiul. LARI! | Hampir ketahuan |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_um_01` | [mischievously] Cepetan, anak kota! | Mengejek |
+| `dafa_um_02` | [scared] Itu suara apa? Itu suara APA? | Malam di markas |
+
+---
+
+## Bu Tejo
+
+**Watak:** Buruh cuci dan ibu Rangga. Lelah, lembut, menjaga harga diri.
+
+**Deskripsi suara:**
+
+```text
+Indonesian woman, about 38 years old, soft tired voice, humble, dignified, holding back emotion. Clean studio recording.
+```
+
+### Misi 6: Buku Utang Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `bu_tejo_06_01` | [nervous] Eh... cucunya Mbah, ya? Masuk dulu, Nak. Maaf, berantakan. | Membuka pintu |
+| `bu_tejo_06_02` | [ashamed] Lima belas ribu, ya. Ibu ingat, kok. Ibu nggak lupa. | Farel menagih |
+| `bu_tejo_06_03` | [sad] Cucian lagi sepi. Hujan terus, nggak kering-kering. | Menjelaskan keadaannya |
+| `bu_tejo_06_04` | [crying, relieved] Makasih, Nak. Bilang ke Mbah, pasti Ibu cicil. | Farel minta kelonggaran |
+| `bu_tejo_06_05` | [hesitant] Lunas? Jangan, Nak... nanti kamu yang kena marah. | Farel berbohong |
+| `bu_tejo_06_06` | [quietly] Ini... tinggal ini. Ambil aja. | Farel menagih paksa |
+| `bu_tejo_06_07` | [pleading] Tolong, ya... jangan cerita ke anak-anak. Anak Ibu gampang malu. | Farel mau pulang |
+
+### Misi 11: Keliling Sekali Lagi
+
+| File | Teks | Situasi |
+|---|---|---|
+| `bu_tejo_11_01` | [warm] Rangga sering cerita soal kamu, lho. | Farel dulu menolongnya |
+| `bu_tejo_11_02` | [quietly] Oh. Iya. Hati-hati di jalan. | Farel dulu menagih paksa |
+| `bu_tejo_11_03` | [touched] Udah, Nak. Ibu udah maafin dari kemarin. | Farel meminta maaf |
+
+### Misi 12: Halte
+
+| File | Teks | Situasi |
+|---|---|---|
+| `bu_tejo_12_01` | [warm] Ini nasi sama telur. Dimakan di bus, ya. | Ending 1 |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `bu_tejo_um_01` | Mari, Nak. | Menyapa |
+
+---
+
+## Pak RT
+
+**Watak:** Terpandang, suka mengatur kerja bakti, diam-diam berutang. Resmi dan sedikit lucu.
+
+**Deskripsi suara:**
+
+```text
+Indonesian man, about 55 years old, deep authoritative voice, formal and slightly pompous, friendly, comedic when embarrassed. Clean studio recording.
+```
+
+### Misi 1: Turun dari Bus
+
+| File | Teks | Situasi |
+|---|---|---|
+| `pak_rt_01_01` | [surprised] Lho, garamnya diantar cucunya Mbah? Kok penuh bulu ayam begitu? | Menerima garam |
+
+### Misi 6: Buku Utang Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `pak_rt_06_01` | [clears throat] Utang? Sst! Pelan-pelan, Dek. Pelan-pelan. | Farel menagih |
+| `pak_rt_06_02` | [whispers] Ini dua ribu buat jajan. Bilang aja Bapak lagi pergi. Ya? | Menawarkan suap |
+| `pak_rt_06_03` | [ashamed] Kamu benar. Bapak yang salah. Bapak cicil mulai besok. | Farel menolak suap |
+| `pak_rt_06_04` | [relieved] Nah, anak pintar. | Farel menerima suap |
+| `pak_rt_06_05` | [shocked] Astaga! Jangan keras-keras! | Farel membongkar utangnya |
+
+### Misi 9: Siapa yang Merusak?
+
+| File | Teks | Situasi |
+|---|---|---|
+| `pak_rt_09_01` | [firm] Tenang semua! Siapa yang lihat kejadiannya? | Pagi, warga berkumpul |
+| `pak_rt_09_02` | [firm] Kalau begitu, Rizky yang bersihkan, ya. | Farel diam atau menuduh Rizky |
+
+### Misi 11: Keliling Sekali Lagi
+
+| File | Teks | Situasi |
+|---|---|---|
+| `pak_rt_11_01` | [proud] Kalau besar nanti, kamu cocok jadi Pak RT. | Farel dulu menolak suap |
+| `pak_rt_11_02` | [cold] Oh, kamu. Bapak lagi sibuk. | Farel dulu membongkar utangnya |
+
+### Sampingan 1: Undangan Kerja Bakti
+
+| File | Teks | Situasi |
+|---|---|---|
+| `pak_rt_sq01_01` | Kebetulan. Tolong antar undangan ini ke tiga rumah, ya. | Membuka misi |
+| `pak_rt_sq01_02` | [happy] Cepat sekali! Kurir paling cepat sekampung! | Selesai |
+
+### Sampingan 8: Mangga Pak RT
+
+| File | Teks | Situasi |
+|---|---|---|
+| `pak_rt_sq08_01` | [shouting] Hei! Siapa itu di pohon mangga saya?! | Hampir ketahuan |
+
+### Sampingan 10: Lampu Petromaks
+
+| File | Teks | Situasi |
+|---|---|---|
+| `pak_rt_sq10_01` | Belut itu keluarnya malam. Jalannya pelan, lampunya jangan digoyang. | Membuka misi |
+| `pak_rt_sq10_02` | [laughs] Itu bukan belut, itu akar! | Farel salah tangkap |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `pak_rt_um_01` | Pagi, Farel! Rajin sekali. | Menyapa, dekat warga |
+| `pak_rt_um_02` | [suspicious] Hm. Mau ke mana kamu? | Menyapa, dekat geng |
+| `pak_rt_um_03` | [worried] Belum pulang juga? Mbahmu nyariin dari tadi. | Malam hari |
+
+---
+
+## Mas Yanto
+
+**Watak:** Tukang ojek yang selalu punya alasan. Santai dan lucu.
+
+**Deskripsi suara:**
+
+```text
+Indonesian man, about 28 years old, cheerful and laid-back voice, playful, fast talking, streetwise, comedic. Clean studio recording.
+```
+
+### Misi 1: Turun dari Bus
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mas_yanto_01_01` | [cheerful] Cucunya Mbah, ya? Ayo naik! Buat kamu, gratis. | Menjemput di halte |
+| `mas_yanto_01_02` | [laughs] Anggap aja bayar utang. Eh... jangan bilang Mbah, ya. | Di atas motor |
+
+### Misi 6: Buku Utang Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mas_yanto_06_01` | [nervous] Waduh, buku itu... Aku ada penumpang! Dadah! | Melihat Farel membawa buku |
+| `mas_yanto_06_02` | [snores] Hhhh... Mas Yanto lagi tidur... | Pura-pura tidur |
+| `mas_yanto_06_03` | [whispers] Nggak ada orang di sini. Cuma jemuran. | Bersembunyi |
+| `mas_yanto_06_04` | [laughs] Iya, iya, nyerah! Nih, empat ribu. Gigih banget kamu. | Farel menagih baik-baik |
+| `mas_yanto_06_05` | [embarrassed] Aduh, Dek... nggak usah teriak juga. | Farel mempermalukannya |
+
+### Misi 11: Keliling Sekali Lagi
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mas_yanto_11_01` | [cheerful] Besok pulang? Nanti aku antar koper kamu. Gratis lagi! | Farel dulu menagih baik-baik |
+| `mas_yanto_11_02` | [flat] Oh, mau pulang. Ya udah. | Farel dulu mempermalukannya |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mas_yanto_um_01` | Ojek, ojek! Eh, Farel! | Menyapa |
+| `mas_yanto_um_02` | [sighs] Ayo naik. Udah jam sebelas, Rel. Mbahmu belum tidur. | Menjemput Farel larut malam |
+
+---
+
+## Mbah Karso
+
+**Watak:** Warga tua pelupa yang senang bercerita.
+
+**Deskripsi suara:**
+
+```text
+Elderly Indonesian man, about 78 years old, thin shaky voice, slow, forgetful, kind and humorous. Clean studio recording.
+```
+
+### Sampingan 5: Barang Hilang
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_karso_sq05_01` | [confused] Nak, lihat kacamata Mbah, nggak? Tadi ada. Sekarang nggak kelihatan. | Membuka misi |
+| `mbah_karso_sq05_02` | [laughs] Di kepala? Walah... pantesan dicari nggak ketemu. | Kacamata ditemukan |
+| `mbah_karso_sq05_03` | [nostalgic] Benteng di beringin itu? Yang bikin bapaknya Rangga. Tiga hari tiga malam, demi ulang tahun anaknya. | Bercerita setelah misi |
+
+### Misi 11: Keliling Sekali Lagi
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_karso_11_01` | [confused] Pulang? Lho, bukannya kamu baru datang? | Farel berpamitan |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_karso_um_01` | [warm] Kamu anaknya siapa, ya? Oh iya, cucunya Mbah. | Menyapa |
+
+---
+
+## Pemeran tambahan
+
+**Watak:** Suara orang yang muncul sebentar. Pakai suara berbeda untuk tiap peran di kolom Situasi.
+
+**Deskripsi suara:**
+
+```text
+Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
+```
+
+### Misi 1: Turun dari Bus
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_01_01` | [loudly] Sukamaju! Sukamaju! Yang turun, yang turun! | Kernet bus |
+
+### Misi 2: Anak Kota
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_02_01` | [laughs] Anak kota! Anak kota! | Anak-anak lapangan |
+
+### Misi 3: Pagi di Rumah Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_03_01` | Beli gula setengah kilo, Dek. Ini uangnya. | Ibu pembeli |
+| `warga_03_02` | [warm] Eh, jujur banget. Makasih, ya, Nak. | Ibu pembeli, uang dikembalikan |
+
+### Misi 9: Siapa yang Merusak?
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_09_01` | [worried] Ada apa ini ramai-ramai? | Ibu warga |
+
+### Misi 12: Halte
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_12_01` | [loudly] Kota! Kota! Ayo, berangkat! | Kernet bus |
+| `warga_12_02` | [calm] Patok pertama di sini. Sampai ujung sawah sana. | Petugas proyek, adegan penutup |
+
+### Sampingan 7: Mobil Balap
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_sq07_01` | [cheerful] Mobil balap, tinggal satu! Lima ribu aja, Dek. | Penjual mainan di mall |
+
+### Sampingan 6: Biji Karet
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_sq06_01` | [excited] Adu biji karet? Siapa takut! | Anak kampung |
+
+### Sampingan 2: Kurang Satu Pemain
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_sq02_01` | [shouting] Woi, kurang satu orang, nih! Kamu bisa main bola, nggak? | Anak lapangan |
+
+### Umum: Kalimat pendek
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_um_01` | [happy] Eh, Farel! Mampir, Nak! | Ibu warga, dekat warga |
+| `warga_um_02` | [whispers] Sst... itu anaknya datang. | Ibu warga, dekat geng |
+| `warga_um_03` | [quietly] Bang Farel lewat, minggir... | Anak kecil, dekat geng |

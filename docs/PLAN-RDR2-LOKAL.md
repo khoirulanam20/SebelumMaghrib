@@ -5,7 +5,7 @@ Game sudah punya kampung, aktivitas dasar, dan cerita utama (`docs/CERITA.md`). 
 
 Keputusan pemilik (30 Desember 2026):
 - **Rasa:** Indonesia netral, tidak menunjuk satu daerah.
-- **Reputasi:** hanya memengaruhi dunia. Alur `CERITA.md` tetap satu jalur.
+- **Reputasi:** memengaruhi dunia dan ending. Keputusan awalnya hanya dunia, lalu berubah bersama cerita baru: `CERITA.md` sekarang bercabang dengan 3 ending.
 - **Dibangun duluan:** kerangka (simpan, menu, jeda, setelan).
 
 **Persetujuan plan ini hanya untuk Paket 1.** Paket 2 sampai 6 adalah arah, dan masing-masing dimulai setelah kamu setuju.
@@ -92,7 +92,7 @@ Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis
 
 | Paket | Isi | Selesai kalau |
 |---|---|---|
-| 3. Prolog dan Bab 1 | Isi cerita pertama dan kustomisasi karakter | Bab 1 tamat dalam satu kali main |
+| 3. Cerita Chapter 1 | Diganti oleh [PLAN-CERITA.md](PLAN-CERITA.md) | Lihat plan itu |
 | 4. Kampung hidup | Jadwal warga, salim dan ledek, Nama Baik, gosip, lapor Ibu, utang warung | Kejahilan yang dilihat saksi punya akibat esok harinya, yang tidak dilihat tidak |
 | 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan, sepeda, hujan, musik, peta krayon (peta dasar dengan tombol M sudah ada) | Satu hari penuh terasa beda antara cerah dan hujan |
 | 6. Isi dunia | Kejadian kampung, titipan, permainan, koleksi, tantangan, markas, mode foto | Ada kegiatan untuk bermain bebas setelah tamat |

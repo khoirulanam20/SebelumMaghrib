@@ -1,216 +1,334 @@
-# Liburan Terakhir
+# Bocil Simulator, Chapter 1: Liburan di Rumah Mbah
 
-Cerita utama Bocil Simulator. Satu jalur lurus: prolog, 10 bab, epilog.
+Naskah acuan Chapter 1. Cerita sebelumnya tersimpan di [arsip/CERITA-LAMA.md](arsip/CERITA-LAMA.md).
 
-**Inti cerita:** Kamu pulang kampung untuk menjual rumah Nenek. Di sana kamu menemukan kaleng biskuit berisi barang-barang dari liburan tahun 2003, saat kamu jadi anak baru, punya geng pertama, dan ikut mempertahankan lapangan bola. Yang tidak pernah kamu ceritakan ke siapa pun: bapakmu sendiri yang bekerja di proyek penggusuran lapangan itu.
+**Inti cerita:** Farel, anak kota, berlibur dua minggu di rumah Mbah. Ia ingin punya teman, dan orang pertama yang menerimanya adalah Rangga, ketua geng yang juga menekan anak-anak lain.
 
-**Pertanyaan yang dibawa sampai akhir:** apa yang bikin sebuah tempat layak dipertahankan?
+**Pertanyaan yang dibawa sampai akhir:** apa yang rela kamu tukar supaya diterima?
 
-**Rasa:** 70% kocak dan hangat, 30% nyesek. Tidak ada penjahat. Semua orang dewasa punya alasan yang masuk akal.
+**Rasa:** kocak dan hangat, dengan pilihan yang tidak enak. Rangga bukan penjahat. Ia punya alasan, tetapi caranya salah.
 
-**Waktu:** akhir Juni sampai akhir Agustus 2003. Sekolah mulai lagi Senin, 14 Juli. Bingkai cerita: 2026.
+**Waktu:** Minggu, 21 Desember 2003 sampai Sabtu, 3 Januari 2004. Musim hujan, Natal di hari 5, malam tahun baru di hari 11.
+
+**Lama bermain:** sekitar 5 jam. 12 misi utama, 10 misi sampingan, 3 ending.
 
 ## Tokoh
 
 | Tokoh | Siapa | Yang ia inginkan |
 |---|---|---|
-| **Kamu** | Anak baru, sekitar 10 tahun. Nama, gender, dan wajah dipilih pemain | Punya teman yang tidak hilang lagi. Keluargamu sudah sering pindah |
-| **Udin** | Kapten lapangan. Berisik, setia, gampang tersinggung | Jadi pemain bola. Lapangan itu satu-satunya tempat ia merasa hebat |
-| **Siti** | Otak geng. Galak, teliti, punya buku catatan rahasia | Tahu kebenaran, karena orang dewasa selalu bilang "nanti juga ngerti" |
-| **Dodi** | Adik Udin, 6 tahun, kiper | Diajak main sungguhan, bukan jadi anak bawang |
-| **Raka** | Anak komplek. Mainannya lengkap, rumahnya sepi | Teman. Ia tidak tahu cara memintanya |
-| **Bapak** | Mandor proyek, sering pulang malam | Pekerjaan tetap supaya keluarga berhenti pindah-pindah |
-| **Ibu** | Tegas, hangat, suaranya terdengar sekampung | Rumah yang benar-benar jadi rumah |
-| **Nenek** | Pemilik rumah tempat keluargamu menumpang | Rumahnya ramai |
-| **Engkong Mahmud** | Pemilik tanah lapangan. Anak-anak mengira ia hantu | Diingat sebelum ia lupa segalanya |
-| **Pak Hendra** | Ayah Raka, pemilik proyek ruko | Sukses. Ia mengira itu yang dibutuhkan anaknya |
-| **Pak RT, Bu Tini** | Penengah dan pusat gosip kampung | Kampung rukun, utang warung dibayar |
+| **Farel** | Tokoh utama, anak SD dari kota. Namanya tetap; pemain hanya mengatur penampilannya | Diterima, tidak dianggap aneh |
+| **Mbah** | Nenek Farel, pemilik warung. Hangat, tegas, tahu lebih banyak daripada yang ia katakan | Cucunya jujur tanpa harus disuruh |
+| **Rangga** | Ketua geng. Berani, seru, gampang meledak | Menjaga satu-satunya peninggalan bapaknya |
+| **Rizky** | Anak desa yang lugu dan setia, jago mancing | Teman yang tidak pergi saat keadaan sulit |
+| **Nabila** | Teman Rizky. Galak, teliti, pintar menyusun rencana | Keadilan, dan jawaban yang jelas |
+| **Dafa** | Anggota geng, tukang petasan. Banyak omong, penakut | Tidak kehilangan tempat di geng |
+| **Bu Tejo** | Buruh cuci. Ternyata ibu Rangga | Utangnya lunas tanpa anaknya ikut malu |
+| **Pak RT** | Terpandang, suka mengatur kerja bakti, diam-diam berutang | Tetap dihormati |
+| **Mas Yanto** | Tukang ojek yang selalu punya alasan | Tidak ditagih hari ini |
+| **Mbah Karso** | Warga tua pelupa | Ada yang mau mendengar ceritanya |
 
 ---
 
-## Prolog: Kaleng Biskuit
-**Lokasi:** Rumah Nenek, Gang Melati, 2026
+## Timbangan
 
-Kamu dewasa, datang untuk mengosongkan rumah Nenek. Calon pembeli menelepon: besok sore tanda tangan. Di bawah ranjang ada kaleng biskuit. Kamu berharap isinya kue. Isinya malah benang jahit, dan di bawahnya barang-barang kecil.
+Satu nilai, dari **−100 (pengakuan sosial)** sampai **+100 (integritas)**, mulai dari 0. Angkanya tidak pernah ditampilkan. Farel disebut **condong** kalau nilainya lewat 25 ke salah satu arah. Di antaranya disebut **seimbang**.
 
-**Main:** membereskan rumah, menjawab telepon, membuka kaleng. Saat bercermin, pantulannya berubah jadi anak-anak. **Di sinilah pemain membuat karakternya.**
+Semua bobot di dokumen ini adalah angka awal dan perlu diuji saat dimainkan.
 
-> **Calon pembeli (telepon):** "Itu kan cuma rumah tua, Kak."
+### Tindakan kecil
 
----
+| Ke integritas (+1) | Ke pengakuan sosial (−1) |
+|---|---|
+| Menyapa warga | Ikut mengejek anak lain |
+| Mengembalikan uang lebih | Menyimpan uang lebih |
+| Membawakan belanjaan | Mengambil jajanan warung |
+| Memungut sampah atau sandal | Mencoret tembok |
+| Mengaku setelah memecahkan pot | Kabur atau menuduh orang lain |
 
-## Bab 1: Anak Baru
-**Lokasi:** Gang Melati dan Warung Bu Tini · **Barang:** kelereng susu
+Tindakan yang sama dihitung sekali sehari. Batasnya 3 poin per hari ke tiap arah.
 
-Hari pertama di kampung. Kamu belum kenal siapa pun, dan semua orang sudah tahu namamu.
+### Pulang malam
 
-1. **Disuruh Ibu.** Beli garam. Kamu salah gang, dikejar ayam, dan Bu Tini memberimu gula karena salah dengar.
-2. **Anak Mana, Tuh?** Udin menantangmu main kelereng. Kalah atau menang, kamu dipanggil "Anak Baru".
-3. **Sandal Siapa?** Sandal di musala hilang satu per satu. Siti menuduhmu. Kalian mengikuti jejaknya dan menemukan pelakunya: seekor anjing yang sedang mengoleksi sandal kiri.
-4. **Dipanggil Magrib.** Kelereng terbaik Udin jatuh ke got. Kamu mengambilnya, tapi keburu diteriaki Ibu.
+Farel bebas di luar setelah magrib, tetapi orang rumah tetap khawatir.
 
-**Akhir bab:** Udin memberikan kelereng itu kepadamu. Malamnya Bapak pulang membawa helm proyek dan bilang, "Kali ini kita lama di sini."
-
-> **Udin:** "Kamu lumayan juga. Buat anak baru."
-
-## Bab 2: Raja Lapangan
-**Lokasi:** Lapangan Gang Melati · **Barang:** kartu anggota geng dari kardus rokok
-
-1. **Kurang Satu Orang.** Tim Udin kekurangan pemain. Buktikan dirimu dengan mencetak 3 gol ke gawang Dodi.
-2. **Bola Plastik.** Bolanya pecah. Kumpulkan uang dengan jual botol bekas, antar rantang, dan jaga warung.
-3. **Lawan Anak Komplek.** Raka datang dengan sepatu bola asli dan tim berseragam. Kalian main tanpa alas kaki.
-4. **Bolanya Punya Dia.** Saat kalian hampir menang, Raka pulang membawa bolanya. Pertandingan bubar.
-
-**Akhir bab:** Kamu resmi masuk geng. Di pinggir lapangan ada orang mengukur tanah dengan meteran. Tidak ada yang peduli.
-
-> **Udin:** "Yang punya bola boleh pulang. Yang punya lapangan ya kita."
-
-## Bab 3: Markas Rahasia
-**Lokasi:** Kebun bambu dan kali · **Barang:** kunci gembok berkarat
-
-1. **Cari Tempat.** Jelajahi kebun, usir lebah, dan pilih lokasi markas.
-2. **Bangun Markas.** Kumpulkan bambu, terpal, dan papan. Pemain bebas mengatur bentuk dan hiasannya.
-3. **Makan Besar.** Tangkap ikan di kali dan kepiting di sawah, lalu masak-masakan pakai tungku bata.
-4. **Sumpah Geng.** Siti menulis tiga aturan: *tidak boleh bohong, tidak boleh ninggalin, tidak boleh makan duluan.*
-
-**Akhir bab:** Dodi memamerkan "pedang" temuannya: patok kayu berujung merah. Siti mencatat angka di patok itu.
-
-> **Siti:** "Aturan nomor satu yang paling penting. Yang nomor tiga buat Udin."
-
-## Bab 4: Rumah di Ujung Sawah
-**Lokasi:** Hamparan sawah dan rumah tua Engkong Mahmud · **Barang:** foto lapangan tahun 1961
-
-1. **Layangan Putus.** Adu layangan di pematang. Layanganmu putus dan jatuh di halaman rumah yang katanya angker.
-2. **Uji Nyali.** Masuk diam-diam saat senja. Suara tangisnya ternyata radio, sosok putihnya ternyata sarung di jemuran.
-3. **Ketahuan!** "Hantunya" adalah Engkong Mahmud. Sebagai hukuman, kalian membantunya panen dan mengusir burung.
-4. **Cerita Engkong.** Lewat foto lama, kalian memainkan kilas balik: Engkong muda dan warga meratakan tanah bersama supaya anak kampung punya tempat main.
-
-**Akhir bab:** Engkong ternyata pemilik lapangan. Ia mulai pikun, dan anaknya yang mengurus surat-suratnya. Ia menitipkan foto itu kepadamu.
-
-> **Engkong:** "Tanah itu nggak ingat siapa yang punya. Tapi ingat siapa yang lari di atasnya."
-
-## Bab 5: Anak Komplek
-**Lokasi:** Perumahan Griya Asri · **Barang:** kaset game bertuliskan nama Raka
-
-1. **Lewat Satpam.** Dodi mau mengembalikan jaket Raka yang tertinggal. Kalian menyusup lewat got, padahal gerbangnya terbuka.
-2. **Rumah Paling Sepi.** Raka punya konsol terbaru dan dua stik. Stik yang satu masih terbungkus plastik.
-3. **Pesta Tanpa Tamu.** Hari ini ulang tahun Raka dan tidak ada yang datang. Kumpulkan anak sekampung dalam satu jam.
-4. **Ruang Kerja.** Saat main petak umpet, kamu bersembunyi di ruang kerja Pak Hendra. Di sana ada maket deretan ruko, tepat di atas lapangan. Di kertasnya tertulis nama mandor: **nama Bapak.**
-
-**Akhir bab:** Siti bertanya kenapa kamu pucat. **Pilihan: jujur kepada Siti, atau diam.** Alurnya tetap sama, tapi sikap Siti di Bab 7 berubah.
-
-> **Raka:** "Biasanya yang main player dua itu komputer."
-
-## Bab 6: Seharian di Kota
-**Lokasi:** Terminal, pasar, dan Mall Ceria · **Barang:** karcis angkot
-
-1. **Naik Angkot.** Geng pergi ke kota bersama Raka untuk ikut lomba mobil balap. Uang pas-pasan, jadi semua harus dihitung.
-2. **Pasar.** Cari dinamo dan ban murah, belajar menawar, dan jangan sampai Dodi hilang.
-3. **Balapan Mall Ceria.** Rakit mobil dari sisa komponen dan lawan anak-anak kota.
-4. **Ketinggalan Angkot.** Uang ongkos habis dipakai Udin beli es krim. Kalian jalan pulang menyusuri sawah saat matahari terbenam.
-
-**Akhir bab:** Bapak menemukan kalian dan membonceng semuanya pelan-pelan. Sampai di rumah, kamu bertanya soal maket. Bapak diam lama, lalu minta kamu merahasiakannya dulu.
-
-> **Bapak:** "Kalau proyek ini selesai, kita nggak usah pindah lagi. Itu yang kamu mau, kan?"
-
-## Bab 7: Patok Merah
-**Lokasi:** SD Negeri 01 Sukamaju dan pintu air · **Barang:** kertas sumpah geng yang sobek
-
-1. **Hari Pertama Sekolah.** Upacara, rebutan bangku, jajan, dan dihukum bareng Udin.
-2. **Patok di Mana-mana.** Sepulang sekolah, lapangan sudah penuh patok merah. Siti mencocokkannya dengan catatan dari Bab 3.
-3. **Aturan Nomor Satu.** Tanpa sengaja Raka menyebut nama bapakmu. Geng bubar. Kamu menjalani satu hari penuh sendirian: warga masih menyapa, tapi tidak ada yang mengajakmu main.
-4. **Hujan Paling Deras.** Dodi hilang saat hujan karena mau menyelamatkan gawangnya. Kamu, Udin, Siti, dan Raka mencari bersama, lalu memanggil orang dewasa. Dodi ditemukan selamat di rumah jaga pintu air, memeluk jaring gawang.
-
-**Akhir bab:** Markas hanyut. Udin belum memaafkanmu, tapi ia membagi payungnya.
-
-> **Udin:** "Aku masih marah. Tapi jangan kehujanan."
-
-## Bab 8: Pasar Malam
-**Lokasi:** Alun-alun kecamatan · **Barang:** boneka hadiah lempar gelang
-
-1. **Rencana Siti.** Lapangan tidak bisa direbut, tapi orang bisa diingatkan. Geng mau bikin tujuh belasan terbesar dan butuh modal.
-2. **Buka Stan.** Kelola stan masak-masakan di pasar malam. Resepnya dari Bab 3.
-3. **Satu Putaran Bianglala.** Raka mengajak ayahnya naik. Bianglala macet di puncak, dan untuk pertama kalinya mereka mengobrol lama. Kampung terlihat dari atas, dan satu petak gelap di tengahnya adalah lapangan.
-4. **Lampu di Dapur.** Kamu pulang malam dan melihat Bapak menggambar ulang denah ruko, menggesernya ke tepi jalan.
-
-**Akhir bab:** Bapak mengaku sudah lama ragu. Kalau denah ini dipakai, proyeknya mengecil, dan **pekerjaannya di sini selesai lebih cepat.** Kamu paham artinya: kalian harus pindah. **Pilihan: memberi tahu geng sekarang, atau menunggu sampai lomba selesai.**
-
-> **Bapak:** "Bapak cuma bisa kasih kamu satu. Tinggal di sini, atau lapangannya."
-
-## Bab 9: Tujuh Belasan
-**Lokasi:** Seluruh kampung, puncaknya di lapangan · **Barang:** medali tutup botol
-
-1. **Kerja Bakti.** Pasang bendera, cat gapura, dan ajak setiap warga. Orang yang kamu bantu lewat side quest akan datang membawa sesuatu.
-2. **Jemput Engkong.** Engkong lupa hari, tapi ingat jalan ke lapangan. Antar ia pelan-pelan melewati sawah.
-3. **Lomba.** Balap karung, makan kerupuk, tarik tambang, panjat pinang.
-4. **Pertandingan Terakhir.** Anak kampung dan anak komplek dicampur, bapak-bapak ikut main. Raka mengoper bolanya kepadamu.
-
-**Akhir bab:** Fotonya dipajang di samping lapangan yang penuh orang. Engkong menghibahkan sebagian besar lapangan untuk kampung. Pak Hendra menerima denah Bapak: ruko dibangun di tepi jalan saja. Semua bersorak, dan kamu melihat Ibu mulai mengumpulkan kardus.
-
-> **Raka:** "Bolanya ditinggal di sini aja. Biar ada yang main."
-
-## Bab 10: Magrib Terakhir
-**Lokasi:** Markas baru dan Stasiun Sukamaju · **Barang:** foto geng yang dilipat empat
-
-1. **Kasih Tahu Mereka.** Kalau belum jujur di Bab 8, sekarang saatnya. Udin pergi tanpa bicara.
-2. **Keliling Sekali Lagi.** Naik sepeda bebas untuk pamit ke warga. Tidak ada penanda misi dan tidak ada batas waktu.
-3. **Mainan Terakhir.** Main petak umpet di lapangan sampai azan magrib. Kali ini tidak ada yang memanggil pulang.
-4. **Peron.** Siti memberikan kaleng biskuit. Raka memberikan stik kedua. Udin terlambat, lalu mengejar kereta naik sepeda.
-
-**Akhir bab:** Udin melempar sesuatu lewat jendela: sumpah geng yang sudah disambung selotip. Aturan nomor dua dicoret dan diganti.
-
-> **Kertas sumpah:** "2. Boleh pergi, asal pulang."
-
----
-
-## Epilog: Boleh Pergi, Asal Pulang
-**Lokasi:** Gang Melati dan lapangan, 2026
-
-Kaleng kosong. Di dasarnya ada tulisan Siti: *"Kalau baca ini, ke lapangan. Jangan nunggu magrib."*
-
-Kamu berjalan ke lapangan melewati ruko di tepi jalan. Lapangannya masih ada. Udin melatih anak-anak, Dodi jadi kiper sungguhan, Siti memegang kunci taman baca, dan Raka duduk di pinggir membawa bola.
-
-Calon pembeli menelepon lagi. **Pilihan terakhir:**
-- **Rumah tidak dijual.** Rumah Nenek jadi markas baru anak-anak kampung.
-- **Rumah dijual dengan syarat.** Halamannya tetap terbuka untuk anak-anak bermain.
-
-Azan magrib terdengar. Dari ujung gang, seorang ibu memanggil anaknya pulang. Kamu ikut menoleh.
-
-**Setelah tamat:** pemain kembali ke kampung tahun 2003 untuk main bebas, side quest, dan multiplayer.
-
----
-
-## Lokasi yang dibutuhkan
-
-| Lokasi | Bab | Status di prototipe |
+| Jam | Yang terjadi | Bobot |
 |---|---|---|
-| Gang Melati, warung, musala | 1, 9 | Sudah ada |
-| Lapangan | 2, 7, 9, 10 | Sudah ada |
-| Kali dan kebun bambu | 3 | Kali ada, area markas belum |
-| Sawah | 4, 6, 9 | Ada, rumah Engkong belum |
-| Perumahan Griya Asri | 5 | Belum ada |
-| Mall Ceria | 6 | Sudah ada, lintasan balap belum |
-| Terminal dan pasar | 6 | Belum ada |
-| SD Negeri 01 | 7 | Bagian luar saja |
-| Pintu air | 7 | Belum ada |
-| Alun-alun pasar malam | 8 | Belum ada |
-| Stasiun Sukamaju | 10 | Belum ada |
-| Interior rumah Nenek | Prolog, 1, 8, Epilog | Belum ada |
+| 17.30 | Mbah memanggil dari depan rumah: "Rel! Pulang, udah mau magrib!" | |
+| 17.45 | Azan magrib. Warung tutup, warga dan anak-anak pulang | +1 kalau sudah di rumah |
+| 19.00 | Belum pulang. Lampu depan rumah Mbah tetap menyala | −1 |
+| 20.30 | Mbah berkeliling membawa senter dan bertanya ke Pak RT. Farel bisa menghampiri, minta maaf, atau bersembunyi | −2 lagi kalau bersembunyi |
+| 23.00 | Farel mengantuk dan dijemput Mas Yanto naik motor | Uang jajan dipotong |
 
-Lokasi terbuka bertahap mengikuti bab. Setelah terbuka, bisa dikunjungi kapan saja.
+- Bobot ini di luar batas 3 poin per hari.
+- **Pamit dulu** kepada Mbah, atau sedang menjalankan misi malam, berarti tidak ada hukuman.
+- **Geng masih nongkrong di markas sampai malam,** jadi pulang tepat waktu juga berarti meninggalkan mereka.
+- **Kalau sering terulang,** Mbah tidak lagi marah. Ia hanya duduk menunggu di depan pintu, dengan makan malam yang sudah dingin.
 
-## Aturan cerita untuk multiplayer
+> **Mbah:** "Mbah nggak marah, Le. Mbah cuma takut."
 
-- Main quest bisa dimainkan sendiri atau ber-4. Pemain lain tampil sebagai anggota geng.
-- Rahasia Bapak selalu mengikuti karakter tuan rumah. Tamu melihatnya sebagai teman satu geng.
-- Pilihan cerita ditentukan tuan rumah. Tamu mendapat progres misi, tapi pilihannya sendiri tidak ditimpa.
-- Kampung online selalu berlatar liburan 2003, jadi pemain di bab berbeda tetap bisa main bersama.
+### Yang dirasakan pemain
+
+- **Condong ke integritas:** warga menyapa duluan, Mbah menambah uang jajan, pintu rumah terbuka. Penjaga markas mulai menghalangi, tetapi misi utama tidak pernah terkunci.
+- **Condong ke geng:** markas terbuka dan anak kecil memberi jalan. Warga mengecilkan suara saat Farel lewat.
+- **Buku Tulis:** setiap malam Farel menulis satu kalimat tentang harinya. Nadanya mengikuti timbangan.
+
+---
+
+## Misi utama
+
+⭐ = pilihannya memengaruhi ending.
+
+### Minggu pertama
+
+#### 1. Turun dari Bus (hari 1)
+Farel turun di halte sambil memegang Game Boy yang baterainya habis. Mas Yanto mengantarnya ke rumah Mbah dan bercanda soal utangnya di warung. Mbah menyuruh Farel mengantar garam ke Pak RT. Farel nyasar dan dikejar ayam.
+
+- **Belajar:** jalan, bicara, mengantar barang.
+- **Petunjuk:** Mas Yanto punya utang.
+
+> **Mbah:** "Pelan-pelan aja, Le. Di sini nggak ada yang ngejar. Kecuali ayam."
+
+#### 2. Anak Kota (hari 1)
+Di lapangan, Farel menendang bola dan sandalnya ikut terbang. Semua tertawa. Rizky dan Nabila kasihan, tetapi diam. Rangga maju membela.
+
+- **Belajar:** lari dan menendang.
+- **Petunjuk:** sandal Rangga beda warna kiri dan kanan.
+
+> **Rangga:** "Yang ketawa lagi, lawan aku. Dia bareng aku."
+
+#### 3. Pagi di Rumah Mbah (hari 2)
+Farel menyapu halaman, memberi makan ayam, lalu menjaga warung sebentar. Pembeli pertama kelebihan membayar Rp500. Uang itu bisa dikembalikan atau disimpan (tindakan kecil).
+
+- **Belajar:** rutinitas pagi, dan bahwa warga mengingat perbuatan kecil.
+- **Petunjuk:** Mbah cepat-cepat menutup buku utangnya saat Farel datang.
+
+#### 4. Teman Pertama (hari 3)
+Rizky mengajari Farel memancing. Nabila menunjukkan beringin dan benteng kayunya. Mereka main kelereng sampai sore, dan Rizky meminta maaf karena diam saja di lapangan.
+
+- **Belajar:** memancing dan main kelereng.
+- **Petunjuk:** di benteng ada ukiran huruf **"R"**. Rizky mengira itu kebetulan cocok dengan namanya. Sebenarnya itu untuk Rangga.
+
+> **Rizky:** "Kemarin aku mau belain. Tapi mulutku nggak mau kebuka."
+
+#### 5. Markas Pos Ronda (hari 4) ⭐
+Rangga mengajak Farel ke pos ronda terbengkalai di batas desa. Ada komik, radio, dan petasan milik Dafa. Syarat masuk geng: mengambil permen dari warung Mbah.
+
+| Pilihan | Akibat | Bobot |
+|---|---|---|
+| Ambil diam-diam | Langsung diterima. Stok Mbah berkurang | −8 |
+| Bayar sendiri, lalu mengaku mencuri | Diterima, tetapi lewat kebohongan | −4 |
+| Menolak | Diejek Dafa, tetapi Rangga kagum. Farel boleh datang sebagai tamu | +8 |
+
+> **Rangga (kalau ditolak):** "Baru kamu yang berani nolak."
+
+#### 6. Buku Utang Mbah (hari 5–7) ⭐
+Stok warung menipis dan uang belanja Mbah kurang. Mbah menyerahkan buku utangnya. Di jalan, Rangga memanasi Farel supaya membaca utang orang keras-keras. Ia belum tahu nama ibunya ada di buku itu.
+
+> **Mbah:** "Ditagih yang tegas, Le. Tapi jangan sampai bikin orang malu."
+
+**Hari 5: Mas Yanto, Rp4.000.** Punya uang, tetapi kabur, pura-pura tidur, lalu bersembunyi di balik jemuran. Di sini tegas itu benar.
+
+| Pilihan | Akibat | Bobot |
+|---|---|---|
+| Tagih baik-baik sampai dibayar | Mas Yanto kalah sambil tertawa | +3 |
+| Permalukan di pangkalan ojek | Langsung dibayar, geng tertawa, warga tidak suka | −5 |
+
+**Hari 6: Pak RT, Rp10.000.** Malu kalau warga tahu. Ia memberi Farel Rp2.000 supaya bilang ia sedang pergi.
+
+| Pilihan | Akibat | Bobot |
+|---|---|---|
+| Tolak, lalu bicara empat mata | Pak RT mencicil dan menghormati Farel | +5 |
+| Terima suap | Uang jajan bertambah. Mbah akan mengetahuinya | −3 |
+| Bongkar di depan warga | Geng kagum, Pak RT dan warga menjauh | −5 |
+
+**Hari 7: Bu Tejo, Rp15.000.** Memang tidak mampu. Berasnya tinggal sedikit.
+
+| Pilihan | Akibat | Bobot |
+|---|---|---|
+| Jujur kepada Mbah dan minta kelonggaran | Mbah setuju utangnya dicicil | +7 |
+| Bohong bahwa sudah lunas | Bu Tejo tertolong, uang warung tidak cocok | 0 |
+| Tagih paksa | Ia menyerahkan uang belanja terakhirnya | −5 |
+
+**Kejutan:** di depan pintu Bu Tejo ada sandal beda warna. **Bu Tejo adalah ibu Rangga.**
+
+**Penutup:** malamnya Farel menyerahkan buku itu. Kalau ada yang ia sembunyikan, ia bisa mengaku (+3). Kalau diam, Mbah menatapnya sebentar, lalu menutup buku.
+
+### Minggu kedua
+
+#### 7. Rahasia Rangga (hari 8) ⭐
+Sikap Rangga pagi itu mengikuti perlakuan Farel kepada ibunya:
+
+| Kemarin, Farel... | Pagi ini, Rangga... |
+|---|---|
+| Minta kelonggaran | Canggung, lalu memberi ketapel: "Jangan bilang siapa-siapa." |
+| Bohong bahwa sudah lunas | Berterima kasih, dan mengira Farel mudah diajak berbohong |
+| Menagih paksa | Dingin: "Semalam ibuku nggak makan." |
+
+Rangga tetap mengajak Farel memancing berdua. Bapaknya merantau dan sudah lama tidak pulang. Benteng di beringin itu buatan bapaknya.
+
+> **Rangga:** "Itu bukan tempatnya Rizky. Itu punya bapakku."
+
+Sorenya di pos ronda, anak-anak geng menertawakan orang yang berutang. Dafa bertanya siapa saja yang ada di buku. Rangga menunduk.
+
+| Pilihan | Akibat | Bobot |
+|---|---|---|
+| **Jaga rahasia:** "Itu urusan Mbah." | Farel diejek sok suci. Rangga berutang budi | +12 |
+| **Alihkan ke Pak RT** | Rangga aman, tetapi orang lain dipermalukan | −6 |
+| **Sebut Bu Tejo** | Pos ronda sunyi. Rangga pergi tanpa bicara | −12 |
+
+**Penutup:** Mbah bertanya, "Rangga itu anaknya baik, to?" Jawabannya tidak dinilai.
+
+#### 8. Beringin Direbut (hari 9)
+Farel, Rizky, dan Nabila sedang main kelereng. Geng datang membawa papan kapur bertuliskan "WILAYAH RANGGA". Rizky gemetar, Nabila melawan. Rangga menendang kelereng mereka, tetapi menurunkan suaranya saat melihat benteng.
+
+Pemain memunguti kelereng yang tercecer, lalu mengembalikannya kepada Rizky (+1) atau menyerahkannya kepada Dafa (−1).
+
+> **Nabila:** "Ini tempat semua orang!"
+> **Rangga:** "Sampai tahun baru. Kamu ikut siapa, Rel?"
+
+Kalau rahasianya pernah dibongkar, Rangga lebih kasar di sini.
+
+#### 9. Siapa yang Merusak? (malam hari 9 dan hari 10) ⭐
+**Malam:** saat mengantar rantang, Farel melihat Dafa bermain petasan di benteng. Sebuah papan patah, lalu benteng itu roboh.
+
+> **Dafa:** "Jangan bilang Rangga. Dia bisa ngamuk."
+
+**Pagi:** Rangga berdiri di depan reruntuhan buatan bapaknya. Dafa menunjuk Rizky. Warga berkumpul, dan semua menoleh kepada Farel.
+
+> **Rizky:** "Kamu lihat, kan, Rel? Kamu lihat, kan?"
+
+| Pilihan | Akibat | Akibat nanti | Bobot |
+|---|---|---|---|
+| Bilang Dafa pelakunya | Rizky bebas, geng menyebut Farel pengadu | Rangga mulai ragu kepada gengnya | +15 |
+| Diam | Rizky dihukum membersihkan semuanya | Nabila tahu Farel menyembunyikan sesuatu | −5 |
+| Ikut menuduh Rizky | Geng menerima Farel sepenuhnya | Rizky berhenti bermain dengannya | −15 |
+
+**Kesempatan kedua:** kalau tadi diam, sorenya Farel bisa mengaku kepada Rangga berdua saja (+7).
+
+**Penutup:** Rangga menantang Rizky dan Nabila. Yang kalah pergi dari beringin.
+
+#### 10. Hari Penentuan (hari 11–12) ⭐⭐
+**Hari 11.** Rangga dan Nabila tidak sepakat soal lombanya, jadi Farel yang menentukan. Pilihan ini tidak memengaruhi timbangan.
+
+| | Perang lumpur | Pertandingan bola |
+|---|---|---|
+| Tempat | Sawah kosong | Lapangan |
+| Cara main | Ketapel lumpur, berlindung di pematang, rebut bendera | Yang pertama mencetak 3 gol menang |
+| Lebih mudah untuk | Tim Nabila, yang pintar menyusun rencana | Tim Rangga, yang fisiknya kuat |
+| Rasa | Kacau dan lucu | Tegang, ditonton warga |
+
+Malamnya malam tahun baru. Farel dan Mbah melihat kembang api dari halaman.
+
+> **Mbah:** "Menang itu sehari, Le. Yang diingat orang, kamu berdiri di sebelah siapa."
+
+**Hari 12.** Kedua tim berhadapan, Farel berdiri di tengah.
+
+| Pilihan | Setelah lomba |
+|---|---|
+| **Bela Rizky dan Nabila** | Benteng dibangun lagi untuk semua anak. Rangga melihat dari jauh |
+| **Ikut Rangga** | Papan "WILAYAH RANGGA" dipasang permanen. Farel resmi jadi letnan |
+| **Tidak memihak** | Farel jadi wasit. Beringin kosong karena tidak ada yang mau main di sana |
+| **Ajak berdamai** | Lomba memakai tim campuran. Semua membangun ulang benteng, dan Rangga memasang papan pertamanya |
+
+**Syarat jalan damai:** Farel memilih **jaga rahasia** di misi 7, dan **jujur soal Dafa** di misi 9, di depan semua orang atau lewat kesempatan kedua. Pilihannya tidak muncul kalau syaratnya kurang, dan pemain tidak diberi tahu.
+
+Menang atau kalah tidak menentukan ending. Hasilnya hanya mengubah dialog dan siapa yang memegang beringin. Di jalan **bela** dan **ikut Rangga**, isi tabel di atas adalah versi menang; kalau kalah, beringin dipegang pihak lawan.
+
+#### 11. Keliling Sekali Lagi (hari 13)
+Farel bebas berpamitan, tanpa penanda misi.
+
+- **Akibat terlihat:** Mas Yanto, Pak RT, dan Bu Tejo menyambut atau menghindar sesuai cara Farel menagih.
+- **Kebohongan terbuka:** kalau Farel menyimpan suap atau kebohongan soal utang, Mbah ternyata sudah tahu.
+- **Minta maaf:** Farel bisa meminta maaf kepada satu orang yang ia sakiti. Ending tidak berubah, tetapi perpisahan dengan orang itu lebih hangat.
+
+> **Mbah:** "Mbah nunggu kamu cerita sendiri."
+
+#### 12. Halte (hari 14)
+Farel mengemas koper dan berjalan ke halte bersama Mbah. Perpisahannya mengikuti ending di bawah.
+
+---
+
+## Ending
+
+| Pilihan hari 12 | Timbangan sebelum hari 12 | Ending |
+|---|---|---|
+| Bela Rizky dan Nabila, atau berdamai | Condong ke integritas atau seimbang | **1. Pulang Bawa Oleh-oleh** |
+| Bela Rizky dan Nabila, atau berdamai | Condong ke geng | **3. Teman Semua Orang** |
+| Ikut Rangga | Condong ke geng atau seimbang | **2. Letnan** |
+| Ikut Rangga | Condong ke integritas | **3. Teman Semua Orang** |
+| Tidak memihak | Apa pun | **3. Teman Semua Orang** |
+
+### 1. Pulang Bawa Oleh-oleh (jujur)
+Rizky, Nabila, dan warga mengantar. Bu Tejo memberi bekal, Rizky memberi kelereng terbaiknya. Mbah bangga.
+
+**Versi terbaik, lewat jalan damai:** Rangga datang terlambat membawa sepotong papan benteng.
+
+> **Rangga:** "Tahun depan ke sini lagi. Bentengnya belum selesai."
+
+### 2. Letnan (diterima geng)
+Geng memberi hormat, lalu cepat bubar untuk main lagi. Mbah lebih banyak diam. Dari jendela bus, Farel melihat Rizky main kelereng sendirian. Kalau Farel pernah menyebut Bu Tejo, Rangga tidak datang.
+
+> **Mbah:** "Temanmu banyak ya, Le. Yang mana yang mau kamu ceritakan ke ibumu?"
+
+### 3. Teman Semua Orang (serba tanggung)
+Semua melambaikan tangan dengan sopan, tetapi tidak ada yang mendekat. Buku tamu perpisahan Farel penuh nama, tanpa satu pun pesan.
+
+> **Nabila:** "Kamu baik kok, Rel. Aku cuma nggak pernah tahu kamu di pihak siapa."
+
+### Adegan penutup (semua ending)
+Bus Farel berpapasan dengan rombongan mobil proyek yang masuk ke desa. Seorang petugas menancapkan patok merah di pinggir sawah. Layar gelap.
+
+*Bersambung ke Chapter 2.*
+
+---
+
+## Misi sampingan
+
+| # | Misi | Terbuka | Isi | Hubungan dengan cerita | Bobot |
+|---|---|---|---|---|---|
+| 1 | **Undangan Kerja Bakti** | Hari 2 | Antar undangan Pak RT ke tiga rumah | Mengenal warga sebelum menagih mereka | +3 |
+| 2 | **Kurang Satu Pemain** | Hari 2 | Cetak 3 gol untuk tim lapangan | Latihan untuk pertandingan hari 12 | 0 |
+| 3 | **Masak-masakan** | Hari 3 | Cari ikan dan yuyu bersama Nabila | Nabila bercerita kenapa ia tidak suka geng | 0 |
+| 4 | **Mancing Bareng Rizky** | Hari 4 | Tangkap ikan besar yang selalu lolos | Rizky makin percaya kepada Farel | 0 |
+| 5 | **Barang Hilang** | Hari 5 | Cari kacamata Mbah Karso, yang ada di kepalanya | Ia tahu cerita bapak Rangga | +3 |
+| 6 | **Biji Karet** | Hari 5 | Kumpulkan, lalu adu kuat | Menang jujur atau curang | +3 / −3 |
+| 7 | **Mobil Balap** | Hari 6 | Menabung, lalu beli di mall | Dipinjamkan kepada Rizky atau Rangga | +3 / −3 |
+| 8 | **Mangga Pak RT** | Hari 5, dekat geng | Mencuri mangga tanpa ketahuan | Pak RT lebih curiga saat ditagih | −5 |
+| 9 | **Uji Nyali** | Hari 8, dekat geng | Masuk kebun bambu malam-malam | "Hantunya" ternyata Dafa yang juga ketakutan | −3 |
+| 10 | **Lampu Petromaks** | Hari 8, dekat warga | Cari belut malam-malam bersama Pak RT, Rizky, dan Nabila | Imbangan Uji Nyali untuk jalur jujur | +5 |
+
+**Dekat geng** berarti Farel sudah diterima di misi 5 atau timbangannya di bawah 0. **Dekat warga** berarti timbangannya di atas 0.
+
+---
+
+## Lokasi
+
+| Lokasi | Dipakai di | Status di game |
+|---|---|---|
+| Rumah Mbah | Hampir semua misi | Ada sebagai rumah Budi |
+| Warung Mbah | 3, 5, 6 | Ada sebagai Warung Bu Tini |
+| Lapangan | 2, 10 | Ada |
+| Beringin | 4, 8, 9, 10 | Pohonnya ada, benteng kayu belum |
+| Markas geng | 5, 7 | Belum ada. Pos ronda yang sekarang dipakai Pak RT |
+| Sungai dan sawah | 4, 7, 10 | Ada. Arena perang lumpur belum |
+| Rumah Bu Tejo | 6 | Pilih salah satu rumah warga |
+| Pangkalan ojek | 6 | Belum ada |
+| Kebun bambu | Uji Nyali | Ada |
+| Halte | 1, 12 | Ada |
+| Mall Ceria | Mobil Balap | Ada |
 
 ## Perubahan dari quest prototipe
 
-| Quest sekarang | Pindah ke | Yang diubah |
+| Quest sekarang | Jadi | Yang diubah |
 |---|---|---|
-| Beli garam | Bab 1, misi 1 | Udin dan warga belum mengenalmu |
-| Cetak 3 gol | Bab 2, misi 1 | Jadi ujian masuk tim |
-| Masak-masakan | Bab 3, misi 3 | Dilakukan di markas |
-| Beli mobil balap | Bab 6, misi 1 sampai 3 | Jadi perjalanan satu geng untuk ikut lomba |
+| Disuruh Ibu | Misi 1 | Mbah menggantikan Ibu. Garam diantar, bukan dibeli |
+| Anak Lapangan | Kurang Satu Pemain | Udin tidak dipakai lagi |
+| Masak-masakan | Masak-masakan | Nabila menggantikan Siti |
+| Mobil Balap | Mobil Balap | Jadi misi sampingan, dengan pilihan meminjamkan |
+| Undangan Kerja Bakti | Undangan Kerja Bakti | Tiga rumah, bukan dua |
+
+Sistem misi sekarang belum punya pilihan bercabang, timbangan, atau misi yang terikat hari.
+
+## Disimpan untuk Chapter 2
+
+Proyek lahan, Engkong Mahmud, dan rahasia Bapak. Rumah Engkong boleh terlihat di peta, tetapi belum dijelaskan.
