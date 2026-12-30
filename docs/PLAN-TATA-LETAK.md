@@ -146,6 +146,8 @@ Tiap tahap berakhir dengan game yang bisa dimainkan.
 
 **Selesai kalau:** semua tempat bisa didatangi dan seluruh quest prototipe selesai dalam satu kali main.
 
+**Catatan hasil (30 Desember 2026):** balai desa, SD (pindah ke tapak baru), TK, puskesmas, KUD, warnet, rumah Engkong, rumah jaga pintu air, beringin, makam, dan kebun bambu berdiri di `src/world/pusat.ts`. Bangunannya disusun di game dari bahan bertekstur yang sama dengan rumah warga, bukan model Blender. Semua pintunya bisa didatangi dan tidak ada yang menghalangi jalan. Quest tidak diuji karena ceritanya akan diganti. Sekalian dikerjakan: tumbuhan dirancang ulang (`src/world/tumbuhan.ts`), tanah diberi sapuan kuas dan peralihan warna yang halus, riak air diganti, dan mulut saluran di tepi kali diperbaiki.
+
 ## Risiko
 
 | Risiko | Penanganan |

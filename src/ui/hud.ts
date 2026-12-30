@@ -125,7 +125,7 @@ export class Hud {
     const kotak = (t: L.Tapak, f: string) => { g.save(); g.translate(t.x, t.z); g.rotate(-t.rot); g.fillStyle = f; g.fillRect(-t.w / 2, -t.d / 2, t.w, t.d); g.restore(); };
     r(72, 0, 24, 8, '#a9adb3');
     for (const h of L.HOUSES) kotak(h, h.kind === 'rumah' ? '#d9382e' : '#c4552f');
-    kotak(L.TEMPAT.warung, '#f7c93e'); kotak(L.TEMPAT.rental, '#4a55b8'); kotak(L.TEMPAT.pos, '#8a6a4a'); kotak(L.SEKOLAH, '#b8443a'); kotak(L.TEMPAT.musala, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
+    kotak(L.TEMPAT.warung, '#f7c93e'); kotak(L.TEMPAT.rental, '#4a55b8'); kotak(L.TEMPAT.pos, '#8a6a4a'); for (const q of Object.values(L.PUSAT)) kotak(q, q === L.SEKOLAH ? '#b8443a' : '#e9e2d2'); kotak(L.TEMPAT.musala, '#2f9e6b'); r(262, -40, 60, 36, '#e9698a');
   }
   map(x: number, z: number, yaw: number, target: L.P2 | null, penanda: L.P2 | null) {
     const g = $<HTMLCanvasElement>('map').getContext('2d')!, k = 1.35, T = L.TERRAIN;
