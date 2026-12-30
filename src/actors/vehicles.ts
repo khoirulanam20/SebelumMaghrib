@@ -235,6 +235,8 @@ export class Traffic {
     this.pelek = { mobil: new Kawanan(scene, pelek(false), catKendaraan, jumlah.mobil), motor: new Kawanan(scene, pelek(true), catKendaraan, jumlah.motor) };
     this.update(0, { x: 0, z: 1e3 });
   }
+  /** Matikan suara mesin selama pemain di dalam ruangan, karena lalu lintasnya berhenti. */
+  senyap() { for (const c of this.cars) c.mesin.henti(); }
   /** Mengembalikan kendaraan yang harus mengerem karena pemain (untuk klakson), atau null. */
   update(dt: number, p: { x: number; z: number }) {
     let honk: { pos: THREE.Vector3; motor: boolean } | null = null;

@@ -139,7 +139,7 @@ Potongan lebih kecil berarti draw call bertambah. Karena itu jumlah mesh warga h
 | **Kotak penutup di CPU** | Hasil di frame yang sama, tidak menunggu GPU, bisa dites | Penutup harus didaftarkan | **Dipakai** |
 | Occlusion query di GPU | Tidak perlu daftar penutup | Hasil terlambat minimal satu frame, jadi benda bisa muncul mendadak saat kamera berputar. `occlusionTest` milik Three.js hanya ada di `WebGPURenderer`, sedangkan game ini memakai `WebGLRenderer` | Tidak |
 | Daftar terlihat yang dihitung sebelumnya (PVS) | Paling murah saat bermain | Harus dihitung ulang tiap peta berubah, dan peta masih sering berubah | Tidak sekarang |
-| Ruangan dan pintu (*portal*) | Sangat efektif di dalam bangunan | Tidak cocok untuk area terbuka | Nanti, saat interior dibuat |
+| Ruangan dan pintu (*portal*) | Sangat efektif di dalam bangunan | Tidak cocok untuk area terbuka | Tidak dipakai. Interior rumah Budi dan musala digambar di layer sendiri, jadi dunia luar tidak ikut digambar (`src/world/ruang.ts`) |
 
 ## Cara kerjanya
 

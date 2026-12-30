@@ -14,8 +14,8 @@ export const ADEGAN: Record<string, Bidikan[]> = {
     { dari: [-70, 34, 62], ke: [-52, 22, 44], lihat: [-14, 2, -14], lama: 5 },
     { dari: [d.x - 9, 6, d.z + 11], ke: [d.x - 3, 4.5, d.z + 10], lihat: [w.x, 1.5, w.z], lama: 4 },
     { dari: [u.x + 6, 2.2, u.z + 6], ke: [u.x + 4, 1.8, u.z + 4.5], lihat: [u.x, 1, u.z], lama: 3 },
-    // Ibu menghadap Budi, jadi kameranya di sisi Budi
-    { dari: [r.x - 1.3, 1.7, r.z + 1.9], ke: [r.x - 0.5, 1.45, r.z + 1.2], lihat: [i.x, 1.2, i.z], lama: 3, kata: [['Ibu', 'BUDIII! Bangun! Libur kok malah tidur terus!'], ['Ibu', 'Sini sebentar, Ibu mau minta tolong.']] },
+    // Ibu menghadap pemain, jadi kameranya di sisi pemain
+    { dari: [r.x - 1.3, 1.7, r.z + 1.9], ke: [r.x - 0.5, 1.45, r.z + 1.2], lihat: [i.x, 1.2, i.z], lama: 3, kata: [['Ibu', '{TERIAK}! Bangun! Libur kok malah tidur terus!'], ['Ibu', 'Sini sebentar, Ibu mau minta tolong.']] },
     { dari: [BUDI.x + 5, 5, BUDI.z + 13], ke: [PLACES.rumah.x + 2, 2.6, PLACES.rumah.z + 5], lihat: [PLACES.rumah.x, 1.1, PLACES.rumah.z], lama: 2.5 },
   ],
   kota: [

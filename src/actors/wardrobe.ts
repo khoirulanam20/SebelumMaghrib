@@ -1,10 +1,31 @@
 import * as THREE from 'three';
+import { PILIHAN, type Aku } from '../game/aku';
 
 // Wajah dan pakaian digambar ke canvas, jadi pilihan baru cukup menambah fungsi gambar.
 export type Mood = 'biasa' | 'senang' | 'kaget' | 'kesal';
 export type Eyes = 'buka' | 'tutup';
-export interface Outfit { skin: string; hair: string; shirt: 'raglan'; sleeve: string; body: string; pants: string; sandals: string; bag: string | null }
-export const BUDI: Outfit = { skin: '#fab583', hair: '#4a3734', shirt: 'raglan', sleeve: '#cb3a37', body: '#f3ebe2', pants: '#6f6c48', sandals: '#3d63a6', bag: '#35508c' };
+export interface Outfit extends Features {
+  style: Aku['rambut']; extra: Aku['aksesori'];
+  shirt: Aku['baju']; sleeve: string; body: string; collar: string;
+  skirt: boolean; pants: string; shoes: boolean; feet: string; bag: string | null;
+}
+type Kaus = Pick<Outfit, 'sleeve' | 'body' | 'collar'>;
+const polos = (c: string): Kaus => ({ body: c, sleeve: c, collar: shade(c, 0.78) }), raglan = (c: string): Kaus => ({ body: '#f3ebe2', sleeve: c, collar: c });
+const KAUS: Record<Aku['baju'], () => Kaus> = {
+  mobil: () => raglan('#cb3a37'), hijau: () => raglan('#3f7d4c'), bintang: () => polos('#efb437'), nomor: () => polos('#2c5cb0'), dino: () => polos('#f2c94a'), bunga: () => polos('#fbefe8'),
+  saku: () => ({ ...polos('#efe3d2'), collar: '#b9573f' }), garis: () => ({ ...polos('#4f8f57'), collar: '#3a6c43' }),
+};
+const BAWAHAN: Record<Aku['bawahan'], [warna: string, rok: boolean]> = { hijau: ['#6f6c48', false], jin: ['#40639c', false], krem: ['#c3a272', false], merah: ['#b5382f', false], hitam: ['#3c3b46', false], rokMerahMuda: ['#e2718f', true], rokJin: ['#4a6fa8', true], rokMerah: ['#b8352f', true] };
+const ALAS: Record<Aku['alas'], [warna: string, sepatu: boolean]> = { sandalBiru: ['#3d63a6', false], sandalCokelat: ['#8a5a36', false], sandalMerah: ['#cf4a3e', false], sepatuHitam: ['#38343c', true], sepatuMerah: ['#cf4436', true], sepatuCokelat: ['#7d5233', true] };
+const TAS: Record<Aku['tas'], string | null> = { biru: '#35508c', merah: '#c04a55', cokelat: '#7a5136', tanpa: null };
+/** Dari pilihan pemain ke warna dan bagian yang digambar. */
+export function dandan(a: Aku): Outfit {
+  const [pants, skirt] = BAWAHAN[a.bawahan], [feet, shoes] = ALAS[a.alas];
+  return {
+    skin: PILIHAN.kulit[a.kulit].warna, hair: PILIHAN.warnaRambut[a.warnaRambut].warna, style: a.rambut, extra: a.aksesori, shirt: a.baju, ...KAUS[a.baju](),
+    pants, skirt, feet, shoes, bag: TAS[a.tas], eye: { besar: 1.12, sayu: 0.98, tajam: 0.95 }[a.mata as string] ?? 1, lash: a.mata === 'lentik', lid: a.mata === 'sayu' ? 'sayu' : a.mata === 'tajam' ? 'tajam' : undefined, brow: a.alis, mouth: a.mulut,
+  };
+}
 
 export function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const; }
 export function texture(c: HTMLCanvasElement) {
@@ -18,7 +39,7 @@ export function drawFace(o: Outfit, mood: Mood, eyes: Eyes, look = 0) {
   return texture(c);
 }
 /** Ciri wajah warga. Tanpa ciri = wajah anak seperti Budi. */
-export interface Features { skin: string; hair: string; eye?: number; lash?: boolean; moustache?: boolean; lines?: boolean; smirk?: boolean }
+export interface Features { skin: string; hair: string; eye?: number; lash?: boolean; moustache?: boolean; lines?: boolean; smirk?: boolean; /** Kelopak menutup sebagian mata. */ lid?: 'sayu' | 'tajam'; brow?: Aku['alis']; mouth?: Aku['mulut'] }
 /** Gambar wajah di satu kotak kanvas berukuran S. */
 export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S: number, o: Features, mood: Mood, eyes: Eyes, look = 0) {
   const k = S / 0.44, size = o.eye ?? 1;
@@ -51,17 +72,20 @@ export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S
       e(0.0345 * iris, 0.0405 * iris, '#24130f'); e(0.031 * iris, 0.037 * iris, br); e(0.0195 * iris, 0.024 * iris, '#170b0a');
       e(0.0095, 0.011, '#ffffff', ix + 0.012, iy + 0.017); e(0.004, 0.005, '#ffffffb0', ix - 0.012, iy - 0.018);
       if (mood === 'kesal') { g.fillStyle = o.skin; g.beginPath(); g.moveTo(-s * 0.08, -0.012); g.lineTo(s * 0.08, 0.034); g.lineTo(s * 0.08, 0.1); g.lineTo(-s * 0.08, 0.1); g.fill(); }
+      const lid = mood === 'biasa' || mood === 'senang' ? o.lid : undefined, tepi = (x: number) => (lid === 'sayu' ? 0.026 : 0.034 + s * x * 0.26);
+      if (lid) { g.fillStyle = o.skin; g.beginPath(); g.moveTo(-0.08, tepi(-0.08)); g.lineTo(0.08, tepi(0.08)); g.lineTo(0.08, 0.1); g.lineTo(-0.08, 0.1); g.fill(); g.strokeStyle = ink; g.lineWidth = 0.0085; g.beginPath(); g.moveTo(-0.08, tepi(-0.08)); g.lineTo(0.08, tepi(0.08)); g.stroke(); }
       g.restore();
-      g.strokeStyle = ink; g.lineWidth = 0.0068; g.beginPath();
+      if (!lid) { g.strokeStyle = ink; g.lineWidth = 0.0068; g.beginPath();
       if (mood === 'kesal') { g.moveTo(-s * 0.05, -0.004); g.lineTo(s * 0.053, 0.0255); } else g.ellipse(0, 0, rx, ry, 0, 0.22, Math.PI - 0.22);
-      g.stroke();
+      g.stroke(); }
       g.strokeStyle = '#a8573c60'; g.lineWidth = 0.003; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, Math.PI + 0.3, -0.3); g.stroke();
     }
     g.restore();
     // alis: tebal di tengah, meruncing di ujung
-    const [inY, outY, arch] = { biasa: [1.092, 1.088, 0.024], senang: [1.1, 1.092, 0.03], kaget: [1.116, 1.094, 0.024], kesal: [1.05, 1.092, 0.004] }[mood];
-    const x0 = s * 0.052, x1 = s * 0.142, mx = (x0 + x1) / 2, my = (inY + outY) / 2 + arch;
-    g.fillStyle = o.hair; g.strokeStyle = o.hair; g.lineWidth = 0.006; g.beginPath(); g.moveTo(x0, inY - 0.005); g.quadraticCurveTo(mx, my + 0.012, x1, outY); g.quadraticCurveTo(mx, my - 0.02, x0, inY - 0.005); g.fill(); g.stroke();
+    const [inY, outY, arch] = { biasa: [1.092, 1.088, 0.024], senang: [1.1, 1.092, 0.03], kaget: [1.116, 1.094, 0.024], kesal: [1.05, 1.092, 0.004] }[mood], brow = o.brow ?? 'biasa';
+    const lengkung = brow === 'datar' ? -arch * 0.9 : brow === 'tinggi' ? 0.016 : 0, tebal = { biasa: 1, tebal: 1.75, tipis: 0.45, datar: 1.1, tinggi: 0.85 }[brow], naik = brow === 'tinggi' ? 0.004 : 0;
+    const x0 = s * 0.052, x1 = s * 0.142, mx = (x0 + x1) / 2, my = (inY + outY) / 2 + arch + lengkung + naik;
+    g.fillStyle = o.hair; g.strokeStyle = o.hair; g.lineWidth = 0.006 * Math.min(1.2, tebal); g.beginPath(); g.moveTo(x0, inY - 0.005); g.quadraticCurveTo(mx, my - 0.004 + 0.016 * tebal, x1, outY); g.quadraticCurveTo(mx, my - 0.004 - 0.016 * tebal, x0, inY - 0.005); g.fill(); g.stroke();
   }
   if (o.lines) { // garis senyum dan kerut mata
     g.strokeStyle = '#8a4a3066'; g.lineWidth = 0.0035;
@@ -72,10 +96,14 @@ export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S
     const m = new Path2D(); m.moveTo(-w, y); m.quadraticCurveTo(0, y + top, w, y); m.bezierCurveTo(w * 0.8, y + bottom, -w * 0.8, y + bottom, -w, y); m.closePath();
     g.save(); g.clip(m); g.fillStyle = '#6d1f1f'; g.fillRect(-1, 0, 2, 2);
     g.fillStyle = '#dd6a5c'; g.beginPath(); g.ellipse(0, y + bottom * 0.86, w * 0.62, Math.abs(bottom) * 0.38, 0, 0, 7); g.fill();
-    g.fillStyle = '#fffaf2'; g.beginPath(); g.ellipse(0, y + top * 0.5 + 0.004, w * 0.86, 0.0125, 0, 0, 7); g.fill(); g.restore();
+    g.fillStyle = '#fffaf2'; g.beginPath(); g.ellipse(0, y + top * 0.5 + 0.004, w * 0.86, 0.0125, 0, 0, 7); g.fill();
+    if (o.mouth === 'ompong') { g.fillStyle = '#6d1f1f'; g.fillRect(0.003, y - 0.03, 0.013, 0.06); } g.restore();
     g.strokeStyle = lip; g.lineWidth = 0.004; g.stroke(m);
   };
-  if (mood === 'biasa' && o.smirk) { g.strokeStyle = lip; g.lineWidth = 0.006; g.beginPath(); g.moveTo(-0.046, 0.9); g.quadraticCurveTo(0.006, 0.872, 0.05, 0.908); g.stroke(); }
+  const garis = (w: number, turun: number, y = 0.9) => { g.strokeStyle = lip; g.lineWidth = 0.0058; g.beginPath(); g.moveTo(-w, y); g.quadraticCurveTo(0, y - turun, w, y); g.stroke(); };
+  if (mood === 'biasa' && o.mouth === 'tipis') garis(0.043, 0.03, 0.902);
+  else if (mood === 'biasa' && o.mouth === 'datar') garis(0.032, 0, 0.892);
+  else if (mood === 'biasa' && (o.smirk || o.mouth === 'miring')) { g.strokeStyle = lip; g.lineWidth = 0.006; g.beginPath(); g.moveTo(-0.046, 0.9); g.quadraticCurveTo(0.006, 0.872, 0.05, 0.908); g.stroke(); }
   else if (mood === 'biasa') open(0.039, -0.014, -0.036, 0.908);
   else if (mood === 'senang') open(0.054, -0.014, -0.066, 0.914);
   else if (mood === 'kaget') open(0.034, 0.034, -0.05, 0.89);
@@ -98,10 +126,37 @@ export const shade = (hex: string, m: number) => '#' + new THREE.Color(hex).mult
 
 export const drawShirt = (o: Outfit) => atlas(-0.26, 0.26, 0.45, 0.82, (g, front) => {
   g.fillStyle = o.body; g.fillRect(-1, 0, 2, 2);
-  g.fillStyle = o.sleeve; g.beginPath(); g.ellipse(0, front ? 0.787 : 0.8, 0.082, 0.026, 0, 0, 7); g.fill();
+  if (o.shirt === 'garis') { g.fillStyle = '#a9cf8f'; for (let y = 0.47; y < 0.8; y += 0.074) g.fillRect(-1, y, 2, 0.036); }
+  g.fillStyle = o.collar; g.beginPath(); g.ellipse(0, front ? 0.787 : 0.8, 0.082, 0.026, 0, 0, 7); g.fill();
   g.strokeStyle = shade(o.body, 0.72); g.lineWidth = 0.0018; g.beginPath(); g.moveTo(-0.2, 0.482); g.lineTo(0.2, 0.482); g.stroke();
-  if (front) car(g, 0, 0.615, 0.093);
+  if (o.shirt === 'mobil' && front) car(g, 0, 0.615, 0.093);
+  if (o.shirt === 'bintang' && front) bintang(g, 0, 0.62, 0.066);
+  if (o.shirt === 'nomor') { g.save(); g.translate(0, 0.568); g.scale(front ? 0.001 : -0.001, -0.001); /* sisi belakang tercermin */ g.fillStyle = '#fbf6ea'; g.textAlign = 'center'; g.font = `800 ${front ? 120 : 150}px "Baloo 2", sans-serif`; g.fillText('10', 0, 0); g.restore(); }
+  if (o.shirt === 'saku' && front) saku(g);
+  if (o.shirt === 'dino' && front) dino(g, 0, 0.615, 0.082);
+  if (o.shirt === 'bunga' && front) bunga(g, 0, 0.622, 0.058);
 });
+const isi = (g: CanvasRenderingContext2D, warna: string, tepi: string, lebar: number) => { g.fillStyle = warna; g.fill(); g.strokeStyle = tepi; g.lineWidth = lebar; g.stroke(); };
+function bintang(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  g.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.52 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); isi(g, '#b9713a', '#94552a', 0.006);
+}
+function bunga(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + (i * Math.PI * 2) / 5; g.beginPath(); g.arc(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.44, 0, 7); isi(g, '#ee86a4', '#cf5f80', 0.004); }
+  g.beginPath(); g.arc(x, y, r * 0.34, 0, 7); isi(g, '#f6c945', '#d9a02c', 0.003);
+}
+function saku(g: CanvasRenderingContext2D) {
+  g.beginPath(); g.moveTo(0.04, 0.68); g.lineTo(0.108, 0.68); g.lineTo(0.108, 0.622); g.quadraticCurveTo(0.074, 0.596, 0.04, 0.622); g.closePath(); isi(g, '#b9573f', '#8f3f2d', 0.0025);
+  g.beginPath(); g.moveTo(0.04, 0.668); g.lineTo(0.108, 0.668); g.stroke();
+}
+function dino(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  g.save(); g.translate(x, y); g.scale(r, r); const tepi = '#2f7a3c';
+  const bentuk = (p: string, f: string) => { const q = new Path2D(p); g.fillStyle = f; g.fill(q); g.strokeStyle = tepi; g.lineWidth = 0.055; g.stroke(q); };
+  bentuk('M.1 .98 L.3 .82 L.42 1 Z M.4 .7 L.62 .6 L.64 .82 Z M.5 .3 L.74 .24 L.7 .46 Z M.55 -.1 L.8 -.12 L.74 .1 Z', '#f08a3c');
+  bentuk('M-.72 .42 C-.8 .8 -.4 1 -.02 .92 C.38 .84 .46 .5 .5 .2 C.56 -.14 .72 -.4 .98 -.5 C.82 -.74 .56 -.72 .4 -.62 L.4 -.9 L.08 -.9 L.08 -.74 L-.18 -.74 L-.18 -.9 L-.5 -.9 L-.5 -.5 C-.6 -.2 -.44 0 -.3 .14 C-.56 .1 -.7 .2 -.72 .42 Z', '#62b757');
+  g.fillStyle = '#d9efae'; g.beginPath(); g.ellipse(-0.14, -0.34, 0.24, 0.32, 0, 0, 7); g.fill();
+  g.fillStyle = '#22351f'; g.beginPath(); g.arc(-0.34, 0.6, 0.075, 0, 7); g.fill();
+  g.strokeStyle = tepi; g.lineWidth = 0.05; g.beginPath(); g.moveTo(-0.62, 0.36); g.quadraticCurveTo(-0.42, 0.24, -0.24, 0.38); g.stroke(); g.restore();
+}
 /** Lengan raglan diwarnai di shader dari jarak ke jahitan (UV kedua), jadi garisnya mulus dari segala arah. */
 export function paintSleeves(mat: THREE.Material, o: Outfit) {
   mat.onBeforeCompile = (s) => {
@@ -133,6 +188,15 @@ export const drawPants = (o: Outfit) => atlas(-0.26, 0.26, 0.22, 0.52, (g, front
     else l(s * 0.04, 0.42, s * 0.105, 0.42, s * 0.105, 0.36, s * 0.072, 0.345, s * 0.04, 0.36, s * 0.04, 0.42);
   if (front) { g.beginPath(); g.moveTo(0.024, 0.452); g.lineTo(0.024, 0.395); g.quadraticCurveTo(0.02, 0.376, 0, 0.372); g.stroke(); }
 });
+
+/** Kain rok, melingkari badan: u 0..1 satu putaran dengan bagian depan di 0,5. */
+export function drawSkirt(o: Outfit) {
+  const W = 1024, H = 256, [c, g] = canvas(W, H); g.fillStyle = o.pants; g.fillRect(0, 0, W, H);
+  g.strokeStyle = shade(o.pants, 0.7); g.lineWidth = 3; for (const y of [0.13, 0.93]) { g.beginPath(); g.moveTo(0, y * H); g.lineTo(W, y * H); g.stroke(); }
+  const lipit = g.createLinearGradient(0, 0.13 * H, 0, H); lipit.addColorStop(0, '#0000'); lipit.addColorStop(1, '#00000024'); g.strokeStyle = lipit; g.lineWidth = 9;
+  for (let i = 0; i < 16; i++) { g.beginPath(); g.moveTo((i + 0.5) * W / 16, 0.14 * H); g.lineTo((i + 0.5) * W / 16, 0.92 * H); g.stroke(); }
+  const t = texture(c); t.wrapS = THREE.RepeatWrapping; return t;
+}
 
 /** Serat rambut halus searah helai, dengan kilau lembut di tengah. */
 export function drawHair(o: Outfit) {

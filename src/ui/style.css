@@ -88,6 +88,19 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #menu .catatan { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; } #menu .catatan h3 { margin: 0; }
 #menu .tangan { color: #24408e; font-style: italic; transform: rotate(-.6deg); margin: 0 !important; }
 #menu .coretan { flex: none; width: 76px; fill: none; stroke: #24408e; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-4deg); }
+/* cermin: hanya bingkainya yang tembus ke ruang 3D */
+#menu:has(.cermin) { background: none; padding: 0; } body:has(.cermin) #hud { visibility: hidden; }
+#menu .cermin { position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: clamp(24px, 4vw, 60px); align-items: center; padding: 4vh clamp(28px, 5vw, 80px); }
+#menu .kaca { position: relative; justify-self: end; height: min(86vh, 760px); width: min(100%, 520px); border: 20px solid #8a5230; border-image: linear-gradient(120deg, #a96a40, #7a4526 45%, #96592f) 1; box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 3px var(--ink), 0 0 0 200vmax #b9cdb4; cursor: grab; touch-action: none; }
+#menu .kaca:active { cursor: grabbing; }
+#menu .kaca::after { content: ''; position: absolute; inset: 3px; pointer-events: none; background: linear-gradient(115deg, #fff3 0 12%, #fff0 12% 18%, #fff2 18% 22%, #fff0 22%); }
+#menu .putar { position: absolute; z-index: 1; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 12px; } #menu .putar button { padding: 0 14px; font-size: calc(24px * var(--teks, 1)); }
+#menu .cermin .buku { position: relative; } #menu .cermin .gulung { min-height: calc(216px * var(--teks, 1)); }
+#menu .cermin input { font: inherit; color: #24408e; background: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 4px 14px; width: 230px; min-width: 0; }
+#menu .tab { margin: 12px 0 8px; } #menu .cermin .atur { flex-wrap: nowrap; min-height: calc(46px * var(--teks, 1)); }
+#menu .cermin .geser { flex: 0 1 300px; justify-content: space-between; } #menu .cermin output { text-align: center; line-height: 1.15; } #menu .geser button { font-weight: 800; }
+#menu .warna { width: 36px; height: 36px; padding: 0 !important; border-radius: 50% !important; } #menu .warna[aria-pressed=true] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--blue); }
+@media (max-width: 860px) { #menu .cermin { grid-template-columns: 1fr; grid-template-rows: minmax(0, 40vh) minmax(0, 1fr); gap: 14px; padding: 12px; align-items: stretch; } #menu .kaca { justify-self: center; height: 100%; width: min(100%, 320px); border-width: 12px; } #menu .cermin .buku { justify-self: center; } #menu .cermin .gulung { min-height: 90px; } #menu .cermin .buku { padding: 10px 14px 12px 50px; } #menu .cermin h2 { display: none; } #menu .cermin :is(.tab, .kaki) { flex-wrap: nowrap; margin: 8px 0; } #menu .cermin :is(.tab, .kaki) button { padding: 4px 11px; border-width: 2px; } }
 /* cutscene */
 .bar-adegan { position: absolute; left: 0; right: 0; height: 11vh; background: #000; transition: transform .5s; }
 #bar-atas { top: 0; transform: translateY(-101%); } #bar-bawah { bottom: 0; transform: translateY(101%); }

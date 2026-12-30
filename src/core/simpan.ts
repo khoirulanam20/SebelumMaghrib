@@ -1,5 +1,7 @@
 import { newState, type GameState } from '../game/state';
+import { bacaAku } from '../game/aku';
 import { MISI, babKini, segarkan } from '../game/misi';
+import { NAMA_RUANG, type NamaRuang } from '../world/layout';
 
 // Tiga "kaleng biskuit" tempat progres disimpan. Tanpa Three.js.
 export const KALENG = [1, 2, 3] as const;
@@ -9,6 +11,8 @@ export interface Simpanan {
   /** Kapan disimpan (ms) dan berapa detik sudah dimainkan. */
   waktu: number; lama: number;
   s: GameState; pemain: Letak; sepeda: Letak; naik: boolean;
+  /** Ruangan tempat pemain berada; null = di luar. */
+  ruang: NamaRuang | null;
   /** Penanda buatan pemain di peta. */
   penanda: { x: number; z: number } | null;
 }
@@ -33,7 +37,7 @@ export function buka(k: Kaleng): Isi {
     const d = JSON.parse(teks);
     if (typeof d.versi !== 'number') throw 0;
     if (d.versi > VERSI) return { jenis: 'rusak', sebab: 'Dibuat oleh versi game yang lebih baru' };
-    return { jenis: 'isi', data: { waktu: angka(d.waktu), lama: angka(d.lama), s: bacaState(d.s, d.versi), pemain: letak(d.pemain), sepeda: letak(d.sepeda), naik: d.naik === true, penanda: d.penanda ? { x: angka(d.penanda.x), z: angka(d.penanda.z) } : null } };
+    return { jenis: 'isi', data: { waktu: angka(d.waktu), lama: angka(d.lama), s: bacaState(d.s, d.versi), pemain: letak(d.pemain), sepeda: letak(d.sepeda), naik: d.naik === true, ruang: NAMA_RUANG.find((n) => n === d.ruang) ?? null, penanda: d.penanda ? { x: angka(d.penanda.x), z: angka(d.penanda.z) } : null } };
   } catch { return { jenis: 'rusak', sebab: 'Isinya rusak dan tidak bisa dibaca' }; }
 }
 /** Kaleng yang terakhir dimainkan. */
@@ -49,10 +53,11 @@ const letak = (v: Letak): Letak => ({ x: angka(v.x), z: angka(v.z), yaw: angka(v
 function bacaState(d: Record<string, unknown>, versi: number): GameState {
   const awal = newState(), s = awal as unknown as Record<string, unknown>;
   for (const k of Object.keys(s)) {
-    if (k === 'misi' || k === 'tamat' || !(k in d)) continue;
+    if (k === 'aku' || k === 'misi' || k === 'tamat' || !(k in d)) continue;
     if (typeof d[k] !== typeof s[k] || (typeof d[k] === 'number' && !(angka(d[k]) >= 0))) throw 0;
     s[k] = d[k];
   }
+  awal.aku = bacaAku(d.aku); // kaleng dari sebelum ada cermin: Budi
   awal.misi = {};
   if (versi < 2) {
     if (typeof d.quest !== 'string' || !Object.hasOwn(QUEST_LAMA, d.quest)) throw 0;

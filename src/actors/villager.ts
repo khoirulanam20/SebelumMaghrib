@@ -46,6 +46,8 @@ function load(): Source {
   g.traverse((n) => { if ((n as THREE.SkinnedMesh).isSkinnedMesh) meshes.set(n.name, n as THREE.SkinnedMesh); });
   return (source = { meshes, hips: { anak: g.getObjectByName('pinggul')!, dewasa: g.getObjectByName('pinggul2')! } });
 }
+/** Satu bagian dari warga.glb, dipakai bersama: jangan diubah. */
+export function bagianWarga(nama: string) { const m = load().meshes.get(nama); if (!m) throw new Error(`Bagian "${nama}" tidak ada di warga.glb`); return m; }
 /** Kepala dibuat di ruang anak. Untuk orang dewasa dikecilkan terhadap sendi leher (SKALA_KEPALA di dewasa.py). */
 const HEAD_SCALE = 0.88;
 const jointAt = (s: THREE.Skeleton, name: string) => new THREE.Vector3().setFromMatrixPosition(s.boneInverses[s.bones.findIndex((b) => b.name === name)].clone().invert());
