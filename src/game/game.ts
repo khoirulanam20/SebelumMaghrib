@@ -192,9 +192,11 @@ export class Game implements Tuan {
     if (this.simpan()) { this.gagal = false; this.hud.tersimpan(); }
     else if (!this.gagal) { this.gagal = true; this.hud.toast('Progres gagal disimpan. Penyimpanan browser penuh atau diblokir.', 6); }
   }
+  /** Tempat sepeda Farel ditinggalkan. null = belum punya, atau sedang dinaiki. */
+  private get letakSepedaku(): P2 | null { const p = this.player, b = p.milik.root.position; return !p.adaMilik || (p.riding && p.bike === p.milik) ? null : { x: b.x, z: b.z }; }
   dataPeta() {
-    const p = this.player, b = p.milik.root.position, q = ringkas(this.s);
-    return { dasar: this.hud.petaBesar, tugas: q.tugas, pemain: { x: p.pos.x, z: p.pos.z, yaw: p.yaw }, tujuan: q.di, sepeda: !p.adaMilik || (p.riding && p.bike === p.milik) ? null : { x: b.x, z: b.z }, penanda: this.penanda, tamat: this.s.tamat };
+    const p = this.player, q = ringkas(this.s);
+    return { dasar: this.hud.petaBesar, tugas: q.tugas, pemain: { x: p.pos.x, z: p.pos.z, yaw: p.yaw }, tujuan: q.di, sepeda: this.letakSepedaku, penanda: this.penanda, tamat: this.s.tamat };
   }
   tandai(p: P2 | null) { this.penanda = p; }
   panggung(a: Aku, bingkai: HTMLElement) { this.tutupPanggung(); return (this.cermin = new Panggung(a, bingkai)); }
@@ -779,7 +781,7 @@ export class Game implements Tuan {
     this.marker.visible = !!target && !(pandu && Math.hypot(pandu.x - p.pos.x, pandu.z - p.pos.z) < 8) && !this.giat && hud.started && !hud.adegan && !hud.pembicara;
     if (target) { this.marker.position.set(target.x, Math.max(0, terrainHeight(target.x, target.z)) + 2.5 + Math.sin(this.t * 3) * 0.14, target.z); this.marker.rotation.y = this.t * 1.6; }
     this.ajar.update(dt, hud.started && bebas && !hud.blocking && !hud.busyFade && !this.sutradara.aktif && !p.aksi, this.giat?.k.ajar, this.giat || this.ruang.aktif ? null : target);
-    hud.status(s); hud.map(p.pos.x, p.pos.z, p.yaw, target, this.penanda, s.tamat);
+    hud.status(s); hud.map(p.pos.x, p.pos.z, p.yaw, target, this.penanda, this.letakSepedaku, s.tamat);
     if (free && this.penanda && Math.hypot(this.penanda.x - p.pos.x, this.penanda.z - p.pos.z) < SAMPAI) { this.penanda = null; hud.toast('Sampai di penandamu'); }
     this.moveCamera(dt); this.sutradara.luncur(dt); this.sky.update(s.hour, p.pos); p.char.lepasAlas(!!this.ruang.aktif); this.ruang.update(this.sky.malam, this.sky.cakrawala, p.pos, this.sky.sun.castShadow);
     this.bulatan.atur(this.sky.sun.castShadow || this.ruang.aktif ? null : this.kaki());
