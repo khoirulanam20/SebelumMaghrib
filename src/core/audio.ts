@@ -14,7 +14,8 @@ const PENDEK = {
 /** Suara berulang, dengan lama campuran ujung ke awalnya (detik). */
 const LOOP = { motor: 0.3, angkot: 0.5, mobil: 0.5, ban: 0.8, rantai: 0.4, roda_bebas: 0.08, angin: 2, kali: 1.5, burung: 2, jangkrik: 2, kodok: 2 } as const;
 export type Pendek = keyof typeof PENDEK;
-export type Berulang = keyof typeof LOOP;
+/** `hujan` tidak punya berkas: dibuat sendiri dari desis, lihat `desisHujan`. */
+export type Berulang = keyof typeof LOOP | 'hujan';
 export const DAFTAR_PENDEK = Object.keys(PENDEK) as Pendek[], DAFTAR_LOOP = Object.keys(LOOP) as Berulang[];
 const HEWAN_MAKS = 3;
 
@@ -51,13 +52,19 @@ function sambung(b: AudioBuffer, detik: number) {
   for (let i = 0; i < f; i++) { const t = (i / f) * (Math.PI / 2); y[i] = x[tepi + i] * Math.sin(t) + x[tepi + n + i] * Math.cos(t); }
   return hasil;
 }
+/** Suara hujan: desis yang dilunakkan, ditambah tetes-tetes kecil. */
+function desisHujan() {
+  const hz = 22050, n = hz * 5, b = ctx!.createBuffer(1, n, hz), x = b.getChannelData(0); let a = 0, c = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; a += (w - a) * 0.55; c += (a - c) * 0.06; x[i] = (a - c) * 0.16; }
+  for (let k = 0; k < 900; k++) { const i0 = Math.floor(Math.random() * (n - 400)), f = 0.35 + Math.random() * 0.5, v = 0.03 + Math.random() * 0.09; for (let i = 0; i < 260; i++) x[i0 + i] += Math.sin(i * f) * Math.exp(-i / 45) * v; }
+  return sambung(b, 0.8);
+}
 /** Muat semua rekaman di latar. Yang gagal dimuat hanya tidak berbunyi. Hanya beberapa sekaligus, supaya rekaman dialog tidak ikut mengantre di belakangnya. */
 export async function muatSuara() {
   const nama = [...DAFTAR_LOOP, ...DAFTAR_PENDEK.flatMap((n) => (PENDEK[n] === 1 ? [n] : Array.from({ length: PENDEK[n] }, (_, i) => `${n}_${i + 1}`)))];
-  const muat = async (n: string) => {
+  isi.set('hujan', desisHujan()); const muat = async (n: string) => {
     try {
       const r = await fetch(alamat(n)); if (!r.ok) throw new Error(String(r.status));
-      const b = await ctx!.decodeAudioData(await r.arrayBuffer()); isi.set(n, n in LOOP ? sambung(b, LOOP[n as Berulang]) : b);
+      const b = await ctx!.decodeAudioData(await r.arrayBuffer()); isi.set(n, n in LOOP ? sambung(b, LOOP[n as keyof typeof LOOP]) : b);
     } catch (err) { console.warn(`Suara "${n}" gagal dimuat`, err); }
   };
   await Promise.all([0, 1, 2].map(async () => { for (let n; (n = nama.shift()); ) await muat(n); }));

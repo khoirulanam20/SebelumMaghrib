@@ -79,7 +79,7 @@ Usul lama satu misi utama: **8 sampai 12 menit**, dari kegiatannya, bukan dari j
 | 2 | Mancing pertama hari 3 | Tiga ikan: diajari, mencoba sendiri, lalu lomba kecil. Yang terakhir besar dan bisa lepas | Sedang |
 | 3 | Kejaran hari 5 | Harus naik sepeda, karena jalan kaki membuatnya lolos. Mas Yanto bisa ditangkap di tengah jalan, dan pos ronda jadi batas akhirnya. Mas Yanto punya laju sendiri dan melambat hanya karena belokan, ayam, orang, atau portal. Pemain mengejar lewat jalan pintas. **Kecepatan sepeda tidak diubah** | Sedang |
 | 4 | Gagal dan timer | Lihat [rencananya](PLAN-GAGAL.md) | Sedang |
-| 5 | Jemuran hari 7 | Dari 16 detik menjadi sekitar 2 menit: hujannya datang bertahap, dan kain beterbangan ke beberapa tempat | Sedang |
+| 5 | Jemuran hari 7 | Dari 16 detik menjadi sekitar 2 menit: hujannya datang bertahap, dan kain beterbangan ke beberapa tempat. **Sudah jadi** | Sedang |
 | 6 | Menunggu malam di hari 7 | Ada saran kegiatan, atau pilihan istirahat sampai sore | Kecil |
 
 ### Sesudah rilis

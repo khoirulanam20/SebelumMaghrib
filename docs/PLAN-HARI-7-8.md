@@ -49,14 +49,15 @@ Plan ini merinci bagian terakhir misi 6 (hari 7) dan misi 7 (hari 8) di [CERITA.
 | 2 | Dekat ke tangan Mbah | Jarinya menutupi angkanya, lalu melepasnya | |
 | 3 | Berdua dari samping | Farel menerima bukunya | **Mbah:** "Rumahnya di gang tembus. Kamu lihat dulu orangnya, baru bukunya." (baru `mbah_06_24`) |
 
-### Selamatkan jemurannya (langkah 3, sekitar 40 detik)
+### Selamatkan jemurannya (langkah 3, sekitar 2 menit)
 
-Farel mengetuk, dan tidak ada yang menjawab. Langit mendung, angin datang, dan delapan potong cucian lepas dari talinya.
+Farel mengetuk, dan tidak ada yang menjawab. Langit mendung dan angin datang. Enam belas potong cucian lepas dari talinya dalam empat embusan.
 
-- **Caranya:** berlari ke setiap potong dan menekan E atau tombol A. Kainnya bergeser terbawa angin, melayang rendah, lalu menyangkut di pagar atau semak.
+- **Caranya:** berlari ke setiap potong dan menekan E atau tombol A. Paling banyak tiga di pelukan, lalu ditaruh di ember teras. Kainnya terbang ke beberapa tempat: halaman, semak, batu di depan rumah seberang, sela di samping rumah, dan ada yang terangkat lagi sebelum tertangkap. Yang tersangkut ditarik dengan menahan tombolnya.
+- **Hujannya pengganti timer:** angin, gerimis, lalu deras. Kain yang masih di luar perlahan basah, dan yang tergeletak di tanah jadi kotor. Yang di ember tetap kering.
 - **Lucunya:** satu kaus mendarat di kepala Farel dan menutupi pandangan sebentar. Satu lagi dibawa lari ayam.
 - **Menggantung kembali:** tumpukannya ditaruh di ember di teras. Tidak perlu digantung satu per satu.
-- **Tidak bisa gagal.** Potongan yang terlalu jauh didorong angin kembali mendekat. Sesudah 60 detik Bu Tejo keluar sendiri dan ikut memunguti.
+- **Tidak bisa gagal.** Yang terlambat hanya basah atau kotor. Sesudah 165 detik Bu Tejo keluar sendiri dan ikut memunguti.
 - **Petunjuknya:** satu kaus di jemuran adalah kaus yang biasa dipakai Rangga main bola. Tidak ada yang membahasnya.
 
 ### B. Lima belas ribu (sekitar 40 detik, lalu 10 sampai 15 detik menurut jawaban)
@@ -252,8 +253,8 @@ Petunjuk dari side quest Barang Hilang tetap cocok: Mbah Karso boleh bercerita l
 | Hal | Keadaan |
 |---|---|
 | Rumah 15 dan teras | Ada. **Perlu dibuat:** jemuran, ember, bangku, tempat beras di balik pintu, sandal beda warna |
-| Kain yang terbang | **Baru.** Delapan potong dengan gerak sederhana, hanya selama langkah itu |
-| Langit mendung dan angin | Langit mengikuti jam sudah ada. **Baru:** mendung untuk satu adegan. Tanpa hujan, supaya HP ringan |
+| Kain yang terbang | **Baru.** Enam belas potong dengan gerak sederhana, hanya selama langkah itu |
+| Langit mendung dan angin | Langit mengikuti jam sudah ada. **Baru:** mendung dan hujan untuk satu kegiatan. Hujannya satu kali gambar dan hanya di sekitar kamera, supaya HP ringan |
 | Buku utang di tangan | Dibuat di hari 5 |
 | Meja makan dan makan malam | Ada |
 | Dermaga, joran, dan permainan mancing | Ada. **Perlu ditambah:** Rangga sebagai teman mancing, sekarang baru Rizky |

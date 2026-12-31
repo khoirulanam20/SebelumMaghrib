@@ -1836,6 +1836,30 @@ Direkam satu per satu, kodenya di DIALOG-DAFTAR.md.
 
 ```text
 [casually] Udahan dulu, ya!
+
+[alarmed] Waduh, jemurannya terbang!
+
+[urgent] Lepas lagi! Anginnya makin kencang.
+
+[worried] Yah, gerimis. Cepetan, nanti basah semua!
+
+[shouting] Deras banget! Tinggal sedikit lagi!
+
+[muffled, panicked] Hmmph! Nggak kelihatan!
+
+[laughing, shouting] Eh, ayam! Balikin celananya!
+
+[straining] Penuh. Taruh dulu di ember.
+
+[relieved] Selamat semua! Nggak ada yang basah.
+
+[out of breath, relieved] Fiuh. Basah sedikit, yang penting lengkap.
+```
+
+## Bu Tejo
+
+```text
+[worried, calling] Ya ampun, hujan! Sini, Nak, Ibu bantu.
 ```
 
 ## Rizky

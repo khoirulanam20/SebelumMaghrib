@@ -229,6 +229,15 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_um_25` | [happy] Banyak, Mbah! Sampai lupa capek. | Menjawab Mbah saat makan malam |
 | `farel_um_26` | [hesitant] Kata Mbah nggak boleh ke sana. | Batas peta |
 | `farel_um_27` | [casually] Udahan dulu, ya! | Berhenti main |
+| `farel_um_28` | [alarmed] Waduh, jemurannya terbang! | Hari 7, kain pertama terbang |
+| `farel_um_29` | [urgent] Lepas lagi! Anginnya makin kencang. | Hari 7, jepitan berikutnya lepas |
+| `farel_um_30` | [worried] Yah, gerimis. Cepetan, nanti basah semua! | Hari 7, gerimis mulai |
+| `farel_um_31` | [shouting] Deras banget! Tinggal sedikit lagi! | Hari 7, hujan deras |
+| `farel_um_32` | [muffled, panicked] Hmmph! Nggak kelihatan! | Hari 7, mukanya tertutup kemeja |
+| `farel_um_33` | [laughing, shouting] Eh, ayam! Balikin celananya! | Hari 7, celananya dibawa lari ayam |
+| `farel_um_34` | [straining] Penuh. Taruh dulu di ember. | Hari 7, pelukannya penuh |
+| `farel_um_35` | [relieved] Selamat semua! Nggak ada yang basah. | Hari 7, semua kering |
+| `farel_um_36` | [out of breath, relieved] Fiuh. Basah sedikit, yang penting lengkap. | Hari 7, ada yang basah atau kotor |
 | `farel_sq04_01` | [curious] Jorannya kok dua, Riz? | Mancing Bareng Rizky |
 | `farel_sq04_02` | [curious] Terus separuhnya lagi? | Mancing Bareng Rizky |
 | `farel_sq04_03` | [amazed, out of breath] Gede banget! Kayak bantal! | Mancing Bareng Rizky |
@@ -922,6 +931,7 @@ Indonesian woman, about 38 years old, soft tired voice, humble, dignified, holdi
 |---|---|---|
 | `bu_tejo_um_01` | Mari, Nak. | Menyapa |
 | `bu_tejo_um_02` | [touched] Jemurannya... makasih ya, Nak. | Hari 7 |
+| `bu_tejo_um_03` | [worried, calling] Ya ampun, hujan! Sini, Nak, Ibu bantu. | Hari 7, keluar membantu memungut jemuran |
 
 ---
 

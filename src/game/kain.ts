@@ -4,7 +4,7 @@ import { KAIN, type NamaKain } from './tejoAturan';
 
 // Selembar jemuran: bidang kecil yang lekuknya dihitung sendiri, jadi bisa menggantung, terbang, jatuh, tersangkut, dan terlipat tanpa berganti benda.
 export type Rupa = 'gantung' | 'terbang' | 'tanah' | 'sangkut' | 'kepala' | 'punggung' | 'lipat';
-const N = 9, PETAK = 128, BARIS = 2, KOLOM = 4;
+const N = 9, PETAK = 128, BARIS = 4, KOLOM = 4;
 const halus = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 
 /** Semua kain di satu gambar. Di luar bentuk bajunya tembus pandang. */
@@ -22,23 +22,37 @@ function gambar() {
     if (n === 'sarung') { g.fillStyle = '#4f7a5c'; kotak(x, y); g.fillStyle = 'rgba(235,225,190,.55)'; for (let k = 0; k < 6; k++) { g.fillRect(x + P * (0.06 + k * 0.17), y, P * 0.03, P); g.fillRect(x, y + P * (0.06 + k * 0.17), P, P * 0.03); } }
     if (n === 'handuk') { g.fillStyle = '#e6c06a'; kotak(x, y, 0.03); g.fillStyle = '#c98f3a'; for (const v of [0.07, 0.14, 0.82, 0.89]) g.fillRect(x, y + P * v, P, P * 0.035); }
     if (n === 'batik') { g.fillStyle = '#7a4a32'; kotak(x, y); g.strokeStyle = '#e2b877'; g.lineWidth = 3; for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) { g.beginPath(); g.ellipse(x + P * (0.1 + a * 0.2), y + P * (0.1 + b * 0.2), 8, 4.5, (a + b) % 2 ? 0.8 : -0.8, 0, 7); g.stroke(); } }
+    if (n === 'taplak') { g.fillStyle = '#e9dfc6'; kotak(x, y); g.fillStyle = 'rgba(200,74,60,.75)'; for (let k = 0; k < 4; k++) { g.fillRect(x + P * (0.02 + k * 0.25), y, P * 0.12, P); g.fillRect(x, y + P * (0.02 + k * 0.25), P, P * 0.12); } }
+    if (n === 'jarik') { g.fillStyle = '#3d3a5c'; kotak(x, y); g.strokeStyle = '#d9b36a'; g.lineWidth = 2.5; for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { const X = x + P * (0.08 + a * 0.17), Y = y + P * (0.08 + b * 0.17); g.beginPath(); g.moveTo(X, Y - 8); g.lineTo(X + 8, Y); g.lineTo(X, Y + 8); g.lineTo(X - 8, Y); g.closePath(); g.stroke(); } }
+    if (n === 'sprei') { g.fillStyle = '#dfe9ee'; kotak(x, y); g.fillStyle = '#7fa9c9'; for (let k = 0; k < 7; k++) g.fillRect(x + P * (0.05 + k * 0.14), y, P * 0.05, P); }
+    if (n === 'rok') { g.fillStyle = '#8f4a7a'; g.beginPath(); for (const [u, v] of [[0.26, 0.02], [0.74, 0.02], [0.98, 0.98], [0.02, 0.98]]) g.lineTo(x + u * P, y + v * P); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = '#e7c4dc'; g.fillRect(x, y + P * 0.82, P, P * 0.05); g.fillStyle = '#6b3459'; g.fillRect(x, y, P, P * 0.08); }
+    if (n === 'bantal') { g.fillStyle = '#f2e3a8'; kotak(x, y); g.strokeStyle = '#d98a4a'; g.lineWidth = 5; g.strokeRect(x + P * 0.1, y + P * 0.08, P * 0.8, P * 0.84); }
+    if (n === 'kerudung') { g.fillStyle = '#4f9a94'; kotak(x, y); g.fillStyle = '#d6ece6'; for (let k = 0; k < 25; k++) { g.beginPath(); g.arc(x + P * (0.1 + (k % 5) * 0.2), y + P * (0.1 + Math.floor(k / 5) * 0.2), 3, 0, 7); g.fill(); } }
+    if (n === 'lap') { g.fillStyle = '#e39a5a'; kotak(x, y); g.fillStyle = '#fff2dc'; for (let k = 0; k < 5; k++) g.fillRect(x, y + P * (0.08 + k * 0.19), P, P * 0.05); }
+    if (n === 'singlet') { g.fillStyle = '#f3f1ea'; g.beginPath(); for (const [u, v] of [[0.26, 0.02], [0.36, 0.02], [0.42, 0.24], [0.58, 0.24], [0.64, 0.02], [0.74, 0.02], [0.8, 0.32], [0.86, 0.38], [0.86, 0.98], [0.14, 0.98], [0.14, 0.38], [0.2, 0.32]]) g.lineTo(x + u * P, y + v * P); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = '#b9b5a8'; g.fillRect(x, y + P * 0.93, P, P * 0.05); }
     g.restore();
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 let bahan: { warna: THREE.Material; bayang: THREE.Material } | null = null;
-const bahanKain = () => { if (bahan) return bahan; const map = gambar(); return (bahan = { warna: soft({ map, alphaTest: 0.5, side: THREE.DoubleSide }), bayang: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5, side: THREE.DoubleSide }) }); };
+const bahanKain = () => { if (bahan) return bahan; const map = gambar(); return (bahan = { warna: soft({ map, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true }), bayang: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5, side: THREE.DoubleSide }) }); };
 
 export class Kain {
-  readonly mesh: THREE.Mesh; rupa: Rupa = 'gantung'; /** 0..1 menuju rupa yang sekarang. */ private k = 1; private lama = 0.35; private dari = new Float32Array(N * N * 3); private diam = 0; readonly fase: number;
+  readonly mesh: THREE.Mesh; rupa: Rupa = 'gantung'; /** 0..1 menuju rupa yang sekarang. */ private k = 1; private lama = 0.35; private dari = new Float32Array(N * N * 3); private diam = 0; private cap = 0; readonly fase: number;
   constructor(readonly i: number) {
     const g = new THREE.PlaneGeometry(1, 1, N - 1, N - 1), uv = g.attributes.uv as THREE.BufferAttribute, a = i % KOLOM, b = Math.floor(i / KOLOM); this.fase = i * 1.7;
     for (let q = 0; q < uv.count; q++) uv.setXY(q, (a + uv.getX(q)) / KOLOM, 1 - (b + 1 - uv.getY(q)) / BARIS);
-    this.mesh = new THREE.Mesh(g, bahanKain().warna); this.mesh.customDepthMaterial = bahanKain().bayang; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * N * 3).fill(1), 3)); this.mesh = new THREE.Mesh(g, bahanKain().warna); this.mesh.customDepthMaterial = bahanKain().bayang; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
   }
   get d() { return KAIN[this.i]; }
   /** Ganti rupa. `lama` 0 = langsung. */
   jadi(r: Rupa, lama = 0.35) { if (r === this.rupa && lama) return; this.rupa = r; this.dari.set(this.mesh.geometry.attributes.position.array as Float32Array); this.k = lama ? 0 : 1; this.lama = lama || 1; this.diam = 0; }
+  /** Basah membuatnya lebih gelap, lumpur menempel berbercak. Dihitung lagi hanya kalau terlihat bedanya. */
+  noda(basah: number, kotor: number) {
+    const cap = Math.round(basah * 24) * 100 + Math.round(kotor * 24); if (cap === this.cap) return; this.cap = cap; const c = this.mesh.geometry.attributes.color as THREE.BufferAttribute, k = 1 - 0.5 * basah;
+    for (let j = 0, q = 0; j < N; j++) for (let i = 0; i < N; i++, q++) { const l = Math.max(0, Math.min(0.85, kotor * 1.5 * (0.5 + 0.5 * Math.sin(i * 1.9 + this.fase) * Math.cos(j * 1.6 + this.fase * 3)))); c.setXYZ(q, k * (1 - 0.62 * l), k * (1 - 0.74 * l), k * (1 - 0.86 * l)); }
+    c.needsUpdate = true;
+  }
   /** `angin` 0..1. Yang sudah diam di tanah atau terlipat tidak dihitung lagi. */
   update(dt: number, t: number, angin: number) {
     const { rupa: r, d } = this, tetap = r === 'lipat' || r === 'punggung' || r === 'kepala' || (r !== 'gantung' && r !== 'terbang' && angin < 0.05); if (this.k >= 1 && tetap && this.diam++ > 1) return;

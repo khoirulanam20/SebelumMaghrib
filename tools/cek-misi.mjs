@@ -560,6 +560,21 @@ console.log('Bu Tejo (hari 7):');
   uji('Buku Tulis malam hari 7 menurut pilihannya', () => {
     const k = (j) => M.kalimatMalam(main7(j).s); assert.match(k({ tejo: 'kelonggaran', rt: 'tolak' }), /Cicil/); assert.match(k({ tejo: 'lunas', rt: 'tolak', malam: 'diam' }), /pulpennya/); assert.match(k({ tejo: 'lunas', rt: 'terima', malam: 'ngaku' }), /sampai makan malam/); assert.match(k({ tejo: 'tagih', rt: 'terima', malam: 'ngaku' }), /dilipat/);
   });
+  uji('hujan penyelamatan jemuran: tahapnya urut dan naik perlahan', () => {
+    const T = M.Tejo, tahap = [], detik = Array.from({ length: 1600 }, (_, i) => i / 10); for (const w of detik) { const c = T.tahapCuaca(w); if (tahap.at(-1) !== c) tahap.push(c); } assert.deepEqual(tahap, ['angin', 'gerimis', 'deras']);
+    for (const f of [T.derasnya, T.anginnya]) for (let i = 1; i < detik.length; i++) { const b = f(detik[i]) - f(detik[i - 1]); assert.ok(b >= 0 && b < 0.02, `${detik[i]}: ${b}`); } assert.equal(T.derasnya(T.GERIMIS), 0); assert.ok(T.derasnya(T.DERAS) < 0.4); assert.equal(T.derasnya(T.DERAS + 9), 1);
+    for (let g = 0; g < 3; g++) for (const w of [0, 20, 60, 200]) assert.ok(T.majuCuaca(w, g + 1) >= T.majuCuaca(w, g) && T.majuCuaca(w, g) >= w); assert.ok(T.majuCuaca(0, 1) < T.GERIMIS && T.majuCuaca(0, 3) < T.DERAS, 'embusan tidak langsung membuatnya hujan'); assert.ok(T.BANTU > T.DERAS + 9 && T.BANTU > T.EMBUSAN.paling * 3);
+  });
+  uji('urutan kain: empat embusan, tidak ada yang tertinggal di tali, dan semuanya terjangkau', () => {
+    const T = M.Tejo, G = T.EMBUSAN, per = [0, 1, 2, 3].map((g) => T.KAIN.filter((k) => k.gel === g).length); assert.deepEqual(per, [4, 4, 4, 4]); assert.ok(per[0] > T.PENUH, 'sekali angkut tidak cukup, jadi pemain memilih'); assert.deepEqual(T.KAIN.filter((k) => k.kepala).map((k) => k.gel), [2]); assert.equal(T.KAIN.filter((k) => k.ayam).length, 1);
+    assert.equal(T.embusanDatang(0, G.cepat - 1, 0, true), false); assert.equal(T.embusanDatang(0, G.cepat, 0, false), true); assert.equal(T.embusanDatang(0, G.cepat, 2, true), true); assert.equal(T.embusanDatang(1, G.cepat, 2, false), false); assert.equal(T.embusanDatang(1, G.paling, 3, false), true, 'yang diam saja pun tidak macet'); assert.equal(T.embusanDatang(G.akhir, 999, 0, true), false);
+    for (const k of T.KAIN) for (const [u, v] of [k.ke, ...(k.lagi ?? [])]) { const p = T.dt(u, v), q = T.dt(1, 8); assert.ok(Math.hypot(p.x - q.x, p.z - q.z) < T.PERGI - 8, k.n); assert.ok(u > -4.5, `${k.n} jatuh di jalan`); }
+  });
+  uji('hasil jemuran: tidak bisa gagal, yang terlambat basah atau kotor', () => {
+    const T = M.Tejo; let b = 0, p = 0, e = 0, k = 0; for (let w = 0; w < 130; w += 0.1) { const h = T.derasnya(w); b = T.basahi(b, 0.1, h, 'luar'); p = T.basahi(p, 0.1, h, 'peluk'); e = T.basahi(e, 0.1, h, 'ember'); k = T.kotori(k, 0.1, h); } assert.equal(e, 0); assert.ok(p < b && b <= 1 && k <= 1); assert.equal(T.mutuKain(b, 0), 'basah'); assert.equal(T.mutuKain(b, T.KOTOR_JATUH * 2 + k), 'kotor'); assert.equal(T.mutuKain(0, T.KOTOR_JATUH), 'bersih');
+    assert.equal(T.kataJemuran(Array(8).fill('bersih')), 'Semua jemurannya selamat!'); assert.equal(T.kataJemuran(['basah', 'kotor', 'basah', ...Array(5).fill('bersih')]), '8 potong lengkap. 2 basah, 1 kotor.');
+    for (const [bantu, adegan] of [[false, 'limaBelasRibu'], [true, 'limaBelasRibuDibantu']]) { const s = M.sampaiKe(ID, 'jemuran'); M.usai(s, ID, T.hasilJemuran(bantu)); assert.equal(s.misi[ID], 'limaBelasRibu'); assert.equal(L.limaBelasRibu.tiba.adegan(s), adegan); }
+  });
   uji('nama dan rahasianya tidak bocor sebelum waktunya', () => {
     const s = M.sampaiKe(ID, 'bukuTerakhir'); s.hariIni = [M.tandaTahu(ID)]; for (const t of [M.MISI[ID].judul, M.ringkas(s).tugas, M.ringkas(s).judul]) assert.doesNotMatch(t, /Tejo/); for (const l of Object.values(L)) assert.doesNotMatch(l.tugas(s) + (l.sampai?.[1] ?? ''), /ibu(nya)? Rangga|Rangga/);
     assert.equal(M.bukuDibawa(s), false); for (const n of Object.keys(L).slice(1)) assert.ok(M.bukuDibawa(M.sampaiKe(ID, n)), n);
@@ -574,8 +589,8 @@ console.log('Bu Tejo (hari 7):');
     const kosong = () => ({ dari: [0, 0, 0], lihat: 'Mbah', lama: 1 }), b = { meja: { tambah: (m) => m }, k3: (...p) => p, suap: [], depan: kosong, berdua: kosong, mbah: kosong };
     for (const j of jalur) { const s = M.sampaiKe(ID, 'bukuDitutup', j), { inti, opsi } = M.malamBuTejo(s), l = inti(b), semua = [...l.babak, ...Object.values(l.cabang ?? {}).flat()]; assert.equal(l.babak.filter((q) => q.pilih).length, j.malam ? 1 : 0); assert.deepEqual(Object.keys(l.cabang ?? {}), opsi.map(([n]) => n)); for (const q of semua) { assert.ok(q.teks || q.lama || q.pilih); if (q.teks) assert.ok(q.teks in berekaman, q.teks); for (const i of q.isyarat ?? []) for (const o of [i.siapa].flat()) assert.ok(['Farel', 'Mbah'].includes(o)); } }
   });
-  uji('jemuran: delapan helai, semuanya jatuh di tempat yang bisa didatangi dan tidak terlalu jauh', () => {
-    const { KAIN, EMBER, DEPAN_TEJO, dt, uv } = M.Tejo; assert.equal(KAIN.length, 8); for (const k of KAIN) for (const [u, v] of [k.ke, k.lagi ?? k.ke]) { const q = dt(u, v), b = uv(q); assert.ok(Math.hypot(b.u - u, b.v - v) < 1e-6); assert.ok(!M.tertutup(q.x, q.z, 0.3) && !M.diSelokan(q.x, q.z), k.n); assert.ok(Math.hypot(u - EMBER.u, v - EMBER.v) < 12, k.n); } assert.ok(!M.tertutup(DEPAN_TEJO.x, DEPAN_TEJO.z, 0.3));
+  uji('jemuran: enam belas helai, semuanya jatuh di tempat yang bisa didatangi dan tidak terlalu jauh', () => {
+    const { KAIN, EMBER, DEPAN_TEJO, dt, uv } = M.Tejo; assert.equal(KAIN.length, 16); for (const k of KAIN) for (const [u, v] of [k.ke, ...(k.lagi ?? [])]) { const q = dt(u, v), b = uv(q); assert.ok(Math.hypot(b.u - u, b.v - v) < 1e-6); assert.ok(!M.tertutup(q.x, q.z, 0.3) && !M.diSelokan(q.x, q.z), k.n); assert.ok(Math.hypot(u - EMBER.u, v - EMBER.v) < 17, k.n); } assert.ok(!M.tertutup(DEPAN_TEJO.x, DEPAN_TEJO.z, 0.3));
   });
   uji('jemuran yang dipungut jadi kabar baik, utangnya tidak', () => { const { s } = main7({ tejo: 'tagih', rt: 'terima', malam: 'diam' }); s.day += 3; s.hour = 12; M.sikap(s, 'Warga 0'); const k = s.kabar.filter((q) => q.apa === ID); assert.deepEqual(k.map((q) => q.arah), ['jujur']); });
 }
