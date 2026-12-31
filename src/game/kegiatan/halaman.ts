@@ -2,34 +2,48 @@ import * as THREE from 'three';
 import { N, PANJANG } from '../../actors/gerak';
 import { sfx } from '../../core/audio';
 import { soft } from '../../core/materials';
-import { PLACES, walkHeight } from '../../world/layout';
+import { PLACES, diTapak, walkHeight } from '../../world/layout';
 import { Taburan, bersihkan, sapuLidi } from './benda';
 import type { Buat } from './jenis';
 
 const BAWAH = new THREE.Vector3(0, -1, 0);
-const TUMPUK = 6, DAUN = 14, PUSAT = PLACES.sapu, JADI = 0.75;
+const TUMPUK = 6, DAUN = 14, JADI = 0.75;
 /** Satu ayunan (detik), bagian yang menyapu tanah, panjang sapu, dan laju jalan sambil menyapu. */
 const AYUN = 1, SERET = 0.56, PANJANG_SAPU = 0.76, LAJU_SAPU = 1.5;
 const halus = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 /** Arah sapu pada saat `f` (0..1): dari kanan (-) menyapu ke kiri (+), lalu diangkat kembali ke kanan. */
 const arahSapu = (f: number) => { const u = f - Math.floor(f); return u < SERET ? -0.78 + 1.42 * halus(u / SERET) : 0.64 - 1.42 * halus((u - SERET) / (1 - SERET)); };
 const angkatSapu = (f: number) => { const u = f - Math.floor(f); return u < SERET ? 0 : Math.sin(((u - SERET) / (1 - SERET)) * Math.PI) ** 1.5 * 0.13; };
-/** Menyapu halaman: daun didorong dari pojok ke tengah. Farel mengayun sapunya sendiri selama berjalan, dan daunnya terlempar lalu melambat. */
-export const sapu: Buat = (d, usai) => {
-  const n = TUMPUK * DAUN, bentuk = new THREE.CircleGeometry(0.075, 5).scale(1, 0.6, 1).rotateX(-Math.PI / 2);
-  const m = new THREE.InstancedMesh(bentuk, soft({ side: THREE.DoubleSide }), n), o = new THREE.Object3D(), warna = [0xb5762f, 0xd29a3e, 0x8d5a2b, 0xa8a03f].map((w) => new THREE.Color(w));
-  const daun = Array.from({ length: n }, (_, i) => {
-    const t = Math.floor(i / DAUN), sisi = t % 2 ? 1 : -1, a = i * 2.4, r = Math.sqrt((i % DAUN) / DAUN) * 0.42; m.setColorAt(i, warna[i % 4]);
-    return { x: PUSAT.x + sisi * (1.5 + Math.floor(t / 2) * 0.95) + Math.cos(a) * r, z: PUSAT.z + (t % 3 - 1) * 0.35 + Math.sin(a) * r * 0.7, r: i * 1.9, vx: 0, vz: 0, y: 0, vy: 0, beda: 0.8 + ((i * 0.618) % 1) * 0.45 };
+/** Tengah halamannya, arah rumahnya, dan `acak` 0..1 yang menggeser tumpukan daunnya. */
+export interface Halaman { x: number; z: number; rot: number; acak: number }
+function letakDaun(h: Halaman) {
+  return Array.from({ length: TUMPUK * DAUN }, (_, i) => {
+    const t = Math.floor(i / DAUN), sisi = t % 2 ? 1 : -1, a = i * 2.4, r = Math.sqrt((i % DAUN) / DAUN) * 0.42, geser = h.acak ? Math.sin(h.acak * 40 + t * 2.3) * 0.4 : 0;
+    return { ...diTapak(h, sisi * (1.5 + Math.floor(t / 2) * 0.95 + geser * 0.5) + Math.cos(a) * r, (t % 3 - 1) * 0.35 + geser + Math.sin(a) * r * 0.7), r: i * 1.9, vx: 0, vz: 0, y: 0, vy: 0, beda: 0.8 + ((i * 0.618) % 1) * 0.45 };
   });
+}
+function meshDaun() {
+  const m = new THREE.InstancedMesh(new THREE.CircleGeometry(0.075, 5).scale(1, 0.6, 1).rotateX(-Math.PI / 2), soft({ side: THREE.DoubleSide }), TUMPUK * DAUN), warna = [0xb5762f, 0xd29a3e, 0x8d5a2b, 0xa8a03f].map((w) => new THREE.Color(w));
+  for (let i = 0; i < m.count; i++) m.setColorAt(i, warna[i % 4]); m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; return m;
+}
+/** Daun yang berserakan sebelum ada yang menyapu, di tempat yang sama dengan awal kegiatannya. */
+export function daunBerserakan(h: Halaman) {
+  const m = meshDaun(), o = new THREE.Object3D(); letakDaun(h).forEach((q, i) => { o.position.set(q.x, walkHeight(q.x, q.z) + 0.015 + (i % 5) * 0.004, q.z); o.rotation.set(0, q.r, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); return m;
+}
+/** Menyapu halaman: daun didorong dari pojok ke tengah. Farel mengayun sapunya sendiri selama berjalan, dan daunnya terlempar lalu melambat. */
+export const sapu: Buat = (d, usai) => { const k = sapuDi({ ...PLACES.sapu, rot: 0, acak: 0 }, 'Bersih! Kakimu yang sekarang penuh debu.')(d, usai); d.hud.gumam('Mbah', 'Nyapunya dari pojok ke tengah. Biar nggak kerja dua kali.', 4.5); return k; };
+/** Sama, di halaman mana pun. `pergi` = selesai dengan 'tinggal' kalau Farel menjauh sejauh ini (m). */
+export const sapuDi = (PUSAT: Halaman, beres: string, pergi = Infinity): Buat => (d, usai) => {
+  const n = TUMPUK * DAUN, m = meshDaun(), o = new THREE.Object3D(), daun = letakDaun(PUSAT);
   const cincin = new THREE.Mesh(new THREE.RingGeometry(JADI - 0.05, JADI, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff1c2, transparent: true, opacity: 0.55, depthWrite: false }));
-  cincin.position.set(PUSAT.x, walkHeight(PUSAT.x, PUSAT.z) + 0.03, PUSAT.z); m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false;
+  cincin.position.set(PUSAT.x, walkHeight(PUSAT.x, PUSAT.z) + 0.03, PUSAT.z);
   const alat = sapuLidi(); d.scene.add(m, cincin, alat);
   const p = d.player, badan = new Float32Array(PANJANG), tangan = new THREE.Vector3(), ujung = new THREE.Vector3(), pinggul = new THREE.Vector3(), batang = new THREE.Vector3(); let fase = 0.7, kuat = 0, selesai = 0; if (p.riding) p.toggleBike(); p.batasLaju = LAJU_SAPU;
-  d.hud.gumam('Mbah', 'Nyapunya dari pojok ke tengah. Biar nggak kerja dua kali.', 4.5); d.hud.toast('Jalan ke arah daun, dorong ke dalam lingkaran', 4);
+  d.hud.toast('Jalan ke arah daun, dorong ke dalam lingkaran', 4);
   return {
     bebas: true,
     update(dt) {
+      if (Math.hypot(p.pos.x - PUSAT.x, p.pos.z - PUSAT.z) > pergi) return usai('tinggal');
       // berhenti berjalan: ayunan yang sedang menyapu diselesaikan dulu, dan mulai lagi dari ancang-ancang
       const jalan = p.speed > 0.4 && !selesai, seret = fase < SERET; if (jalan && kuat < 0.03) fase = 0.7;
       kuat += ((jalan || (seret && kuat > 0.4) ? 1 : 0) - kuat) * (1 - Math.exp(-dt * (jalan ? 7 : 5)));
@@ -49,7 +63,7 @@ export const sapu: Buat = (d, usai) => {
         o.position.set(q.x, walkHeight(q.x, q.z) + 0.015 + (i % 5) * 0.004 + q.y + Math.max(0, 1 - l / JADI) * 0.12 * ((i * 0.37) % 1), q.z); o.rotation.set(Math.min(1, q.y * 9) * Math.sin(q.r * 2), q.r, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
       });
       m.instanceMatrix.needsUpdate = true; d.hud.ukur(masuk / (n * 0.88), 'Halaman bersih');
-      if (!selesai && masuk >= n * 0.88) { selesai = 1; sfx.win(); d.hud.toast('Bersih! Kakimu yang sekarang penuh debu.', 2.6); }
+      if (!selesai && masuk >= n * 0.88) { selesai = 1; sfx.win(); d.hud.toast(beres, 2.6); }
       if (selesai && (selesai += dt) > 2.4) usai();
     },
     akhir() {

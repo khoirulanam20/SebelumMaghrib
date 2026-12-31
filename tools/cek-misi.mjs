@@ -676,4 +676,53 @@ uji('model: tulang lama tetap di depan dengan urutan yang sama, tulang bahu dan 
   const lama = ['pinggul', 'dada', 'leher', 'lengan', 'siku', 'paha', 'lutut', 'kaki'], baru = ['bahu', 'jempol', 'telunjuk', 'jari'];
   for (const f of ['budi', 'warga']) { const d = readFileSync(`public/models/${f}.glb`), g = JSON.parse(d.subarray(20, 20 + d.readUInt32LE(12))); for (const k of g.skins) { const n = k.joints.map((i) => g.nodes[i].name.replace(/[LR]?2?$/, '')); assert.equal(n.length, 21, f); assert.ok(n.slice(0, 13).every((x) => lama.includes(x)) && n.slice(13).every((x) => baru.includes(x)), `${f}: ${n}`); } }
 });
+// ---------- ayam ----------
+const A = await muat('game/ayamAturan');
+uji('ayam: tetap delapan, dua di tiap tempat', () => { assert.equal(A.JUMLAH_AYAM, 8); assert.equal(new Set(A.TEMPAT_AYAM.map(String)).size, 4); });
+uji('ayam: dari belakang bisa didekati, dari depan sulit, dan lari selalu membuatnya kabur', () => {
+  /** Mendekat dari 3,5 m dengan pola mematuk dan menengok. Mengembalikan jarak saat kabur, atau 0 kalau sampai. */
+  const dekati = (depan, laju, lapar = false, sabar = false) => { let w = 0, jarak = 3.5, t = 0; while (jarak > 1 && t < 30) { const menunduk = t % (A.PATUK + A.TENGOK) < A.PATUK, v = sabar && !menunduk ? 0 : laju; w = A.curiga(w, 0.05, { jarak, laju: v, depan, menunduk, lapar }); if (w >= 1) return jarak; jarak -= v * 0.05; t += 0.05; } return 0; };
+  assert.equal(dekati(-1, 2.4), 0); assert.equal(dekati(-1, 1.2, false, true), 0); assert.ok(dekati(1, 1.2) > 1.1, 'dari depan'); assert.ok(dekati(-1, 4.6) > 2.5); assert.ok(dekati(-1, 6.2) > 2.5); assert.equal(dekati(1, 2.4, true), 0, 'jagung');
+});
+uji('ayam: hanya tertangkap saat mematuk atau makan jagung', () => { const q = { jarak: 1, menunduk: true, lapar: false }; assert.ok(A.kenaTangkap(q)); assert.ok(!A.kenaTangkap({ ...q, menunduk: false })); assert.ok(A.kenaTangkap({ ...q, menunduk: false, lapar: true })); assert.ok(!A.kenaTangkap({ ...q, jarak: 2 })); });
+// ---------- pekerjaan kecil dari warga ----------
+const B = await muat('game/bantuanAturan', 'game/misi', 'world/gerobak', 'game/penjagaTempat', 'world/layout'), jauhnya = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), BENIH = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
+uji('bantuan: tiap pekerjaan 2 sampai 3 kali dalam 14 hari, paling banyak dua sehari, dan ada hari kosong', () => {
+  for (const b of BENIH) {
+    const a = B.jadwal(b, 14), kerja = Object.fromEntries(B.KERJA.map((k) => [k, a.filter((t) => t.kerja === k)])), perHari = Array.from({ length: 12 }, (_, i) => a.filter((t) => t.hari === i + B.MULAI).length);
+    for (const [k, t] of Object.entries(kerja)) { assert.ok(t.length >= 2 && t.length <= 3, `${b} ${k} ${t.length}`); t.forEach((q, i) => i && assert.ok(q.hari - t[i - 1].hari >= B.JEDA_KERJA)); }
+    assert.ok(Math.max(...perHari) <= 2 && perHari.includes(0)); assert.equal(new Set(a.map((t) => t.id)).size, a.length);
+    for (const o of new Set(a.map((t) => t.siapa))) { const h = a.filter((t) => t.siapa === o).map((t) => t.hari); h.forEach((q, i) => i && assert.ok(q - h[i - 1] >= B.JEDA_ORANG, `${o} ${h}`)); }
+    for (const t of a) { assert.ok(B.PEMBERI[t.kerja].includes(t.siapa)); if (t.siapa === 'Hadi') assert.ok(B.peranHari(t.hari, 'Hadi')); if (t.siapa === 'KUD') assert.equal(B.peranHari(t.hari, B.pemberi(t)), 'jaga'); }
+    assert.deepEqual(B.jadwal(b, 9), a.filter((t) => t.hari <= 9), 'hari yang lewat tidak berubah');
+  }
+});
+uji('bantuan: tiga kaleng baru mendapat warga dan tempat yang berbeda', () => { const isi = [11, 222, 3333].map((b) => B.jadwal(b, 14).map((t) => `${t.hari}${t.kerja}${t.siapa}`).join()); assert.equal(new Set(isi).size, 3); assert.ok(new Set(BENIH.map((b) => B.jadwal(b, 14).map((t) => t.siapa).join())).size > 190); });
+uji('bantuan: orang, rumah, kiriman, dan tempat ayamnya ada', () => {
+  for (const [k, p] of Object.entries(B.LAPAK)) assert.ok(jauhnya(p, B.GEROBAK[{ Ujang: 'cilok', Euis: 'telurGulung', Asep: 'esLilin', Parman: 'bakso', Dadang: 'siomay' }[k]]) < 0.1, k);
+  for (const kerja of B.KERJA) for (const siapa of B.PEMBERI[kerja]) for (let i = 0; i < 50; i++) {
+    const t = { id: 'x', kerja, siapa, hari: 3, acak: i / 50 }, a = B.asal(t); assert.ok(Number.isFinite(a.x + a.z), siapa); assert.ok(B.kataMinta({ ...M.newState() }, t)); const u = B.upah(t); assert.ok(u >= 200 && u <= 500);
+    if (kerja === 'kirim') { const q = B.kiriman(t); assert.ok(q.ke === 'Basuki' || jauhnya(q.di, a) >= B.BUKAN_TETANGGA, `${siapa} ke ${q.ke}`); assert.ok(B.upah(t, 9) >= 100); if (jauhnya(q.di, a) >= 110) assert.equal(u, 500); }
+    if (kerja === 'ayam') { const q = B.tempatAyam(t), l = jauhnya(q, a); assert.ok(l > 24 && l < 75 && q.x < 60, siapa); }
+  }
+  for (const o of B.PEMBERI.ayam) assert.ok(new Set(Array.from({ length: 50 }, (_, i) => B.tempatAyam({ kerja: 'ayam', siapa: o, acak: i / 50 }).x)).size >= 3, o);
+});
+const berbantu = (day, benih = 11) => { const s = { ...M.awalCerita(), day, hour: 10 }; s.bantuan.benih = benih; return s; }, adaTampak = () => { for (const b of BENIH) for (let h = 3; h < 15; h++) { const s = berbantu(h, b); if (B.tampak(s).length) return s; } };
+uji('bantuan: tidak ada tugas atau penanda sebelum disetujui, dan sesudah tamat hilang lagi', () => {
+  for (const b of BENIH.slice(0, 40)) for (let h = 1; h < 15; h++) { const s = berbantu(h, b), tanpa = { ...s, bantuan: M.newState().bantuan }; assert.deepEqual(B.ringkas(s), B.ringkas(tanpa)); assert.ok(B.tampak(s).length <= 2); if (h < B.MULAI) assert.equal(B.tampak(s).length, 0); }
+  const s = adaTampak(), awal = B.ringkas(s), t = B.tampak(s)[0]; B.terima(s, t); assert.equal(B.ringkas(s).judul, B.judulKerja(t.kerja)); assert.ok(!B.tampak(s).some((q) => q.id === t.id)); const { upah, kali } = B.selesai(s); assert.ok(upah > 0); assert.equal(kali, 1); assert.deepEqual(B.ringkas(s), awal); assert.ok(!B.tampak(s).some((q) => q.id === t.id)); assert.equal(B.selesai(s), null);
+});
+uji('bantuan: penerima kiriman dan ayam hilang tidak pernah ditandai', () => { for (const kerja of ['kirim', 'ayam']) for (const siapa of B.PEMBERI[kerja]) { const s = berbantu(5); B.terima(s, { id: 'x', kerja, siapa, hari: 5, acak: 0.3 }); assert.equal(B.ringkas(s).di, null); assert.doesNotMatch(B.ringkas(s).tugas, /\bnull|undefined/); } });
+uji('bantuan: ditolak muncul lagi dua hari kemudian, dan yang dihentikan tidak hangus', () => {
+  const s = adaTampak(), t = B.tampak(s)[0], ada = () => B.tampak(s).some((q) => q.id === t.id); B.tolak(s, t); assert.ok(!ada()); s.day++; assert.ok(!ada()); s.day++; assert.ok(B.jadwal(s.bantuan.benih, s.day).some((q) => q.id === t.id) && (ada() || B.tampak(s).length === 2)); assert.equal(s.timbangan, 0);
+  const q = adaTampak(), w = B.tampak(q)[0]; B.terima(q, w); B.lepaskan(q); assert.equal(q.lacak, ''); assert.ok(B.tampak(q).some((x) => x.id === w.id));
+});
+uji('bantuan: paling banyak dua yang dikerjakan sehari', () => { for (const b of BENIH) for (let h = 3; h < 15; h++) { const s = berbantu(h, b); let n = 0; while (B.tampak(s).length) { B.terima(s, B.tampak(s)[0]); B.selesai(s); n++; } assert.ok(n <= 2); } });
+uji('bantuan: cuci motor menunggu urusan utang Mas Yanto', () => { let ada = 0; for (const b of BENIH) for (let h = 3; h < 15; h++) { const s = berbantu(h, b); if (B.tampak(s).some((t) => t.kerja === 'motor')) ada++; s.misi.utangYanto = 'rakKosong'; assert.ok(!B.tampak(s).some((t) => t.kerja === 'motor')); } assert.ok(ada > 50); });
+uji('bantuan: tersimpan di kaleng, simpanan lama tetap terbuka, dan isian rusak dibuang', () => {
+  const s = adaTampak(), t = B.tampak(s)[0]; B.terima(s, t); Object.assign(s.bantuan.kini, { langkah: 1, salah: 2, barang: { x: 1, z: 2 } }); s.bantuan.kali = { Sukesi: 2 }; M.simpan(1, kaleng(s)); const b = M.buka(1).data.s.bantuan; assert.deepEqual(b, { ...s.bantuan, kini: { ...s.bantuan.kini, langkah: 0 } });
+  const { bantuan, ...lama } = M.newState(); M.simpan(1, kaleng(lama)); assert.deepEqual(M.buka(1).data.s.bantuan, M.newState().bantuan);
+  for (const rusak of [5, 'x', [], { benih: -1, kini: 3 }, { kini: { ...s.bantuan.kini, kerja: 'curi' } }, { kini: { ...s.bantuan.kini, siapa: 'Rangga' } }, { beres: { a: 'b' }, tunda: 4 }]) { M.simpan(1, kaleng({ ...M.newState(), bantuan: rusak })); assert.deepEqual(M.buka(1).data.s.bantuan, M.newState().bantuan); }
+});
+uji('bantuan: galon tidak tumpah kalau tenang, dan tumpah kalau dibawa lari', () => { const bawa = (detik, q) => { let v = 0; for (let t = 0; t < detik; t += 0.05) v = B.goyang(v, 0.05, q); return v; }; assert.ok(bawa(12, { laju: 2.4, belok: 0, lari: false }) < 0.7); assert.equal(bawa(4, { laju: 2.8, belok: 0, lari: true }), 1); assert.equal(B.goyang(0.5, 1, { laju: 0, belok: 0, lari: false }), 0); assert.equal(B.upah({ kerja: 'galon' }, 1), 250); assert.equal(B.upah({ kerja: 'galon' }, 9), 150); });
 console.log(process.exitCode ? '\nAda yang gagal.' : '\nMisi dan simpanan lolos pemeriksaan.');
