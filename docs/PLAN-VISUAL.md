@@ -34,6 +34,28 @@ Status: **tahap 1 (nomor 1, 2, 3, 6) selesai 30 Desember 2026, sisanya belum.** 
 | 17 | Mulut saat makan | Mulutnya terbuka terus selama menyuap di meja makan | Terbuka saat sendok sampai, menutup, lalu pipinya bergerak mengunyah. Berlaku juga untuk Mbah dan saat jajan |
 | 18 | Mbah dan Farel duduk berdua di bangku | **Sudah diperbaiki 31 Desember 2026:** Mbah memilih sisi bangku yang kosong. Dari gambar pemilik: kepala Mbah menempel dan menembus rambut Farel, dan tangannya masuk ke badan Farel | Beri jarak antara dua kepala, dan tangan Mbah berhenti di bahu atau lutut Farel. Berlaku untuk semua adegan duduk berdekatan |
 
+## Analisa detail seluruh game (31 Desember 2026)
+
+Dilihat langsung di game dari sekitar 40 titik: kampung, pasar, sawah, kali, isi rumah, kendaraan, pagi, sore, dan malam. **Status: usulan, belum dikerjakan.**
+
+**Yang sudah kuat:** wajah dan badan tokoh dari dekat, langit sore, gunung, gang kampung di malam hari, isi rumah Mbah, dan musala. Nomor 4 (tali tas), 15 (gunung), dan 16 (pipi) di daftar atas sudah tidak terlihat bermasalah.
+
+| Urutan | Yang kurang | Yang terlihat sekarang | Saran | Beban di HP |
+|---|---|---|---|---|
+| **A** | **Air** | Sawah dan kali abu-abu rata, juga saat langitnya jingga | Warna air mengikuti langit, ditambah riak dan kilau matahari. Pantulan sungguhan hanya di grafis Tinggi | Ringan |
+| **B** | **Pasar dan pusat desa di malam hari** | Pasar, halte, dan balai desa gelap ungu. Hanya jendela warung dan rumah yang menyala | Lampu bohlam di lapak, lampu jalan, dan jendela balai yang menyala | Ringan, memakai bahan bercahaya yang ada |
+| **C** | **Hewan kecil dan udara** | Burung dan jangkrik terdengar, tetapi tidak ada yang terlihat. Udaranya kosong | Kupu-kupu, capung di sawah, burung di kabel, kunang-kunang, dan daun jatuh | Ringan kalau jumlahnya dibatasi |
+| **D** | **Jejak gerakan** | Lari di tanah, rem sepeda, dan motor lewat tidak menimbulkan debu | Debu kecil di tanah, cipratan di air, dan asap tungku | Ringan |
+| **E** | **Rumah terlihat kembar** | Banyak rumah punya pintu, jendela, bangku, dan teras yang sama persis. Bedanya hanya warna | Dua atau tiga bentuk depan tambahan, tirai, jemuran, kandang burung, dan barang sesuai penghuninya | Ringan |
+| **F** | **Tanah kosong** | Tanah pasar, halaman balai, dan lapangan luas serta polos | Jejak roda, kerikil, rumput tepi, daun kering, dan bungkus jajan | Ringan |
+| **G** | **Lapak pasar** | Banyak meja los yang kosong dan bentuk mejanya sama | Sayur, karung, timbangan, terpal, dan ember, berbeda di tiap lapak | Sedang |
+| **H** | **Mobil dan motor** | Kacanya buram bergaris, dan bodinya polos | Sudah masuk putaran 2 | Sedang |
+| **I** | **Kain, tas, dan rambut** | Kaku saat lari | Sudah ada di [Poles](PLAN-POLES.md) tahap 2 | Sedang |
+
+**Belum diperiksa:** gerak kamera (nomor 11 dan 12), dan semuanya di layar HP.
+
+**Saran sebelum rilis:** A, B, C, dan D bersama H. Keempatnya terlihat hampir di setiap menit bermain dan ringan. E, F, dan G sesudah rilis, lalu I di akhir.
+
 ## Urutan yang disarankan
 
 1. ✅ **Tangan dan benda** (1, 2, 3, 6). Paling sering disorot kamera, dan sekali dibuat berlaku untuk benda di hari 2 sampai 4.
