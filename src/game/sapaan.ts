@@ -9,7 +9,7 @@ import type { Orang } from './kegiatan/jenis';
 // Menyapa dan obrolan kecil: orangnya langsung bicara, permainan tidak berhenti, dan Farel tetap bisa berjalan.
 /** Satu giliran. `teks` kosong = hanya gerakan, tanpa kata. */
 export interface Giliran { siapa: string; teks?: string; klip?: NamaKlip; mood?: Mood; /** Kepalanya menoleh menjauhi Farel. */ paling?: boolean; /** Dijalankan saat gilirannya mulai. */ saat?: () => void }
-export type Lawan = Orang & { wait?: number; duduk?: number; tempel?: unknown };
+export type Lawan = Orang & { wait?: number; duduk?: number; tempel?: unknown; /** Tempat Farel berdiri saat bicara dengannya, misalnya di depan meja warung. */ bicara?: { x: number; z: number } };
 /** Obrolan berhenti sendiri kalau Farel sudah sejauh ini (m). */
 const JAUH = 6, JEDA = 0.35, LAMA_RADIO = 9;
 const batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -40,7 +40,7 @@ export class Sapaan {
   update(dt: number, bebas: boolean) {
     if (this.sisaRadio > 0) { this.sisaRadio = bebas ? this.sisaRadio - dt : 0; radio.atur(this.sisaRadio > 0 ? 0.5 * Math.min(1, this.sisaRadio) : 0); }
     if (!this.aktif) return; const f = this.a.farel.pos;
-    if (!bebas || [...this.main.values()].every(({ n }) => n.pergi || Math.hypot(n.x - f.x, n.z - f.z) > JAUH)) return this.tutup();
+    if (!bebas || [...this.main.values()].every(({ n }) => n.pergi || Math.min(Math.hypot(n.x - f.x, n.z - f.z), n.bicara ? Math.hypot(n.bicara.x - f.x, n.bicara.z - f.z) + 2 : 99) > JAUH)) return this.tutup();
     for (const { n } of this.main.values()) if (n.wait !== undefined) n.wait = Math.max(n.wait, 0.4); // yang sedang berjalan berhenti sebentar
     const k = this.kini;
     if (k) {
