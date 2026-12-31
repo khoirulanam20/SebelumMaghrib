@@ -62,8 +62,8 @@ Paling banyak empat berjalan bersamaan. Yang kelima mulai begitu ada yang selesa
 ## Paling akhir
 
 - Cerita hari 7 sampai 14, direncanakan per dua hari. Hari 7 dan 8 sudah disetujui di [PLAN-HARI-7-8.md](PLAN-HARI-7-8.md), hari 9 sampai 12 di [PLAN-HARI-9-10.md](PLAN-HARI-9-10.md) dan [PLAN-HARI-11-12.md](PLAN-HARI-11-12.md). Hari 13 dan 14 sudah ditulis di [PLAN-HARI-13-14.md](PLAN-HARI-13-14.md).
-- **Melengkapi dialog:** obrolan yang masih berupa kartu, dan kalimat yang belum punya suara. Dikerjakan sesudah semua putaran selesai, atau saat Chapter 1 ditinjau ulang.
-- Bug grafis di [PLAN-VISUAL.md](PLAN-VISUAL.md), hujan, dan optimasi HP.
+- **Melengkapi dialog:** obrolan yang masih berupa kartu, dan kalimat yang belum punya suara. Dikerjakan sesudah semua putaran selesai, atau saat Chapter 1 ditinjau ulang. Daftarnya di [PLAN-DIALOG.md](PLAN-DIALOG.md).
+- Bug grafis, hujan, dan optimasi HP. Urutannya diusulkan di [PLAN-POLES.md](PLAN-POLES.md), menunggu persetujuan.
 - Wudu dan salat, sesudah Chapter 1 selesai.
 
 ## Aturannya
