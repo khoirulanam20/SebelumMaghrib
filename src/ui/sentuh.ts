@@ -77,7 +77,7 @@ export class Sentuh {
   private ada(peran: Jari['peran']) { for (const j of this.jari.values()) if (j.peran === peran) return j; return null; }
 
   /** Dipanggil di awal tiap frame. Mengembalikan true selama HP dipegang tegak: permainannya berhenti dulu. */
-  update(dt: number, dijeda: boolean, bisaLompat: boolean) {
+  update(dt: number, dijeda: boolean, bisaLompat: boolean, bel = false) {
     const { hud, input } = this, tegak = layar.sentuh && innerHeight > innerWidth;
     if (tegak !== this.tegak) { this.tegak = tegak; this.putarHP.hidden = !tegak; this.saatTegak(tegak); }
     const kini: Keadaan = !layar.sentuh || tegak || dijeda || !hud.started ? 'mati' : hud.adegan ? 'adegan' : hud.menghitung ? 'hitung' : hud.blocking ? 'dialog' : 'main';
@@ -86,7 +86,7 @@ export class Sentuh {
     const j = kini === 'main' ? this.ada('jalan') : null; input.memutar = kini === 'main' && !!this.ada('kamera');
     this.alas.hidden = !j; if (j) this.dorong(j); else input.tongkat = { x: 0, y: 0, lari: false };
     this.aksi.hidden = kini !== 'main' || !hud.tawaran; if (hud.tawaran && this.aksi.textContent !== hud.tawaran) { this.aksi.firstElementChild!.textContent = hud.tawaran; this.aksi.setAttribute('aria-label', hud.tawaran); }
-    this.lompat.hidden = kini !== 'main' || !bisaLompat;
+    this.lompat.hidden = kini !== 'main' || !(bisaLompat || bel); const tulisan = bel ? 'Bel' : 'Lompat'; if (this.lompat.textContent !== tulisan) { this.lompat.firstElementChild!.textContent = tulisan; this.lompat.setAttribute('aria-label', tulisan); } // di atas sepeda tombolnya jadi bel
     if (kini === 'dialog') {
       const q = this.ada('ketuk'); if (q) q.lama += dt; const isi = q && hud.berkalimat ? Math.max(0, q.lama - KETUK) / (TAHAN - KETUK) : 0; hud.lewati(Math.min(1, isi));
       if (isi >= 1) { hud.lewatiKalimat(); this.jari.forEach((v, id) => v === q && this.jari.delete(id)); hud.lewati(0); }

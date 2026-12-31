@@ -17,7 +17,7 @@ const JEDA = 7, TERDORONG = 0.6, LAMA_DORONG = 0.45, /** Disapa sebanyak ini dal
 /** Lebih pelan dari ini hanya bersenggolan (m/detik). */ const LARI = 3.6;
 export class ReaksiWarga {
   private T = 0; private jeda = new Map<string, number>(); private sapaKe = new Map<string, { hari: number; kali: number; lalu: number[] }>();
-  private jatuhnya: { n: Npc; kunci: string; arah: number; t: number; geser: boolean }[] = []; private sesudah: { n: Npc; kunci: string; pergi: boolean; cerita: boolean } | null = null;
+  private jatuhnya: { n: Npc; kunci: string; arah: number; t: number; geser: boolean; diam: boolean }[] = []; private sesudah: { n: Npc; kunci: string; pergi: boolean; cerita: boolean } | null = null;
   constructor(private d: DuniaReaksi) {}
   private giliran(n: Npc, kunci: string, u: Ucap[]): Giliran[] {
     const umur = orangDari(kunci)?.umur ?? 40, p = n.sapa === 'anak' ? 'Bang' : n.sapa === 'ibu' ? 'Nak' : umur < 30 && umur > 14 ? 'Dek' : umur <= 14 ? 'Rel' : 'Le', siapa = n.sapa ? 'Warga' : kunci;
@@ -46,11 +46,11 @@ export class ReaksiWarga {
   }
   /** Kena bola yang ditendang Farel. Anak di lapangan sudah biasa, kecuali kalau kencang sekali. */
   kenaBola(n: Npc, laju: number) { if (laju > (n.sapa === 'anak' ? 9 : 4)) this.tanggapi(n, 'bola'); }
-  /** Ditabrak kendaraan: terdorong ke `arah` (radian di dunia), jatuh terduduk, bangun, lalu menanggapi. false = tidak bisa jatuh sekarang. */
-  tabrak(n: Npc, arah: number): boolean {
+  /** Ditabrak kendaraan: terdorong ke `arah` (radian di dunia), jatuh terduduk, bangun, lalu menanggapi. `diam` = dorongan dan kata-katanya sudah diurus yang memanggil (penabrak.ts). false = tidak bisa jatuh sekarang. */
+  tabrak(n: Npc, arah: number, diam = false): boolean {
     const kunci = this.siap(n); if (!kunci || n.duduk || n.c.sedangJatuh) return false; this.jeda.set(kunci, this.T + JEDA + 3);
     if (this.d.sapaan.punya(n)) this.d.sapaan.tutup(); const geser = !!n.sapa && !n.ke; if (geser) this.d.berhenti(n); // rutenya dicari lagi dari tempat jatuhnya
-    n.yaw = arah + Math.PI; n.c.usaiEkspresi(); n.c.jatuh(arah); this.jatuhnya.push({ n, kunci, arah, t: 0, geser }); return true;
+    n.yaw = arah + Math.PI; n.c.usaiEkspresi(); n.c.jatuh(arah); this.jatuhnya.push({ n, kunci, arah, t: 0, geser: geser && !diam, diam }); return true;
   }
   /** Sedang jatuh atau baru bangun: orang lain jangan menggerakkannya. */
   tahan(n: Npc) { return this.jatuhnya.some((q) => q.n === n); }
@@ -72,7 +72,7 @@ export class ReaksiWarga {
       q.t += dt; // kalau badannya tidak digambar, jatuhnya tidak berjalan: selesaikan saja
       if (q.t > 4) n.c.jatuhU = 1;
     }
-    const usai = this.jatuhnya.filter((q) => !q.n.c.sedangJatuh); if (usai.length) { this.jatuhnya = this.jatuhnya.filter((q) => q.n.c.sedangJatuh); for (const q of usai) if (!q.n.pergi && this.d.boleh(q.n)) this.ucapkan(q.n, q.kunci, 'jatuh'); }
+    const usai = this.jatuhnya.filter((q) => !q.n.c.sedangJatuh); if (usai.length) { this.jatuhnya = this.jatuhnya.filter((q) => q.n.c.sedangJatuh); for (const q of usai) if (!q.diam && !q.n.pergi && this.d.boleh(q.n)) this.ucapkan(q.n, q.kunci, 'jatuh'); }
     const a = this.sesudah; if (!a) return; if (a.n.mundur && !a.n.ke) { a.n.mundur = undefined; a.n.laju = undefined; } if (this.d.sapaan.punya(a.n)) return;
     this.tuntas(); if (a.pergi) this.d.usir(a.n); if (a.cerita) ceritakan(this.d.s, a.kunci, this.d.lain());
   }

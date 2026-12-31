@@ -32,7 +32,7 @@ export function preview(renderer: THREE.WebGLRenderer, q: URLSearchParams) {
       const k = kid ? new Kid() : new Villager(WARGA[names[i % names.length] as WargaName]); Object.assign(k, { t: 0.5 }); const pose = poses[i % poses.length]; if (moods && k instanceof Kid) k.mood = moods[i % moods.length];
       if (folk) H = 1.9;
       const speed = (q.has('laju') ? Number(q.get('laju')) : 0) || (q.has('berhenti') ? 0 : 1) && ({ lari: 6.2, jalan: folk ? 1.4 : 2.4, sepeda: 5 }[pose as string] ?? 0);
-      const sepeda = pose === 'sepeda' && k instanceof Kid ? new Sepeda(GAYA[(q.get('gaya')?.split(',') ?? ['farel'])[i % (q.get('gaya')?.split(',').length ?? 1)] as keyof typeof GAYA]) : null; sepeda?.naik(); if (sepeda) k.dudukan = sepeda.dudukan;
+      const sepeda = pose === 'sepeda' && k instanceof Kid ? new Sepeda(GAYA[(q.get('gaya')?.split(',') ?? ['farel'])[i % (q.get('gaya')?.split(',').length ?? 1)] as keyof typeof GAYA], { ukuran: (q.get('ukuran') ?? 'sedang') as 'sedang' }) : null; sepeda?.naik(); if (sepeda) k.dudukan = sepeda.dudukan;
       for (let n = 0; n < Math.round((time + i * urut) * 60); n++) { if (pose !== 'sepeda') k.root.position.z += speed / 60; sepeda?.update(1 / 60, { laju: speed, kayuh: speed > 0, ngebut: speed > 9, setir: Number(q.get('setir') ?? 0), miring: Number(q.get('miring') ?? 0), berhenti: q.has('berhenti'), tanahKiri: 0 }); if (sepeda) k.root.rotation.copy(sepeda.root.rotation); k.update(1 / 60, pose, speed); }
       k.root.position.z = 0;
       o = k.root; if (sepeda) { o = new THREE.Group(); o.add(k.root, sepeda.root); lebar = 1.45; }

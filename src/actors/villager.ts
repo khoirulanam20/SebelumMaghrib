@@ -167,7 +167,7 @@ function material(map: THREE.Texture, cell: THREE.Vector2) {
 
 type Sendi = Record<string, Joint>;
 /** Lama menekuk lutut sampai duduk, dan lama jatuh sampai berdiri lagi (detik). */
-const LAMA_DUDUK = 0.55, LAMA_JATUH = 2.6;
+const LAMA_DUDUK = 0.55; export const LAMA_JATUH = 2.6;
 /** Duduk diam di motor: tangan di setang, atau berpegangan pada orang di depannya. */
 export function dudukMotor(j: Sendi, bonceng = false) {
   j.pinggul.set(0); j.dada.set(bonceng ? 0.02 : 0.1); j.leher.set(bonceng ? 0 : -0.08);
