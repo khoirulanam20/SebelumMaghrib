@@ -34,7 +34,7 @@ export interface Temuan {
 export const TUNDA_SAMPINGAN = 2, PINDAH_SESUDAH = 3;
 
 // ---------- Mancing Bareng Rizky ----------
-const R30 = HOUSES[30], /** Di jalan masuk pagarnya. */ RIZKY_RUMAH: Tempat = { ...diTapak(R30, -0.1, 6.3), yaw: R30.rot + 0.35 }, RIZKY_GANG: Tempat = hadap({ x: PLACES.panggil.x - 2.4, z: PLACES.panggil.z + 0.3 }, { x: PLACES.panggil.x + 2, z: PLACES.panggil.z + 0.6 });
+const R30 = HOUSES[30], /** Di jalan masuk pagarnya. */ RIZKY_RUMAH: Tempat = { ...diTapak(R30, -0.3, 7), yaw: R30.rot + 0.35 }, RIZKY_GANG: Tempat = hadap({ x: PLACES.panggil.x - 2.4, z: PLACES.panggil.z + 0.3 }, { x: PLACES.panggil.x + 2, z: PLACES.panggil.z + 0.6 });
 /** Jarak Farel ke dermaga sebelum permainannya mulai (m). */
 const R_DERMAGA = 2.4;
 const keDermaga = (dari: P2): Langkah => ({

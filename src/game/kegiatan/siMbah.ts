@@ -34,7 +34,7 @@ export const siMbah: Buat = (d, usai) => {
   const pindah = (f: Fase, lama = 9) => { fase = f; t = 0; sampai = lama; }, rasa = (m: Mood, lama = 1.6) => { mood = m; moodT = lama; };
   /** Rizky bicara tanpa menghentikan permainan. */
   const kata = (teks: string) => { bicaraT = bacaan(teks) + 0.6; h.gumam('Rizky', teks, bicaraT); };
-  const selesaiBicara = () => t > 1 && bicaraT <= 0;
+  const selesaiBicara = () => t > 1 && (bicaraT <= 0 || t > 14);
   let ditunjuk = false; const petunjuk = (ya: boolean) => { if (ya === ditunjuk) return; ditunjuk = ya; h.ajar(ya ? [layar.sentuh ? ['Jempol kiri', 'berhenti mancing'] : [`${T('maju')} ${T('kiri')} ${T('mundur')} ${T('kanan')}`, 'berhenti mancing']] : null); };
   const jalan = (di: P2, lalu: () => void) => { let k = 0; p.kendali = (dt) => {
     const dx = di.x - p.pos.x, dz = di.z - p.pos.z, l = Math.hypot(dx, dz), v = Math.min(1.7, 0.5 + l * 4); k += dt; if (l < 0.06 || k > 6) { p.kendali = null; p.pos.set(di.x, walkHeight(di.x, di.z), di.z); p.speed = 0; p.pose = 'diam'; p.sync(0); return lalu(); }
