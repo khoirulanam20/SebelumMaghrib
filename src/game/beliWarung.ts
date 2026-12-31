@@ -41,7 +41,7 @@ export class BeliWarung {
     let best = 0.17 * innerHeight, ke = -1; this.dijual.forEach((n, i) => { this.d.isi.titik(n, this.a).project(this.d.camera); if (this.a.z > 1) return; const l = Math.hypot(((this.a.x + 1) / 2) * innerWidth - x, ((1 - this.a.y) / 2) * innerHeight - y); if (l < best) { best = l; ke = i; } }); return ke;
   }
   private depanKamera = (v: THREE.Vector3) => v.set(0.05, -0.34, -0.55).applyQuaternion(this.d.camera.quaternion).add(this.d.camera.position);
-  private diMeja = (i: number) => (v: THREE.Vector3) => taruh([0.36 - i * 0.17, 1.13, 0.82], v);
+  private diMeja = (i: number) => (v: THREE.Vector3) => taruh([0.55 + (i % 3) * 0.13, 1.13, i < 3 ? 1.14 : 0.96], v); // di antara kaleng pelet dan toples permen
   private tambah(n: Jual) { this.keranjang[n] = (this.keranjang[n] ?? 0) + 1; this.d.isi.diambil[n] = this.keranjang[n]; mainkan('klik', { menu: true, vol: 0.4, laju: 1.3 }); this.layarnya.kata('', ''); }
   private kurang(n: Jual) { const b = this.keranjang[n]! - 1; if (b) this.keranjang[n] = b; else delete this.keranjang[n]; this.d.isi.diambil[n] = b; mainkan('klik', { menu: true, vol: 0.4, laju: 0.9 }); }
   private lempar(m: THREE.Object3D, dari: THREE.Vector3, ke: Lempar['ke'], tunggu = 0, besar: [number, number] = [1, 1], usai?: () => void) { m.position.copy(dari); this.d.scene.add(m); this.terbang.push({ m, t: 0, tunggu, dari: dari.clone(), ke, besar, usai }); }
