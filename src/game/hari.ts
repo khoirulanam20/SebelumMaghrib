@@ -1,6 +1,8 @@
 import { belumBeres, berizinMalam, segarkan, type Kabar } from './misi';
 import { kalimatMalam } from './buku';
 import type { GameState } from './state';
+import { bermalam } from './tas';
+import { segarkanBadan } from './tenaga';
 import { HARI_PENENTUAN, sekaliSehari } from './timbangan';
 
 // Pergantian hari dan aturan pulang malam. Tanpa Three.js.
@@ -34,7 +36,7 @@ export const sembunyi = (s: GameState) => void sekaliSehari(s, 'sembunyi', -2);
  */
 export function akhiriHari(s: GameState): { maju: boolean; kabar: Kabar[] } {
   const maju = !belumBeres(s).length;
-  s.hour = JAM.bangun; s.izin = false;
+  s.hour = JAM.bangun; s.izin = false; bermalam(s); segarkanBadan(s);
   if (maju) { s.buku[s.day] = kalimatMalam(s); s.day++; s.hariIni = []; if (s.day === HARI_PENENTUAN) s.timbanganPenentuan = s.timbangan; }
   return { maju, kabar: segarkan(s) };
 }

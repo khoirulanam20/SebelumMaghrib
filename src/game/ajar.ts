@@ -7,7 +7,7 @@ import { sedang } from './misi';
 import type { GameState } from './state';
 
 // Pengenalan tombol: tiap petunjuk muncul saat tombolnya memang dibutuhkan, dan hilang begitu pemain melakukannya.
-export type Pelajaran = 'jalan' | 'kamera' | 'lari' | 'lompat' | 'peta' | 'buku';
+export type Pelajaran = 'jalan' | 'kamera' | 'lari' | 'lompat' | 'peta' | 'buku' | 'tas' | 'roda' | 'pakai';
 const T = tulisanTombol, ARAH: Aksi[] = ['maju', 'kiri', 'mundur', 'kanan'];
 const ISI: Record<Pelajaran, () => [tombol: string, kata: string][]> = {
   jalan: () => [[ARAH.map(T).join(' '), 'jalan']],
@@ -16,6 +16,9 @@ const ISI: Record<Pelajaran, () => [tombol: string, kata: string][]> = {
   lompat: () => [[T('lompat'), 'lompat keluar dari selokan']],
   peta: () => [[T('peta'), 'buka peta']],
   buku: () => [[T('buku'), 'buka Buku Tulis']],
+  tas: () => [[T('tas'), 'buka tas']],
+  roda: () => [[T('mainan'), 'tahan, arahkan, lalu lepas untuk memilih mainan']],
+  pakai: () => [['Klik kiri', 'pakai yang di tangan']],
 };
 const ISI_SENTUH: Record<Pelajaran, [tombol: string, kata: string][]> = {
   jalan: [['Jempol kiri', 'geser untuk jalan']],
@@ -24,9 +27,12 @@ const ISI_SENTUH: Record<Pelajaran, [tombol: string, kata: string][]> = {
   lompat: [['B', 'untuk lompat keluar dari selokan']],
   peta: [['Ketuk peta', 'untuk membukanya']],
   buku: [['Ketuk tugas', 'untuk membuka Buku Tulis']],
+  tas: [['Ketuk tas', 'untuk melihat isinya']],
+  roda: [['Tahan tombol mainan', 'lalu geser untuk memilih']],
+  pakai: [['Ketuk tombol mainan', 'untuk memakainya']],
 };
 /** Lama pemain harus melakukannya (detik, atau radian untuk kamera) sampai dianggap bisa. */
-const CUKUP: Record<Pelajaran, number> = { jalan: 1.2, kamera: 0.9, lari: 1, lompat: 0.01, peta: 0.01, buku: 0.01 };
+const CUKUP: Record<Pelajaran, number> = { jalan: 1.2, kamera: 0.9, lari: 1, lompat: 0.01, peta: 0.01, buku: 0.01, tas: 0.01, roda: 0.01, pakai: 0.01 };
 /** Petunjuk yang tidak mendesak menyerah setelah selama ini (detik). */
 const SABAR = 14, TERSESAT = 25;
 /** Setelah dipakai sebanyak ini, tulisan sebuah interaksi tinggal tombolnya. */
@@ -37,6 +43,8 @@ const PENTING = /Rp|[Tt]idur/;
 export class Ajar {
   private kini: Pelajaran | null = null; private t = 0; private maju = 0; private yaw = 0; private jauh = 0; private dekat = Infinity; private kunciTujuan = '';
   constructor(private a: { s: () => GameState; hud: Hud; input: Input; player: Player }) { ikuti(() => this.tulis()); }
+  /** Farel sedang memegang mainan, dan ada yang bisa dipilih di Roda Mainan. */
+  pegang = false; adaMainan = false;
   sudah(p: Pelajaran) { return !!this.a.s().ajar[p]; }
   bisa(p: Pelajaran) { this.a.s().ajar[p] = 1; if (this.kini === p) this.ganti(null); }
   private ganti(p: Pelajaran | null) { this.kini = p; this.t = this.maju = 0; this.tulis(); }
@@ -51,7 +59,7 @@ export class Ajar {
     const jalan = !p.riding && p.speed > 0.6 && ARAH.some((q) => input.held(q));
     if (k === 'jalan' || k === 'lari') { if (jalan && (k === 'jalan' || input.held('lari'))) this.maju += dt; } else if (k === 'kamera') { if (!layar.sentuh || input.memutar) this.maju += Math.min(putar, 0.3); } else if (k === 'lompat' && input.hit('lompat')) this.maju = 1;
     if (this.maju >= CUKUP[k]) return this.bisa(k);
-    if ((k === 'kamera' || k === 'peta' || k === 'buku') && this.t > SABAR) s.ajar[k] = 1;
+    if ((k === 'kamera' || k === 'peta' || k === 'buku' || k === 'tas' || k === 'roda' || k === 'pakai') && this.t > SABAR) s.ajar[k] = 1;
   }
   private pilih(dt: number, minta: Pelajaran | undefined, tujuan: P2 | null): Pelajaran | null {
     const p = this.a.player, s = this.a.s(), perlu = (q: Pelajaran) => !this.sudah(q);
@@ -64,6 +72,8 @@ export class Ajar {
       const d = Math.hypot(tujuan.x - p.pos.x, tujuan.z - p.pos.z); if (d < this.dekat - 2) { this.dekat = d; if (this.kini !== 'peta') this.jauh = 0; } else if (d > 25) this.jauh += dt;
       if (this.jauh > TERSESAT) return 'peta';
     }
+    if (perlu('tas') && (s.ikan || s.kepiting || s.bekal.length) && !p.riding) return 'tas';
+    if (this.pegang && perlu('pakai')) return 'pakai'; if (this.adaMainan && perlu('roda') && !p.riding) return 'roda';
     return perlu('buku') && !!s.tamat.anakKota ? 'buku' : null;
   }
 

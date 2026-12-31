@@ -67,6 +67,10 @@ export class Kid extends Rig {
     this.stride = o.skirt ? 0.85 : 1; this.armOut = o.skirt ? 0.12 : 0;
   }
 
+  /** Warna tasnya; null = tidak memakai tas. */
+  get warnaTas() { return this.outfit.bag; }
+  /** Tas di punggung disembunyikan selama tasnya dibuka di depan. */
+  tasPunggung(ya: boolean) { this.asli.get('tas')!.visible = ya && this.outfit.bag !== null; }
   /** Dibonceng motor; dipanggil setelah `update`. */
   /** Duduk mengangkang di belakang pengendara: pahanya di luar jok, tangan memegang pinggang orang di depan. */
   dibonceng() { dudukMotor(this.j, true); for (const [n, s] of [['L', 1], ['R', -1]] as const) { this.j[`paha${n}`].set(-1.12, 0, s * 0.52); this.j[`lutut${n}`].set(1.2); } this.body.position.set(0, 0, 0); this.body.quaternion.identity(); }

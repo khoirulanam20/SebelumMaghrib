@@ -79,6 +79,8 @@ export class Fishes {
   }
 }
 
+/** Ayam mendatangi jagung sejauh ini dari rumahnya (meter). */
+const DATANG = 16;
 export class Chickens {
   private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; peck: number; jago: boolean; bunyi: number; kaget: number }[] = [];
   constructor(scene: THREE.Scene, spots: [number, number][]) {
@@ -90,10 +92,12 @@ export class Chickens {
   /** Letak semua ayam. */ get letak() { return this.list.map((c) => c.g.position); }
   /** Jagung di tanah: ayam di sekitarnya mendatangi dan tidak takut lagi. */
   umpan: P2 | null = null;
+  /** Ada ayam yang rumahnya cukup dekat untuk mendatangi jagung di titik ini. */
+  dekat(u: P2) { return this.list.some((c) => Math.hypot(c.hx - u.x, c.hz - u.z) < DATANG); }
   update(dt: number, p: Player, t: number, jam: number) {
     for (const [n, c] of this.list.entries()) {
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz); let v = 0;
-      const u = this.umpan, lapar = !!u && Math.hypot(c.hx - u.x, c.hz - u.z) < 16; if (lapar) c.kaget = 5;
+      const u = this.umpan, lapar = !!u && Math.hypot(c.hx - u.x, c.hz - u.z) < DATANG; if (lapar) c.kaget = 5;
       c.bunyi -= dt; c.kaget -= dt;
       if (!lapar && d < 1.9 && c.kaget < 0) { hewan('ayam_ribut', q, 0.8, 3, c.jago ? 0.85 : 1.05); c.bunyi = Math.max(c.bunyi, 6); }
       if (d < 1.9) c.kaget = 5;

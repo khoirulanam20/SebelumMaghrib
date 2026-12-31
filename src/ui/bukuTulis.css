@@ -1,0 +1,42 @@
+/* Buku Tulis: dua halaman berhadapan, satu halaman di layar kecil. Batas layarnya sama dengan SATU di bukuTulis.ts. */
+#menu .buku-tulis { display: grid; grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto; gap: 10px 14px; width: min(1240px, 100%); height: min(820px, 100%); --baris: calc(33px * var(--teks, 1)); animation: buku-muncul .18s ease-out; }
+@keyframes buku-muncul { from { opacity: 0; } }
+#menu .buku-tulis header { grid-area: 1 / 2; display: flex; gap: 8px; min-width: 0; } #menu .penanda-buku { display: flex; gap: 8px; margin-right: auto; min-width: 0; overflow-x: auto; }
+#menu .buku-tulis header button { flex: none; padding: 4px 16px; white-space: nowrap; }
+#menu .buku-tulis .panah { grid-area: 2 / 1; align-self: center; width: 52px; height: 72px; padding: 0 0 6px; font-size: 40px; line-height: 1; font-weight: 800; } #menu .buku-tulis .kertas ~ .panah { grid-column: 3; }
+#menu .nomor { grid-area: 3 / 2; margin: 0; text-align: center; color: #fff; font-size: calc(15px * var(--teks, 1)); text-shadow: 0 1px 3px #000c; }
+/* sampul biru yang mengintip di tepi kertas */
+#menu .kertas { grid-area: 2 / 2; position: relative; min-height: 0; padding: 8px 10px 10px; border: 3px solid var(--ink); border-radius: 12px; background: #2b5f96; box-shadow: 0 5px 0 var(--ink); perspective: 2200px; touch-action: pan-y; }
+#menu .lembar { display: flex; height: 100%; } #menu .hal { flex: 1 1 50%; min-width: 0; min-height: 0; overflow: hidden; }
+#menu .hal { display: flex; flex-direction: column; background: linear-gradient(90deg, #0000 80%, #6b4a2a1c 94%, #6b4a2a55), repeating-linear-gradient(var(--paper) 0 calc(var(--baris) - 1px), #c9dbe6 calc(var(--baris) - 1px) var(--baris)); border-radius: 6px 0 0 6px; }
+#menu .hal.kanan { padding: calc(var(--baris) + 5px) 20px 16px 58px; border-radius: 0 6px 6px 0; background: linear-gradient(90deg, #6b4a2a55, #6b4a2a1c 6%, #0000 20%), linear-gradient(90deg, #0000 44px, #e58a84 44px 46px, #0000 46px), repeating-linear-gradient(var(--paper) 0 calc(var(--baris) - 1px), #c9dbe6 calc(var(--baris) - 1px) var(--baris)); }
+#menu .hal.kiri { align-items: center; justify-content: center; gap: 10px; padding: 22px; } #menu .hal.kiri.tulisan { align-items: stretch; justify-content: flex-start; padding: calc(var(--baris) + 5px) 58px 16px 24px; }
+#menu .hal h2 { margin: 0; color: #24408e; } #menu .hal .gulung { flex: 1; margin: 0; padding: 0 10px 0 4px; overflow: hidden; } #menu .lembar.ukur { position: absolute; inset: 8px 10px 10px; visibility: hidden; }
+/* tulisannya duduk di garis kertas */
+#menu .hal:is(.kanan, .tulisan) :is(h3, p, small) { display: block; margin: 0 !important; line-height: var(--baris); }
+#menu .kiri .coretan { width: auto; height: auto; max-width: 86%; flex: 0 1 300px; min-height: 0; stroke-width: 1.3; } #menu .kiri .coretan + .coretan { transform: rotate(5deg) translateX(8%); }
+/* huruf tulisan tangan milik perangkatnya sendiri; `casual` ada di Android */
+#menu .buku-tulis .tangan { font-family: 'Segoe Print', 'Chalkboard SE', 'Bradley Hand', 'Coming Soon', casual, 'Baloo 2', sans-serif; font-style: normal; font-weight: 600; font-size: 1.12em; transform: none; color: #24408e; } #menu .buku-tulis h2.tangan { font-size: calc(34px * var(--teks, 1)); }
+#menu .buku-tulis.polos .tangan { font-family: 'Baloo 2', sans-serif; font-size: 1em; color: var(--ink); } #menu .buku-tulis.polos .hal { background: var(--paper); } #menu .buku-tulis.polos .hal.kanan { border-left: 2px solid #6b4a2a55; }
+#menu .hal article { margin-bottom: var(--baris); } #menu .hal .gulung > :last-child { margin-bottom: 0; } #menu .hal .bisik { color: #5b4a44; }
+#menu .tugas { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: var(--baris); } #menu .tugas button { flex: none; padding: 2px 14px; border-width: 2px; }
+/* daun kertas yang sedang dibalik */
+#menu .daun { position: absolute; top: 8px; bottom: 10px; width: calc(50% - 10px); transform-style: preserve-3d; } #menu .daun.kanan { left: 50%; transform-origin: 0 50%; } #menu .daun.kiri { left: 10px; transform-origin: 100% 50%; }
+#menu .daun > .muka { position: absolute; inset: 0; backface-visibility: hidden; } #menu .daun > .belakang { transform: rotateY(180deg); }
+#menu .daun.satu { left: 10px; width: calc(100% - 20px); transform-origin: 0 50%; box-shadow: 6px 0 16px #0004; }
+#menu .alas-lama { position: absolute; top: 8px; bottom: 10px; width: calc(50% - 10px); } #menu .alas-lama.kiri { left: 10px; } #menu .alas-lama.kanan { left: 50%; }
+@media (max-width: 900px), (max-height: 520px) {
+  #menu .buku-tulis { gap: 6px 10px; --baris: calc(26px * var(--teks, 1)); } #menu .buku-tulis .panah { width: 44px; }
+  #menu .hal { border-radius: 6px 0 0 6px; background: repeating-linear-gradient(var(--paper) 0 calc(var(--baris) - 1px), #c9dbe6 calc(var(--baris) - 1px) var(--baris)); }
+  #menu .hal.kiri { flex: 0 0 24%; padding: 10px; } #menu .hal.kanan { padding: 5px 8px 6px 22px; background: linear-gradient(90deg, #0000 8px, #e58a84 8px 10px, #0000 10px), repeating-linear-gradient(var(--paper) 0 calc(var(--baris) - 1px), #c9dbe6 calc(var(--baris) - 1px) var(--baris)); }
+  #menu .kiri .coretan { flex-basis: 130px; } #menu .hal.kiri h2.tangan { font-size: calc(22px * var(--teks, 1)); text-align: center; }
+}
+@media (max-width: 560px) {
+  #menu .buku-tulis { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) minmax(0, 1fr); } #menu .buku-tulis header { grid-area: 1 / 1 / auto / -1; flex-wrap: wrap; } #menu .buku-tulis .kertas { grid-area: 2 / 1 / auto / -1; } #menu .nomor { grid-area: 4 / 1 / auto / -1; }
+  #menu .buku-tulis .panah { grid-area: 3 / 1; width: 100%; height: 44px; font-size: 30px; } #menu .buku-tulis .kertas ~ .panah { grid-column: 2; }
+  #menu .lembar { flex-direction: column; } #menu .hal.kiri { flex: 0 0 auto; flex-direction: row; } #menu .kiri .coretan { flex: 0 0 60px; }
+}
+.sentuh #menu .buku-tulis { gap: 4px 8px; } .sentuh #menu .buku-tulis header { grid-column: 1 / -1; } .sentuh #menu .penanda-buku { overscroll-behavior: contain; } .sentuh #menu .nomor { font-size: calc(13px * var(--teks, 1)); line-height: 1.1; }
+@media (prefers-reduced-motion: reduce) { #menu .buku-tulis { animation: none; } }
+/* selama bukunya dikeluarkan dan dibaca, HUD menghilang */
+#hud { transition: opacity .2s; } #hud.dari-tas { opacity: 0; }

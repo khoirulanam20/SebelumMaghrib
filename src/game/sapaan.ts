@@ -15,10 +15,10 @@ const JAUH = 6, JEDA = 0.35, LAMA_RADIO = 9;
 const batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export class Sapaan {
-  private main = new Map<string, { n: Lawan; m: Pemeran }>(); private farel: Pemeran; private antre: Giliran[] = []; private kini: Giliran | null = null; private t = 0; private lama = 0; private jeda = 0; private sisaRadio = 0;
+  private main = new Map<string, { n: Lawan; m: Pemeran; /** Tulisan namanya, tetap sepanjang obrolan ini. */ nama: string }>(); private farel: Pemeran; private antre: Giliran[] = []; private kini: Giliran | null = null; private t = 0; private lama = 0; private jeda = 0; private sisaRadio = 0;
   /** Berapa kali seseorang sudah disapa hari ini, supaya jawabannya tidak selalu sama. */
   private kali = new Map<string, number>(); private hari = 0;
-  constructor(private a: { farel: Player; hud: Hud }) { this.farel = new Pemeran('Farel', a.farel.char, null); }
+  constructor(private a: { farel: Player; hud: Hud; /** Tulisan nama untuk `siapa`, yang sendirinya tetap dipakai mencari orangnya. */ nama?: (siapa: string, n: Lawan) => string }) { this.farel = new Pemeran('Farel', a.farel.char, null); }
   private jual = false; /** Jual beli sedang berlangsung: tombolnya dikunci sampai obrolannya selesai. */ get berjual() { return this.jual && this.aktif; }
   get aktif() { return this.main.size > 0; }
   punya(n: Lawan) { for (const q of this.main.values()) if (q.n === n) return true; return false; }
@@ -29,7 +29,7 @@ export class Sapaan {
     return teks ? { siapa: nama, teks, mood: 'senang' } : { siapa: nama, klip: 'angguk', mood: 'senang' };
   }
   mulai(orang: Record<string, Lawan>, giliran: Giliran[], lambai = true, jual = false) {
-    this.tutup(); this.jual = jual; for (const [nama, n] of Object.entries(orang)) this.main.set(nama, { n, m: new Pemeran(nama, n.c, n) });
+    this.tutup(); this.jual = jual; for (const [nama, n] of Object.entries(orang)) this.main.set(nama, { n, m: new Pemeran(nama, n.c, n), nama: this.a.nama?.(nama, n) ?? nama });
     // Farel menoleh dan melambai dulu, kecuali ia memang menyapa dengan kata
     void suaraDialog.siap(giliran.map((q) => q.teks)); this.antre = [...giliran]; this.jeda = giliran[0]?.siapa === 'Farel' ? 0 : 0.45; this.farel.mood = 'senang'; if (this.bisa && lambai) this.farel.main('lambai');
   }
@@ -49,7 +49,7 @@ export class Sapaan {
     }
     if ((this.jeda -= dt) > 0) return; const q = this.antre.shift(); if (!q) return this.tutup();
     q.saat?.(); if (!this.aktif) return; this.kini = q; this.t = 0; this.lama = q.teks ? bacaan(q.teks) : 1.4; const m = q.siapa === 'Farel' ? this.farel : this.main.get(q.siapa)?.m;
-    if (m) { m.mood = q.mood ?? 'biasa'; if (q.klip) m.main(q.klip); } if (q.teks) this.a.hud.gumam(q.siapa, q.teks, 30);
+    if (m) { m.mood = q.mood ?? 'biasa'; if (q.klip) m.main(q.klip); } if (q.teks) this.a.hud.gumam(this.main.get(q.siapa)?.nama ?? q.siapa, q.teks, 30);
   }
   /** Kepala, mulut, dan tangan. Dipanggil setelah semua badan digerakkan. */
   akhir(dt: number) {

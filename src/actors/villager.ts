@@ -202,7 +202,7 @@ export class Villager extends Rig {
   detail(d: number) { this.far = d > FAR * hemat.dekat; this.mesh.castShadow = d < 40; }
   duduk(bonceng = false) { dudukMotor(this.j, bonceng); }
   /** Duduk di bangku; dipanggil tiap frame sebagai ganti `update`. */
-  santai(dt: number) { this.kedip(dt); dudukBangku(this.j, this.t); }
+  santai(dt: number) { this.body.position.set(0, 0, 0); this.kedip(dt); dudukBangku(this.j, this.t); }
   /** Pusat tempurung kepala di koordinat dunia, untuk memasang helm. */
   pusatKepala(v: THREE.Vector3) { const l = this.j.leher.bone; return l.getWorldPosition(v).add(new THREE.Vector3(0, 0.19, -0.03).multiplyScalar(this.root.scale.x)); }
   /** Wajah untuk cutscene, dipanggil setelah `update`. Ekspresi baru dilukis ulang di tekstur yang sama. */

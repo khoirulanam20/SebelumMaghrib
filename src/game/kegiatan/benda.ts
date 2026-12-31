@@ -51,6 +51,8 @@ export const DAGANGAN = {
   uang: () => rakit(lembar(0x4f9a63)), seribu: () => rakit(lembar(0x4a7db5)), tigaRibu: () => rakit([-0.35, 0, 0.35].flatMap((a, i) => lembar(0x4a7db5, 0, 0, a).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0, i * 0.003), w]))),
   pulpen: () => rakit([[silinder(0.0055, 0.0055, 0.12, 0, 0.01, 0, 8).rotateX(-0.5), 0x2a57a8], [new THREE.ConeGeometry(0.005, 0.014, 8).rotateX(Math.PI).translate(0, -0.057, 0).rotateX(-0.5), 0xe8e2d0]]),
 };
+/** Plastik kecil berisi jagung. Ikatannya di titik nol. */
+export const kantongJagung = () => rakit([[new THREE.SphereGeometry(0.044, 14, 10).scale(1, 1.1, 0.8).translate(0, -0.07, 0), 0xd9a52a], ...Array.from({ length: 60 }, (_, i): [THREE.BufferGeometry, number] => { const y = 1 - ((i + 0.5) / 60) * 2, r = Math.sqrt(1 - y * y), q = i * 2.39996; return [new THREE.IcosahedronGeometry(0.0095, 1).translate(Math.cos(q) * r * 0.044, y * 0.048 - 0.07, Math.sin(q) * r * 0.035), i % 4 ? 0xf0c33a : 0xf9dc74]; }), [silinder(0.014, 0.036, 0.03, 0, -0.012, 0, 10), 0xe9eef0], [silinder(0.03, 0.012, 0.03, 0, 0.018, 0, 10), 0xf4f7f8]]);
 /** Sehelai bulu ayam, batangnya di titik nol. */
 export function helaiBulu() { return rakit([[new THREE.SphereGeometry(0.03, 8, 6).scale(0.62, 2.2, 0.14).translate(0, 0.07, 0), 0xfaf0dc], [silinder(0.0025, 0.0025, 0.05, 0, 0, 0, 5), 0xd8c49a]]); }
 /** Sapu lidi. Pegangannya di titik nol, ujungnya ke bawah. */
@@ -76,6 +78,9 @@ export class Taburan {
     });
     this.mesh.instanceMatrix.needsUpdate = true;
   }
+  /** Satu butir di tanah hilang dipatuk. */
+  dipatuk() { const i = this.p.findIndex((q) => q.y <= q.dasar && q.y > -90); if (i >= 0) this.p[i].y = this.p[i].dasar = -99; }
+  bersih() { for (const q of this.p) q.y = q.dasar = -99; this.update(0); }
   buang() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); }
 }
 /** Menaruh pemain tepat di satu titik, termasuk badannya, walau di situ ada benda padat. */

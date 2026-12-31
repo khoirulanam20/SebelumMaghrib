@@ -181,6 +181,8 @@ export class Rig {
   /** Letak pangkal lengan di dunia. */
   bahu(n: 'L' | 'R', v: THREE.Vector3) { return this.j['lengan' + n].bone.getWorldPosition(v); }
   /** Letak kepala di dunia. */
+  /** Ujung bibir di dunia, mengikuti tunduk kepalanya. */
+  mulut(v: THREE.Vector3) { const b = this.j.leher.bone; b.updateWorldMatrix(true, false); return (this.dewasa ? v.set(0, 0.062, 0.168) : v.set(0, 0.066, 0.186)).applyMatrix4(b.matrixWorld); }
   kepala(v: THREE.Vector3) { return this.j.leher.bone.getWorldPosition(v).add(q3.set(0, 0.16 * this.root.scale.x, 0)); }
 
   /** Terlempar, mendarat terduduk, geleng-geleng, lalu bangun. */

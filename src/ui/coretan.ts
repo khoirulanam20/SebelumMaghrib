@@ -7,10 +7,15 @@ const GAMBAR: Record<string, string[]> = {
   sapu: ['M44 8 L33 30', 'M30 28 L38 32 L36 56 L14 48 Z', 'M31 32 L20 49 M34 33 L27 52 M36 33 L33 55', 'M8 57 l2 0 M44 56 l2 0 M50 50 l2 0'],
   kelereng: ['M8 40 Q10 24 32 22 Q55 24 56 40 Q53 56 32 57 Q10 56 8 40', 'M24 34 Q31 34 31 41 Q30 47 24 47 Q17 46 17 40 Q18 34 24 34', 'M42 38 Q47 38 47 43 Q46 48 41 48 Q36 47 37 42 Q38 38 42 38', 'M21 38 Q24 40 22 44', 'M34 6 Q40 6 40 12 Q39 17 34 17 Q28 16 28 11 Q29 6 34 6', 'M34 19 L33 28'],
   permen: ['M22 25 Q32 17 43 25 Q50 34 42 43 Q32 50 22 42 Q15 34 22 25', 'M20 28 L6 20 L9 33 L5 45 L20 40', 'M45 28 L58 20 L56 33 L60 45 L44 40', 'M26 27 Q35 33 28 44 M36 23 Q44 32 38 45'],
+  rumah: ['M10 30 L32 11 L55 31', 'M15 27 L16 54 L50 54 L49 27', 'M27 54 L27 38 L38 38 L38 54', 'M20 33 L25 33 L25 39 L20 39 Z', 'M42 20 L42 12 L47 12 L47 24', 'M6 57 L12 55 M53 56 l5 1'],
+  malam: ['M36 10 Q17 14 18 33 Q20 53 42 52 Q50 51 54 44 Q38 45 33 32 Q30 19 36 10', 'M48 14 L50 20 L56 21 L51 25 L52 31 L47 27 L42 30 L44 24 L40 20 L46 20 Z', 'M10 16 l4 0 M12 14 l0 4 M8 46 l4 0 M10 44 l0 4'],
+  pensil: ['M14 50 L18 38 L45 11 L53 19 L26 46 Z', 'M18 38 L26 46 M40 16 L48 24', 'M14 50 l3 -3', 'M12 57 Q22 53 31 57 Q41 60 52 55'],
   surat: ['M8 18 L56 16 L57 48 L9 50 Z', 'M8 18 L33 36 L56 16', 'M9 50 L26 32 M57 48 L40 31'],
 };
+/** Garis-garis satu coretan, untuk digambar di canvas. */
+export const garisCoretan = (nama: string) => GAMBAR[nama] ?? [];
 export function coretan(nama: string) {
   const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('class', 'coretan'); s.setAttribute('aria-hidden', 'true');
-  for (const d of GAMBAR[nama] ?? []) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); s.append(p); }
+  for (const d of garisCoretan(nama)) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); s.append(p); }
   return s;
 }

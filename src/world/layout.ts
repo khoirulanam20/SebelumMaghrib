@@ -175,6 +175,7 @@ export const PLACES = {
   mancing: t('mancing'), lapangan: { x: -34, z: 38 }, bola: { x: -34, z: 41 }, /** Separuh barat lapangan, tempat belajar main bola. */ latihan: { x: -42, z: 45 }, /** Tengah lapangan, untuk main 2 lawan 2. */ tanding: { x: -30, z: 49 }, /** Tempat Rangga memanggil dari gang. */ panggil: { x: -24.6, z: -33.4 }, sapu: { x: -22, z: -38.3 }, ayam: { x: -30, z: -34.3 },
   halteKota: { x: 244, z: -6 },
   pasar: { x: 262, z: -10 },
+  /** Lapak ikan di los pasar: tempat pembeli, dan tempat penjaganya. */ lapakIkan: { x: 282.2, z: -36.4 }, penjagaIkan: { x: 282, z: -38.75 },
   tokoMainan: { x: 244, z: -46.6 }, penjualMainan: { x: 244, z: -51 },
   dingdong: { x: 282, z: -52 }, esKrim: { x: 277.4, z: -30 },
 } satisfies Record<string, P2>;

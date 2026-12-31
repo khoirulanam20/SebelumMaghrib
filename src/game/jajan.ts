@@ -11,6 +11,8 @@ import { GEROBAK, depanGerobak, type NamaJajan } from '../world/gerobak';
 import { diTapak, type P2 } from '../world/layout';
 import { JAM } from './hari';
 import type { Giliran, Lawan } from './sapaan';
+import { bisaDisimpan, muat } from './tas';
+import { telan } from './tenaga';
 import { PRICE, rupiah, type GameState } from './state';
 
 // Jajanan kampung: penjual di tiap gerobak, membeli, dan Farel memakannya. Letak gerobaknya di world/gerobak.ts.
@@ -79,6 +81,9 @@ const BUAT: Record<NamaJajan, () => Benda> = {
   esKrim: () => batang((r) => { silinder(r, 0.012, 0.045, 0.14, [0, 0.03, 0], 0xd9a35c); silinder(r, 0.047, 0.047, 0.02, [0, 0.1, 0], 0xc98f48); }, [(r) => { r.bola(0.012, 0.02, 0.235, 0.01, 0xd8322c); r.bola(0.036, 0, 0.2, 0, 0xfaf0dc); }, (r) => r.bola(0.042, 0, 0.165, 0, 0xfaf0dc), (r) => r.bola(0.05, 0, 0.125, 0, 0xf6b8cc)]),
 };
 
+/** Bentuk satu jajanan, untuk diangkat dari tas. */
+export function bentukJajan(n: NamaJajan) { const b = BUAT[n](), g = new THREE.Group(); if (b.suap) { b.suap.visible = false; b.kanan.position.y = 0.05; } g.add(b.kiri, b.kanan); return g; }
+
 // ---------- gerak makan ----------
 /** Sudut satu lengan: [lengan ke depan, terbuka, siku, ke dalam]. Dicari supaya telapaknya sampai di mulut, dada, atau atas wadah. */
 type Lengan = [number, number, number, number];
@@ -101,7 +106,7 @@ export interface TitikJajan extends P2 { r: number; label: () => string | null; 
 
 export class Penjaja {
   private orang = {} as Record<NamaJajan, Penjual>; private terpal = {} as Record<NamaJajan, THREE.Group>;
-  private makanan: { b: Benda; t: number } | null = null; private v = new THREE.Vector3();
+  private makanan: { b: Benda; t: number; n: NamaJajan; awal: number; /** Gigitan yang sudah ditelan. */ telan: number } | null = null; private v = new THREE.Vector3();
   constructor(private d: DuniaJajan) {
     const kain = soft({ color: 0x2f6aa8, side: THREE.DoubleSide });
     for (const n of NAMA) {
@@ -124,14 +129,26 @@ export class Penjaja {
     this.d.obrol(j.penjual, this.orang[n], [{ siapa: j.penjual, teks: j.tawar, mood: 'senang' }, { siapa: 'Farel', teks: j.jawab, mood: 'senang' },
       cukup ? { siapa: j.penjual, teks: j.makasih, mood: 'senang', saat: () => { s.money -= harga; sfx.coin(); this.makan(n); } } : { siapa: j.penjual, teks: j.kurang, saat: () => sfx.fail() }]);
   }
-  /** Farel memegang dan memakannya. Efeknya mulai terasa sejak gigitan pertama. */
-  makan(n: NamaJajan) {
+  /** Farel memegang dan memakannya. Efeknya mulai terasa sejak gigitan pertama. `sisa` = bagian yang belum dimakan kalau diambil dari tas. */
+  makan(n: NamaJajan, sisa = 1) {
     this.berhenti(); const { player: p, hud } = this.d, b = BUAT[n](), j = JAJAN[n];
-    this.makanan = { b, t: 0 }; p.char.root.add(b.kanan, b.kiri); p.char.mood = 'senang';
-    p.boost = Math.max(p.boost, j.segar); hud.toast(j.efek);
+    const awal = Math.min(b.gigit.length - 1, Math.round((1 - sisa) * b.gigit.length)); this.makanan = { b, t: 0, n, awal, telan: 0 }; p.char.root.add(b.kanan, b.kiri); p.char.mood = 'senang';
+    p.boost = Math.max(p.boost, j.segar * sisa); hud.toast(j.efek);
   }
-  private berhenti() {
-    const m = this.makanan; if (!m) return; this.makanan = null; this.d.player.char.mood = null;
+  /** Jajanan yang sedang dipegang. */
+  get tangan() { return this.makanan?.n ?? null; }
+  /** Sembunyikan jajanannya selama tangan dipakai membuka tas. */
+  sembunyi(ya: boolean) { if (this.makanan) for (const g of [this.makanan.b.kanan, this.makanan.b.kiri]) g.visible = !ya; }
+  /** Masukkan yang di tangan ke tas. Efek dari bagian yang belum dimakan ikut disimpan. */
+  simpan(): boolean {
+    const m = this.makanan, { s, player: p } = this.d; if (!m || !bisaDisimpan(m.n) || !muat(s, 'bekal')) return false;
+    const n = m.b.gigit.length, sisa = Math.max(1, n - m.awal - Math.max(0, Math.round((m.t - SIAP) / GIGIT))) / n; s.bekal.push({ n: m.n, sisa }); p.boost = Math.max(0, p.boost - JAJAN[m.n].segar * sisa); this.berhenti(false); return true;
+  }
+  /** Isi perut dan tenaganya masuk sedikit demi sedikit, sampai `k` gigitan. */
+  private telan(k: number) { const m = this.makanan!, n = m.b.gigit.length, baru = Math.min(k, n - m.awal) - m.telan; if (baru > 0) { m.telan += baru; telan(this.d.s, m.n, baru / n); } }
+  /** `habis` = sisanya dianggap sudah dimakan. */
+  private berhenti(habis = true) {
+    const m = this.makanan; if (!m) return; if (habis) this.telan(99); this.makanan = null; this.d.player.char.mood = null;
     for (const g of [m.b.kanan, m.b.kiri]) { g.removeFromParent(); g.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); }
   }
   /** Buka atau tutup gerobak menurut jam. Yang sedang terlihat pemain menunggu sampai tidak dilihat, kecuali `langsung`. */
@@ -143,12 +160,12 @@ export class Penjaja {
   update(dt: number, bebas: boolean) {
     this.atur(); const m = this.makanan, p = this.d.player; if (!m) return;
     if (!bebas || p.riding || p.aksi || p.kendali) return this.berhenti();
-    const { b } = m, n = b.gigit.length, u = (m.t += dt) - SIAP, i = Math.floor(u / GIGIT), f = u / GIGIT - i, wadah = b.suap !== null;
+    const { b } = m, n = b.gigit.length - m.awal, u = (m.t += dt) - SIAP, i = Math.floor(u / GIGIT), f = u / GIGIT - i, wadah = b.suap !== null;
     if (i >= n && u - n * GIGIT > SIAP) return this.berhenti();
     // satu gigitan: ambil dari wadah (kalau ada), naik ke mulut, lalu turun sambil mengunyah
-    const masuk = halus(0, SIAP, m.t) * (1 - halus(0, SIAP, u - n * GIGIT)), naik = i < 0 || i >= n ? 0 : halus(0.18, 0.45, f) * (1 - halus(0.6, 0.85, f)), habis = i < 0 ? 0 : i + (f > 0.52 ? 1 : 0);
+    const masuk = halus(0, SIAP, m.t) * (1 - halus(0, SIAP, u - n * GIGIT)), naik = i < 0 || i >= n ? 0 : halus(0.18, 0.45, f) * (1 - halus(0.6, 0.85, f)), habis = i < 0 ? 0 : i + (f > 0.52 ? 1 : 0); this.telan(habis);
     const ambil = wadah && i >= 0 && i < n ? i + (f > 0.12 ? 1 : 0) : habis;
-    b.gigit.forEach((g, k) => { g.visible = k >= (wadah ? ambil : habis); }); if (b.suap) b.suap.visible = i >= 0 && i < n && f > 0.12 && f < 0.52;
+    b.gigit.forEach((g, k) => { g.visible = k - m.awal >= (wadah ? ambil : habis); }); if (b.suap) b.suap.visible = i >= 0 && i < n && f > 0.12 && f < 0.52;
     // jajanan yang masih panjang dipegang lebih rendah supaya ujungnya yang sampai di mulut
     const tinggi = wadah ? 0.7 : 0.5 + 0.35 * (Math.max(0, i) / n);
     p.char.lengan('R', ...campur(TURUN, campur(wadah ? AMBIL : DEPAN, MULUT, naik * tinggi), masuk)); if (wadah) p.char.lengan('L', ...campur(TURUN, WADAH, masuk));

@@ -64,7 +64,14 @@ export class Player {
   private diBadan(b: Tunggangan, px: number, pz: number) { const o = b.root.position, c = Math.cos(b.root.rotation.y), s = Math.sin(b.root.rotation.y), x = px - o.x, z = pz - o.z; return { x: c * x - s * z, z: s * x + c * z }; }
   parkBike(x: number, z: number, yaw: number, b = this.milik) {
     b.root.position.set(x, walkHeight(x, z), z); b.root.rotation.y = yaw; b.parkir();
-    if (b.fisik.berat) { const { depan, belakang } = b.fisik, d = this.samping(b, 0, depan).y, k = this.samping(b, 0, belakang).y; b.root.position.y = k + ((d - k) * -belakang) / (depan - belakang); b.root.rotation.x = -Math.atan2(d - k, depan - belakang); } // mengikuti miring tanah
+    const { y, miring } = this.tapakParkir(b); b.root.position.y = y; b.root.rotation.x = miring;
+  }
+  /** Tinggi dan miring kendaraan yang diam, supaya kedua rodanya menapak di tanah yang tidak rata. */
+  private tapakParkir(b: Tunggangan) {
+    const { depan, belakang } = b.fisik, r = 0.2;
+    // roda di dekat undakan bertumpu di bibirnya, bukan menembusnya
+    const roda = (z: number) => Math.max(...[-0.85, -0.5, 0, 0.5, 0.85].map((q) => this.samping(b, 0, z + q * r).y - r * (1 - Math.sqrt(1 - q * q))));
+    const d = roda(depan), k = roda(belakang); return { y: k + ((d - k) * -belakang) / (depan - belakang), miring: -Math.atan2(d - k, depan - belakang) };
   }
   /** Tempat berdiri di samping sepeda; `x` positif = sisi kiri. */
   private samping(b: Tunggangan, x: number, z = b.fisik.zNaik) { const p = b.root.position, y = b.root.rotation.y, q = new THREE.Vector3(p.x + Math.cos(y) * x + Math.sin(y) * z, 0, p.z - Math.sin(y) * x + Math.cos(y) * z); q.y = walkHeight(q.x, q.z); return q; }
@@ -215,7 +222,7 @@ export class Player {
       return;
     }
     const naik = a.tahap === 'naik'; a.u = Math.max(0, Math.min(1, a.u + (naik ? dt / 0.95 : -dt / 0.85)));
-    if (!naik) { const k = Math.exp(-dt * 8), y = walkHeight(r.position.x, r.position.z); this.dongak *= k; r.position.y = y + (r.position.y - y) * k; r.rotation.x = this.dongak; }
+    if (!naik) { const k = Math.exp(-dt * 8), { y, miring } = this.tapakParkir(b); this.dongak = miring + (this.dongak - miring) * k; r.position.y = y + (r.position.y - y) * k; r.rotation.x = this.dongak; }
     b.lompat(a.u, a.sisi, a.setir, (x, z) => this.samping(b, x, z).y - r.position.y, dt);
     const t = a.u * a.u * (3 - 2 * a.u); this.pos.lerpVectors(this.samping(b, a.sisi * b.fisik.berdiri), r.position, t); this.yaw = r.rotation.y; this.speed = 0; this.pose = 'sepeda';
     const c = this.char; c.dudukan = b.dudukan; this.tempel(); c.update(dt, this.pose, 0);
@@ -237,10 +244,11 @@ export class Player {
   }
   teleport(x: number, z: number) { this.roda = this.kendali = null; if (!this.riding) this.aksi = null; this.pos.set(x, walkHeight(x, z), z); this.vel.set(0, 0, 0); }
 
+  /** Tenaganya habis, jadi tidak bisa lari. Diisi game.ts. */ lelah = false; /** Sedang berlari atau mengebut naik sepeda. */ berlari = false;
   update(dt: number, input: Input | null, camYaw: number) {
-    this.sepedaDiam(dt);
+    this.sepedaDiam(dt); this.berlari = false;
     if (this.kendali) { this.vel.set(0, 0, 0); this.grounded = true; this.jatuh = 0; this.bunyi.update(dt, 0, false, () => 'tanah'); return this.kendali(dt, input); }
-    if (this.terpaku) { this.terpaku = false; this.vel.set(0, 0, 0); this.speed = 0; this.grounded = true; this.jatuh = 0; this.kayuh = false; this.bunyi.update(dt, 0, false, () => 'tanah'); this.pose = 'diam'; return this.sync(dt); }
+    if (this.terpaku) { this.terpaku = false; this.vel.set(0, 0, 0); this.speed = 0; this.grounded = true; this.jatuh = 0; this.kayuh = false; this.bunyi.update(dt, 0, false, () => 'tanah'); this.pose = this.riding ? 'sepeda' : 'diam'; return this.sync(dt); }
     if (this.aksi) {
       input = null; const a = this.aksi;
       if (a.tahap === 'rem' && this.speed < 0.35 && this.bike.turun > 0.97) { a.tahap = 'turun'; a.u = 1; a.setir = this.setir; a.sisi = this.lega(this.bike, 1) || !this.lega(this.bike, -1) ? 1 : -1; }
@@ -248,11 +256,11 @@ export class Player {
     }
     const a = input ? input.axis() : { x: 0, y: 0 }, { fisik } = this.bike, berat = this.riding && fisik.berat, yaw0 = this.yaw;
     const h0 = walkHeight(this.pos.x, this.pos.z), wet = h0 < -0.3 && this.pos.y < -0.15;
-    if (this.pincang > 0) this.pincang -= dt; const run = !!input?.held('lari') && (this.riding || this.pincang <= 0);
+    if (this.pincang > 0) this.pincang -= dt; const run = !!input?.held('lari') && (this.riding || this.pincang <= 0) && (!this.lelah || (this.riding && this.bike.jenis === 'motor'));
     let max = this.riding ? fisik.laju[+run] : run ? 6.2 : LAJU_JALAN;
     if (this.boost > 0) { this.boost -= dt; max *= 1.25; } max = Math.min(max, this.batasLaju);
     if (wet) max *= this.riding ? 0.25 : h0 < -0.8 ? 0.5 : 0.62;
-    this.mundur = this.riding && a.y < 0; const has = !this.mundur && (a.x !== 0 || a.y !== 0);
+    this.mundur = this.riding && a.y < 0; const has = !this.mundur && (a.x !== 0 || a.y !== 0); this.berlari = run && has && !(this.riding && this.bike.jenis === 'motor');
     // arah gerak relatif kamera; kamera melihat ke -(sin yaw, cos yaw)
     const dx = -Math.sin(camYaw) * a.y + Math.cos(camYaw) * a.x, dz = -Math.cos(camYaw) * a.y - Math.sin(camYaw) * a.x;
     if (this.mundur) this.mundurkan(dt, a.x * (Math.cos(this.yaw - camYaw) > 0 ? 1 : -1), Math.min(1.1, max));

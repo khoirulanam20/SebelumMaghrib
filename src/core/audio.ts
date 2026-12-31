@@ -7,7 +7,7 @@ interface Titik { x: number; y: number; z: number }
 type Bus = 'efek' | 'suasana';
 /** Jumlah variasi tiap suara pendek. 1 = berkas tanpa nomor. */
 const PENDEK = {
-  klakson: 1, bel: 1, jago: 4, babon: 3, ayam_ribut: 1, kucing: 4, kucing_geram: 1, plung: 1, tendang: 1, cebur: 1, koin: 1, menang: 1, gagal: 1, klik: 1,
+  klakson: 1, bel: 1, jago: 4, babon: 3, ayam_ribut: 1, kucing: 4, kucing_geram: 1, plung: 1, tendang: 1, cebur: 1, koin: 1, menang: 1, gagal: 1, klik: 1, terengah: 1, perut: 1, sendok: 4,
   langkah_paving_jalan: 6, langkah_paving_lari: 6, langkah_aspal_jalan: 6, langkah_aspal_lari: 6, langkah_keramik_jalan: 5, langkah_keramik_lari: 6, langkah_tanah_jalan: 6, langkah_tanah_lari: 6,
   langkah_rumput_jalan: 6, langkah_rumput_lari: 6, langkah_lumpur_jalan: 6, langkah_lumpur_lari: 6, langkah_air_jalan: 6, langkah_air_lari: 6,
 } as const;
@@ -233,6 +233,8 @@ export const radio = {
 };
 export const sfx = {
   blip: () => { mainkan('klik', { menu: true, vol: 0.3 }); },
+  /** Selembar kertas dibalik. Terdengar juga selama dunia dijeda. */
+  kertas: () => { mainkan('langkah_rumput_jalan', { menu: true, vol: 0.55, laju: 1.9 + Math.random() * 0.3 }); },
   coin: () => { mainkan('koin', { menu: true, vol: 0.35 }); },
   win: () => { mainkan('menang', { menu: true, vol: 0.45 }); },
   jago: () => { mainkan('jago', { vol: 0.3 }); },
@@ -256,6 +258,8 @@ export const sfx = {
     o.connect(g).connect(gerbang.efek); o.start(t); o.stop(t + 1); o.onended = () => g.disconnect();
   },
   splash: () => { mainkan('cebur', { vol: 0.6 }); },
+  /** Farel kehabisan napas, dan perutnya yang kosong. */
+  terengah: () => { mainkan('terengah', { vol: 0.4 }); }, perut: () => { mainkan('perut', { vol: 0.5 }); }, sendok: () => { mainkan('sendok', { vol: 0.3 }); },
   bell: () => { mainkan('bel', { vol: 0.45 }); },
   /** Sepeda jatuh ke tanah: gedebuk, lalu belnya ikut berdenting. */
   roboh: (pos: Titik, keras: number) => { mainkan('tendang', { pos, vol: 0.9 * keras, laju: 0.6 }); mainkan('bel', { pos, vol: 0.22 * keras, laju: 1.35 }); },

@@ -2,6 +2,8 @@ import type { Input } from '../core/input';
 import { layar, type Aksi } from '../core/setelan';
 import { el } from './elemen';
 import type { Hud } from './hud';
+import type { Pegang } from '../game/roda';
+import { gambarPegang } from './roda';
 
 // Kontrol di layar sentuh. Semuanya masuk ke Input sebagai aksi yang sama dengan keyboard, jadi misi dan kegiatan tidak tahu bedanya.
 /** Jarak joystick dari tengah sampai tepi (piksel), dan bagian tengah yang diabaikan (0..1). */
@@ -22,7 +24,7 @@ interface Jari { peran: 'jalan' | 'kamera' | 'ketuk' | 'tombol'; x: number; y: n
 
 export class Sentuh {
   private akar = el('div'); private alas = el('div', 'alas', el('i')); private putarHP = el('div', '', el('i'), el('p', '', 'Putar HP-mu ke samping'));
-  private aksi: HTMLButtonElement; private lompat: HTMLButtonElement;
+  private aksi: HTMLButtonElement; private lompat: HTMLButtonElement; private mainan: HTMLButtonElement;
   /** Tiap jari dicatat sendiri, jadi jalan, memutar kamera, dan menekan tombol bisa bersamaan. */
   private jari = new Map<number, Jari>(); private keadaan: Keadaan = 'mati'; private sejak = 0; private lari = false; private tegak = false;
 
@@ -30,7 +32,8 @@ export class Sentuh {
   constructor(private input: Input, private hud: Hud, private saatTegak: (ya: boolean) => void) {
     const tombol = (aksi: Aksi, kelas: string, nama: string, tulisan = '') => { const b = el('button', kelas, ...(tulisan ? [el('span', '', tulisan)] : [])); b.type = 'button'; b.tabIndex = -1; b.dataset.aksi = aksi; b.setAttribute('aria-label', nama); this.akar.append(b); return b; };
     this.akar.id = 'sentuh'; this.akar.dataset.keadaan = 'mati'; this.putarHP.id = 'putar-hp'; this.putarHP.hidden = true; this.alas.hidden = true; this.akar.append(this.alas);
-    tombol('buku', 'buku-tugas', 'Buku Tulis'); tombol('peta', 'peta-kecil', 'Buka peta'); tombol('jeda', 'jeda', 'Jeda');
+    tombol('buku', 'buku-tugas', 'Buku Tulis'); tombol('peta', 'peta-kecil', 'Buka peta'); tombol('jeda', 'jeda', 'Jeda'); tombol('tas', 'tas-kecil', 'Buka tas');
+    this.mainan = tombol('mainan', 'mainan-kecil', 'Roda Mainan'); this.bawa('kosong');
     this.lompat = tombol('lompat', 'lompat', 'Lompat', 'Lompat'); this.aksi = tombol('interaksi', 'aksi', '', ' ');
     document.getElementById('hud')!.before(this.akar); document.body.append(this.putarHP); // di bawah HUD, supaya pilihan dialog tetap bisa diketuk
 
@@ -43,10 +46,12 @@ export class Sentuh {
     // tanpa ini Safari membuat klik susulan yang bisa mengenai menu yang baru terbuka, memperbesar halaman, atau menggulirnya
     const tahan = { passive: false } as const;
     for (const n of ['touchstart', 'touchend'] as const) addEventListener(n, (e) => { if (milikku(e) && e.cancelable) e.preventDefault(); }, tahan);
-    addEventListener('touchmove', (e) => { if (e.cancelable && (e.touches.length > 1 || !(e.target as Element).closest?.('#menu .gulung, #menu .rak, #menu .buku, #menu input'))) e.preventDefault(); }, tahan);
+    addEventListener('touchmove', (e) => { if (e.cancelable && (e.touches.length > 1 || !(e.target as Element).closest?.('#menu .gulung, #menu .rak, #menu .buku, #menu input, #tas .deret'))) e.preventDefault(); }, tahan);
     for (const n of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu']) document.addEventListener(n, (e) => { if (layar.sentuh) e.preventDefault(); }, tahan);
   }
 
+  /** Tombol mainan bergambar benda yang sedang dipegang. */
+  bawa(n: Pegang) { this.mainan.replaceChildren(gambarPegang(n)); this.mainan.classList.toggle('isi', n !== 'kosong'); }
   private turun(e: PointerEvent) {
     if (this.keadaan === 'mati') return; const { input } = this, x = e.clientX, y = e.clientY, b = (e.target as Element).closest<HTMLElement>('[data-aksi]');
     const j: Jari = { peran: 'ketuk', x, y, x0: x, y0: y, lama: 0 };
@@ -58,6 +63,7 @@ export class Sentuh {
   }
   private geser(j: Jari, e: PointerEvent) {
     if (j.peran === 'kamera' && this.keadaan === 'main') this.input.putar(e.clientX - j.x, e.clientY - j.y, PEKA);
+    if (j.aksi === 'mainan') this.input.arahRoda = { x: e.clientX - j.x0, y: e.clientY - j.y0 };
     j.x = e.clientX; j.y = e.clientY; if (j.peran !== 'jalan') return;
     // jempol yang meleset jauh menarik joysticknya, supaya berbalik arah tetap cepat
     const dx = j.x - j.x0, dy = j.y - j.y0, d = Math.hypot(dx, dy), lebih = d - JARI_JARI * 1.3; if (lebih > 0) { j.x0 += (dx / d) * lebih; j.y0 += (dy / d) * lebih; }

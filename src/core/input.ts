@@ -16,6 +16,10 @@ export class Input {
   tongkat = { x: 0, y: 0, lari: false };
   /** Ada jari yang sedang memutar kamera. */
   memutar = false;
+  /** Roda Mainan sedang menunggu arah: gerakan mouse dan jempol di tombolnya menunjuk bagian roda, dan kameranya diam. */
+  private _memilih = false; arahRoda = { x: 0, y: 0 };
+  get memilih() { return this._memilih; }
+  set memilih(v: boolean) { if (v && !this._memilih) this.arahRoda = { x: 0, y: 0 }; this._memilih = v; }
   /** Tombol kiri mouse, hanya selama mouse-nya terkunci di permainan. */
   klik = { tahan: false, baru: false };
   yaw = 0; pitch = 0.28; dist = 5.2;
@@ -48,13 +52,14 @@ export class Input {
       if (!s) this.saatLepas?.();
     });
     addEventListener('mousemove', (e) => {
-      if (layar.sentuh || (document.pointerLockElement !== canvas && !drag)) return;
+      if (layar.sentuh || (document.pointerLockElement !== canvas && !drag && !this._memilih)) return;
+      if (this._memilih) { const q = this.arahRoda, x = q.x + e.movementX, y = q.y + e.movementY, k = Math.min(1, 80 / (Math.hypot(x, y) || 1)); this.arahRoda = { x: x * k, y: y * k }; return; }
       this.putar(e.movementX, e.movementY);
     });
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.dist = Math.max(2.4, Math.min(11, this.dist + e.deltaY * 0.005)); }, { passive: false });
   }
   /** Mati selama menu terbuka. */
-  set aktif(v: boolean) { this.nyala = v; this.down.clear(); this.pressed.clear(); this.klik = { tahan: false, baru: false }; this.lepasJari(); }
+  set aktif(v: boolean) { this.nyala = v; this.down.clear(); this.pressed.clear(); this.klik = { tahan: false, baru: false }; this.lepasJari(); this._memilih = false; }
   /** Putar kamera sejauh geseran (piksel). `kali` = kepekaan dibanding mouse. */
   putar(dx: number, dy: number, kali = 1) {
     if (!this.nyala) return;

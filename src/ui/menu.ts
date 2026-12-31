@@ -2,12 +2,12 @@ import { perluDipasang } from './layarPenuh';
 import { KALENG, buka, hapus, terakhir, type Kaleng, type Simpanan } from '../core/simpan';
 import { BAWAAN, NAMA_AKSI, UKURAN_TEKS, bolehDipakai, pasangTombol, setelan, tulisanTombol, ubah, type Aksi, type Setelan } from '../core/setelan';
 import { rupiah, type GameState } from '../game/state';
-import { MISI, TOKOH, berjalan, catatan, ringkas, tawaran, tugasKini } from '../game/misi';
+import { ringkas } from '../game/misi';
 import { el, tombol, type Anak } from './elemen';
 import { Cermin } from './cermin';
 import type { Panggung } from './panggung';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
-import { coretan } from './coretan';
+import { BukuTulis } from './bukuTulis';
 import { sfx, suaraDialog } from '../core/audio';
 import type { P2 } from '../world/layout';
 import { Peta, type DataPeta } from './peta';
@@ -117,32 +117,10 @@ export class Menu {
     };
   }
 
-  /** Buku Tulis: tugas yang berjalan dan catatan yang terisi sendiri setelah misi tamat. */
-  buku(balik: () => void = () => this.g.lanjut(), lembar: 'tugas' | 'catatan' = 'tugas') {
-    this.dibuka = performance.now();
-    const s = this.g.s, isi = el('div', 'gulung'), pilih = el('div', 'pilih');
-    pilih.setAttribute('role', 'group'); pilih.setAttribute('aria-label', 'Lembar buku');
-    for (const [k, t] of [['tugas', 'Tugas'], ['catatan', 'Catatan']] as const) { const b = tombol(t, () => this.buku(balik, k)); b.setAttribute('aria-pressed', String(k === lembar)); pilih.append(b); }
-    if (lembar === 'tugas') {
-      const semua = berjalan(s), dilacak = semua[0];
-      for (const id of semua) {
-        const m = MISI[id], b = tombol(id === dilacak ? 'Dilacak' : 'Lacak', () => { this.g.lacak(id); this.buku(balik); }); b.setAttribute('aria-pressed', String(id === dilacak)); b.setAttribute('aria-label', `Lacak ${m.judul}`);
-        isi.append(el('div', 'tugas', el('div', '', el('h3', '', m.judul), el('small', '', m.bab ? 'Cerita utama' : 'Sampingan'), el('p', '', tugasKini(s, id).tugas)), b));
-      }
-      if (!semua.length) isi.append(el('p', '', `${ringkas(s).tugas} Kalau sudah puas, pulang dan tidur di rumah.`));
-      const minta = TOKOH.filter((t) => tawaran(s, t));
-      if (minta.length) isi.append(el('p', 'bisik', `${minta.join(' dan ')} sepertinya butuh bantuan. Coba disapa.`));
-    } else {
-      // tiap hari: kalimat malamnya dulu, lalu cerita hari itu
-      const c = Object.entries(s.tamat).reverse(), malam = new Set(Object.keys(s.buku)), tulisMalam = (hari: string) => { if (malam.delete(hari)) isi.append(el('article', 'catatan', el('div', '', el('small', '', `Malam hari ${hari}`), el('p', 'tangan', s.buku[hari])))); };
-      const terbaru = [...malam].sort((a, b) => +b - +a);
-      for (const [id, hari] of c) { for (const h of terbaru) if (+h >= hari) tulisMalam(h); isi.append(el('article', 'catatan', coretan(MISI[id].gambar), el('div', '', el('h3', '', `Hari ${hari}: ${MISI[id].judul}`), el('p', 'tangan', catatan(s, id))))); }
-      for (const h of terbaru) tulisMalam(h);
-      if (!c.length && !terbaru.length) isi.append(el('p', 'tangan', 'Masih kosong. Nanti kuisi kalau ada yang seru.'));
-    }
-    const h = this.halaman('Buku Tulis', balik, pilih, isi); h.classList.add('tulis');
-    this.tampil(h, balik, pilih.children[lembar === 'tugas' ? 0 : 1] as HTMLElement);
-    this.khusus = (e) => { if (e.code !== setelan.tombol.buku) return false; if (!e.repeat) balik(); return true; };
+  /** Buku Tulis (bukuTulis.ts). `balik` = menu jeda, atau yang memasukkan bukunya lagi ke tas. */
+  buku(balik: () => void = () => this.g.lanjut()) {
+    this.dibuka = performance.now(); const b = new BukuTulis(this.g, balik);
+    this.tampil(b.akar, balik, b.fokus); this.khusus = (e) => b.tekan(e);
   }
 
   /** Layar cermin: penampilan Farel. */
@@ -186,7 +164,7 @@ export class Menu {
       i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k === 'dialog') i.onchange = coba; else if (k !== 'sensitivitas') i.onchange = () => sfx.coin();
       tulis(); return baris(nama, el('div', 'geser', i, o));
     };
-    const pilih = <K extends 'grafis' | 'balikY' | 'teks' | 'hud' | 'fps'>(nama: string, k: K, opsi: [Setelan[K], string][]) => {
+    const pilih = <K extends 'grafis' | 'balikY' | 'teks' | 'hud' | 'petaKecil' | 'fps'>(nama: string, k: K, opsi: [Setelan[K], string][]) => {
       const g = el('div', 'pilih'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', nama);
       const tanda = () => opsi.forEach(([v], n) => g.children[n].setAttribute('aria-pressed', String(setelan[k] === v)));
       opsi.forEach(([v, t]) => g.append(tombol(t, () => { ubah({ [k]: v }); tanda(); }))); tanda(); return baris(nama, g);
@@ -210,7 +188,7 @@ export class Menu {
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
       el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1), baris('Coba suara dialog', el('div', 'pilih', tombol('Putar suara Mbah', coba))),
       el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ['irit', 'Irit'], ['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
-      pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
+      pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Peta kecil', 'petaKecil', [[true, 'Tampil'], [false, 'Sembunyi']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),
       el('h3', 'hanya-tombol', 'Tombol'), el('h3', 'hanya-sentuh', 'Kontrol'), el('ul', 'hanya-sentuh', ...['Geser jempol kiri untuk jalan. Dorong sampai tepi untuk lari.', 'Geser sisi kanan layar untuk memutar kamera.', 'Tombol A untuk yang tertulis di sampingnya, tombol B untuk lompat.', 'Ketuk layar untuk lanjut, tahan untuk melewati dialog atau adegan.', 'Ketuk peta kecil untuk membukanya, dan ketuk tugas untuk membuka Buku Tulis.'].map((t) => el('li', '', t))), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
   }

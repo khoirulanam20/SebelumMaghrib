@@ -14,6 +14,13 @@ const SKALA = 2;
 /** Pembicara untuk kalimat tanpa nama. */
 export const NARATOR = 'Narator';
 
+/** Ikon perut (nasi bungkus) dan tenaga (sandal). */
+export const IKON = {
+  perut: '<svg viewBox="0 0 32 32"><path d="M5 25 14 7q2-3 4 0l9 18q0 2-2 2H7q-2 0-2-2z" fill="#c98f4e" stroke="#35231f" stroke-width="2" stroke-linejoin="round"/><path d="M16 6v21M9.5 17q6.500 3 13 0" fill="none" stroke="#35231f" stroke-width="1.600"/><path d="M8 21q8 4 16 0" fill="none" stroke="#d9382e" stroke-width="2.400"/></svg>',
+  tenaga: '<svg viewBox="0 0 32 32"><path d="M11 4q8-3 10 5c1 5-2 7-1 12 1 6-3 8-6 8s-6-3-5-9c1-5-3-13 2-16z" fill="#2f8fc4" stroke="#35231f" stroke-width="2"/><path d="M16 8q-5 2-6 8M16 8q4 3 4 8" fill="none" stroke="#f7c93e" stroke-width="2.800" stroke-linecap="round"/></svg>',
+};
+const RENDAH = 0.25;
+
 export class Hud {
   private lines: Line[] = []; private choices: Choice[] | null = null; private after?: () => void;
   private mini: { t: number; speed: number; zone: number; width: number; done: (ok: boolean) => void } | null = null;
@@ -30,6 +37,7 @@ export class Hud {
       <div id="quest" class="card"><b></b><span></span></div>
       <div id="status"><div id="bag" class="card"></div><div id="clock" class="card"></div><div id="money" class="card"></div></div>
       <canvas id="map" width="180" height="180"></canvas>
+      <div id="badan"><div role="img">${IKON.perut}</div><div role="img">${IKON.tenaga}</div></div>
       <div id="tersimpan">Tersimpan</div>
       <div id="toast" role="status"></div><div id="prompt"></div><div id="ajar" role="status" hidden></div>
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
@@ -42,7 +50,7 @@ export class Hud {
     $('dialog').addEventListener('click', () => { if (!this.choices || this.lines.length) this.clicked = true; });
     this.setVisible(false);
     ikuti((s) => {
-      document.documentElement.style.setProperty('--teks', String(s.teks)); $('hud').classList.toggle('minimal', s.hud === 'minimal');
+      document.documentElement.style.setProperty('--teks', String(s.teks)); $('hud').classList.toggle('minimal', s.hud === 'minimal'); $('hud').classList.toggle('tanpa-peta', !s.petaKecil);
       // tulisan tombol yang sedang tampil ikut berganti
       delete $('prompt').dataset.t; document.querySelectorAll('#hud kbd.aksi').forEach((e) => (e.textContent = tulisanInteraksi())); this.tulisLewati();
     });
@@ -51,7 +59,7 @@ export class Hud {
     this.drawBase();
   }
   mulai() { this.started = true; this.setVisible(true); }
-  private setVisible(v: boolean) { for (const i of ['quest', 'status', 'map']) $(i).hidden = !v; }
+  private setVisible(v: boolean) { for (const i of ['quest', 'status', 'map', 'badan']) $(i).hidden = !v; }
   get blocking() { return !!this.lines.length || !!this.choices || !!this.mini || this.busyFade || this.adegan || !this.started; }
   /** Nama yang sedang berbicara, untuk kamera dialog. */
   get pembicara() { return this.lines.length ? this.lines[0][0] || NARATOR : this.choices ? this.penanya || NARATOR : null; }
@@ -158,15 +166,29 @@ export class Hud {
     e.classList.add(kelas); clearTimeout(this.jam.get(e)); this.jam.set(e, setTimeout(() => e.classList.remove(kelas), ms));
   }
   private jam = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
+  /** Tampilkan semua bagian HUD sebentar, walau sedang minimal. */
+  intip(detik = 4) { this.kilas($('hud'), 'intip', detik * 1000); }
   tersimpan() { this.kilas($('tersimpan'), 'on', 1600); }
   status(s: GameState) {
     const q = ringkas(s), set = (e: Element, t: string) => { if (e.textContent === t) return; e.textContent = t; const k = e.closest<HTMLElement>('.card')!; if (k.id !== 'clock') this.kilas(k, 'baru', 6000); };
     set($('quest').children[0], q.judul); set($('quest').children[1], q.tugas);
     const h = Math.floor(s.hour), m = Math.floor((s.hour % 1) * 6) * 10;
-    set($('clock'), `Hari ${s.day} · ${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`); $('clock').className = 'card' + (s.hour >= 17.5 ? ' late' : '');
+    set($('clock'), `Hari ${s.day} · ${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`); $('clock').className = 'card' + (s.hour >= 17.5 ? ' late' : this.jamMakan ? ' tampak' : ''); this.badan(s);
+    // uangnya tampil selama ada yang bisa dibeli atau dijual
+    $('money').classList.toggle('tampak', !!this.tawaran?.includes('Rp') || !!this.choices?.some((c) => c.text.includes('Rp')));
     set($('money'), rupiah(s.money));
-    const bag = [s.garam && 'Garam', s.ikan && `Ikan ${s.ikan}`, s.kepiting && `Yuyu ${s.kepiting}`, s.kelereng && `Kelereng ${s.kelereng}`, s.mainan && 'Mobil balap'].filter(Boolean).join(' · ');
+    const bag = [s.garam && 'Garam', s.ikan && `Ikan ${s.ikan.length}`, s.kepiting && `Yuyu ${s.kepiting}`, s.kelereng && `Kelereng ${s.kelereng}`, s.jagung && `Jagung ${s.jagung}`, s.bekal.length && `Jajan ${s.bekal.length}`, s.mainan && 'Mobil balap'].filter(Boolean).join(' · ');
     set($('bag'), bag); $('bag').hidden = !bag;
+  }
+
+  private isiBadan = [-1, -1]; /** Jam makan dan sedang di rumah: jamnya ikut tampil. */ jamMakan = false;
+  private badan(s: GameState) {
+    [s.perut, s.tenaga].forEach((v, i) => {
+      const e = $('badan').children[i] as HTMLElement, n = Math.round(v * 100), lama = this.isiBadan[i]; if (n === lama) return; this.isiBadan[i] = n;
+      e.style.setProperty('--isi', `${n}%`); e.classList.toggle('rendah', v <= RENDAH); e.setAttribute('aria-label', `${i ? 'Tenaga' : 'Perut'} ${n} persen`);
+      // tenaga tampil selama berubah; perut berkurang terus, jadi hanya tampil saat terisi atau saat turun melewati seperempat, setengah, dan tiga perempat
+      if (lama >= 0 && (i || n > lama || Math.floor(n / 25) !== Math.floor(lama / 25))) this.kilas(e, 'baru', i ? 2500 : 6000);
+    });
   }
 
   private besar: HTMLCanvasElement | null = null;

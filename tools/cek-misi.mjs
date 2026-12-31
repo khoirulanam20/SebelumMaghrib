@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const isi = new Map(); globalThis.localStorage = { getItem: (k) => isi.get(k) ?? null, setItem: (k, v) => void isi.set(k, v), removeItem: (k) => void isi.delete(k) };
-const { output } = await build({ write: false, logLevel: 'silent', input: 'uji', platform: 'node', plugins: [{ name: 'uji', resolveId: (i) => (i === 'uji' ? '\0uji' : null), load: (i) => (i === '\0uji' ? `export * from ${JSON.stringify(process.cwd() + '/src/game/misi.ts')}; export { hasilMarkas } from ${JSON.stringify(process.cwd() + '/src/game/cerita.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/state.ts')}; export { LAKON } from ${JSON.stringify(process.cwd() + '/src/game/lakon.ts')}; export { SEMUA_PEMBELI } from ${JSON.stringify(process.cwd() + '/src/game/lakonHari2.ts')}; export { depanToples, ketahuan, segenggam } from ${JSON.stringify(process.cwd() + '/src/game/lakonHari4.ts')}; export { SEMUA_MALAM } from ${JSON.stringify(process.cwd() + '/src/game/lakonMalam.ts')}; export { cariRute, lewatKering, terpotong } from ${JSON.stringify(process.cwd() + '/src/game/rute.ts')}; export { RUMAH, rutePindah } from ${JSON.stringify(process.cwd() + '/src/game/pindah.ts')}; export { LETAK, SEHARI_HARI } from ${JSON.stringify(process.cwd() + '/src/game/tokoh.ts')}; export { inGutter, tertutup, walkHeight } from ${JSON.stringify(process.cwd() + '/src/world/layout.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/core/simpan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/aku.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/timbangan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/kabar.ts')}; export { bagian, sampaiKe } from ${JSON.stringify(process.cwd() + '/src/dev/lompat.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/hari.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/dev/contoh.ts')};` : null) }] });
+const { output } = await build({ write: false, logLevel: 'silent', input: 'uji', platform: 'node', plugins: [{ name: 'uji', resolveId: (i) => (i === 'uji' ? '\0uji' : null), load: (i) => (i === '\0uji' ? `export * from ${JSON.stringify(process.cwd() + '/src/game/misi.ts')}; export { hasilMarkas } from ${JSON.stringify(process.cwd() + '/src/game/cerita.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/state.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/tas.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/tenaga.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/roda.ts')}; export { LAKON } from ${JSON.stringify(process.cwd() + '/src/game/lakon.ts')}; export { SEMUA_PEMBELI } from ${JSON.stringify(process.cwd() + '/src/game/lakonHari2.ts')}; export { depanToples, ketahuan, segenggam } from ${JSON.stringify(process.cwd() + '/src/game/lakonHari4.ts')}; export { SEMUA_MALAM } from ${JSON.stringify(process.cwd() + '/src/game/lakonMalam.ts')}; export { cariRute, lewatKering, terpotong } from ${JSON.stringify(process.cwd() + '/src/game/rute.ts')}; export { RUMAH, rutePindah } from ${JSON.stringify(process.cwd() + '/src/game/pindah.ts')}; export { LETAK, SEHARI_HARI } from ${JSON.stringify(process.cwd() + '/src/game/tokoh.ts')}; export { inGutter, tertutup, walkHeight } from ${JSON.stringify(process.cwd() + '/src/world/layout.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/core/simpan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/aku.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/timbangan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/kabar.ts')}; export { bagian, sampaiKe } from ${JSON.stringify(process.cwd() + '/src/dev/lompat.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/hari.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/dev/contoh.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/warga.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/kenalan.ts')}; export { TETANGGA, depan } from ${JSON.stringify(process.cwd() + '/src/game/tetanggaTempat.ts')}; export { HOUSES, RUMAH_PASAR } from ${JSON.stringify(process.cwd() + '/src/world/layout.ts')};` : null) }] });
 const M = await import('data:text/javascript;base64,' + Buffer.from(output[0].code).toString('base64'));
 const uji = (nama, fn) => { try { fn(); console.log('  ok    ' + nama); } catch (e) { console.error(`  GAGAL ${nama}\n        ${e.message}`); process.exitCode = 1; } };
 const letak = { x: 0, z: 0, yaw: 0 };
@@ -169,6 +169,31 @@ uji('versi 3 pulang pergi', () => {
   const s = { ...M.newState(), misi: { anakKota: 'tendang' }, tamat: { turunBus: 1 }, goals: 2, lacak: 'anakKota', buku: { 1: 'Capek.' }, bab: 'liburan', timbangan: -100, timbanganPenentuan: -40, penentuan: 'ikut', pilih: { 'a.b': 'c' }, hariIni: ['sapa'], izin: true, terlambat: 2, kabar: [{ apa: 'markas', arah: 'geng', hari: 4, jam: 15, saksi: true, tahu: ['Warga 2'] }], ajar: { jalan: 1, 'e:Sapa': 2 } };
   assert.ok(M.simpan(1, kaleng(s))); assert.deepEqual(M.buka(1).data.s, s);
 });
+uji('ikan dari kaleng lama jadi ikan sedang, dan isi tas yang ngawur dibuang', () => {
+  M.simpan(1, kaleng({ ...M.newState(), ikan: 3 })); assert.equal(M.buka(1).data.s.ikan, 'sss');
+  M.simpan(1, kaleng({ ...M.newState(), ikan: 'kXB', bekal: [{ n: 'bakso', sisa: 1 }, { n: 'cilok', sisa: 0.5 }, null] })); const s = M.buka(1).data.s; assert.equal(s.ikan, 'kB'); assert.deepEqual(s.bekal, [{ n: 'cilok', sisa: 0.5 }]);
+});
+uji('tas: enam kotak, dan barang titipan tidak ikut dihitung', () => {
+  const s = M.newState(); assert.equal(M.terpakai(s), 0); s.garam = true; assert.equal(M.terpakai(s), 0);
+  for (let i = 0; i < 30; i++) { assert.ok(M.muat(s, 'ikan')); s.ikan += 's'; } assert.equal(M.terpakai(s), 6); assert.ok(!M.muat(s, 'ikan')); assert.ok(!M.muat(s, 'yuyu')); assert.ok(!M.muat(s, 'bekal'));
+  s.ikan = s.ikan.slice(1); assert.ok(M.muat(s, 'ikan')); assert.ok(!M.muat(s, 'yuyu'));
+});
+uji('jagung dan senter: tersimpan, jagung sepuluh genggam sekotak, dan kaleng lama tetap terbuka', () => {
+  const s = { ...M.newState(), jagung: 10, senter: true }; assert.equal(M.terpakai(s), 1); s.ikan = 's'.repeat(25); assert.ok(!M.muat(s, 'jagung')); s.jagung = 9; assert.ok(M.muat(s, 'jagung'));
+  M.keluarkan(s, M.isiTas(s, null, false).find((b) => b.id === 'jagung')); assert.equal(s.jagung, 8); assert.ok(M.isiTas(s, null, false).some((b) => b.id === 'senter'));
+  M.simpan(1, kaleng(s)); assert.equal(M.buka(1).data.s.jagung, 8); assert.equal(M.buka(1).data.s.senter, true); const { jagung, senter, ...lama } = s; M.simpan(1, kaleng(lama)); const b = M.buka(1).data.s; assert.equal(b.jagung, 0); assert.equal(b.senter, false);
+});
+uji('Roda Mainan: yang belum dimiliki kosong, yang tidak cocok ada alasannya, dan arahnya tetap', () => {
+  const luar = { dalam: false, sepeda: false, makan: false }, s = M.newState(); s.hour = 12; assert.deepEqual(M.isiRoda(s, luar).map((q) => q?.id ?? null), ['kosong', null, null, null, null, null, null, null]); assert.ok(!M.adaMainan(s));
+  s.kelereng = 5; assert.ok(!M.punya(s, 'kelereng')); s.tamat.temanPertama = 3; s.jagung = 2; s.senter = true; assert.ok(M.adaMainan(s)); const isi = M.isiRoda(s, luar); assert.deepEqual(isi.map((q) => q?.id ?? null).slice(0, 5), ['kosong', 'kelereng', 'jagung', 'senter', null]);
+  assert.equal(isi[1].alasan, null); assert.equal(isi[2].jumlah, 2); assert.ok(isi[3].alasan); s.hour = 19; assert.equal(M.alasan(s, 'senter', luar), null); assert.ok(M.alasan(s, 'jagung', { ...luar, dalam: true })); for (const n of ['kelereng', 'jagung', 'senter']) assert.ok(M.alasan(s, n, { ...luar, sepeda: true }));
+  assert.equal(M.ditunjuk(3, 3), -1); assert.deepEqual([[0, -60], [60, -60], [60, 0], [60, 60], [0, 60], [-60, 0]].map(([x, y]) => M.ditunjuk(x, y)), [0, 1, 2, 3, 4, 6]);
+});
+uji('ikan: lima ekor pertama harga penuh, yang bermalam separuh, dan lapaknya mulai lagi besoknya', () => {
+  const s = M.newState(); s.ikan = 'ksbsb'; assert.equal(M.hargaIkan(s).total, 1300); s.ikan += 'k'; assert.equal(M.hargaIkan(s).total, 1250 + 100); assert.ok(M.hargaIkan(s).penuh);
+  assert.equal(M.jualIkan(s), 1350); assert.equal(s.ikan, ''); s.ikan = 'b'; assert.equal(M.hargaIkan(s).total, 50); M.bermalam(s); assert.equal(s.ikan, 'B'); assert.equal(M.hargaIkan(s).total, 200); assert.ok(M.hargaIkan(s).basi);
+});
+uji('mengeluarkan ikan mendahulukan yang sudah bermalam', () => { const s = { ...M.newState(), ikan: 'sBk' }; M.keluarkan(s, M.isiTas(s, null, false).find((b) => b.id === 'ikan')); assert.equal(s.ikan, 'sk'); });
 uji('angka di luar batas dianggap rusak', () => { for (const x of [{ timbangan: -101 }, { timbangan: 101 }, { money: -1 }, { izin: 1 }]) { M.simpan(1, kaleng({ ...M.newState(), ...x })); assert.equal(M.buka(1).jenis, 'rusak', JSON.stringify(x)); } });
 uji('tokoh pemain: simpan, kaleng lama, dan isian ngawur', () => {
   const s = M.newState(); s.aku = { ...M.BAWAAN_AKU.perempuan, rambut: 'kribo', aksesori: 'kacamata' };
@@ -181,5 +206,63 @@ uji('tokoh pemain: simpan, kaleng lama, dan isian ngawur', () => {
 uji('langkah yang sudah dihapus mengulang misinya', () => { M.simpan(1, kaleng({ ...M.newState(), misi: { turunBus: 'ngawur', hantu: 'x' } })); assert.deepEqual(M.buka(1).data.s.misi, { turunBus: 'ojek' }); });
 uji('isi rusak dan versi masa depan ditandai', () => {
   for (const t of ['{', '{"versi":3}', JSON.stringify({ versi: 99 }), JSON.stringify({ versi: 3, ...kaleng({ ...M.newState(), misi: 5 }) })]) { isi.set('bocil.kaleng.1', t); assert.equal(M.buka(1).jenis, 'rusak', t); }
+});
+console.log('Perut dan tenaga:');
+const gerak = (o = {}) => ({ lari: false, sepeda: false, air: false, jalan: false, duduk: false, teduh: false, aman: false, misi: false, ...o });
+const detik = (s, g, sampai, batas = 90) => { let t = 0; while (!sampai(s) && t < batas) { M.pakaiTenaga(s, 0.05, g); t += 0.05; } return t; }, dekatDgn = (a, b, e = 0.3) => assert.ok(Math.abs(a - b) < e, `${a} bukan ${b}`);
+uji('lari 25 detik, pulih 12 detik, duduk dua kali lebih cepat', () => {
+  const s = M.newState(); dekatDgn(detik(s, gerak({ lari: true }), (q) => q.lelah), 25); dekatDgn(detik(s, gerak(), (q) => !q.lelah), 3); assert.ok(s.tenaga >= M.BOLEH_LARI); s.tenaga = 0; dekatDgn(detik(s, gerak({ jalan: true }), (q) => q.tenaga >= 1), 12);
+  s.tenaga = 0; dekatDgn(detik(s, gerak({ duduk: true }), (q) => q.tenaga >= 1), 6); s.tenaga = 0; s.perut = 0; dekatDgn(detik(s, gerak(), (q) => q.tenaga >= 1), 24);
+  Object.assign(s, M.newState(), { hour: 12 }); dekatDgn(detik(s, gerak({ lari: true }), (q) => q.lelah), 20); Object.assign(s, M.newState(), { hour: 12 }); M.telan(s, 'esLilin', 1); dekatDgn(detik(s, gerak({ lari: true }), (q) => q.lelah), 25); assert.ok(!M.kepanasan({ hour: 12, minum: false }, true));
+});
+uji('cutscene tidak memakai tenaga, dan permainan misi tidak bisa menghabiskannya', () => {
+  const s = M.newState(); detik(s, gerak({ lari: true, aman: true }), () => false, 40); assert.equal(s.tenaga, 1); detik(s, gerak({ lari: true, misi: true }), () => false, 60); assert.equal(s.lelah, false); assert.ok(s.tenaga >= M.LANTAI);
+  s.tenaga = 0; s.lelah = true; M.pakaiTenaga(s, 0.05, gerak({ lari: true, misi: true })); assert.equal(s.lelah, false);
+});
+uji('perut habis dalam satu hari bermain, dan tidur mengisinya lagi', () => {
+  const s = M.newState(); let n = 0; for (let i = 0; i < 40 && s.perut > 0; i++) { n += +M.lapar(s, 0.5); } assert.equal(n, 1); assert.equal(M.lapar(s, 1), false); assert.equal(s.perut, 0);
+  Object.assign(s, { tenaga: 0, lelah: true, minum: true, makan: 'sasima', tamat: { turunBus: 1 }, misi: {} }); assert.ok(M.akhiriHari(s).maju); assert.deepEqual([s.perut, s.tenaga, s.lelah, s.minum, s.makan], [1, 1, false, false, '']);
+});
+uji('makan hanya di jamnya, dan sekali setiap waktu makan', () => {
+  const s = M.newState(), pada = (h) => { s.hour = h; return M.waktuMakan(s); }; assert.deepEqual([6.4, 6.5, 7.9, 8, 11.4, 11.5, 13.4, 13.5, 17.9, 18, 19.9, 20].map(pada), [null, 'sarapan', 'sarapan', null, null, 'siang', 'siang', null, null, 'malam', 'malam', null]);
+  s.hariIni.push('pulangTelat'); assert.equal(pada(20.9), 'malam'); assert.equal(pada(21), null); s.perut = s.tenaga = 0.1; M.habiskan(s, 'malam'); assert.equal(pada(19), null); assert.deepEqual([s.perut, s.tenaga], [1, 1]); assert.equal(pada(12), 'siang');
+  s.hour = 6.6; assert.ok(M.bersamaMbah(s, 'sarapan')); s.hour = 7.2; assert.ok(!M.bersamaMbah(s, 'sarapan')); assert.ok(!M.bersamaMbah(s, 'siang')); assert.ok(M.bersamaMbah(s, 'malam'));
+});
+uji('perut dan tenaga ikut tersimpan, dan simpanan lama mulai penuh', () => {
+  const s = { ...M.newState(), perut: 0.4, tenaga: 0.3, lelah: true, minum: true, makan: 'sa' }; M.simpan(1, kaleng(s)); const b = M.buka(1).data.s; assert.deepEqual([b.perut, b.tenaga, b.lelah, b.minum, b.makan], [0.4, 0.3, true, true, 'sa']);
+  const { perut, tenaga, lelah, minum, makan, ...lama } = M.newState(); M.simpan(1, kaleng(lama)); const c = M.buka(1).data.s; assert.deepEqual([c.perut, c.tenaga, c.lelah], [1, 1, false]);
+});
+console.log('Warga:');
+uji('setiap rumah di peta punya pemilik atau ditandai kosong', () => {
+  assert.deepEqual(M.HUNIAN.map((h) => h.no), [...M.HOUSES.keys(), ...M.RUMAH_PASAR.map((_, i) => `K${i + 1}`)]); assert.deepEqual(M.HUNIAN.filter((h) => h.kosong).map((h) => h.no), [21]);
+  for (const h of M.HUNIAN) { assert.equal(!h.isi.length, !!h.kosong, `rumah ${h.no}`); assert.ok(h.letak && !/\d/.test(h.letak), `rumah ${h.no}: letaknya memakai nomor`); }
+});
+uji('tidak ada nama atau panggilan yang sama', () => { for (const k of ['nama', 'panggilan']) { const n = M.SEMUA_WARGA.map((o) => o[k]); assert.deepEqual(n.filter((q, i) => n.indexOf(q) !== i), []); } });
+uji('setiap penjaga dan pedagang punya rumah dan jam', () => {
+  const luar = new Set(M.LUAR_PETA.map((o) => o.nama)); for (const p of M.PENJAGA) { assert.equal(p.siapa.length > 0, p.jam.length > 0, p.tempat); for (const [a, b] of p.jam) assert.ok(a < b, p.tempat); for (const n of p.siapa) { assert.equal(M.orangDari(n)?.nama, n, `${p.tempat}: ${n} tidak dikenal`); assert.ok(M.rumahDari(n) || luar.has(n), `${n} tidak punya rumah`); } }
+  const penjual = [...readFileSync('src/game/jajan.ts', 'utf8').matchAll(/penjual: '([^']+)'/g)].map((q) => q[1]); assert.equal(penjual.length, 7); for (const n of [...penjual, 'Mas Penjual']) assert.ok(M.PENJAGA.some((p) => p.siapa.includes(M.orangDari(n)?.nama)), `${n} tidak menjaga apa pun`);
+});
+uji('rumah tujuh warga lama dan tokoh cerita cocok', () => {
+  assert.deepEqual(M.TETANGGA.map((t) => t.nama), M.TETANGGA_LAMA.map(([k]) => k)); M.TETANGGA.forEach((t, i) => { assert.equal(M.rumahDari(`Warga ${i}`).no, t.rumah, t.nama); assert.equal(M.orangDari(`Warga ${i}`).nama, M.TETANGGA_LAMA[i][1]); assert.equal(t.sapa, M.orangDari(`Warga ${i}`).peran); });
+  for (const [t, p] of Object.entries(M.RUMAH)) assert.deepEqual(M.depan(M.rumahDari(t).no), p, t); for (const t of M.TOKOH) assert.equal(M.orangDari(t)?.panggilan, t); assert.equal(M.rumahDari('Mbah').no, 0); assert.equal(M.rumahDari('Mas Yanto').no, 38);
+});
+uji('watak: semua punya, keluarga tidak seragam, pemarah paling banyak seperlima', () => {
+  for (const o of M.SEMUA_WARGA) { assert.ok(M.WATAK.includes(o.watak) && o.ciri, o.nama); assert.equal(M.watakDari(o.nama), o.watak); if (o.umur < 4) assert.ok(['pendiam', 'ramah'].includes(o.watak), o.nama); }
+  for (const h of M.HUNIAN) if (h.isi.length > 2) assert.ok(new Set(h.isi.map((o) => o.watak)).size > 1, `rumah ${h.no} seragam`); assert.ok(M.SEMUA_WARGA.filter((o) => o.watak === 'pemarah').length <= M.SEMUA_WARGA.length / 5); assert.equal(new Set(M.SEMUA_WARGA.map((o) => o.watak)).size, M.WATAK.length);
+  assert.equal(M.watakDari('Warga 2'), 'ramah'); assert.notEqual(M.watakDari('Bu Tejo'), M.watakDari('Rangga'));
+});
+uji('orang tua Rangga tidak bocor sebelum misinya', () => {
+  const s = main('kembalikan', 'ambil').s; s.celaka = 1; s.kenal = M.SEMUA_WARGA.map((o) => o.nama); M.kenalan(s, 'Bu Tejo'); // semua orang sudah disapa pun, keduanya tetap tersembunyi
+  const lihat = () => JSON.stringify([M.wargaDikenal(s), M.HUNIAN.map((h) => M.penghuni(s, h.no)), ...['Tejo', 'Bu Tejo'].map((n) => [M.cariWarga(s, n), M.kenal(s, n), M.sebutan(s, n === 'Tejo' ? 'Pak Tejo' : n)])]);
+  const awal = lihat().replaceAll('"Pak Tejo"', ''); assert.equal(M.sebutan(s, 'Tejo'), 'Warga'); assert.equal(M.sebutan(s, 'Bu Tejo'), 'Ibu tukang cuci'); assert.equal(M.labelSapa(s, 'Bu Tejo'), 'Sapa'); assert.doesNotMatch(awal, /Tejo|Kalimantan/); assert.doesNotMatch(M.orangDari('Bu Tejo').ciri + M.orangDari('Bu Tejo').kerja + M.orangDari('Bu Tejo').samaran, /Rangga|anak|merantau/);
+  assert.deepEqual(M.penghuni(s, 15).map((q) => q.nama), ['belum tahu', 'belum tahu', 'Rangga']); const rangga = () => M.wargaDikenal(s).find((q) => q.id === 'Rangga').keluarga.map((q) => [q.hubungan, q.nama]);
+  assert.deepEqual(rangga(), [['Bapak', 'belum tahu'], ['Ibu', 'belum tahu']]); s.tamat[M.PEMBUKA.buTejo] = 7; assert.deepEqual(rangga(), [['Bapak', 'belum tahu'], ['Ibu', 'Bu Tejo']]); s.tamat[M.PEMBUKA.tejo] = 8; assert.deepEqual(rangga()[0], ['Bapak', 'Pak Tejo']);
+});
+uji('kenalan: tombol dan nama berubah sesudah disapa, atau lewat cerita', () => {
+  const s = M.awalCerita(), nama = () => M.wargaDikenal(s).map((q) => q.nama); assert.deepEqual(nama(), ['Mbah']); assert.deepEqual(M.TETANGGA.map((_, i) => M.labelSapa(s, `Warga ${i}`)), Array(7).fill('Sapa')); assert.equal(M.sebutan(s, 'Warga 2'), 'Warga'); assert.equal(M.sebutan(s, 'Mas Penjual'), 'Mas Penjual'); assert.equal(M.sebutan(s, 'Pak De'), 'Pak De');
+  for (const k of ['Warga 1', 'Warga 1', 'Warga 0', 'Pak De', 'Mas Penjual']) M.kenalan(s, k); assert.deepEqual(s.kenal, ['Slamet', 'Aldi', 'Parman', 'Jaya']); assert.deepEqual(['Warga 0', 'Warga 1', 'Warga 2'].map((k) => M.labelSapa(s, k)), ['Sapa Aldi', 'Sapa Pak Slamet', 'Sapa']); assert.equal(M.sebutan(s, 'Pak De'), 'Pak De Parman'); assert.equal(M.sebutan(s, 'Mas Penjual'), 'Mas Jaya');
+  assert.deepEqual(M.wargaDikenal(s).find((q) => q.id === 'Slamet').keluarga, [{ hubungan: 'Istri', nama: 'belum tahu', kenal: false }, { hubungan: 'Anak', nama: 'belum tahu', kenal: false }]);
+  assert.ok(M.simpan(1, kaleng(s))); assert.deepEqual(M.buka(1).data.s.kenal, s.kenal); const { kenal, ...lama } = main('kembalikan', 'ambil').s; M.simpan(1, kaleng(lama)); const b = M.buka(1).data.s; assert.deepEqual(b.kenal, []); assert.equal(M.labelSapa(b, 'Warga 2'), 'Sapa Bu Narti'); assert.equal(M.labelSapa(b, 'Warga 5'), 'Sapa');
+  for (const q of M.wargaDikenal({ ...b, kenal: M.SEMUA_WARGA.map((o) => o.nama) })) { assert.ok(q.rumah && /^[^.]+[^]*\.$/.test(q.catatan), q.nama); for (const k of q.keluarga) assert.notEqual(k.hubungan, 'Keluarga', `${q.nama}: ${k.nama}`); }
 });
 console.log(process.exitCode ? '\nAda yang gagal.' : '\nMisi dan simpanan lolos pemeriksaan.');

@@ -17,6 +17,7 @@ export const WARGA = {
   anakKecil: { skin: SK[0], hair: HITAM, shirt: 0x9fcf6a, pants: 0x8a5a3c, style: 'pendek', feet: 0xb5402f, size: 0.8, face: { mood: 'senang' } },
   ibu: { skin: SK[1], hair: COKELAT, shirt: 0xe39aa8, pants: 0x8a4f66, style: 'kerudung', skirt: true, adult: true, veil: 0xf0c3c0, skirtPrint: 'batik', skirtColor: 0xe6b9a0, feet: 0x7a4f3a, size: 0.97, face: wanita },
   pakrt: { skin: SK[2], hair: 0x8d8a8c, shirt: 0xefe2c4, pants: 0x5d4a40, style: 'cepak', adult: true, extras: [{ part: 'peci', color: 0x2c2a30 }], print: 'batik', printColor: 0x9a6a3c, feet: 0x5a3b2c, face: bapak },
+  ikan: { skin: SK[2], hair: HITAM, shirt: 0x5f7f96, pants: 0x3c4260, style: 'cepak', adult: true, print: 'garis', printColor: 0xdfe9ee, feet: 0x3a3030, size: 1.02, face: { moustache: true, mood: 'senang' } },
   toko: { skin: SK[0], hair: HITAM, shirt: 0x3a74b8, pants: 0x3c4260, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0xd8483a, second: 0xb03428 }], feet: 0x3a3030 },
   kiper: { skin: SK[2], hair: HITAM, shirt: 0x4fa362, pants: 0x3a4366, style: 'cepak', print: 'nomor', printColor: 0xf7f0dc, feet: 0x3a3a44 },
   anakRental: { skin: SK[1], hair: COKELAT, shirt: 0x5fae74, pants: 0x4a5a86, style: 'pendek', print: 'garis', printColor: 0xe9f0d2, feet: 0x3d63a6 },

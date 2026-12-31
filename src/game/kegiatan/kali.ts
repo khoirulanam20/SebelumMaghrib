@@ -9,7 +9,8 @@ import { turunDuduk } from '../mainan';
 import { AIR, HADAP_KALI, Pancing } from '../mancing';
 import { sedang } from '../misi';
 import { Pemeran } from '../pemeran';
-import { MENIT_PER_DETIK, MUAT } from '../state';
+import { MENIT_PER_DETIK } from '../state';
+import { SEKOTAK, muat, ukuranIkan } from '../tas';
 import { bersihkan, rakit, silinder } from './benda';
 import type { Buat, Kegiatan } from './jenis';
 import { tangkap, tangkapan } from './tangkap';
@@ -121,12 +122,12 @@ export const pancing: Buat = (d, usai) => {
       o.position.copy(pelampung.position); o.position.y -= 0.14; if (fase === 'dapat') o.rotation.set(-1.35 + Math.sin(t * 22) * 0.35, 0.4, 0, 'YXZ'); else o.rotation.set(0.15, t * 1.4, Math.sin(t * 5) * 0.2 * (1 - k * 0.7), 'YXZ');
       if (fase === 'bekas') { if (t - dt < 0.9 && t >= 0.9) { rasa('malu', 1.8); h.toast(bekas!.kata, 2.4); } if (t > sampai) { bersihkan(bekas!.m); bekas = null; d.temanMancing.tengok = false; pasang(); } return; }
       if (t <= sampai) return;
-      if (misi) { d.s.ikan = Math.min(MUAT.ikan, d.s.ikan + 1); sfx.coin(); return usai(); } // ikan pertama: sisanya cutscene
+      if (misi) { if (muat(d.s, 'ikan')) d.s.ikan += ukuranIkan(besar); sfx.coin(); return usai(); } // ikan pertama: sisanya cutscene
       petunjuk(false); ikan.visible = false; alat.taruh(S.x - 0.35, S.z + 0.5); // jorannya diletakkan, ikannya diambil dengan tangan
       simpan = tangkap(d, () => { // satu lagi, selama plastiknya masih muat
-        simpan!.tutup(); simpan = null; d.temanMancing.tengok = false; if (d.s.ikan < MUAT.ikan) return pasang();
-        h.toast(`Plastik ikannya penuh, isinya sudah ${MUAT.ikan}. Jual dulu ke Mbah di warung.`, 3.4); pulang();
-      }, { jenis: 'ikan', di: ikan.position.clone(), besar, isi: d.s.ikan, kail: true, dapat: () => { d.s.ikan++; sfx.coin(); } });
+        simpan!.tutup(); simpan = null; d.temanMancing.tengok = false; if (muat(d.s, 'ikan')) return pasang();
+        h.toast('Tasnya penuh. Ikannya bisa dijual di los ikan pasar.', 3.4); pulang();
+      }, { jenis: 'ikan', di: ikan.position.clone(), besar, isi: d.s.ikan.length % SEKOTAK.ikan, kail: true, dapat: () => { d.s.ikan += ukuranIkan(besar); sfx.coin(); } });
     },
     akhir(dt) {
       if (simpan) return simpan.akhir?.(dt); if (!diAir()) return siap(dt);

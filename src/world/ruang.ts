@@ -62,6 +62,7 @@ function label(teks: string, w: number, h: number, bg: string, fg: string) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, color: 0xd8d8d8 }));
 }
 
+const TUDUNG = { u: 1.65, v: -2.65, r: 0.33, y: 1.0245, h: 0.25 };
 interface Bagian { root: THREE.Group; sisi: Sisi; isi: boolean }
 const LATAR = new THREE.Color(0x2a1c14), SIANG = new THREE.Color(0xfff4de), LANGIT_SIANG = new THREE.Color(0xfffaf0), LANTAI = new THREE.Color(0xc9ab84), LANGIT_MALAM = new THREE.Color(0xffd3a0), LANTAI_MALAM = new THREE.Color(0x8a6a4c);
 
@@ -70,7 +71,8 @@ const LATAR = new THREE.Color(0x2a1c14), SIANG = new THREE.Color(0xfff4de), LANG
  * selama di dalam, kamera hanya melihat layer ruangan, jadi dunia luar beserta matahari dan bayangannya tidak ikut dihitung.
  */
 export class Ruang {
-  aktif: NamaRuang | null = null;
+  aktif: NamaRuang | null = null; /** Perabot tidak disembunyikan walau kameranya dekat, untuk adegan di meja makan. */ utuh = false;
+  /** Tudung saji di meja makan rumah Mbah, dengan titik nol di tengah alasnya. */ tudung: THREE.Mesh | null = null;
   private akar = new THREE.Group(); private hemi = new THREE.HemisphereLight(0xffffff, 0xc9ab84, 1.6); private lampu = new THREE.DirectionalLight(0xffffff, 1.5);
   private bagian: Record<NamaRuang, Bagian[]>; private collider: Record<NamaRuang, Collider[]>; private latar: THREE.Scene['background'] = null; private sandal: THREE.Object3D | undefined;
 
@@ -78,7 +80,7 @@ export class Ruang {
     this.collider = { rumah: colliderRuang('rumah'), musala: colliderRuang('musala'), puskesmas: colliderRuang('puskesmas') };
     for (const n of ['rumah', 'musala'] as const) for (const { atas, ...c } of this.collider[n]) if (atas !== undefined) TEMPAT_DUDUK.push({ x: c.x, z: c.z, rot: c.rot, hw: c.hw, hd: c.hd, atas, depan: c.hd, sandar: false, ruang: n });
     this.bagian = { rumah: this.susun('rumah', ['inti', 'utara', 'selatan', 'barat', 'timur', 'sekat', 'langit']), musala: this.susun('musala', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']), puskesmas: this.susun('puskesmas', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']) };
-    const l = this.lampu, k = l.shadow; l.castShadow = true; k.mapSize.set(1024, 1024); k.bias = -0.0008; k.normalBias = 0.03; k.radius = 3;
+    this.tudung = this.pisah('rumah', 'utara', TUDUNG); const l = this.lampu, k = l.shadow; l.castShadow = true; k.mapSize.set(1024, 1024); k.bias = -0.0008; k.normalBias = 0.03; k.radius = 3;
     Object.assign(k.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 0.5, far: 20 }); k.camera.layers.set(LAYER_BAYANGAN_RUANG);
     for (const o of [this.akar, this.hemi, l, l.target]) o.layers.set(LAYER_RUANG);
     this.akar.add(this.hemi, l, l.target); this.akar.visible = false; scene.add(this.akar);
@@ -105,6 +107,19 @@ export class Ruang {
     return out;
   }
 
+  /** Pisahkan benda yang menyatu dengan perabot: segitiga di dalam tabung `t` menjadi mesh sendiri. */
+  private pisah(n: NamaRuang, sisi: Sisi, t: typeof TUDUNG): THREE.Mesh | null {
+    const g = this.bagian[n].find((b) => b.sisi === sisi && b.isi)?.root; if (!g) return null; g.updateMatrixWorld(true); const balik = g.matrixWorld.clone().invert(), daftar: THREE.Mesh[] = []; g.traverse((o) => { if ((o as THREE.Mesh).isMesh) daftar.push(o as THREE.Mesh); });
+    for (const m of daftar) {
+      const a = m.geometry.attributes, M = balik.clone().multiply(m.matrixWorld), v = new THREE.Vector3(), i = m.geometry.index?.array ?? Array.from({ length: a.position.count }, (_, q) => q), diam: number[] = [], ikut: number[] = [];
+      const dalam = (q: number) => { v.fromBufferAttribute(a.position, q).applyMatrix4(M); return v.y > t.y && v.y < t.y + t.h && Math.hypot(v.x - t.u, v.z - t.v) < t.r; };
+      for (let q = 0; q < i.length; q += 3) (dalam(i[q]) && dalam(i[q + 1]) && dalam(i[q + 2]) ? ikut : diam).push(i[q], i[q + 1], i[q + 2]); if (!ikut.length) continue;
+      const sisa = new THREE.BufferGeometry(), baru = new THREE.BufferGeometry(); for (const k of Object.keys(a)) { sisa.setAttribute(k, a[k]); const w = a[k], isi = new Float32Array(ikut.length * w.itemSize); ikut.forEach((q, j) => { for (let c = 0; c < w.itemSize; c++) isi[j * w.itemSize + c] = w.getComponent(q, c); }); baru.setAttribute(k, new THREE.BufferAttribute(isi, w.itemSize)); }
+      sisa.setIndex(diam); m.geometry = sisa; baru.applyMatrix4(M).translate(-t.u, -t.y, -t.v); const o = new THREE.Mesh(baru, m.material); o.position.set(t.u, t.y, t.v).applyMatrix4(g.matrixWorld); o.rotation.y = DENAH[n].tapak.rot; o.castShadow = o.receiveShadow = true; o.layers.set(LAYER_RUANG); o.layers.enable(LAYER_BAYANGAN_RUANG); this.akar.add(o); return o;
+    }
+    return null;
+  }
+
   masuk(n: NamaRuang) {
     if (!this.aktif) this.latar = this.scene.background;
     this.aktif = n; pakaiCollider(this.collider[n]); this.camera.layers.set(LAYER_RUANG); this.scene.background = LATAR; this.akar.visible = true; if (this.sandal) this.sandal.visible = false; // sandal dilepas di depan pintu
@@ -129,6 +144,6 @@ export class Ruang {
     /** Seberapa jauh kamera di dalam sisi itu; negatif berarti di baliknya. */
     const jarak: Record<Sisi, number> = { inti: 9, utara: k.v - q.B, selatan: q.D - k.v, barat: k.u + q.X, timur: q.X - k.u, langit: q.atas - y, sekat: q.sekat === undefined ? 9 : (k.u - q.sekat) * Math.sign(p.u - q.sekat || 1) };
     // perabot menonjol dari dindingnya, jadi disembunyikan sebelum kamera masuk ke dalamnya
-    for (const b of this.bagian[n]) b.root.visible = jarak[b.sisi] > (b.isi ? 0.65 : 0.15);
+    for (const b of this.bagian[n]) b.root.visible = jarak[b.sisi] > (b.isi && !this.utuh ? 0.65 : this.utuh ? 0.02 : 0.15);
   }
 }

@@ -21,6 +21,12 @@ export class Senter {
     this.bulat = new THREE.Mesh(pudar(new THREE.RingGeometry(0.001, 1.6, 32, 8).rotateX(-Math.PI / 2), (x, _y, z) => 1 - (Math.hypot(x, z) / 1.6) ** 2).scale(1, 1, 1.5), terang(0.45)); this.bulat.position.set(-0.2, 0.05, 4.6);
     const badan = rakit([[silinder(0.022, 0.03, 0.2, 0, 0, 0, 10).rotateX(Math.PI / 2), 0x9aa3a8]]); badan.position.set(-0.2, 0.95, 0.28); this.badan = badan; this.g.add(berkas, this.bulat, badan); this.g.visible = false; scene.add(this.g);
   }
+  padam() { this.g.visible = false; }
+  /** Dipegang Farel: badannya tepat di genggamannya, dan cahayanya jatuh di depan kakinya. */
+  tangan(di: THREE.Vector3, yaw: number, nyala: boolean) {
+    const s = Math.sin(yaw), c = Math.cos(yaw), b = this.badan.position, g = this.g; g.visible = true; g.rotation.y = yaw; g.position.set(di.x - b.x * c - b.z * s, di.y - b.y, di.z + b.x * s - b.z * c);
+    this.berkas.visible = this.bulat.visible = nyala; const l = 3.9, x = g.position.x + b.x * c + l * s, z = g.position.z - b.x * s + l * c; this.bulat.position.set(b.x, Math.max(...[-1.1, 0, 1.1].map((q) => walkHeight(x + q * s, z + q * c))) - g.position.y + 0.05, l);
+  }
   /** `nyala` false = padam. `tunduk` = disorotkan ke tanah, supaya tidak mengenai wajah orang di depannya. */
   update(nyala: boolean, x: number, z: number, yaw: number, t: number, tunduk: boolean) {
     this.g.visible = nyala; if (!nyala) return;

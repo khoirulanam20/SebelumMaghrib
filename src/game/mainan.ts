@@ -173,7 +173,7 @@ export class Mainan {
   // ---------- bangku ----------
   /** Titik duduk di bangku, arah hadapnya, dan tempat berdiri di depannya. Null kalau di depannya tidak ada tempat. */
   private siapDuduk(q: TempatDuduk, u: number, v: number) {
-    const diAtas = this.p.pos.y > q.atas - 0.1, f = q.sandar || (diAtas ? Math.cos(this.p.yaw - q.rot) >= 0 : v >= 0) ? 1 : -1, x = jepit(u, -Math.max(0, q.hw - 0.27), Math.max(0, q.hw - 0.27));
+    const diAtas = this.p.pos.y > q.atas - 0.1, f = q.sandar || (diAtas ? Math.cos(this.p.yaw - q.rot) >= 0 : v >= 0) ? 1 : -1, batas = Math.max(0, q.hw - 0.27), sisi = q.hw > 0.6 && q.hw < 1 ? Math.min(batas, 0.4) : 0, x = jepit(Math.abs(u) < sisi ? (u < 0 ? -sisi : sisi) : u, -batas, batas); // bangku untuk berdua: di salah satu sisinya, supaya ada tempat untuk teman
     const tepi = diTapak(q, x, f * q.depan), berdiri = diTapak(q, x, f * (q.depan + 0.17)), c = { ...berdiri }; if (resolveCircle(c, 0.1) && Math.hypot(c.x - berdiri.x, c.z - berdiri.z) > 0.03) return null;
     return { tepi, berdiri, yaw: wrap(q.rot + (f < 0 ? Math.PI : 0)), diAtas };
   }
