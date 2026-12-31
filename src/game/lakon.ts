@@ -9,7 +9,7 @@ import { HARI5_SEPEDA } from './lakonHari5Sepeda';
 import { HARI5_YANTO } from './lakonHari5Yanto';
 import { HARI6 } from './lakonHari6';
 import { HARI7 } from './lakonHari7';
-import type { Lakon, P3 } from './sutradara';
+import type { Babak, Lakon, P3 } from './sutradara';
 import { LETAK } from './tokoh';
 
 // Cutscene yang mengalir sendiri. Diputar oleh Sutradara.
@@ -78,8 +78,11 @@ export const LAKON: Record<string, Lakon> = {
         isyarat: [{ siapa: 'Farel', bawa: 'gimbot', klip: 'mainGimbot', mood: 'sedih' }, { siapa: 'Mbah', klip: 'tunjuk' }, { t: 1.9, siapa: 'Mbah', klip: 'bicaraC', mood: 'senang' }, { t: 3.4, siapa: 'Farel', bawa: null, klip: null, lihat: 'Mbah', mood: 'biasa' }] },
       { siapa: 'Mbah', teks: 'Tolong antar garam ini ke Pak RT, ya. Orangnya lagi di balai desa.', kamera: { dari: b3(0.35, 1.05, 1.75), ke: b3(0.38, 1.05, 1.6), lihat: b3(0.3, 0.92, 0), fov: 42, lama: 4.6 },
         isyarat: [{ siapa: 'Mbah', bawa: 'garam', klip: 'beri' }, { t: 0.5, siapa: 'Farel', klip: 'terima', sambut: { dari: 'Mbah', sisi: 'R' } }, { t: 1.35, siapa: 'Farel', bawa: 'garam' }, { t: 1.35, siapa: 'Mbah', bawa: null }, { t: 1.7, siapa: 'Mbah', klip: null }, { t: 2.3, siapa: 'Mbah', klip: 'tunjuk' }, { t: 2.6, siapa: 'Farel', lihat: naik3(RT, 1.2) }] },
+      // Farel langsung mau lari, jadi Mbah menyuruhnya pelan-pelan
+      { siapa: 'Mbah', teks: 'Jangan kelamaan, ya. Bu RT sudah nunggu, mau masak.', jeda: 0.35, kamera: { dari: b3(1.05, 1.2, 1.55), ke: b3(0.95, 1.2, 1.42), lihat: b3(0.16, 1.05, 0), fov: 39, lama: 4.8 },
+        isyarat: [{ siapa: 'Farel', lihat: 'Mbah', klip: null }, { t: 0.2, siapa: 'Mbah', klip: 'bicaraC', lihat: 'Farel' }, { t: 3.6, siapa: 'Farel', mood: 'kaget', hadap: db(4, 0.2), lihat: naik3(RT, 1.2) }] },
       { siapa: 'Mbah', teks: 'Pelan-pelan aja, Le. Di sini nggak ada yang ngejar. Kecuali ayam.', jeda: 0.5, kamera: { dari: b3(-0.05, 1.3, 1.45), ke: b3(0, 1.28, 1.3), lihat: 'Farel', naik: -0.08, fov: 38, fovKe: 35, lama: 5 },
-        isyarat: [{ siapa: 'Farel', lihat: 'Mbah' }, { t: 0.3, siapa: 'Mbah', klip: 'merendah', sentuh: { siapa: 'Farel', di: 'kepala' } }, { t: 1, siapa: 'Farel', klip: 'angguk', mood: 'senang' }, { t: 2.9, siapa: 'Mbah', sentuh: null, klip: null }, { t: 3.9, siapa: 'Farel', mood: 'kaget' }] },
+        isyarat: [{ siapa: 'Farel', lihat: 'Mbah', hadap: MB, mood: 'biasa' }, { t: 0.3, siapa: 'Mbah', klip: 'merendah', sentuh: { siapa: 'Farel', di: 'kepala' } }, { t: 1, siapa: 'Farel', klip: 'angguk', mood: 'senang' }, { t: 2.9, siapa: 'Mbah', sentuh: null, klip: null }, { t: 3.9, siapa: 'Farel', mood: 'kaget' }] },
       { lama: 0.9, kamera: { dari: b3(0, 1.28, 1.3), ke: b3(-0.5, 1.45, 1.5), lihat: 'Farel', naik: -0.1, fov: 40, lama: 1.2, geser: 0.4 }, isyarat: [{ siapa: 'Farel', bawa: null, klip: null, lihat: null, mood: 'biasa', hadap: db(4, 0.2) }, { siapa: 'Mbah', klip: 'lambai' }] },
     ],
   },
@@ -208,3 +211,7 @@ export const LAKON: Record<string, Lakon> = {
     },
   },
 };
+/** Garamnya terlambat: Pak RT menegur sesudah mencabut bulu ayamnya, selebihnya sama. */
+LAKON.garamTelat = { ...LAKON.garam, babak: LAKON.garam.babak.flatMap((b) => b.siapa !== 'Pak RT' || !b.teks?.startsWith('Lho') ? [b] : [b,
+  { siapa: 'Pak RT', teks: 'Lama sekali, Dek. Ibu sudah nunggu garamnya dari tadi.', jeda: 0.4, kamera: { dari: r3(0.1, 1.35, -1.95), ke: r3(0.13, 1.33, -1.8), lihat: r3(0.4, 1.14, 0), fov: 44, fovKe: 42, lama: 4.8 },
+    isyarat: [{ siapa: 'Pak RT', bawa: null, klip: 'bicaraC', lihat: 'Farel', mood: 'kesal' }, { siapa: 'Farel', lihat: 'Pak RT', klip: null, mood: 'malu' }, { t: 2, siapa: 'Farel', klip: 'garuk' }, { t: 4, siapa: 'Pak RT', mood: 'biasa', klip: null }] } as Babak]) };

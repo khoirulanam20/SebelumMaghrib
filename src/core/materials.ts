@@ -13,6 +13,17 @@ const ramp = new THREE.DataTexture(data, N, 1, THREE.RedFormat);
 ramp.minFilter = ramp.magFilter = THREE.LinearFilter;
 ramp.needsUpdate = true;
 
+// Dua sentuhan untuk semua bahan, di semua tingkat grafis (docs/PLAN-GAYA-VISUAL.md). Dikerjakan saat menggambar, jadi tanpa efek layar tambahan.
+// 1. Warnanya diredam sedikit, supaya genteng, daun, dan cat terasa kena matahari bertahun-tahun.
+THREE.ShaderChunk.tonemapping_fragment = `gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722))), gl_FragColor.rgb, .89);\n${THREE.ShaderChunk.tonemapping_fragment}`;
+// 2. Tokoh diberi cahaya tipis di tepi badannya yang menghadap matahari, supaya jelas dari latar tanpa terlihat ditempel.
+THREE.ShaderChunk.lights_fragment_end += `
+#if defined( TEPI ) && NUM_DIR_LIGHTS > 0
+  reflectedLight.directDiffuse += directionalLights[ 0 ].color * diffuseColor.rgb * .13 * pow(1. - saturate(dot(geometryNormal, geometryViewDir)), 3.) * saturate(dot(geometryNormal, directionalLights[ 0 ].direction) + .25);
+#endif`;
+/** Tandai bahan tokoh supaya mendapat cahaya tepi. */
+export const tepi = <T extends THREE.Material>(m: T) => { (m.defines ??= {}).TEPI = ''; return m; };
+
 export const soft = (p: THREE.MeshToonMaterialParameters = {}) => new THREE.MeshToonMaterial({ gradientMap: ramp, ...p });
 
 /**
@@ -60,6 +71,29 @@ export function aturCahaya(malam: number, efek: boolean, t: number) {
 /** Kaca jendela dilihat dari dalam ruangan. Warnanya mengikuti langit (world/ruang.ts). */
 export const kacaRuang = new THREE.MeshBasicMaterial({ color: 0xcfe6f0, fog: false });
 
+/** Tekstur yang tadinya terlalu ramai ditarik ke warna rata-ratanya, supaya tidak seperti kertas dinding. */
+const TENANG: Record<string, string> = {
+  // paving: nada antarbata lebih rata, debu tipis yang tidak berulang, dan tanah yang terbawa ke kedua tepi gang
+  paving: `vec3 rata = texture2D(map, vMapUv, 6.).rgb; diffuseColor.rgb = mix(diffuseColor.rgb, rata, .34);
+    vec2 q = vMapUv * 3.4; float ragam = sin(q.x * .37 + 1.7 * sin(q.y * .61)) * sin(q.y * .83 + 1.3 * sin(q.x * .23)), tepian = smoothstep(uGang.y - .75, uGang.y + .1, abs(q.y - uGang.x) + ragam * .16);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.56, .41, .25), .1 + .07 * ragam + .34 * tepian);`,
+  bata: 'BATA', tembok_bata: 'BATA',
+};
+// bata yang terkelupas: merahnya diredam ke warna plester dan nat-nya tidak setajam garis
+const BATA = `vec3 rata = texture2D(map, vMapUv, 3.).rgb; float merah = smoothstep(.1, .34, diffuseColor.r - diffuseColor.b * 1.35);
+    diffuseColor.rgb = mix(diffuseColor.rgb, rata, .3 + .12 * merah); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6, .43, .3), .22 * merah);`;
+/** Letak tengah gang di tekstur pavingnya dan separuh lebarnya, dalam meter (world/jalan.ts). */
+export const gangPaving = { value: new THREE.Vector2(0, 2) };
+let bahanPaving: THREE.MeshToonMaterial | null = null;
+/** Paving timbul: tepi batanya menangkap matahari yang miring. Hanya saat efek layar menyala. */
+export function pavingTimbul(ya: boolean) { const m = bahanPaving; timbul = ya; if (!m || !!m.bumpMap === ya) return; m.bumpMap = ya ? m.map : null; m.needsUpdate = true; }
+let timbul = false;
+function tenangkan(m: THREE.MeshToonMaterial, nama: string) {
+  const isi = TENANG[nama] === 'BATA' ? BATA : TENANG[nama]; if (!isi || !m.map) return m;
+  m.onBeforeCompile = (s) => { s.uniforms.uGang = gangPaving; s.fragmentShader = 'uniform vec2 uGang;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n{ ${isi} }`); };
+  m.customProgramCacheKey = () => `tenang-${nama === 'paving' ? nama : 'bata'}`; if (nama === 'paving') { m.bumpScale = 1.6; bahanPaving = m; pavingTimbul(timbul); } return m;
+}
+
 /** Bahan untuk model GLB: warna dan tekstur dari Blender, pencahayaan dari game. */
 const cache = new Map<string, THREE.MeshToonMaterial>();
 export function softFrom(src: THREE.MeshStandardMaterial, vertexColors: boolean): THREE.MeshToonMaterial | THREE.MeshBasicMaterial {
@@ -67,6 +101,6 @@ export function softFrom(src: THREE.MeshStandardMaterial, vertexColors: boolean)
   if (src.name === 'kaca_ruang') return kacaRuang;
   if (src.name === 'lampu_ruang') return cahaya.jendela;
   const key = src.uuid + vertexColors;
-  if (!cache.has(key)) cache.set(key, soft({ color: src.color, map: src.map, vertexColors, side: src.side }));
+  if (!cache.has(key)) cache.set(key, tenangkan(soft({ color: src.color, map: src.map, vertexColors, side: src.side }), src.name));
   return cache.get(key)!;
 }

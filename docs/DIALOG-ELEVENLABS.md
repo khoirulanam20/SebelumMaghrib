@@ -365,6 +365,10 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 
 [long pause]
 
+[warmly] Jangan kelamaan, ya. Bu RT sudah nunggu, mau masak.
+
+[long pause]
+
 Bangun, Le. Ayamnya udah sarapan duluan, lho. Eh, belum. Kan kamu yang ngasih.
 
 [long pause]
@@ -1180,6 +1184,10 @@ Indonesian man, about 55 years old, deep authoritative voice, formal and slightl
 
 ```text
 [surprised] Lho, garamnya diantar cucunya Mbah? Kok penuh bulu ayam begitu?
+
+[long pause]
+
+[mildly scolding] Lama sekali, Dek. Ibu sudah nunggu garamnya dari tadi.
 
 [long pause]
 

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { Benda } from './kumpulan';
 
 /** Bayangan sentuh: gelap lembut di tanah tepat di sekeliling pangkal benda. Bayangan matahari saja tidak cukup, karena sore dan malam jatuhnya jauh dari bendanya. */
+/** Cokelat gelap, bukan hitam, supaya terasa sebagai tanah yang teduh. */
+export const TEDUH = [0.034, 0.02, 0.016] as const;
 const PETAK = 60, KULIT = 0.07, NAIK = 0.014;
 /** Pangkal sebuah benda: tengahnya, arah hadapnya, separuh lebar dan dalamnya, dan tinggi bendanya. */
 export interface Pangkal { x: number; z: number; rot: number; hw: number; hd: number; t: number; /** Tinggi tanah di sekelilingnya. */ y: number }
@@ -47,7 +49,7 @@ export function tapakBenda(scene: THREE.Scene, isi: Pangkal[], tanah: (x: number
     const o = petak.get(k)!, awal = o.p.length / 3, s = Math.sin(q.rot), c = Math.cos(q.rot), A = [-q.hw - lebar, -q.hw * 0.86, q.hw * 0.86, q.hw + lebar], B = [-q.hd - lebar, -q.hd * 0.86, q.hd * 0.86, q.hd + lebar], U = [0, 0.5, 0.5, 1], y = q.y;
     for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) {
       const x = q.x + c * A[a] + s * B[b], z = q.z - s * A[a] + c * B[b], h = tanah(x, z);
-      o.p.push(x, (Math.abs(h - y) < 0.12 ? h : y) + NAIK, z); o.u.push(U[a], U[b]); o.c.push(0, 0, 0, kuat);
+      o.p.push(x, (Math.abs(h - y) < 0.12 ? h : y) + NAIK, z); o.u.push(U[a], U[b]); o.c.push(...TEDUH, kuat);
     }
     for (let b = 0; b < 3; b++) for (let a = 0; a < 3; a++) { const e = awal + b * 4 + a; o.i.push(e, e + 4, e + 1, e + 1, e + 4, e + 5); } n++;
   }

@@ -283,10 +283,11 @@ export class Hud {
     kotak(L.TEMPAT.rental, '#4a55b8'); /* warung, pos, markas, benteng, dan dermaga menyusul sesudah misinya: bangunanTerbuka */ for (const q of Object.values(L.PUSAT)) kotak(q, q === L.SEKOLAH ? '#b8443a' : '#e9e2d2'); kotak(L.TEMPAT.musala, '#2f9e6b'); for (const [x, z] of [[244, -25], [244, -36.4], [281, -24], [282, -40], [244, -52], [280, -58]]) r(x, z, 24, 5, '#d9762e');
   }
   map(x: number, z: number, yaw: number, target: L.P2 | null, penanda: L.P2 | null, sepeda: L.P2 | null, tamat: Record<string, unknown>) {
-    const g = $<HTMLCanvasElement>('map').getContext('2d')!, k = 1.35, T = L.TERRAIN;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#86c653'; g.fillRect(0, 0, 180, 180);
+    // digambar serapat layarnya, supaya tidak buram di HP; angkanya tetap dalam kotak 180 x 180
+    const c = $<HTMLCanvasElement>('map'), R = Math.min(devicePixelRatio || 1, 2), g = c.getContext('2d')!, k = 1.35, T = L.TERRAIN; if (c.width !== Math.round(180 * R)) c.width = c.height = Math.round(180 * R);
+    g.setTransform(R, 0, 0, R, 0, 0); g.fillStyle = '#86c653'; g.fillRect(0, 0, 180, 180);
     g.drawImage(this.base, 90 - (x - T.minX) * k, 90 - (z - T.minZ) * k, (this.base.width * k) / SKALA, (this.base.height * k) / SKALA);
-    g.setTransform(k, 0, 0, k, 90 - x * k, 90 - z * k); bangunanTerbuka(g, tamat); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.save(); g.transform(k, 0, 0, k, 90 - x * k, 90 - z * k); bangunanTerbuka(g, tamat); g.restore();
     for (const [p, jenis] of [[sepeda, 'sepeda'], [penanda, 'penanda'], [target, 'tujuan']] as const) if (p) {
       let dx = (p.x - x) * k, dz = (p.z - z) * k; const d = Math.hypot(dx, dz);
       if (d > 76) { dx *= 76 / d; dz *= 76 / d; }

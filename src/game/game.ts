@@ -17,6 +17,7 @@ import { Traffic, motorParkir, tepiJalan, type Kejadian as KejadianJalan } from 
 import { MOBIL } from '../actors/bentukKendaraan';
 import { KATA_SOPIR, adeganJalan, adeganPuskesmas, diDalam, diRanjang } from './kecelakaan';
 import { PulangRusdi } from './pulangRusdi';
+import { WaktuGaram, garamTelat } from './antarGaram';
 import { sedangMembantu, yangMembantu } from './bantuanAturan';
 import { dekatDi } from '../world/jalur.ts';
 import { Hud, NARATOR } from '../ui/hud';
@@ -544,7 +545,9 @@ export class Game implements Tuan {
     const bab = BAB[id], usai = () => { this.s.bab = id; this.hud.kartu(bab.nomor, bab.judul); };
     bab.adegan ? this.putar(bab.adegan, usai) : usai();
   }
+  private waktuGaram = new WaktuGaram();
   putar(nama: string, usai: (jawab?: string) => void, opsi: [string, string][] = [], /** Farel berjalan ke tempatnya dulu. */ datang = false) {
+    if (nama === 'garam' && garamTelat(this.s)) nama = 'garamTelat';
     this.lepasPandu(); this.aturTokoh('adegan'); this.aturWargaMisi('adegan'); datang && !this.ruang.aktif ? this.sutradara.datang(LAKON[nama], usai, opsi) : this.sutradara.mulai(LAKON[nama], usai, opsi);
   }
   /** Yang sedang lewat dan belum terlihat dipindah ke ujung jalannya, supaya tidak ikut di depan kamera. */
@@ -918,7 +921,7 @@ export class Game implements Tuan {
     if (this.celaka && !this.celaka.mulai && p.terduduk && !this.sutradara.aktif && !hud.busyFade) this.tolong();
     if (this.celaka?.mulai && !this.sutradara.aktif && !hud.busyFade) this.ruang.aktif ? this.dariPuskesmas() : this.kePuskesmas(); // adegannya dilewati selagi layar masih gelap
     if (this.antar > 0) { this.antar -= dt; this.mesinAntar.atur(this.antar > 0 ? 0.5 : 0, 0.95 + 0.1 * Math.sin(this.t * 1.7)); } p.char.plester(s.hariIni.includes('celaka'));
-    if (!this.ruang.aktif) { this.ball.akhir(dt, p); this.pelempar.akhir(dt); } this.giat?.k.akhir?.(dt); this.sutradara.akhir(dt); this.meja?.update(dt); if (this.meja && !this.sutradara.aktif) this.beresMeja(); this.bulu.update(p.char, !this.ruang.aktif && (sedang(s, 'turunBus', 'antarGaram') || (sedang(s, 'anakKota', 'keLapangan') && !this.sutradara.aktif))); if (!this.ruang.aktif) { this.pandu?.akhir(dt); this.pelarian.akhir(); } this.sapaan.akhir(dt); if (!this.ruang.aktif) { this.keseharian.akhir(dt); this.tetangga.akhir(dt); this.bolaWarga.akhir(dt); } if (!this.ruang.aktif) this.pemancing.akhir(dt, this.sutradara.punya('Rizky') || this.sapaan.punya(this.tokoh.Rizky)); this.temuan.akhir(dt, !this.ruang.aktif);
+    if (!this.ruang.aktif) { this.ball.akhir(dt, p); this.pelempar.akhir(dt); } this.giat?.k.akhir?.(dt); this.waktuGaram.update(dt, s, this.hud, !this.sutradara.aktif && !this.hud.blocking && !this.hud.busyFade); this.sutradara.akhir(dt); this.meja?.update(dt); if (this.meja && !this.sutradara.aktif) this.beresMeja(); this.bulu.update(p.char, !this.ruang.aktif && (sedang(s, 'turunBus', 'antarGaram') || (sedang(s, 'anakKota', 'keLapangan') && !this.sutradara.aktif))); if (!this.ruang.aktif) { this.pandu?.akhir(dt); this.pelarian.akhir(); } this.sapaan.akhir(dt); if (!this.ruang.aktif) { this.keseharian.akhir(dt); this.tetangga.akhir(dt); this.bolaWarga.akhir(dt); } if (!this.ruang.aktif) this.pemancing.akhir(dt, this.sutradara.punya('Rizky') || this.sapaan.punya(this.tokoh.Rizky)); this.temuan.akhir(dt, !this.ruang.aktif);
     const luwes = bebas && !hud.blocking && !hud.busyFade && !p.riding && !p.aksi && !p.kendali && !this.mainan.aktif && !this.giat && !this.sapaan.aktif && !this.sutradara.sibuk && !this.jajan.sedangMakan;
     this.letih.akhir(dt, luwes, s.lelah, kepanasan(s, !!this.ruang.aktif) && s.tenaga < 0.85); this.aturRasa(dt, bebas && hud.started && !hud.blocking && !hud.busyFade && !this.sutradara.aktif, luwes);
     this.aturPegangan(dt, bebas && !hud.blocking && !hud.busyFade && !p.riding && !p.aksi && !p.kendali && !this.mainan.aktif && (!this.giat || !!this.giat.k.roda) && !this.sapaan.aktif && !this.sutradara.sibuk && !this.jajan.sedangMakan && !this.meja && p.pose !== 'air');

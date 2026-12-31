@@ -51,14 +51,16 @@ class WarnaPass extends Pass {
   private pendar = new Pendar(); private maks = 0; private lebar = 1; private tinggi = 1;
   readonly u = {
     tDiffuse: { value: null as THREE.Texture | null }, gelap: { value: new THREE.Vector3(1, 1, 1) }, terang: { value: new THREE.Vector3(1, 1, 1) },
-    kontras: { value: 1 }, saturasi: { value: 1 }, vignet: { value: 0 },
+    kontras: { value: 1 }, saturasi: { value: 1 }, vignet: { value: 0 }, film: { value: 0 }, toneMappingExposure: { value: 1 },
     tPendar: { value: null as THREE.Texture | null }, kuatPendar: { value: 0 },
   };
   private quad = new FullScreenQuad(layarPenuh(
     // warnanya dihitung di ruang gamma supaya kontras terasa rata di mata
-    `uniform sampler2D tDiffuse; uniform vec3 gelap; uniform vec3 terang; uniform float kontras; uniform float saturasi; uniform float vignet; uniform sampler2D tPendar; uniform float kuatPendar; varying vec2 vUv;
+    // tone mapping film ikut di sini, jadi tidak menambah satu gambar layar penuh pun
+    `${THREE.ShaderChunk.tonemapping_pars_fragment} uniform float film; uniform sampler2D tDiffuse; uniform vec3 gelap; uniform vec3 terang; uniform float kontras; uniform float saturasi; uniform float vignet; uniform sampler2D tPendar; uniform float kuatPendar; varying vec2 vUv;
       void main(){
-        vec3 c = pow(max(texture2D(tDiffuse, vUv).rgb + texture2D(tPendar, vUv).rgb * kuatPendar, 0.), vec3(1. / 2.2));
+        vec3 a = max(texture2D(tDiffuse, vUv).rgb + texture2D(tPendar, vUv).rgb * kuatPendar, 0.);
+        a = mix(a, ACESFilmicToneMapping(a), film); vec3 c = pow(a, vec3(1. / 2.2));
         c *= mix(gelap, terang, smoothstep(.1, .85, dot(c, vec3(.299, .587, .114))));
         c = (c - .5) * kontras + .5;
         c = mix(vec3(dot(c, vec3(.299, .587, .114))), c, saturasi);
@@ -84,6 +86,6 @@ export class Efek {
   pasang(aktif: boolean, pendar = 0) { this.warna.aturPendar(aktif ? pendar : 0); this.warna.u.kuatPendar.value = pendar ? KUAT : 0; this.renderer.setEffects(aktif ? [this.warna] : null); }
   update(jam: number) {
     const w = this.netral ? warnaNetral() : warnaJam(jam), u = this.warna.u;
-    u.gelap.value.fromArray(w.gelap); u.terang.value.fromArray(w.terang); u.kontras.value = w.kontras; u.saturasi.value = w.saturasi; u.vignet.value = w.vignet;
+    u.gelap.value.fromArray(w.gelap); u.terang.value.fromArray(w.terang); u.kontras.value = w.kontras; u.saturasi.value = w.saturasi; u.vignet.value = w.vignet; u.film.value = w.film;
   }
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { soft } from '../core/materials';
+import { gangPaving, soft } from '../core/materials';
 import type { Builder } from './builder';
 import * as L from './layout';
 import { buatJalur, type Jalur } from './jalur.ts';
@@ -69,6 +69,7 @@ function melati(b: Builder) {
   // di luar potongan lurus (yang modelnya dari Blender), gang dibentuk di sini dengan tekstur yang sama
   const luar: [number, number][] = [[0, LR.dari], [LR.sampai, j.panjang]];
   const uvPaving = (s: number, sisi: number): [number, number] => [(L.POTONGAN.x1 - (s - LR.dari)) / 3.4, 1 - (L.POTONGAN.z - sisi) / 3.4];
+  gangPaving.value.set(3.4 - L.POTONGAN.z, h);
   const uvSemen = (s: number, _: number, k: number): [number, number] => [s / 2, k / 2];
   for (const [a, c] of luar) {
     tekstur(b, 'paving', j, a, c, 1, [[-h, 0.06], [0, 0.06], [h, 0.06]], uvPaving);

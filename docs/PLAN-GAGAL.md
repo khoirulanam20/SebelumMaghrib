@@ -51,7 +51,7 @@ Diminta pemilik 31 Desember 2026. **Status: menunggu persetujuan,** kecuali kiri
 
 | Hari | Misi | Timer? | Alasannya |
 |---|---|---|---|
-| 1 | Antar garam ke Pak RT | Tidak | Pemain baru belajar jalan dan belum hafal kampung |
+| 1 | Antar garam ke Pak RT | **Ya, longgar** | Dua kali waktu jalan kaki. Kalau habis, misinya tetap jalan dan Farel cuma ditegur Pak RT. Tidak ada layar gagal |
 | 1 | Main bola pertama | Tidak | Selesai karena gol, bukan waktu |
 | 2 | Kasih makan ayam, nyapu | Tidak | Kegiatan pagi yang santai |
 | 2 | Jaga warung | Tidak, cukup pembeli yang mulai gelisah | Angka waktu mengubah jaga warung jadi lomba |
@@ -104,7 +104,12 @@ Diminta pemilik 31 Desember 2026. **Status: menunggu persetujuan,** kecuali kiri
 
 - Kirim barang diberi timer. Kalau gagal boleh langsung coba lagi, upahnya dipotong.
 
-## Yang perlu diputuskan
+## Yang sudah diputuskan
+
+- Hari 1 sampai 7: timer hanya di kirim barang, jemuran (hujannya), dan antar garam (longgar). Ketiganya sudah dibuat.
+- Misi yang belum dibuat mendapat timernya saat misinya dikerjakan.
+
+## Yang tadinya ditanyakan
 
 1. Tabel analisa di atas sudah cocok?
 2. Untuk yang belum dibuat (hari 8 ke atas dan side quest nomor 1, 2, 3, 9, 10), timernya langsung dimasukkan saat misinya dikerjakan. Setuju?

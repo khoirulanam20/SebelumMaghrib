@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { model } from '../core/assets';
-import { soft } from '../core/materials';
+import { soft, tepi } from '../core/materials';
 import type { Pose } from './character';
 import { LAYER_BAYANGAN, bayanganRingan } from '../render/bayangan';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
@@ -22,7 +22,7 @@ export class Kid extends Rig {
   private asli = new Map<string, THREE.SkinnedMesh>(); private tulang = new Map<string, THREE.Bone>();
   /** Bagian dari warga.glb dan tekstur milik penampilan sekarang; dibuang saat berganti. */
   private tambahan: THREE.SkinnedMesh[] = []; private buang: { dispose(): void }[] = [];
-  private head = soft({ vertexColors: true, shadowSide: THREE.FrontSide, emissive: HANGAT });
+  private head = tepi(soft({ vertexColors: true, shadowSide: THREE.FrontSide, emissive: HANGAT }));
 
   constructor(aku: Aku = BAWAAN_AKU.laki) {
     super();
@@ -100,7 +100,7 @@ export class Kid extends Rig {
     for (const b of [...this.buang, ...this.faces.values()]) b.dispose();
     this.tambahan = []; this.buang = []; this.faces.clear(); this.head.map = null;
   }
-  private bahan(p: Bahan) { const m = soft({ vertexColors: true, shadowSide: THREE.FrontSide, ...p }); this.buang.push(m); return m; }
+  private bahan(p: Bahan) { const m = tepi(soft({ vertexColors: true, shadowSide: THREE.FrontSide, ...p })); this.buang.push(m); return m; }
   private siapkan(s: THREE.SkinnedMesh) { s.castShadow = s.receiveShadow = true; s.frustumCulled = false; s.layers.enable(LAYER_BAYANGAN); s.layers.mask |= this.root.layers.mask; /* layer ruangan ikut induknya */ bayanganRingan(s, 0.01, 0.0025); }
   private pasang(g: THREE.BufferGeometry, p: Bahan | THREE.Material, bones: THREE.Bone[], inv: THREE.Matrix4[], nama = '') {
     const s = new THREE.SkinnedMesh(g, p instanceof THREE.Material ? p : this.bahan(p)); s.name = nama; this.body.add(s); s.updateWorldMatrix(true, false);

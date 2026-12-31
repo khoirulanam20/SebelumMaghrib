@@ -3,6 +3,7 @@ import '@fontsource/baloo-2/800.css';
 import * as THREE from 'three';
 import { Game } from './game/game';
 import { loadAssets } from './core/assets';
+import { pavingTimbul } from './core/materials';
 import { ikuti, layar } from './core/setelan';
 import { Culling } from './render/culling';
 import { Efek } from './render/efek';
@@ -41,7 +42,8 @@ function start() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, KUALITAS[tingkat].rasioPiksel)); renderer.setSize(w, h, false);
     game.camera.aspect = w / h; game.camera.updateProjectionMatrix();
   };
-  const grafis = (t: Tingkat) => { const k = KUALITAS[(tingkat = t)]; efek.pasang(k.efek, k.pendar); game.sky.pendar = k.pendar > 0; game.sky.bayangan(k.bayangan, k.luas); aturHemat(t); game.sky.pandang(k.pandang); resize(); };
+  const grafis = (t: Tingkat) => { const k = KUALITAS[(tingkat = t)]; efek.pasang(k.efek, k.pendar); game.sky.pendar = k.pendar > 0;
+    renderer.toneMappingExposure = 1.1; game.sky.film = k.efek; pavingTimbul(k.efek); game.sky.bayangan(k.bayangan, k.luas); aturHemat(t); game.sky.pandang(k.pandang); resize(); };
   // ukuran baru dipakai di awal frame berikutnya, karena mengganti ukuran mengosongkan gambar
   let ubahUkuran = false; new ResizeObserver(() => { ubahUkuran = true; }).observe(canvas);
   // ?grafis= untuk pengujian menang atas setelan. Penjaga tidak mengubah setelan, jadi pilihan pemain tetap tersimpan.

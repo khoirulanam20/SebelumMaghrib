@@ -9,14 +9,20 @@ const KEY: [number, number, number, number, number, number][] = [
   [15, 0x3f9fe0, 0xc9ecfa, 0xffedc6, 2.15, 1.5], [17, 0x5b8fce, 0xffd08a, 0xffc27a, 2.05, 1.4], [18, 0x4a4b94, 0xff8a5c, 0xff8a4a, 1.4, 1.3], [19, 0x18224f, 0x51487f, 0x8fa8e8, 0.55, 1.0], [24, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95],
 ];
 const ABU = new THREE.Color(), HUJAN = 0.25;
+/** Matahari dibuat miring, sekitar 25 derajat pagi dan sore dan 50 derajat tengah hari, supaya rumah, pagar, dan orang punya bayangan yang jatuh menyamping. */
+const TINGGI = [28, 18];
+/** Sisi teduh terkena biru langit; pantulan dari tanah hangat. Bedanya dengan matahari dibuat jauh, supaya gambarnya tidak datar. */
+const BIRU = 0xa8d4f5, CAHAYA = { /** Pengali matahari, langit siang, langit malam. */ film: [1.22, 0.84, 1.05], biasa: [1.18, 0.8, 1] };
+/** Jarak kabut mulai dan habis, dalam meter. */
+const KABUT: [number, number] = [45, 430];
 export class Sky {
-  sun = new THREE.DirectionalLight(0xffffff, 2.6); private hemi = new THREE.HemisphereLight(0xffffff, 0xb7c08a, 1.7);
+  sun = new THREE.DirectionalLight(0xffffff, 2.6); private hemi = new THREE.HemisphereLight(0xffffff, 0xc8a07a, 1.7);
   private u = {
     top: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, arah: { value: new THREE.Vector3(0, 1, 0) }, surya: { value: new THREE.Color() },
     bulan: { value: new THREE.Vector3(-0.2, 0.42, 0.88).normalize() }, malam: { value: 0 },
   };
   /** Efek layar aktif, jadi benda bercahaya boleh lebih terang dari putih. */
-  pendar = false;
+  pendar = false; /** Tone mapping menyala, jadi cahayanya lebih kuat. */ film = true;
   /** 0 = siang, 1 = malam. */
   malam = 0; /** 0 = cerah, 1 = mendung, 1,25 = hujan deras. */ mendung = 0;
   /** Warna langit di dekat cakrawala. */
@@ -42,12 +48,12 @@ export class Sky {
         }`,
     }));
     this.dome.renderOrder = -1; this.cakra = new Cakrawala(scene, this.u);
-    scene.fog = new THREE.Fog(0xffffff, 110, 520);
+    scene.fog = new THREE.Fog(0xffffff, ...KABUT);
     scene.add(this.sun, this.sun.target, this.hemi, this.dome);
     for (const [x, y, z] of [[PLACES.warung.x, 2.6, PLACES.warung.z], [-22, 2.6, -37], [262, 3.2, -30], [244, 2.6, -47], [282, 2.6, -53]]) { const l = new THREE.PointLight(0xffdca0, 0, 26, 1.4); l.position.set(x, y, z); scene.add(l); this.lamps.push(l); }
   }
   /** Jarak pandang dalam meter untuk tingkat hemat; 0 = penuh. */
-  pandang(n: number) { const f = this.scene.fog as THREE.Fog; f.near = n ? n * 0.4 : 110; f.far = n || 520; for (const l of this.lamps) l.visible = !n; }
+  pandang(n: number) { const f = this.scene.fog as THREE.Fog; f.near = n ? n * 0.4 : KABUT[0]; f.far = n || KABUT[1]; for (const l of this.lamps) l.visible = !n; }
   /** Ukuran peta bayangan (0 mematikannya), dan jangkauannya dari Farel dalam meter. */
   bayangan(n: number, luas: number) {
     const s = this.sun.shadow; this.sun.castShadow = n > 0;
@@ -66,13 +72,14 @@ export class Sky {
     const selatan = 38 - 22 * THREE.MathUtils.smoothstep(h, 14.5, 17.3) * (day ? 1 : 0);
     // dibulatkan ke texel supaya bayangan tidak bergetar
     const px = Math.round(p.x * 4) / 4, pz = Math.round(p.z * 4) / 4;
-    this.sun.target.position.set(px, 0, pz); this.sun.position.set(px + Math.cos(ang) * 80, 28 + Math.sin(ang) * 65, pz + selatan);
+    this.sun.target.position.set(px, 0, pz); this.sun.position.set(px + Math.cos(ang) * 80, TINGGI[0] + Math.sin(ang) * TINGGI[1], pz + selatan);
     this.dome.position.set(p.x, 0, p.z); this.malam = night;
     aturCahaya(night, this.pendar, performance.now() / 1000);
     // matahari yang terlihat lebih rendah dari sumber cahayanya, supaya sempat tampak sebelum terbenam; arah mendatarnya sama dengan bayangan
     this.u.arah.value.set(Math.cos(ang) * 80, day ? Math.sin(ang) * 70 - 4 : -80, selatan).normalize(); this.u.surya.value.copy(this.sun.color); this.u.malam.value = Math.max(0, night * 2 - 1);
     this.cakra.update(h, night, hari, performance.now() / 1000, this.mendung);
-    this.hemi.color.set(0xffffff).lerp(new THREE.Color(0x8ea6ff), night * 0.6);
+    this.hemi.color.set(0xffffff).lerp(ABU.set(BIRU), 0.75 * (1 - night)).lerp(ABU.set(0x8ea6ff), night * 0.6);
+    const terang = this.film ? CAHAYA.film : CAHAYA.biasa; this.sun.intensity *= terang[0]; this.hemi.intensity *= terang[1] + (terang[2] - terang[1]) * night;
     this.lampuWarung += (+!this.warungTutup - this.lampuWarung) * 0.06; this.lamps.forEach((l, k) => (l.intensity = night * (k > 1 ? 18 : 30) * (k ? 1 : this.lampuWarung)));
   }
 }

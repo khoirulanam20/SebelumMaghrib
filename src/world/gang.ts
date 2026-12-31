@@ -18,6 +18,16 @@ function fence(b: Builder, parts: string[], x0: number, z0: number, x1: number, 
   const len = Math.hypot(x1 - x0, z1 - z0), n = Math.round(len / 2.4), rot = -Math.atan2(z1 - z0, x1 - x0);
   for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; b.prop(parts[i % parts.length], x0 + (x1 - x0) * t, 0, z0 + (z1 - z0) * t, rot); }
   b.at((x0 + x1) / 2, 0, (z0 + z1) / 2, rot, () => b.collide(len, 0.16, 0, 0, 1));
+  liar(b, x0, z0, x1, z1, 0.16);
+}
+/** Rumput liar di pangkal pagar dan tembok, bergerombol dan tidak rata. Yang jatuh di jalan, selokan, atau depan pintu dilewati. */
+function liar(b: Builder, x0: number, z0: number, x1: number, z1: number, tebal: number) {
+  const len = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / len, uz = (z1 - z0) / len, n = Math.floor(len / 0.55);
+  for (let i = 0; i < n; i++) {
+    const k = Math.abs(Math.round(x0 * 13 + z0 * 7 + i * 5)), acak = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1; if (acak < 0.52) continue;
+    const t = (i + 0.2 + acak * 0.6) * 0.55, sisi = (k % 2 ? 1 : -1) * tebal, x = x0 + ux * t - uz * sisi, z = z0 + uz * t + ux * sisi;
+    if (tepiJalan(x, z) < 0.12 || tertutup(x, z, 0.1)) continue; rumpun(b, x, z, k, 0.38 + acak * 0.3);
+  }
 }
 const BAMBU = ['pagar', 'pagar2'];
 
@@ -70,7 +80,7 @@ function kaveling(b: Builder) {
         if (simpang(j, x, z, 1) || simpang(j, c.x, c.z, 0.6) || tertutup(x, z, 0.5) || tertutup(c.x, c.z, 0.3)) break;
         if (jenis === 1) {
           const rot = -Math.atan2(c.z - a.z, c.x - a.x);
-          b.prop(k % 2 ? 'tembok2' : 'tembok', x, 0, z, rot); b.at(x, 0, z, rot, () => b.collide(L, 0.26, 0, 0, 1.05)); ujung = c;
+          b.prop(k % 2 ? 'tembok2' : 'tembok', x, 0, z, rot); b.at(x, 0, z, rot, () => b.collide(L, 0.26, 0, 0, 1.05)); liar(b, a.x, a.z, c.x, c.z, 0.22); ujung = c;
         } else if (jenis === 3) for (const t of [0.25, 0.75]) bush(b, a.x + (c.x - a.x) * t, a.z + (c.z - a.z) * t, k % 2 ? k * 4 + 1 : k * 4);
         else fence(b, jenis === 0 ? BAMBU : ['pagar_kayu'], a.x, a.z, c.x, c.z);
       }
@@ -99,7 +109,7 @@ function yardBudi(b: Builder) {
   // tembok seberang gang, terbuka di depan pintu dua rumah di sana
   for (const x of [-34, -31, -24.9, -21.9, -13.8]) {
     b.prop(Math.round(x) % 2 ? 'tembok' : 'tembok2', x, 0, -31.35);
-    b.at(x, 0, -31.35, 0, () => b.collide(3, 0.26, 0, 0, 1.05));
+    b.at(x, 0, -31.35, 0, () => b.collide(3, 0.26, 0, 0, 1.05)); liar(b, x - 1.45, -31.35, x + 1.45, -31.35, 0.22);
   }
   for (const x of [-29.5, -20.4, -12.3]) b.prop('tembok_ujung', x, 0, -31.35);
   const pots: [string, number, number, number][] = [

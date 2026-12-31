@@ -2,7 +2,7 @@ import { hemat } from '../render/kualitas';
 import * as THREE from 'three';
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
 import { model } from '../core/assets';
-import { soft } from '../core/materials';
+import { soft, tepi } from '../core/materials';
 import type { Look, Pose } from './character';
 import { Rig, type Joint } from './rig';
 import { canvas, paintFace, shade, texture, type Bibir, type Mood } from './wardrobe';
@@ -155,7 +155,7 @@ function atlas(l: Look) {
 
 /** Bahan warga: wajah berganti lewat geseran UV, dan kulit (alfa warna titik) diberi sedikit merah seperti Budi. */
 function material(map: THREE.Texture, cell: THREE.Vector2) {
-  const m = soft({ map, vertexColors: true, shadowSide: THREE.FrontSide, emissive: 0x2a0d05 });
+  const m = tepi(soft({ map, vertexColors: true, shadowSide: THREE.FrontSide, emissive: 0x2a0d05 }));
   m.onBeforeCompile = (s) => {
     s.uniforms.uCell = { value: cell };
     s.vertexShader = 'uniform vec2 uCell;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\nif (vMapUv.y < ${((CELL * FACE_ROWS) / SIZE).toFixed(4)}) vMapUv += uCell;`);

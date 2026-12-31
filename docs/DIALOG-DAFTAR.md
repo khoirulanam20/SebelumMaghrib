@@ -268,6 +268,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_01_02` | [chuckles] Mainannya mati? Ya syukur. Berarti kamu bisa lihat jalan. | Melihat Game Boy |
 | `mbah_01_03` | [warmly] Tolong antar garam ini ke Pak RT, ya. Orangnya lagi di balai desa. | Memberi tugas |
 | `mbah_01_04` | [amused] Pelan-pelan aja, Le. Di sini nggak ada yang ngejar. Kecuali ayam. | Farel berangkat |
+| `mbah_01_05` | [warmly] Jangan kelamaan, ya. Bu RT sudah nunggu, mau masak. | Alasan garamnya harus cepat sampai |
 
 ### Misi 3: Pagi di Rumah Mbah
 
@@ -952,6 +953,7 @@ Indonesian man, about 55 years old, deep authoritative voice, formal and slightl
 | `pak_rt_01_01` | [surprised] Lho, garamnya diantar cucunya Mbah? Kok penuh bulu ayam begitu? | Menerima garam |
 | `pak_rt_01_02` | [warm] Itu Dafa. Anak-anak lagi main bola di lapangan. | Dafa lari membawa bola |
 | `pak_rt_01_03` | [warm, chuckles] Sana, ikut. Garamnya aman sama Bapak. | Menyuruh Farel ikut ke lapangan |
+| `pak_rt_01_04` | [mildly scolding] Lama sekali, Dek. Ibu sudah nunggu garamnya dari tadi. | Garamnya terlambat sampai |
 
 ### Misi 6: Buku Utang Mbah
 
