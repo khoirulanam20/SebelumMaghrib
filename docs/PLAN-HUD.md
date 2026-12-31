@@ -24,7 +24,7 @@ Prinsip RDR2: layarnya bersih, dan yang muncul hanya yang sedang dibutuhkan.
 | Bagian | Letak | Kapan muncul |
 |---|---|---|
 | Peta kecil | Kiri bawah di komputer, kiri atas di HP | Selalu, bisa dimatikan |
-| **Ikon perut dan tenaga** | Berjejer di atas peta kecil | Saat berubah, saat rendah, dan saat Roda Mainan dibuka |
+| **Ikon perut dan tenaga** | Berjejer di atas peta kecil | Selalu, bersama ikon senang (keputusan pemilik, 31 Desember 2026) |
 | Tugas | Kiri atas | Saat berganti, lalu hilang sesudah 6 detik |
 | Uang | Kanan atas | Saat bertambah atau berkurang, dan di depan penjual |
 | Jam | Kanan atas | Mulai pukul 17.30, dan saat Roda Mainan dibuka |
