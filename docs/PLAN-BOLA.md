@@ -94,3 +94,30 @@ Kalimat baru, memakai suara tokoh yang sama. Semuanya sudah direkam.
 - Simpanan lama yang sudah menamatkan hari 1 tetap aman dan tidak disuruh mengulang.
 - Bola tidak menembus jaring, tiang, atau orang.
 - Pemeriksaan otomatis lolos, dan di HP kelancarannya tidak turun dibanding jalan-jalan di lapangan.
+
+## Tambahan: main bola kapan saja
+
+**Status: ide dari pemilik (31 Desember 2026), rinciannya menunggu persetujuan.**
+
+Main bola jadi kegiatan bebas, sama seperti mancing dan main kelereng. Sesudah misi hari 1 selesai, Farel bisa main **kapan saja, asal ada anak di lapangan.** Tidak ada batas berapa kali sehari.
+
+| Aturan | Isi |
+|---|---|
+| **Cara mulai** | Datang ke lapangan, lalu tekan "Main bola". Kalau Farel lewat, anak di sana kadang memanggil atau mengoper bola kepadanya |
+| **Kapan** | Selama ada anak di lapangan, dari pagi sampai pukul 17.24, waktu mereka bubar |
+| **Kalau kosong** | Tombolnya tidak ada. Bolanya tetap bisa ditendang sendirian |
+| **Berhenti** | Berjalan keluar lapangan, kapan saja, tanpa hukuman |
+| **Hasil** | Rasa senang naik dan tenaga berkurang. Tidak ada uang |
+| **Waktu ada misi** | Kalau lapangan atau anaknya sedang dipakai misi, tidak bisa dulu |
+
+Bentuk mainnya mengikuti jumlah anak yang ada:
+
+| Anak di lapangan | Mainnya |
+|---|---|
+| **Satu** | Adu tendang: bergantian menendang dan jadi kiper, masing-masing tiga kali |
+| **Dua** | Farel dan satu anak rebutan bola, satu lagi jadi kiper. Dua gol, selesai |
+| **Tiga atau lebih** | 2 lawan 2 seperti hari 1, dengan kiper kalau orangnya cukup |
+
+- **Timnya tidak selalu sama.** Rangga dan Dafa ikut kalau sedang di lapangan. Selain itu lawannya Ilham, Zaki, dan anak lain yang bergiliran datang ([PLAN-WARGA.md](PLAN-WARGA.md)).
+- **Bisa kalah,** tidak seperti di misi hari 1. Kesulitannya tetap seperti sekarang, karena pemilik bilang sudah pas.
+- **Dikerjakan di gelombang 3** bersama anak-anak yang bermain di lapangan.

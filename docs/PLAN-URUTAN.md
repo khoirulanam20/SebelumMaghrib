@@ -32,7 +32,7 @@ Rinciannya di [PLAN-HARI-5-6.md](PLAN-HARI-5-6.md).
 
 | Pekerjaan | Menunggu |
 |---|---|
-| **E. Warga:** pedagang pulang, keluarga bergiliran, berbagi jajan, rahasia | C |
+| **E. Warga:** pedagang pulang, keluarga bergiliran, [main bola kapan saja](PLAN-BOLA.md), berbagi jajan, rahasia | C |
 | **F. Sepeda:** keranjang, boncengan, dan bengkel | D |
 | **G. Cara menemukan side quest** ([rincian](PLAN-MULAI-MISI.md)), **ayam, dan pekerjaan:** menangkap ayam, kirim barang, nyapu, galon, cuci motor | C |
 | **H. Chiki, tazos, dan layangan** | B |
