@@ -11,14 +11,15 @@ const TULIS = dw(0.62, 0.45), BELI = dw(0.7, 1.78), HALAMAN = BUKU.tinggi + 0.05
 /** Pak RT lewat di gang, tidak menoleh ke warung. */
 const LEWAT: [Tempat, P2] = [hadap(dw(-8, 6.6), dw(5, 6.4)), dw(5, 6.4)];
 const DI_WARUNG = { farel: { di: BELI, hadap: TULIS }, pemeran: { Mbah: { ...TULIS, yaw: W.rot } }, tembus: true } satisfies Omit<Lakon, 'babak'>;
-const wajahMbah: Kamera = { dari: w3(1.08, 1.55, 1.95), ke: w3(1.02, 1.53, 1.84), lihat: 'Mbah', naik: -0.1, fov: 40, lama: 4 };
-const wajahFarel: Kamera = { dari: w3(0.02, 1.46, 0.66), ke: w3(0.1, 1.43, 0.76), lihat: 'Farel', naik: -0.03, fov: 40, lama: 4 };
+/** Keduanya dari antara Farel dan meja: toples permen dan tumpukan kaleng tidak ikut menutupi. */
+const wajahMbah: Kamera = { dari: w3(0.64, 1.6, 1.52), ke: w3(0.62, 1.58, 1.44), lihat: 'Mbah', naik: -0.1, fov: 40, lama: 4 };
+const wajahFarel: Kamera = { dari: w3(0.74, 1.5, 0.72), ke: w3(0.73, 1.48, 0.82), lihat: 'Farel', naik: -0.15, fov: 40, lama: 4 };
 const berdua: Kamera = { dari: w3(2.75, 1.7, 1.35), ke: w3(2.55, 1.62, 1.3), lihat: w3(0.75, 1.25, 1.2), fov: 48, lama: 4 };
 /** Jari Mbah menyusuri baris yang sudah dicoret, lalu berhenti di baris di bawahnya. */
 const jari = (t: number): P3 => w3(0.58 + 0.1 * Math.min(1, t / 1.1) - 0.07 * Math.max(0, Math.min(1, (t - 1.3) / 0.4)), HALAMAN, 0.91 + 0.03 * Math.max(0, Math.min(1, (t - 1.3) / 0.4)));
 const pena = (t: number): P3 => w3(0.62 + ((t * 0.045) % 0.06) + Math.sin(t * 13) * 0.006, HALAMAN + 0.02, 0.94 + Math.sin(t * 17) * 0.004), sampul = (): P3 => w3(0.68, HALAMAN - 0.01, 0.92);
 /** Penutup ketiga jalan: bukunya ditutup, tangan Mbah berhenti sebentar di sampulnya. */
-const tinggalSatu = (mood: Isyarat['mood']): Babak => ({ siapa: 'Mbah', teks: 'Tinggal satu. Besok aja, Le.', jeda: 0.9, acara: [[0.35, 'bukuTutup']], kamera: { dari: w3(1.12, 1.6, 1.5), ke: w3(1.25, 1.75, 1.85), lihat: DI_BUKU, lihatKe: 'Mbah', fov: 36, fovKe: 42, lama: 3.4 },
+const tinggalSatu = (mood: Isyarat['mood']): Babak => ({ siapa: 'Mbah', teks: 'Tinggal satu. Besok aja, Le.', jeda: 0.9, acara: [[0.35, 'bukuTutup']], kamera: { dari: w3(0.68, 1.85, 1.36), ke: w3(0.64, 1.62, 1.5), lihat: DI_BUKU, lihatKe: 'Mbah', fov: 36, fovKe: 42, lama: 3.4 },
   isyarat: [{ siapa: 'Mbah', klip: null, bawa: null, sentuh: null, lihat: DI_BUKU, raih: sampul, mood }, { siapa: 'Farel', lihat: DI_BUKU }, { t: 1.7, siapa: 'Mbah', lihat: 'Farel' }] });
 /** Bukunya sudah terbuka di meja. Farel datang, lalu Mbah menunggu. */
 const lapor = (mood: Isyarat['mood'], babak: Babak[], akhir: Isyarat['mood'], lain: Partial<Lakon> = {}): Lakon => ({ ...DI_WARUNG, ...lain, awal: [{ siapa: 'Mbah', lihat: 'Farel' }, { siapa: 'Farel', mood }], babak: [...babak, tinggalSatu(akhir)] });
@@ -108,7 +109,7 @@ export const HARI6: Record<string, Lakon> = {
   /** N. Tiga cara melapor, menurut pilihannya. */
   laporCicil: lapor('senang', [
     { siapa: 'Farel', teks: 'Pak RT mau nyicil, Mbah. Mulai besok.', jeda: 0.2, acara: [[0, 'bukuBuka']], kamera: { ...berdua, geser: 0.9 }, isyarat: [{ t: 0.4, siapa: 'Farel', klip: 'bicaraB' }] },
-    { lama: 1.7, kamera: { dari: w3(1.02, 1.62, 0.46), ke: w3(0.98, 1.58, 0.5), lihat: DI_BUKU, fov: 34, lama: 2 }, isyarat: [{ siapa: 'Mbah', klip: 'menulis', bawa: 'pulpen', raih: pena, lihat: DI_BUKU }] },
+    { lama: 1.7, kamera: { dari: w3(0.72, 1.95, 1.34), ke: w3(0.7, 1.88, 1.3), lihat: DI_BUKU, fov: 36, lama: 2 }, isyarat: [{ siapa: 'Mbah', klip: 'menulis', bawa: 'pulpen', raih: pena, lihat: DI_BUKU }] },
     { siapa: 'Mbah', teks: 'Ngomongnya berdua aja, ya? Pinter.', jeda: 0.4, kamera: { ...berdua, dari: w3(2.3, 1.6, 1.6), ke: w3(2.1, 1.55, 1.55), fov: 42 }, isyarat: [{ siapa: 'Mbah', klip: null, bawa: null, raih: null, lihat: 'Farel', mood: 'senang' }, { t: 0.2, siapa: 'Farel', ke: dw(0.68, 1.62), laju: 0.8 }, { t: 0.7, siapa: 'Mbah', sentuh: { siapa: 'Farel', di: 'kepala' } }] },
   ], 'senang'),
   laporPergi: lapor('malu', [
