@@ -94,7 +94,7 @@ Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis
 |---|---|---|
 | 3. Cerita Chapter 1 | Diganti oleh [PLAN-CERITA.md](PLAN-CERITA.md) | Lihat plan itu |
 | 4. Kampung hidup | Jadwal warga ([PLAN-DESA-HIDUP.md](PLAN-DESA-HIDUP.md)), salim dan ledek, Nama Baik, gosip, lapor Ibu, utang warung | Kejahilan yang dilihat saksi punya akibat esok harinya, yang tidak dilihat tidak |
-| 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan, sepeda ([PLAN-SEPEDA.md](PLAN-SEPEDA.md)), hujan, musik, peta krayon (peta dasar dengan tombol M sudah ada) | Satu hari penuh terasa beda antara cerah dan hujan |
+| 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan ([PLAN-HUD.md](PLAN-HUD.md)), sepeda ([PLAN-SEPEDA.md](PLAN-SEPEDA.md)), hujan, musik, peta krayon (peta dasar dengan tombol M sudah ada) | Satu hari penuh terasa beda antara cerah dan hujan |
 | 6. Isi dunia | Kejadian kampung, titipan dan kerja kecil ([PLAN-EKONOMI.md](PLAN-EKONOMI.md)), permainan, koleksi, tantangan, markas, mode foto | Ada kegiatan untuk bermain bebas setelah tamat |
 
 ### Dicatat untuk nanti: kasih makan ayam kapan saja (Paket 6)

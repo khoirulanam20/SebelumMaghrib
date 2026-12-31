@@ -162,5 +162,5 @@ Tahap 1 dan 2 sebaiknya dikerjakan bersama hari 5. Tahap 3 memakai jadwal dari [
 
 ## H. Yang perlu diputuskan
 
-1. **Becak dan motor** di pasar sekarang bisa dinaiki, dan motor terbuka mulai hari 5. Tetap boleh, atau ikut aturan mencuri?
+1. **Becak dan motor** di pasar: tetap boleh dinaiki, atau ikut aturan mencuri? Waktunya sudah diputuskan: motor terbuka sesudah misi hari 5 selesai.
 2. **Sepeda empat teman** tidak bisa diklaim: setuju, atau boleh juga?

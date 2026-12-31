@@ -169,7 +169,7 @@ Pekerjaannya pendek, 1 sampai 3 menit, dan setiap pekerjaan punya satu gerakan k
 | **Angkat galon** | Tetangga dekat warung | Membawa galon ke rumahnya sambil menjaga keseimbangan. Kalau oleng, airnya tumpah sedikit dan upahnya berkurang | Rp300 |
 | **Nimba air** | Ibu warga | Menarik tali dengan irama yang pas, lalu mengisi bak tiga ember | Rp300 |
 | **Cuci motor** | Mas Yanto | Menyiram, menyabun bagian yang kotor, lalu membilas | Rp400, atau sekali naik ojek gratis |
-| **Nyapu rumah tetangga** | Bu Tejo atau tetangga lain | Mengumpulkan daun ke satu tumpukan. Memakai kegiatan menyapu hari 2 | Rp200 |
+| **Nyapu rumah tetangga** | Bu Romlah atau tetangga lain | Mengumpulkan daun ke satu tumpukan. Memakai kegiatan menyapu hari 2 | Rp200 |
 | **Kirim barang** | Warung, pasar, atau KUD | Mengantar ke rumah yang disebutkan dengan petunjuk mulut, bukan penanda. Barang pecah belah tidak boleh terbentur | Rp300–500 menurut jaraknya |
 | **Jaga warung** | Mbah | Mengambil barang, memasukkannya ke kresek, dan menukarnya dengan uang. [Rinciannya di plan warung](PLAN-WARUNG.md) | Rp500 |
 | **Ayam hilang** | Tetangga | Mengikuti jejak bulu dan suara, lalu menangkapnya | Rp300 dan telur untuk Mbah |
