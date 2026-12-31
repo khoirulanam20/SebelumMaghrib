@@ -15,6 +15,8 @@ import { diLapangan, gundul, lapangan } from './lapangan';
 import { pasar, tanahPasar } from './pasar';
 import { Gedung, batang, gapura, pusat } from './pusat';
 import { benteng, markas, dermaga } from './tempat';
+import { gudang } from './gudang';
+import { pangkalan } from './pangkalan';
 import * as V from './tumbuhan';
 
 const wind = { value: 0 };
@@ -251,7 +253,7 @@ export function buildWorld(scene: THREE.Scene) {
   // kampung
   kampung(b);
   pusat(b);
-  benteng(b); markas(b); dermaga(b, scene);
+  benteng(b); markas(b); dermaga(b, scene); gudang(b); pangkalan(b);
   P.halte(b, L.HALTE.x, L.HALTE.z, L.HALTE.rot, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'PASAR SUKAMAJU');
   // gapura
   const gp = L.padaJalan(L.MELATI, 6.5);

@@ -1,4 +1,4 @@
-import { DENAH_MBAH, DERMAGA, DESA, HALTE, HOUSES, MELATI, PLACES, TEMPAT, diTapak, padaJalan, type P2 } from '../world/layout';
+import { DENAH_MBAH, DERMAGA, DESA, HALTE, HOUSES, MELATI, PLACES, PUSAT, TEMPAT, diTapak, padaJalan, type P2 } from '../world/layout';
 import { dekatDi } from '../world/jalur.ts';
 import type { GameState } from './state';
 
@@ -23,7 +23,7 @@ export interface Tempat extends P2 {
 export const hadap = (dari: P2, ke: P2): Tempat => ({ ...dari, yaw: Math.atan2(ke.x - dari.x, ke.z - dari.z) });
 const di = (p: P2, dx: number, dz: number): P2 => ({ x: p.x + dx, z: p.z + dz });
 
-const L = PLACES.lapangan, M = TEMPAT.markas, B = TEMPAT.benteng;
+const L = PLACES.lapangan, M = TEMPAT.markas, B = TEMPAT.benteng, G = TEMPAT.gudang;
 const halte = dekatDi(DESA, HALTE.x, HALTE.z).s, ojek = padaJalan(DESA, halte + 6.5, 4.3), jalanOjek = padaJalan(DESA, halte + 8, 0);
 const OJEK_PASAR = { x: 259.6, z: -6.3 };
 export const LETAK = {
@@ -56,9 +56,22 @@ export const LETAK = {
   /** Nabila menata kelereng di lingkaran saat Farel pertama kali datang. */
   susunKelereng: hadap(diTapak(B, 1.4, 3.45), PLACES.kelereng),
   depanRumah: hadap(PLACES.panggil, PLACES.rumah),
+  // ---------- hari 5 dan 6 ----------
+  /** Sama dengan `ojek`, tetapi milik misi: selama memakai ini ia tidak menarik penumpang. */
+  mangkal: { ...ojek, yaw: Math.atan2(jalanOjek.x - ojek.x, jalanOjek.z - ojek.z), motor: true },
+  depanGudang: hadap(diTapak(G, 0.8, 2.3), G), rizkyLatihan: hadap({ x: -36.2, z: -33 }, PLACES.belajar),
+  yantoPos: { ...diTapak(TEMPAT.pos, 0, 0.1), yaw: TEMPAT.pos.rot }, yantoJemuran: hadap(diTapak(HOUSES[16], -6.1, -1), PLACES.jemuran),
+  /** Yang hadir di pangkalan saat Mas Yanto ditagih. */
+  pangkalan: { 'Mas Yanto': hadap({ x: -7.2, z: 6 }, { x: -9.2, z: 4.8 }), Rangga: hadap({ x: -9.6, z: 6.4 }, { x: -7.2, z: 6 }), Dafa: hadap({ x: -10.5, z: 5.9 }, { x: -7.2, z: 6 }) },
+  bapakPangkalan: [hadap({ x: -4.6, z: 8 }, { x: -6, z: 8.2 }), hadap({ x: -6, z: 8.2 }, { x: -4.6, z: 8 })],
+  /** Rangga menunggu di tiang warung, lalu menonton dari pagar balai bersama Dafa. */
+  tiangWarung: hadap(diTapak(TEMPAT.warung, 2.9, 3.9), PLACES.warung),
+  pagarBalai: { Rangga: hadap(diTapak(PUSAT.balai, -4.6, 7), PLACES.balai), Dafa: hadap(diTapak(PUSAT.balai, -5.7, 6.6), PLACES.balai) },
+  sampingBalai: hadap(diTapak(PUSAT.balai, 6.3, 0.4), PLACES.sampingBalai),
+  wargaBalai: [hadap(diTapak(PUSAT.balai, -1.4, 7.2), PLACES.balai), hadap(diTapak(PUSAT.balai, 0, 7.6), PLACES.balai), hadap(diTapak(PUSAT.balai, 1.4, 7.1), PLACES.balai)],
   /** Nabila membantu di halaman rumahnya. */
   halamanNabila: { ...diTapak(HOUSES[13], 1.5, HOUSES[13].d / 2 + 2.1), yaw: HOUSES[13].rot + 0.6 },
-} satisfies Record<string, Tempat | Partial<Record<Tokoh, Tempat>>>;
+} satisfies Record<string, Tempat | Tempat[] | Partial<Record<Tokoh, Tempat>>>;
 
 /** Titik ronda Pak RT di Gang Melati, didatangi bergiliran. */
 export const TITIK_RONDA: Tempat[] = [0.12, 0.45, 0.8, 0.45].map((u) => { const { x, z } = padaJalan(MELATI, MELATI.panjang * u, 0.9); return { x, z, yaw: 0 }; });

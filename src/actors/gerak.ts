@@ -125,6 +125,25 @@ export const KLIP = {
   /** Sambil duduk, menyenggol bahu teman di sebelah kanannya. */
   senggol: { lama: 9, ulang: true, kunci: [[0, { duduk: 1, dada: [0.14, 0, -0.08], L: lutut, R: lutut }], [0.25, { duduk: 1, dada: [0.12, 0, -0.1], L: lutut, R: lutut }], [0.45, { duduk: 1, dada: [0.14, 0, 0.42], L: lutut, R: lutut }], [0.95, { duduk: 1, dada: [0.16, 0, 0], L: lutut, R: lutut }], [9, { duduk: 1, dada: [0.16, 0, 0], L: lutut, R: lutut }]] },
   tersenggol: { lama: 9, ulang: true, kunci: [[0, { duduk: 1, dada: [0.2, 0, 0.3], leher: [0.1, 0, -0.1], L: lutut, R: lutut }], [0.4, { duduk: 1, dada: [0.16, 0, 0.1], L: lutut, R: lutut }], [0.9, { duduk: 1, dada: [0.12, 0, 0], L: lutut, R: lutut }], [9, { duduk: 1, dada: [0.12, 0, 0], L: lutut, R: lutut }]] },
+  // ---------- hari 5 dan 6: gudang, kejaran, dan balai ----------
+  /** Dua tangan menekan pompa tangan sampai ke bawah, lalu menariknya lagi. */
+  memompa: { lama: 0.9, ulang: true, kunci: [[0, { dada: [0.28, 0, 0], leher: [0.1, 0, 0], L: [-0.95, 0, 0.02, -0.95, -0.35], R: [-0.95, 0, 0.02, -0.95, -0.35] }], [0.38, { dada: [0.62, 0, 0], leher: [-0.05, 0, 0], jongkok: 0.16, L: [-0.75, 0, 0.02, -0.25, -0.3], R: [-0.75, 0, 0.02, -0.25, -0.3] }], [0.9, { dada: [0.28, 0, 0], leher: [0.1, 0, 0], L: [-0.95, 0, 0.02, -0.95, -0.35], R: [-0.95, 0, 0.02, -0.95, -0.35] }]] },
+  /** Jongkok di samping sepeda, tangan kanan memutar pedalnya. */
+  putarPedal: { lama: 1, ulang: true, kunci: [[0, { jongkok: 1, dada: [0.35, 0, 0], L: [-0.95, 0, 0.2, -0.4, -0.1], R: [-0.75, 0, 0.1, -0.5, -0.1] }], [0.25, { jongkok: 1, dada: [0.38, 0.05, 0], L: [-0.95, 0, 0.2, -0.4, -0.1], R: [-1.05, 0, 0.1, -0.35, -0.1] }], [0.5, { jongkok: 1, dada: [0.35, 0, 0], L: [-0.95, 0, 0.2, -0.4, -0.1], R: [-1.15, 0, 0.1, -0.8, -0.1] }], [0.75, { jongkok: 1, dada: [0.32, -0.05, 0], L: [-0.95, 0, 0.2, -0.4, -0.1], R: [-0.85, 0, 0.1, -0.95, -0.1] }], [1, { jongkok: 1, dada: [0.35, 0, 0], L: [-0.95, 0, 0.2, -0.4, -0.1], R: [-0.75, 0, 0.1, -0.5, -0.1] }]] },
+  /** Dua tangan di setang yang ada di sisi kirinya, sambil berjalan. */
+  menuntun: { lama: 1, ulang: true, kunci: [[0, { dada: [0.14, 0.18, 0], L: [-0.7, 0, 0.45, -0.45, 0], R: [-0.85, 0, -0.1, -0.7, -0.6] }], [1, { dada: [0.14, 0.18, 0], L: [-0.7, 0, 0.45, -0.45, 0], R: [-0.85, 0, -0.1, -0.7, -0.6] }]] },
+  /** Duduk pura-pura tidur, kepalanya jatuh pelan lalu tersentak. */
+  tidurDuduk: { lama: 3.4, ulang: true, kunci: [[0, { duduk: 1, dada: [0.12, 0, 0.06], leher: [0.2, 0, 0.16], L: lutut, R: lutut }], [2.6, { duduk: 1, dada: [0.2, 0, 0.1], leher: [0.5, 0, 0.26], L: lutut, R: lutut }], [2.85, { duduk: 1, dada: [0.1, 0, 0.04], leher: [0.12, 0, 0.1], L: lutut, R: lutut }], [3.4, { duduk: 1, dada: [0.12, 0, 0.06], leher: [0.2, 0, 0.16], L: lutut, R: lutut }]] },
+  /** Berjinjit mengendap, badan sedikit membungkuk. */
+  jinjit: { lama: 1.1, ulang: true, kunci: [[0, { naik: 0.05, dada: [0.24, 0, 0], leher: [-0.1, 0, 0], L: [-0.6, 0, 0.3, -1.3, -0.2], R: [-0.6, 0, 0.3, -1.3, -0.2] }], [0.55, { naik: 0.075, dada: [0.28, 0, 0.03], leher: [-0.1, 0.25, 0], L: [-0.7, 0, 0.3, -1.35, -0.2], R: [-0.55, 0, 0.3, -1.25, -0.2] }], [1.1, { naik: 0.05, dada: [0.24, 0, 0], leher: [-0.1, 0, 0], L: [-0.6, 0, 0.3, -1.3, -0.2], R: [-0.6, 0, 0.3, -1.3, -0.2] }]] },
+  /** Mendorong pintu yang seret dengan dua tangan, sampai terbuka. */
+  dorongPintu: { lama: 1.8, kunci: [[0, NOL], [0.35, { dada: [0.35, 0, 0], jongkok: 0.12, L: [-1.3, 0, 0.12, -0.7, 0], R: [-1.3, 0, 0.12, -0.7, 0] }], [0.8, { dada: [0.42, 0, 0], jongkok: 0.18, leher: [-0.15, 0, 0], L: [-1.35, 0, 0.12, -0.55, 0], R: [-1.35, 0, 0.12, -0.55, 0] }], [1.3, { dada: [0.5, 0, 0], jongkok: 0.1, L: [-1.45, 0, 0.12, -0.1, 0], R: [-1.45, 0, 0.12, -0.1, 0] }], [1.8, NOL]] },
+  /** Menarik kain penutup ke arah badan dalam satu sentakan. */
+  tarikKain: { lama: 1.3, kunci: [[0, NOL], [0.35, { dada: [0.38, 0, 0], L: [-1.2, 0, 0.1, -0.15, 0], R: [-1.2, 0, 0.1, -0.15, 0] }], [0.6, { dada: [-0.14, 0.2, 0], leher: [0.08, 0, 0], L: [-0.4, 0, 0.3, -1.5, 0], R: [-0.4, 0, 0.4, -1.5, 0] }], [0.95, { dada: [-0.08, 0.15, 0], L: [-0.4, 0, 0.3, -1.4, 0], R: [-0.4, 0, 0.4, -1.4, 0] }], [1.3, NOL]] },
+  /** Menahan bersin, lalu bersin. */
+  bersin: { lama: 1.5, kunci: [[0, NOL], [0.6, { dada: [-0.16, 0, 0], leher: [-0.28, 0, 0], R: [-1.1, 0, 0.1, -2, -0.5] }], [0.78, { dada: [0.48, 0, 0], leher: [0.32, 0, 0], jongkok: 0.1, R: [-1.2, 0, 0.1, -2.2, -0.6] }], [1.1, { dada: [0.24, 0, 0], leher: [0.14, 0, 0], R: [-1.1, 0, 0.1, -2.2, -0.6] }], [1.5, NOL]] },
+  /** Mengulurkan tangan kanan dan mengguncangnya pelan. */
+  salaman: { lama: 0.7, ulang: true, kunci: [[0, { R: [-0.95, 0, 0.02, -0.5, -0.15], dada: [0.12, 0.1, 0] }], [0.35, { R: [-1.08, 0, 0.02, -0.5, -0.15], dada: [0.14, 0.1, 0], leher: [0.06, 0, 0] }], [0.7, { R: [-0.95, 0, 0.02, -0.5, -0.15], dada: [0.12, 0.1, 0] }]] },
   /** Silau: lengan kanan menutupi mata. */
   silau: { lama: 1, ulang: true, kunci: [[0, { R: [-1.75, 0, 0.3, -1.6, -0.95], leher: [0.1, 0.25, 0.08], dada: [-0.08, 0.15, 0] }], [1, { R: [-1.75, 0, 0.3, -1.6, -0.95], leher: [0.1, 0.25, 0.08], dada: [-0.08, 0.15, 0] }]] },
 } satisfies Record<string, Klip>;

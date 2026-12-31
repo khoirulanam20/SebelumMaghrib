@@ -102,10 +102,10 @@ export const SEPEDA_TOKOH: (DataSepeda & { rumah: number })[] = [
 export const PEMILIK_PASAR: (string | DataSepeda)[] = ['Sarip', 'Sarip', 'Sarip', 'Jaya', 'Mamat', 'Dulah', 'Wasis', sepeda('Kelik', 'jengki', 'dewasa', 0, 0.01), sepeda('Yuli', 'miniTosca', 'besar'), sepeda('Tio', 'bmxBiru', 'kecil', -0.008), sepeda('Bagus', 'gunungKuning', 'besar', -0.01, 0.01)];
 
 // ---------- siapa boleh naik apa ----------
-/** Pagi hari ini sepeda Farel mulai ada di halaman. */
-export const HARI_SEPEDA = 5;
-/** Sepeda Farel sudah ada di rumah Mbah. Sementara menurut harinya; sesudah misi gudang dibuat, ganti isinya dengan syarat misi itu. */
-export const sepedaFarelAda = (s: GameState) => s.day >= HARI_SEPEDA;
+/** Langkah misi Mas Yanto (cerita.ts) selama sepedanya masih di gudang. */
+const MASIH_DI_GUDANG = ['rakKosong', 'dadah', 'kalah', 'keGudang', 'betulkan'];
+/** Sepeda Farel didapat dari misi gudang, di hari berapa pun misinya dikerjakan. Simpanan lama yang belum memainkannya mendapatkannya lewat misi itu juga. */
+export const sepedaFarelAda = (s: GameState) => 'utangYanto' in s.tamat || ('utangYanto' in s.misi && !MASIH_DI_GUDANG.includes(s.misi.utangYanto));
 /** Sampai aturan mengambil sepeda orang dibuat, hanya sepeda sendiri yang bisa dinaiki. Becak dan motor ikut aturan yang sama. */
 export const bolehNaik = (s: GameState, milikFarel: boolean) => milikFarel && sepedaFarelAda(s);
 

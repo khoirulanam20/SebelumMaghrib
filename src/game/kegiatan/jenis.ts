@@ -10,6 +10,7 @@ import type { P2 } from '../../world/layout';
 import type { Hud } from '../../ui/hud';
 import type { Chickens } from '../activities';
 import type { Ball } from '../bola';
+import type { Pelarian } from '../pelarian';
 import type { GameState } from '../state';
 import type { Lakon } from '../sutradara';
 
@@ -28,6 +29,7 @@ export interface Dunia {
   pamitkan(nama: string): void;
   /** Rizky yang ikut memancing di dermaga. */
   temanMancing: { tengok: boolean };
+  /** Mas Yanto yang kabur naik motor. */ pelarian: Pelarian;
   titip(t: Titipan): void;
   /** Putar satu cutscene di tengah kegiatan. `opsi` = [nama, tulisan] untuk pilihannya. */
   lakon(l: Lakon, usai: (jawab?: string) => void, opsi?: [string, string][]): void;
