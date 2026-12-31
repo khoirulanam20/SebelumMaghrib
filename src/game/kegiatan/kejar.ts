@@ -10,8 +10,8 @@ export const kejar: Buat = (d, usai) => {
   let t = 0, berhenti = 0, bisik = false, ejek = 0, kaki = 0, habis = false;
   if (p.riding && p.bike !== b) p.toggleBike();
   if (!p.riding) {
-    if (lanjut) { // menyambung adegannya: sepedanya sudah melaju
-      p.parkBike(SIAP.x, SIAP.z, SIAP.yaw, b); p.toggleBike(b); p.vel.set(Math.sin(p.yaw) * 3, 0, Math.cos(p.yaw) * 3); d.input.yaw = p.yaw + Math.PI;
+    if (lanjut) { // menyambung adegannya: ia naik ke sepedanya di sampingnya
+      p.parkBike(SIAP.x, SIAP.z, SIAP.yaw, b); p.naikTurun(b); d.input.yaw = SIAP.yaw + Math.PI;
     } else { // dari simpanan: sepedanya menunggu di samping Farel, menghadap ke arah motornya
       const yaw = SIAP.yaw, sisi = [0.75, -0.75, 1.1, -1.1].find((k) => { const q = { x: p.pos.x + Math.cos(yaw) * k, z: p.pos.z - Math.sin(yaw) * k }; return !diSelokan(q.x, q.z) && walkHeight(q.x, q.z) > -0.05 && !resolveCircle(q, 0.45); });
       if (sisi === undefined) p.parkBike(SIAP.x, SIAP.z, yaw, b); else p.parkBike(p.pos.x + Math.cos(yaw) * sisi, p.pos.z - Math.sin(yaw) * sisi, yaw, b);
