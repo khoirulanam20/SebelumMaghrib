@@ -10,6 +10,7 @@ import { kampung } from './gang';
 import { deretTiang, listrik } from './listrik';
 import { aspal } from './aspal';
 import { gerobakJajan } from './gerobak';
+import { bahanAir, tanpaPantul } from '../render/air';
 import { BAHU, airSelokan, balok, jalan, pijakTepi, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
 import { pasar, tanahPasar } from './pasar';
@@ -167,7 +168,7 @@ function scatter(scene: THREE.Scene, bentuk: Parameters<typeof tuft>, pts: [numb
       im.setMatrixAt(i, m); im.setColorAt(i, c.set(colors[Math.floor(Math.abs(Math.sin(x * 12.9 + z * 78.2)) * colors.length)]));
     });
     const jauh = new THREE.InstancedMesh(ringan, mat, 0); jauh.count = list.length; jauh.instanceMatrix = im.instanceMatrix; jauh.instanceColor = im.instanceColor;
-    for (const q of [im, jauh]) { q.receiveShadow = true; q.computeBoundingSphere(); scene.add(q); }
+    for (const q of [im, jauh]) { q.receiveShadow = true; q.computeBoundingSphere(); scene.add(q); tanpaPantul.push(q); }
     const [px, pz] = k.split(',').map((v) => (Number(v) + 0.5) * PETAK); hamparan.push({ x: px, z: pz, dekat: im, jauh, hilang: bentuk[1] < 0.5 ? 120 : 260 });
   }
 }
@@ -181,25 +182,9 @@ export function buildWorld(scene: THREE.Scene) {
   const tanah = terrain(); scene.add(tanah.out);
 
   // air
-  const water = new THREE.MeshToonMaterial({ color: 0x2f7f8c, transparent: true, opacity: 0.72 });
-  water.onBeforeCompile = (s) => {
-    s.uniforms.uWind = wind;
-    s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position,1.)).xyz;');
-    s.fragmentShader = 'varying vec3 vW; uniform float uWind;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      // permukaan beriak: makin landai sudut pandangnya, makin banyak langit yang terpantul
-      vec3 V = normalize(cameraPosition - vW); vec2 q = vW.xz; float t = uWind;
-      float dx = .09*cos(q.x*1.9 + t*1.1 + sin(q.y*.7)*1.3) + .06*cos(q.x*4.3 - t*1.7 + q.y*1.1) + .035*cos(q.x*9.1 + q.y*3.3 + t*2.3);
-      float dz = .09*cos(q.y*1.3 - t*1.4 + sin(q.x*.9)*1.1) + .06*cos(q.y*3.7 + t*1.2 - q.x*1.7) + .035*cos(q.y*8.3 - q.x*2.9 - t*2.1);
-      vec3 N = normalize(vec3(dx, 1., dz));
-      float fres = pow(1. - max(dot(N, V), 0.), 4.);
-      diffuseColor.rgb *= .85 + 1.2 * (dx + dz);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.52, .72, .88), clamp(fres * 1.1 + .05, 0., .62));
-      diffuseColor.rgb += vec3(1., .97, .88) * smoothstep(.988, .998, dot(reflect(-V, N), normalize(vec3(.45, .72, .3)))) * .55;
-      diffuseColor.a = mix(diffuseColor.a, .93, clamp(fres * 1.4, 0., 1.));`);
-  };
+  const water = bahanAir(0x2f7f8c, 0.72, wind, true), pw = bahanAir(0x6f8f74, 0.5, wind);
   const river = new THREE.Mesh(new THREE.PlaneGeometry(36, 260).rotateX(-Math.PI / 2), water);
   river.position.set(72, L.RIVER_WATER, 0); scene.add(river);
-  const pw = water.clone(); pw.onBeforeCompile = water.onBeforeCompile; pw.color.set(0x6f8f74); pw.opacity = 0.5;
   for (const p of L.PADDIES) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(p.nx * L.CELL, p.nz * L.CELL).rotateX(-Math.PI / 2), pw);
     m.position.set(p.x0 + (p.nx * L.CELL) / 2 + 0.5, L.PADDY_WATER, p.z0 + (p.nz * L.CELL) / 2 + 0.5); scene.add(m);

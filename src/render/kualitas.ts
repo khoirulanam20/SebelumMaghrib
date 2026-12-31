@@ -3,7 +3,8 @@ export type Tingkat = 'irit' | 'rendah' | 'sedang' | 'tinggi';
 export interface Kualitas {
   /** Olah warna layar, dan tinggi gambar pendar dalam piksel (0 = mati). */ efek: boolean; pendar: number;
   /** Ukuran peta bayangan (0 = bulatan di bawah kaki saja), dan seberapa jauh dari Farel bayangannya jatuh, dalam meter. */ bayangan: number; luas: number;
-  rasioPiksel: number;
+  /** Lampu terdekat membuat bayangan saat malam. */ lampu: boolean;
+  rasioPiksel: number; /** Ukuran gambar pantulan air dibanding layar, 0 = hanya langit dan tepiannya. */ pantul: number;
   /** Jarak pandang dalam meter; di atas nol berarti hemat: kabut lebih dekat, dan lampu malam tidak menerangi sekitarnya. 0 = penuh. */ pandang: number;
   /** Pengali jarak pergantian ke versi sederhana. */ dekat: number;
   /** Pohon di luar batas peta: 0 = hanya yang menempel di pagarnya, 1 = sampai bukit pertama, 2 = semua. */ luar: number;
@@ -11,10 +12,10 @@ export interface Kualitas {
 }
 
 export const KUALITAS: Record<Tingkat, Kualitas> = {
-  irit: { efek: false, pendar: 0, bayangan: 0, luas: 0, rasioPiksel: 0.75, pandang: 90, dekat: 0.62, luar: 0, jauh: 14, jeda: 1 / 12 },
-  rendah: { efek: false, pendar: 0, bayangan: 1024, luas: 18, rasioPiksel: 1, pandang: 150, dekat: 0.75, luar: 1, jauh: 18, jeda: 1 / 20 },
-  sedang: { efek: true, pendar: 270, bayangan: 2048, luas: 36, rasioPiksel: 1.5, pandang: 0, dekat: 1, luar: 2, jauh: 28, jeda: 1 / 30 },
-  tinggi: { efek: true, pendar: 540, bayangan: 4096, luas: 60, rasioPiksel: 2, pandang: 0, dekat: 1.6, luar: 2, jauh: Infinity, jeda: 0 },
+  irit: { efek: false, pendar: 0, bayangan: 0, luas: 0, lampu: false, rasioPiksel: 0.75, pantul: 0, pandang: 90, dekat: 0.62, luar: 0, jauh: 14, jeda: 1 / 12 },
+  rendah: { efek: false, pendar: 0, bayangan: 1024, luas: 18, lampu: false, rasioPiksel: 1, pantul: 0, pandang: 150, dekat: 0.75, luar: 1, jauh: 18, jeda: 1 / 20 },
+  sedang: { efek: true, pendar: 270, bayangan: 2048, luas: 36, lampu: false, rasioPiksel: 1.5, pantul: 0.35, pandang: 0, dekat: 1, luar: 2, jauh: 28, jeda: 1 / 30 },
+  tinggi: { efek: true, pendar: 540, bayangan: 4096, luas: 60, lampu: true, rasioPiksel: 2, pantul: 0.6, pandang: 0, dekat: 1.6, luar: 2, jauh: Infinity, jeda: 0 },
 };
 /** Nama dan satu kalimat penjelasannya di Setelan. */
 export const NAMA_TINGKAT: Record<Tingkat, [nama: string, arti: string]> = {

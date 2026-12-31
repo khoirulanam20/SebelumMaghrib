@@ -7,6 +7,7 @@ import { pavingTimbul } from './core/materials';
 import { ikuti, layar } from './core/setelan';
 import { Culling } from './render/culling';
 import { Efek } from './render/efek';
+import { Pantulan } from './render/air';
 import { KUALITAS, Penjaga, aturHemat, bacaTingkat, hemat, type Tingkat } from './render/kualitas';
 import { penghitungFps } from './ui/fps';
 
@@ -35,6 +36,7 @@ if (import.meta.env.DEV && query.has('pratinjau')) {
 
 function start() {
   const game = new Game(canvas), culling = new Culling(game.scene, game.sky.sun, [game.player.char.root]);
+  const pantulan = new Pantulan(renderer, game.scene, culling);
   const efek = new Efek(renderer), uji = bacaTingkat(query.get('grafis')); let tingkat: Tingkat = 'sedang', penjaga: Penjaga | null = null, dipilih = '';
   const resize = () => {
     // ukuran canvas yang sebenarnya: di iPhone innerHeight masih memakai angka lama sesaat setelah HP diputar
@@ -43,7 +45,7 @@ function start() {
     game.camera.aspect = w / h; game.camera.updateProjectionMatrix();
   };
   const grafis = (t: Tingkat) => { const k = KUALITAS[(tingkat = t)]; efek.pasang(k.efek, k.pendar); game.sky.pendar = k.pendar > 0;
-    renderer.toneMappingExposure = 1.1; game.sky.film = k.efek; pavingTimbul(k.efek); game.sky.bayangan(k.bayangan, k.luas); aturHemat(t); game.sky.pandang(k.pandang); resize(); };
+    renderer.toneMappingExposure = 1.1; game.sky.film = k.efek; pavingTimbul(k.efek); pantulan.atur(k.pantul, t === 'tinggi' ? 1 : 2); game.sky.bayangan(k.bayangan, k.luas); game.sky.bayanganLampu(k.lampu); aturHemat(t); game.sky.pandang(k.pandang); resize(); };
   // ukuran baru dipakai di awal frame berikutnya, karena mengganti ukuran mengosongkan gambar
   let ubahUkuran = false; new ResizeObserver(() => { ubahUkuran = true; }).observe(canvas);
   // ?grafis= untuk pengujian menang atas setelan. Penjaga tidak mengubah setelan, jadi pilihan pemain tetap tersimpan.
@@ -58,11 +60,11 @@ function start() {
   renderer.setAnimationLoop((now) => {
     const dt = (now - last) / 1000; last = now; if (ubahUkuran) { ubahUkuran = false; resize(); }
     game.step(Math.min(0.05, Math.max(0.001, dt))); fps(now); if (document.hasFocus()) penjaga?.catat(dt, tingkat); // browser memperlambat jendela yang tidak aktif
-    const c = game.cermin; hemat.mata.x = game.camera.position.x; hemat.mata.z = game.camera.position.z; efek.update(game.s.hour); if (!c && !game.ruang.aktif) culling.update(game.camera); renderer.render((c ?? game).scene, (c ?? game).camera);
+    const c = game.cermin; hemat.mata.x = game.camera.position.x; hemat.mata.z = game.camera.position.z; efek.update(game.s.hour); if (!c && !game.ruang.aktif) { pantulan.gambar(game.camera, dt); culling.update(game.camera); } renderer.render((c ?? game).scene, (c ?? game).camera);
   });
   if (import.meta.env.DEV) {
     void import('./dev/lompat').then((m) => m.pasangLompat(game)); void import('./dev/cobaSepeda').then((m) => m.pasangCobaSepeda(game));
-    Object.assign(window, { game, renderer, culling, efek, grafis }); void Promise.all([import('./core/audio'), import('./world/layout')]).then(([audio, peta]) => Object.assign(window, { audio, peta })); culling.enabled = query.get('occlusion') !== 'mati';
+    Object.assign(window, { game, renderer, culling, efek, grafis, pantulan }); void Promise.all([import('./core/audio'), import('./world/layout')]).then(([audio, peta]) => Object.assign(window, { audio, peta })); culling.enabled = query.get('occlusion') !== 'mati';
     if (query.get('ukur') === 'hp') void import('./dev/ukurHp').then((m) => m.ukurHp(game, renderer, culling, grafis, shaderGagal));
     else if (query.has('ukur') || query.get('occlusion') === 'lihat') void import('./dev/ukur').then((m) => m.ukur(game, renderer, culling, query));
   }

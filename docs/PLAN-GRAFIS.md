@@ -207,7 +207,7 @@ Tiap tahap berakhir dengan game yang bisa dimainkan, dan tiap fitur bisa dimatik
 
 **Selesai kalau:** rumah Budi dan potongan gang di depannya selesai dulu. **Di sini kamu menilai gayanya sebelum dilanjutkan.**
 
-### 5. Planar reflection
+### 5. Planar reflection (kali dan sawah sudah, lihat [Air](PLAN-AIR.md); lantai mall belum)
 - Pantulan berarti menggambar dunia sekali lagi dari bawah air. Di kali itu bisa menambah sampai 222 draw call dan 395 ribu segitiga, jadi harus dibatasi:
   - Hanya satu pantulan aktif: yang terdekat dan terlihat di layar.
   - Yang dipantulkan hanya langit, gunung, awan, bangunan versi jauh, pohon, dan tokoh. Rumput, perabot kecil, dan bayangan baru tidak ikut.

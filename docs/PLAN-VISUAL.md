@@ -62,7 +62,7 @@ Dilihat langsung di game dari sekitar 40 titik: kampung, pasar, sawah, kali, isi
 
 | Paket | Isi | Irit | Rendah | Sedang | Tinggi |
 |---|---|---|---|---|---|
-| **1. Air** | Warna kali dan sawah mengikuti langit, riak, kilau matahari | Warna saja | Warna saja | Ditambah riak | Ditambah pantulan |
+| **1. Air** (sudah, lihat [Air](PLAN-AIR.md)) | Warna kali dan sawah mengikuti langit, riak, kilau matahari | Warna saja | Warna saja | Ditambah riak | Ditambah pantulan |
 | **2. Lampu malam** | Bohlam di lapak pasar, lampu halte, jendela balai menyala | Ada, tanpa cahaya ke tanah | Sama | Cahaya di tanah | Cahaya di tanah |
 | **3. Hewan kecil** | Kupu-kupu pagi, capung sore di sawah, burung di kabel, kunang-kunang malam | Tidak ada | 6 ekor | 12 ekor | 24 ekor |
 | **4. Debu dan cipratan** | Debu saat lari, rem sepeda, motor lewat, cipratan di air | Tidak ada | Sepeda saja | Semua | Semua |

@@ -47,6 +47,9 @@ export class Culling {
     u.hidden = hidden; if (u.benda) tutupi(u.benda, hidden); for (const m of u.meshes) hidden ? m.layers.disable(0) : m.layers.enable(0);
   }
 
+  /** Untuk menggambar dari kamera lain (pantulan air): semua yang ada di pandangannya ditampilkan, tanpa memeriksa yang tertutup. */
+  semua(camera: THREE.Camera) { saring(this.pandangan.setFromProjectionMatrix(this.vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), this.sun); for (const u of this.units) this.set(u, false); }
+
   /** Panggil setelah kamera bergerak dan sebelum menggambar. */
   update(camera: THREE.PerspectiveCamera) {
     this.stats.hidden = 0;
