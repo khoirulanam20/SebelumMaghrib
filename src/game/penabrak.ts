@@ -6,7 +6,7 @@ import { resolveCircle } from '../world/collision';
 import { diSelokan, walkHeight, type P2 } from '../world/layout';
 import type { Npc } from './game';
 import { sebutan } from './kenalan';
-import { bertanda } from './sampingan';
+import { belDiSepeda } from './sampingan';
 import type { Sapaan } from './sapaan';
 import type { GameState } from './state';
 import { akanKena, benturan, catatTabrak, dengarBel, diJalur, kataTabrak, sasaran, sesudahJatuh, BEL, type Benturan } from './tabrakOrang';
@@ -26,7 +26,7 @@ export class Penabrak {
   private dengar = new Map<Npc, number>(); private istirahat = new Map<Npc, number>(); private minggir: Minggir[] = []; private dorongan: { n: Npc; x: number; z: number; t: number }[] = []; private jatuh: { n: Npc; kunci: string | null; t: number } | null = null;
   constructor(private a: Bahan) {}
   /** Bel sepeda: yang ada di jalurnya minggir. */
-  bel() { const p = this.a.player; bertanda(this.a.s, 'belKuno') && p.bike === p.milik ? sfx.belKuno() : sfx.bell(); for (const n of this.a.orang()) if (this.nyata(n) && dengarBel(n.x - p.pos.x, n.z - p.pos.z, p.yaw)) this.dengar.set(n, BEL.ingat); }
+  bel() { const p = this.a.player; belDiSepeda(this.a.s) && p.bike === p.milik ? sfx.belKuno() : sfx.bell(); for (const n of this.a.orang()) if (this.nyata(n) && dengarBel(n.x - p.pos.x, n.z - p.pos.z, p.yaw)) this.dengar.set(n, BEL.ingat); }
   private nyata(n: Npc) { return !n.pergi && !n.tempel && !n.duduk; }
   private lapang(q: P2) { return !diSelokan(q.x, q.z) && walkHeight(q.x, q.z) > -0.2 && !resolveCircle({ ...q }, 0.24); }
   /** `bebas` = Farel sedang digerakkan pemain, di luar adegan dan dialog. */

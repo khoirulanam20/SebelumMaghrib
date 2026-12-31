@@ -212,6 +212,14 @@ uji('ikan: lima ekor pertama harga penuh, yang bermalam separuh, dan lapaknya mu
   assert.equal(M.jualIkan(s), 1350); assert.equal(s.ikan, ''); s.ikan = 'b'; assert.equal(M.hargaIkan(s).total, 50); M.bermalam(s); assert.equal(s.ikan, 'B'); assert.equal(M.hargaIkan(s).total, 200); assert.ok(M.hargaIkan(s).basi);
 });
 uji('permen dari toples ada di tas dan di roda sampai diserahkan', () => { const s = M.newState(), k = { dalam: false, sepeda: false, makan: false }, ada = () => [M.isiTas(s, null, false).some((b) => b.id === 'permenToples'), M.punya(s, 'permen')]; assert.deepEqual(ada(), [false, false]); s.misi.markas = 'setor'; s.pilih['markas.permen'] = 'ambil'; assert.deepEqual(ada(), [true, true]); assert.equal(M.isiRoda(s, k)[5].jumlah, M.PERMEN_TOPLES); s.pilih['markas.permen'] = 'tolak'; assert.deepEqual(ada(), [false, false]); s.pilih['markas.permen'] = 'ambil'; delete s.misi.markas; assert.deepEqual(ada(), [false, false]); });
+uji('bel kuno, buku utang, mobil balap, dan jajanan ada di tas dan di roda', () => {
+  const s = M.newState(), k = { dalam: false, sepeda: false, makan: false }, tas = (n) => M.isiTas(s, null, false).some((b) => b.id.startsWith(n)), roda = () => M.isiRoda(s, k).map((q) => q?.id).filter(Boolean);
+  s.mainan = true; assert.ok(tas('mobil') && roda().includes('mobil')); M.Sampingan.tandai(s, 'belKuno'); assert.ok(tas('bel') && roda().includes('bel')); assert.ok(!M.isiTas(s, null, false).find((b) => b.id === 'bel').aksi.some(([a]) => a === 'pasang')); assert.ok(M.isiTas(s, null, false, true).find((b) => b.id === 'bel').aksi.some(([a]) => a === 'pasang'));
+  M.Sampingan.tandai(s, 'belPasang'); assert.ok(tas('bel')); assert.ok(!roda().includes('bel') && roda().includes('mobil')); s.bekal.push({ n: 'cilok', sisa: 1 }); assert.ok(tas('bekal') && roda().includes('bekal')); s.misi.utangYanto = 'kejar'; assert.ok(tas('bukuUtang') && roda().includes('bukuUtang'));
+});
+uji('hari 7: mengetuk pintu Bu Tejo sebelum jam 7 tidak mengulang adegannya, tetapi besoknya mengulang', () => {
+  const s = M.sampaiKe('utangBuTejo', 'rumahBuTejo'); s.hour = 6.6; const l = M.langkah(s, 'utangBuTejo'); l.tiba.efek?.(s); M.maju(s, 'utangBuTejo'); M.segarkan(s); assert.equal(s.misi.utangBuTejo, 'jemuran'); assert.ok(!M.akhiriHari(s).maju); assert.equal(s.misi.utangBuTejo, 'rumahBuTejo');
+});
 uji('mengeluarkan ikan mendahulukan yang sudah bermalam', () => { const s = { ...M.newState(), ikan: 'sBk' }; M.keluarkan(s, M.isiTas(s, null, false).find((b) => b.id === 'ikan')); assert.equal(s.ikan, 'sk'); });
 uji('angka di luar batas dianggap rusak', () => { for (const x of [{ timbangan: -101 }, { timbangan: 101 }, { money: -1 }, { izin: 1 }]) { M.simpan(1, kaleng({ ...M.newState(), ...x })); assert.equal(M.buka(1).jenis, 'rusak', JSON.stringify(x)); } });
 uji('tokoh pemain: simpan, kaleng lama, dan isian ngawur', () => {

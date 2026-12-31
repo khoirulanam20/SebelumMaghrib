@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { N, PANJANG } from '../actors/gerak';
 import type { Player } from '../actors/player';
-import { resolveCircle } from '../world/collision';
+import { colliders, resolveCircle, type Collider } from '../world/collision';
 import { inGutter, walkHeight, type P2 } from '../world/layout';
 import type { Ball } from './bola';
 import type { Npc } from './game';
@@ -83,9 +83,11 @@ export class Keseharian {
     a.tahap = 'laku'; a.mulai(l);
   }
   /** Tali jemuran di halaman Nabila, dipasang dan dilipat selagi tidak ada yang melihat. */
+  private padatJemur: Collider | null = null;
   private jemur() {
     const q = LETAK.halamanNabila, f = this.d.farel.pos, l = jarak(q, f), siang = this.d.s.hour > 5.5 && this.d.s.hour < 17; if (l > 80 || (this.jemuran && this.jemuran.visible === siang) || (this.jemuran && this.d.terlihat(q))) return;
-    if (!this.jemuran) { if (!siang) return; const m = (this.jemuran = alat('jemuran')); m.position.set(q.x + Math.sin(q.yaw) * 0.42, walkHeight(q.x, q.z), q.z + Math.cos(q.yaw) * 0.42); m.rotation.y = q.yaw; this.d.scene.add(m); } this.jemuran.visible = siang;
+    if (!this.jemuran) { if (!siang) return; const m = (this.jemuran = alat('jemuran')); m.position.set(q.x + Math.sin(q.yaw) * 0.42, walkHeight(q.x, q.z), q.z + Math.cos(q.yaw) * 0.42); m.rotation.y = q.yaw; this.d.scene.add(m); this.padatJemur = { x: m.position.x, z: m.position.z, hw: 0.87, hd: 0.06, rot: q.yaw, h: m.position.y + 1.05, y0: 0 }; } this.jemuran.visible = siang;
+    const c = this.padatJemur!, i = colliders.indexOf(c); if (siang && i < 0) colliders.push(c); else if (!siang && i >= 0) colliders.splice(i, 1);
   }
   private titik = (q: Titik, ke: THREE.Vector3) => (typeof q !== 'string' ? ke.set(q[0], q[1], q[2]) : q === 'Farel' ? this.d.farel.char.kepala(ke) : this.d.orang(q as Tokoh).c.kepala(ke));
 

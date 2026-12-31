@@ -5,6 +5,7 @@ import { rupaGiliran } from '../actors/wargaGiliran';
 import { KLIP, type NamaKlip } from '../actors/gerak';
 import { WARGA, type WargaName } from '../actors/warga';
 import { walkHeight, HOUSES, diTapak, type P2 } from '../world/layout';
+import { colliders } from '../world/collision';
 import type { NamaJajan } from '../world/gerobak';
 import { AlatWarga, paraPara, tumpukanBambu } from './alatWarga';
 import type { Npc } from './game';
@@ -116,7 +117,7 @@ export class Tetangga {
   /** Tumpukan bambu Pak Rohmat dan para-para jemuran Bu Endang: selalu ada, tetapi hanya digambar dari dekat. */
   private perabot: THREE.Object3D[] = [];
   private aturPerabot() {
-    if (!this.perabot.length) { const dunia = this.w[0].n.c.root.parent!; for (const [m, q] of [[tumpukanBambu(), TUMPUKAN.ambil], [tumpukanBambu(), TUMPUKAN.taruh], [paraPara(), PARA]] as const) { m.position.set(q.x, walkHeight(q.x, q.z), q.z); m.rotation.y = q.yaw; m.castShadow = m.receiveShadow = true; dunia.add(m); this.perabot.push(m); } }
+    if (!this.perabot.length) { const dunia = this.w[0].n.c.root.parent!; for (const [m, q] of [[tumpukanBambu(), TUMPUKAN.ambil], [tumpukanBambu(), TUMPUKAN.taruh], [paraPara(), PARA]] as const) { m.position.set(q.x, walkHeight(q.x, q.z), q.z); m.rotation.y = q.yaw; m.castShadow = m.receiveShadow = true; dunia.add(m); this.perabot.push(m); } colliders.push({ x: PARA.x, z: PARA.z, hw: 0.32, hd: 0.21, rot: PARA.yaw, h: walkHeight(PARA.x, PARA.z) + 0.45, y0: 0 }); }
     const f = this.d.farel.pos; for (const m of this.perabot) m.visible = kuadrat(m.position, f) < 3600;
   }
 

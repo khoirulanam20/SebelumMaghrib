@@ -3,6 +3,7 @@ import type { Player } from '../actors/player';
 import { sfx } from '../core/audio';
 import { walkHeight, type P2 } from '../world/layout';
 import type { Chickens } from './activities';
+import { bentuk } from './bukaTas';
 import { halus } from './dariTas';
 import { DAGANGAN, kantongJagung, rakit, Taburan } from './kegiatan/benda';
 import { Senter } from './peraga';
@@ -25,10 +26,10 @@ export class Pegangan {
   constructor(private scene: THREE.Scene, private p: Player, private ayam: Chickens) {}
 
   private buat(n: Pegang): THREE.Object3D | null {
-    if (n === 'kosong' || n === 'senter') return null;
+    if (n === 'kosong' || n === 'senter' || n === 'bekal' || n === 'bukuUtang') return null;
     return (this.benda[n] ??= (() => {
       const m = n === 'kelereng' ? rakit([[new THREE.SphereGeometry(0.027, 16, 12), 0x3f8fd8], [new THREE.SphereGeometry(0.0276, 16, 4, 0, Math.PI * 2, 1.2, 0.5).rotateZ(0.5), 0xf7c93e]])
-        : n === 'permen' ? DAGANGAN.permen() : kantongJagung();
+        : n === 'permen' ? DAGANGAN.permen() : n === 'bel' || n === 'mobil' ? bentuk(n) as THREE.Object3D : kantongJagung();
       m.castShadow = true; this.scene.add(m); return m;
     })());
   }
@@ -60,6 +61,7 @@ export class Pegangan {
       campur(SAKU, pegangDi, w); V.y += goyang; if (n === 'permen' && u >= 0) V.lerp(r.worldToLocal(k.kepala(T)).add(DEPAN.set(-0.03, -0.05, 0.15)), Math.sin(u * Math.PI)); /* disuapkan */ DEPAN.set(Math.sin(r.rotation.y), n === 'senter' ? -0.16 : 0.25, Math.cos(r.rotation.y)).normalize(); k.genggam('R', n === 'kelereng' && u >= 0 && u < 0.88 ? 0.35 : 1); k.raih('R', dunia(V), w, n === 'senter' ? DEPAN : null); k.telapakTangan('R', W);
       if (n === 'kelereng') { const m = this.benda.kelereng!; W.y += 0.034; if (u >= 0) W.y += 4 * 0.42 * Math.max(0, (u - 0.1) / 0.9) * (1 - Math.max(0, (u - 0.1) / 0.9)); m.position.copy(W); if (u >= 0) m.rotation.x += dt * 14; }
       else if (n === 'permen') { const m = this.benda.permen!; m.position.copy(W); m.position.y += 0.012; m.rotation.y = r.rotation.y; if (u >= 0.5) m.visible = false; }
+      else if (n === 'bel' || n === 'mobil') { const m = this.benda[n]!; m.position.copy(W); m.position.y += n === 'bel' ? 0.03 : 0.022; m.rotation.y = r.rotation.y + (n === 'mobil' ? 0.5 : 0); if (u >= 0) { m.position.y += Math.sin(u * 19) * 0.012 * (1 - u); m.rotation.z = Math.sin(u * 25) * 0.18 * (1 - u); } else m.rotation.z = 0; }
       else if (nampak) (this.cahaya ??= new Senter(this.scene)).tangan(W, r.rotation.y, this.menyala);
     }
     if (this.aksi >= 1) { this.aksi = -1; if (n === 'kelereng') sfx.kelereng(0.15); }

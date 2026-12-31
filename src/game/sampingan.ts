@@ -17,6 +17,8 @@ export interface CatatanSampingan {
 export const sampinganKosong = (): CatatanSampingan => ({ tunda: {}, dengar: {}, sejak: {}, ke: {}, tanda: [], panggil: { hari: 0, kali: 0, jam: 0 } });
 export const bertanda = (s: GameState, t: string) => s.sampingan.tanda.includes(t);
 export const tandai = (s: GameState, t: string) => { if (!bertanda(s, t)) s.sampingan.tanda.push(t); };
+/** Bel dari Mbah Karso: di tas sampai dipasang di sepeda. */
+export const belDiTas = (s: GameState) => bertanda(s, 'belKuno') && !bertanda(s, 'belPasang'), belDiSepeda = (s: GameState) => bertanda(s, 'belKuno') && bertanda(s, 'belPasang');
 export const hapusTanda = (s: GameState, t: string) => { s.sampingan.tanda = s.sampingan.tanda.filter((q) => q !== t); };
 
 /** Cara menemukannya: orangnya menunggu, memanggil saat Farel lewat, kejadiannya terlihat, atau diceritakan orang lain. */

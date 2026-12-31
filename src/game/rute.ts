@@ -36,6 +36,41 @@ export function lewatKering(r: P2[], padat: (p: P2) => boolean = () => false): P
   return r;
 }
 const jarak = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z);
+/** Garis lurusnya bebas dari benda padat. */
+export function bebas(a: P2, b: P2, padat: (p: P2) => boolean) { const n = Math.max(1, Math.ceil(jarak(a, b) / 0.12)); for (let i = 0; i <= n; i++) if (padat({ x: a.x + ((b.x - a.x) * i) / n, z: a.z + ((b.z - a.z) * i) / n })) return false; return true; }
+const PETAK = 0.3;
+/** Titik bebas terdekat dari `p`: yang duduk di bangku atau berdiri rapat di meja mulai dari sini. */
+function lapang(p: P2, padat: (p: P2) => boolean, arah: P2): P2 { if (!padat(p)) return p; let t = p, m = Infinity; for (let r = 0.15; r <= 1.2 && m === Infinity; r += 0.15) for (let i = 0; i < 16; i++) { const q = { x: p.x + Math.sin(i / 2.546) * r, z: p.z + Math.cos(i / 2.546) * r }; if (!padat(q) && jarak(q, arah) < m) { m = jarak(q, arah); t = q; } } return t; }
+/** Jalan lewat bukaan (gerbang, celah meja, sisi bangku) dari `a` ke `b` di petak halus, tanpa titik `a`. Null = memang tidak ada jalannya. */
+export function lewatBukaan(a: P2, b: P2, padat: (p: P2) => boolean, lebih = 6): P2[] | null {
+  if (bebas(a, b, padat)) return [{ ...b }]; const p = lapang(a, padat, b), q = lapang(b, padat, a), x0 = Math.min(p.x, q.x) - lebih, z0 = Math.min(p.z, q.z) - lebih, W = Math.ceil((Math.max(p.x, q.x) + lebih - x0) / PETAK) + 1, H = Math.ceil((Math.max(p.z, q.z) + lebih - z0) / PETAK) + 1;
+  const di = (o: P2) => Math.round((o.x - x0) / PETAK) + Math.round((o.z - z0) / PETAK) * W, titik = (i: number): P2 => ({ x: x0 + (i % W) * PETAK, z: z0 + Math.floor(i / W) * PETAK }), dari = di(p), ke = di(q);
+  const biaya = new Float32Array(W * H).fill(Infinity), asal = new Int32Array(W * H).fill(-1), keras = new Int8Array(W * H), selesai = new Uint8Array(W * H), T: number[] = [], N: number[] = [];
+  const masuk = (t: number, n: number) => { let i = T.length; T.push(t); N.push(n); while (i) { const u = (i - 1) >> 1; if (T[u] <= t) break; T[i] = T[u]; N[i] = N[u]; i = u; } T[i] = t; N[i] = n; };
+  const ambil = () => { const n = N[0], t = T.pop()!, m = N.pop()!, l = T.length; if (l) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= l) break; if (c + 1 < l && T[c + 1] < T[c]) c++; if (T[c] >= t) break; T[i] = T[c]; N[i] = N[c]; i = c; } T[i] = t; N[i] = m; } return n; };
+  biaya[dari] = 0; masuk(0, dari);
+  while (T.length) {
+    const n = ambil(); if (n === ke) break; if (selesai[n]) continue; selesai[n] = 1; const x = n % W, z = Math.floor(n / W);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const u = x + dx, v = z + dz, o = u + v * W; if ((!dx && !dz) || u < 0 || v < 0 || u >= W || v >= H || selesai[o]) continue; const c = biaya[n] + Math.hypot(dx, dz) * PETAK; if (c >= biaya[o]) continue;
+      if (!keras[o]) keras[o] = o !== ke && padat(titik(o)) ? 2 : 1; if (keras[o] === 2 || !bebas(n === dari ? p : titik(n), o === ke ? q : titik(o), padat)) continue; biaya[o] = c; asal[o] = n; masuk(c + jarak(titik(o), q), o);
+    }
+  }
+  if (asal[ke] < 0 && ke !== dari) return null;
+  const r: P2[] = [q]; for (let n = asal[ke]; n >= 0 && n !== dari; n = asal[n]) r.unshift(titik(n)); r.unshift(p);
+  const lurus: P2[] = [p]; for (let i = 0; i < r.length - 1; ) { let k = r.length - 1; while (k > i + 1 && !bebas(r[i], r[k], padat)) k--; lurus.push(r[k]); i = k; } // tali yang ditarik kencang
+  if (p === a) lurus.shift(); if (q !== b) lurus.push({ ...b }); return lurus;
+}
+/** Bagian rute yang masih menembus benda padat, juga di dekat kedua ujungnya, diganti jalan lewat bukaannya. Jarak titiknya paling jauh 1 m. */
+export function rapatkan(r: P2[], padat: (p: P2) => boolean): P2[] {
+  const h: P2[] = [r[0]], akhir = r.length - 1; let i = 0;
+  while (i < akhir) {
+    if (bebas(r[i], r[i + 1], padat)) { h.push(r[++i]); continue; }
+    let k = i + 1; while (k < akhir && (padat(r[k]) || !bebas(r[k], r[k + 1], padat))) k++; k = Math.min(akhir, k + 1); let a = i; while (a > 0 && (a > i - 2 || padat(r[a])) && h.length > 1) { a--; h.pop(); }
+    const p = lewatBukaan(h[h.length - 1], r[k], padat); if (!p) h.push(...r.slice(a + 1, k + 1)); else for (const q of p) { const e = h[h.length - 1], n = Math.max(1, Math.ceil(jarak(e, q))); for (let m = 1; m <= n; m++) h.push({ x: e.x + ((q.x - e.x) * m) / n, z: e.z + ((q.z - e.z) * m) / n }); } i = k;
+  }
+  return h;
+}
 
 /** Titik-titik berjarak sekitar 1 m dari `a` ke `b`. `rapikan` menggeser titik yang mengenai benda padat. */
 export function cariRute(a: P2, b: P2, rapikan?: (p: P2) => void, bahu = DESA.lebar / 2 - 0.2): P2[] {

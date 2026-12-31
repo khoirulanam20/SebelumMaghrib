@@ -78,7 +78,7 @@ export function markas(b: Builder) {
     b.collide(3.2, 2.5, 0, 0, 1.2); b.collide(4, 3.5, 0, 0, 3.4, 2.4);
     // papan lama miring, ditimpa tulisan geng
     b.at(0, 2.42, 1.25, 0, () => { b.box(1.7, 0.42, 0.03, 0, -0.2, -0.02, 0x7d5b3d, [0, 0, -0.09]); b.sign('MARKAS', 1.2, 0.34, 0.02, 0, 0.012, '#7d5b3d', '#f4ecd2'); });
-    b.at(2.25, 0, 1.7, -0.25, () => { b.box(0.07, 1.15, 0.07, 0, 0, 0, 0x6f523a); b.box(0.98, 0.52, 0.03, 0, 0.78, 0.04, 0xb98f63, [0, 0, 0.05]); b.sign('SELAIN ANGGOTA', 0.86, 0.2, 0, 1.16, 0.062, '#b98f63', '#a3221a'); b.sign('DILARANG MASUK', 0.86, 0.2, 0, 0.94, 0.062, '#b98f63', '#a3221a'); });
+    b.at(2.25, 0, 1.7, -0.25, () => { b.box(0.07, 1.15, 0.07, 0, 0, 0, 0x6f523a); b.box(0.98, 0.52, 0.03, 0, 0.78, 0.04, 0xb98f63, [0, 0, 0.05]); b.sign('SELAIN ANGGOTA', 0.86, 0.2, 0, 1.16, 0.062, '#b98f63', '#a3221a'); b.sign('DILARANG MASUK', 0.86, 0.2, 0, 0.94, 0.062, '#b98f63', '#a3221a'); b.collide(0.9, 0.1, 0, 0, 1.3); });
     // di lantainya: radio, komik, dan kotak petasan Dafa
     const y = 0.62;
     b.at(-1.05, y, 0.45, 0.35, () => { b.box(0.5, 0.28, 0.16, 0, 0, 0, 0x33363c); for (const s of [-1, 1]) b.cyl(0.09, 0.09, 0.02, s * 0.15, 0.1, 0.085, 0x8d9296, 12, [Math.PI / 2, 0, 0]); b.box(0.16, 0.06, 0.012, 0, 0.2, 0.085, 0xf4c95a); b.box(0.36, 0.03, 0.03, 0, 0.32, 0, 0x22242a); b.cyl(0.006, 0.006, 0.5, 0.22, 0.28, -0.03, 0xc3c8cc, 5, [0, 0, -0.45]); });
@@ -109,7 +109,7 @@ export function dermaga(b: Builder, scene: THREE.Scene) {
   for (const z of [ju - 0.06, js + 0.06]) b.collide(J.w - 0.2, 0.12, J.x + 0.1, z, 0.7); for (const z of [utara - 0.05, selatan + 0.05]) b.collide(T.w, 0.12, T.x, z, 0.7);
   b.collide(0.12, ju - utara, kiri, (ju + utara) / 2, 0.7); b.collide(0.12, selatan - js, kiri, (selatan + js) / 2, 0.7); b.collide(0.12, T.d, kanan, T.z, 0.3);
   // rak joran: dua tiang kecil berpalang, tiga joran bersandar. Yang tengah bisa dipinjam
-  for (const z of [rak.z - 0.36, rak.z + 0.36]) b.cyl(0.03, 0.026, 1.05, rak.x, h, z, pilih(), 7); lintang(rak.x, h + 0.95, rak.z - 0.42, rak.z + 0.42, 0.024); lintang(rak.x + 0.1, h + 0.05, rak.z - 0.4, rak.z + 0.4, 0.03);
+  for (const z of [rak.z - 0.36, rak.z + 0.36]) b.cyl(0.03, 0.026, 1.05, rak.x, h, z, pilih(), 7); lintang(rak.x, h + 0.95, rak.z - 0.42, rak.z + 0.42, 0.024); lintang(rak.x + 0.1, h + 0.05, rak.z - 0.4, rak.z + 0.4, 0.03); b.at(rak.x + 0.04, 0, rak.z, 0, () => b.collide(0.16, 0.84, 0, 0, h + 1));
   const miring = 0.1; for (const s of [-1, 1]) { b.at(rak.x + 0.13, h, rak.z + s * 0.24, 0, () => { b.add(new THREE.CylinderGeometry(0.005, 0.016, 2.5 + s * 0.12, 6).translate(0, 1.25, 0), 0xb98f4a, 0, 0, 0, [s * 0.03, 0, miring]); b.add(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 8).translate(0, 0.15, 0), s < 0 ? 0x3f6f8a : 0x7a3428, 0, 0, 0, [s * 0.03, 0, miring]); b.add(new THREE.SphereGeometry(0.035, 10, 7).translate(0.02, 1.1, 0), 0xe23f2f, 0, 0, 0, [s * 0.03, 0, miring]); }); }
   const pinjam = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.016, 2.6, 6).translate(0, 1.3, 0), toon({ color: 0xb98f4a })); pinjam.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 8).translate(0, 0.15, 0), toon({ color: 0x5a3b2c }))); pinjam.name = 'joran pinjaman'; pinjam.position.set(rak.x + 0.13, h, rak.z); pinjam.rotation.z = miring; pinjam.castShadow = true; scene.add(pinjam);
   // kaleng bekas berisi tanah dan cacing, ember, dan peti pendek untuk duduk

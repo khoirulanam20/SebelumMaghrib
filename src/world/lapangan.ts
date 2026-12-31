@@ -113,9 +113,9 @@ export function lapangan(b: Builder, scene: THREE.Scene) {
     titikJaring.needsUpdate = true; if (habis) goyang = null;
   };
   // tiang sudut dari bilah bambu dan sobekan kain
-  for (const s of [-1, 1]) for (const q of [-1, 1]) { const x = F.x + s * F.hw, z = F.z + q * F.hd; b.cyl(0.02, 0.016, 1.15, x, 0, z, 0xb79a4e, 6); b.box(0.3, 0.2, 0.012, x + 0.16, 0.93, z, s === q ? 0xd9453c : 0xe8b93a); }
+  for (const s of [-1, 1]) for (const q of [-1, 1]) { const x = F.x + s * F.hw, z = F.z + q * F.hd; b.cyl(0.02, 0.016, 1.15, x, 0, z, 0xb79a4e, 6); b.box(0.3, 0.2, 0.012, x + 0.16, 0.93, z, s === q ? 0xd9453c : 0xe8b93a); b.at(x, 0, z, 0, () => b.collide(0.06, 0.06, 0, 0, 1.1, 0, undefined, true)); }
 
-  V.mangga(b, MANGGA.x, MANGGA.z, 0); const ayun = ayunanBan(); scene.add(ayun);
+  V.mangga(b, MANGGA.x, MANGGA.z, 0); const ayun = ayunanBan(); scene.add(ayun); b.at(MANGGA.x + 2.3, 0, MANGGA.z, 0, () => b.collide(0.8, 0.24, 0, 0, 1.3));
   for (const [x, z, n] of [[3.5, 57, 1], [-63, 61, 2]]) V.mangga(b, x, z, n);
   dipan(b, -30.6, 23.6, 0.25); dipan(b, 1.2, 49, -Math.PI / 2, 2.2); dipan(b, 1.2, 59.5, -Math.PI / 2 + 0.1); dipan(b, -60.5, 55, Math.PI / 2, 2.2);
   // tong sampah dari ban bekas

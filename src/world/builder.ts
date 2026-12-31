@@ -20,6 +20,8 @@ export const rng = (seed: number) => () => {
 
 const CHUNK = 60, DETAIL_FAR = 40, LOD_FAR = 30;
 /** Perabot kecil: disembunyikan kalau jauh dari kamera. */
+/** Setengah lebar, setengah panjang, dan tinggi benda yang selalu padat di mana pun ditaruh. */
+const PADAT: Record<string, [number, number, number]> = { pot1: [0.13, 0.13, 0.75], pot2: [0.14, 0.14, 0.6], pot3: [0.17, 0.17, 0.9], jemuran: [1.3, 0.06, 1.7] };
 const DETAIL = /^(rumput|pot\d|semak|sepeda|ban$|pompa|telepon|jemuran)/;
 /** Alas yang tidak perlu membuat bayangan. */
 const FLAT = /^(gang|jalan|rumput)/;
@@ -83,9 +85,13 @@ export class Builder {
 
   /** Benda kampung menurut namanya. Yang punya kembaran "_jauh" berganti sendiri menurut jarak kamera. */
   prop(part: string, x: number, y: number, z: number, rotY = 0, scale = 1, warna?: Warna) {
-    const far = part + '_jauh', ambil = (p: string) => this.potong(partOf(p)!, x, y, z, rotY, scale, p, warna);
+    this.padat(part, x, z, rotY, scale); const far = part + '_jauh', ambil = (p: string) => this.potong(partOf(p)!, x, y, z, rotY, scale, p, warna);
     if (partOf(far)) this.taruh(part, x, z, LOD_FAR, ambil(part), ambil(far));
     else this.taruh(part, x, z, DETAIL.test(part) ? DETAIL_FAR : Infinity, ambil(part));
+  }
+  /** Pot dan jemuran tidak bisa ditembus. */
+  private padat(part: string, x: number, z: number, rotY: number, scale: number) {
+    const q = PADAT[part]; if (!q) return; const v = new THREE.Vector3(x, 0, z).applyMatrix4(this.m); colliders.push({ x: v.x, z: v.z, hw: q[0] * scale, hd: q[1] * scale, rot: this.rot + rotY, h: q[2] * scale + v.y, y0: 0 });
   }
   /** Bentuk buatan game dengan bahan bertekstur dari kampung.glb. Geometri tanpa indeks, dalam koordinat dunia, dengan position, normal, uv, dan color. */
   shape(geo: THREE.BufferGeometry, bahan: string, x: number, z: number) {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Pose } from './character';
 import { N } from './gerak';
+import { walkHeight } from '../world/layout';
 import { GENGGAMAN, Jari, jariKasar, tulangJari, type BentukTangan } from './tangan';
 
 const e = new THREE.Euler(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3a = new THREE.Quaternion(), geser = new THREE.Vector3();
@@ -160,7 +161,7 @@ export class Rig {
     // jalan: badan naik turun mengikuti kaki yang menumpu. Lari: badan terendah saat menumpu dan melayang di antaranya
     const lompat = l * (-0.13 - 0.1 * Math.cos(2 * (w - napak * Math.PI)));
     this.body.position.y = gaya === 'kaki' ? campur(lantai, Math.max(lantai, lompat * B), run) : ease(this.body.position.y, 0, 16); this.body.position.x = tumpu * 0.035 * l * B * (1 - run * 0.5);
-    this.body.position.z = 0;
+    this.body.position.z = 0; this.injak(dt, gaya === 'kaki' && !bike && mode === 0);
     if (pose === 'masak') { j.dada.set(0.14); j.leher.set(0.2, 0, 0); }
     if (bike) this.naikSepeda(this.dudukan!); else if (mode === 2) this.terjatuh(this.jatuhT);
     if (this.sambung.w > 0) {
@@ -183,7 +184,7 @@ export class Rig {
       const p = n === 'L' ? N.L : N.R, w = clamp(a[n === 'L' ? N.bL : N.bR], 0, 1);
       if (w > 0.004) { j['lengan' + n].menuju(a[p], a[p + 1] * s, a[p + 2] * s, w); j['siku' + n].menuju(a[p + 3], 0, a[p + 4] * s, w); }
     }
-    this.body.position.x += g; this.body.position.y += turun + a[N.naik] + (pantat - l1 - l2 - tinggi) * d; this.body.position.z -= 0.09 * k;
+    this.body.position.x += g; this.body.position.y += turun + a[N.naik] + (pantat - l1 - l2 - tinggi - this.turunUndak) * d; this.body.position.z -= 0.09 * k;
   }
   /** Dari siku ke tengah genggaman. */
   private genggaman(n: 'L' | 'R') { const [x, y, z] = GENGGAMAN[this.dewasa ? 'dewasa' : 'anak']; return vec().set(n === 'L' ? x : -x, y, z); }
@@ -205,6 +206,23 @@ export class Rig {
   private capai(n: 'L' | 'R', induk: THREE.Quaternion, ke: THREE.Vector3, r1: THREE.Vector3, gagang?: THREE.Vector3 | null) {
     const o = this.j['lengan' + n], s = n === 'L' ? 1 : -1;
     for (let i = 0; i < 4; i++) { const a = o.bahu?.a; this.dua('lengan' + n, 'siku' + n, induk, this.root.worldToLocal(o.bone.getWorldPosition(vec())), ke, r1.clone(), this.genggaman(n), vec().set(s * 0.75, -1, -0.35), -1, gagang); if (Math.abs((o.bahu?.a ?? 0) - (a ?? 0)) < 1e-3) break; }
+  }
+  /** Tinggi tanah di bawah tiap telapak terhadap badannya (m), dan sejauh apa badannya ikut turun. */
+  private undak = { L: 0, R: 0 }; private turunUndak = 0; private panggul = 0;
+  /** Satu kaki di undakan, satu di bawahnya: lututnya menekuk supaya telapaknya pas di lantainya, tidak masuk ke tepinya. */
+  private injak(dt: number, aktif: boolean) {
+    const { j, root } = this, [l1, l2] = this.ruas!, S = root.scale.x, y = root.position.y, sy = Math.sin(root.rotation.y), cy = Math.cos(root.rotation.y), k = 1 - Math.exp(-dt * 20); this.turunUndak = 0;
+    if (!this.panggul) this.panggul = Math.abs(root.worldToLocal(j.pahaL.bone.getWorldPosition(vec())).x) || 0.07;
+    if (this.far || root.parent?.type !== 'Scene' || Math.abs(walkHeight(root.position.x, root.position.z) - y) > 0.2) aktif = false; if (!aktif && Math.abs(this.undak.L) + Math.abs(this.undak.R) < 0.004) { this.undak.L = this.undak.R = 0; return; }
+    for (const [n, s] of [['L', 1], ['R', -1]] as const) {
+      let h = 0; if (aktif) { const [x, lutut] = this.sudut[n], z = -(l1 * Math.sin(x) + l2 * Math.sin(x + lutut)); h = -9; for (const m of [-0.03, 0.05, 0.13]) { const a = s * this.panggul * S, b = (z + m) * S; h = Math.max(h, walkHeight(root.position.x + cy * a + sy * b, root.position.z - sy * a + cy * b) - y); } if (h > 0.34 || h < -0.24 || Math.abs(h) < 0.012) h = 0; }
+      this.undak[n] += (h - this.undak[n]) * k;
+    }
+    const dasar = Math.min(this.undak.L, this.undak.R) / S; this.turunUndak = dasar; this.body.position.y += dasar;
+    for (const n of ['L', 'R'] as const) {
+      const naik = this.undak[n] / S - dasar; if (naik < 0.004) continue; const [x, lutut, kaki, z] = this.sudut[n], a = l1 * Math.sin(x) + l2 * Math.sin(x + lutut), b = l1 * Math.cos(x) + l2 * Math.cos(x + lutut) - naik, d = clamp(Math.hypot(a, b), 0.35 * (l1 + l2), l1 + l2 - 1e-4);
+      const t = Math.acos(clamp((d * d - l1 * l1 - l2 * l2) / (2 * l1 * l2), -1, 1)), p = Math.atan2(a, b) - Math.atan2(l2 * Math.sin(t), l1 + l2 * Math.cos(t)); j['paha' + n].set(p, 0, z); j['lutut' + n].set(t); j['kaki' + n].set(x + lutut + kaki - p - t);
+    }
   }
   /** Kembalikan satu tangan ke setangnya, sesudah gerakan bicara menggesernya. */
   tahanSetang(n: 'L' | 'R', w = 1) { const d = this.dudukan; if (d) this.raih(n, this.root.localToWorld(vec().copy(d.pegang[n])), w, d.gagang && vec().set(d.gagang.x * (n === 'L' ? 1 : -1), d.gagang.y, d.gagang.z).applyQuaternion(this.root.getWorldQuaternion(qua()))); }

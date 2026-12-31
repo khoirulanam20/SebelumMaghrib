@@ -16,6 +16,8 @@ const GAMBAR: Record<Gambar, string> = {
   garam: '<path d="M27 14h10l-2 9q14 9 12 30-15 6-30 0-2-21 12-30z" fill="#f4f6f6"/><path d="M27 22h10" stroke="#d9382e" stroke-width="4"/><path d="M22 40q10 5 20 0" stroke="#c9d3d6" stroke-width="2.500" fill="none"/>',
   jagung: '<path d="M20 22h24q8 14 5 32-17 8-34 0-3-18 5-32z" fill="#f0c33a"/><path d="M24 32h.1M32 30h.1M40 33h.1M22 41h.1M30 40h.1M38 42h.1M45 41h.1M25 49h.1M34 50h.1M42 49h.1" stroke="#c98a1c" stroke-width="5" stroke-linecap="round"/><path d="M20 22q12 5 24 0l5-12q-17 5-34 0z" fill="#eef3f4"/><path d="M20 22q12 5 24 0" stroke="#d9382e" stroke-width="3"/>',
   bukuUtang: '<path d="M16 10h32q4 0 4 4v38q0 4-4 4H16z" fill="#7c2f2c"/><path d="M12 10h6v46h-6q-2 0-2-2V12q0-2 2-2z" fill="#5f2220"/><path d="M24 18h20v12H24z" fill="#f3e4c0"/><path d="M27 22h14M27 26h9" stroke="#7a4a2a" stroke-width="2" stroke-linecap="round"/>',
+  bel: '<path d="M12 40q0-24 20-24t20 24z" fill="#d9a33a"/><path d="M18 36q1-14 12-15" stroke="#ffe9a8" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="14" r="4" fill="#8a6420"/><path d="M10 40h44v5H10z" fill="#8a6420"/><path d="M26 45h12v9H26z" fill="#8d979c"/><path d="M44 47q10 1 12 9" stroke="#8d979c" stroke-width="4" stroke-linecap="round"/>',
+  joran: '<path d="M10 56 50 8" stroke="#b98f4a" stroke-width="4" stroke-linecap="round"/><path d="M50 8q6 18 2 34" stroke="#eef3f4" stroke-width="2"/><path d="M52 42q1 8-5 8t-5-5" stroke="#9aa3a8" stroke-width="3" stroke-linecap="round"/><circle cx="53" cy="32" r="4" fill="#d9382e"/><path d="m10 56 9-11" stroke="#6b4a2c" stroke-width="7" stroke-linecap="round"/>',
   senter: '<path d="m34 24 10 10-24 24q-5 1-8-2t-2-8z" fill="#9aa3a8"/><path d="m30 20 8-10 20 20-10 8z" fill="#d9382e"/><path d="m38 10 4-4 20 20-4 4z" fill="#ffe9a8"/><path d="m25 38 5 5" stroke="#29242a" stroke-width="5" stroke-linecap="round"/>',
   permen: '<path d="M22 26 8 18l2 14-4 10 16-6zM42 38l14 8-2-14 4-10-16 6z" fill="#f3b6c4"/><ellipse cx="32" cy="32" rx="15" ry="12" fill="#7cc0e8"/><path d="M22 25q8 7 4 17M34 20q7 9 2 24" stroke="#fff" stroke-width="3"/>',
   umpan: '<path d="M14 22h36v28q-18 8-36 0z" fill="#3f8f5a"/><ellipse cx="32" cy="22" rx="18" ry="7" fill="#cfd6d8"/><ellipse cx="32" cy="22" rx="14" ry="5" fill="#6b4a32"/><path d="M26 21h.1M33 23h.1M38 20h.1" stroke="#a9774a" stroke-width="5" stroke-linecap="round"/><path d="M20 39q8-8 16 0l5-4v8l-5-4q-8 8-16 0z" fill="#fff6df"/>',
@@ -32,7 +34,7 @@ const GAMBAR: Record<Gambar, string> = {
 };
 export const gambar = (n: Gambar) => { const s = el('span', 'gambar'); s.innerHTML = `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">${GAMBAR[n]}</svg>`; return s; };
 
-export interface TuanTas { s: GameState; /** Jajanan yang sedang dipegang. */ tangan(): string | null; air: boolean; pilih(b: Barang | null): void; aksi(a: Aksi, b: Barang): void; tutup(): void }
+export interface TuanTas { s: GameState; /** Jajanan yang sedang dipegang. */ tangan(): string | null; air: boolean; sepeda: boolean; pilih(b: Barang | null): void; aksi(a: Aksi, b: Barang): void; tutup(): void }
 export class LayarTas {
   private akar = el('section'); private kelompok: Kelompok = 'semua'; private ke = 0; private daftar: Barang[] = []; private kunci = false;
   constructor(private d: TuanTas) {
@@ -46,7 +48,7 @@ export class LayarTas {
   get terpilih() { return this.daftar[this.ke] ?? null; }
 
   segarkan() {
-    const semua = isiTas(this.d.s, this.d.tangan(), this.d.air), ada = (Object.keys(KELOMPOK) as Kelompok[]).filter((k) => k === 'semua' || semua.some((b) => b.kelompok === k)), lama = this.terpilih?.id;
+    const semua = isiTas(this.d.s, this.d.tangan(), this.d.air, this.d.sepeda), ada = (Object.keys(KELOMPOK) as Kelompok[]).filter((k) => k === 'semua' || semua.some((b) => b.kelompok === k)), lama = this.terpilih?.id;
     if (!ada.includes(this.kelompok)) this.kelompok = 'semua';
     this.daftar = semua.filter((b) => this.kelompok === 'semua' || b.kelompok === this.kelompok); const i = this.daftar.findIndex((b) => b.id === lama); this.ke = i >= 0 ? i : Math.max(0, Math.min(this.ke, this.daftar.length - 1));
     const b = this.terpilih, T = tulisanTombol, kbd = (t: string) => { const k = el('kbd', 'hanya-tombol', t); k.setAttribute('aria-hidden', 'true'); return k; };

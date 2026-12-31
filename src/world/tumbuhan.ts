@@ -420,7 +420,7 @@ export const beringin = berpola('beringin', 4, (b: Builder, x: number, z: number
   for (let i = 0; i < 11; i++) { const a = i * 0.571 + r() * 0.3, d = 3.4 + r() * 2.6; j.gumpal(Math.cos(a) * d, 6.6 + r() * 2.2, Math.sin(a) * d, 2.5 + r() * 0.9, 0.62, gelap, i % 3 ? SEDANG : MUDA, seed + i * 5, 0.45, 1, false, 'gerombol', 0.9); }
   // akar gantung
   for (let i = 0; i < 16; i++) { const a = r() * 6.28, d = 1.6 + r() * 4.2, top = 5.4 + r() * 0.8, ujung = d < 3 ? 0 : 1.9 + r() * 1.6; j.tabung([[Math.cos(a) * d, top, Math.sin(a) * d], [Math.cos(a) * d + 0.05, (top + ujung) / 2, Math.sin(a) * d], [Math.cos(a) * d, ujung, Math.sin(a) * d]], 0.035, 0.02, 3, kulit2, C(0x9a8873), 0, ujung ? 0.6 : 0); }
-  tabrak(tanam(b, j, x, z), 1.5, 5);
+  tabrak(tanam(b, j, x, z), 1.7, 5);
 });
 
 /** Serumpun bunga liar di padang. */

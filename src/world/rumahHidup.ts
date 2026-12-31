@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { material } from '../core/assets';
 import { nightMat, soft, softFrom } from '../core/materials';
 import { benda, type Benda } from '../render/kumpulan';
+import { colliders, type Collider } from './collision';
 import { HOUSES, TEMPAT } from './layout';
 
 // Pintu rumah yang bisa terbuka, lampu tiap rumah, dan warung Mbah yang bisa ditutup.
@@ -154,8 +155,15 @@ export class RumahHidup {
     return p.k > 0 || p.tahan > 0;
   }
 
+  private balok: Collider | null = null;
+  /** Papan yang bersandar di samping warung tidak bisa ditembus. Begitu mulai dipasang, tempatnya kosong lagi. */
+  private padatPapan() {
+    if (!this.balok) { const o = new THREE.Vector3(-2.93, 0, 0.41).applyMatrix4((this.g.updateMatrixWorld(true), this.g.matrixWorld)); this.balok = { x: o.x, z: o.z, hw: 0.11, hd: 0.42, rot: this.g.rotation.y, h: 2, y0: 0 }; }
+    const i = colliders.indexOf(this.balok), ada = this.k < 0.4; if (ada && i < 0) colliders.push(this.balok); else if (!ada && i >= 0) colliders.splice(i, 1);
+  }
   /** Letakkan papan, daun pintu, dan palang menurut `k`. Papannya bersandar di samping kiri warung, lalu masuk ke relnya satu per satu, mulai dari yang paling kanan. */
   private susunWarung() {
+    this.padatPapan();
     const k = this.k, n = W.papan, H = W.y1 - W.y0;
     for (let i = 0; i < n; i++) {
       const t = THREE.MathUtils.clamp((k * 1.18 - (n - 1 - i) * 0.055) / 0.42, 0, 1), a = halus(t / 0.34), b = halus((t - 0.28) / 0.6), c = halus((t - 0.86) / 0.14), kolom = i % 2, lapis = i >> 1;

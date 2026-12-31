@@ -172,7 +172,7 @@ export function pusat(b: Builder) {
       // lonceng dari pelek
       b.box(0.06, 0.5, 0.06, t.w / 2 - 0.6, k.y0 + 2.1, k.zt - 0.3, 0x33373c); b.cyl(0.2, 0.2, 0.08, t.w / 2 - 0.6, k.y0 + 1.75, k.zt - 0.3, 0x8d9299, 10, [Math.PI / 2, 0, 0]);
       if (bebas(t, 0, t.d / 2 + 4)) tiangBendera(k.G, 0, t.d / 2 + 4, 8);
-      for (const x of [-6, 6]) if (bebas(t, x, t.d / 2 + 1.6, 0.3)) { b.cyl(0.4, 0.5, 0.45, x, 0, t.d / 2 + 1.6, 0xb8553a, 8); b.blob(0.5, x, 0.75, t.d / 2 + 1.6, 0x4fa64a, 0.8); }
+      for (const x of [-6, 6]) if (bebas(t, x, t.d / 2 + 1.6, 0.3)) { b.cyl(0.4, 0.5, 0.45, x, 0, t.d / 2 + 1.6, 0xb8553a, 8); b.blob(0.5, x, 0.75, t.d / 2 + 1.6, 0x4fa64a, 0.8); b.collide(0.84, 0.84, x, t.d / 2 + 1.6, 1.2); }
     });
   }
 
@@ -206,7 +206,7 @@ export function pusat(b: Builder) {
         }
         for (const f of [0.45, 0.93]) { const [zt, yt] = lintas(f); for (const s of [-0.3, 0.3]) batang(b, [x + s, 0, zt], [x + s, yt, zt], 0.03, 0x3f8fd9, 6); }
         { const [zu, yu] = lintas(1); b.box(0.71, yu + 0.06, 0.07, x, 0, zu + 0.02, 0xe8534f); b.box(0.9, 0.05, 0.55, x, 0, zu + 0.08, 0xa9a79f); } // ujungnya bertumpu di alas semen
-        b.collide(0.95, 0.95, x, zp, 0.9); b.collide(0.8, 2.5, x, zp + 1.7, 0.7);
+        b.collide(0.95, 0.95, x, zp, 0.9); b.collide(0.66, 0.5, x, zp - 0.72, 0.9); b.collide(0.8, 2.5, x, zp + 1.7, 0.7);
       }
     });
   }
@@ -232,7 +232,7 @@ export function pusat(b: Builder) {
     k.G.di(() => {
       const r = rng(5);
       for (let i = 0; i < 9; i++) { const lay = Math.floor(i / 4); b.add(new THREE.SphereGeometry(0.34, 8, 6), i % 3 ? 0xe6dcc3 : 0xd9c9a0, -0.6 + (i % 4) * 0.62 + lay * 0.3, k.y0 + 0.16 + lay * 0.3, k.z1 + 0.75 + r() * 0.1, [0, r(), 0], [1, 0.42, 0.62]); }
-      b.box(0.5, 0.9, 0.4, 3.3, k.y0, k.z1 + 0.7, 0x4f7fc0); b.box(0.7, 0.05, 0.5, 3.3, k.y0 + 0.9, k.z1 + 0.7, 0x8d9299); // timbangan
+      b.box(0.5, 0.9, 0.4, 3.3, k.y0, k.z1 + 0.7, 0x4f7fc0); b.box(0.7, 0.05, 0.5, 3.3, k.y0 + 0.9, k.z1 + 0.7, 0x8d9299); b.collide(0.66, 0.46, 3.3, k.z1 + 0.7, 1.1); b.collide(2.7, 0.44, 0.48, k.z1 + 0.8, 0.9); // timbangan dan tumpukan karungnya
       bangku(b, -1.4, k.y0, k.z1 + 0.4, 0.85); // untuk yang menjaga, di antara pintu dan karung
     });
   }
@@ -268,12 +268,12 @@ export function pusat(b: Builder) {
       }
       for (let i = 0; i < 5; i++) b.box(0.6, 0.03, 0.09, x, y + 0.44, z - 0.2 + i * 0.105, kayu);
       for (let i = -2; i <= 2; i++) b.box(0.075, 0.6, 0.025, x + i * 0.105, y + 0.52, z - 0.315, kayu, [-0.2, 0, 0]);
-      b.box(0.66, 0.1, 0.045, x, y + 1.14, z - 0.39, tua, [-0.2, 0, 0]); tempatDuduk(b, 0.62, 0.6, x, z, y + 0.47, { sandar: true, depan: 0.26, naik: false });
+      b.box(0.66, 0.1, 0.045, x, y + 1.14, z - 0.39, tua, [-0.2, 0, 0]); tempatDuduk(b, 0.62, 0.6, x, z, y + 0.47, { sandar: true, depan: 0.26, naik: false }); b.collide(0.66, 0.24, x, z - 0.42, 1.2);
       b.cyl(0.07, 0.05, 0.16, 2.6, k.y0 + 2.2, k.zt - 0.3, 0x8d6b2c, 6); b.light(0.07, 0.12, 0.07, 2.6, k.y0 + 2.36, k.zt - 0.3, 0xffc36b, 'api');
       b.cyl(0.2, 0.2, 0.34, 0.9, k.y0 + 2.1, k.zt - 0.2, 0xc9a84e, 8); b.cyl(0.02, 0.2, 0.14, 0.9, k.y0 + 2.44, k.zt - 0.2, 0xc9a84e, 8);
       // pagar bambu yang sudah miring
       for (let i = -6; i <= 6; i++) if (Math.abs(i) > 1 && bebas(t, i * 0.9, t.d / 2 + 2.6, 0.2)) b.box(0.07, 0.95 + (i % 3) * 0.08, 0.07, i * 0.9, 0, t.d / 2 + 2.6, 0xc9a84e, [0, 0, ((i * 7) % 5) * 0.03 - 0.06]);
-      for (const s of [-1, 1]) b.box(4.2, 0.06, 0.05, s * 3.3, 0.6, t.d / 2 + 2.6, 0xb8963f);
+      for (const s of [-1, 1]) b.box(4.2, 0.06, 0.05, s * 3.3, 0.6, t.d / 2 + 2.6, 0xb8963f), b.collide(4.2, 0.1, s * 3.3, t.d / 2 + 2.6, 1);
     });
     const p = L.diTapak(t, -t.w / 2 - 3.5, -1); tree(b, p.x, p.z, 4, 1.25);
   }
@@ -293,7 +293,7 @@ export function pusat(b: Builder) {
         if (Math.hypot(x - ujung.x, z - ujung.z) < 1.7) continue; // pintu masuk di ujung jalan setapak
         b.at(x, 0, z, rot, () => { b.box(0.22, 0.6, 1.22, 0, 0, 0, 0xe9e5da); b.box(0.28, 0.08, 1.24, 0, 0.6, 0, 0xcfcabb); b.collide(0.22, 1.22, 0, 0, 0.9); });
       }
-      b.at(p[0], 0, p[1], 0, () => b.box(0.34, 0.85, 0.34, 0, 0, 0, 0xe9e5da));
+      b.at(p[0], 0, p[1], 0, () => { b.box(0.34, 0.85, 0.34, 0, 0, 0, 0xe9e5da); b.collide(0.34, 0.34, 0, 0, 0.9); });
     });
     const r = rng(11);
     for (let x = cx - 8; x <= cx + 8; x += 1.9) for (let z = cz - 7; z <= cz + 7; z += 2.7) {
@@ -301,7 +301,7 @@ export function pusat(b: Builder) {
       const tua = r() < 0.4, c = tua ? 0x9a978c : 0xe4e1d6;
       b.at(x, 0, z, r() * 0.12 - 0.06, () => {
         b.box(0.75, 0.16, 1.8, 0, 0, 0, tua ? 0x86705a : 0x9a7c58); b.box(0.9, 0.07, 1.95, 0, 0, 0, c);
-        for (const s of [-1, 1]) { b.box(0.3, 0.5 + (s < 0 ? 0.12 : 0), 0.09, 0, 0.14, s * 0.75, c); b.cyl(0.15, 0.15, 0.09, 0, 0.6 + (s < 0 ? 0.12 : 0), s * 0.75, c, 8, [Math.PI / 2, 0, 0]); }
+        for (const s of [-1, 1]) { b.box(0.3, 0.5 + (s < 0 ? 0.12 : 0), 0.09, 0, 0.14, s * 0.75, c); b.cyl(0.15, 0.15, 0.09, 0, 0.6 + (s < 0 ? 0.12 : 0), s * 0.75, c, 8, [Math.PI / 2, 0, 0]); b.collide(0.3, 0.12, 0, s * 0.75, 0.8); }
         if (!tua) b.blob(0.14, 0.2, 0.2, 0.2, [0xf08fb0, 0xffffff, 0xf6c83c][Math.floor(r() * 3)], 0.5);
       });
     }

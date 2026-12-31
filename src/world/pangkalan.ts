@@ -16,7 +16,7 @@ export function pangkalan(b: Builder) {
     for (const v of [-0.19, 0.19]) batang(b, [-B.w / 2, 0.41, v], [B.w / 2, 0.41, v], 0.026, BAMBU[2], 7);
     for (let i = 0; i < 18; i++) b.box(0.135, 0.022, 0.46, -B.w / 2 + 0.075 + i * 0.15, 0.438, 0, bilah(i));
     for (const u of [-1.28, 1.28]) batang(b, [u, 0.4, -0.24], [u, 0.92, -0.34], 0.024, BAMBU[1], 7); for (const y of [0.68, 0.88]) batang(b, [-1.36, y, -0.26 - (y - 0.4) * 0.16], [1.36, y, -0.26 - (y - 0.4) * 0.16], 0.022, BAMBU[2], 7);
-    tempatDuduk(b, B.w, 0.46, 0, 0, B.tinggi, { sandar: true, depan: 0.2 });
+    tempatDuduk(b, B.w, 0.46, 0, 0, B.tinggi, { sandar: true, depan: 0.2 }); b.collide(B.w, 0.1, 0, -0.32, 0.95);
     // empat tiang bambu dan terpal biru yang melendut
     const tiang: [number, number, number][] = [[-1.75, -0.72, 2.05], [1.75, -0.72, 2.05], [-1.75, 0.75, 2.42], [1.75, 0.75, 2.42]];
     for (const [u, v, h] of tiang) { batang(b, [u, 0, v], [u * 1.01, h + 0.12, v], 0.036, BAMBU[0], 8); b.collide(0.12, 0.12, u, v, h); b.cyl(0.044, 0.044, 0.05, u, h - 0.04, v, 0x4a4038, 8); }

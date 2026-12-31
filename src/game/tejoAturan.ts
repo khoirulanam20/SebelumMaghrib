@@ -56,3 +56,5 @@ export function kataJemuran(m: Mutu[]): string {
 }
 /** Yang dicatat di `s.pilih`, dan dibaca adegan sesudahnya. */
 export const hasilJemuran = (dibantu: boolean) => (dibantu ? 'dibantu' : 'sendiri');
+/** Catatan hariIni: pintu Bu Tejo sudah diketuk hari ini. */
+export const KETUK_TEJO = 'ketukTejo';

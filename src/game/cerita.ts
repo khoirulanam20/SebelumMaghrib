@@ -2,7 +2,7 @@ import type { Bab, Langkah, Misi } from './misi';
 import { PLACES } from '../world/layout';
 import type { GameState } from './state';
 import { ANAK, IBU } from './sepiAturan';
-import { DALAM, DEPAN_TEJO, TERAS, dt } from './tejoAturan';
+import { KETUK_TEJO, DALAM, DEPAN_TEJO, TERAS, dt } from './tejoAturan';
 import { MOGOK } from './pelarianAturan';
 import { BUBAR_BOLA, LETAK, WARUNG_BUKA } from './tokoh';
 import { TUGAS_MANCING, bagianMancing } from './mancingAturan';
@@ -189,9 +189,9 @@ export const MISI: Record<string, Misi> = {
     catatan: 'Sandal beda warna itu punya Rangga. Berarti Bu Tejo ibunya. Dan dia minta aku nggak cerita.',
     langkah: {
       bukuTerakhir: { sampai: TUTUP, tugas: susulMbah, di: () => PLACES.warung, perlu: 'Mbah', letak: TANPA_RANGGA, tiba: { r: 7, adegan: 'namaTerakhir', tunggu: 'Mbah', kata: [] } },
-      rumahBuTejo: { sampai: KESOREAN, tugas: () => 'Pergi ke rumah Bu Tejo di gang tembus', di: () => DEPAN_TEJO, letak: TANPA_RANGGA, ingat: DI_MEJA, tiba: { r: 2.4, adegan: 'ketukPintu', kata: [] } },
+      rumahBuTejo: { sampai: KESOREAN, tugas: () => 'Pergi ke rumah Bu Tejo di gang tembus', di: () => DEPAN_TEJO, letak: TANPA_RANGGA, ingat: DI_MEJA, tiba: { r: 2.4, adegan: 'ketukPintu', kata: [], efek: (s) => { if (!s.hariIni.includes(KETUK_TEJO)) s.hariIni.push(KETUK_TEJO); } } },
       // ditinggal sampai besok: paginya sudah dijemur lagi
-      jemuran: { sampai: [18, 'Sudah terlalu gelap.'], tugas: () => 'Selamatkan jemurannya', di: () => dt(1, 8), letak: TANPA_RANGGA, warga: BU_TEJO(DALAM), ingat: DI_MEJA, kegiatan: { nama: 'pungutJemuran', r: 15 }, mundur: { kalau: (s) => s.hour < 7, ke: 'rumahBuTejo' } },
+      jemuran: { sampai: [18, 'Sudah terlalu gelap.'], tugas: () => 'Selamatkan jemurannya', di: () => dt(1, 8), letak: TANPA_RANGGA, warga: BU_TEJO(DALAM), ingat: DI_MEJA, kegiatan: { nama: 'pungutJemuran', r: 15 }, mundur: { /* bukan hari yang sama dengan ketukannya: jam saja tidak cukup, karena yang datang subuh akan mengetuk terus */ kalau: (s) => s.hour < 7 && !s.hariIni.includes(KETUK_TEJO), ke: 'rumahBuTejo' } },
       limaBelasRibu: {
         tugas: () => 'Bicara dengan Bu Tejo', di: () => DEPAN_TEJO, letak: TANPA_RANGGA, warga: BU_TEJO(DALAM),
         tiba: { r: Infinity, adegan: (s) => (s.pilih['utangBuTejo.jemuran'] === 'dibantu' ? 'limaBelasRibuDibantu' : 'limaBelasRibu'), kata: [], pilih: { tanya: ['Farel', 'Aku bilang apa, ya?'], opsi: { kelonggaran: { teks: 'Minta kelonggaran ke Mbah', bobot: 7 }, lunas: { teks: 'Tulis sudah lunas' }, tagih: { teks: 'Harus dibayar sekarang', bobot: -5 } } } },

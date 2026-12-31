@@ -6,6 +6,7 @@ import type { Player } from '../actors/player';
 import { pointBlocked } from '../world/collision';
 import { walkHeight } from '../world/layout';
 import { LayarTas } from '../ui/tas';
+import { belSetang, joranRizky } from './bendaSampingan';
 import { DAGANGAN, garam, kantongJagung } from './kegiatan/benda';
 import { tangkapan } from './kegiatan/tangkap';
 import { bentukJajan, type Penjaja } from './jajan';
@@ -42,11 +43,12 @@ function bentukTas(warna: string) {
   return g;
 }
 /** Barang yang diangkat dari tas. */
-function bentuk(n: Gambar): THREE.Object3D {
+export function bentuk(n: Gambar): THREE.Object3D {
   const g = new THREE.Group(), isi = (geo: THREE.BufferGeometry, c: number, p: V3) => { const m = new THREE.Mesh(geo, soft({ color: c })); m.position.set(...p); m.castShadow = true; g.add(m); };
   if (n === 'ikan' || n === 'yuyu') { const m = tangkapan(n, 0.5), k = m.geometry.boundingBox!.getSize(new THREE.Vector3()), u = (n === 'ikan' ? 0.2 : 0.13) / Math.max(k.x, k.y, k.z); m.scale.setScalar(u); if (n === 'ikan') m.rotation.set(-1.1, 0.5, 0); g.add(m); }
   else if (n === 'garam') g.add(garam()); else if (n === 'bukuUtang') g.add(BENDA_UTANG.bukuUtang());
   else if (n === 'kelereng') [[0, 0, 0, 0x4d9fd0], [0.03, 0.004, 0.012, 0xd9584c], [-0.028, 0.002, 0.014, 0x5fae62], [0.004, 0.026, 0.01, 0xf7c93e]].forEach(([x, y, z, c]) => isi(new THREE.SphereGeometry(0.015, 14, 10), c, [x, y, z]));
+  else if (n === 'bel') { const m = belSetang(); m.scale.setScalar(1.5); g.add(m); } else if (n === 'joran') { const m = joranRizky(); m.scale.setScalar(0.16); m.position.y = -0.1; g.add(m); }
   else if (n === 'mobil') { isi(new THREE.BoxGeometry(0.06, 0.022, 0.13), 0xd9382e, [0, 0.016, 0]); isi(new THREE.BoxGeometry(0.042, 0.02, 0.05), 0xcfe6f2, [0, 0.036, -0.005]); isi(new THREE.BoxGeometry(0.066, 0.006, 0.018), 0xf7c93e, [0, 0.05, -0.058]); for (const x of [-0.034, 0.034]) for (const z of [-0.04, 0.042]) isi(new THREE.CylinderGeometry(0.018, 0.018, 0.016, 14).rotateZ(Math.PI / 2), 0x29242a, [x, 0.012, z]); }
   else if (n === 'jagung') { const m = kantongJagung(); m.castShadow = true; m.position.y = 0.05; g.add(m); } else if (n === 'senter') { const m = DAGANGAN.senter(); m.castShadow = true; m.rotation.x = -1.1; g.add(m); }
   else if (n === 'permen') g.add(DAGANGAN.permen()); else if (n === 'umpan') { isi(new THREE.CylinderGeometry(0.034, 0.034, 0.04, 18), 0x3f8f5a, [0, 0, 0]); isi(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 18), 0x6b4a32, [0, 0.021, 0]); }
@@ -61,7 +63,7 @@ function bentuk(n: Gambar): THREE.Object3D {
   return g;
 }
 
-export interface DuniaTas { scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; player: Player; jajan: Penjaja; /** Arah kali dari Farel kalau airnya dekat. */ air: { x: number; z: number } | null; periksa(): void; /** Sobek sebungkus chiki sesudah tasnya tertutup. */ chiki(): void }
+export interface DuniaTas { scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; player: Player; jajan: Penjaja; /** Arah kali dari Farel kalau airnya dekat. */ air: { x: number; z: number } | null; periksa(): void; /** Sobek sebungkus chiki sesudah tasnya tertutup. */ chiki(): void; /** Baca buku utang sesudah tasnya tertutup. */ baca(): void; /** Sepeda Farel terjangkau. */ sepeda: boolean; pasangBel(): void }
 export class BukaTas {
   private t = 0; private menutup = false; private aku: Pemeran; private tas: THREE.Group; private layarnya: LayarTas; private barang: THREE.Object3D | null = null; private pilihan: Barang | null = null; private angkat = 0;
   /** Barang yang sedang dikeluarkan: turun ke tanah, lalu yuyu berjalan pergi dan ikan berenang. */
@@ -74,7 +76,7 @@ export class BukaTas {
     // kamera di atas bahu yang tidak terhalang, lebih suka yang dekat dengan letaknya sekarang
     const bebas = (s: number) => { for (let k = 0.3; k <= 1; k += 0.1) { const v = this.badan(this.a, this.mata(s)).lerp(this.badan(this.b, DEPAN), 1 - k); if (pointBlocked(v.x, v.y, v.z)) return false; } return true; };
     const dekat = this.badan(this.a, this.mata(1)).distanceTo(this.c0) < this.badan(this.b, this.mata(-1)).distanceTo(this.c0) ? 1 : -1; this.sisi = bebas(dekat) || !bebas(-dekat) ? dekat : -dekat as 1 | -1;
-    this.layarnya = new LayarTas({ s: d.s, air: !!d.air, tangan: () => d.jajan.tangan, pilih: (b) => this.pilih(b), aksi: (a, b) => this.aksi(a, b), tutup: () => this.tutup() }); sfx.sapu();
+    this.layarnya = new LayarTas({ s: d.s, air: !!d.air, sepeda: d.sepeda, tangan: () => d.jajan.tangan, pilih: (b) => this.pilih(b), aksi: (a, b) => this.aksi(a, b), tutup: () => this.tutup() }); sfx.sapu();
   }
   /** Letak kamera di atas bahu; 1 = bahu kiri. */
   private mata(s: number): V3 { return [s * 0.8, 1.2, 0.2]; }
@@ -89,6 +91,8 @@ export class BukaTas {
     const { s, jajan, player: p, air } = this.d;
     if (a === 'simpan') { if (jajan.simpan()) sfx.coin(); this.pilihan = null; return this.layarnya.segarkan(); }
     if (a === 'makan' && b.id === 'permen') { keluarkan(s, b); mainkan('klik', { menu: true, vol: 0.3, laju: 1.5 }); return this.layarnya.segarkan(); }
+    if (a === 'baca') { this.nanti = () => this.d.baca(); return this.tutup(); }
+    if (a === 'bunyi') return sfx.belKuno(); if (a === 'pasang') { this.d.pasangBel(); this.pilihan = null; return this.layarnya.segarkan(); }
     if (a === 'buka') { this.nanti = () => this.d.chiki(); return this.tutup(); }
     if (a === 'makan') { const q = s.bekal[b.ke!]; keluarkan(s, b); this.nanti = () => jajan.makan(q.n, q.sisa); this.d.periksa(); return this.tutup(); }
     if (this.ringkas && this.pilihan) { this.barang = bentuk(this.pilihan.gambar); this.d.scene.add(this.barang); this.badan(this.barang.position, [-0.3, 1, 0.1]); }

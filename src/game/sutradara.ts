@@ -19,7 +19,7 @@ import { BENDA_SAMPINGAN } from './bendaSampingan';
 import type { AcaraSampingan } from './temuan';
 import { pegangBenda, putarHalus } from '../actors/pegangBenda';
 import { tangkapan, kantongBerisi } from './kegiatan/tangkap';
-import { rutePindah } from './pindah';
+import { bukaanWarung, rutePindah } from './pindah';
 import { Pemeran, bacaan, type P3, type Titik } from './pemeran';
 
 // Memutar cutscene tanpa tombol: tiap babak berisi satu kalimat, gerakan, dan kamera, lalu babak berikutnya mulai sendiri.
@@ -119,7 +119,7 @@ export class Sutradara {
     l = { ...l }; /* yang mengikuti keadaan dibaca sekali saja */ this.bersihkan(); const { farel: p, hud, camera } = this.a; Object.assign(this, { l, usai, opsi, jawab: undefined, gelisah: false, farelKe: null, farelHadap: null, aktif: true, i: -1, tahan: 0, tertahan: true, kam: null, umur: 0, lepas: 1 });
     hud.lakon(true, !l.lanjutan); if (p.riding) p.toggleBike(); const tetap = !!(l.sandal || l.langsung), F = { di: l.farel.di ?? { x: p.pos.x, z: p.pos.z }, hadap: l.farel.hadap }, jauh = Math.hypot(F.di.x - p.pos.x, F.di.z - p.pos.z); this.farelHadap = Math.atan2(F.hadap.x - F.di.x, F.hadap.z - F.di.z);
     if (l.farel.diam) this.farelHadap = null;
-    else if (!tetap && jauh < BERJALAN) { if (jauh > 0.15) { const r = l.farel.lewat?.({ x: p.pos.x, z: p.pos.z }) ?? [], titik: P2[] = [p.pos, ...r, F.di], panjang = titik.slice(1).reduce((a, q, i) => a + Math.hypot(q.x - titik[i].x, q.z - titik[i].z), 0); this.jalanFarel(F.di, batas(panjang / 1.7, 1.4, 3.1), r); } }
+    else if (!tetap && jauh < BERJALAN) { if (jauh > 0.15) { const r = l.farel.lewat?.({ x: p.pos.x, z: p.pos.z }) ?? bukaanWarung(p.pos, F.di) ?? [], titik: P2[] = [p.pos, ...r, F.di], panjang = titik.slice(1).reduce((a, q, i) => a + Math.hypot(q.x - titik[i].x, q.z - titik[i].z), 0); this.jalanFarel(F.di, batas(panjang / 1.7, 1.4, 3.1), r); } }
     else { p.teleport(F.di.x, F.di.z); p.yaw = this.farelHadap; p.char.root.rotation.y = p.yaw; p.char.root.position.copy(p.pos); }
     if (l.sandal) p.char.sandalSebelah(true); this.benda = new Benda(this.a.scene, p);
     for (const [n, q] of Object.entries(l.tamu ?? {})) this.a.tamu(n, q.look, q.di, q.yaw);
@@ -149,7 +149,7 @@ export class Sutradara {
       const m = this.main.get(n); if (!m) continue; const o = m.orang as (Orang & { laju?: number; duduk?: number }) | null;
       if (q.klip !== undefined) m.main(q.klip); if (q.mood) m.mood = q.mood; if (q.lihat !== undefined) m.lihat = q.lihat;
       if (n === 'Farel' && q.hadap) this.farelHadap = Math.atan2(q.hadap.x - this.a.farel.pos.x, q.hadap.z - this.a.farel.pos.z);
-      if (n === 'Farel' && q.ke) { this.jalanFarel(q.ke, q.laju ?? 1.3); if (langsung) this.farelSampai(); }
+      if (n === 'Farel' && q.ke) { const p = this.a.farel.pos, v = q.laju ?? 1.3, r = bukaanWarung(p, q.ke) ?? [], l = [p, ...r, q.ke].reduce((a, t, i, s) => (i ? a + Math.hypot(t.x - s[i - 1].x, t.z - s[i - 1].z) : 0), 0); /* keluar masuk warung lewat bukaannya */ this.jalanFarel(q.ke, v, r, Math.max(4.5, l / v + 1.5)); if (langsung) this.farelSampai(); }
       if (q.tepuk !== undefined) { const lawan = q.tepuk && this.main.get(q.tepuk); m.raihKe = lawan ? 1 : 0; if (lawan) m.tuju = (v) => { lawan.rig.bahu(this.sisiDekat(m.rig, lawan.rig), v); v.y += 0.05 + Math.max(0, Math.sin(this.t * 9)) * 0.05; return v; }; }
       for (const [apa, sisi] of [[q.bawa, 'R'], [q.bawaKiri, 'L']] as const) if (apa !== undefined) { const k = n + sisi, lama = this.bawaan.get(k); if (lama) this.lepasBarang(k, lama, !langsung); if (apa) this.ambilBarang(k, m, apa, n, sisi, !!q.raih); }
       if (q.sambut) { const { dari, sisi } = q.sambut, ke = (v: THREE.Vector3) => { const b = [...this.bawaan.values()].find((o) => o.n === dari); return b ? v.copy(b.m.position).add(W.set(0, -0.055, 0)) : m.rig.telapakTangan(sisi, v); }; if (sisi === 'R') { m.tuju = ke; m.raihKe = 1; } else m.tujuKiri = ke; }

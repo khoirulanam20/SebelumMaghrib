@@ -91,7 +91,7 @@ function tempat(t: Tawaran): P2 & { rot: number } {
   }
 }
 /** Benda sebab satu tawaran. */
-interface Tanda { t: Tawaran; di: P2 & { rot: number }; g: THREE.Group; lumpur: Lumpur | null; daun: THREE.Object3D | null; /** Barang yang diangkat, ikut hilang dari tumpukannya. */ ambil: THREE.Object3D | null }
+interface Tanda { t: Tawaran; di: P2 & { rot: number }; g: THREE.Group; lumpur: Lumpur | null; daun: THREE.Object3D | null; /** Barang yang diangkat, ikut hilang dari tumpukannya. */ ambil: THREE.Object3D | null; /** Bagian yang tidak bisa ditembus. */ padat?: Collider[] }
 const LIHAT: Record<string, [label: string, isi: string]> = {
   galon: ['Lihat galonnya', 'Galonnya kosong.'], sapu: ['Lihat halamannya', 'Daunnya berserakan. Yang punya rumah lagi nggak kelihatan.'], timba: ['Lihat embernya', 'Embernya kosong semua. Yang punya rumah lagi keluar.'], ayam: ['Lihat kandangnya', 'Pintunya terbuka. Yang punya lagi nggak ada di rumah.'], kirim: ['Lihat paketnya', 'Paketnya menumpuk. Yang jaga lagi nggak ada.'],
 };
@@ -159,13 +159,14 @@ export class Bantuan {
     if (t.kerja === 'motor') { q.lumpur = lumpurMotor(t.acak); q.g = q.lumpur.g; this.d.motor.add(q.g); return q; }
     if (t.kerja === 'sapu') { q.daun = daunBerserakan({ ...di, acak: t.acak }); g.add(q.daun); this.d.scene.add(g); return q; }
     g.position.set(di.x, y, di.z); g.rotation.y = di.rot; this.d.scene.add(g);
+    { const n = banyakEmber(t), ukur = t.kerja === 'galon' ? [0.2, 0.05, 0.33, 0.14, 0.45] : t.kerja === 'timba' ? [0, 0, 0.16, n * 0.21 - 0.04, 0.35] : t.kerja === 'ayam' ? [0, 0, 0.5, 0.4, 0.8] : kiriman(t).rupa !== 'tangga' ? [-0.41, -0.09, 0.2, 0.16, 0.5] : null; q.padat = [ukur, t.kerja === 'ayam' ? [0.47, 0.75, 0.04, 0.36, 0.75] : null /* daun pintunya terbuka */].flatMap((u) => { if (!u) return []; const o = diTapak(di, u[0], u[1]); return [{ x: o.x, z: o.z, hw: u[2], hd: u[3], rot: di.rot, h: u[4] + y, y0: 0 }]; }); colliders.push(...q.padat); }
     if (t.kerja === 'galon') { taruh(galon(false), 0, 0); const m = taruh(galon(false), 0.42, 0.12, 0.7); m.rotation.set(Math.PI / 2, 0, 0.7); m.position.y = 0.14; }
     else if (t.kerja === 'timba') for (let i = 0; i < banyakEmber(t); i++) taruh(ember(), 0, (i - (banyakEmber(t) - 1) / 2) * 0.42);
     else if (t.kerja === 'ayam') { taruh(kandang(), 0, 0); const b = bulu([di, diTapak(di, 0.3, 0.9), diTapak(di, -0.2, 1.5)], 5); this.d.scene.add(b); g.userData.bulu = b; }
     else { const r = kiriman(t).rupa; q.ambil = taruh(paket(r), 0, 0.05); if (r !== 'tangga') { taruh(paket('kardus'), -0.42, -0.1, 0.3); taruh(paket('kardus'), -0.4, -0.08, -0.2, 0.245); } }
     return q;
   }
-  private buang(q: Tanda) { q.g.removeFromParent(); const lepas = (o: THREE.Object3D | null | undefined) => { if (!(o instanceof THREE.InstancedMesh)) return; o.removeFromParent(); o.geometry.dispose(); (o.material as THREE.Material).dispose(); o.dispose(); }; lepas(q.daun); lepas(q.g.userData.bulu); }
+  private buang(q: Tanda) { q.g.removeFromParent(); for (const c of q.padat ?? []) { const n = colliders.indexOf(c); if (n >= 0) colliders.splice(n, 1); } const lepas = (o: THREE.Object3D | null | undefined) => { if (!(o instanceof THREE.InstancedMesh)) return; o.removeFromParent(); o.geometry.dispose(); (o.material as THREE.Material).dispose(); o.dispose(); }; lepas(q.daun); lepas(q.g.userData.bulu); }
   /** Orang yang butuh bantuan, dan yang menunggu kiriman, berdiri di terasnya. */
   private orang() {
     const sedangKeluar = (b: Npc | undefined) => !!b && !b.pergi && this.d.terlihat(b); // ia masih berjalan pulang di depan mata

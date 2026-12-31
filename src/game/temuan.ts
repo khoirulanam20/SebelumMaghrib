@@ -15,7 +15,7 @@ import { berdua } from './lakonSampingan';
 import type { PemancingRizky } from './mancing';
 import { MbahKarso, NAMA_KARSO } from './mbahKarso';
 import { sedang, type Kabar } from './misi';
-import { DUDUK_FAREL, KARSO, OPSI_KACAMATA, PERIKSA, RAK_JORAN, TEMUAN, bertanda, tandai, tempatTemuan, type Temuan } from './sampingan';
+import { DUDUK_FAREL, KARSO, OPSI_KACAMATA, PERIKSA, RAK_JORAN, TEMUAN, belDiSepeda, belDiTas, bertanda, tandai, tempatTemuan, type Temuan } from './sampingan';
 import { bolehPanggil, bolehTawar, catatDengar, catatPanggil, harianSampingan, serahkanIkan, terimaTemuan, tolakTemuan } from './sampinganAturan';
 import type { Sapaan } from './sapaan';
 import type { GameState } from './state';
@@ -44,7 +44,7 @@ export class TemuanDunia {
   /** Orang yang menawarkannya, kalau sedang ada di tempatnya. */
   private penawar(t: Temuan): Npc | null { const n = this.d.orang(t.siapa), q = tempatTemuan(this.d.s, t); return !n || n.pergi || n.jalan || n.ke || n.c.sedangJatuh || jarak(n, q) > 0.6 || (t.id === 'mancingRizky' && this.banyak < 2) || (t.id === 'barangHilang' && !this.karso.diMeja) ? null : n; }
   /** Semua langsung menurut jam dan ceritanya: sesudah memuat, tidur, atau layar gelap. */
-  langsung() { this.karso.langsung(); this.banyak = this.mauJoran; this.serahU = 1; this.ikanMbah = 0; serah.joran = false; this.belTerpasang = false; if (bertanda(this.d.s, 'belKuno')) this.pasangBel(); this.t = 0; }
+  langsung() { this.karso.langsung(); this.banyak = this.mauJoran; this.serahU = 1; this.ikanMbah = 0; serah.joran = false; this.belTerpasang = false; if (belDiSepeda(this.d.s)) this.pasangBel(); this.t = 0; }
   /** Sebelum tidur atau makan malam: ikan yang masih dijinjing diserahkan dulu. */
   titipIkan(kata = 'Ikannya kamu kasih ke Mbah. Digoreng buat makan malam berikutnya.') { const { s } = this.d; if (!sedang(s, 'mancingRizky', 'pulang') || bertanda(s, 'ikanDiMbah')) return; serahkanIkan(s); this.ikan.visible = false; this.ikanMbah = 0; this.d.hud.toast(kata, 4); this.d.periksa(); }
 
@@ -59,7 +59,13 @@ export class TemuanDunia {
       if (this.lihatT > 1.2) catatDengar(s, t.id, 1); if (t.panggil && l < PANGGIL && l > 1.6 && !this.d.sapaan.aktif && bolehPanggil(s)) { catatPanggil(s); catatDengar(s, t.id, 1); this.d.sapaan.mulai({ [t.siapa]: n }, [{ siapa: t.siapa, teks: t.panggil, klip: 'lambai', mood: 'senang' }], false); }
     }
     this.lihatT = terlihat ? this.lihatT + 0.2 : 0; i = this.titikKarso(i); if (sedang(s, 'mancingRizky', 'pulang') && !bertanda(s, 'ikanDiMbah')) { const m = this.d.orang('Mbah'); if (m && !m.pergi && !m.jalan) this.aksi[i++] = { ...(m.bicara ? BELI : { x: m.x, z: m.z }), r: m.bicara ? 1.8 : 2.4, /* di warung diserahkan lewat mejanya */ label: () => (p.riding ? null : 'Kasih ikannya ke Mbah'), use: () => this.kasihMbah(m) }; }
-    if (!this.belTerpasang && bertanda(s, 'belKuno') && p.adaMilik && (!this.d.terlihat(p.milik.root.position) || (p.riding && p.bike === p.milik) || jarak(p.milik.root.position, p.pos) < 2.2)) { this.pasangBel(); mainkan('klik', { vol: 0.4 }); sfx.belKuno(); this.d.hud.toast(`Bel kuno Mbah Karso terpasang di sepedamu. ${layar.sentuh ? 'Ketuk Bel' : `Tekan ${tulisanTombol('lompat')}`} waktu bersepeda.`, 5); }
+    if (!this.belTerpasang && belDiSepeda(s) && p.adaMilik) this.pasangBel();
+  }
+  /** Sepeda Farel cukup dekat untuk dipasangi bel. */
+  get dekatSepeda() { const p = this.d.player; return p.adaMilik && ((p.riding && p.bike === p.milik) || jarak(p.milik.root.position, p.pos) < 2.6); }
+  /** Bel dari tas dipasang di setang. */
+  belKeSepeda() {
+    const { s } = this.d; if (!belDiTas(s) || !this.dekatSepeda) return; tandai(s, 'belPasang'); this.pasangBel(); mainkan('klik', { vol: 0.4 }); sfx.belKuno(); this.d.hud.toast(`Bel kuno Mbah Karso terpasang di sepedamu. ${layar.sentuh ? 'Ketuk Bel' : `Tekan ${tulisanTombol('lompat')}`} waktu bersepeda.`, 5);
   }
   private pasangBel() { this.belTerpasang = true; (this.d.player.milik as Sepeda).pasangBel(belSetang()); }
   private tawarkan(t: Temuan, n: Npc) {
@@ -82,7 +88,7 @@ export class TemuanDunia {
     sapaan.mulai({ [NAMA_KARSO]: n }, [...(tanya ? [{ siapa: 'Farel', teks: 'Terakhir dipakai buat apa, Mbah?' }] : []), { siapa: NAMA_KARSO, teks: PERIKSA[nama].kata, klip: nama === 'catur' ? 'garuk' : undefined }], false);
   }
   private ketemu(jawab?: string) {
-    const { s } = this.d; if (jawab !== 'tunjuk' && jawab !== 'meja') return; s.pilih['barangHilang.cari'] = jawab; geser(s, 3); tandai(s, 'belKuno'); this.karso.dudukkan(); this.karso.kacamata('mata'); this.karso.bukaLaci(false); this.d.periksa(); this.t = 0; if (!this.d.player.adaMilik) this.d.hud.toast('Bel kunonya kamu simpan dulu. Nanti dipasang kalau sudah punya sepeda.', 5);
+    const { s } = this.d; if (jawab !== 'tunjuk' && jawab !== 'meja') return; s.pilih['barangHilang.cari'] = jawab; geser(s, 3); tandai(s, 'belKuno'); this.karso.dudukkan(); this.karso.kacamata('mata'); this.karso.bukaLaci(false); this.d.periksa(); this.t = 0; this.d.hud.toast('Bel kunonya masuk tas. Dekati sepedamu, buka tas, lalu pasang.', 5);
   }
 
   // ---------- kejadian selama adegan ----------
