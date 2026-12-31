@@ -29,6 +29,14 @@ export function gimbot() {
   return rakit([[kotak(0.074, 0.122, 0.024), 0xb9bcc4], [kotak(0.052, 0.04, 0.003, 0, -0.028, -0.0125), 0x8d909b], [kotak(0.056, 0.006, 0.003, 0, 0.03, -0.0125), 0x8d909b], [kotak(0.058, 0.05, 0.004, 0, 0.026, 0.0125), 0x565b6e], [kotak(0.042, 0.036, 0.003, 0, 0.026, 0.0145), 0x5f6b4a], [kotak(0.024, 0.008, 0.006, -0.018, -0.022, 0.013), 0x24252b], [kotak(0.008, 0.024, 0.006, -0.018, -0.022, 0.013), 0x24252b],
     [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.012, -0.027, 0.014), 0xa02c50], [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.026, -0.018, 0.014), 0xa02c50]]);
 }
+/** Condongnya joran ke depan saat dipegang (radian). */
+export const CONDONG_JORAN = 1.02;
+/** Joran bambu dengan senar dan pelampungnya. Dipegang di titik nol, dan senarnya jatuh ke air kalau condongnya CONDONG_JORAN. */
+export function joran() {
+  const c = Math.cos(CONDONG_JORAN), s = Math.sin(CONDONG_JORAN), ujung = new THREE.Vector3(0, 2.6, 0), maju = 0.75, turun = 1.95, kail = new THREE.Vector3(0, 2.6 - turun * c + maju * s, turun * s + maju * c), arah = kail.clone().sub(ujung), l = arah.length();
+  const senar = new THREE.CylinderGeometry(0.003, 0.003, l, 4).translate(0, l / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), arah.normalize())).translate(0, 2.6, 0);
+  return rakit([[silinder(0.016, 0.005, 2.6, 0, 1.3, 0, 6), 0xb98f4a], [silinder(0.02, 0.02, 0.3, 0, 0.1, 0, 8), 0x5a3b2c], [senar, 0xf4efe6], [new THREE.SphereGeometry(0.06, 12, 8).translate(kail.x, kail.y, kail.z), 0xe23f2f]]);
+}
 /** Titik di leher plastik garam yang digenggam, di atas titik nolnya. */
 export const LEHER_GARAM = 0.105;
 /** Sebungkus garam, plastiknya diikat karet. Lehernya panjang supaya masih terlihat di atas genggaman. */
@@ -46,6 +54,8 @@ export const DAGANGAN = {
   kopi: () => rakit([-0.02, 0.024].flatMap((x, i) => bungkus(0.05, 0.1, 0.007, 0x5a3320, 0xd8322c).map(([g, w]): [THREE.BufferGeometry, number] => [g.rotateZ(-x * 6).translate(x, 0.05, i * 0.009), w]))),
   tepung: () => rakit(bungkus(0.1, 0.15, 0.06, 0xf4f4ee, 0x2f7fc0).map(([g, w]) => [g.translate(0, 0.05, 0), w])),
   gula: () => rakit([[new THREE.SphereGeometry(0.066, 14, 10).scale(1, 1, 0.8).translate(0, 0, 0), 0xf3e6c4], [silinder(0.01, 0.026, 0.03, 0, 0.074, 0, 8), 0xe6eaec], [silinder(0.012, 0.01, 0.05, 0, 0.11, 0, 8), 0xe6eaec], [silinder(0.036, 0.012, 0.03, 0, 0.15, 0, 8), 0xf0f3f4], [silinder(0.015, 0.015, 0.01, 0, 0.068, 0, 8), 0x2f7fc0]]),
+  toples: () => rakit([[silinder(0.085, 0.085, 0.14, 0, 0.1, 0, 16), 0xd6e9ec], [silinder(0.087, 0.087, 0.045, 0, 0.045, 0, 16), 0xf3c9cf], [silinder(0.092, 0.092, 0.03, 0, 0.185, 0, 16), 0xc8402f]]),
+  senter: () => rakit([[silinder(0.022, 0.022, 0.15, 0, 0.02, 0, 10), 0x9aa3a8], [silinder(0.024, 0.034, 0.05, 0, -0.08, 0, 10), 0x7d868b]]),
   uang: () => rakit(lembar(0x4f9a63)), seribu: () => rakit(lembar(0x4a7db5)), tigaRibu: () => rakit([-0.35, 0, 0.35].flatMap((a, i) => lembar(0x4a7db5, 0, 0, a).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0, i * 0.003), w]))),
   pulpen: () => rakit([[silinder(0.0055, 0.0055, 0.12, 0, 0.01, 0, 8).rotateX(-0.5), 0x2a57a8], [new THREE.ConeGeometry(0.005, 0.014, 8).rotateX(Math.PI).translate(0, -0.057, 0).rotateX(-0.5), 0xe8e2d0]]),
 };

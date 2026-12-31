@@ -1,11 +1,15 @@
 import * as THREE from 'three';
 import { sfx } from '../../core/audio';
 import { wrap } from '../../actors/player';
-import { LINGKARAN, PLACES, walkHeight } from '../../world/layout';
+import { LINGKARAN, PLACES, walkHeight, type P2 } from '../../world/layout';
 import { bersihkan } from './benda';
-import type { Buat } from './jenis';
+import { layar, tulisanTombol } from '../../core/setelan';
+import { sedang } from '../misi';
+import { Pemeran, type Titik } from '../pemeran';
+import type { Buat, Orang } from './jenis';
 
 const R = 0.055, C = PLACES.kelereng, SASARAN = 7, GESEK = 1.15, KENCANG = 5.2;
+type Bergerak = Orang & { laju?: number };
 interface Butir { x: number; z: number; vx: number; vz: number; m: THREE.Mesh; keluar: boolean; gacuk?: boolean }
 const PEMAIN = ['Farel', 'Rizky', 'Nabila'] as const;
 type Nama = (typeof PEMAIN)[number];
@@ -16,7 +20,9 @@ export const kelereng: Buat = (d, usai) => {
   const buat = (w: number, x: number, z: number, gacuk = false): Butir => { const m = new THREE.Mesh(bola, new THREE.MeshPhysicalMaterial({ color: w, roughness: 0.12, clearcoat: 1 })); m.castShadow = true; m.scale.setScalar(gacuk ? 1.25 : 1); d.scene.add(m); return { x, z, vx: 0, vz: 0, m, keluar: false, gacuk }; };
   const sasaran = Array.from({ length: SASARAN }, (_, i) => { const a = i * 1.05, r = i ? 0.3 : 0; return buat(warna[i], C.x + Math.cos(a) * r, C.z + Math.sin(a) * r); });
   const gacuk = buat(0xf4f1ea, C.x, C.z, true), semua = [...sasaran, gacuk], skor: Record<Nama, number> = { Farel: 0, Rizky: 0, Nabila: 0 };
-  const garis = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 1).translate(0, 0.5, 0).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff1c2, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })); d.scene.add(garis);
+  const pita = (lebar: number, warna: number, opacity: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(lebar, 1).translate(0, 0.5, 0).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: warna, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })); d.scene.add(m); return m; };
+  const garis = pita(0.03, 0xfff6d8, 0.85), belok = pita(0.022, 0x9be7ff, 0.9), isi = pita(0.05, 0xff8a2b, 0.95), KAM = new THREE.Vector3(), T = tulisanTombol; isi.renderOrder = 1;
+  const aku = new Pemeran('Farel', p.char, null), lawan: Record<string, Pemeran | undefined> = {}; for (const n of ['Rizky', 'Nabila']) { const o = d.orang(n); if (o) { o.patuh = true; o.ke = undefined; lawan[n] = new Pemeran(n, o.c, o as Bergerak); } }
   let giliran = 0, sudut = Math.atan2(p.pos.x - C.x, p.pos.z - C.z), bidik = 0, tenaga = 0, tahan = 0, fase: 'bidik' | 'gulir' | 'jeda' | 'selesai' = 'bidik', t = 0, dapat = 0, putaran = 0, tambah = 0, rencana = { bidik: 0, tenaga: 0 };
   const siapa = () => PEMAIN[giliran], sisa = () => sasaran.filter((q) => !q.keluar);
   const pasang = () => { // gacuk di garis lingkaran, menghadap ke tengah
@@ -28,7 +34,7 @@ export const kelereng: Buat = (d, usai) => {
       const n = d.orang(siapa())!; sudut = Math.atan2(n.x - C.x, n.z - C.z) + (Math.random() - 0.5) * 0.7; pasang();
       const q = sisa().sort((a, b) => Math.hypot(a.x - gacuk.x, a.z - gacuk.z) - Math.hypot(b.x - gacuk.x, b.z - gacuk.z))[Math.floor(Math.random() * 2)] ?? sisa()[0];
       rencana = { bidik: wrap(Math.atan2(q.x - gacuk.x, q.z - gacuk.z) - (sudut + Math.PI)) + (Math.random() - 0.5) * (giliran === 1 ? 0.42 : 0.3), tenaga: 0.3 + Math.random() * 0.4 };
-    } else { sudut = Math.atan2(p.pos.x - C.x, p.pos.z - C.z); pasang(); h.toast(putaran === 1 ? 'Kiri-kanan membidik, maju-mundur pindah tempat' : 'Giliranmu', putaran === 1 ? 4 : 1.2); }
+    } else { sudut = Math.atan2(p.pos.x - C.x, p.pos.z - C.z); pasang(); if (putaran > 1) h.toast('Giliranmu', 1.2); }
   };
   const sentil = (k: number) => { const a = sudut + Math.PI + bidik, v = 0.9 + k * KENCANG; gacuk.vx = Math.sin(a) * v; gacuk.vz = Math.cos(a) * v; sfx.kelereng(0.4); fase = 'gulir'; t = 0; };
   const fisika = (dt: number) => {
@@ -40,41 +46,73 @@ export const kelereng: Buat = (d, usai) => {
     }
     for (const q of sasaran) if (!q.keluar && Math.hypot(q.x - C.x, q.z - C.z) > LINGKARAN + R) { q.keluar = true; dapat++; skor[siapa()]++; sfx.coin(); }
   };
+  /** Garis bidikan dari gacuk: berhenti di kelereng pertama yang kena, lalu garis pendek ke arah kelereng itu akan terdorong. */
+  const ramalan = (a: number) => {
+    const sx = Math.sin(a), sz = Math.cos(a); let l = 2 * LINGKARAN, kena: Butir | null = null;
+    for (const q of sasaran) if (!q.keluar) { const dx = q.x - gacuk.x, dz = q.z - gacuk.z, maju = dx * sx + dz * sz, samping = dx * dx + dz * dz - maju * maju, m = (R * 2.25) ** 2; if (maju <= 0 || samping >= m) continue; const j = maju - Math.sqrt(m - samping); if (j < l) { l = Math.max(0.02, j); kena = q; } }
+    return { l, kena, arah: kena ? Math.atan2(kena.x - gacuk.x - sx * l, kena.z - gacuk.z - sz * l) : 0 };
+  };
   const papan = () => h.ukur(tahan > 0 && giliran === 0 ? tenaga : 0, PEMAIN.map((n) => `${n} ${skor[n]}`).join('  ·  '));
+  /** Tempat jongkok di samping garis bidikan, supaya tangan kanannya pas di gacuk. */
+  const jongkok = (a: number): P2 => ({ x: gacuk.x - Math.sin(a) * 0.27 + Math.cos(a) * 0.36, z: gacuk.z - Math.cos(a) * 0.27 - Math.sin(a) * 0.36 });
+  const petunjuk = (ya: boolean) => { if (ya === ditunjuk) return; ditunjuk = ya; h.ajar(ya ? (layar.sentuh ? [['Sisi kanan', 'geser untuk membidik'], ['Jempol kiri', 'pindah tempat']] : [['Mouse', 'membidik'], [`${T('maju')} ${T('mundur')}`, 'pindah tempat'], [`${T('interaksi')} / klik`, 'tahan untuk tenaga']]) : null); };
+  const kepala = (q: Titik, ke: THREE.Vector3) => (typeof q !== 'string' ? ke.set(...q) : (q === 'Farel' ? p.char : lawan[q]?.rig ?? p.char).kepala(ke));
+  const TITIK = new THREE.Vector3(), diGacuk = (v: THREE.Vector3) => v.set(gacuk.x, y0 + 0.03, gacuk.z), cerita = sedang(d.s, 'temanPertama', 'kelereng');
+  let ditunjuk = false, yaw = d.input.yaw, arahKam = sudut + Math.PI, usaiT = 0, menang = false; const semula = { x: p.pos.x, z: p.pos.z };
   h.gumam('Nabila', 'Jangan main curang. Aku lihat, lho.', 3.4); siap();
   return {
-    bebas: false, terus: true,
+    bebas: false, terus: true, fov: 46,
     update(dt) {
-      t += dt; if (fase === 'selesai') return;
+      t += dt; const geser = d.input.yaw - yaw; yaw = d.input.yaw; if (fase === 'selesai') { if (usaiT > 0 && (usaiT -= dt) <= 0) usai(menang ? 'menang' : 'kalah'); return; }
+      petunjuk(giliran === 0 && putaran === 1 && fase === 'bidik');
       if (fase === 'bidik' && giliran === 0) {
-        const a = d.input.axis(); bidik = Math.max(-1.1, Math.min(1.1, bidik - a.x * dt * (tahan ? 0.35 : 0.75))); if (!tahan && a.y) { sudut += a.y * dt * 0.9; pasang(); }
-        if (d.input.held('interaksi') && t > 0.35) { tahan += dt; const k = (tahan * 0.85) % 2; tenaga = k > 1 ? 2 - k : k; } else if (tahan) { sentil(tenaga); tahan = 0; }
+        const a = d.input.axis(), halus = tahan ? 0.35 : 1; bidik = Math.max(-1.1, Math.min(1.1, bidik + geser * 0.45 * halus - a.x * dt * 0.45 * halus)); if (!tahan && Math.abs(a.y) > 0.25) { sudut += a.y * dt * 0.9; pasang(); }
+        const tekan = d.input.held('interaksi') || d.input.klik.tahan;
+        if (tekan && t > 0.35) { tahan += dt; const k = (tahan * 0.85) % 2; tenaga = k > 1 ? 2 - k : k; } else if (tahan && !tekan) { sentil(tenaga); tahan = 0; }
         h.prompt(fase === 'bidik' ? (tahan ? 'Lepas untuk menyentil' : 'Tahan untuk tenaga') : null);
-      } else if (fase === 'bidik') { bidik += (rencana.bidik - bidik) * Math.min(1, dt * 3); if (t > 1.7) { bidik = rencana.bidik; sentil(rencana.tenaga); } }
+      } else if (fase === 'bidik') { bidik += (rencana.bidik - bidik) * Math.min(1, dt * 3); if (t > 1.9) { bidik = rencana.bidik; sentil(rencana.tenaga); } }
       else if (fase === 'gulir') {
         for (let i = 0; i < 4; i++) fisika(dt / 4);
         if (t > 0.3 && semua.every((q) => Math.hypot(q.vx, q.vz) < 0.02 || (q.keluar && !q.gacuk))) {
           if (dapat) h.toast(giliran ? `${siapa()} dapat ${dapat}` : dapat > 1 ? `Dapat ${dapat} sekaligus!` : 'Dapat satu!', 1.5);
           if (!sisa().length || (putaran >= 5 && giliran === 2)) {
-            fase = 'selesai'; h.prompt(null); const terbaik = Math.max(...Object.values(skor)), menang = skor.Farel === terbaik; menang ? sfx.win() : sfx.fail(); papan();
-            return h.say(menang ? [['Rizky', 'Wah, Farel jago! Padahal baru pertama main di sini.'], ['Nabila', 'Hm. Boleh juga. Besok aku balas.']] : [['', `Kamu dapat ${skor.Farel}. Yang kalah harus ikhlas, dan kamu ternyata ikhlas.`], ['Nabila', 'Nggak nangis. Lulus.']], () => usai(menang ? 'menang' : 'kalah'));
+            fase = 'selesai'; h.prompt(null); petunjuk(false); menang = skor.Farel === Math.max(...Object.values(skor)); menang ? sfx.win() : sfx.fail(); usaiT = 1.1; papan();
+            if (!cerita) h.gumam('Nabila', menang ? 'Hm. Boleh juga. Besok aku balas.' : 'Nggak nangis. Lulus.', 3); // di dalam cerita, ini dilanjutkan cutscene
+            return;
           }
           // yang dapat main lagi; lawan paling banyak sekali, supaya Farel tidak lama menunggu
           if (!dapat || (giliran && tambah)) { giliran = (giliran + 1) % 3; tambah = 0; } else if (giliran) tambah++; else putaran--;
           fase = 'jeda'; t = 0;
         }
       } else if (t > 0.6) siap();
-      papan();
+      papan(); if (fase !== 'bidik') h.prompt(null);
     },
     akhir(dt) {
       for (const q of semua) { q.m.position.set(q.x, y0 + (q.gacuk ? R * 0.25 : 0), q.z); q.m.visible = !q.keluar || Math.hypot(q.vx, q.vz) > 0.05; const v = Math.hypot(q.vx, q.vz); if (v > 0.01) q.m.rotateOnWorldAxis(new THREE.Vector3(q.vz / v, 0, -q.vx / v), (v * dt) / R); }
-      const a = sudut + Math.PI + bidik; garis.visible = fase === 'bidik'; garis.position.set(gacuk.x, y0 - R + 0.012, gacuk.z); garis.rotation.y = a; garis.scale.z = 0.5 + (tahan ? tenaga * 0.8 : 0.3);
-      if (giliran === 0) { p.pos.set(C.x + Math.sin(sudut) * (LINGKARAN + 0.42), 0, C.z + Math.cos(sudut) * (LINGKARAN + 0.42)); p.pos.y = walkHeight(p.pos.x, p.pos.z); }
-      p.yaw = giliran === 0 && fase === 'bidik' ? a : Math.atan2(C.x - p.pos.x, C.z - p.pos.z); p.char.root.position.copy(p.pos); p.char.root.rotation.set(0, p.yaw, 0); p.char.bungkuk(giliran === 0 ? 0.6 : 0.25); if (giliran === 0) p.char.lengan('R', -1 - tenaga * 0.2, 0, -0.25);
+      const a = sudut + Math.PI + bidik, r = ramalan(a), y = y0 - R + 0.012, lihat = fase === 'bidik', pasangGaris = (m: THREE.Mesh, x: number, z: number, arah: number, l: number, dy = 0) => { m.position.set(x, y + dy, z); m.rotation.y = arah; m.scale.z = l; };
+      garis.visible = lihat; pasangGaris(garis, gacuk.x, gacuk.z, a, r.l); belok.visible = lihat && !!r.kena; if (r.kena) pasangGaris(belok, r.kena.x, r.kena.z, r.arah, 0.34);
+      const kuat = giliran ? rencana.tenaga * Math.min(1, t / 1.9) : tahan ? tenaga : 0; isi.visible = lihat && kuat > 0.01; pasangGaris(isi, gacuk.x, gacuk.z, a, r.l * Math.max(0.01, kuat), 0.004);
+      // yang bergiliran jongkok dengan jari di gacuknya; yang lain menonton
+      const main = giliran === 0 && (fase === 'bidik' || (fase === 'gulir' && t < 0.7)), tengah: Titik = [C.x, y0, C.z];
+      if (main && fase === 'bidik') { const q = jongkok(a); p.pos.x += (q.x - p.pos.x) * Math.min(1, dt * 10); p.pos.z += (q.z - p.pos.z) * Math.min(1, dt * 10); } p.pos.y = walkHeight(p.pos.x, p.pos.z);
+      p.yaw += wrap((main ? a : Math.atan2(C.x - p.pos.x, C.z - p.pos.z)) - p.yaw) * Math.min(1, dt * 10); p.char.root.position.copy(p.pos); p.char.root.rotation.set(0, p.yaw, 0);
+      const gaya = (m: Pemeran, ya: boolean) => { if (ya && m.klip !== 'pungut') m.main('pungut'); if (!ya && m.klip === 'pungut') m.main(null); m.lihat = tengah; m.tuju = diGacuk; m.raihKe = ya && fase === 'bidik' ? 1 : 0; };
+      gaya(aku, main); aku.update(dt, -1, kepala, true, TITIK);
+      for (const n of ['Rizky', 'Nabila'] as const) {
+        const m = lawan[n], o = m?.orang as Bergerak | undefined; if (!m || !o) continue; const giliranku = siapa() === n && (fase === 'bidik' || (fase === 'gulir' && t < 0.7));
+        if (giliranku && fase === 'bidik') { const q = jongkok(a), l = Math.hypot(q.x - o.x, q.z - o.z); if (l > 0.14 && t < 1.1) { o.ke = q; o.laju = 1.9; } else { o.ke = undefined; o.yaw = a; } } else if (!giliranku) o.yaw = Math.atan2(C.x - o.x, C.z - o.z);
+        gaya(m, giliranku && !o.ke); m.update(dt, -1, kepala, true, TITIK, !!o.ke);
+      }
     },
     kamera(c, lihat, dt) {
-      const k = Math.min(1, dt * 3.2), s = giliran === 0 ? sudut : Math.atan2(p.pos.x - C.x, p.pos.z - C.z); c.position.lerp(new THREE.Vector3(C.x + Math.sin(s + 0.62) * 2.2, y0 + 2.5, C.z + Math.cos(s + 0.62) * 2.2), k); lihat.lerp(new THREE.Vector3(C.x, y0, C.z), k); return true;
+      // di belakang gacuk searah bidikan; selama bolanya menggelinding kameranya diam
+      const a = sudut + Math.PI + bidik * 0.85; if (fase === 'bidik') arahKam += wrap(a - arahKam) * Math.min(1, dt * (giliran ? 3.4 : 7)); const s = Math.sin(arahKam), k = Math.cos(arahKam), jauh = giliran ? 1.55 : 1.3, X = C.x - s * LINGKARAN * 0.96, Z = C.z - k * LINGKARAN * 0.96, u = Math.min(1, dt * 6), kanan = giliran ? 0.6 : 0.42;
+      c.position.lerp(KAM.set(X - s * jauh - k * kanan, y0 + (giliran ? 1.6 : 1.5), Z - k * jauh + s * kanan), u); lihat.lerp(KAM.set(C.x - s * 0.1, y0, C.z - k * 0.1), u); return true;
     },
-    tutup() { h.ukur(null); h.prompt(null); (garis.material as THREE.Material).dispose(); bersihkan(garis); for (const q of semua) { q.m.removeFromParent(); (q.m.material as THREE.Material).dispose(); } bola.dispose(); },
+    tutup() {
+      h.ukur(null); h.prompt(null); petunjuk(false); p.char.usaiEkspresi(); for (const m of Object.values(lawan)) if (m?.orang) { m.rig.usaiEkspresi(); Object.assign(m.orang, { patuh: false, ke: undefined, laju: undefined }); }
+      if (!cerita) { p.teleport(semula.x, semula.z); d.input.yaw = p.yaw + Math.PI; }
+      for (const g of [garis, belok, isi]) { (g.material as THREE.Material).dispose(); bersihkan(g); } for (const q of semua) { q.m.removeFromParent(); (q.m.material as THREE.Material).dispose(); } bola.dispose();
+    },
   };
 };

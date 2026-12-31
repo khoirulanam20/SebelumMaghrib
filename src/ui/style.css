@@ -42,8 +42,8 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #dialog.narasi { font-style: italic; }
 #fade { white-space: pre-line; }
 #ukur { position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%); width: min(300px, 80vw); padding: 7px 14px 10px; text-align: center; font-size: calc(16px * var(--teks, 1)); }
-#ukur .bar { height: 14px; margin-top: 4px; background: #a9d8e8; border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; } #ukur i { display: block; height: 100%; width: 0; background: #55b85c; transition: width .15s; }
-#gumam { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); width: min(640px, max(300px, calc(100vw - 440px))); text-align: center; color: #fff; font-weight: 700; font-size: calc(21px * var(--teks, 1)); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; opacity: 0; transition: opacity .2s; }
+#ukur .bar { height: 14px; margin-top: 4px; background: #e2d6b8; border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; } #ukur i { display: block; height: 100%; width: 0; background: #55b85c; transition: width .15s; }
+#gumam { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); width: min(640px, max(300px, calc(100vw - 490px))); text-align: center; color: #fff; font-weight: 700; font-size: calc(21px * var(--teks, 1)); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; opacity: 0; transition: opacity .2s; }
 #gumam.on { opacity: 1; } #gumam b { color: var(--sun); margin-right: 8px; } #gumam b:empty { display: none; }
 #tersimpan { position: absolute; bottom: 26px; left: 218px; font-size: calc(14px * var(--teks, 1)); color: #fff; text-shadow: 0 1px 3px #0009, 0 0 2px #0009; opacity: 0; transition: opacity .3s; }
 #tersimpan.on { opacity: 1; }

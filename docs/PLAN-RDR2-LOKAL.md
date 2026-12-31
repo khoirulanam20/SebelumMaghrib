@@ -75,7 +75,7 @@ Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis
 ## Paket 2: Alat cerita (dibuat 30 Desember 2026, menunggu penilaianmu)
 
 - **Misi** adalah data di `src/game/misi.ts`. Awal tiap langkah adalah checkpoint, dan misi sampingan berjalan bersamaan dengan cerita utama. Kalau satu tokoh dibutuhkan dua misi, yang sedang dilacak didahulukan.
-- **Cutscene** adalah daftar bidikan kamera di `src/game/adegan.ts`. Tahan tombol interaksi untuk melewati.
+- **Cutscene** adalah daftar babak di `src/game/lakon.ts`, diputar `sutradara.ts`. Tahan tombol interaksi untuk melewati.
 - **Kamera dialog** pindah ke samping Budi dan lawan bicaranya. Kalau tempatnya sempit, kamera biasa dipakai.
 - **Kartu bab** muncul saat misi utama masuk bab baru. Dua bab sekarang ("Bocil Kampung", "Pergi ke Kota") hanya sementara sampai Paket 3.
 - **Buku Tulis** (tombol B): tugas berjalan yang bisa dilacak, dan catatan yang terisi sendiri setelah misi tamat.
@@ -96,5 +96,14 @@ Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis
 | 4. Kampung hidup | Jadwal warga, salim dan ledek, Nama Baik, gosip, lapor Ibu, utang warung | Kejahilan yang dilihat saksi punya akibat esok harinya, yang tidak dilihat tidak |
 | 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan, sepeda, hujan, musik, peta krayon (peta dasar dengan tombol M sudah ada) | Satu hari penuh terasa beda antara cerah dan hujan |
 | 6. Isi dunia | Kejadian kampung, titipan, permainan, koleksi, tantangan, markas, mode foto | Ada kegiatan untuk bermain bebas setelah tamat |
+
+### Dicatat untuk nanti: kasih makan ayam kapan saja (Paket 6)
+
+Permintaan: memberi makan ayam tidak hanya di misi hari 2, tapi bisa dilakukan kapan saja asal Farel punya jagung.
+
+- Jagung menjadi barang bawaan yang jumlahnya berkurang setiap ditebar. Tanpa jagung, tombolnya tidak muncul.
+- Berlaku di dekat ayam mana pun, tidak hanya di seberang gang. Ayam di sekitarnya mendatangi jagungnya.
+- Gerakan menebar dan ayam yang berebut sudah ada di `src/game/kegiatan/halaman.ts` (`ayam`) dan `src/game/activities.ts` (`umpan`), tinggal dilepas dari misinya. Misi hari 2 tetap seperti sekarang.
+- Belum diputuskan: jagungnya didapat dari mana (usul: diberi Mbah atau dibeli di pasar), berapa genggam yang bisa dibawa, dan apa hasilnya untuk Farel.
 
 Tata letak tahap B dan C harus selesai **sebelum Paket 2**, karena keduanya mengubah `game.ts`, `state.ts`, dan `hud.ts`. Multiplayer menyusul setelah Paket 6, jadi state tetap dipisah dari tampilan.

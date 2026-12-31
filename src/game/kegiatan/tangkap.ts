@@ -38,6 +38,12 @@ export function tangkapan(jenis: JenisTangkapan, ronta: number) {
   geo.setAttribute('ragam', new THREE.BufferAttribute(ragam, 2)); geo.computeBoundingBox(); const m = new THREE.Mesh(geo, bahanGerak(yuyu ? GERAK_YUYU : GERAK_IKAN)); m.castShadow = true; return m;
 }
 
+/** Plastik berisi seekor ikan, dipegang di bibirnya. */
+export function kantongBerisi() {
+  const m = tangkapan('ikan', 0.5), kotak = m.geometry.boundingBox!, k = 0.2 / Math.max(...kotak.getSize(new THREE.Vector3()).toArray()), b = plastik(), wadah = new THREE.Mesh(new THREE.BufferGeometry()); // wadahnya kosong, isinya ikut sebagai anak
+  tempat('ikan', 0, m.position, m.quaternion); m.scale.setScalar(k); m.position.sub(kotak.getCenter(new THREE.Vector3()).multiplyScalar(k).applyQuaternion(m.quaternion)); b.add(m); wadah.add(b); return wadah;
+}
+
 /** Menangkap dengan tangan: jongkok, genggam, keluarkan plastik dari saku, masukkan, lalu plastiknya masuk tas. `dapat` dipanggil saat tergenggam, jadi tangkapannya tetap terhitung walau sisanya dilewati. */
 export function tangkap(d: Dunia, usai: () => void, apa: { jenis: JenisTangkapan; di: THREE.Vector3; besar: number; /** Yang sudah ada di plastik sebelumnya. */ isi: number; /** Sudah menggantung di kail, jadi tidak perlu jongkok. */ kail?: boolean; dapat(): void }): Kegiatan {
   const p = d.player, aku = new Pemeran('Farel', p.char, null), yuyu = apa.jenis === 'yuyu', m = tangkapan(apa.jenis, 1.6), kantong = plastik();

@@ -11,9 +11,9 @@ import { resolveCircle } from '../world/collision';
 import { GAWANG, guncangJaring } from '../world/lapangan';
 import { FIELD, walkHeight, type P2 } from '../world/layout';
 import type { Hud } from '../ui/hud';
-import { sandal } from './kegiatan/benda';
 import type { Orang } from './kegiatan/jenis';
 import { Pemeran } from './pemeran';
+import { SandalLepas } from './sandalLepas';
 
 const R = 0.17, G = 13, batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 /** Tekanan lebih pendek dari ini (detik) = oper. Setelah PENUH detik tenaganya penuh, dan setelah LEBIH bolanya melambung. */
@@ -39,11 +39,11 @@ export class Ball {
   pos = new THREE.Vector3(FIELD.x, R, FIELD.z); vel = new THREE.Vector3(); private cool = 0;
   private mesh = new THREE.Group(); keeper = new Villager(WARGA.kiper); /** Kiper gawang timur. `patuh` = sedang mengambil bola yang keluar. */ kiper: Anak = { c: this.keeper, x: FIELD.x + FIELD.hw - 0.9, z: FIELD.z, yaw: -Math.PI / 2 };
   /** Ada di kaki Farel. */ dikuasai = false;
-  /** Yang bisa diopori, dan orang yang menghalangi jalannya bola. */ teman: () => P2[] = () => []; hadang: () => Iterable<P2> = () => [];
+  /** Yang bisa diopori, dan orang yang menghalangi jalannya bola. */ teman: () => P2[] = () => []; hadang: () => Iterable<P2> = () => []; /** Kiper gawang sandal: menahan bola sama seperti kiper gawang timur. */ kiperLain: P2 | null = null;
   /** Di gawang mana bolanya tersangkut: -1, 1, atau 0. */ jala = 0; private diJala = 0;
   /** Lama bolanya di luar garis dan tidak dibawa siapa pun (detik). */ diluar = 0;
   private fase = 0; private tahan = -1; private siap: { t: number; aksi: () => void } | null = null; private klip = -1; private pegas = new Pegas(); private ke = new Float32Array(PANJANG);
-  private copot: { m: THREE.Mesh; v: THREE.Vector3; t: number; dari: THREE.Vector3 | null; p: Player } | null = null;
+  private copot: SandalLepas | null = null;
   constructor(private scene: THREE.Scene, private onGoal: () => void) {
     part(this.mesh, new THREE.SphereGeometry(R, 18, 14), 0xffffff);
     for (const v of [[0, 1, 0], [0, -1, 0], [1, 0.3, 0], [-1, -0.3, 0], [0, 0.3, 1], [0, -0.3, -1]]) {
@@ -98,24 +98,15 @@ export class Ball {
       const gx = FIELD.x + s * FIELD.hw, dx = gx - p.pos.x, arah = Math.sin(a); if (dx * s < 1 || arah * s < 0.3 || Math.abs(dx) > 26) continue;
       const kena = p.pos.z + (dx / arah) * Math.cos(a), bidik = FIELD.z + batas(kena - FIELD.z, -2.1, 2.1); if (Math.abs(kena - bidik) < 1.8) a = Math.atan2(dx, bidik - p.pos.z);
     }
-    this.luncur(p, a, 9 + 12 * k, lebih ? 9 : 1.2 + 3 * k); sfx.kick(); if (k >= 1 && !this.copot && Math.random() < COPOT) this.lepasSandal(p);
+    this.luncur(p, a, 9 + 12 * k, lebih ? 9 : 1.2 + 3 * k); sfx.kick(); if (k >= 1 && !this.copot && Math.random() < COPOT) this.copot = new SandalLepas(this.scene, p);
   }
-  private lepasSandal(p: Player) {
-    const m = sandal(p.char), y = p.yaw; m.position.set(p.pos.x + Math.sin(y) * 0.3, p.pos.y + 0.25, p.pos.z + Math.cos(y) * 0.3); this.scene.add(m); p.char.sandalSebelah(true);
-    this.copot = { m, v: new THREE.Vector3(Math.sin(y) * 3, 6.5, Math.cos(y) * 3), t: 0, dari: null, p };
-  }
-  /** Melayang, tergeletak sebentar, lalu melompat kembali ke kaki Farel. */
-  private aturSandal(dt: number) {
-    const c = this.copot; if (!c) return; c.t += dt; const { m, v, p } = c, y = p.yaw;
-    if (c.t < 2.6) { v.y -= 9.8 * dt; const g = walkHeight(m.position.x, m.position.z) + 0.02; if (m.position.y + v.y * dt > g) { m.position.addScaledVector(v, dt); m.rotation.x += 11 * dt; m.rotation.z += 5 * dt; } else if (v.x || v.z) { m.position.y = g; m.rotation.set(0, 1.2, 0); v.set(0, 0, 0); sfx.guncang(0.5); } return; }
-    c.dari ??= m.position.clone(); const u = Math.min(1, (c.t - 2.6) / 0.45), ke = new THREE.Vector3(p.pos.x + Math.cos(y) * 0.1, p.pos.y + 0.05, p.pos.z - Math.sin(y) * 0.1); m.position.lerpVectors(c.dari, ke, u); m.position.y += Math.sin(u * Math.PI) * 0.6; m.rotation.x += 9 * dt;
-    if (u >= 1) { m.removeFromParent(); m.geometry.dispose(); p.char.sandalSebelah(false); this.copot = null; }
-  }
+  /** Adegan dimulai atau layar menggelap: sandalnya langsung di kaki lagi. */
+  sandalBalik() { this.copot?.buang(); this.copot = null; }
 
   // ---------- gerak ----------
   /** `bebas` = pemain sedang memegang kendali Farel, jadi bolanya boleh disentuh. */
-  update(dt: number, p: Player, bebas: boolean) {
-    this.cool -= dt; this.aturSandal(dt); this.jagaGawang(dt, p); const l = this.mesh.position, ax = l.x, az = l.z, Q = this.gulirKe;
+  update(dt: number, p: Player, bebas: boolean, input: Input) {
+    this.cool -= dt; this.copot?.update(dt, bebas, input, this.dikuasai); if (this.copot?.usai) this.copot = null; this.jagaGawang(dt, p); const l = this.mesh.position, ax = l.x, az = l.z, Q = this.gulirKe;
     if (this.tangan) { this.pos.copy(this.tangan); l.copy(this.pos); this.vel.set(0, 0, 0); return; }
     if (Q || this.digiring) {
       if (Q) { Q.t += dt; const u = Math.min(1, Q.t / Q.lama); this.pos.lerpVectors(Q.a, Q.b, 1 - (1 - u) ** 2.2); if (u >= 1) this.gulirKe = null; }
@@ -152,8 +143,8 @@ export class Ball {
     v.y -= G * dt; o.addScaledVector(v, dt); const g = walkHeight(o.x, o.z) + R;
     if (o.y < g) { o.y = g; v.y = Math.abs(v.y) > 1 ? -v.y * 0.55 : 0; if (!this.dikuasai) { const l = Math.hypot(v.x, v.z), k = l > 0 ? Math.max(0, l * Math.exp(-0.95 * dt) - 0.45 * dt) / l : 0; v.x *= k; v.z *= k; } }
     const bx = o.x, bz = o.z; if (resolveCircle(o, R, -Infinity, Infinity, o.y - R)) { const l = Math.hypot(o.x - bx, o.z - bz); if (l > 1e-4 && this.pantul((o.x - bx) / l, 0, (o.z - bz) / l, 0.55) > 3) sfx.operBola(); }
-    for (const q of this.hadang()) { const dx = o.x - q.x, dz = o.z - q.z, l = Math.hypot(dx, dz); if (l < 0.42 && l > 1e-3 && o.y - g < 1.2) { o.x = q.x + (dx / l) * 0.42; o.z = q.z + (dz / l) * 0.42; this.pantul(dx / l, 0, dz / l, 0.25); } }
-    const ex = o.x - this.kiper.x, ez = o.z - this.kiper.z, el = Math.hypot(ex, ez); if (this.keeper.root.visible && !this.kiper.patuh && !this.jala && el < 0.44 && el > 1e-3 && o.y < 1.1 && this.pantul(ex / el, 0, ez / el, 0.5) > 1) { v.z += (Math.random() - 0.5) * 3; this.dikuasai = false; this.cool = 0.4; sfx.kick(); }
+    for (const q of this.hadang()) { if (q === this.kiperLain) continue; const dx = o.x - q.x, dz = o.z - q.z, l = Math.hypot(dx, dz); if (l < 0.42 && l > 1e-3 && o.y - g < 1.2) { o.x = q.x + (dx / l) * 0.42; o.z = q.z + (dz / l) * 0.42; this.pantul(dx / l, 0, dz / l, 0.25); } }
+    for (const k of [this.keeper.root.visible && !this.kiper.patuh && !this.jala ? this.kiper : null, this.kiperLain]) { if (!k) continue; const ex = o.x - k.x, ez = o.z - k.z, el = Math.hypot(ex, ez); if (el < 0.44 && el > 1e-3 && o.y < 1.1 && this.pantul(ex / el, 0, ez / el, 0.5) > 1) { v.z += (Math.random() - 0.5) * 3; this.dikuasai = false; this.cool = 0.4; sfx.kick(); } }
     for (const s of [-1, 1]) {
       const gx = FIELD.x + s * FIELD.hw, w = o.z - FIELD.z, H = GAWANG.tinggi, u = (o.x - gx) * s, lama = (px - gx) * s; if (Math.abs(o.x - gx) > 3 || Math.abs(w) > 3.5) continue;
       const mx = o.x - gx, my = o.y - H, ml = Math.hypot(mx, my); if (Math.abs(w) < 2.85 && ml < R + 0.055 && ml > 1e-4 && this.pantul(mx / ml, my / ml, 0, 0.5) > 1) { o.x = gx + (mx / ml) * (R + 0.056); o.y = H + (my / ml) * (R + 0.056); this.dikuasai = false; sfx.operBola(); }
@@ -189,7 +180,7 @@ export class Ball {
   }
   /** Ayunan kaki Farel. Panggil setelah badannya digerakkan. */
   akhir(dt: number, p: Player) {
-    if (this.klip < 0) return; this.klip += dt; const K = KLIP.tendang; if (this.klip < K.lama) ambil(K, this.klip, this.ke); else this.ke.fill(0);
+    this.copot?.akhir(dt); if (this.klip < 0) return; this.klip += dt; const K = KLIP.tendang; if (this.klip < K.lama) ambil(K, this.klip, this.ke); else this.ke.fill(0);
     this.pegas.update(dt, this.ke); if (this.klip > K.lama + 0.5 || p.riding || p.aksi) { this.klip = -1; this.pegas.langsung(this.ke.fill(0)); return; } p.char.lakon(this.pegas.v);
   }
 }

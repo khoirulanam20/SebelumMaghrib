@@ -1,4 +1,4 @@
-import { DESA, JALUR, MELATI, padaJalan, type P2 } from '../world/layout';
+import { DESA, JALUR, MELATI, padaJalan, type P2, inGutter } from '../world/layout';
 import type { Jalur } from '../world/jalur';
 
 // Mencari jalan kaki dari satu tempat ke tempat lain lewat jalan kampung. Tanpa Three.js.
@@ -34,8 +34,10 @@ export function cariRute(a: P2, b: P2, rapikan?: (p: P2) => void): P2[] {
   const titik: P2[] = [a, ...lewat.map((n) => { const p = padaJalan(n.j, n.j.s[n.i], n.j === DESA ? sisiDesa * (DESA.lebar / 2 - 0.2) : n.j === MELATI ? -0.5 : 0); return { x: p.x, z: p.z }; }), b];
   // jarak sama, lalu dihaluskan supaya tidak berbelok patah
   let r = sama(titik); for (let k = 0; k < 3; k++) r = r.map((p, i) => (i < 1 || i > r.length - 2 ? p : rata(r.slice(Math.max(0, i - 2), i + 3))));
-  r = sama(r).map((p) => ({ ...p })); if (rapikan) for (const p of r.slice(1, -1)) rapikan(p); return r;
+  r = sama(r).map((p) => ({ ...p })); for (const p of r.slice(3, -3)) keluarSelokan(p); if (rapikan) for (const p of r.slice(1, -1)) rapikan(p); return r;
 }
+/** Tikungan yang dihaluskan kadang memotong selokan: geser ke tepinya. */
+function keluarSelokan(p: P2) { if (inGutter(p.x, p.z)) for (const r of [0.3, 0.5, 0.7, 0.9, 1.1]) for (let i = 0; i < 12; i++) { const x = p.x + Math.sin(i / 1.91) * r, z = p.z + Math.cos(i / 1.91) * r; if (!inGutter(x, z)) { p.x = x; p.z = z; return; } } }
 const rata = (q: P2[]): P2 => ({ x: q.reduce((s, p) => s + p.x, 0) / q.length, z: q.reduce((s, p) => s + p.z, 0) / q.length });
 export function sama(q: P2[]): P2[] {
   const r: P2[] = [q[0]]; let sisa = 1;
@@ -47,3 +49,21 @@ export function diRute(r: P2[], p: P2, dari = 0, sampai = r.length - 1) {
   let s = dari, d = Infinity; for (let i = Math.max(0, Math.floor(dari)); i <= Math.min(r.length - 1, Math.ceil(sampai)); i++) { const l = jarak(r[i], p); if (l < d) { d = l; s = i; } } return { s, d };
 }
 export function titikRute(r: P2[], s: number): P2 { const i = Math.max(0, Math.min(r.length - 2, Math.floor(s))), t = Math.max(0, Math.min(1, s - i)); return { x: r[i].x + (r[i + 1].x - r[i].x) * t, z: r[i].z + (r[i + 1].z - r[i].z) * t }; }
+/** Jalan memutari bangunan dari `a` ke `b`, di petak 1 m. Dipakai kalau tujuannya bisa di mana saja. */
+export function memutari(a: P2, b: P2, terhalang: (p: P2) => boolean, lebih = 14): P2[] {
+  const x0 = Math.floor(Math.min(a.x, b.x)) - lebih, z0 = Math.floor(Math.min(a.z, b.z)) - lebih, W = Math.ceil(Math.max(a.x, b.x)) + lebih - x0 + 1, H = Math.ceil(Math.max(a.z, b.z)) + lebih - z0 + 1;
+  const di = (p: P2) => Math.round(p.x - x0) + Math.round(p.z - z0) * W, titik = (i: number): P2 => ({ x: x0 + (i % W), z: z0 + Math.floor(i / W) }), dari = di(a), ke = di(b);
+  const biaya = new Float32Array(W * H).fill(Infinity), asal = new Int32Array(W * H).fill(-1), padat = new Int8Array(W * H), selesai = new Uint8Array(W * H), antre: [number, number][] = [[0, dari]]; biaya[dari] = 0;
+  while (antre.length) {
+    let m = 0; for (let i = 1; i < antre.length; i++) if (antre[i][0] < antre[m][0]) m = i;
+    const n = antre[m][1]; antre[m] = antre[antre.length - 1]; antre.pop(); if (n === ke) break; if (selesai[n]) continue; selesai[n] = 1; const x = n % W, z = Math.floor(n / W);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const u = x + dx, v = z + dz, q = u + v * W; if ((!dx && !dz) || u < 0 || v < 0 || u >= W || v >= H || selesai[q]) continue;
+      if (!padat[q]) padat[q] = q !== ke && terhalang(titik(q)) ? 2 : 1; if (padat[q] === 2 || biaya[n] + 1 >= biaya[q]) continue;
+      const s = titik(n), e = titik(q); if (q !== ke && [0.33, 0.66].some((t) => terhalang({ x: s.x + (e.x - s.x) * t, z: s.z + (e.z - s.z) * t }))) continue; // pagar tipis di antara dua petak
+      const c = biaya[n] + Math.hypot(dx, dz) * (inGutter(x0 + u, z0 + v) ? 4 : 1); if (c < biaya[q]) { biaya[q] = c; asal[q] = n; antre.push([c + jarak(titik(q), b), q]); }
+    }
+  }
+  let ujung = ke; if (ke !== dari && asal[ke] < 0) { let m = Infinity; for (let i = 0; i < selesai.length; i++) if (selesai[i] && jarak(titik(i), b) < m) { m = jarak(titik(i), b); ujung = i; } } // terkurung: sedekat mungkin
+  const r: P2[] = [ujung === ke ? { x: b.x, z: b.z } : titik(ujung)]; for (let n = asal[ujung]; n >= 0 && n !== dari; n = asal[n]) r.unshift(titik(n)); return r;
+}

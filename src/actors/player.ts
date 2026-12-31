@@ -30,7 +30,7 @@ export class Player {
   pos = new THREE.Vector3(PLACES.rumah.x, 0, PLACES.rumah.z);
   vel = new THREE.Vector3();
   yaw = 0; speed = 0; riding = false; grounded = true; pose: Pose = 'diam';
-  boost = 0; /** Sisa waktu tidak bisa lari karena lututnya sakit (detik). */ pincang = 0;
+  boost = 0; /** Laju tertinggi saat ini, misalnya sambil menyapu (m/detik). */ batasLaju = Infinity; /** Sisa waktu tidak bisa lari karena lututnya sakit (detik). */ pincang = 0;
   char = new Kid();
   /** Sepeda milik Farel, dan semua sepeda warga yang boleh dipinjam. */
   milik: Tunggangan = new Sepeda(); private asal = pinjaman(); warga = this.asal.map((q) => q.buat());
@@ -250,7 +250,7 @@ export class Player {
     const h0 = walkHeight(this.pos.x, this.pos.z), wet = h0 < -0.3 && this.pos.y < -0.15;
     if (this.pincang > 0) this.pincang -= dt; const run = !!input?.held('lari') && (this.riding || this.pincang <= 0);
     let max = this.riding ? fisik.laju[+run] : run ? 6.2 : LAJU_JALAN;
-    if (this.boost > 0) { this.boost -= dt; max *= 1.25; }
+    if (this.boost > 0) { this.boost -= dt; max *= 1.25; } max = Math.min(max, this.batasLaju);
     if (wet) max *= this.riding ? 0.25 : h0 < -0.8 ? 0.5 : 0.62;
     this.mundur = this.riding && a.y < 0; const has = !this.mundur && (a.x !== 0 || a.y !== 0);
     // arah gerak relatif kamera; kamera melihat ke -(sin yaw, cos yaw)

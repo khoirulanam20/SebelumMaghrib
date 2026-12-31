@@ -1,4 +1,4 @@
-import type { Bab, Kata, Misi } from './misi';
+import type { Bab, Misi } from './misi';
 import { PLACES } from '../world/layout';
 import type { GameState } from './state';
 import { BUBAR_BOLA, LETAK } from './tokoh';
@@ -13,9 +13,6 @@ export type HasilMarkas = 'ambil' | 'bayar' | 'tolak';
 /** Yang dilakukan Farel terhadap permen di warung Mbah; null = belum memilih. */
 export const hasilMarkas = (s: GameState) => (s.pilih['markas.tantangan'] === 'tolak' ? 'tolak' : s.pilih['markas.permen'] ?? null) as HasilMarkas | null;
 const jujurDiWarung = (s: GameState) => s.pilih['pagiMbah.jaga'] === 'kembalikan';
-const TOLAK: Kata[] = [
-  ['Farel', 'Nggak. Itu warung Mbahku.'], ['Dafa', 'Cieee, cucu kesayangan Mbah!'], ['Rangga', 'Hm. Baru kamu yang berani nolak.'], ['Rangga', 'Ya udah, kamu tamu. Tapi tamu nggak boleh megang radio.'],
-];
 const keMarkas = () => PLACES.markas;
 
 export const MISI: Record<string, Misi> = {
@@ -50,7 +47,7 @@ export const MISI: Record<string, Misi> = {
     catatan: (s) => (jujurDiWarung(s) ? 'Jaga warung. Ada ibu-ibu uangnya kelebihan, terus kubalikin. Kata Mbah, orang jujur tidurnya nyenyak.' : 'Jaga warung. Lima ratusnya masih di sakuku. Mbah bilang mungkin dia yang salah hitung.'),
     langkah: {
       bangun: { tugas: () => 'Keluar ke halaman', di: () => 'Mbah', letak: { Mbah: LETAK.halaman }, tiba: { r: Infinity, adegan: 'bangunPagi', kata: [] } },
-      sapu: { tugas: () => 'Sapu halaman depan', di: () => PLACES.sapu, letak: { Mbah: LETAK.halaman }, kegiatan: { nama: 'sapu', label: 'Ambil sapu lidi', r: 2.4 } },
+      sapu: { tugas: () => 'Sapu halaman depan', di: () => PLACES.sapu, letak: { Mbah: LETAK.teras }, kegiatan: { nama: 'sapu', label: 'Ambil sapu lidi', r: 2.4 } },
       ayam: { tugas: () => 'Kasih makan ayam di seberang gang', di: () => PLACES.ayam, letak: { Mbah: LETAK.halaman }, kegiatan: { nama: 'ayam', label: 'Tebar jagung', r: 3.4 } },
       keWarung: { sampai: [16.5, 'Warungnya sebentar lagi tutup.'], tugas: () => 'Ikut Mbah ke warung', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung }, pandu: { siapa: 'Mbah', dari: LETAK.halaman, ke: LETAK.depanWarung,
         kata: [[0.8, 'Mbah', 'Ayo, ikut Mbah ke warung.'], [1.4, 'Farel', 'Mbah jualannya udah lama?'], [0.4, 'Mbah', 'Dari sebelum kamu lahir, Le.'], [0.9, 'Farel', 'Rame nggak, Mbah?'], [0.4, 'Mbah', 'Warungnya kecil, Le. Tapi yang datang tetangga semua.'], [0.5, 'Mbah', 'Ada yang bayar sekarang, ada yang bayar nanti. Namanya juga tetangga.']] }, tiba: { r: 9, adegan: 'bukuWarung', kata: [] } },
@@ -65,12 +62,16 @@ export const MISI: Record<string, Misi> = {
     judul: 'Teman Pertama', bab: 'liburan', hari: 3, buka: (s) => 'pagiMbah' in s.tamat, gambar: 'kelereng',
     catatan: 'Dapat ikan, dapat teman. Namanya Rizky sama Nabila. Mereka punya benteng, dan ada huruf R di tiangnya. Rizky kira itu buat dia.',
     langkah: {
-      rizky: { sampai: [17, 'Rizky sudah pulang.'], tugas: () => 'Ada anak mancing di kali. Samperin', di: () => 'Rizky', letak: { Rizky: LETAK.mancing }, bicara: { Rizky: { kata: [['Rizky', 'Kamu yang sandalnya terbang, kan? Aku Rizky.'], ['Rizky', 'Kalau umpannya goyang, jangan langsung ditarik. Tunggu dulu.']] } } },
-      pancing: { sampai: [17.4, 'Rizky sudah pulang.'], tugas: () => 'Mancing bareng Rizky', di: () => PLACES.mancing, letak: { Rizky: LETAK.mancing }, kegiatan: { nama: 'pancing', label: 'Lempar kail', r: 3 } },
-      dapat: { tugas: () => 'Mancing bareng Rizky', di: () => 'Rizky', letak: { Rizky: LETAK.mancing }, tiba: { r: Infinity, kata: [['Farel', 'Dapat! Rizky, aku dapat ikan!'], ['Rizky', 'Tuh, kan! Kamu bisa!'], ['', 'Rizky menggulung pancingnya. Katanya ada tempat yang harus kamu lihat, dekat beringin di balai desa.']] } },
-      benteng: { sampai: [17.4, 'Rizky dan Nabila sudah pulang.'], tugas: () => 'Susul Rizky ke pohon beringin', di: () => PLACES.benteng, letak: LETAK.benteng, tiba: { r: 4.2, adegan: 'benteng', kata: [] } },
-      kelereng: { sampai: [17.4, 'Rizky dan Nabila sudah pulang.'], tugas: () => 'Main kelereng di depan benteng', di: () => PLACES.kelereng, letak: LETAK.benteng, kegiatan: { nama: 'kelereng', label: 'Main kelereng', r: 2.6 } },
-      sore: { tugas: () => 'Ngobrol sama Rizky', di: () => 'Rizky', letak: LETAK.benteng, tiba: { r: Infinity, kata: [['Rizky', 'Kemarin aku mau belain. Tapi mulutku nggak mau kebuka.'], ['Farel', 'Nggak apa-apa, Riz. Aku juga pasti takut.']] } },
+      rizky: { sampai: [17, 'Rizky sudah pulang.'], tugas: () => 'Ada anak mancing di kali. Samperin', di: () => 'Rizky', letak: { Rizky: LETAK.mancing }, tiba: { r: 5, adegan: 'rizkyDiKali', kata: [] } },
+      pancing: { sampai: [17.4, 'Rizky sudah pulang.'], tugas: () => 'Mancing bareng Rizky', di: () => PLACES.mancing, letak: { Rizky: LETAK.mancing }, kegiatan: { nama: 'pancing', r: 3 } },
+      dapat: { tugas: () => 'Mancing bareng Rizky', di: () => 'Rizky', letak: { Rizky: LETAK.mancing }, tiba: { r: Infinity, adegan: 'dapatIkan', kata: [] } },
+      benteng: {
+        sampai: [17.4, 'Rizky dan Nabila sudah pulang.'], tugas: () => 'Ikuti Rizky', di: () => PLACES.benteng, letak: { Rizky: LETAK.benteng.Rizky, Nabila: LETAK.susunKelereng },
+        pandu: { siapa: 'Rizky', dari: LETAK.mancing, ke: LETAK.benteng.Rizky, kata: [[4, 'Rizky', 'Tempatnya rahasia. Eh, nggak rahasia-rahasia banget, sih.'], [0.6, 'Farel', 'Siapa aja yang tahu?'], [0.4, 'Rizky', 'Aku sama Nabila. Sekarang kamu.']] },
+        tiba: { r: 5, adegan: 'benteng', kata: [] },
+      },
+      kelereng: { sampai: [17.4, 'Rizky dan Nabila sudah pulang.'], tugas: () => 'Main kelereng di depan benteng', di: () => PLACES.kelereng, letak: { Rizky: LETAK.benteng.Rizky, Nabila: LETAK.susunKelereng }, kegiatan: { nama: 'kelereng', r: 2.6 } },
+      sore: { tugas: () => 'Ngobrol sama Rizky', di: () => 'Rizky', letak: LETAK.benteng, tiba: { r: Infinity, adegan: (s) => (s.pilih['temanPertama.kelereng'] === 'menang' ? 'soreMenang' : 'soreKalah'), kata: [] } },
     },
   },
   markas: {
@@ -91,11 +92,11 @@ export const MISI: Record<string, Misi> = {
           pilih: { tanya: ['Farel', 'Ambil permen? Dari warung Mbah?'], opsi: { terima: { teks: 'Mengangguk pelan' }, tolak: { teks: 'Nggak mau', bobot: 8, ke: 'tamat' } } },
         },
       },
-      permen: { sampai: [17, 'Warungnya sudah tutup.'], tugas: () => 'Ke warung Mbah. Permennya di toples', di: () => PLACES.warung, letak: { Mbah: LETAK.rak, ...LETAK.markas }, kegiatan: { nama: 'permen', label: 'Dekati toples permen', r: 2.6 } },
+      permen: { sampai: [17, 'Warungnya sudah tutup.'], tugas: () => 'Ke warung Mbah. Permennya di toples', di: () => PLACES.warung, letak: { Mbah: LETAK.rak, ...LETAK.markas }, kegiatan: { nama: 'permen', r: 2.6 } },
       setor: {
         sampai: [17.6, 'Rangga sudah pulang.'],
         tugas: (s) => (hasilMarkas(s) === 'tolak' ? 'Balik ke markas dengan tangan kosong' : 'Bawa permennya ke markas'), di: keMarkas, letak: LETAK.markas,
-        tiba: { r: 2.6, kata: (s) => (hasilMarkas(s) === 'tolak' ? TOLAK : [...(hasilMarkas(s) === 'bayar' ? [['Farel', 'Nih. Aku... aku ambil dari warung.']] as Kata[] : []), ['Dafa', 'Wah, permen susu! Bagi dua, bagi dua!'], ['Rangga', 'Mantap! Mulai sekarang, kamu anak pos ronda.']]) },
+        tiba: { r: 6, adegan: (s) => ({ ambil: 'setorAmbil', bayar: 'setorBayar', tolak: 'setorTolak' })[hasilMarkas(s) ?? 'tolak'], kata: [] },
       },
     },
   },

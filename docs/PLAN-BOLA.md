@@ -77,7 +77,7 @@ Kalimat baru, memakai suara tokoh yang sama. Semuanya sudah direkam.
    - Kiper gawang timur mengambil bola yang keluar di belakang gawangnya: lari memutari jaring, memungut, membawa balik ke depan gawang, lalu melempar ke Farel. Kalau tidak ada anak lain yang dekat, dia juga mengambil bola yang keluar di sisi lain.
    - Jaring gawang sekarang padat untuk orang, bukan hanya untuk bola.
 3. **2 lawan 2:** lawan, kiper, perayaan gol, dan bagian 6. *Selesai dibuat.* Kodenya di `src/game/kegiatan/tanding.ts`.
-   - Farel dan Rangga menyerang gawang timur yang ada kipernya. Gawang mereka sendiri dua pasang sandal di garis tengah, dijaga anak kecil dari pinggir lapangan, jadi kedua tim sama-sama punya kiper.
+   - Farel dan Rangga menyerang gawang timur yang ada kipernya. Gawang mereka sendiri dua pasang sandal di garis tengah, dijaga anak kecil dari pinggir lapangan, jadi kedua tim sama-sama punya kiper. Lebarnya sama dengan gawang bambu, dan kedua kiper menahan bola dengan cara yang sama.
    - Lawan paling banyak mencetak satu gol. Sesudah itu tendangannya selalu melebar, jadi tidak ada kalah.
    - Bola lebih gampang direbut kalau Farel sedang lari. Lawan dan kiper melambat setelah 15 detik tanpa gol.
    - Setelah 75 detik tanpa gol, pertandingannya bisa dilewati dengan menahan tombol aksi.

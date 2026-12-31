@@ -152,14 +152,16 @@ export class Rig {
     const { j } = this, [l1, l2, tinggi] = (this.ruas ??= this.ukur()), k = clamp(a[N.jongkok], 0, 1.05), [px, py, pz] = [a[N.pinggul], a[N.pinggul + 1], a[N.pinggul + 2]], g = a[N.geser];
     j.pinggul.tambah(px, py, pz); j.dada.tambah(a[N.dada], a[N.dada + 1], a[N.dada + 2]); j.leher.tambah(a[N.leher], a[N.leher + 1], a[N.leher + 2]);
     // jongkok: lutut menekuk di atas telapak, tumit sedikit terangkat
+    const d = clamp(a[N.duduk], 0, 1.03), pantat = 0.095, arahPaha = -1.95, tekuk = Math.acos(clamp((pantat - l1 * Math.cos(arahPaha) - tinggi) / l2, -1, 1));
     const paha = -1.75 * k, lutut = 2.45 * k, kaki = -0.45 * k, miring = paha + lutut + kaki, turun = l1 * Math.cos(paha) + l2 * Math.cos(paha + lutut) + tinggi * (Math.cos(miring) + 0.95 * Math.sin(Math.max(0, miring))) - l1 - l2 - tinggi;
     for (const [n, s, i] of [['L', 1, N.kakiL], ['R', -1, N.kakiR]] as const) {
       // pinggul bergeser dan berputar, telapaknya tetap di tempat
-      j['paha' + n].tambah(paha - px + a[i], -py + s * 0.18 * k, -pz - g / (l1 + l2 + tinggi)); j['lutut' + n].tambah(lutut + a[i + 1]); j['kaki' + n].tambah(kaki);
+      j['paha' + n].tambah(paha - px + a[i], -py + s * 0.18 * k, -pz - (g / (l1 + l2 + tinggi)) * (1 - d)); j['lutut' + n].tambah(lutut + a[i + 1]); j['kaki' + n].tambah(kaki);
+      if (d > 0.004) { j['paha' + n].menuju(arahPaha - px, s * 0.1, s * 0.1, d); j['lutut' + n].menuju(-arahPaha - tekuk, 0, 0, d); j['kaki' + n].menuju(tekuk, 0, 0, d); }
       const p = n === 'L' ? N.L : N.R, w = clamp(a[n === 'L' ? N.bL : N.bR], 0, 1);
       if (w > 0.004) { j['lengan' + n].menuju(a[p], a[p + 1] * s, a[p + 2] * s, w); j['siku' + n].menuju(a[p + 3], 0, a[p + 4] * s, w); }
     }
-    this.body.position.x += g; this.body.position.y += turun + a[N.naik]; this.body.position.z -= 0.09 * k;
+    this.body.position.x += g; this.body.position.y += turun + a[N.naik] + (pantat - l1 - l2 - tinggi) * d; this.body.position.z -= 0.09 * k;
   }
   /** Dari siku ke tengah genggaman. */
   private genggaman(n: 'L' | 'R') { const [x, y, z] = GENGGAMAN[this.dewasa ? 'dewasa' : 'anak']; return vec().set(n === 'L' ? x : -x, y, z); }

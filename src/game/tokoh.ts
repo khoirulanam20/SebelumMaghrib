@@ -49,6 +49,8 @@ export const LETAK = {
   ambilBola: { ...di(PLACES.balai, 1.9, -2.6), yaw: 0 }, bawaBola: { ...di(L, 1.6, 0.4), yaw: 0 },
   markas: { Rangga: hadap(diTapak(M, 0.5, 2.1), PLACES.markas), Dafa: hadap(diTapak(M, -1.1, 2.3), PLACES.markas) },
   benteng: { Nabila: hadap(diTapak(B, 0.9, 1.9), PLACES.kelereng), Rizky: hadap(diTapak(B, -1.6, 3), PLACES.kelereng) },
+  /** Nabila menata kelereng di lingkaran saat Farel pertama kali datang. */
+  susunKelereng: hadap(diTapak(B, 1.4, 3.45), PLACES.kelereng),
   depanRumah: hadap(PLACES.panggil, PLACES.rumah),
 } satisfies Record<string, Tempat | Partial<Record<Tokoh, Tempat>>>;
 

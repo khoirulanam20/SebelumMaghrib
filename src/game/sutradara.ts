@@ -10,7 +10,8 @@ import type { Hud } from '../ui/hud';
 import { resolveCircle } from '../world/collision';
 import { walkHeight, type P2 } from '../world/layout';
 import type { Orang } from './kegiatan/jenis';
-import { DAGANGAN, LEHER_GARAM, garam, gimbot, helaiBulu, petasan, sandal } from './kegiatan/benda';
+import { CONDONG_JORAN, DAGANGAN, LEHER_GARAM, garam, gimbot, helaiBulu, joran, petasan, sandal } from './kegiatan/benda';
+import { tangkapan, kantongBerisi } from './kegiatan/tangkap';
 import { Pemeran, bacaan, type P3, type Titik } from './pemeran';
 
 // Memutar cutscene tanpa tombol: tiap babak berisi satu kalimat, gerakan, dan kamera, lalu babak berikutnya mulai sendiri.
@@ -29,13 +30,13 @@ export interface Isyarat {
   /** Tangan menuju titik ini, dihitung dari detik sejak isyaratnya. null = ditarik lagi. */ raih?: ((t: number) => P3) | null; raihKiri?: ((t: number) => P3) | null; /** Matanya terpejam. */ merem?: boolean;
   /** Tangan menyentuh orang ini: dua tangan di pipi, atau tangan kanan mengusap kepala. null = ditarik lagi. */ sentuh?: { siapa: string; di: 'pipi' | 'kepala' } | null; /** Terlihat atau tidak. */ tampak?: boolean;
 }
-const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN };
+const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, pancing: joran, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi };
 export type Bawaan = keyof typeof BARANG;
 interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** Tempatnya sebelum berpindah tangan. */ dari: THREE.Vector3 | null; t: number }
 /** Lama barang berpindah tangan dan masuk saku (detik). */
 const PINDAH = 0.32, SAKU = 0.45;
 /** Kejadian di dunia yang diatur game.ts selama adegan. */
-export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip';
+export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'sore';
 export interface Babak {
   siapa?: string; teks?: string; /** Yang mulutnya ikut bergerak kalau `siapa` bukan satu tokoh. */ mulut?: string[];
   /** Paling sebentar (detik). */ lama?: number; /** Jeda sesudah kalimatnya selesai. Negatif = babak berikutnya menyela. */ jeda?: number;
@@ -97,7 +98,7 @@ export class Sutradara {
 
   /** `opsi` = [nama, tulisan] untuk babak `pilih`. */
   mulai(l: Lakon, usai: (jawab?: string) => void, opsi: [string, string][] = []) {
-    this.bersihkan(); const { farel: p, hud, camera } = this.a; Object.assign(this, { l, usai, opsi, jawab: undefined, gelisah: false, farelKe: null, farelHadap: null, aktif: true, i: -1, tahan: 0, tertahan: true, kam: null, umur: 0 });
+    this.bersihkan(); const { farel: p, hud, camera } = this.a; Object.assign(this, { l, usai, opsi, jawab: undefined, gelisah: false, farelKe: null, farelHadap: null, aktif: true, i: -1, tahan: 0, tertahan: true, kam: null, umur: 0, lepas: 1 });
     hud.lakon(true, !l.lanjutan); if (p.riding) p.toggleBike(); const tetap = !!(l.sandal || l.langsung), F = { di: l.farel.di ?? { x: p.pos.x, z: p.pos.z }, hadap: l.farel.hadap }, jauh = Math.hypot(F.di.x - p.pos.x, F.di.z - p.pos.z); this.farelHadap = Math.atan2(F.hadap.x - F.di.x, F.hadap.z - F.di.z);
     if (l.farel.diam) this.farelHadap = null;
     else if (!tetap && jauh < BERJALAN) { if (jauh > 0.15) this.jalanFarel(F.di, batas(jauh / 1.7, 1.4, 3.1)); }
@@ -221,6 +222,9 @@ export class Sutradara {
       if (apa === 'bulu') b.position.y += 0.035;
       // lehernya digenggam, bungkusnya menggantung dan berayun sedikit
       if (apa === 'garam' || apa === 'gula') { b.rotation.set(Math.sin(this.umur * 2.3) * 0.07, y, Math.sin(this.umur * 1.7) * 0.09); b.position.sub(W.set(0, LEHER_GARAM, 0).applyQuaternion(b.quaternion)); }
+      if (apa === 'pancing') b.rotation.set(CONDONG_JORAN, y, 0, 'YXZ');
+      if (apa === 'ikan') { const g = Math.sin(this.umur * 19) * 0.14; b.position.add(W.set(0.01, -0.03, 0.035).applyAxisAngle(ATAS, y)); b.rotation.set(-1.35 + g, y + 0.6, g, 'YXZ'); }
+      if (apa === 'kantongIkan') b.rotation.set(Math.sin(this.umur * 3.1) * 0.07, y, Math.sin(this.umur * 2.3) * 0.08, 'YXZ');
       if (q.dari && q.t < PINDAH) b.position.lerp(q.dari, 1 - halus(q.t / PINDAH));
     }
   }

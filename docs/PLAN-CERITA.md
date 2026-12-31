@@ -10,7 +10,7 @@ Memindahkan [CERITA.md](CERITA.md) ke game: 12 misi utama, 10 misi sampingan, ti
 |---|---|
 | Misi berbasis data (`misi.ts`) | Langkah lurus, misi sampingan, tugas, penanda, checkpoint |
 | Dialog dan kamera dialog | Sudah ada. Pilihan bernomor sampai 4 muat untuk semua misi |
-| Cutscene (`adegan.ts`), kartu bab, Buku Tulis | Sudah ada, tinggal diisi |
+| Cutscene (`lakon.ts`), kartu bab, Buku Tulis | Sudah ada, tinggal diisi |
 | Simpan di tiga kaleng | Versi 3 |
 | Mancing, masak, tangkap yuyu, gol, pasar, angkot | Sudah ada |
 | Pemeriksa `npm run cek-misi` | Lolos semua pada 30 Desember 2026 |
@@ -109,7 +109,7 @@ Tanpa cerita baru dulu. Semua aturan ditulis sebagai data dan fungsi murni tanpa
 
 **Status: selesai dibuat, menunggu penilaianmu.** Mencobanya: mulai permainan baru di `http://localhost:5180/`.
 
-- Ceritanya ada di `cerita.ts`, kegiatannya di folder `game/kegiatan/`, cutscene di `adegan.ts`, dan kalimat Buku Tulis di `buku.ts`.
+- Ceritanya ada di `cerita.ts`, kegiatannya di folder `game/kegiatan/`, cutscene di `lakon.ts` dan `lakonHari2.ts` sampai `lakonHari4.ts`, dan kalimat Buku Tulis di `buku.ts`.
 - 296 rekaman dialog dipasang lewat `rekaman.json`. Kalau naskah berubah, `npm run dialog -- --cek` memberi tahu.
 - Nama tokoh tetap Farel, jadi isian nama di Cermin dilepas.
 

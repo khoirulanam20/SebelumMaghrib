@@ -12,19 +12,20 @@ import { Loop } from '../core/audio';
 
 /** Senter Mbah: berkas cahaya dan lingkaran terang di tanah. Tanpa lampu sungguhan, supaya tidak memberatkan. */
 export class Senter {
-  private g = new THREE.Group(); private bulat: THREE.Mesh;
+  private berkas: THREE.Mesh; private badan: THREE.Object3D; private g = new THREE.Group(); private bulat: THREE.Mesh;
   constructor(scene: THREE.Scene) {
     // warna titik memudar ke hitam: dengan campuran aditif, tepinya jadi halus
     const pudar = (g: THREE.BufferGeometry, k: (x: number, y: number, z: number) => number) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.fill(Math.max(0, k(p.getX(i), p.getY(i), p.getZ(i))), i * 3, i * 3 + 3); return g.setAttribute('color', new THREE.BufferAttribute(c, 3)); };
     const terang = (o: number, sisi: THREE.Side = THREE.DoubleSide) => new THREE.MeshBasicMaterial({ color: 0xffe9a8, vertexColors: true, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: sisi, fog: false });
-    const berkas = new THREE.Mesh(pudar(new THREE.ConeGeometry(1.05, 5, 28, 10, true).translate(0, -2.5, 0).rotateX(-Math.PI / 2), (_x, _y, z) => Math.max(0, 1 - z / 4.8) ** 1.5), terang(0.2)); berkas.position.set(-0.2, 0.95, 0.3); berkas.rotation.x = 0.17;
+    const berkas = new THREE.Mesh(pudar(new THREE.ConeGeometry(1.05, 5, 28, 10, true).translate(0, -2.5, 0).rotateX(-Math.PI / 2), (_x, _y, z) => Math.max(0, 1 - z / 4.8) ** 1.5), terang(0.2)); berkas.position.set(-0.2, 0.95, 0.3); berkas.rotation.x = 0.17; this.berkas = berkas;
     this.bulat = new THREE.Mesh(pudar(new THREE.RingGeometry(0.001, 1.6, 32, 8).rotateX(-Math.PI / 2), (x, _y, z) => 1 - (Math.hypot(x, z) / 1.6) ** 2).scale(1, 1, 1.5), terang(0.45)); this.bulat.position.set(-0.2, 0.05, 4.6);
-    const badan = rakit([[silinder(0.022, 0.03, 0.2, 0, 0, 0, 10).rotateX(Math.PI / 2), 0x9aa3a8]]); badan.position.set(-0.2, 0.95, 0.28); this.g.add(berkas, this.bulat, badan); this.g.visible = false; scene.add(this.g);
+    const badan = rakit([[silinder(0.022, 0.03, 0.2, 0, 0, 0, 10).rotateX(Math.PI / 2), 0x9aa3a8]]); badan.position.set(-0.2, 0.95, 0.28); this.badan = badan; this.g.add(berkas, this.bulat, badan); this.g.visible = false; scene.add(this.g);
   }
-  /** `nyala` false = padam. */
-  update(nyala: boolean, x: number, z: number, yaw: number, t: number) {
+  /** `nyala` false = padam. `tunduk` = disorotkan ke tanah, supaya tidak mengenai wajah orang di depannya. */
+  update(nyala: boolean, x: number, z: number, yaw: number, t: number, tunduk: boolean) {
     this.g.visible = nyala; if (!nyala) return;
-    const goyang = Math.sin(t * 0.9) * 0.35; this.g.position.set(x, walkHeight(x, z), z); this.g.rotation.y = yaw + goyang;
+    this.berkas.visible = !tunduk; this.badan.visible = !tunduk; /* sedang digenggam di adegannya */ this.bulat.position.z = tunduk ? 0.55 : 4.6; this.bulat.scale.setScalar(tunduk ? 0.45 : 1);
+    const goyang = tunduk ? 0 : Math.sin(t * 0.9) * 0.35; this.g.position.set(x, walkHeight(x, z), z); this.g.rotation.y = yaw + goyang;
   }
 }
 

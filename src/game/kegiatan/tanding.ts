@@ -4,6 +4,7 @@ import { Pemeran, bacaan, type Titik } from '../pemeran';
 import { sfx, suaraDialog } from '../../core/audio';
 import { FIELD, walkHeight, type P2 } from '../../world/layout';
 import type { Pejalan } from '../pemandu';
+import { GAWANG } from '../../world/lapangan';
 import { BUBAR_BOLA, LETAK } from '../tokoh';
 import { sandal } from './benda';
 import type { Buat } from './jenis';
@@ -11,8 +12,8 @@ import type { Buat } from './jenis';
 const jarak = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z), jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** Skor yang sudah dicetak, "kita-mereka". Tersimpan, jadi yang pergi di tengah main melanjutkan dari sini. */
 export const SKOR = 'anakKota.skor';
-/** Garis gawang timur, dan garis gawang sandal milik Farel dan Rangga beserta separuh lebarnya. */
-const GX = FIELD.x + FIELD.hw, SX = FIELD.x, LEBAR = 1.3, CZ = FIELD.z;
+/** Garis gawang timur, dan garis gawang sandal milik Farel dan Rangga beserta separuh lebarnya, sama dengan gawang bambu. */
+const GX = FIELD.x + FIELD.hw, SX = FIELD.x, LEBAR = GAWANG.lebar, /** Kiper berdiri sejauh ini di depan garisnya, dan bergeser sejauh ini dari tengah. */ DEPAN = 0.9, GESER = 2.1, CZ = FIELD.z;
 const TENGAH: P2 = { x: SX + 6, z: CZ };
 /** Lama tombol ditahan untuk melewati, dan lama tanpa gol sebelum itu ditawarkan (detik). */
 const LEWATI = 1.1, MACET = 75;
@@ -93,10 +94,10 @@ export const tanding: Buat = (d, usai) => {
   };
   const merekaBawa = (dt: number, a: Anak) => {
     const teman = lawan.find((q) => q !== a), f = p.pos, dekat = jarak(f, a.n) < jarak(rangga.n, a.n) ? f : rangga.n, lg = jarak(a.n, { x: SX, z: CZ }), sisi = Math.sign(a.n.z - dekat.z || 1);
-    const hindar = jarak(dekat, a.n) < 3 && dekat.x < a.n.x + 0.5 ? sisi * 2.6 : (CZ - a.n.z) * 0.25; ke(a, dalam({ x: Math.max(SX + 2, a.n.x - 4), z: a.n.z + hindar }), 2.9 * malas());
+    const hindar = jarak(dekat, a.n) < 3 && dekat.x < a.n.x + 0.5 ? sisi * 2.6 : (CZ - a.n.z) * 0.25; ke(a, dalam({ x: Math.max(SX + 4.5, a.n.x - 4), z: a.n.z + hindar }), 2.9 * malas());
     if (ayun || pegang < 1) return;
     if (lg < 8.5 && pegang > 1.4) { // sesudah satu gol, tendangan mereka selalu melebar
-      const s = Math.random() < 0.5 ? -1 : 1, z = CZ + (skor.mereka ? s * (2 + Math.random()) : (Math.random() - 0.5) * 2.6); a.n.yaw = Math.atan2(SX - a.n.x, z - a.n.z); tendang(a, () => { ball.sodor({ x: SX, z }, 8.5); sfx.kick(); tuju = null; });
+      const s = Math.random() < 0.5 ? -1 : 1, z = CZ + (skor.mereka ? s * (LEBAR + 0.6 + Math.random()) : (Math.random() - 0.5) * 2 * (LEBAR - 0.4)); a.n.yaw = Math.atan2(SX - a.n.x, z - a.n.z); tendang(a, () => { ball.sodor({ x: SX, z }, 9.2 + Math.random() * 1.3); sfx.kick(); tuju = null; });
     } else if (teman && pegang > 3.2 && jarak(teman.n, a.n) > 3 && lintas(a.n, teman.n, f) > 1.1 && lintas(a.n, teman.n, rangga.n) > 1.1) oper(a, teman.n, 0, 0, teman);
   };
   /** Mengejar bola lepas, dengan sedikit membaca arahnya. */
@@ -139,16 +140,18 @@ export const tanding: Buat = (d, usai) => {
       else { const q = punya === rangga ? f : rangga.n; ke(a, dalam({ x: Math.max((q.x + GX) / 2, b.x + 3), z: (q.z + CZ) / 2 }), 3 * L); }
     }
     // gawang sandal: bola melewati garisnya di antara kedua sandal
-    if (!farelPunya && kaki !== rangga && lx > SX && b.x <= SX && Math.abs(b.z - CZ) < LEBAR && b.y < 1 && !skor.mereka) { skor.mereka++; simpan(); golKita = false; sfx.fail(); hud.toast(`Kebobolan! ${skor.kita} - ${skor.mereka}`); if (kaki) lepas(); ball.vel.multiplyScalar(0.4); lawan[0].m.main('sorak'); ganti('gol'); }
+    if (!farelPunya && kaki !== rangga && lx > SX && b.x <= SX && Math.abs(b.z - CZ) < LEBAR && b.y < GAWANG.tinggi && !skor.mereka) { skor.mereka++; simpan(); golKita = false; sfx.fail(); hud.toast(`Kebobolan! ${skor.kita} - ${skor.mereka}`); if (kaki) lepas(); ball.vel.multiplyScalar(0.4); lawan[0].m.main('sorak'); ganti('gol'); }
   };
   let rebutFarel = 0;
 
   const jagaGawang = (dt: number) => {
-    if (!kiper || !kiperM) return; const b = ball.pos, x = SX - 0.45, q = { x, z: CZ + jepit(b.z - CZ, -LEBAR + 0.25, LEBAR - 0.25) }, l = jarak(kiper, q), jaga = l < 1.8;
-    kiper.mundur = jaga; kiper.lari = !jaga; kiper.laju = jaga ? 1.25 : 3.8; kiper.ke = l > 0.06 ? q : undefined; if (jaga) kiper.yaw = Math.PI / 2;
-    // bola pelan yang sampai ke kakinya dioper ke Farel
-    const v = Math.hypot(ball.vel.x, ball.vel.z); kiperPegang = babak === 'main' && !kaki && ball.lepas && !ball.dikuasai && v < 3.5 && b.y < 0.8 && jarak(kiper, b) < 0.95 ? kiperPegang + dt : 0;
-    if (kiperPegang > 0.35) { kiperPegang = 0; tuju = null; for (const a of lawan) a.jeda = Math.max(a.jeda, 0.7); kiperM.main('tendang'); ball.sodor(p.pos, Math.min(9.5, 3 + jarak(b, p.pos) * 1.05)); }
+    if (!kiper || !kiperM) return; const b = ball.pos, KX = SX + DEPAN, datang = ball.lepas && ball.vel.x < -2 && b.x > KX,
+      // ditendang: ke titik lewatnya bola. Belum: berdiri di antara bola dan tengah gawang, supaya kedua sisinya terjaga
+      arah = datang ? b.z + (ball.vel.z / -ball.vel.x) * (b.x - KX) : CZ + (b.z - CZ) * jepit((DEPAN * 1.4) / Math.max(DEPAN, b.x - SX), 0, 1), q = { x: KX, z: CZ + jepit(arah - CZ, -GESER, GESER) }, l = jarak(kiper, q), jaga = Math.abs(kiper.x - q.x) < 0.3; ball.kiperLain = jaga && kiper.c.root.visible ? kiper : null;
+    kiper.mundur = jaga; kiper.lari = !jaga; kiper.laju = !jaga ? 3.8 : datang ? 2.4 : 1.75; kiper.ke = l > 0.12 ? q : undefined; if (jaga) kiper.yaw = Math.PI / 2;
+    // bola pelan, atau yang digiring lawan terlalu dekat, disergap lalu dioper ke Farel
+    const v = Math.hypot(ball.vel.x, ball.vel.z); kiperPegang = babak === 'main' && (kaki ? !kaki.kita : ball.lepas && !ball.dikuasai) && v < 3.5 && b.y < 0.8 && jarak(kiper, b) < 0.95 ? kiperPegang + dt : 0;
+    if (kiperPegang > 0.35) { kiperPegang = 0; if (kaki) lepas(); tuju = null; for (const a of lawan) a.jeda = Math.max(a.jeda, 0.7); kiperM.main('tendang'); ball.sodor(p.pos, Math.min(9.5, 3 + jarak(b, p.pos) * 1.05)); }
   };
 
   const bersiap = (dt: number) => {
@@ -183,7 +186,7 @@ export const tanding: Buat = (d, usai) => {
         const bisa = tanpaGol > MACET && !ball.dikuasai && input.held('interaksi') && (tahan > 0 || input.hit('interaksi')); if (tahan && !bisa) hud.ukur(null); tahan = bisa ? tahan + dt : 0;
         if (tahan > 0.3) hud.ukur(jepit((tahan - 0.3) / (LEWATI - 0.3), 0, 1), 'Lewati', true); if (tahan > LEWATI) { tahan = 0; hud.ukur(null); mulaiBubar(); }
       }
-      if (babak !== 'bubar') jagaGawang(dt); else if (kiper) kiper.ke = undefined;
+      if (babak !== 'bubar') jagaGawang(dt); else if (kiper) { kiper.ke = undefined; ball.kiperLain = null; }
       if (babak === 'siap') bersiap(dt);
       else if (babak === 'main') bermain(dt);
       else if (babak === 'gol') {
@@ -208,7 +211,7 @@ export const tanding: Buat = (d, usai) => {
       if (aktif) { farel.lihat = [rangga.n.x, 1.1, rangga.n.z]; farel.update(dt, kini?.[0] === 'Farel' ? keras : -1, lihat, true, ball.pos, p.speed > 0.2); }
     },
     tutup() {
-      if (kini) hud.gumam(null); hud.ukur(null); hud.prompt(null); p.char.usaiEkspresi(); ball.teman = () => []; ball.gesit = 1; if (kaki) lepas();
+      if (kini) hud.gumam(null); hud.ukur(null); hud.prompt(null); p.char.usaiEkspresi(); ball.teman = () => []; ball.kiperLain = null; ball.gesit = 1; if (kaki) lepas();
       for (const m of tiang) { m.removeFromParent(); m.geometry.dispose(); }
       if (kiper) { kiper.c.usaiEkspresi(); Object.assign(kiper, { patuh: false, dipegang: false, mundur: false, lari: false, laju: 1.6, ke: { x: LETAK.kiperKecil.x, z: LETAK.kiperKecil.z } }); }
       for (const a of anak) { a.n.c.usaiEkspresi(); Object.assign(a.n, { patuh: a.asal.patuh, laju: a.asal.laju, path: a.asal.path, lari: false, dipegang: false, ke: undefined }); }

@@ -29,7 +29,7 @@ export class Pemeran {
     let lirik: -1 | 0 | 1 = 0;
     if (aktif) {
       // berat badan berpindah kaki, dan badan tidak pernah benar-benar diam
-      const u = this.umur + this.maju, geser = jalan ? 0 : Math.tanh(Math.sin(u * 0.62) * 2.2); ke[N.geser] += geser * 0.022; ke[N.pinggul + 2] += geser * 0.035; ke[N.dada + 2] -= geser * 0.04; ke[N.dada] += Math.sin(u * 1.9) * 0.012; ke[N.leher + 2] += Math.sin(u * 0.83) * 0.03;
+      const u = this.umur + this.maju, geser = jalan || ke[N.duduk] ? 0 : Math.tanh(Math.sin(u * 0.62) * 2.2); ke[N.geser] += geser * 0.022; ke[N.pinggul + 2] += geser * 0.035; ke[N.dada + 2] -= geser * 0.04; ke[N.dada] += Math.sin(u * 1.9) * 0.012; ke[N.leher + 2] += Math.sin(u * 0.83) * 0.03;
       if (bicara) { ke[N.leher] += Math.sin(u * 7.3) * 0.05 * keras + 0.04 * keras; ke[N.leher + 1] += Math.sin(u * 2.7) * 0.07; ke[N.leher + 2] += Math.sin(u * 3.9) * 0.04; }
       if (this.lihat) {
         const q = titik(this.lihat, V), k = rig.kepala(W), dx = q.x - k.x, dz = q.z - k.z, d = wrap(Math.atan2(dx, dz) - rig.root.rotation.y), a = batas(d, -1.35, 1.35);

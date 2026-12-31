@@ -5,6 +5,7 @@ import { berdiri, bersihkan, rakit, silinder } from './benda';
 import type { Buat, Kegiatan } from './jenis';
 import { tangkap, tangkapan } from './tangkap';
 import { MUAT } from '../state';
+import { sedang } from '../misi';
 
 const AIR = -0.12, ARAH = Math.PI / 2, BESAR = 0.55;
 /** Mancing bareng Rizky: umpan goyang dulu, baru tenggelam. Menarik terlalu cepat membuat ikannya kabur. */
@@ -32,6 +33,7 @@ export const pancing: Buat = (d, usai) => {
       else if (fase === 'tarik') { y = AIR - 0.3; if (tarik) { sfx.splash(); sfx.win(); ikan.visible = true; pindah('dapat', 0.95); h.prompt(null); } else if (t > sampai) return ulang('Yah, umpannya dimakan, ikannya pergi'); }
       else { const k = Math.min(1, t / 0.9); umpan.position.lerpVectors(Q, new THREE.Vector3(p.pos.x + 0.75, p.pos.y + 1.15, p.pos.z), k); umpan.position.y += Math.sin(k * Math.PI) * 1.3; ikan.position.copy(umpan.position); ikan.position.y -= 0.14; ikan.rotation.set(-1.35 + Math.sin(t * 22) * 0.35, 0.4, 0, 'YXZ');
         if (t > sampai) { // jorannya diletakkan, ikannya diambil dengan tangan
+          if (sedang(d.s, 'temanPertama', 'pancing')) { d.s.ikan = Math.min(MUAT.ikan, d.s.ikan + 1); sfx.coin(); return usai(); } // ikan pertama: sisanya cutscene
           const penuh = d.s.ikan >= MUAT.ikan; ikan.visible = umpan.visible = tali.visible = riak.visible = false; joran.position.set(p.pos.x + 0.1, p.pos.y + 0.03, p.pos.z + 0.55); joran.rotation.set(0, 0.25, -Math.PI / 2 + 0.02);
           if (penuh) { h.toast(`Plastik ikannya penuh, isinya sudah ${MUAT.ikan}. Yang ini dilepas lagi.`, 3); sfx.splash(); return usai(); }
           simpan = tangkap(d, usai, { jenis: 'ikan', di: ikan.position.clone(), besar: BESAR, isi: d.s.ikan, kail: true, dapat: () => { d.s.ikan++; sfx.coin(); } });

@@ -7,13 +7,13 @@ type Tiga = [x: number, y: number, z: number];
 export interface Sikap {
   pinggul?: Tiga; dada?: Tiga; leher?: Tiga; L?: Lengan; R?: Lengan;
   /** 0 = berdiri, 1 = jongkok penuh. */ jongkok?: number; /** Loncat kecil (m). */ naik?: number;
-  /** Kaki terangkat: [paha, lutut]. */ kakiL?: [number, number]; kakiR?: [number, number];
+  /** Kaki terangkat: [paha, lutut]. */ kakiL?: [number, number]; kakiR?: [number, number]; /** 1 = duduk di tanah dengan lutut ditekuk ke depan. */ duduk?: number;
 }
 export interface Klip { lama: number; ulang?: boolean; kunci: [t: number, s: Sikap][] }
 
 /** Letak tiap angka di larik lakon. */
-export const N = { pinggul: 0, dada: 3, leher: 6, L: 9, bL: 14, R: 15, bR: 20, jongkok: 21, naik: 22, kakiL: 23, kakiR: 25, geser: 27 } as const;
-export const PANJANG = 28;
+export const N = { pinggul: 0, dada: 3, leher: 6, L: 9, bL: 14, R: 15, bR: 20, jongkok: 21, naik: 22, kakiL: 23, kakiR: 25, geser: 27, duduk: 28 } as const;
+export const PANJANG = 29;
 
 const NOL: Sikap = {};
 /** Dada dan kepala condong bersama, dengan kepala sedikit melawan supaya tatapannya tidak jatuh. */
@@ -107,13 +107,27 @@ export const KLIP = {
   hitungUang: { lama: 0.9, ulang: true, kunci: [[0, { L: [-0.6, 0, 0.05, -1.35, -0.6], R: [-0.62, 0, 0.05, -1.4, -0.7], leher: [0.32, 0, 0] }], [0.45, { L: [-0.6, 0, 0.05, -1.35, -0.6], R: [-0.7, 0, 0.12, -1.25, -0.5], leher: [0.32, 0, 0.03] }], [0.9, { L: [-0.6, 0, 0.05, -1.35, -0.6], R: [-0.62, 0, 0.05, -1.4, -0.7], leher: [0.32, 0, 0] }]] },
   /** Berdiri di pintu angkot: tangan kiri berpegangan, yang kanan melambai ke jalan. */
   kernet: { lama: 1.3, ulang: true, kunci: [[0, { L: [-2.35, 0, 0.35, -0.55, 0], R: [-0.9, 0, 0.75, -0.3, 0], dada: [0.08, 0, -0.1] }], [0.65, { L: [-2.35, 0, 0.35, -0.55, 0], R: [-1.35, 0, 0.6, -0.75, 0], dada: [0.12, 0, -0.12] }], [1.3, { L: [-2.35, 0, 0.35, -0.55, 0], R: [-0.9, 0, 0.75, -0.3, 0], dada: [0.08, 0, -0.1] }]] },
+  // ---------- hari 3 dan 4 ----------
+  /** Memegang joran dengan dua tangan. */
+  mancing: { lama: 2, ulang: true, kunci: [[0, { R: [-0.75, 0, 0.02, -0.75, 0.3], L: [-0.95, 0, 0.02, -0.55, 0.45] }], [1, { R: [-0.8, 0, 0.02, -0.72, 0.3], L: [-1, 0, 0.02, -0.52, 0.45], dada: [0.03, 0, 0] }], [2, { R: [-0.75, 0, 0.02, -0.75, 0.3], L: [-0.95, 0, 0.02, -0.55, 0.45] }]] },
+  /** Ikannya diangkat tinggi, badannya ikut meloncat. */
+  angkatIkan: { lama: 3, ulang: true, kunci: [[0, { R: [-1.5, 0, 0.35, -0.9, -0.2], L: [-0.6, 0, 0.4, -1.2, 0] }], [0.2, { R: [-1.9, 0, 0.3, -0.7, -0.25], L: [-1, 0, 0.6, -1, 0], naik: 0.07, dada: [-0.1, 0, 0] }], [0.42, { R: [-1.7, 0, 0.35, -0.85, -0.25], L: [-0.8, 0, 0.5, -1.1, 0], jongkok: 0.08 }], [0.62, { R: [-1.9, 0, 0.3, -0.7, -0.25], L: [-1, 0, 0.6, -1, 0], naik: 0.06, dada: [-0.1, 0, 0] }], [0.9, { R: [-1.6, 0, 0.35, -0.85, -0.25], L: [-0.6, 0, 0.35, -1.2, 0] }], [3, { R: [-1.5, 0, 0.35, -0.9, -0.2], L: [-0.6, 0, 0.35, -1.2, 0] }]] },
+  /** Plastik berisi ikan diangkat ke depan muka dengan tangan kiri. */
+  pamerKantong: { lama: 2, ulang: true, kunci: [[0, { L: [-1.35, 0, 0.1, -0.95, -0.25], leher: [0.08, 0, 0] }], [1, { L: [-1.42, 0, 0.12, -0.9, -0.2], leher: [0.06, 0, 0.06] }], [2, { L: [-1.35, 0, 0.1, -0.95, -0.25], leher: [0.08, 0, 0] }]] },
+  dudukTanah: { lama: 1, ulang: true, kunci: [[0, { duduk: 1, dada: [0.16, 0, 0], L: lutut, R: lutut }], [1, { duduk: 1, dada: [0.16, 0, 0], L: lutut, R: lutut }]] },
+  dudukTunduk: { lama: 1, ulang: true, kunci: [[0, { duduk: 1, dada: [0.3, 0, 0], leher: [0.24, 0, 0], L: lutut, R: lutut }], [1, { duduk: 1, dada: [0.3, 0, 0], leher: [0.24, 0, 0], L: lutut, R: lutut }]] },
+  /** Sambil duduk, menyenggol bahu teman di sebelah kanannya. */
+  senggol: { lama: 9, ulang: true, kunci: [[0, { duduk: 1, dada: [0.14, 0, -0.08], L: lutut, R: lutut }], [0.25, { duduk: 1, dada: [0.12, 0, -0.1], L: lutut, R: lutut }], [0.45, { duduk: 1, dada: [0.14, 0, 0.42], L: lutut, R: lutut }], [0.95, { duduk: 1, dada: [0.16, 0, 0], L: lutut, R: lutut }], [9, { duduk: 1, dada: [0.16, 0, 0], L: lutut, R: lutut }]] },
+  tersenggol: { lama: 9, ulang: true, kunci: [[0, { duduk: 1, dada: [0.2, 0, 0.3], leher: [0.1, 0, -0.1], L: lutut, R: lutut }], [0.4, { duduk: 1, dada: [0.16, 0, 0.1], L: lutut, R: lutut }], [0.9, { duduk: 1, dada: [0.12, 0, 0], L: lutut, R: lutut }], [9, { duduk: 1, dada: [0.12, 0, 0], L: lutut, R: lutut }]] },
+  /** Silau: lengan kanan menutupi mata. */
+  silau: { lama: 1, ulang: true, kunci: [[0, { R: [-1.75, 0, 0.3, -1.6, -0.95], leher: [0.1, 0.25, 0.08], dada: [-0.08, 0.15, 0] }], [1, { R: [-1.75, 0, 0.3, -1.6, -0.95], leher: [0.1, 0.25, 0.08], dada: [-0.08, 0.15, 0] }]] },
 } satisfies Record<string, Klip>;
 export type NamaKlip = keyof typeof KLIP;
 
 function isi(s: Sikap, a: Float32Array) {
   a.fill(0); a.set(s.pinggul ?? [0, 0, 0], N.pinggul); a.set(s.dada ?? [0, 0, 0], N.dada); a.set(s.leher ?? [0, 0, 0], N.leher);
   if (s.L) { a.set(s.L, N.L); a[N.bL] = 1; } if (s.R) { a.set(s.R, N.R); a[N.bR] = 1; }
-  a[N.jongkok] = s.jongkok ?? 0; a[N.naik] = s.naik ?? 0; a.set(s.kakiL ?? [0, 0], N.kakiL); a.set(s.kakiR ?? [0, 0], N.kakiR); return a;
+  a[N.jongkok] = s.jongkok ?? 0; a[N.naik] = s.naik ?? 0; a[N.duduk] = s.duduk ?? 0; a.set(s.kakiL ?? [0, 0], N.kakiL); a.set(s.kakiR ?? [0, 0], N.kakiR); return a;
 }
 const A = new Float32Array(PANJANG), B = new Float32Array(PANJANG);
 /** Nilai klip pada detik `t`, ditulis ke `ke`. Lengan yang tidak disebut mengikuti pose biasa. */
@@ -132,7 +146,7 @@ export class Pegas {
     for (const [n, b] of [[N.L, N.bL], [N.R, N.bR]]) if (this.v[b] < 0.02 && ke[b] > 0) for (let q = 0; q < 5; q++) { this.v[n + q] = ke[n + q]; this.laju[n + q] = 0; }
     const langkah = Math.ceil(dt / 0.012), h = dt / langkah;
     for (let i = 0; i < PANJANG; i++) {
-      const lengan = i >= N.L && i <= N.bR, bobot = i === N.bL || i === N.bR, f = bobot ? 13 : lengan ? 17 : i === N.jongkok ? 9 : i >= N.naik ? 20 : i >= N.leher && i < N.L ? 13 : 11, redam = bobot || i === N.jongkok ? 1 : 0.8;
+      const lengan = i >= N.L && i <= N.bR, bobot = i === N.bL || i === N.bR, f = bobot ? 13 : lengan ? 17 : i === N.jongkok || i === N.duduk ? 9 : i >= N.naik ? 20 : i >= N.leher && i < N.L ? 13 : 11, redam = bobot || i === N.jongkok || i === N.duduk ? 1 : 0.8;
       if (lengan && !bobot && !ke[i < N.bL ? N.bL : N.bR]) continue; // lengan yang dilepas memudar di tempatnya
       for (let k = 0; k < langkah; k++) { this.laju[i] += ((ke[i] - this.v[i]) * f * f - 2 * redam * f * this.laju[i]) * h; this.v[i] += this.laju[i] * h; }
     }
