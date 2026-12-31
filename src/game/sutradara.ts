@@ -38,7 +38,7 @@ interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** T
 /** Lama barang berpindah tangan dan masuk saku (detik). */
 const PINDAH = 0.32, SAKU = 0.45;
 /** Kejadian di dunia yang diatur game.ts selama adegan. */
-export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoLewat' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'sepedaSiap' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | AcaraGudang;
+export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoLewat' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'sepedaSiap' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | 'pulas' | AcaraGudang;
 export interface Babak {
   siapa?: string; teks?: string; /** Yang mulutnya ikut bergerak kalau `siapa` bukan satu tokoh. */ mulut?: string[];
   /** Paling sebentar (detik). */ lama?: number; /** Jeda sesudah kalimatnya selesai. Negatif = babak berikutnya menyela. */ jeda?: number;

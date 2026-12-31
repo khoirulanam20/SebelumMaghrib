@@ -17,7 +17,7 @@ Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan 
 
 ## Tiga putaran (disetujui 31 Desember 2026)
 
-Isi gelombang 2 dan 3 dibagi ulang supaya tidak ada yang menunggu. Setiap putaran digabung, diuji, lalu berhenti sampai pemilik bilang lanjut.
+Isi gelombang 2 dan 3 dibagi ulang supaya tidak ada yang menunggu. Setiap putaran digabung, diuji, lalu berhenti sampai pemilik bilang lanjut. **Putaran 1 selesai. Putaran 2: gudang dan kamar Mbah, Mas Yanto, Pak RT, dan perbaikan badan selesai; ayam dan kerja kecil masih dikerjakan.**
 
 | Putaran | Dikerjakan bersamaan |
 |---|---|

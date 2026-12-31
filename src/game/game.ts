@@ -484,7 +484,7 @@ export class Game implements Tuan {
     if (n === 'angkotDatang' && !langsung) { this.angkot?.buang(); this.angkot = new AngkotPembuka(this.scene); const k = this.tokoh.Kernet; if (k) k.tempel = { g: this.angkot.g, di: new THREE.Vector3(0.74, 0.34, -0.02), yaw: Math.PI / 2 - 0.35 }; }
     if (n === 'angkotPergi') { if (langsung) { this.angkot?.buang(); this.angkot = null; this.pamitkan('Kernet'); } else this.angkot?.pergi(); }
     if (n === 'cabutBulu') this.bulu.cabut(); if (n === 'yantoKabur') this.pelarian.kabur(langsung); else this.pelarian.acara(n, langsung); if (n === 'warungTutup') this.papan = true; if (n.startsWith('gudang')) this.isiGudang.acara(n as AcaraGudang, langsung, this.tokoh.Mbah); if (n === 'yantoMogok') /* yang sedang lewat tidak ikut di depan kamera */ for (const q of this.npcs) if (q.sapa && q.path && Math.hypot(q.x - SEPI.x, q.z - SEPI.z) < SEPI.r) { const l = (p: P2) => Math.hypot(p.x - SEPI.x, p.z - SEPI.z); q.i = q.path.reduce((a, p, i, s) => (l(p) > l(s[a]) ? i : a), 0); q.x = q.path[q.i].x; q.z = q.path[q.i].z; } if (n === 'sepedaSiap' && this.player.adaMilik) this.player.parkBike(SIAP.x, SIAP.z, SIAP.yaw);
-    if (n === 'tidur') { if (this.ruang.aktif !== 'rumah') this.ruang.masuk('rumah'); this.kamar?.tutup(); this.kamar = new Kamar(this.scene, this.player); } if (n === 'selimut') this.kamar?.tarikSelimut(); if (n === 'selimuti') this.kamar?.selimuti(); if (n === 'dudukDiKasur') this.kamar?.bangkit(); if (n === 'bangun') { this.kamar?.tutup(); this.kamar = null; }
+    if (n === 'tidur') { if (this.ruang.aktif !== 'rumah') this.ruang.masuk('rumah'); this.kamar?.tutup(); this.kamar = new Kamar(this.scene, this.player); } if (n === 'selimut') this.kamar?.tarikSelimut(); if (n === 'selimuti') this.kamar?.selimuti(); if (n === 'pulas') this.sleep('Zzz...'); if (n === 'dudukDiKasur') this.kamar?.bangkit(); if (n === 'bangun') { this.kamar?.tutup(); this.kamar = null; }
     if (n === 'sore') { // hari ketiga: keduanya sudah duduk di depan benteng, dan mataharinya sudah rendah
       const { Rizky, Farel, jam } = DUDUK_SORE, o = this.tokoh.Rizky; this.s.hour = Math.max(this.s.hour, jam); this.jamLalu = this.s.hour; Object.assign(o, { x: Rizky.x, z: Rizky.z, ke: undefined }); o.c.root.position.set(o.x, walkHeight(o.x, o.z), o.z); this.player.teleport(Farel.x, Farel.z);
     }
@@ -671,7 +671,7 @@ export class Game implements Tuan {
   /** Tidur di kasur. Kadang Mbah menyelimuti dulu. */
   private tidur() {
     const s = this.s, zzz = () => this.sleep('Zzz...'); if (!diselimuti(s.hour, s.day) || letakTokoh(s, 'Mbah') !== SEHARI_HARI.Mbah(s)) return zzz();
-    this.malamMbah.lepas(); this.sutradara.mulai(MENYELIMUTI, zzz); diDalam(this.tokoh.Mbah.c.root, true);
+    this.malamMbah.lepas(); this.sutradara.mulai(MENYELIMUTI, () => {}); /* layarnya menggelap sebelum adegannya habis, lewat acara `pulas` */ diDalam(this.tokoh.Mbah.c.root, true);
   }
   private sleep(text: string, fine = 0) {
     const s = this.s, tulis = belumBeres(s).length ? '' : `\n\nBuku Tulis, hari ${s.day}\n"${kalimatMalam(s)}"`;
