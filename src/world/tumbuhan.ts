@@ -4,7 +4,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, rng, toon } from './builder';
 import { daftar } from '../render/kumpulan';
 import { colliders } from './collision';
-import { HOUSES, PUSAT, TEMPAT, keSaluran, keTapak, paddyCell, tepiJalan, walkHeight } from './layout';
+import { HOUSES, PUSAT, TEMPAT, keSaluran, keTapak, paddyCell, terrainHeight, tepiJalan, walkHeight } from './layout';
 
 /**
  * Tumbuhan kampung. Tiap pohon dibentuk dari tiga bahan dasar: tabung (batang), gumpal (tajuk), dan pelepah (daun panjang).
@@ -218,10 +218,11 @@ function berpola<A extends unknown[]>(jenis: string, n: number, fn: (b: Builder,
     daftar('tumbuhan', e[12], e[14], POHON.has(jenis) ? 42 : 24, dekat, jauh, { bayang: jauh, kecil: !POHON.has(jenis) });
   };
 }
-/** Pohon tidak tumbuh di dalam sawah atau saluran, di mana pun pemanggilnya menaruhnya. */
-function basah(b: Builder, x: number, z: number) {
+/** Pohon tidak tumbuh di dalam sawah, saluran, atau lereng kali, di mana pun pemanggilnya menaruhnya. `lebar` = jarak batang terluarnya dari tengah: semuanya harus menapak tanah. */
+function basah(b: Builder, x: number, z: number, lebar = 0.15) {
   const p = new THREE.Vector3(x, 0, z).applyMatrix4((b as unknown as { m: THREE.Matrix4 }).m);
-  return !!paddyCell(p.x, p.z) || keSaluran(p.x, p.z) < 1.9;
+  if (paddyCell(p.x, p.z) || keSaluran(p.x, p.z) < 1.9) return true;
+  for (let i = 0; i < 8; i++) if (terrainHeight(p.x + Math.cos(i * 0.785) * lebar, p.z + Math.sin(i * 0.785) * lebar) < -0.1) return true; return false;
 }
 /** Semak dan rumpun tidak boleh menutupi jalan masuk: jalur dari pintu ke pagar, anak tangga, penutup selokan, teras, dan tepi jalan. */
 function menghalangi(b: Builder, x: number, z: number, r: number) {
@@ -330,7 +331,7 @@ export const mangga = berpola('mangga', 3, (b: Builder, x: number, z: number, se
 });
 
 export const bamboo = berpola('bamboo', 4, (b: Builder, x: number, z: number, seed: number, tabrakan: boolean = true) => {
-  if (basah(b, x, z)) return;
+  if (basah(b, x, z, 0.85)) return;
   const r = rng(seed), j = new Jala(), hijau = C(0x7f9a45), kuning = C(0xbcc070);
   for (let i = 0; i < 8; i++) {
     const a = r() * 6.28, d = r() * 0.7, H = 6 + r() * 3.5, out = 1.2 + r() * 1.6, bx = Math.cos(a) * d, bz = Math.sin(a) * d, ux = Math.cos(a), uz = Math.sin(a);

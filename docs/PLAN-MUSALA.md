@@ -1,6 +1,6 @@
 # Plan: warga ke musala waktu azan
 
-Status: **menunggu persetujuan pemilik. Belum ada yang dikerjakan.**
+Status: **disimpan untuk nanti** (diminta pemilik 31 Desember 2026). Belum disetujui dan belum ada yang dikerjakan.
 
 Permintaan pemilik (31 Desember 2026): waktu azan, beberapa warga datang ke musala untuk salat. Sekitar 20 menit kemudian mereka keluar lagi. Berlaku di setiap waktu salat.
 
