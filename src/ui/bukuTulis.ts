@@ -134,7 +134,7 @@ export class BukuTulis {
     const { bab, judul } = this.lembar[this.i], babs = [...new Set(this.lembar.map((l) => l.bab))];
     this.kertas.replaceChildren(this.rakit(this.lembar[this.i]).akar);
     if (this.penanda.children.length !== babs.length) this.penanda.replaceChildren(...babs.map((b) => { const t = el('button', '', b); t.type = 'button'; t.onclick = () => this.ke(this.lembar.findIndex((l) => l.bab === b)); return t; }));
-    babs.forEach((b, k) => this.penanda.children[k].setAttribute('aria-pressed', String(b === bab)));
+    babs.forEach((b, k) => this.penanda.children[k].setAttribute('aria-pressed', String(b === bab))); const p = this.penanda, t = this.fokus as HTMLElement | null; if (t) p.scrollLeft = Math.max(Math.min(p.scrollLeft, t.offsetLeft), t.offsetLeft + t.offsetWidth - p.clientWidth);
     this.mundur.disabled = this.i === 0; this.maju.disabled = this.i === this.lembar.length - 1; this.nomor.textContent = `${judul}, halaman ${this.i + 1} dari ${this.lembar.length}`;
   }
   /** Gerakan kertas di atas halaman yang sudah berganti. Yang bergerak hanya salinannya, jadi boleh diputus kapan saja. */

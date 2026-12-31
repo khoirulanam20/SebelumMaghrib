@@ -31,7 +31,7 @@ export class LayarRoda {
   arah(x: number, y: number) { const i = ditunjuk(x, y); if (i === this.di || i < 0) return; this.di = i; if (this.isi[i]) sfx.blip(); this.tulis(); }
   private tulis() {
     const pilih = this.di < 0 ? this.isi.findIndex((q) => q?.id === this.kini) : this.di, q = this.isi[pilih] ?? null, [nama, ket] = this.akar.querySelectorAll('.tengah > strong, .tengah > span');
-    this.akar.querySelectorAll('path').forEach((p) => p.classList.remove('tunjuk')); this.akar.querySelectorAll('.piring > svg:first-child path')[pilih]?.classList.add('tunjuk');
+    this.akar.querySelectorAll('path').forEach((p) => p.classList.remove('tunjuk')); this.akar.querySelectorAll('.piring > svg:first-child path')[this.di < 0 && this.cari >= 0 ? -1 : pilih]?.classList.add('tunjuk');
     if (this.di < 0 && this.cari >= 0) { nama.textContent = `Arahkan ke ${this.isi[this.cari]!.nama.toLowerCase()}`; ket.textContent = 'lalu lepas'; return; }
     nama.textContent = q ? q.nama : 'Belum punya'; ket.textContent = q?.alasan ?? (q?.jumlah ? `${q.jumlah} ${q.id === 'jagung' ? 'genggam' : 'butir'}` : '');
   }

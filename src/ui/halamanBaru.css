@@ -1,3 +1,4 @@
+#menu .penanda-buku { scrollbar-width: none; position: relative; }
 /* Halaman "Cara main" dan "Yang belum lengkap" di Buku Tulis */
 #menu .hal article.cara-main p { display: flex; gap: 10px; align-items: baseline; }
 #menu .hal .cara-main .tombol-kertas { flex: none; font-weight: 800; color: #24408e; border: 1.5px solid #24408e; border-radius: 6px; padding: 0 8px; line-height: calc(var(--baris) - 7px); }

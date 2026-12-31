@@ -4,7 +4,7 @@ import { sfx } from '../../core/audio';
 import { soft } from '../../core/materials';
 import { PLACES, diTapak, walkHeight, type P2 } from '../../world/layout';
 import { bersihkan, sapuLidi } from './benda';
-import { TEBARAN, tertebar } from '../mengajar';
+import { TEBARAN, sedangAyam, tertebar } from '../mengajar';
 import type { Buat } from './jenis';
 
 const BAWAH = new THREE.Vector3(0, -1, 0);
@@ -90,10 +90,11 @@ export const ayam: Buat = (d, usai) => {
     bebas: true, roda: true, label: null,
     get ajar() { return tertebar(d.s) >= TEBARAN ? undefined : d.pegang() === 'jagung' ? 'pakaiJagung' as const : 'rodaJagung' as const; },
     update(dt) {
+      if (!sedangAyam(d.s)) return d.batal(); // jagungnya habis dibuang: minta lagi ke Mbah
       const { umpan } = d.chickens; if (umpan) d.chickens.undang((u = umpan));
       if (tertebar(d.s) < TEBARAN) { if (Math.hypot(p.pos.x - A.x, p.pos.z - A.z) > JAUH_AYAM) d.batal(); return; }
       // ceritanya baru lanjut sesudah ayamnya benar-benar datang
-      tunggu += dt; if (!akhir && u && tunggu < 14 && !d.chickens.letak.some((q) => Math.hypot(q.x - u!.x, q.z - u!.z) < 1.2)) return;
+      tunggu += dt; if (!akhir && u && (tunggu < 1.4 || (tunggu < 14 && !d.chickens.letak.some((q) => Math.hypot(q.x - u!.x, q.z - u!.z) < 1.2)))) return;
       if (!akhir) d.hud.toast('Ayamnya rebutan. Yang kemarin ngejar kamu pura-pura nggak kenal.', 3.4); if ((akhir += dt) > 3.4) usai();
     },
     tutup() {},

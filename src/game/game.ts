@@ -426,12 +426,14 @@ export class Game implements Tuan {
       } })));
       return kata.length ? h.say(kata, tanya) : tanya();
   }
+  /** Orangnya masih di jalan, atau belum sempat berangkat ke tempatnya yang baru. */
+  private belumSampai(t: Tokoh) { const n = this.tokoh[t], q = letakTokoh(this.s, t); return !!n.jalan || !!n.pergi || (!!q && Math.hypot(n.x - q.x, n.z - q.z) > 1.5); }
   /** Bagian cerita yang mulai sendiri: obrolan saat pemain sampai, dan kegiatan tanpa tombol. */
   private ceritaJalan() {
     const s = this.s, p = this.player, sampai = (di: P2 | null, r: number) => r === Infinity || (!this.ruang.aktif && !!di && Math.hypot(di.x - p.pos.x, di.z - p.pos.z) <= r);
     const giatSendiri = () => { const k = kini(s, 'kegiatan'); if (k && !k.isi.label && sampai(k.di, k.isi.r)) this.mulaiGiat(k.id, k.isi.nama); }; // juga di frame yang sama sesudah cutscene
     const t = kini(s, 'tiba');
-    if (t && !this.temuan.menyerahkan && (!this.pandu || (this.pandu.sampai && !this.pandu.berbicara) || this.mendahului) && !(t.isi.tunggu && (this.tokoh[t.isi.tunggu].jalan || this.tokoh[t.isi.tunggu].pergi)) && sampai(t.di, t.isi.r)) {
+    if (t && !this.temuan.menyerahkan && (!this.pandu || (this.pandu.sampai && !this.pandu.berbicara) || this.mendahului) && !(t.isi.tunggu && this.belumSampai(t.isi.tunggu)) && sampai(t.di, t.isi.r)) {
       const { id, isi } = t, lanjut = () => { isi.efek?.(s); this.periksa(maju(s, id)); if (isi.adegan && isi.hadiah) this.earn(isi.hadiah, isi.rincian?.(this.s)); if (isi.adegan && !this.hud.blocking) giatSendiri(); };
       if (isi.gumam) { const [siapa, teks] = ucap(isi.kata, s)[0]; this.hud.gumam(siapa, teks, 5); return lanjut(); }
       if (p.riding) return p.naikTurun(); // mengerem, menurunkan standar, lalu turun: adegannya baru mulai sesudah itu

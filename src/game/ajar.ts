@@ -98,9 +98,9 @@ export class Ajar {
       const d = Math.hypot(tujuan.x - p.pos.x, tujuan.z - p.pos.z); if (d < this.dekat - 2) { this.dekat = d; if (this.kini !== 'peta') this.jauh = 0; } else if (d > 25) this.jauh += dt;
       if (this.jauh > TERSESAT) return 'peta';
     }
-    if (perlu('tas') && (sedang(s, 'turunBus', 'nyasar') || s.ikan || s.kepiting || s.bekal.length) && !p.riding) return 'tas';
+    if (perlu('tas') && (s.garam || s.ikan || s.kepiting || s.bekal.length) && !p.riding) return 'tas';
     if (sedangAyam(s)) return null; // diajarkan di depan ayamnya
-    if (senterBaru(s) && !this.pegang && !p.riding && perlu('senter') && !alasan(s, 'senter', { dalam: false, sepeda: false, makan: false })) return 'senter';
+    if (senterBaru(s) && !p.riding && perlu('senter') && !alasan(s, 'senter', { dalam: false, sepeda: false, makan: false })) return 'senter';
     if (this.pegang && perlu('pakai')) return 'pakai'; if (this.adaMainan && perlu('roda') && !p.riding) return 'roda';
     return perlu('buku') && !!s.tamat.anakKota ? 'buku' : null;
   }
