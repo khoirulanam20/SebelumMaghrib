@@ -29,6 +29,7 @@ const IKON_UKUR = {
   kelereng: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#7cc7e8" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 21q3-11 14-10-2 10-14 10z" fill="#e2574c"/><circle cx="12" cy="10.500" r="2" fill="#fff"/></svg>',
   tazos: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#f7c93e" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m16 8 2.400 5.200 5.600.6-4.200 3.800 1.200 5.600-5-2.900-5 2.900 1.200-5.600L8 13.800l5.600-.6z" fill="#d9382e" stroke="#35231f" stroke-width="1.400" stroke-linejoin="round"/></svg>',
   air: '<svg viewBox="0 0 32 32"><path d="M16 4q9 11 9 16a9 9 0 0 1-18 0q0-5 9-16z" fill="#4aa9dc" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 20q0 4 4 5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+  jam: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.500" fill="#fff6dc" stroke="#35231f" stroke-width="2.400"/><path d="M16 9v7l5 3" fill="none" stroke="#d9382e" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   permen: '<svg viewBox="0 0 32 32"><path d="M9 16 3 11v10zM23 16l6-5v10z" fill="#f7c93e" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="16" r="7.500" fill="#e2574c" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 14q4-4 8 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
 };
 export type IkonUkur = keyof typeof IKON_UKUR; const RAWAN: IkonUkur[] = ['layang', 'kail', 'permen'];
@@ -148,7 +149,7 @@ export class Hud {
     const u = $('ukur'); u.hidden = v === null; if (v === null) return; const isi = Math.max(0, Math.min(1, v)), tipis = gaya === true; u.classList.toggle('tipis', tipis);
     const [ring, kata, bar] = u.children as unknown as HTMLElement[], tulis = tipis ? teks : teks.replaceAll('  ·  ', '\n'); if (kata.textContent !== tulis) kata.textContent = tulis;
     if (tipis) return void ((bar.firstElementChild as HTMLElement).style.width = `${isi * 100}%`);
-    if (ring.dataset.ikon !== gaya) { ring.dataset.ikon = gaya; ring.innerHTML = IKON_UKUR[gaya]; } ring.style.setProperty('--isi', `${isi * 100}%`); ring.classList.toggle('rawan', isi > 0.75 && RAWAN.includes(gaya));
+    if (ring.dataset.ikon !== gaya) { ring.dataset.ikon = gaya; ring.innerHTML = IKON_UKUR[gaya]; } ring.style.setProperty('--isi', `${isi * 100}%`); ring.classList.toggle('rawan', gaya === 'jam' ? isi < 0.25 : isi > 0.75 && RAWAN.includes(gaya));
   }
 
   timing(text: string, speed: number, width: number, done: (ok: boolean) => void) {

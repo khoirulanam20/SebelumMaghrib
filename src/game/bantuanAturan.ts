@@ -10,7 +10,7 @@ export type Kerja = (typeof KERJA)[number];
 /** Satu sebab yang muncul di dunia. `acak` 0..1 menentukan rinciannya: penerima, isi paket, letak daun, bagian yang kotor, tempat ayamnya. */
 export interface Tawaran { id: string; kerja: Kerja; siapa: string; hari: number; acak: number }
 /** Yang sedang dikerjakan. `langkah` 0 = barangnya belum di tangan. `barang` = tempat barangnya terakhir diturunkan. `salah` = berapa kali tumpah atau terbentur. */
-export interface KerjaKini extends Tawaran { langkah: number; salah: number; barang: P2 | null }
+export interface KerjaKini extends Tawaran { langkah: number; salah: number; barang: P2 | null; /** Sisa waktu kirimannya (detik), mulai dihitung sejak diangkat. */ sisa?: number; /** Berapa kali kelamaan lalu dicoba lagi. */ ulang?: number }
 /** Disimpan di kaleng. `benih` 0 = belum diundi. */
 export interface CatatanBantuan { benih: number; /** Id tawaran ke hari selesainya. */ beres: Record<string, number>; /** Id tawaran ke hari ia boleh muncul lagi. */ tunda: Record<string, number>; /** Berapa kali tiap orang sudah dibantu. */ kali: Record<string, number>; kini: KerjaKini | null }
 
@@ -81,7 +81,7 @@ export function terima(s: GameState, t: Tawaran) { s.bantuan.kini = { ...t, lang
 /** Pekerjaannya berhenti di tengah jalan. Sebabnya tetap ada, jadi boleh ditawarkan lagi. */
 export function lepaskan(s: GameState) { s.bantuan.kini = null; if (s.lacak === LACAK) s.lacak = ''; }
 export function selesai(s: GameState): { upah: number; kali: number } | null {
-  const k = s.bantuan.kini; if (!k) return null; const u = upah(k, k.salah), o = pemberi(k, s.day); s.bantuan.beres[k.id] = s.day; s.bantuan.kali[o] = (s.bantuan.kali[o] ?? 0) + 1; lepaskan(s); return { upah: u, kali: s.bantuan.kali[o] };
+  const k = s.bantuan.kini; if (!k) return null; const u = upah(k, k.salah + (k.ulang ?? 0)), o = pemberi(k, s.day); s.bantuan.beres[k.id] = s.day; s.bantuan.kali[o] = (s.bantuan.kali[o] ?? 0) + 1; lepaskan(s); return { upah: u, kali: s.bantuan.kali[o] };
 }
 
 // ---------- siapa, di mana, dan upahnya ----------
@@ -107,6 +107,8 @@ export const goyang = (v: number, dt: number, q: { laju: number; /** Belokan (ra
 /** Dari 2 sampai 4 ember. */
 export const banyakEmber = (t: Tawaran) => 2 + Math.floor(t.acak * 3);
 /** Mengikuti jarak dan beratnya, tidak ikut diacak. Yang kurang rapi dibayar lebih sedikit, tetapi tetap dibayar. */
+/** Waktu mengantar (detik): cukup untuk berjalan membawa barang, tersasar sebentar, dan bertanya. */
+export const waktuKirim = (t: Tawaran) => Math.round(50 + (jarak(asal(t), kiriman(t).di) * 1.4) / 2.2);
 export function upah(t: Tawaran, salah = 0): number {
   if (t.kerja === 'kirim') { const l = jarak(asal(t), kiriman(t).di); return Math.max(100, (l < 60 ? 300 : l < 110 ? 400 : 500) - salah * 100); }
   return t.kerja === 'galon' ? Math.max(150, 300 - salah * 50) : { timba: 300, motor: 400, sapu: 200, ayam: 300 }[t.kerja];
@@ -152,5 +154,5 @@ export function rapikanBantuan(d: unknown): CatatanBantuan {
   const b: CatatanBantuan = { benih: 0, beres: {}, tunda: {}, kali: {}, kini: null }; if (!d || typeof d !== 'object' || Array.isArray(d)) return b; const q = d as Record<string, unknown>, bulat = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
   if (bulat(q.benih)) b.benih = q.benih; for (const n of ['beres', 'tunda', 'kali'] as const) for (const [k, v] of Object.entries((q[n] ?? {}) as object)) if (bulat(v)) b[n][k] = v;
   const k = q.kini as Partial<KerjaKini> | null; if (!k || typeof k !== 'object' || !KERJA.includes(k.kerja as Kerja) || !PEMBERI[k.kerja!].includes(k.siapa!) || typeof k.id !== 'string' || !bulat(k.hari) || !bulat(k.salah) || typeof k.acak !== 'number' || !(k.acak >= 0 && k.acak < 1)) return b;
-  const g = k.barang, ada = !!g && Number.isFinite(g.x) && Number.isFinite(g.z); b.kini = { id: k.id, kerja: k.kerja!, siapa: k.siapa!, hari: k.hari, acak: k.acak, salah: k.salah, langkah: 0, barang: ada ? { x: g.x, z: g.z } : null }; return b; // sesudah dimuat tangannya kosong
+  const g = k.barang, ada = !!g && Number.isFinite(g.x) && Number.isFinite(g.z); b.kini = { id: k.id, kerja: k.kerja!, siapa: k.siapa!, hari: k.hari, acak: k.acak, salah: k.salah, langkah: 0, barang: ada ? { x: g.x, z: g.z } : null }; if (typeof k.sisa === 'number' && k.sisa > 0 && k.sisa < 600) b.kini.sisa = k.sisa; if (bulat(k.ulang)) b.kini.ulang = k.ulang; return b; // sesudah dimuat tangannya kosong
 }

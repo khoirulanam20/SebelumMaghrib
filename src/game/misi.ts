@@ -127,7 +127,9 @@ export function dibutuhkan(s: GameState, t: Tokoh): boolean {
   return false;
 }
 const dipinjam = (s: GameState, id: string) => MISI[id].butuh?.find((t) => dibutuhkan(s, t));
-const menunggu = (s: GameState, id: string) => { const l = langkah(s, id); return !!dipinjam(s, id) || menungguHari(s, id) || (l?.jam ?? 0) > s.hour || lewat(s, l ?? undefined); };
+/** Side quest yang sedang diikuti pemain. Selama itu cerita utama menunggu, jadi cutscenenya tidak menyela. */
+export function menahan(s: GameState): string | null { const id = s.lacak; return id in SAMPINGAN && id in s.misi && !menunggu(s, id) ? id : null; }
+const menunggu = (s: GameState, id: string): boolean => { const l = langkah(s, id); return (!!MISI[id].bab && !!menahan(s)) || !!dipinjam(s, id) || menungguHari(s, id) || (l?.jam ?? 0) > s.hour || lewat(s, l ?? undefined); };
 const terbuka = (s: GameState, id: string) => !(id in s.misi) && !(id in s.tamat) && (MISI[id].hari ?? 0) <= s.day && MISI[id].buka(s);
 /** Misi utama yang menahan tanggal cerita: jatuh hari ini atau sebelumnya, dan belum selesai. */
 export const belumBeres = (s: GameState) => Object.keys(s.misi).filter((id) => MISI[id].bab && MISI[id].hari !== undefined && !menungguHari(s, id));
@@ -172,9 +174,11 @@ export function berjalan(s: GameState): string[] {
   return Object.keys(s.misi).sort((a, b) => nilai(a) - nilai(b));
 }
 const aktif = (s: GameState) => berjalan(s).filter((id) => !menunggu(s, id));
+/** Side quest yang tidak diikuti selagi ada cerita: temannya tidak menuntun, jadi ceritanya tidak ikut menunggu. */
+const dikesampingkan = (s: GameState, id: string) => !MISI[id].bab && s.lacak !== id && aktif(s).some((o) => MISI[o].bab);
 /** Langkah pertama yang bisa dikerjakan dan punya `apa`. */
 export function kini<K extends 'tiba' | 'kegiatan' | 'pandu'>(s: GameState, apa: K): { id: string; isi: NonNullable<Langkah[K]>; di: P2 | null } | null {
-  for (const id of aktif(s)) { const l = langkah(s, id)!, isi = l[apa]; if (isi) return { id, isi, di: tugasKini(s, id).di }; }
+  for (const id of aktif(s)) { const l = langkah(s, id)!, isi = l[apa]; if (isi && !(apa === 'pandu' && dikesampingkan(s, id))) return { id, isi, di: tugasKini(s, id).di }; }
   return null;
 }
 /** Kegiatan selesai: catat hasilnya, lalu majukan misinya. */
@@ -200,6 +204,7 @@ export function tugasKini(s: GameState, id: string): { tugas: string; di: P2 | n
   const l = langkah(s, id)!, di = l.di(s), siapa = typeof di === 'string' ? di : l.perlu;
   if (menungguHari(s, id)) return { tugas: 'Lanjut besok. Tidur dulu di rumah.', di: null };
   const lain = dipinjam(s, id); if (lain) return { tugas: `${lain} lagi ada perlu. Dilanjutkan nanti.`, di: null };
+  const dulu = MISI[id].bab ? menahan(s) : null; if (dulu) return { tugas: `Selesaikan dulu: ${MISI[dulu].judul}.`, di: null };
   if (lewat(s, l)) return { tugas: `${l.sampai![1]} Lanjut besok.`, di: null };
   if ((l.jam ?? 0) > s.hour) return { tugas: `${l.tugas(s)} (mulai jam ${jamTeks(l.jam!)})`, di: null };
   const q = siapa && letakTokoh(s, siapa);

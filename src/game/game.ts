@@ -50,7 +50,7 @@ import { Pegangan } from './pegangan';
 import { adaMainan, alasan, punya, type Pegang } from './roda';
 import { LayarRoda } from '../ui/roda';
 import { SEKOTAK, hargaIkan, jualIkan, muat, ukuranIkan } from './tas';
-import { BAB, MISI, TOKOH, awalCerita, babKini, belumBeres, berjalan, jamTeks, kabarPagi, kini, letakTokoh, maju, mulai, obrolan, opsiTerbuka, pengingat, perluDiingatkan, putuskan, ringkas, sedang, segarkan, tandaDengar, tandaTahu, titikKuning, tawaran, tugasKini, ucap, usai, wargaMisi, type Kabar, type Obrolan, type Tokoh } from './misi';
+import { BAB, MISI, TOKOH, awalCerita, babKini, belumBeres, berjalan, jamTeks, kabarPagi, kini, letakTokoh, maju, menahan, mulai, obrolan, opsiTerbuka, pengingat, perluDiingatkan, putuskan, ringkas, sedang, segarkan, tandaDengar, tandaTahu, titikKuning, tawaran, tugasKini, ucap, usai, wargaMisi, type Kabar, type Obrolan, type Tokoh } from './misi';
 import { RumahTejo, type AcaraTejo } from './rumahTejo';
 import { SAPAAN_TEJO, potongSaku, tutupBuku } from './bukuTejo';
 import { malamBuTejo } from './malamHari7';
@@ -431,12 +431,13 @@ export class Game implements Tuan {
   }
   /** Orangnya masih di jalan, atau belum sempat berangkat ke tempatnya yang baru. */
   private belumSampai(t: Tokoh) { const n = this.tokoh[t], q = letakTokoh(this.s, t); return !!n.jalan || !!n.pergi || (!!q && Math.hypot(n.x - q.x, n.z - q.z) > 1.5); }
+  /** Sesudah side quest, ceritanya tidak langsung menyambar kalau Farel sudah di tempatnya (detik). */ private jedaCerita = 0;
   /** Bagian cerita yang mulai sendiri: obrolan saat pemain sampai, dan kegiatan tanpa tombol. */
   private ceritaJalan() {
     const s = this.s, p = this.player, sampai = (di: P2 | null, r: number) => r === Infinity || (!this.ruang.aktif && !!di && Math.hypot(di.x - p.pos.x, di.z - p.pos.z) <= r);
     const giatSendiri = () => { const k = kini(s, 'kegiatan'); if (k && !k.isi.label && this.ditunda !== k.id + k.isi.nama && sampai(k.di, k.isi.r)) this.mulaiGiat(k.id, k.isi.nama); }; // juga di frame yang sama sesudah cutscene
-    const t = kini(s, 'tiba');
-    if (t && !this.temuan.menyerahkan && (!this.pandu || (this.pandu.sampai && !this.pandu.berbicara) || this.mendahului) && !(t.isi.tunggu && this.belumSampai(t.isi.tunggu)) && sampai(t.di, t.isi.r)) {
+    const t = kini(s, 'tiba'); if (t?.isi.tunggu && this.belumSampai(t.isi.tunggu) && sampai(t.di, t.isi.r) && sekaliSehari(s, `tunggu:${t.isi.tunggu}`, 0)) this.hud.toast(`${t.isi.tunggu} masih di jalan. Tunggu sebentar.`, 4);
+    if (t && (t.isi.r === Infinity || this.jedaCerita <= 0) && !this.temuan.menyerahkan && (!this.pandu || (this.pandu.sampai && !this.pandu.berbicara) || this.mendahului) && !(t.isi.tunggu && this.belumSampai(t.isi.tunggu)) && sampai(t.di, t.isi.r)) {
       const { id, isi } = t, lanjut = () => { isi.efek?.(s); this.periksa(maju(s, id)); if (isi.adegan && isi.hadiah) this.earn(isi.hadiah, isi.rincian?.(this.s)); if (isi.adegan && !this.hud.blocking) giatSendiri(); };
       if (isi.gumam) { const [siapa, teks] = ucap(isi.kata, s)[0]; this.hud.gumam(siapa, teks, 5); return lanjut(); }
       if (p.riding) return p.naikTurun(); // mengerem, menurunkan standar, lalu turun: adegannya baru mulai sesudah itu
@@ -446,7 +447,7 @@ export class Game implements Tuan {
       return this.putar(typeof isi.adegan === 'function' ? isi.adegan(s) : isi.adegan, (jawab) => {
         const q = opsi.find(([n]) => n === jawab); if (!q) return lanjut();
         isi.efek?.(s); this.periksa(putuskan(s, id, ...q)); const n = (isi.hadiah ?? 0) + (q[1].hadiah ?? 0); if (n) this.earn(n);
-      }, opsi.map(([n, q]) => [n, q.teks]));
+      }, opsi.map(([n, q]) => [n, q.teks]), isi.r !== Infinity);
     }
     giatSendiri();
   }
@@ -543,8 +544,8 @@ export class Game implements Tuan {
     const bab = BAB[id], usai = () => { this.s.bab = id; this.hud.kartu(bab.nomor, bab.judul); };
     bab.adegan ? this.putar(bab.adegan, usai) : usai();
   }
-  putar(nama: string, usai: (jawab?: string) => void, opsi: [string, string][] = []) {
-    this.lepasPandu(); this.aturTokoh('adegan'); this.aturWargaMisi('adegan'); this.sutradara.mulai(LAKON[nama], usai, opsi);
+  putar(nama: string, usai: (jawab?: string) => void, opsi: [string, string][] = [], /** Farel berjalan ke tempatnya dulu. */ datang = false) {
+    this.lepasPandu(); this.aturTokoh('adegan'); this.aturWargaMisi('adegan'); datang && !this.ruang.aktif ? this.sutradara.datang(LAKON[nama], usai, opsi) : this.sutradara.mulai(LAKON[nama], usai, opsi);
   }
   /** Yang sedang lewat dan belum terlihat dipindah ke ujung jalannya, supaya tidak ikut di depan kamera. */
   private sepikan(di: P2, r: number) { for (const q of this.npcs) if (q.sapa && q.path && Math.hypot(q.x - di.x, q.z - di.z) < r && !this.terlihat(q)) { const l = (p: P2) => Math.hypot(p.x - di.x, p.z - di.z); q.i = q.path.reduce((a, p, i, s) => (l(p) > l(s[a]) ? i : a), 0); q.x = q.path[q.i].x; q.z = q.path[q.i].z; } }
@@ -894,7 +895,7 @@ export class Game implements Tuan {
       if (s.hour >= 18 && this.jamLalu < 18 && s.misi.utangBuTejo) this.periksa(); // waktunya bukunya ditutup
       if (!p.aksi) { const k = lewatJam(s, this.jamLalu, this.diRumah).pop(); this.jamLalu = s.hour; if (k) this.alami(k); }
     }
-    if (free && !this.giat && !this.cari && !p.aksi && !hud.blocking) this.ceritaJalan();
+    this.jedaCerita = menahan(s) ? 6 : Math.max(0, this.jedaCerita - (free && !this.sapaan.aktif ? dt : 0)); if (free && !this.giat && !this.cari && !p.aksi && !hud.blocking) this.ceritaJalan();
     if (this.giat && !main && hud.started && (free || this.giat.k.terus) && !(hud.busyFade && !this.giat.k.terus)) this.giat.k.update(dt);
     this.aturBerhenti(dt, !!this.giat && !main && hud.started && !hud.blocking && !hud.busyFade && !this.sutradara.aktif);
     this.kabarkan(dt, free && !p.aksi && !this.cari); this.aturPandu(); this.aturTokoh(); this.aturWargaMisi(); this.aturLapak(); this.mainan.kamera = input.yaw; p.tembus = this.sutradara.tembus; p.lelah = s.lelah; p.aturMilik(sepedaFarelAda(s)); if (bebas && p.riding && p.bike.jenis !== 'motor' && input.hit('lompat')) this.penabrak.bel(); const putar = this.batas.update(dt, bebas && !hud.blocking && !hud.busyFade && hud.started && !this.giat && !this.cari && !this.ruang.aktif && !p.aksi && !p.kendali && !this.celaka, input); p.update(dt, putar ? putar.input : bebas && !hud.blocking && (!this.giat || this.giat.k.bebas) ? input : null, putar ? putar.yaw : input.yaw);

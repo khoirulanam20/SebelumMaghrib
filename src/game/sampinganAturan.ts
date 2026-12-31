@@ -11,7 +11,8 @@ const DEKAT = 25, HAMPIR = 0.75;
 /** Langkah misi utama yang tidak boleh diganggu: sedang diantar, malam, hampir habis waktunya, atau tujuannya di sekitar sini. */
 export function mendesak(s: GameState, di: P2): boolean {
   return berjalan(s).some((id) => {
-    if (!MISI[id].bab || menungguHari(s, id)) return false; const l = langkah(s, id)!; if ((l.jam ?? 0) > s.hour) return false;
+    if (!MISI[id].bab || menungguHari(s, id)) return false; const l = langkah(s, id)!, tutup = !!l.sampai && s.hour >= l.sampai[0], mulai = Object.keys(MISI[id].langkah)[0] !== s.misi[id];
+    if (mulai && !tutup && l.di(s) !== null) return true; /* sudah di tengah cerita: diselesaikan dulu, kecuali sedang disuruh main */ if ((l.jam ?? 0) > s.hour) return false;
     if (l.pandu || l.malam || (l.sampai && s.hour < l.sampai[0] && l.sampai[0] - s.hour < HAMPIR)) return true; const q = tugasKini(s, id).di; return !!q && Math.hypot(q.x - di.x, q.z - di.z) < DEKAT;
   });
 }

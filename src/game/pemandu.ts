@@ -25,7 +25,7 @@ const TERTINGGAL = 10, MENYUSUL = 5.5, DEPAN = 2.6;
 /** Paling lama menunggu di tepi jalan raya (detik). Sesudah itu ia menyeberang, dan tetap dianggap menyeberang sejauh sekian meter. */
 export const SABAR = 8; const /** Kalau Farel sudah di seberang duluan. */ SABAR_SUSUL = 2, SEBERANG = 4; /** Berhenti sekian meter sebelum aspal, jadi tidak terserempet kendaraan yang lewat. */ export const TEPI = 1.6;
 /** Laju paling kencang. Teman sebaya sedikit di atas lari Farel (6,2), jadi yang diikuti tidak pernah kalah cepat. */
-const LAJU_ANAK = 7.4, LAJU_DEWASA = 5.6, SEBAYA: readonly Tokoh[] = ['Rangga', 'Rizky', 'Nabila', 'Dafa'], LARI = 3.4, LAMBAI = 5;
+const LAJU_ANAK = 7.4, LAJU_DEWASA = 5.6, /** Mbah tidak berlari. Farel ikut berjalan selama di dekatnya, seperti di RDR. */ LAJU_MBAH = 2.6, BARENG = 6, SEBAYA: readonly Tokoh[] = ['Rangga', 'Rizky', 'Nabila', 'Dafa'], LARI = 3.4, LAMBAI = 5;
 const batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export type Pejalan = Orang & { gerak?: { pose: Pose; laju: number } };
 
@@ -51,7 +51,7 @@ export class Pemandu {
     if (!this.menunggu && d > TERTINGGAL && depan > 0) { this.menunggu = true; this.lambai = 0.7; } else if (this.menunggu && d < MENYUSUL) { this.menunggu = false; this.dia.main(null); }
     const singgah = p.singgah?.[this.ke], batasnya = singgah ? this.perhentian[this.ke] : akhir, sisa = batasnya - this.s, tiba = !!singgah && sisa < 0.03, mundur = !!singgah?.mundur, sabar = depan < -3 ? SABAR_SUSUL : SABAR; let mau = 0;
     if (tiba) { this.diam += dt; if (this.diam >= singgah.lama && bebas) { this.ke++; this.diam = 0; } }
-    if (bebas && !this.menunggu && !this.sampai) mau = Math.min(batas(f.speed + (DEPAN - depan) * 0.9, depan < 4 ? 1.7 : 1.1, SEBAYA.includes(p.siapa) ? LAJU_ANAK : LAJU_DEWASA), 0.6 + sisa * 2); if (mundur) mau = Math.min(mau, 0.9);
+    if (bebas && !this.menunggu && !this.sampai) mau = Math.min(batas(f.speed + (DEPAN - depan) * 0.9, depan < 4 ? 1.7 : 1.1, SEBAYA.includes(p.siapa) ? LAJU_ANAK : p.siapa === 'Mbah' ? LAJU_MBAH : LAJU_DEWASA), 0.6 + sisa * 2); if (mundur) mau = Math.min(mau, 0.9);
     if (tiba || (mau > 0 && this.a.raya(n, titikRute(rute, Math.min(akhir, this.s + TEPI)), (this.tunggu += dt) > sabar || this.s < this.lewat))) mau = 0; else { if (this.tunggu > sabar) this.lewat = this.s + SEBERANG; this.tunggu = 0; }
     if (this.henti) mau = 0; this.v += batas(mau - this.v, this.henti ? -30 * dt : -7 * dt, (f.speed > 4 ? 9 : 4) * dt); this.s = Math.min(batasnya, this.s + this.v * dt); if (!singgah && sisa < 0.05 && !this.sampai) { this.sampai = true; this.v = 0; }
     const q = titikRute(rute, this.s), maju = titikRute(rute, Math.min(akhir, this.s + 1.2)), lalu = titikRute(rute, Math.max(0, this.s - 0.5)), hl = Math.hypot(maju.x - lalu.x, maju.z - lalu.z) || 1;
@@ -59,7 +59,12 @@ export class Pemandu {
     if (singgah && (tiba || mundur || sisa < 0.3)) n.yaw += Math.max(-1.7 * dt, Math.min(1.7 * dt, Math.atan2(Math.sin(singgah.yaw - n.yaw), Math.cos(singgah.yaw - n.yaw)))); else if (this.v > 0.2 && sisa > 0.3) n.yaw = Math.atan2(maju.x - n.x, maju.z - n.z); else if (this.menunggu || this.sampai || !bebas) n.yaw = Math.atan2(f.pos.x - n.x, f.pos.z - n.z);
     this.pose = this.v < 0.2 ? 'diam' : this.v > (this.pose === 'lari' ? LARI - 0.5 : LARI) ? 'lari' : 'jalan'; n.gerak = { pose: this.pose, laju: this.v };
     if (this.menunggu && bebas && (this.lambai -= dt) < 0) { this.lambai = LAMBAI; this.dia.main('lambai'); }
-    this.obrolan(dt, bebas, d);
+    if (p.siapa === 'Mbah') this.pelan(dt, bebas && !this.sampai && !f.riding && d < BARENG && depan > -2.5); this.obrolan(dt, bebas, d);
+  }
+  /** Laju Farel turun dan naik lagi pelan-pelan, jadi tidak terasa direm. */ private bareng = false;
+  private pelan(dt: number, ya: boolean) {
+    const f = this.a.farel; if (ya) { f.batasLaju = Math.max(LAJU_MBAH + 0.2, (this.bareng ? f.batasLaju : Math.max(f.speed, LAJU_MBAH + 0.2)) - dt * 5); this.bareng = true; }
+    else if (this.bareng && (f.batasLaju += dt * 5) > 6.4) { f.batasLaju = Infinity; this.bareng = false; }
   }
   private obrolan(dt: number, bebas: boolean, d: number) {
     const k = this.kata[this.i], { hud } = this.a; if (!k) return;
@@ -82,5 +87,5 @@ export class Pemandu {
     const bicara = !!k && k[1] === 'Farel' && !f.riding && !f.aksi; if (this.farelBicara && !bicara) f.char.usaiEkspresi(); this.farelBicara = bicara;
     if (!f.riding && !f.aksi) { this.farel.lihat = bicara ? this.p.siapa : null; this.farel.update(dt, bicara ? keras : -1, titik, bicara, f.pos, f.speed > 0.2); }
   }
-  tutup() { if (this.ucap) this.a.hud.gumam(null); this.n.c.usaiEkspresi(); if (this.farelBicara) this.a.farel.char.usaiEkspresi(); this.n.gerak = undefined; this.n.patuh = this.patuh; }
+  tutup() { if (this.bareng) this.a.farel.batasLaju = Infinity; if (this.ucap) this.a.hud.gumam(null); this.n.c.usaiEkspresi(); if (this.farelBicara) this.a.farel.char.usaiEkspresi(); this.n.gerak = undefined; this.n.patuh = this.patuh; }
 }

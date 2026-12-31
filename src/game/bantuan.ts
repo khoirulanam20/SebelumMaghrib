@@ -10,7 +10,7 @@ import { colliders, resolveCircle, type Collider } from '../world/collision';
 import { HOUSES, PLACES, PUSAT, RUMAH_PASAR, TEMPAT, diTapak, inGutter, tepiJalan, walkHeight, type P2 } from '../world/layout';
 import type { Chickens } from './activities';
 import { rupaGiliran } from '../actors/wargaGiliran';
-import { GALON_WARUNG, JAM_BANTUAN, JAM_BERHENTI, KATA, LAPAK, PANGGIL, PANGGIL_KENAL, SALAH_RUMAH, adaKue, asal, banyakEmber, depanRumah, goyang, judulKerja, kataMinta, kiriman, lepaskan, motorBebas, panggilan, pemberi, rumahnya, selesai, tampak, tempatAyam, terima, tolak, tugasBantuan, upah, type Kiriman, type KerjaKini, type Tawaran } from './bantuanAturan';
+import { GALON_WARUNG, JAM_BANTUAN, JAM_BERHENTI, KATA, LAPAK, PANGGIL, PANGGIL_KENAL, SALAH_RUMAH, adaKue, asal, banyakEmber, depanRumah, goyang, judulKerja, kataMinta, kiriman, lepaskan, motorBebas, panggilan, pemberi, rumahnya, selesai, tampak, tempatAyam, terima, tolak, tugasBantuan, upah, waktuKirim, type Kiriman, type KerjaKini, type Tawaran } from './bantuanAturan';
 import type { Npc } from './game';
 import { bawa } from './kegiatan/bawa';
 import { cuciMotor, lumpurMotor, type Lumpur } from './kegiatan/cuciMotor';
@@ -123,7 +123,7 @@ export class Bantuan {
     const { d } = this, { s } = d; if (!s.bantuan.benih) s.bantuan.benih = 1 + Math.floor(Math.random() * 2147483646);
     if (this.punyaku && !d.sibuk()) this.punyaku = false; if (this.memilih && (this.pilihT = d.hud.blocking ? 0 : this.pilihT + dt) > 3) this.memilih = false; if (this.naik && !this.punyaku && !this.memilih) this.berdiriLagi(); this.salahT -= dt;
     const k = s.bantuan.kini; if (k?.kerja === 'ayam' && this.ayam >= 0 && !d.chickens.digendong(this.ayam) && (this.bunyi -= dt) < 0) { this.bunyi = 5 + Math.random() * 3; hewan('ayam_ribut', d.chickens.di(this.ayam), 0.8, 7, 1.05); }
-    if (this.panggilan(bebas)) return; if ((this.t -= dt) > 0) return; this.t = 0.3; this.periksaHari(); this.susun(); this.orang(); this.susunBarang(); this.susunAyam(); this.titik(); this.baru = false;
+    if (bebas || this.punyaku) this.hitungWaktu(dt); if (this.panggilan(bebas)) return; if ((this.t -= dt) > 0) return; this.t = 0.3; this.periksaHari(); this.susun(); this.orang(); this.susunBarang(); this.susunAyam(); this.titik(); this.baru = false;
   }
   private boleh(t: Tawaran) {
     const { s } = this.d; if (s.hour < JAM_BANTUAN[0] || s.hour >= JAM_BANTUAN[1] || !this.aman(t)) return false; return t.siapa === 'Mbah' ? this.d.leluasa('Mbah') && jarak(this.d.badan('Mbah') ?? { x: 1e6, z: 0 }, PLACES.warung) < 6 : t.siapa === 'Yanto' ? this.d.leluasa('Mas Yanto') && !!this.d.badan('Yanto')?.tempel : true;
@@ -198,6 +198,17 @@ export class Bantuan {
     }
     for (let i = 0; i < this.aksi.length; i++) this.aksi[i] = a[i] ?? null;
   }
+  /** Melepas barangnya dari tangan tanpa menaruhnya, dipakai saat waktunya habis. */ private lepaskanTangan: (() => void) | null = null; private berwaktu = false;
+  /** Waktu mengantar kiriman. Berhenti selama dialog, adegan, dan jeda. */
+  private hitungWaktu(dt: number) {
+    const { hud, s } = this.d, k = s.bantuan.kini, ada = k?.kerja === 'kirim' && k.sisa !== undefined; if (!ada) { if (this.berwaktu) { this.berwaktu = false; hud.ukur(null); } return; }
+    const penuh = waktuKirim(k); this.berwaktu = true; k.sisa = Math.max(0, k.sisa! - dt); const d = Math.ceil(k.sisa); hud.ukur(k.sisa / penuh, `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`, 'jam'); if (k.sisa > 0 || hud.busyFade) return;
+    const beres = () => { this.lepaskanTangan?.(); k.langkah = 0; k.barang = null; this.berwaktu = false; hud.ukur(null); this.t = 0; };
+    hud.gagal('Kelamaan. Kirimannya sudah ditunggu dari tadi.', [
+      { text: 'Coba lagi, upahnya dipotong', run: () => { beres(); k.ulang = (k.ulang ?? 0) + 1; k.salah = 0; k.sisa = undefined; const a = this.tanda.get(k.id)?.di ?? tempat(k), o = lapang({ x: a.x + 0.9, z: a.z + 0.9 }), p = this.d.player; if (p.riding) p.toggleBike(); p.teleport(o.x, o.z); p.yaw = Math.atan2(a.x - o.x, a.z - o.z); this.susunBarang(); } },
+      { text: 'Nanti saja', run: () => { beres(); lepaskan(s); this.susunBarang(); } },
+    ]);
+  }
   private letakBarang(k: KerjaKini): P2 { return k.barang ?? (k.kerja === 'galon' ? GALON_WARUNG : this.tanda.get(k.id)?.di ?? tempat(k)); }
   private main(k: Buat, usai: (h?: string) => void) { if (this.d.sibuk()) return; this.punyaku = true; this.d.main(k, (h) => { this.punyaku = false; this.t = 0; usai(h); }); }
   /** Bayar, ucapan terima kasih, dan catatannya. `siapa` = yang berbicara; kosong = pemberinya. */
@@ -210,8 +221,8 @@ export class Bantuan {
 
   private angkat(k: KerjaKini) {
     const { d } = this, { player: p, hud } = d, air = k.kerja === 'galon', q = air ? null : kiriman(k), di = this.letakBarang(k), m = air ? 'galon' : q!.rupa; k.langkah = 1; this.susunBarang(); const b = this.barang!; b.visible = true; let v = 0, yaw = p.yaw, jeda = 0; const c = { x: 0, z: 0 };
-    if (!k.barang) hud.toast(air ? 'Galonnya berat. Jangan lari, dan belok pelan-pelan.' : q!.pecah ? 'Awas pecah! Jangan sampai terbentur.' : `Untuk ${panggilan(q!.ke)}. Tanya warga kalau bingung.`, 4);
-    this.main(bawa(({ serahkan }) => ({
+    if (q) k.sisa ??= waktuKirim(k); if (!k.barang) hud.toast(air ? 'Galonnya berat. Jangan lari, dan belok pelan-pelan.' : q!.pecah ? 'Awas pecah! Sudah ditunggu, tapi jangan sampai terbentur.' : `Sudah ditunggu ${panggilan(q!.ke)}. Tanya warga kalau bingung.`, 4);
+    this.main(bawa(({ serahkan }) => { this.lepaskanTangan = () => serahkan('habis'); return ({
       dari: { x: di.x, y: walkHeight(di.x, di.z), z: di.z }, atas: air ? 0.42 : 0.5, depan: m === 'karung' || m === 'tangga' ? 0.36 : 0.33, lebar: m === 'kardus' ? 0.19 : m === 'karung' ? 0.23 : m === 'tangga' ? 0.18 : 0.15, laju: air ? 3.3 : 2.9, lepas: air ? 'Taruh galon' : 'Taruh dulu',
       pasang: (o, y) => { b.position.set(o.x, o.y - 0.02, o.z); b.rotation.y = y; b.rotation.z = air ? Math.sin(v * 9) * v * 0.22 : 0; },
       tombol: () => (air ? this.serahGalon(serahkan) : this.serahKiriman(k, q!, serahkan)),
@@ -221,8 +232,8 @@ export class Bantuan {
         if (jeda < 0 && p.speed > 1.2) { c.x = p.pos.x + Math.sin(p.yaw) * 0.4; c.z = p.pos.z + Math.cos(p.yaw) * 0.4; const { x, z } = c; resolveCircle(c, 0.24); if (Math.hypot(c.x - x, c.z - z) > 0.03) { jeda = 1.5; sfx.fail(); if (q!.pecah) { k.salah++; hud.toast('Duk! Isinya bunyi krek.', 2.6); } else hud.toast('Duk! Untung nggak kenapa-kenapa.', 2.2); } }
       },
       turun: (x, z) => { k.langkah = 0; k.barang = { x, z }; b.rotation.z = 0; this.susunBarang(); },
-      tutup: () => { hud.ukur(null); },
-    })), (h) => { if (!h) return; const o = lapang({ x: p.pos.x + Math.sin(p.yaw) * 0.55, z: p.pos.z + Math.cos(p.yaw) * 0.55 }); b.position.set(o.x, walkHeight(o.x, o.z), o.z); b.rotation.z = 0; this.beres(undefined, q?.ke); }); // ditaruh di dekat penerimanya, dan dibawa masuk sesudah tidak terlihat
+      tutup: () => { hud.ukur(null); this.lepaskanTangan = null; },
+    }); }), (h) => { if (!h || h === 'habis') return; const o = lapang({ x: p.pos.x + Math.sin(p.yaw) * 0.55, z: p.pos.z + Math.cos(p.yaw) * 0.55 }); b.position.set(o.x, walkHeight(o.x, o.z), o.z); b.rotation.z = 0; this.beres(undefined, q?.ke); }); // ditaruh di dekat penerimanya, dan dibawa masuk sesudah tidak terlihat
   }
   private serahGalon(serahkan: (h?: string) => void) {
     const k = this.d.s.bantuan.kini; if (!k) return null; const p = this.d.player.pos, n = this.d.badan(k.siapa); return (n && jarak(n, p) < 2.3) || jarak(depanRumah(k.siapa), p) < 2 ? { label: 'Serahkan galon', tekan: () => serahkan('beres') } : null;

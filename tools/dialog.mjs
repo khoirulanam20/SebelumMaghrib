@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const A = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url)), ASAL = A('dialog/potongan/'), HASIL = A('public/suara/dialog/'), DAFTAR = A('src/game/rekaman.json'), BATAS_MB = 12;
+const A = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url)), ASAL = A('dialog/potongan/'), HASIL = A('public/suara/dialog/'), DAFTAR = A('src/game/rekaman.json'), BATAS_MB = 14;
 const teks = {}, salah = [];
 for (const [, kode, isi] of readFileSync(A('docs/DIALOG-DAFTAR.md'), 'utf8').matchAll(/^\| `([a-z0-9_]+)` \| (.+?) \| .*\|\s*$/gm)) {
   const t = isi.replace(/\[[^\]]*\]\s*/g, '').replace(/\s+/g, ' ').trim();

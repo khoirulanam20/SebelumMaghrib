@@ -526,7 +526,7 @@ console.log('Buku utang (hari 5 dan 6) dan kabar pagi:');
   uji('tugas menunggu kabarnya, lalu tampil sesudah didengar, dilewatkan, atau kesiangan', () => {
     for (const [id, n] of [['temanPertama', 'rizky'], ['utangYanto', 'rakKosong'], ['utangPakRt', 'namaKedua']]) {
       const s = M.sampaiKe(id, n); s.hariIni = []; s.hour = 6.5; assert.equal(M.kabarPagi(s), id); assert.equal(M.ringkas(s).di, null); const tugas = M.tugasKini(s, id).tugas; assert.notEqual(M.ringkas(s).tugas, tugas);
-      const a = structuredClone(s); a.hariIni.push(M.tandaTahu(id)); assert.equal(M.ringkas(a).tugas, tugas); assert.equal(M.kabarPagi(a), id, 'kabarnya masih bisa didengar'); a.hariIni.push(M.tandaDengar(id)); assert.equal(M.kabarPagi(a), null); assert.ok(!M.perluDiingatkan(a)); const b = structuredClone(s); b.hour = 9; assert.equal(M.ringkas(b).tugas, tugas); assert.equal(M.perluDiingatkan(b), id !== 'temanPertama');
+      const a = structuredClone(s); a.hariIni.push(M.tandaTahu(id)); assert.equal(M.ringkas(a).tugas, tugas); assert.equal(M.kabarPagi(a), id, 'kabarnya masih bisa didengar'); a.hariIni.push(M.tandaDengar(id)); assert.equal(M.kabarPagi(a), null); assert.ok(!M.perluDiingatkan(a)); const b = structuredClone(s); b.hour = 9; assert.equal(M.ringkas(b).tugas, M.tugasKini(b, id).tugas); assert.equal(M.perluDiingatkan(b), id !== 'temanPertama');
     } for (const [id, n] of [['turunBus', 'ojek'], ['pagiMbah', 'bangun'], ['markas', 'dipanggil']]) { const s = M.sampaiKe(id, n); s.hour = 6.5; assert.equal(M.kabarPagi(s), null, id); }
   });
 }
@@ -810,6 +810,18 @@ uji('side quest: ditolak muncul lagi dua hari kemudian, dan panggilannya berjara
 });
 uji('side quest: lama tidak ditemukan, orangnya pindah ke tempat yang lebih ramai', () => { const S = M.Sampingan, A = M.SampinganAturan, t = S.temuan('mancingRizky'), s = M.sampaiSampingan(t.id); A.harianSampingan(s); assert.equal(S.tempatTemuan(s, t), t.tempat[0]); s.day += 3; A.harianSampingan(s); assert.equal(S.tempatTemuan(s, t), t.tempat[1]); A.terimaTemuan(s, t); assert.equal(s.misi.mancingRizky, 'jalanDua'); });
 uji('side quest: menunggu misi utama yang membutuhkan orangnya atau sedang di dekatnya', () => { const S = M.Sampingan, A = M.SampinganAturan, t = S.temuan('mancingRizky'), s = M.sampaiSampingan(t.id); s.day = 3; s.misi = { temanPertama: 'rizky' }; delete s.tamat.temanPertama; assert.ok(!A.bolehTawar(s, t)); });
+uji('side quest: yang sedang diikuti menahan cerita, dan melacak ceritanya lagi melepasnya', () => {
+  const A = M.SampinganAturan, t = M.Sampingan.temuan('mancingRizky'), s = M.sampaiKe('utangPakRt', 'namaKedua'); s.hour = 9; s.hariIni = [M.tandaTahu('utangPakRt'), M.tandaDengar('utangPakRt')]; assert.equal(M.kini(s, 'tiba')?.id, 'utangPakRt');
+  A.terimaTemuan(s, t); s.lacak = t.id; assert.equal(M.menahan(s), t.id); assert.equal(M.kini(s, 'pandu')?.id, t.id); assert.notEqual(M.kini(s, 'tiba')?.id, 'utangPakRt'); const q = M.tugasKini(s, 'utangPakRt'); assert.equal(q.di, null); assert.ok(q.tugas.startsWith('Selesaikan dulu: ')); assert.ok(M.ringkas(s).di, 'side questnya tetap punya tujuan');
+  s.lacak = 'utangPakRt'; assert.equal(M.menahan(s), null); assert.notEqual(M.kini(s, 'pandu')?.id, t.id); assert.equal(M.kini(s, 'tiba')?.id, 'utangPakRt'); assert.ok(M.tugasKini(s, 'utangPakRt').di);
+});
+uji('side quest: tidak ditawarkan di tengah cerita, tetapi boleh saat sedang disuruh main', () => {
+  const A = M.SampinganAturan, t = M.Sampingan.temuan('mancingRizky'), coba = (n, h) => { const s = M.sampaiKe('utangBuTejo', n); s.hour = h; s.sampingan = M.sampaiSampingan(t.id).sampingan; return A.mendesak(s, { x: 1000, z: 1000 }); };
+  assert.ok(coba('rumahBuTejo', 10)); assert.ok(!coba('tungguMalam', 14));
+});
+uji('bantuan: kiriman punya waktu yang cukup, dan mengulang memotong upah', () => {
+  const A = B; let ada = 0; for (let b = 1; b < 60; b++) for (const k of A.jadwal(b, 14)) { if (k.kerja !== 'kirim') continue; ada++; const w = A.waktuKirim(k); assert.ok(w >= 50 && w < 260, `${w}`); assert.ok(A.upah(k, 1) <= A.upah(k, 0)); assert.ok(A.upah(k, 9) >= 100); } assert.ok(ada > 0, 'tidak ada kiriman yang diuji');
+});
 uji('side quest: tamat di semua jalur, lalu tidak muncul lagi', () => {
   const S = M.Sampingan, A = M.SampinganAturan; for (const [id, langkah, akhir] of [['mancingRizky', 'mancing', ['lepas', 'bawa']], ['barangHilang', 'cari', ['tunjuk', 'meja']]]) for (const jawab of akhir) for (const ke of S.temuan(id).tempat.keys()) {
     const t = S.temuan(id), s = M.sampaiSampingan(id); s.sampingan.ke[id] = ke; A.terimaTemuan(s, t); s.lacak = id; assert.ok(M.tugasKini(s, id).tugas); assert.ok(M.tugasKini(s, id).di);
