@@ -338,7 +338,7 @@ Di kampung ada 124 orang bernama, tetapi hanya sedikit yang di luar pada saat ya
 
 - **Batas:** paling banyak 12 warga biasa di luar rumah, dan paling banyak 8 di antaranya digambar di dekat kamera.
 - **Mulai dari 10,** yaitu tujuh warga lama ditambah tiga. Naik ke 12 hanya kalau pengukuran di HP mengizinkan. Pada pengukuran terakhir, HP Itel mencapai 36 gambar per detik.
-- **Tujuh warga lama selalu ikut dihitung.** Sisa tempatnya dipakai bergantian, dan giliran berbeda setiap hari.
+- **Warga lama boleh bergantian istirahat di rumah** kalau tempatnya penuh, supaya gamenya tidak berat (disetujui 31 Desember 2026). Yang sedang dipakai misi selalu di luar, dan giliran berbeda setiap hari.
 - Badan warga dibuat saat gilirannya, di dalam rumah atau jauh dari pandangan. Sesudah ia pulang, badannya dilepas.
 
 ## F. Rahasia yang harus dijaga
@@ -416,3 +416,31 @@ Keempatnya disetujui (31 Desember 2026):
 2. **Rumah kosongnya rumah 21,** dekat benteng. Letaknya menjelaskan kenapa tidak ada yang melihat benteng roboh.
 3. **Bu Tejo tetap terlihat dari awal,** tetapi hanya dikenal sebagai "Ibu tukang cuci" sampai misi 6 menuju rumahnya.
 4. **Keluarga Yohanes di rumah 36 merayakan Natal** di hari 5, dengan lampu kecil di teras dan tetangga yang datang. Tanpa misi dan tanpa mengubah cerita.
+
+---
+
+## Tambahan: Mbah tidur di mana
+
+**Status: disetujui, belum dikerjakan.** (31 Desember 2026)
+
+**Masalahnya:** rumah Mbah hanya punya satu tempat tidur, dan itu kasur Farel. Di game sekarang Mbah malah tidak pernah tidur. Mulai pukul 19.00 ia duduk di teras sampai pagi.
+
+**Keputusannya: Mbah punya kamar sendiri di belakang ruang tengah.**
+
+- **Pintunya** di dinding belakang, di antara TV dan meja makan. Celahnya cukup untuk pintu bertirai kain.
+- **Isinya** dipan kayu dengan kelambu, lemari kecil, sajadah, foto Mbahkung, dan lampu tidur.
+- **Dari luar,** bagian belakang rumah ditambah sekitar 2,5 m supaya cocok dengan ruangannya. Letak gudang hari 5 ikut digeser sedikit kalau terlalu dekat.
+- **Kasur Farel tidak berubah.**
+
+| Jam | Mbah |
+|---|---|
+| 19.00 | Duduk di teras kalau Farel masih di luar. Kalau Farel di rumah, ia di ruang tengah: melipat baju, atau menonton TV |
+| 20.30 | Membereskan dapur dan mematikan lampu teras |
+| 21.00 | Masuk kamar dan tidur. Tirainya ditutup, dan lampu tidurnya menyala redup |
+| 04.45 | Bangun, salat, lalu ke dapur |
+
+- **Kalau Farel belum pulang,** Mbah tidak tidur. Ia menunggu atau mencari Farel seperti aturan yang sekarang.
+- **Farel boleh mengintip** dan masuk pelan-pelan. Kalau berlari atau menyenggol benda, Mbah menggumam, "Kok belum tidur, Le?"
+- **Kalau Farel tidur lebih dulu,** Mbah menyelimutinya sebelum masuk kamar. Terlihat sebentar sebelum layar gelap, tidak setiap malam.
+
+**Dikerjakan** di gelombang 2, sebelum hari 5 dan 6 digabung, supaya letaknya pas dengan gudang.
