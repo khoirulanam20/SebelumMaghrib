@@ -85,6 +85,7 @@ export class Rig {
   /** Diisi saat naik sepeda: tangan dan kaki mengikuti setang dan pedal. */
   dudukan: Dudukan | null = null;
   protected dewasa = false; protected jari: Jari | null = null; /** Tokohnya jauh dari kamera. */ protected far = false; private mau = { L: { b: 'santai' as BentukTangan, k: 0 }, R: { b: 'santai' as BentukTangan, k: 0 } };
+  /** Gerakan adegan dipasang di atas pose frame ini. */ protected dilakonkan = false;
   protected stride = 1; protected armOut = 0;
   /** Putaran langkah: 1 = dua langkah. */
   private phase = 0.2; private blend = 0; private lean = 0;
@@ -170,7 +171,7 @@ export class Rig {
 
   /** Gerakan cutscene (lihat gerak.ts) di atas pose terakhir. Panggil setelah `update`. */
   lakon(a: Float32Array) {
-    const { j } = this, [l1, l2, tinggi] = (this.ruas ??= this.ukur()), k = clamp(a[N.jongkok], 0, 1.05), [px, py, pz] = [a[N.pinggul], a[N.pinggul + 1], a[N.pinggul + 2]], g = a[N.geser];
+    this.dilakonkan = true; const { j } = this, [l1, l2, tinggi] = (this.ruas ??= this.ukur()), k = clamp(a[N.jongkok], 0, 1.05), [px, py, pz] = [a[N.pinggul], a[N.pinggul + 1], a[N.pinggul + 2]], g = a[N.geser];
     j.pinggul.tambah(px, py, pz); j.dada.tambah(a[N.dada], a[N.dada + 1], a[N.dada + 2]); j.leher.tambah(a[N.leher], a[N.leher + 1], a[N.leher + 2]);
     // jongkok: lutut menekuk di atas telapak, tumit sedikit terangkat
     const d = clamp(a[N.duduk], 0, 1.03), pantat = 0.095, arahPaha = -1.95, tekuk = Math.acos(clamp((pantat - l1 * Math.cos(arahPaha) - tinggi) / l2, -1, 1));

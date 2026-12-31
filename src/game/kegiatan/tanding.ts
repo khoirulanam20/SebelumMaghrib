@@ -189,7 +189,7 @@ export function bertanding(d: Dunia, usai: (hasil?: string) => void, r?: Tim<Pem
     bebas: true,
     get bola() {
       const lewat = !r && tanpaGol > MACET && babak === 'main' && !ball.dikuasai;
-      return { boleh: babak === 'main', label: lewat ? 'Tahan: lewati pertandingan' : babak !== 'main' ? null : ball.dikuasai && (pernahPegang < 9 || (r && layar.sentuh)) ? 'Ketuk: oper. Tahan lalu lepas: tendang' : null };
+      return { boleh: babak === 'main', label: lewat ? 'Tahan: lewati pertandingan' : babak !== 'main' ? null : /* di HP tulisan ini tombolnya, jadi tidak pernah hilang selama main */ layar.sentuh || (ball.dikuasai && pernahPegang < 9) ? 'Ketuk: oper. Tahan lalu lepas: tendang' : null };
     },
     gol() {
       if (babak === 'bubar' || babak === 'gol') return; if (ball.jala < 0) return false;

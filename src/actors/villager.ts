@@ -235,7 +235,8 @@ export class Villager extends Rig {
   private tunggakan = 0;
   update(dt: number, pose: Pose, speed = 0) {
     // yang jauh dari kamera digerakkan lebih jarang; letak badannya tetap berpindah tiap frame
-    const r0 = this.root.position; dt += this.tunggakan; if (dt < hemat.jeda && Math.hypot(r0.x - hemat.mata.x, r0.z - hemat.mata.z) > hemat.jauh) { this.tunggakan = dt; return; } this.tunggakan = 0;
+    // letaknya dibaca di dunia, karena yang naik motor menempel di motornya. Yang sedang dipegang adegan tidak pernah dilewati: gerakan adegan ditambahkan di atas pose ini, jadi akan menumpuk
+    const r0 = this.root.matrixWorld.elements, tetap = this.dilakonkan; this.dilakonkan = false; dt += this.tunggakan; if (!tetap && dt < hemat.jeda && Math.hypot(r0[12] - hemat.mata.x, r0[14] - hemat.mata.z) > hemat.jauh) { this.tunggakan = dt; return; } this.tunggakan = 0;
     if (this.terduduk) { this.terduduk = false; this.turun = null; this.lamaSambung = LAMA_DUDUK; const e = this.body.matrixWorld.elements, p = this.root.position; this.sambungkan = Math.hypot(e[12] - p.x, e[13] - p.y, e[14] - p.z) < 1; /* kecuali sudah dipindah ke tempat lain */ } else this.lamaSambung = 0.22;
     if (this.jatuhU < 1) { this.jatuhU = Math.min(1, this.jatuhU + dt / LAMA_JATUH); this.jatuhT = this.jatuhU; pose = 'jatuh'; }
     this.move(dt, pose, speed); if (pose === 'diam' || pose === 'jalan' || pose === 'lari') this.pasangSikap(); this.tinggiLalu = this.root.position.y + this.body.position.y * this.root.scale.x; const { t } = this;
