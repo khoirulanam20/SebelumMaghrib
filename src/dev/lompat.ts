@@ -47,6 +47,7 @@ const JAM: Record<string, number> = { anakKota: 10, temanPertama: 9, markas: 9, 
 
 /** Selesaikan satu langkah misi seolah sudah dimainkan. */
 function lewati(s: GameState, id: string, h: Hasil) {
+  if (id === 'utangBuTejo') s.hour = Math.max(JAM[id], s.hour); // kalau masih subuh, jemurannya dianggap ditinggal semalam
   const l = langkah(s, id)!, o = l.tiba ?? Object.values(l.bicara ?? {})[0], uang = (n = 0) => void (s.money += n), permen = h.permen ?? 'tolak';
   if (o?.pilih) {
     const q = opsiTerbuka(s, o.pilih), [nama, x] = q.find(([n]) => n === (id === 'utangYanto' ? h.yanto : id === 'utangPakRt' ? h.rt : id === 'utangBuTejo' ? h.tejo : null)) || (permen === 'tolak' && q.find(([n]) => n === 'tolak')) || q[0];
