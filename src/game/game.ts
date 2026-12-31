@@ -464,7 +464,7 @@ export class Game implements Tuan {
       sepi: (q, r) => !berjalan(this.s).some((id) => { const { di } = tugasKini(this.s, id); return !!di && Math.hypot(di.x - q.x, di.z - q.z) < r; }), leluasa: (t) => this.leluasa(t) && !obrolan(this.s, t), sibuk: () => !!this.giat, main: (k, usai) => this.mainkan(k, usai), hentikan: () => this.tutupGiat(),
       penunjuk: (q) => { const n = this.npcs.find((n) => (n.sapa === 'ibu' || n.sapa === 'bapak') && !n.pergi && Math.hypot(n.x - q.x, n.z - q.z) < 2); return n ? { n, kunci: this.kunciWarga(n) } : null; },
       titik: (q) => void this.spots.push(Object.defineProperties({ ruang: null, misi: () => true } as unknown as Spot, Object.getOwnPropertyDescriptors(q))), nanti: (fn) => void this.nanti.push({ t: 0, fn }), bukaPintu: (i) => this.rumahHidup.buka(i), bayar: (n, rincian) => { this.earn(n, rincian); this.periksa(); },
-      antarPasar: () => this.hud.fade('Diantar Mas Yanto ke pasar...', () => { this.s.hour += 0.25; p.teleport(PLACES.halteKota.x, -5); this.input.yaw = 0; }),
+      antarPasar: (gelap) => this.hud.fade('Diantar Mas Yanto ke pasar...', () => { gelap(); this.s.hour += 0.25; p.teleport(PLACES.halteKota.x, -5); this.input.yaw = 0; }),
     });
   }
   private mainkan(buat: Buat, usai: (hasil?: string) => void) { if (this.giat) return; this.hud.prompt(null); this.mainan.berhenti(); this.giat = { id: '', k: buat(this.dunia, (h) => { this.tutupGiat(); usai(h); }) }; }

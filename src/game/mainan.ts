@@ -168,6 +168,11 @@ export class Mainan {
       return d < 0.05 && Math.abs(wrap(yaw - p.yaw)) < 0.06;
     };
   }
+  /** Sama, tetapi lewat titik-titik ini dulu supaya tidak tersangkut di tengah jalan. */
+  private memutar(lewat: P2[], ke: P2, yaw: number) {
+    const { p } = this, sisa = lewat.map((q) => ({ q, jalan: this.dekati(q, yaw) })), akhir = this.dekati(ke, yaw);
+    return (dt: number): boolean | null => { const k = sisa[0]; if (!k) return akhir(dt); if (Math.hypot(k.q.x - p.pos.x, k.q.z - p.pos.z) < 0.3) { sisa.shift(); return false; } return k.jalan(dt) === null ? null : false; };
+  }
   private gerakBaru(i: Input | null) { return !!i && (i.hit('maju') || i.hit('mundur') || i.hit('kiri') || i.hit('kanan') || i.hit('lompat')); }
 
   // ---------- bangku ----------
@@ -309,7 +314,8 @@ export class Mainan {
   isiEmber(di: P2, banyak: number, usai: (penuh: boolean) => void): boolean { const q = this.pompaDi(di); if (!q || q.dipakai || this.aktif) return false; this.memompa(q, { banyak, usai }); return true; }
   pompaDi(di: P2) { return this.pompa.find((q) => Math.hypot(q.x - di.x, q.z - di.z) < 1.5); }
   private memompa(q: Pompa, irama?: { banyak: number; usai: (penuh: boolean) => void }) {
-    const Z = -1.08, henti = diTapak(q, 0, Z), tuju = this.dekati(henti, q.rot), o = new THREE.Vector3(q.x, walkHeight(henti.x, henti.z), q.z);
+    const Z = -1.08, henti = diTapak(q, 0, Z), { u: pu, v: pv } = keTapak(q, this.p.pos.x, this.p.pos.z), sisi = (pu < 0 ? -1 : 1) * Math.max(1.15, Math.abs(pu)), tuju = this.memutar(pv > -0.75 ? [...(pv > -0.2 && Math.abs(pu) < 0.95 ? [diTapak(q, sisi, pv)] : []), diTapak(q, sisi, Z)] : [], henti, q.rot), // baknya di depan pompa, jadi dilewati dari samping
+      o = new THREE.Vector3(q.x, walkHeight(henti.x, henti.z), q.z);
     let tahap: 'dekat' | 'pompa' | 'lepas' = 'dekat', fase = 0, u = 0, ember = 0, tunggu = 0, kuat = 0, mau = false, lama = 0; q.dipakai = true;
     const diAtas = () => fase >= Math.PI - 0.01 && fase < Math.PI + 0.01, penuh = () => !!irama && ember >= irama.banyak;
     /** Satu langkah irama. Ditekan terlalu cepat atau terlambat: tuasnya turun tanpa banyak air. */

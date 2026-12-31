@@ -37,7 +37,7 @@ export interface TuanBantuan {
   /** Tokoh cerita sedang tidak dibutuhkan siapa pun. */ leluasa(t: 'Mbah' | 'Mas Yanto'): boolean;
   /** Ada kegiatan yang sedang berjalan. */ sibuk(): boolean; main(k: Buat, usai: (hasil?: string) => void): void; hentikan(): void;
   /** Warga yang bisa ditanyai jalan di dekat titik ini. */ penunjuk(q: P2): { n: Npc; kunci: string } | null;
-  titik(q: TitikBantuan): void; nanti(fn: () => void): void; bukaPintu(i: number): void; bayar(n: number, rincian?: string): void; /** Diantar Mas Yanto ke pasar. */ antarPasar(): void;
+  titik(q: TitikBantuan): void; nanti(fn: () => void): void; bukaPintu(i: number): void; bayar(n: number, rincian?: string): void; /** Diantar Mas Yanto ke pasar. */ antarPasar(/** Dijalankan saat layarnya gelap. */ gelap: () => void): void;
 }
 const jarak = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z), DEKAT = 80, LAPOR = 11, KOSONG = 21;
 /** Yang badannya sudah diatur bagian lain. Yang bukan ini berdiri di teras rumahnya selama ia butuh bantuan. */
@@ -96,7 +96,7 @@ const LIHAT: Record<string, [label: string, isi: string]> = {
 export class Bantuan {
   private tanda = new Map<string, Tanda>(); private aksi: (TitikBantuan | null)[] = Array(6).fill(null); private t = 0; private hari = -1; private panggil = new Set<string>(); private pintu: { i: number; di: P2 }[];
   private barang: THREE.Object3D | null = null; private punyaku = false; private tamuku = new Map<string, P2>(); private jejak: THREE.InstancedMesh | null = null; private penuh = new THREE.Group();
-  private ayam = -1; private pulangkan = -1; private bunyi = 0; private naik: (() => void) | null = null; private salahT = 0; private baru = true; /** Sedang memilih upah cuci motor. */ private memilih = false; private pilihT = 0;
+  private ayam = -1; /** Pekerjaan yang ayamnya sedang hilang. */ private ayamId = ''; private pulangkan = -1; private bunyi = 0; private naik: (() => void) | null = null; private salahT = 0; private baru = true; /** Sedang memilih upah cuci motor. */ private memilih = false; private pilihT = 0;
   constructor(private d: TuanBantuan) {
     const a = (i: number) => this.aksi[i];
     for (let i = 0; i < this.aksi.length; i++) d.titik({ use: () => a(i)?.use(), get x() { return a(i)?.x ?? 1e6; }, get z() { return a(i)?.z ?? 1e6; }, get r() { return a(i)?.r ?? 1; }, label: () => a(i)?.label() ?? null });
@@ -252,7 +252,7 @@ export class Bantuan {
   private boleh2() { return motorBebas(this.d.s) && this.d.sepi(asal({ siapa: 'Yanto' } as Tawaran), 4); }
   private upahMotor(n: Npc) {
     const { d } = this, k = d.s.bantuan.kini; if (!k) { this.memilih = false; return; } d.sorot('Mas Yanto', n);
-    d.hud.ask('Mas Yanto', KATA.motor.beres, [{ text: `Uang aja (${rupiah(upah(k))})`, run: () => { this.beres(); this.memilih = false; } }, { text: `Antar ke pasar (gratis, biasanya ${rupiah(PRICE.angkot)})`, run: () => { selesai(d.s); this.memilih = false; this.berdiriLagi(); d.antarPasar(); } }]);
+    d.hud.ask('Mas Yanto', KATA.motor.beres, [{ text: `Uang aja (${rupiah(upah(k))})`, run: () => { this.beres(); this.memilih = false; } }, { text: `Antar ke pasar (gratis, biasanya ${rupiah(PRICE.angkot)})`, run: () => { selesai(d.s); this.memilih = false; const naik = this.naik; this.naik = null; d.antarPasar(() => naik?.()); } }]);
   }
   /** Noda yang ditinggal di tengah jalan kembali seperti semula. */
   private bersihkanUlang() { for (const [, q] of this.tanda) if (q.lumpur) { this.buang(q); Object.assign(q, this.buat(q.t, q.di)); } }
@@ -261,11 +261,12 @@ export class Bantuan {
 
   // ---------- ayam hilang ----------
   private susunAyam() {
-    const { d } = this, k = d.s.bantuan.kini, c = d.chickens; if (this.pulangkan >= 0 && !c.digendong(this.pulangkan) && !d.terlihat(c.di(this.pulangkan)) && c.titipkan(this.pulangkan, null, true)) this.pulangkan = -1;
-    if (k?.kerja !== 'ayam') { if (this.ayam >= 0 && !c.digendong(this.ayam)) { this.pulangkan = this.ayam; this.ayam = -1; } if (this.jejak && !(this.jejak.userData.di as P2[]).some((q) => d.terlihat(q))) { this.jejak.removeFromParent(); this.jejak.geometry.dispose(); (this.jejak.material as THREE.Material).dispose(); this.jejak.dispose(); this.jejak = null; } return; }
-    const ke = tempatAyam(k); if (this.ayam < 0) { const i = c.terdekat(asal(k)); if (c.titipkan(i, ke, true)) { this.ayam = i; if (this.pulangkan === i) this.pulangkan = -1; } }
-    if (!this.jejak) { const r = rutePindah(this.tanda.get(k.id)?.di ?? asal(k), ke, (p) => resolveCircle(p, 0.3)).filter((_, i) => i > 2 && i % 4 === 0); r.push(ke); this.jejak = bulu(r, 3); this.jejak.userData.di = r; d.scene.add(this.jejak); }
-    k.langkah = this.ayam >= 0 && c.digendong(this.ayam) ? 1 : 0;
+    // ayamnya sudah hilang sejak tawarannya terbuka: sesudah diterima, tempat sembunyinya bisa terus terlihat sepanjang jalan ke sana
+    const { d } = this, kini = d.s.bantuan.kini, k = kini?.kerja === 'ayam' ? kini : this.terbuka.find((q) => q.tawaran.kerja === 'ayam')?.tawaran, c = d.chickens; if (this.pulangkan >= 0 && !c.digendong(this.pulangkan) && !d.terlihat(c.di(this.pulangkan)) && c.titipkan(this.pulangkan, null, true)) this.pulangkan = -1;
+    if (this.ayam >= 0 && this.ayamId !== k?.id && !c.digendong(this.ayam)) { this.pulangkan = this.ayam; this.ayam = -1; } if (k !== kini || !k) { if (this.jejak && !(this.jejak.userData.di as P2[]).some((q) => d.terlihat(q))) { this.jejak.removeFromParent(); this.jejak.geometry.dispose(); (this.jejak.material as THREE.Material).dispose(); this.jejak.dispose(); this.jejak = null; } if (!k) return; }
+    const ke = tempatAyam(k); if (this.ayam < 0) { const i = c.terdekat(asal(k)); if (c.titipkan(i, ke, true)) { this.ayam = i; this.ayamId = k.id; if (this.pulangkan === i) this.pulangkan = -1; } }
+    if (!kini || k !== kini) return; if (!this.jejak) { const r = rutePindah(this.tanda.get(k.id)?.di ?? asal(k), ke, (p) => resolveCircle(p, 0.3)).filter((_, i) => i > 2 && i % 4 === 0); r.push(ke); this.jejak = bulu(r, 3); this.jejak.userData.di = r; d.scene.add(this.jejak); }
+    kini.langkah = this.ayam >= 0 && c.digendong(this.ayam) ? 1 : 0;
   }
   /** Tombol di gendongan: menyerahkan ayam yang dicari kepada pemiliknya. */
   serahAyam(i: number): { label: string; hasil: string } | null {

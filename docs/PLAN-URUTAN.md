@@ -17,12 +17,12 @@ Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan 
 
 ## Tiga putaran (disetujui 31 Desember 2026)
 
-Isi gelombang 2 dan 3 dibagi ulang supaya tidak ada yang menunggu. Setiap putaran digabung, diuji, lalu berhenti sampai pemilik bilang lanjut. **Putaran 1 selesai. Putaran 2: gudang dan kamar Mbah, Mas Yanto, Pak RT, dan perbaikan badan selesai; ayam dan kerja kecil masih dikerjakan.**
+Isi gelombang 2 dan 3 dibagi ulang supaya tidak ada yang menunggu. Setiap putaran digabung, diuji, lalu berhenti sampai pemilik bilang lanjut. **Putaran 1 dan 2 selesai. Putaran 3 menunggu aba-aba.**
 
 | Putaran | Dikerjakan bersamaan |
 |---|---|
 | **1 (selesai)** | Fondasi hari 5 dan 6, rekaman suaranya, main bola kapan saja, serta chiki, tazos, dan layangan |
-| **2 (sedang jalan)** | Gudang, belajar sepeda, dan kamar Mbah; Mas Yanto; Pak RT; ayam dan kerja kecil; badan, ketiak, baju, dan tangan berjari ([PLAN-POLES.md](PLAN-POLES.md) tahap 1) |
+| **2 (selesai)** | Gudang, belajar sepeda, dan kamar Mbah; Mas Yanto; Pak RT; ayam dan kerja kecil; badan, ketiak, baju, dan tangan berjari ([PLAN-POLES.md](PLAN-POLES.md) tahap 1) |
 | **3** | Keranjang, boncengan, dan bengkel; sisa warga; cara menemukan side quest; tutorial hari 1 dan 2 |
 
 ## Gelombang 2: cerita hari 5 dan 6
