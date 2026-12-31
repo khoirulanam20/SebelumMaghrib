@@ -183,7 +183,7 @@ export const MISI: Record<string, Misi> = {
       bukuTerakhir: { sampai: TUTUP, tugas: () => 'Temui Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', letak: TANPA_RANGGA, tiba: { r: 7, adegan: 'namaTerakhir', tunggu: 'Mbah', kata: [] } },
       rumahBuTejo: { sampai: KESOREAN, tugas: () => 'Pergi ke rumah Bu Tejo di gang tembus', di: () => DEPAN_TEJO, letak: TANPA_RANGGA, ingat: DI_MEJA, tiba: { r: 2.4, adegan: 'ketukPintu', kata: [] } },
       // ditinggal sampai besok: paginya sudah dijemur lagi
-      jemuran: { sampai: [17.5, 'Sudah terlalu gelap.'], tugas: () => 'Selamatkan jemurannya', di: () => dt(1, 8), letak: TANPA_RANGGA, warga: BU_TEJO(DALAM), ingat: DI_MEJA, kegiatan: { nama: 'pungutJemuran', r: 15 }, mundur: { kalau: (s) => s.hour < 7, ke: 'rumahBuTejo' } },
+      jemuran: { sampai: [18, 'Sudah terlalu gelap.'], tugas: () => 'Selamatkan jemurannya', di: () => dt(1, 8), letak: TANPA_RANGGA, warga: BU_TEJO(DALAM), ingat: DI_MEJA, kegiatan: { nama: 'pungutJemuran', r: 15 }, mundur: { kalau: (s) => s.hour < 7, ke: 'rumahBuTejo' } },
       limaBelasRibu: {
         tugas: () => 'Bicara dengan Bu Tejo', di: () => DEPAN_TEJO, letak: TANPA_RANGGA, warga: BU_TEJO(DALAM),
         tiba: { r: Infinity, adegan: (s) => (s.pilih['utangBuTejo.jemuran'] === 'dibantu' ? 'limaBelasRibuDibantu' : 'limaBelasRibu'), kata: [], pilih: { tanya: ['Farel', 'Aku bilang apa, ya?'], opsi: { kelonggaran: { teks: 'Minta kelonggaran ke Mbah', bobot: 7 }, lunas: { teks: 'Tulis sudah lunas' }, tagih: { teks: 'Harus dibayar sekarang', bobot: -5 } } } },

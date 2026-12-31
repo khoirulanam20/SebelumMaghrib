@@ -50,6 +50,7 @@ import { BAB, MISI, TOKOH, awalCerita, babKini, belumBeres, berjalan, kabarPagi,
 import { RumahTejo, type AcaraTejo } from './rumahTejo';
 import { SAPAAN_TEJO, potongSaku, tutupBuku } from './bukuTejo';
 import { malamBuTejo } from './malamHari7';
+import { taruhIkan } from './lakonHari7';
 import { H as RUMAH_TEJO, IKAN as IKAN_TEJO, TANDA_IKAN, dt as diTejo } from './tejoAturan';
 import { bukuDibawa, gudangTerkunci, hasilMarkas, hasilYanto, mbahDiGudang, ojekLibur, suasanaNatal } from './cerita';
 import { BACA, Catatan, DENGAR, MEJA_CATATAN, PAMIT, TUNGGU_KABAR } from './kabarPagi';
@@ -289,7 +290,7 @@ export class Game implements Tuan {
     const s = this.s, h = this.hud, add = (p: P2, r: number, label: () => string | null, use: () => void, ruang: NamaRuang | null = null) => this.spots.push({ ...p, r, label, use, ruang });
     /** Titik bicara yang ikut ke mana pun tokohnya pindah, dan hilang kalau orangnya sudah pulang. */
     const orang = (t: Tokoh, r: number, label: () => string | null, biasa: () => void) => {
-      const n = this.tokoh[t]; this.spots.push({ get x() { return n.bicara?.x ?? n.x; }, get z() { return n.bicara?.z ?? n.z; }, r, ruang: null, misi: () => !!obrolan(s, t), label: () => (n.pergi || this.pandu?.p.siapa === t || (this.sapaan.punya(n) && !obrolan(s, t)) ? null : label()), use: () => this.ngobrol(t, biasa) });
+      const n = this.tokoh[t]; this.spots.push({ get x() { return n.bicara?.x ?? n.x; }, get z() { return n.bicara?.z ?? n.z; }, r, ruang: null, misi: () => !!obrolan(s, t), label: () => (n.pergi || this.pandu?.p.siapa === t || (this.sapaan.punya(n) && !obrolan(s, t)) ? null : t === 'Dafa' && sedang(s, 'utangBuTejo', 'tungguMalam') ? 'Tanya Rangga di mana' : label()), use: () => this.ngobrol(t, biasa) });
     };
     const geng = () => hasilMarkas(s);
     orang('Mbah', 2.6, () => obrolan(s, 'Mbah')?.o.label ?? (this.warungBuka ? 'Jajan di warung' : 'Ngobrol sama Mbah'), () => (this.warungBuka ? this.warung() : this.pamit()));
@@ -310,7 +311,7 @@ export class Game implements Tuan {
     orang('Mas Yanto', 2.2, () => (this.ojek?.pergi ? null : menyapa('Mas Yanto')()), () => (hasilYanto(s) === 'malu' ? this.sapaan.mulai({ 'Mas Yanto': this.tokoh['Mas Yanto'] }, YANTO_KESAL) : sapa('Mas Yanto', 'Ojek, ojek! Eh, Farel!')));
     orang('Pak RT', 2, menyapa('Pak RT'), () => { tindakan(s, 'sapa'); sapa('Pak RT', s.hour >= JAM.khawatir && !berizin(s) ? 'Belum pulang juga? Mbahmu nyariin dari tadi.' : sikapPakRt(s) === 'geng' ? 'Hm. Mau ke mana kamu?' : s.hour < 11 ? 'Pagi, Farel! Rajin sekali.' : 'Eh, Farel! Main ke mana hari ini?'); });
     const ibu = () => this.tokoh['Bu Tejo'], tempatIbu = PLACES.rumah; this.spots.push({ get x() { return (ibu() ?? tempatIbu).x; }, get z() { return (ibu() ?? tempatIbu).z; }, r: 2.4, ruang: null, label: () => (ibu() && sedang(s, 'utangBuTejo', 'tungguMalam') && !this.sapaan.punya(ibu()) ? 'Sapa Bu Tejo' : null), use: () => this.sapaan.mulai({ 'Bu Tejo': ibu() }, SAPAAN_TEJO) });
-    add(diTejo(IKAN_TEJO.u, IKAN_TEJO.v + 0.9), 1.2, () => (sedang(s, 'utangBuTejo', 'tungguMalam') && s.ikan && !s.hariIni.includes(TANDA_IKAN) ? 'Taruh ikan di teras' : null), () => { s.ikan = s.ikan.slice(0, -1); sekaliSehari(s, TANDA_IKAN, 1); this.senangkan('berbagi'); sfx.blip(); });
+    add(diTejo(IKAN_TEJO.u, IKAN_TEJO.v + 1), 1.1, () => (sedang(s, 'utangBuTejo', 'tungguMalam') && s.ikan && !s.hariIni.includes(TANDA_IKAN) ? 'Taruh ikan di teras' : null), () => { const taruh = () => { if (s.hariIni.includes(TANDA_IKAN)) return; s.ikan = s.ikan.slice(0, -1); sekaliSehari(s, TANDA_IKAN, 1); this.senangkan('berbagi'); sfx.blip(); }; this.sutradara.mulai(taruhIkan(taruh), taruh); });
     add(TAMU, 2.4, () => this.tamuNatal.label(), () => this.tamuNatal.ucapkan());
     const adaLawan = () => (['Rizky', 'Nabila'] as const).some((t) => { const n = this.tokoh[t]; return !n.pergi && Math.hypot(n.x - PLACES.kelereng.x, n.z - PLACES.kelereng.z) < 5; });
     add(PLACES.kelereng, 2, () => ('temanPertama' in s.tamat && adaLawan() ? `Main kelereng (pasang ${TARUHAN})` : null), () => {
@@ -391,7 +392,7 @@ export class Game implements Tuan {
   private ngobrol(t: Tokoh, biasa: () => void) {
     const s = this.s, h = this.hud, ada = obrolan(s, t);
     if (ada) return this.jalankan(ada.id, ada.o);
-    const ingat = pengingat(s, t); if (ingat) return h.say(ingat);
+    const ingat = pengingat(s, t); if (ingat && !(t === 'Mbah' && s.misi.utangBuTejo && (!this.warungBuka || !sekaliSehari(s, 'bukuNanti', 0)))) return h.say(ingat); // sekali saja, supaya warungnya tetap bisa dipakai jajan
     const id = tawaran(s, t); if (!id) return biasa();
     const m = MISI[id].tawaran!;
     h.ask(t, m.kata, [{ text: m.terima, run: () => this.periksa(mulai(s, id)) }, { text: 'Nanti ya' }]);

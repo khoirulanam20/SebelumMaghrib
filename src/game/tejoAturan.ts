@@ -13,7 +13,7 @@ export const DALAM: Tempat = { ...dt(-0.08, 0.5), yaw: H.rot }, TERAS: Tempat = 
 export const TALI = { u0: 1.45, u1: 6.45, v: 6.9, y: 1.74 }, EMBER = { u: 1.45, v: 2.92, y: 0.3 };
 export const SANDAL = { farel: { u: 0.32, v: 4.08 }, rangga: { u: -0.16, v: 4.12 } };
 /** Ikan yang ditinggalkan Farel di tepi teras, dan tandanya di `s.hariIni`. */
-export const IKAN = { u: -0.75, v: 3.12 }, TANDA_IKAN = 'ikanTeras';
+export const IKAN = { u: 2.12, v: 3.06 }, TANDA_IKAN = 'ikanTeras';
 /** Rangga pulang membawa air: tempat berhentinya, dan perginya. */
 export const RANGGA_LIHAT: Tempat = hadap(dt(-4.8, 10.9), dt(0, 3.5)), RANGGA_PERGI = dt(-6.7, 17);
 export type NamaKain = 'kaosBola' | 'sarung' | 'handuk' | 'kemeja' | 'celana' | 'batik' | 'daster' | 'kaosKecil';

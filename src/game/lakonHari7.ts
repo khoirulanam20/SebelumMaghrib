@@ -3,7 +3,7 @@ import { WARGA } from '../actors/warga';
 import type { Tempat } from './tokoh';
 import { BUKU } from './lakonHari2';
 import type { Babak, Isyarat, Kamera, Lakon, P3 } from './sutradara';
-import { DALAM, H, RANGGA_LIHAT, RANGGA_PERGI, SANDAL, TERAS, dt } from './tejoAturan';
+import { DALAM, H, IKAN, RANGGA_LIHAT, RANGGA_PERGI, SANDAL, TERAS, dt } from './tejoAturan';
 
 // Hari 7: nama terakhir di buku utang, jemuran yang terbang, lima belas ribu, dan sandal di undakan. Makan malamnya di malamHari7.ts.
 
@@ -38,7 +38,7 @@ const pamit = (): Babak[] => [
   { lama: 2.3, kamera: { dari: t3(-3.2, 1.15, 8.4), ke: t3(-3.3, 1.15, 8.6), lihat: t3(-4.8, 0.72, 10.9), fov: 44, lama: 3 }, isyarat: [{ siapa: 'Rangga Jeriken', bawaKiri: 'jeriken', klip: 'jinjing', mood: 'kaget', lihat: 'Farel' }] },
   { lama: 3.6, kamera: { dari: t3(-5.8, 1.62, 13.6), ke: t3(-5.7, 1.6, 13.3), lihat: t3(-2.2, 0.95, 6.5), fov: 40, lama: 4 },
     isyarat: [{ siapa: 'Rangga Jeriken', bawaKiri: 'jeriken', klip: 'jinjing', mood: 'kaget', lihat: 'Farel' }, { siapa: 'Farel', klip: null, lihat: t3(SANDAL.rangga.u, 0.05, SANDAL.rangga.v) }, { t: 1.5, siapa: 'Rangga Jeriken', klip: 'merendah' }, { t: 2.4, siapa: 'Rangga Jeriken', mood: 'malu', lihat: t3(0, 1.1, 1.3) }] },
-  { lama: 3.4, acara: [[0, 'tejoRanggaPergi'], [0.6, 'tejoSandalKiri']], kamera: { dari: t3(3.3, 1.45, 8.7), ke: t3(3.2, 1.5, 9.1), lihat: t3(-0.1, 0.85, 4.2), lihatKe: t3(-0.7, 0.85, 5.6), fov: 42, lama: 3.4 },
+  { lama: 3.4, acara: [[0, 'tejoRanggaPergi'], [0.6, 'tejoSandalKiri']], kamera: { dari: t3(3.1, 1.4, 6.2), ke: t3(3.3, 1.45, 6.4), lihat: t3(-0.1, 0.85, 4.2), lihatKe: t3(-0.7, 0.85, 5.6), fov: 42, lama: 3.4 },
     isyarat: [{ siapa: 'Farel', klip: 'pakaiSandal', mood: 'biasa' }, { t: 1, siapa: 'Farel', bawaKiri: null, klip: null, lihat: null, ke: dt(-1, 6.3), laju: 1.4, hadap: dt(-6, 6.9) }] },
 ];
 const CABANG: Record<string, Babak[]> = {
@@ -77,6 +77,12 @@ const DUDUK: Babak[] = [
 const DI_RUMAH = { farel: { hadap: dt(0, 1.5), diam: true }, tamu: { 'Rangga Jeriken': { look: { ...WARGA.rangga, nyeker: true }, di: RANGGA_PERGI, yaw: H.rot + Math.PI } }, tinggal: ['Bu Tejo'], cabang: CABANG } satisfies Omit<Lakon, 'babak' | 'pemeran'>;
 const TERIMA_KASIH: Partial<Babak> = { siapa: 'Bu Tejo', teks: 'Jemurannya... makasih ya, Nak.', jeda: 0.3 };
 
+/** Farel meninggalkan ikan di tepi teras. `taruh` = ikannya sudah lepas dari tangannya. */
+export const taruhIkan = (taruh: () => void): Lakon => ({
+  farel: { di: dt(IKAN.u, IKAN.v + 0.72), hadap: dt(IKAN.u, IKAN.v) }, pemeran: {},
+  babak: [{ lama: 2.5, benda: [[1.1, taruh]], kamera: { dari: t3(IKAN.u - 1.5, 1.15, IKAN.v + 1.7), ke: t3(IKAN.u - 1.4, 1.1, IKAN.v + 1.55), lihat: t3(IKAN.u, 0.55, IKAN.v + 0.35), fov: 42, lama: 3 },
+    isyarat: [{ t: 0.3, siapa: 'Farel', klip: 'merendah', lihat: t3(IKAN.u, 0.32, IKAN.v), raih: () => t3(IKAN.u, 0.4, IKAN.v + 0.05) }, { t: 1.5, siapa: 'Farel', raih: null, klip: null }] }],
+});
 export const HARI7: Record<string, Lakon> = {
   /** A. Nama terakhir: Mbah lebih lama diam dari biasanya. */
   namaTerakhir: {
@@ -85,7 +91,7 @@ export const HARI7: Record<string, Lakon> = {
       { lama: 3.6, acara: [[0, 'bukuBuka']], kamera: { dari: w3(-0.75, 1.85, -0.55), ke: w3(-0.55, 1.8, -0.5), lihat: w3(0.66, 1.2, 1.1), fov: 46, lama: 9 }, isyarat: [{ t: 1.4, siapa: 'Farel', lihat: 'Mbah' }, { t: 2.6, siapa: 'Mbah', mood: 'sedih' }] },
       { siapa: 'Mbah', teks: 'Yang terakhir... Bu Tejo. Lima belas ribu.', jeda: 0.3, kamera: { dari: w3(0.18, 1.5, 2.25), ke: w3(0.24, 1.48, 2.1), lihat: w3(0.64, 1.38, 0.5), fov: 36, lama: 5 }, isyarat: [{ t: 2.4, siapa: 'Farel', lihat: DI_BUKU }] },
       { lama: 3.5, kamera: { dari: w3(1.0, 1.62, 0.5), ke: w3(0.94, 1.54, 0.56), lihat: DI_BUKU, fov: 34, fovKe: 31, lama: 4 }, isyarat: [{ siapa: 'Mbah', raih: tutup, lihat: DI_BUKU }] },
-      { siapa: 'Mbah', teks: 'Rumahnya di gang tembus. Kamu lihat dulu orangnya, baru bukunya.', jeda: 0.5, acara: [[0, 'bukuHilang']], kamera: { dari: w3(-0.75, 2.05, 2.05), ke: w3(-0.65, 1.95, 2.0), lihat: w3(0.68, 1.24, 1.0), fov: 42, lama: 6 },
+      { siapa: 'Mbah', teks: 'Rumahnya di gang tembus. Kamu lihat dulu orangnya, baru bukunya.', jeda: 0.5, acara: [[0, 'bukuHilang']], kamera: { dari: w3(-0.75, 2.05, 2.05), ke: w3(-0.65, 1.95, 2.0), lihat: w3(0.72, 1.2, 1.14), fov: 47, lama: 6 },
         isyarat: [{ siapa: 'Mbah', raih: null, bawa: 'bukuUtang', klip: 'beri', lihat: 'Farel', mood: 'biasa' }, { siapa: 'Farel', lihat: 'Mbah' }, { t: 0.4, siapa: 'Farel', klip: 'terima', sambut: { dari: 'Mbah', sisi: 'R' } }, { t: 1, siapa: 'Farel', bawa: 'bukuUtang' }, { t: 1.01, siapa: 'Mbah', bawa: null }, { t: 1.4, siapa: ['Mbah', 'Farel'], klip: null }] },
       { lama: 2.4, kamera: { dari: w3(2.3, 1.55, 2.5), ke: w3(4.2, 1.8, 6.2), lihat: w3(0.9, 1, 1.7), lihatKe: w3(1.9, 1, 2.9), fov: 44, lama: 2.6 },
         isyarat: [{ siapa: 'Farel', klip: 'angguk' }, { t: 0.7, siapa: 'Farel', bawa: null }, { t: 1.1, siapa: 'Farel', hadap: dw(2.9, 5), lihat: LUAR }, { t: 1.2, siapa: 'Mbah', lihat: 'Farel' }] },
@@ -95,7 +101,7 @@ export const HARI7: Record<string, Lakon> = {
   ketukPintu: {
     farel: { di: LEPAS, hadap: dt(0.1, 1) }, pemeran: {},
     babak: [
-      { lama: 3.1, acara: [[1.7, 'tejoLepasSandal']], kamera: { dari: t3(2.1, 1.5, 7.2), ke: t3(1.8, 1.45, 6.6), lihat: t3(0, 1, 2.6), fov: 44, lama: 5 }, isyarat: [{ t: 1.2, siapa: 'Farel', klip: 'pakaiSandal' }, { t: 2, siapa: 'Farel', ke: dt(-0.1, 1.86), laju: 1.5, hadap: dt(-0.1, 0) }] },
+      { lama: 3.1, acara: [[1.7, 'tejoLepasSandal']], kamera: { dari: t3(1.75, 1.45, 6.25), ke: t3(1.5, 1.42, 5.75), lihat: t3(0, 0.95, 2.6), fov: 50, lama: 5 }, isyarat: [{ t: 1.2, siapa: 'Farel', klip: 'pakaiSandal' }, { t: 2, siapa: 'Farel', ke: dt(-0.1, 1.86), laju: 1.5, hadap: dt(-0.1, 0) }] },
       { lama: 3.3, acara: [[0.82, 'tejoKetuk'], [1.1, 'tejoKetuk'], [1.38, 'tejoKetuk']], kamera: { dari: t3(1.35, 1.35, 3.6), ke: t3(1.25, 1.33, 3.45), lihat: t3(-0.1, 1.12, 1.75), fov: 40, lama: 4 }, isyarat: [{ t: 0.4, siapa: 'Farel', klip: 'ketuk' }, { t: 2.1, siapa: 'Farel', klip: 'intip' }, { t: 2.9, siapa: 'Farel', klip: null }] },
       { lama: 3.4, acara: [[0.5, 'tejoAngin'], [2.6, 'tejoSandalKiri']], kamera: { dari: t3(3.3, 1.35, 11.6), ke: t3(3.2, 1.45, 11.9), lihat: t3(3.7, 1.45, 6.9), fov: 50, lama: 4 }, isyarat: [{ siapa: 'Farel', ke: LEPAS, laju: 1.7, hadap: dt(3.5, 8) }] },
       { lama: 1.7, kamera: { dari: t3(1.5, 1.2, 6.3), ke: t3(1.6, 1.25, 6.6), lihat: 'Farel', naik: -0.12, fov: 40, lama: 2 }, isyarat: [{ siapa: 'Farel', klip: 'kaget', mood: 'kaget', hadap: dt(2.5, 8), lihat: t3(3, 1.4, 8) }] },

@@ -52,7 +52,7 @@ export const pungutJemuran: Buat = (d, usai) => {
       if (habis) return; t += dt; bungkuk = Math.max(0, bungkuk - dt); if (Math.hypot(p.pos.x - Y.x, p.pos.z - Y.z) > PERGI) { habis = true; return d.batal(); }
       if (muka >= 0) { muka += dt; if (muka > TUTUP_MATA) singkir(); } const g = muka > 0.95 ? 0.6 : 0; if (gelap !== g) { gelap += Math.sign(g - gelap) * Math.min(Math.abs(g - gelap), dt * 3); hud.redup(gelap || null); } p.batasLaju = muka > 0.95 ? 1.1 : Infinity;
       diEmber = Math.hypot(p.pos.x - E.x, p.pos.z - E.z) < JANGKAU; dekat = muka < 0 && !p.riding ? r.dekat(p.pos) : null; membantu(dt);
-      if (r.dibawa('ember') === r.helai.length && bungkuk <= 0 && r.helai.every((h) => h.u >= 1) && (!bu || bu.tahap === 'tunggu')) selesai();
+      if (r.helai.length && r.dibawa('ember') === r.helai.length && bungkuk <= 0 && r.helai.every((h) => h.u >= 1) && (!bu || bu.tahap === 'tunggu')) selesai();
     },
     akhir(dt) {
       const n = r.dibawa('farel'), s = Math.sin(p.yaw), z = Math.cos(p.yaw); w += (+(n > 0) - w) * Math.min(1, dt * 9); v.set(p.pos.x + s * 0.25, p.pos.y + 0.5 + Math.sin(t * 9) * 0.008 * Math.min(1, p.speed), p.pos.z + z * 0.25);
