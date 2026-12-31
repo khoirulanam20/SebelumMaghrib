@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 426 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 435 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,9 +10,9 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 95 | 3.846 |
+| Farel | 97 | 3.912 |
 | Mbah | 57 | 3.253 |
-| Rangga | 50 | 2.529 |
+| Rangga | 57 | 2.868 |
 | Rizky | 33 | 1.559 |
 | Nabila | 31 | 1.602 |
 | Dafa | 34 | 1.729 |
@@ -21,7 +21,7 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
 | Pemeran tambahan | 74 | 3.685 |
-| **Total** | **426** | **21.047** |
+| **Total** | **435** | **21.452** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -59,6 +59,8 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_02_02` | [embarrassed] Aduh... sandalku! | Sandalnya terbang saat menendang |
 | `farel_02_03` | [quietly] Makasih, ya. Namaku Farel. | Setelah dibela Rangga |
 | `farel_02_04` | [shyly] Kata Pak RT, ada yang main bola. | Berjalan ke lapangan |
+| `farel_02_05` | [embarrassed] Tapi tendanganku jelek. | Diajak main Rangga |
+| `farel_02_06` | [excited, shouting] Gol! Gol! | Mencetak gol |
 
 ### Misi 3: Pagi di Rumah Mbah
 
@@ -335,6 +337,13 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 | `rangga_02_01` | [angry] Yang ketawa lagi, lawan aku. Dia bareng aku. | Membela Farel |
 | `rangga_02_02` | [laughs] Tendanganmu jelek. Tapi sandalmu jago terbang. | Setelah anak lain diam |
 | `rangga_02_03` | [confident] Aku Rangga. Kalau ada yang ganggu, bilang aja namaku. | Berkenalan |
+| `rangga_02_04` | [confident] Sekarang main beneran. Kamu satu tim sama aku. | Mengajak Farel main |
+| `rangga_02_05` | [calling out] Makanya latihan. Bawa bolanya ke sini! | Latihan menggiring |
+| `rangga_02_06` | [calling out] Pelan aja. Kalau lari, bolanya gampang lepas. | Latihan menggiring |
+| `rangga_02_07` | [happy] Nah, gitu. Sekali lagi! | Latihan mengoper |
+| `rangga_02_08` | [shouting] Tuh, gawangnya kosong. Tendang yang kencang! | Latihan menendang |
+| `rangga_02_09` | [laughing, shouting] Pegangin sandalmu! | Farel bersiap menendang |
+| `rangga_02_10` | [friendly] Besok main lagi. Pakai sepatu, ya. | Selesai main bola |
 
 ### Misi 5: Markas Pos Ronda
 

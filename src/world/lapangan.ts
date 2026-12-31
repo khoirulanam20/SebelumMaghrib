@@ -48,14 +48,22 @@ function garisKapur() {
   });
 }
 
+/** Ukuran gawang: `lebar` = dari tengah ke tiang, `dalam` = ujung bawah jaringnya di belakang garis. */
+export const GAWANG = { lebar: 2.6, tinggi: 2.2, dalam: 1.25 };
+/** Jaring yang sedang bergoyang karena kena bola. */
+let goyang: { s: number; y: number; w: number; keras: number; t: number } | null = null;
+/** Bola mengenai jaring gawang `s` di tinggi `y` dan `w` meter dari tengahnya. `keras` negatif = dari luar. */
+export const guncangJaring = (s: number, y: number, w: number, keras: number) => { goyang = { s, y, w, keras: Math.max(-6, Math.min(16, keras)), t: 0 }; };
 /** Gawang bambu: dua tiang beruas, palang yang diikat tali, penyangga belakang, dan jaring yang kendur. */
 function gawang(b: Builder, s: number, jaring: number[], uv: number[]) {
-  const bambu = 0xb79a4e, buku = 0x8d7436, gx = F.x + s * F.hw, H = 2.2, dalam = 1.25;
+  const bambu = 0xb79a4e, buku = 0x8d7436, gx = F.x + s * F.hw, H = GAWANG.tinggi, dalam = GAWANG.dalam;
   for (const q of [-2.6, 2.6]) {
     const z = F.z + q; b.cyl(0.07, 0.06, H + 0.16, gx, 0, z, bambu, 9); for (let y = 0.3; y < H; y += 0.42) b.cyl(0.076, 0.076, 0.03, gx, y, z, buku, 9);
     batang(b, [gx, H - 0.05, z], [gx + s * dalam, 0, z + Math.sign(q) * 0.1], 0.035, bambu); b.box(0.17, 0.12, 0.17, gx, H - 0.1, z, 0x6e5a3c);
     b.at(gx, 0, z, 0, () => b.collide(0.2, 0.2, 0, 0, H));
   }
+  // jaringnya miring: di dalam gawang, badan sudah tertahan sebelum sampai ke ujung bawahnya
+  for (const [w, d, u, v] of [[dalam - 0.8 + 0.04, 5.3, (dalam + 0.84) / 2, 0], [dalam, 0.1, dalam / 2, -2.65], [dalam, 0.1, dalam / 2, 2.65]]) b.at(gx + s * u, 0, F.z + v, 0, () => b.collide(w, d, 0, 0, 1.6, 0, undefined, true));
   batang(b, [gx, H - 0.02, F.z - 2.85], [gx, H + 0.02, F.z + 2.85], 0.055, bambu, 9); for (let q = -2.3; q < 2.5; q += 0.46) batang(b, [gx, H, F.z + q], [gx, H, F.z + q + 0.03], 0.062, buku, 9);
   batang(b, [gx + s * dalam, 0.05, F.z - 2.75], [gx + s * dalam, 0.05, F.z + 2.75], 0.03, bambu);
   // jaring: turun miring dari palang ke belakang, melendut di tengah; kedua sampingnya segitiga
@@ -94,7 +102,16 @@ function dipan(b: Builder, x: number, z: number, rot: number, w = 1.8) {
 /** Lapangan kampung: tempat main bola, ayunan ban di pohon mangga, dan main kelereng. */
 export function lapangan(b: Builder, scene: THREE.Scene) {
   const pos: number[] = [], uv: number[] = []; for (const s of [-1, 1]) gawang(b, s, pos, uv);
-  scene.add(garisKapur(), meshJaring(pos, uv));
+  const jaring = meshJaring(pos, uv), titikJaring = jaring.geometry.attributes.position as THREE.BufferAttribute; scene.add(garisKapur(), jaring); let lalu = 0;
+  /** Jaring menonjol di tempat bolanya mengenai, lalu berayun sampai diam. */
+  const ayunJaring = (dt: number) => {
+    const g = goyang; if (!g) return; g.t += dt; const habis = g.t > 1.6, A = habis ? 0 : g.keras * 0.032 * Math.exp(-g.t * 2.8) * Math.cos(g.t * 13), gx = F.x + g.s * F.hw;
+    for (let i = 0; i < titikJaring.count; i++) {
+      const x = pos[i * 3], y = pos[i * 3 + 1], w = pos[i * 3 + 2] - F.z; if ((x - F.x) * g.s < 0) continue; const tepi = Math.min(1, Math.abs(y - GAWANG.tinggi) * 2.5, y * 3 + 0.25), samping = Math.abs(w) > GAWANG.lebar - 0.01, k = A * tepi * (samping ? 0.25 : 1) * Math.exp(-((w - g.w) ** 2 + (y - g.y) ** 2) / 0.9), u = (x - gx) * g.s;
+      titikJaring.setXYZ(i, x + (samping ? 0 : g.s * k * 0.87), y + (samping || u < 0.01 ? 0 : k * 0.45), F.z + w + (samping ? Math.sign(w) * k : 0));
+    }
+    titikJaring.needsUpdate = true; if (habis) goyang = null;
+  };
   // tiang sudut dari bilah bambu dan sobekan kain
   for (const s of [-1, 1]) for (const q of [-1, 1]) { const x = F.x + s * F.hw, z = F.z + q * F.hd; b.cyl(0.02, 0.016, 1.15, x, 0, z, 0xb79a4e, 6); b.box(0.3, 0.2, 0.012, x + 0.16, 0.93, z, s === q ? 0xd9453c : 0xe8b93a); }
 
@@ -118,5 +135,5 @@ export function lapangan(b: Builder, scene: THREE.Scene) {
   for (let i = 0; i < 15; i++) { const luar = i > 10, a = i * 2.4, d = luar ? 0.95 + acak(i) * 0.5 : 0.12 + acak(i) * 0.45; b.blob(0.032, K.x + Math.cos(a) * d, 0.036, K.z - 0.4 + Math.sin(a) * d, warna[i % 7]); }
   // sandal jepit yang dilepas saat main
   for (const [x, z, rot, c] of [[1.75, 1.2, 0.4, 0x2f6fb5], [-1.7, 0.9, -0.6, 0xc8463c]]) sandal(b, K.x + x, 0.005, K.z + z, rot, c);
-  return { update(t: number) { ayun.rotation.set(Math.sin(t * 1.1) * 0.035, Math.sin(t * 0.37) * 0.3, Math.sin(t * 1.38) * 0.1); } };
+  return { update(t: number) { ayunJaring(Math.min(0.1, t - lalu)); lalu = t; ayun.rotation.set(Math.sin(t * 1.1) * 0.035, Math.sin(t * 0.37) * 0.3, Math.sin(t * 1.38) * 0.1); } };
 }

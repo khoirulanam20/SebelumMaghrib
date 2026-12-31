@@ -116,7 +116,8 @@ export class Hud {
   }
   private gumamT = 0;
   /** Batang kemajuan kegiatan, 0..1. null = sembunyikan. */
-  ukur(v: number | null, teks = '') { const u = $('ukur'); u.hidden = v === null; if (v === null) return; u.children[0].textContent = teks; (u.children[1].firstElementChild as HTMLElement).style.width = `${Math.max(0, Math.min(1, v)) * 100}%`; }
+  /** Bilah tenaga atau kemajuan. `tipis` = hanya bilahnya, di tepi bawah layar, supaya yang di tengah tetap terlihat. */
+  ukur(v: number | null, teks = '', tipis = false) { const u = $('ukur'); u.hidden = v === null; if (v === null) return; u.classList.toggle('tipis', tipis); u.children[0].textContent = teks; (u.children[1].firstElementChild as HTMLElement).style.width = `${Math.max(0, Math.min(1, v)) * 100}%`; }
 
   timing(text: string, speed: number, width: number, done: (ok: boolean) => void) {
     this.mini = { t: 0, speed, width, zone: 0.2 + Math.random() * (0.72 - width), done };

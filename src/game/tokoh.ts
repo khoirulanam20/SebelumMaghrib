@@ -39,6 +39,8 @@ export const LETAK = {
   mancing: { ...di(PLACES.mancing, 0.4, 1.6), yaw: 1.4 },
   /** Setengah lingkaran di lapangan, menghadap pemain. */
   mainBola: { Rangga: hadap(di(L, 0.2, -2.6), L), Dafa: hadap(di(L, 1.9, -2.2), L), Rizky: hadap(di(L, -1.9, -2.1), L), Nabila: hadap(di(L, -2.7, -1.1), L) },
+  /** Tempat Rangga berdiri sesudah mengembalikan sandal Farel. */
+  ajakMain: hadap(di(L, 0.78, -1.64), di(L, 0, 0.5)),
   /** Di depan balai, tempat Dafa mengambil bola, dan ujung larinya di lapangan. */
   ambilBola: { ...di(PLACES.balai, 1.9, -2.6), yaw: 0 }, bawaBola: { ...di(L, 1.6, 0.4), yaw: 0 },
   markas: { Rangga: hadap(diTapak(M, 0.5, 2.1), PLACES.markas), Dafa: hadap(diTapak(M, -1.1, 2.3), PLACES.markas) },
@@ -48,6 +50,8 @@ export const LETAK = {
 
 /** Jam pagi saat semua orang keluar rumah, dan jam mereka pulang. */
 export const KELUAR = 5.5, PULANG = 17.75, BUBAR = 22;
+/** Jam anak-anak berhenti main bola. */
+export const BUBAR_BOLA = 17.4;
 /** Jam Mbah menutup warung dan pulang ke rumah. */
 export const WARUNG_TUTUP = 17;
 const siang = (s: GameState) => s.hour >= KELUAR && s.hour < PULANG;
@@ -62,5 +66,6 @@ export const SEHARI_HARI: Record<Tokoh, (s: GameState) => Tempat | null> = {
   Rizky: (s) => (!siang(s) ? null : s.hour >= 15 && 'temanPertama' in s.tamat ? LETAK.benteng.Rizky : LETAK.mancing),
   Nabila: (s) => (siang(s) ? LETAK.benteng.Nabila : null),
   'Mas Yanto': (s) => (s.hour >= KELUAR && s.hour < 21 ? LETAK.ojek : null),
-  'Pak RT': (s) => (siang(s) ? LETAK.pos : null),
+  // di hari ia menerima garam, ia tetap di balai sampai pulang
+  'Pak RT': (s) => (siang(s) ? (s.tamat.turunBus === s.day ? LETAK.balai : LETAK.pos) : null),
 };

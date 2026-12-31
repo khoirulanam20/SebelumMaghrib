@@ -1,6 +1,6 @@
 # Plan main bola di lapangan (hari 1)
 
-**Status:** rencana, belum dikerjakan (31 Desember 2026). Dimainkan langsung setelah adegan "sandal terbang", sekaligus mengenalkan cara main bola.
+**Status:** tahap 1 selesai dibuat dan diuji (31 Desember 2026), dan rasanya sudah disetujui. Tahap 2 selesai dibuat dan diuji (31 Desember 2026), menunggu penilaian. Tahap 3 dan 4 belum dikerjakan. Dimainkan langsung setelah adegan "sandal terbang", sekaligus mengenalkan cara main bola.
 
 ## Hasil yang dituju
 
@@ -41,10 +41,10 @@ Tidak ada kalah. Kalau lawan mencetak gol, mainnya lanjut. Kalau pemain lama tid
 
 ## Yang perlu dibenahi di lapangan
 
-- **Bola** sekarang terpental sendiri begitu disentuh. Diganti jadi bisa digiring, dioper, dan ditendang.
-- **Jaring gawang** masih bolong. Bola harus tertahan dan jaringnya bergoyang, tidak langsung kembali ke tengah.
+- **Bola** bisa digiring, dioper, dan ditendang (`src/game/bola.ts`). Saat naik sepeda dan di tendangan pertama cerita, bolanya masih langsung terpental seperti dulu. (Sudah)
+- **Jaring gawang** menahan bola dan bergoyang. Setelah sekitar 2,5 detik bolanya digulirkan lagi ke lapangan. (Sudah)
 - **Ukuran main:** lapangannya 54 × 38 m, terlalu luas untuk 2 lawan 2. Bagian ini memakai separuh sisi timur, di depan gawang yang ada kipernya. Lapangannya tidak diubah.
-- **Bola keluar** dilempar masuk oleh anak terdekat, tidak hilang lalu muncul lagi.
+- **Bola keluar** dilempar masuk oleh anak terdekat, tidak hilang lalu muncul lagi. Kalau tidak ada anak di sekitar, bolanya menunggu diambil. (Sudah)
 - **Teman dan lawan** perlu bisa mengejar bola, mencari tempat kosong, mengoper, dan menendang.
 
 Setelah hari 1, bolanya tetap ada di lapangan dan bisa ditendang bebas. Main lagi bersama Rangga dan Dafa bisa menyusul sebagai kegiatan harian.
@@ -53,7 +53,7 @@ Setelah hari 1, bolanya tetap ada di lapangan dan bisa ditendang bebas. Main lag
 
 Sudah ada rekamannya: Rangga, "Oper! Oper sini!"
 
-Kalimat baru untuk disetujui, memakai suara tokoh yang sama:
+Kalimat baru, memakai suara tokoh yang sama. Semuanya sudah direkam, kecuali tiga kalimat untuk tahap 3: "Dua gol, ya!", "Rebut, Rel!", dan "Aku ngalah."
 
 | Bagian | Kalimat |
 |---|---|
@@ -73,7 +73,9 @@ Kalimat baru untuk disetujui, memakai suara tokoh yang sama:
 ## Urutan kerja
 
 1. **Bola dan gawang:** giring, oper, tendang, jaring, dan bola keluar. Bisa dicoba sendirian di lapangan. *Kamu nilai rasanya dulu di sini.*
-2. **Belajar bersama Rangga:** bagian 1 sampai 4, menyambung dari adegan sandal terbang.
+2. **Belajar bersama Rangga:** bagian 1 sampai 4, menyambung dari adegan sandal terbang. *Selesai dibuat.* Kodenya di `src/game/kegiatan/latihan.ts`. Sampai tahap 3 jadi, latihannya ditutup gol pertama Farel dan kalimat "Besok main lagi. Pakai sepatu, ya."
+   - Kiper gawang timur mengambil bola yang keluar di belakang gawangnya: lari memutari jaring, memungut, membawa balik ke depan gawang, lalu melempar ke Farel. Kalau tidak ada anak lain yang dekat, dia juga mengambil bola yang keluar di sisi lain.
+   - Jaring gawang sekarang padat untuk orang, bukan hanya untuk bola.
 3. **2 lawan 2:** lawan, kiper, perayaan gol, dan bagian 6.
 4. **Suara dan HP:** rekam kalimatnya, lalu uji dengan tombol sentuh.
 

@@ -104,7 +104,7 @@ export const LAKON: Record<string, Lakon> = {
     ],
   },
   sandalTerbang: {
-    farel: { di: F, hadap: bola.Rangga }, sandal: true, pemeran: bola,
+    farel: { di: F, hadap: bola.Rangga }, sandal: true, pemeran: bola, tinggal: ['Rangga'],
     tamu: { 'Anak bola': { look: WARGA.anakBola, di: di(2.95, -1.7), yaw: -1.2 }, 'Anak kecil': { look: WARGA.anakKecil, di: di(1.15, -3.1), yaw: -0.35 } },
     awal: [
       { siapa: [...SEMUA, 'Rangga'], lihat: 'sandal', mood: 'kaget' }, { siapa: 'Rangga', klip: 'lipatTangan', mood: 'biasa' }, { siapa: 'Farel', lihat: 'sandal', mood: 'kaget', klip: 'engklek' },
@@ -138,8 +138,15 @@ export const LAKON: Record<string, Lakon> = {
         isyarat: [{ siapa: 'Farel', lihat: 'sandal' }, { t: 0.25, siapa: 'Farel', klip: 'pakaiSandal' }, { t: 1, siapa: 'Farel', lihat: 'Rangga', mood: 'senang' }], benda: [[0.62, (b) => b.pakai()]] },
       { siapa: 'Farel', teks: 'Makasih, ya. Namaku Farel.', jeda: 0.15, kamera: { dari: t3(0.8, 1.05, -1.3), ke: t3(0.66, 1.05, -1.05), lihat: 'Farel', naik: -0.14, fov: 32, fovKe: 30, lama: 3 },
         isyarat: [{ siapa: 'Farel', klip: 'angguk' }, { t: 1, siapa: 'Farel', klip: 'tunjukDada' }] },
-      { siapa: 'Rangga', teks: 'Aku Rangga. Kalau ada yang ganggu, bilang aja namaku.', jeda: 0.7, kamera: { dari: t3(0.66, 1.18, 1.6), ke: t3(0.95, 1.35, 2.3), lihat: 'Rangga', naik: -0.2, fov: 31, fovKe: 40, lama: 4.4 },
+      { siapa: 'Rangga', teks: 'Aku Rangga. Kalau ada yang ganggu, bilang aja namaku.', jeda: 0.3, kamera: { dari: t3(0.66, 1.18, 1.6), ke: t3(0.95, 1.35, 2.3), lihat: 'Rangga', naik: -0.2, fov: 31, fovKe: 40, lama: 4.4 },
         isyarat: [{ siapa: 'Rangga', klip: 'tunjukDada', lihat: 'Farel' }, { t: 1.6, siapa: 'Rangga', klip: 'bicaraC' }, { t: 2.3, siapa: 'Farel', klip: 'angguk' }, { t: 0.6, siapa: SEMUA, lihat: 'Rangga' }] },
+      // langsung diajak main: bolanya sudah di kaki Rangga, lalu latihannya menyambung
+      { siapa: 'Rangga', teks: 'Sekarang main beneran. Kamu satu tim sama aku.', jeda: 0.15, kamera: { dari: t3(-0.75, 1.0, 1.15), ke: t3(-0.6, 1.0, 0.75), lihat: 'Rangga', naik: -0.16, fov: 34, fovKe: 32, lama: 4 }, acara: [[0.05, 'bolaDiRangga']],
+        isyarat: [{ siapa: 'Rangga', klip: 'tunjuk', mood: 'senang' }, { t: 1.9, siapa: 'Rangga', klip: 'tunjukDada' }, { siapa: 'Farel', klip: null, lihat: 'Rangga', mood: 'senang' }] },
+      { siapa: 'Farel', teks: 'Tapi tendanganku jelek.', jeda: 0.3, kamera: { dari: t3(1.0, 1.0, -1.15), ke: t3(0.85, 1.0, -0.9), lihat: 'Farel', naik: -0.14, fov: 33, fovKe: 31, lama: 2.6 },
+        isyarat: [{ siapa: 'Farel', klip: 'garuk', mood: 'malu' }, { t: 1.7, siapa: 'Farel', mood: 'biasa' }] },
+      // dari belakang Farel, supaya kameranya tinggal turun saat latihannya mulai
+      { lama: 1.3, kamera: { dari: t3(-0.75, 1.55, 2.5), ke: t3(-0.55, 1.6, 2.8), lihat: t3(0.35, 0.75, -1.4), fov: 46, fovKe: 49, lama: 1.4 }, isyarat: [{ siapa: 'Farel', klip: null }, { siapa: 'Rangga', lihat: 'Farel', klip: 'angguk', mood: 'senang' }] },
     ],
   },
 

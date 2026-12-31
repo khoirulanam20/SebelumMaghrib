@@ -1,7 +1,7 @@
 import type { Bab, Kata, Misi } from './misi';
 import { PLACES } from '../world/layout';
 import type { GameState } from './state';
-import { LETAK } from './tokoh';
+import { BUBAR_BOLA, LETAK } from './tokoh';
 
 // Naskah cerita utama. Kalimat yang direkam ditulis persis seperti di docs/DIALOG-DAFTAR.md: rekamannya dicari menurut teksnya (tools/dialog.mjs).
 // Nama misi, langkah, dan opsi tersimpan di kaleng pemain: jangan diganti.
@@ -38,9 +38,10 @@ export const MISI: Record<string, Misi> = {
     judul: 'Anak Kota', bab: 'liburan', hari: 1, buka: (s) => 'turunBus' in s.tamat, gambar: 'bola',
     catatan: 'Sandalku terbang di depan semua orang. Yang nolongin namanya Rangga. Sandalnya beda warna, kiri biru kanan kuning. Belum sempat kutanya.',
     langkah: {
-      keLapangan: { sampai: [17.4, 'Lapangannya sudah sepi.'], tugas: () => 'Ikuti anak yang membawa bola', di: () => PLACES.lapangan, letak: LETAK.mainBola, pandu: { siapa: 'Dafa', dari: LETAK.ambilBola, ke: LETAK.bawaBola, bola: true, kata: [[1.4, 'Dafa', 'Lho, kamu ngikutin aku, ya?'], [0.5, 'Farel', 'Kata Pak RT, ada yang main bola.'], [0.5, 'Dafa', 'Ada. Tapi kalau mau ikut, tanya Rangga dulu.']] }, tiba: { r: 9, adegan: 'bolehIkut', kata: [] } },
+      keLapangan: { sampai: [BUBAR_BOLA, 'Lapangannya sudah sepi.'], tugas: () => 'Ikuti anak yang membawa bola', di: () => PLACES.lapangan, letak: LETAK.mainBola, pandu: { siapa: 'Dafa', dari: LETAK.ambilBola, ke: LETAK.bawaBola, bola: true, kata: [[1.4, 'Dafa', 'Lho, kamu ngikutin aku, ya?'], [0.5, 'Farel', 'Kata Pak RT, ada yang main bola.'], [0.5, 'Dafa', 'Ada. Tapi kalau mau ikut, tanya Rangga dulu.']] }, tiba: { r: 9, adegan: 'bolehIkut', kata: [] } },
       tendang: { tugas: () => 'Lari dan tendang bolanya', di: () => PLACES.bola, letak: LETAK.mainBola, kegiatan: { nama: 'tendang', r: Infinity } },
       dibela: { tugas: () => 'Kenalan sama Rangga', di: () => PLACES.lapangan, letak: LETAK.mainBola, tiba: { r: Infinity, adegan: 'sandalTerbang', kata: [] } },
+      latihan: { tugas: (s) => ({ oper: 'Oper bolanya ke Rangga', tembak: 'Tendang bolanya ke gawang', rayakan: 'Gol!' })[s.pilih['anakKota.latihan']] ?? 'Bawa bolanya ke Rangga', di: () => PLACES.latihan, letak: { ...LETAK.mainBola, Rangga: LETAK.ajakMain }, kegiatan: { nama: 'latihan', r: 24 } },
     },
   },
   pagiMbah: {

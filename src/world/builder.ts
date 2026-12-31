@@ -115,9 +115,9 @@ export class Builder {
   /** Letak dan arah sebuah titik di dunia. */
   letak(x: number, z: number) { const v = new THREE.Vector3(x, 0, z).applyMatrix4(this.m); return { x: v.x, z: v.z, rot: this.rot }; }
   /** `atas` = tinggi permukaan yang bisa dinaiki, misalnya dudukan bangku. */
-  collide(w: number, d: number, x: number, z: number, h: number, y0 = 0, atas?: number) {
+  collide(w: number, d: number, x: number, z: number, h: number, y0 = 0, atas?: number, jaring?: boolean) {
     const v = new THREE.Vector3(x, 0, z).applyMatrix4(this.m);
-    colliders.push({ x: v.x, z: v.z, hw: w / 2, hd: d / 2, rot: this.rot, h: h + v.y, y0, atas });
+    colliders.push({ x: v.x, z: v.z, hw: w / 2, hd: d / 2, rot: this.rot, h: h + v.y, y0, atas, jaring });
   }
   /** Balok padat yang menutupi pandangan (render/occlusion.ts). Tulis sedikit lebih kecil dari dindingnya, dan jangan dipakai untuk bagian yang terbuka. */
   occlude(w: number, d: number, x: number, z: number, h: number, y0 = 0) {

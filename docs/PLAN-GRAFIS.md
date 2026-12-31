@@ -4,6 +4,13 @@ Tujuan: game terlihat lebih hidup dan sinematik lewat enam teknik, **tanpa mengu
 
 Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Berikutnya tahap 4. Mode Ultimate untuk PC dicatat 31 Desember 2026 dan belum dikerjakan.
 
+**Optimasi menunggu chapter 1 selesai** (diputuskan 31 Desember 2026). PC sudah aman. HP Android kelas bawah sudah lumayan, tetapi grafisnya perlu disesuaikan. Yang dikerjakan nanti:
+
+- Atur grafis khusus HP lemah: apa yang dikurangi dan apa yang harus tetap bagus, dinilai langsung di HP-nya.
+- Sederhanakan rumah, pagar, dan tumbuhan yang jauh (tahap 4 `PLAN-OCCLUSION.md`). Occlusion culling sudah menyala, tetapi hematnya kecil di kampung.
+- Pastikan benda hitam di Itel S25 sudah hilang. Terakhir terukur 36 fps di sana, dan perbaikannya belum dipastikan di HP itu.
+- Ukur sebelum dan sesudahnya dengan `?ukur=hp`.
+
 ## Kesimpulan
 
 | Teknik | Dipakai untuk | Keputusan | Tahap |

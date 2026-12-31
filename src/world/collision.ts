@@ -1,4 +1,4 @@
-export interface Collider { x: number; z: number; hw: number; hd: number; rot: number; h: number; y0: number; /** Tinggi permukaan yang bisa dinaiki. */ atas?: number }
+export interface Collider { x: number; z: number; hw: number; hd: number; rot: number; h: number; y0: number; /** Tinggi permukaan yang bisa dinaiki. */ atas?: number; /** Jaring gawang: menahan orang, tetapi bola punya aturannya sendiri di game/bola.ts. */ jaring?: boolean }
 export const colliders: Collider[] = [];
 let aktif = colliders;
 /** Pakai tabrakan milik sebuah ruangan; null = kembali ke dunia luar. */
@@ -17,11 +17,11 @@ export function pijakan(x: number, z: number, kaki: number): number | null {
   for (const c of aktif) { if (c.atas === undefined || kaki < c.atas - PIJAK || (y !== null && c.atas <= y)) continue; const l = local(c, x, z); if (Math.abs(l.x) < c.hw + 0.08 && Math.abs(l.z) < c.hd + 0.08) y = c.atas; }
   return y;
 }
-/** Dorong lingkaran keluar dari semua balok. Mengubah p langsung. `kaki` = tinggi telapak: bangku yang sudah di bawahnya tidak menghalangi. `maks` = dorongan terjauh dari bangku, supaya yang turun dari sana tidak terlempar. */
-export function resolveCircle(p: { x: number; z: number }, r: number, kaki = -Infinity, maks = Infinity) {
+/** Dorong lingkaran keluar dari semua balok. Mengubah p langsung. `dasar` = sisi bawah lingkarannya: yang lebih rendah dari itu dilewati. `kaki` = tinggi telapak: bangku yang sudah di bawahnya tidak menghalangi. `maks` = dorongan terjauh dari bangku, supaya yang turun dari sana tidak terlempar. */
+export function resolveCircle(p: { x: number; z: number }, r: number, kaki = -Infinity, maks = Infinity, dasar = -Infinity) {
   let hit = false;
   for (const c of aktif) {
-    if (c.y0 > 1.2 || (c.atas !== undefined && kaki >= c.atas - PIJAK)) continue;
+    if (c.y0 > 1.2 || c.h < dasar || (c.jaring && dasar > -Infinity) || (c.atas !== undefined && kaki >= c.atas - PIJAK)) continue;
     const reach = c.hw + c.hd + r;
     if (Math.abs(p.x - c.x) > reach || Math.abs(p.z - c.z) > reach) continue;
     const l = local(c, p.x, p.z);

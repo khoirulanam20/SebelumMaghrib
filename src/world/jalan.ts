@@ -10,16 +10,16 @@ type Titik = [sisi: number, y: number];
  * Pita yang mengikuti jalan dari s0 sampai s1. `profil` = penampang melintang sebagai titik (sisi, y).
  * Muka yang terlihat: sisi bertambah untuk muka atas, y bertambah untuk muka yang menghadap ke kiri jalan.
  */
-export function pita(j: Jalur, s0: number, s1: number, langkah: number, profil: Titik[], uv: (s: number, sisi: number, keliling: number) => [number, number], warna: (s: number, k: number) => number = () => 1) {
-  const n = Math.max(1, Math.round((s1 - s0) / langkah)), pos: number[] = [], nor: number[] = [], tex: number[] = [], col: number[] = [];
+export function pita(j: Jalur, s0: number, s1: number, langkah: number, bentuk: Titik[] | ((s: number) => Titik[]), uv: (s: number, sisi: number, keliling: number) => [number, number], warna: (s: number, k: number) => number = () => 1) {
+  const di = typeof bentuk === 'function' ? bentuk : () => bentuk, profil = di(s0), n = Math.max(1, Math.round((s1 - s0) / langkah)), pos: number[] = [], nor: number[] = [], tex: number[] = [], col: number[] = [];
   const kel = [0]; for (let k = 1; k < profil.length; k++) kel.push(kel[k - 1] + Math.hypot(profil[k][0] - profil[k - 1][0], profil[k][1] - profil[k - 1][1]));
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3(), nrm = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
-    const sa = s0 + ((s1 - s0) * i) / n, sb = s0 + ((s1 - s0) * (i + 1)) / n, pa = L.padaJalan(j, sa), pb = L.padaJalan(j, sb);
+    const sa = s0 + ((s1 - s0) * i) / n, sb = s0 + ((s1 - s0) * (i + 1)) / n, pa = L.padaJalan(j, sa), pb = L.padaJalan(j, sb), A = di(sa), B = di(sb);
     for (let k = 1; k < profil.length; k++) {
-      const [u0, y0] = profil[k - 1], [u1, y1] = profil[k], w = warna((sa + sb) / 2, k - 1);
+      const [u0, y0] = A[k - 1], [u1, y1] = A[k], [v0, h0] = B[k - 1], [v1, h1] = B[k], w = warna((sa + sb) / 2, k - 1);
       a.set(pa.x + pa.nx * u0, y0, pa.z + pa.nz * u0); b.set(pa.x + pa.nx * u1, y1, pa.z + pa.nz * u1);
-      c.set(pb.x + pb.nx * u0, y0, pb.z + pb.nz * u0); d.set(pb.x + pb.nx * u1, y1, pb.z + pb.nz * u1);
+      c.set(pb.x + pb.nx * v0, h0, pb.z + pb.nz * v0); d.set(pb.x + pb.nx * v1, h1, pb.z + pb.nz * v1);
       nrm.subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).normalize();
       const t = [uv(sa, u0, kel[k - 1]), uv(sa, u1, kel[k]), uv(sb, u0, kel[k - 1]), uv(sb, u1, kel[k])];
       for (const [p, q] of [[a, 0], [b, 1], [c, 2], [b, 1], [d, 3], [c, 2]] as [THREE.Vector3, number][]) { pos.push(p.x, p.y, p.z); nor.push(nrm.x, nrm.y, nrm.z); tex.push(t[q][0], t[q][1]); col.push(w, w, w); }
@@ -67,11 +67,20 @@ function melati(b: Builder) {
   for (const [a, c] of luar) {
     tekstur(b, 'paving', j, a, c, 1, [[-h, 0.06], [0, 0.06], [h, 0.06]], uvPaving);
     // kanstin belang hitam putih di sisi tanpa selokan, terputus di mulut gang lain
-    const n = Math.round((c - a) / 0.5);
+    const n = Math.round((c - a) / 0.5), di = (i: number) => a + ((c - a) * i) / n, tengah = (i: number) => L.padaJalan(j, (di(i) + di(i + 1)) / 2, -h - 0.09);
+    const buka = Array.from({ length: n }, (_, i) => { const p = tengah(i); return simpang(j, p.x, p.z); });
     for (let i = 0; i < n; i++) {
-      const s0 = a + ((c - a) * i) / n, s1 = a + ((c - a) * (i + 1)) / n, p = L.padaJalan(j, (s0 + s1) / 2, -h - 0.09);
-      if (L.MULUT.some((m) => m.sudut.some((q) => q.o < 0 && (s0 - q.sa) * m.arah < -0.05)) || simpang(j, p.x, p.z)) continue;
-      b.shape(pita(j, s0 + 0.005, s1 - 0.005, 1, [[-h - 0.175, -0.05], [-h - 0.175, 0.15], [-h - 0.005, 0.15], [-h - 0.005, 0.03]], uvSemen, () => (i % 2 ? 1.18 : 0.42)), 'semen', p.x, p.z);
+      const s0 = di(i), s1 = di(i + 1), p = tengah(i);
+      if (L.MULUT.some((m) => m.sudut.some((q) => q.o < 0 && (s0 - q.sa) * m.arah < -0.05)) || buka[i]) continue;
+      // di mulut gang tanah kanstinnya membelok keluar dan merendah sampai rata dengan tanah
+      const ujung = buka[i + 1] || buka[i + 2] ? di(buka[i + 1] ? i + 1 : i + 2) : buka[i - 1] || buka[i - 2] ? di(buka[i - 1] ? i : i - 1) : null;
+      const profil = (s: number): Titik[] => { const e = ujung === null ? 0 : Math.max(0, 1 - Math.abs(ujung - s)), o = -h - 0.42 * e * e, y = 0.15 - 0.15 * Math.max(0, (e - 0.35) / 0.65) ** 1.6; return [[o - 0.175, -0.05], [o - 0.175, y], [o - 0.005, y], [o - 0.005, Math.min(0.03, y - 0.02)]]; };
+      b.shape(pita(j, s0 + 0.005, s1 - 0.005, ujung === null ? 1 : 0.1, profil, uvSemen, () => (i % 2 ? 1.18 : 0.42)), 'semen', p.x, p.z);
+    }
+    // tanah gangnya terbawa naik ke tepi paving, jadi batasnya tidak terpotong lurus
+    for (let i = 0; i < n; i++) {
+      if (!buka[i] || buka[i - 1]) continue; let k = i; while (buka[k]) k++; const s0 = di(i) - 0.25, s1 = di(k) + 0.25;
+      BAHU.push(pita(j, s0, s1, 0.08, (s) => { const u = (s - s0) / (s1 - s0), t = Math.min(1, Math.min(u, 1 - u) * 5), masuk = t * (0.24 + 0.12 * Math.sin(s * 4.3) + 0.04 * Math.sin(s * 9.7 + 1)); return [[-h - 1.1, 0.012], [-h - 0.5, 0.03], [-h - 0.02, 0.064], [-h + Math.max(0.01, masuk), 0.0655]]; }, () => [0, 0]));
     }
   }
   for (const m of L.MULUT) {

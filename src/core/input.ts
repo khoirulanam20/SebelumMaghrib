@@ -16,6 +16,8 @@ export class Input {
   tongkat = { x: 0, y: 0, lari: false };
   /** Ada jari yang sedang memutar kamera. */
   memutar = false;
+  /** Tombol kiri mouse, hanya selama mouse-nya terkunci di permainan. */
+  klik = { tahan: false, baru: false };
   yaw = 0; pitch = 0.28; dist = 5.2;
   /** Mouse terlepas bukan karena permintaan game, misalnya pemain menekan Esc. */
   saatLepas?: () => void;
@@ -38,8 +40,8 @@ export class Input {
     addEventListener('keyup', (e) => this.down.delete(kode(e)));
     addEventListener('blur', () => { this.down.clear(); this.lepasJari(); });
     let drag = false;
-    canvas.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; drag = true; this.kunci(); });
-    addEventListener('pointerup', () => (drag = false));
+    canvas.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; drag = true; if (e.button === 0 && this.terkunci && this.nyala) this.klik = { tahan: true, baru: true }; this.kunci(); });
+    addEventListener('pointerup', () => { drag = false; this.klik.tahan = false; });
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement) return;
       const s = this.sengaja; this.sengaja = false;
@@ -52,7 +54,7 @@ export class Input {
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.dist = Math.max(2.4, Math.min(11, this.dist + e.deltaY * 0.005)); }, { passive: false });
   }
   /** Mati selama menu terbuka. */
-  set aktif(v: boolean) { this.nyala = v; this.down.clear(); this.pressed.clear(); this.lepasJari(); }
+  set aktif(v: boolean) { this.nyala = v; this.down.clear(); this.pressed.clear(); this.klik = { tahan: false, baru: false }; this.lepasJari(); }
   /** Putar kamera sejauh geseran (piksel). `kali` = kepekaan dibanding mouse. */
   putar(dx: number, dy: number, kali = 1) {
     if (!this.nyala) return;
@@ -92,5 +94,5 @@ export class Input {
     const l = Math.hypot(x, y);
     return { x: x / l, y: y / l };
   }
-  endFrame() { this.pressed.clear(); this.ketukan.clear(); }
+  endFrame() { this.pressed.clear(); this.ketukan.clear(); this.klik.baru = false; }
 }

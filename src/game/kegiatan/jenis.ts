@@ -7,12 +7,13 @@ import type { Villager } from '../../actors/villager';
 import type { Dudukan } from '../../actors/rig';
 import type { P2 } from '../../world/layout';
 import type { Hud } from '../../ui/hud';
-import type { Ball, Chickens } from '../activities';
+import type { Chickens } from '../activities';
+import type { Ball } from '../bola';
 import type { GameState } from '../state';
 import type { Lakon } from '../sutradara';
 
 /** Warga yang ditaruh di dunia. `bebas` = letaknya diatur kegiatan, bukan oleh game. */
-export interface Orang { c: Villager; x: number; z: number; yaw: number; pergi?: boolean; /** Arah hadapnya dipegang kegiatan: tidak menoleh sendiri ke pemain. */ patuh?: boolean; /** Berjalan ke titik ini, lalu diam. */ ke?: P2; /** `ke` ditempuh dengan melangkah mundur. */ mundur?: boolean; /** Menempel di kendaraan: letak dan arahnya mengikuti `g`. Dengan `dudukan` ia duduk, tanpa itu berdiri. */ tempel?: Tempel }
+export interface Orang { c: Villager; x: number; z: number; yaw: number; pergi?: boolean; /** Arah hadapnya dipegang kegiatan: tidak menoleh sendiri ke pemain. */ patuh?: boolean; /** Berjalan ke titik ini, lalu diam. */ ke?: P2; /** `ke` ditempuh dengan melangkah mundur. */ mundur?: boolean; /** Letaknya sedang diatur kegiatan, jadi tidak dikembalikan ke tempat menurut misinya. */ dipegang?: boolean; /** Menempel di kendaraan: letak dan arahnya mengikuti `g`. Dengan `dudukan` ia duduk, tanpa itu berdiri. */ tempel?: Tempel }
 export interface Tempel { g: THREE.Object3D; di: THREE.Vector3; yaw: number; dudukan?: Dudukan }
 /** Benda yang terus bergerak setelah kegiatannya selesai, sampai `update` mengembalikan false. */
 export interface Titipan { update(dt: number): boolean; buang(): void }
@@ -28,6 +29,8 @@ export interface Dunia {
   lakon(l: Lakon, usai: (jawab?: string) => void, opsi?: [string, string][]): void;
   /** Kamera meluncur halus dari tempatnya sekarang ke belakang Farel. */
   luncur(): void;
+  /** Tutup kegiatan ini tanpa memajukan ceritanya. Mulai lagi kalau pemain kembali. */
+  batal(): void;
 }
 export interface Kegiatan {
   /** Pemain tetap bergerak sendiri dan jam terus berjalan. */
@@ -47,6 +50,10 @@ export interface Kegiatan {
   readonly arah?: 1 | -1;
   /** Tombol yang perlu dikenalkan sekarang, kalau pemain belum pernah memakainya. */
   readonly ajar?: Pelajaran;
+  /** Bola sedang dipakai kegiatan ini: `boleh` = tombol oper dan tendang berlaku, `label` = tulisannya. */
+  readonly bola?: { boleh: boolean; label: string | null };
+  /** Bola masuk gawang. */
+  gol?(): void;
   /** Bersihkan semua yang ditambahkan ke dunia. */
   tutup(): void;
 }

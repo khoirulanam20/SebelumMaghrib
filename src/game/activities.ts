@@ -1,75 +1,12 @@
 import * as THREE from 'three';
-import { part } from '../actors/character';
 import { wrap, type Player } from '../actors/player';
-import { FIELD, MELATI, RIVER_WATER, SELOKAN, diSelokan, padaJalan, riverX, walkHeight, type P2 } from '../world/layout';
+import { MELATI, RIVER_WATER, SELOKAN, diSelokan, padaJalan, riverX, walkHeight, type P2 } from '../world/layout';
 import { dekatDi } from '../world/jalur.ts';
 import { resolveCircle } from '../world/collision';
-import { Villager } from '../actors/villager';
-import { WARGA } from '../actors/warga';
 import { Critter } from '../actors/critter';
 import { GERAK_IKAN, GERAK_YUYU, bentukIkan, bentukYuyu, type JenisIkan } from '../actors/satwa';
 import { Kawanan, bahanGerak, waktu } from '../core/rakit';
-import { hewan, sfx } from '../core/audio';
-
-export class Ball {
-  pos = new THREE.Vector3(FIELD.x, 0.17, FIELD.z); private vel = new THREE.Vector3(); private cool = 0; private rest = 0;
-  private mesh: THREE.Group;
-  keeper = new Villager(WARGA.kiper);
-  private kz = FIELD.z;
-  constructor(scene: THREE.Scene, private onGoal: (east: boolean) => void) {
-    this.mesh = new THREE.Group();
-    part(this.mesh, new THREE.SphereGeometry(0.17, 18, 14), 0xffffff);
-    for (const v of [[0, 1, 0], [0, -1, 0], [1, 0.3, 0], [-1, -0.3, 0], [0, 0.3, 1], [0, -0.3, -1]]) {
-      const n = new THREE.Vector3(v[0], v[1], v[2]).normalize().multiplyScalar(0.125); part(this.mesh, new THREE.SphereGeometry(0.06, 8, 6), 0x25262a, n.x, n.y, n.z, false);
-    }
-    scene.add(this.mesh, this.keeper.root);
-  }
-  /** Dipanggil saat pemain menendang. */
-  saatTendang?: () => void;
-  taruh(x: number, z: number) { this.pos.set(x, walkHeight(x, z) + 0.17, z); this.vel.set(0, 0, 0); this.rest = 0; this.gulirKe = null; }
-  private gulirKe: { a: THREE.Vector3; b: THREE.Vector3; t: number; lama: number } | null = null; private digiring = false;
-  /** Menggelinding sendiri ke satu titik selama adegan. */
-  gulir(dari: { x: number; z: number }, ke: { x: number; z: number }, lama: number) { const p = (q: { x: number; z: number }) => new THREE.Vector3(q.x, walkHeight(q.x, q.z) + 0.17, q.z); this.gulirKe = { a: p(dari), b: p(ke), t: 0, lama }; this.vel.set(0, 0, 0); }
-  /** Digiring orang: dipanggil tiap frame selama digiring. */
-  giring(x: number, z: number) { this.digiring = true; this.gulirKe = null; this.vel.set(0, 0, 0); this.pos.x = x; this.pos.z = z; }
-  private putar(dx: number, dz: number) { this.mesh.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), -dx / 0.17); this.mesh.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), dz / 0.17); }
-  /** Tendangan yang meleset: bolanya cuma menggelinding. */
-  lemah() { this.vel.multiplyScalar(0.18); this.vel.y = 0; }
-  reset() { this.pos.set(FIELD.x, 0.17, FIELD.z); this.vel.set(0, 0, 0); this.rest = 0; }
-  update(dt: number, p: Player) {
-    this.cool -= dt; const G = this.gulirKe;
-    if (G || this.digiring) {
-      const l = this.mesh.position, x = l.x, z = l.z; if (G) { G.t += dt; const u = Math.min(1, G.t / G.lama); this.pos.lerpVectors(G.a, G.b, 1 - (1 - u) ** 2.2); if (u >= 1) this.gulirKe = null; }
-      this.digiring = false; this.pos.y = walkHeight(this.pos.x, this.pos.z) + 0.17; l.copy(this.pos); this.putar(l.x - x, l.z - z); this.cool = 0.4; this.rest = 0; return;
-    }
-    const dx = this.pos.x - p.pos.x, dz = this.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-    if (d < 0.62 && this.pos.y - p.pos.y < 0.8 && this.cool <= 0 && p.speed > 0.5) {
-      const f = 4.5 + p.speed * 2, nx = Math.sin(p.yaw) * 0.8 + (dx / (d || 1)) * 0.2, nz = Math.cos(p.yaw) * 0.8 + (dz / (d || 1)) * 0.2;
-      this.vel.set(nx * f, p.speed > 4 ? 3.2 : 1.2, nz * f); this.cool = 0.35; sfx.kick(); this.saatTendang?.();
-    }
-    // kiper cuma menjaga gawang timur
-    const kx = FIELD.x + FIELD.hw - 0.9, tz = Math.max(FIELD.z - 2.1, Math.min(FIELD.z + 2.1, this.pos.z)), mv = Math.max(-1.1 * dt, Math.min(1.1 * dt, tz - this.kz));
-    this.kz += mv;
-    this.keeper.root.position.set(kx, 0, this.kz); this.keeper.root.rotation.y = -Math.PI / 2; this.keeper.detail(Math.hypot(kx - p.pos.x, this.kz - p.pos.z)); this.keeper.update(dt, Math.abs(mv) > 0.004 ? 'jalan' : 'diam', 1.7);
-    if (Math.hypot(this.pos.x - kx, this.pos.z - this.kz) < 0.42 && this.pos.y < 1.1 && this.vel.x > 0) { this.vel.x *= -0.5; this.vel.z += (Math.random() - 0.5) * 4; sfx.kick(); }
-
-    const px = this.pos.x;
-    this.vel.y -= 13 * dt; this.pos.addScaledVector(this.vel, dt);
-    const g = walkHeight(this.pos.x, this.pos.z) + 0.17;
-    if (this.pos.y < g) { this.pos.y = g; this.vel.y = Math.abs(this.vel.y) > 1 ? -this.vel.y * 0.55 : 0; const fr = Math.exp(-1.1 * dt); this.vel.x *= fr; this.vel.z *= fr; }
-    const bx = this.pos.x, bz = this.pos.z;
-    if (resolveCircle(this.pos, 0.17)) { if (Math.abs(this.pos.x - bx) > 1e-4) this.vel.x *= -0.6; if (Math.abs(this.pos.z - bz) > 1e-4) this.vel.z *= -0.6; }
-    this.mesh.position.copy(this.pos);
-    this.mesh.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), (-this.vel.x * dt) / 0.17); this.mesh.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), (this.vel.z * dt) / 0.17);
-    for (const s of [-1, 1]) {
-      const gx = FIELD.x + s * FIELD.hw;
-      if ((px - gx) * s < 0 && (this.pos.x - gx) * s >= 0 && Math.abs(this.pos.z - FIELD.z) < 2.6 && this.pos.y < 2.2) { this.onGoal(s > 0); this.reset(); return; }
-    }
-    const out = Math.abs(this.pos.x - FIELD.x) > FIELD.hw + 7 || Math.abs(this.pos.z - FIELD.z) > FIELD.hd + 7;
-    this.rest = out ? this.rest + dt : 0;
-    if (this.rest > 3) this.reset();
-  }
-}
+import { hewan } from '../core/audio';
 
 interface Crab { g: THREE.Object3D; s: number; sisi: number; arah: number; t: number; gone: number; laju: number; hadap: number }
 /** Banyaknya yuyu di sepanjang selokan, dan besarnya terhadap modelnya: cangkangnya selebar telapak tangan Farel. */

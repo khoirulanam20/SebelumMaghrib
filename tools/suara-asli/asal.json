@@ -1,12 +1,4 @@
 {
- "keras_jalan_1": {
-  "id": "lrMFxNnyUibehVExGi1u",
-  "perintah": "Child walking in rubber flip-flops on rough concrete pavement, slow separate footsteps with clear silence between each, soft light tap with a faint sandal slap, close-mic, dry, no background noise"
- },
- "keras_lari_2": {
-  "id": "ju3zd3pVNGxrhyhY8LRc",
-  "perintah": "Child running in rubber flip-flops on rough concrete pavement, distinct separate footfalls, firm quick tap with snappy sandal slap against the heel, close-mic, dry, no background noise"
- },
  "keramik_jalan_1": {
   "id": "NxjGLGgOtTL4jWetQOW7",
   "perintah": "Child walking barefoot on smooth ceramic floor tiles, slow separate footsteps with clear silence between each, soft light skin pat, close-mic, dry small room, no background noise"
@@ -178,5 +170,25 @@
  "klik_2": {
   "id": "eVqHgHvz589cUw7BqRKD",
   "perintah": "Tiny soft wooden tick for a menu button, single short click, dry"
+ },
+ "paving_jalan_1": {
+  "id": "TWWNLFU1UQrOm4ISCuqZ",
+  "perintah": "Slow walking footsteps on dry concrete paving bricks, hard flat sole, short dry solid tap with a tiny gritty sand scuff, each step separated by silence, completely dry surface, close-mic, no reverb, no background",
+  "detik": 8
+ },
+ "paving_lari_1": {
+  "id": "oKBTHTVIDE7YwxNSwqcR",
+  "perintah": "Running footsteps on dry concrete paving bricks, light runner, firm short dry thuds with a crisp gritty edge, distinct separate steps, completely dry surface, close-mic, no reverb, no background",
+  "detik": 6
+ },
+ "aspal_jalan_1": {
+  "id": "wDGzFwkOsmuIMYivgLHd",
+  "perintah": "Slow walking footsteps on dry rough asphalt road, flat sole, low dull dry thud with a fine grainy gravel scrape, each step separated by silence, completely dry surface, close-mic, no reverb, no background",
+  "detik": 8
+ },
+ "aspal_lari_1": {
+  "id": "4UnClYjK8HUTu37Vz5db",
+  "perintah": "Running footsteps on dry rough asphalt road, light runner, low solid dry thuds with a grainy scuff, distinct separate steps, completely dry surface, close-mic, no reverb, no background",
+  "detik": 6
  }
 }

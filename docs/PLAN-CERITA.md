@@ -72,7 +72,7 @@ Sisanya ditempuh dengan meluncur. Selain itu, suara langkah memakai penghitung s
 - Jalan dan lari memakai rekaman berbeda. (Sudah)
 - Rekaman yang sama tidak diputar dua kali berturut-turut. (Sudah)
 - Bunyinya mengikuti alas kaki: sandal jepit, sepatu, atau tanpa alas di dalam rumah.
-- Rekaman baru untuk enam jenis permukaan: aspal dan semen, keramik, tanah, rumput, lumpur, dan air. (Sudah)
+- Rekaman baru untuk tujuh jenis permukaan: aspal, paving dan semen, keramik, tanah, rumput, lumpur, dan air. (Sudah. Aspal dan paving direkam ulang 31 Desember 2026 karena tepukan sandalnya terdengar becek)
 
 **Sumber suara:** semua efek suara, termasuk langkah, sudah dibuat ulang di ElevenLabs. Hanya adzan yang tetap memakai rekaman CC0 dari Freesound. Aturan pemakaian untuk game masih perlu dicek sesuai paket akunmu sebelum game dirilis.
 

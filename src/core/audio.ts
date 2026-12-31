@@ -8,7 +8,7 @@ type Bus = 'efek' | 'suasana';
 /** Jumlah variasi tiap suara pendek. 1 = berkas tanpa nomor. */
 const PENDEK = {
   klakson: 1, bel: 1, jago: 4, babon: 3, ayam_ribut: 1, kucing: 4, kucing_geram: 1, plung: 1, tendang: 1, cebur: 1, koin: 1, menang: 1, gagal: 1, klik: 1,
-  langkah_keras_jalan: 6, langkah_keras_lari: 6, langkah_keramik_jalan: 5, langkah_keramik_lari: 6, langkah_tanah_jalan: 6, langkah_tanah_lari: 6,
+  langkah_paving_jalan: 6, langkah_paving_lari: 6, langkah_aspal_jalan: 6, langkah_aspal_lari: 6, langkah_keramik_jalan: 5, langkah_keramik_lari: 6, langkah_tanah_jalan: 6, langkah_tanah_lari: 6,
   langkah_rumput_jalan: 6, langkah_rumput_lari: 6, langkah_lumpur_jalan: 6, langkah_lumpur_lari: 6, langkah_air_jalan: 6, langkah_air_lari: 6,
 } as const;
 /** Suara berulang, dengan lama campuran ujung ke awalnya (detik). */
@@ -186,9 +186,9 @@ export const suaraDialog = {
   },
 };
 
-type Alas = 'keras' | 'keramik' | 'tanah' | 'rumput' | 'lumpur' | 'air';
+type Alas = 'paving' | 'aspal' | 'keramik' | 'tanah' | 'rumput' | 'lumpur' | 'air';
 const PIJAK: Record<Permukaan, [Alas, number, number]> = { // suara, volume, nada
-  aspal: ['keras', 0.75, 0.92], paving: ['keras', 0.8, 1], beton: ['keras', 0.8, 1.1], keramik: ['keramik', 0.7, 1], tanah: ['tanah', 0.8, 1], rumput: ['rumput', 0.6, 1], lumpur: ['lumpur', 0.9, 1], air: ['air', 0.9, 1],
+  aspal: ['aspal', 0.75, 1], paving: ['paving', 0.8, 1], beton: ['paving', 0.8, 1.1], keramik: ['keramik', 0.7, 1], tanah: ['tanah', 0.8, 1], rumput: ['rumput', 0.6, 1], lumpur: ['lumpur', 0.9, 1], air: ['air', 0.9, 1],
 };
 /** Laju jalan biasa (m/detik). */
 export const LAJU_JALAN = 2.4;
@@ -238,6 +238,10 @@ export const sfx = {
   jago: () => { mainkan('jago', { vol: 0.3 }); },
   fail: () => { mainkan('gagal', { menu: true, vol: 0.4 }); },
   kick: () => { mainkan('tendang', { vol: 0.9, laju: 0.95 + Math.random() * 0.1 }); },
+  /** Bola disentuh pelan: dioper, dihentikan, atau memantul. */
+  operBola: () => { mainkan('tendang', { vol: 0.45, laju: 1.15 + Math.random() * 0.1 }); },
+  giringBola: (laju: number) => { mainkan('tendang', { vol: 0.1 + laju * 0.02, laju: 1.35 + Math.random() * 0.15 }); },
+  jaring: () => { mainkan('langkah_rumput_lari', { vol: 0.8, laju: 0.55 }); },
   /** Sapuan lidi di tanah. */
   sapu: () => { mainkan('langkah_rumput_lari', { vol: 0.5, laju: 0.7 + Math.random() * 0.12 }); },
   /** Segenggam jagung jatuh ke tanah. */

@@ -6,7 +6,7 @@ import type { Look } from './character';
 import type { Dudukan } from './rig';
 import { PENGENDARA, WARGA, type Pengendara } from './warga';
 import { Rakit, type Cat } from '../core/rakit';
-import { ASPAL, DESA, RAYA } from '../world/layout';
+import { ASPAL, DESA, RAYA, type P2 } from '../world/layout';
 import { dalamLubang } from '../world/rusak.ts';
 import { dekatDi, titikPada, type Jalur } from '../world/jalur.ts';
 import { Loop } from '../core/audio';
@@ -192,7 +192,7 @@ export interface Kejadian {
 }
 export class Traffic {
   /** Jalan dikosongkan selama adegan pembuka; kendaraannya muncul lagi setelah jauh dari pemain. */
-  sepi = false; /** Hanya lajur ke arah ini yang dikosongkan. */ kosong: 1 | -1 | 0 = 0;
+  sepi = false; /** Warga yang sedang menyeberang: semua kendaraan berhenti di depannya. */ pejalan: P2[] = []; /** Hanya lajur ke arah ini yang dikosongkan. */ kosong: 1 | -1 | 0 = 0;
   /** Kendaraan yang menabrak berhenti sampai ini dimatikan. */ beku = false; private penabrak: Mobilitas | null = null;
   private cars: Mobilitas[] = []; private zebraT = 0; private diZebra = false; private kebal = 0;
   constructor(scene: THREE.Scene) {
@@ -203,6 +203,8 @@ export class Traffic {
     }
     this.update(0, null);
   }
+  /** Tidak ada kendaraan yang sudah terlalu dekat dari titik ini. */
+  lengang(q: P2) { const s = dekatDi(LINTASAN, q.x, q.z).s; return this.cars.every((c) => { const a = (s - c.u) * c.dir; return c.hilang || a < -4 || a > 6 + c.sopir.v * 2.2; }); }
   /** Matikan suara mesin selama pemain di dalam ruangan, karena lalu lintasnya berhenti. */
   senyap() { for (const c of this.cars) c.mesin.henti(); }
   /** `p` null = pemain tidak ada di jalan. `kebal` = ada, tapi tidak bisa tertabrak. */
@@ -214,6 +216,7 @@ export class Traffic {
     // di zebra, semua menunggu begitu ada yang berdiri di tepinya
     const zebra = dekat && Math.abs(sisi) < DESA.lebar / 2 + 1.3 ? ZEBRA.find((z) => Math.abs(z - pp.s) < 1.8) : undefined, menyeberang = zebra !== undefined && Math.abs(sisi) < DESA.lebar / 2 + 0.1;
     if (menyeberang && !this.diZebra) this.zebraT = Math.min(this.zebraT, 1); this.diZebra = menyeberang; this.zebraT = zebra === undefined ? 0 : this.zebraT + dt * (menyeberang ? 0.25 : 1); // yang sedang menyeberang ditunggu lebih lama
+    const warga = this.pejalan.map((q) => dekatDi(LINTASAN, q.x, q.z).s);
     for (const c of this.cars) {
       const { g } = c.k, S = c.sopir, asal = -c.dir * LAJUR, depan = (pp.s - c.u) * c.dir, diam = this.penabrak === c;
       const kosong = this.sepi || this.kosong === c.dir; if (kosong) c.hilang = true;
@@ -224,6 +227,7 @@ export class Traffic {
         if (o.dir === c.dir) { if (a > 0 && (!muka || sela < muka[0])) muka = [sela, o.sopir.v]; }
         else { if (!o.hilang && a > -4 && a < 26) lega = false; if (a > 0 && sela < 15 && (o.sopir.geser > 0.3 || o.sopir.lewat) && (!muka || sela < muka[0])) muka = [sela - 1, 0]; } // yang memutar didahulukan
       }
+      for (const q of warga) { const sela = (q - c.u) * c.dir - S.P - 1.2; if (sela > -1 && sela < 24 && (!muka || sela < muka[0])) muka = [Math.max(0, sela), 0]; }
       const garis = zebra === undefined || c.hilang ? null : (zebra - c.u) * c.dir - 1.9 - S.P, sopan = this.zebraT < TUNGGU_ZEBRA;
       const r = S.maju(dt, { farel: f, lajur: asal, max: diam ? 0 : c.max, gas: c.motor ? 3.4 : 2.4, zebra: sopan && garis !== null && garis < 22 && garis > -S.v * S.v / 18 ? garis : null, pelan: !sopan && garis !== null && garis < 16 && garis > -6, muka, lega });
       if (r === 'klakson' || r === 'omel1' || r === 'omel2') j.klakson = { pos: g.position, motor: c.motor, panjang: r === 'omel2' }; if (r && r !== 'klakson') j.kata = { jenis: c.jenis, apa: r };

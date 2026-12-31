@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const isi = new Map(); globalThis.localStorage = { getItem: (k) => isi.get(k) ?? null, setItem: (k, v) => void isi.set(k, v), removeItem: (k) => void isi.delete(k) };
-const { output } = await build({ write: false, logLevel: 'silent', input: 'uji', platform: 'node', plugins: [{ name: 'uji', resolveId: (i) => (i === 'uji' ? '\0uji' : null), load: (i) => (i === '\0uji' ? `export * from ${JSON.stringify(process.cwd() + '/src/game/misi.ts')}; export { hasilMarkas } from ${JSON.stringify(process.cwd() + '/src/game/cerita.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/state.ts')}; export { LAKON } from ${JSON.stringify(process.cwd() + '/src/game/lakon.ts')}; export { SEMUA_PEMBELI } from ${JSON.stringify(process.cwd() + '/src/game/lakonHari2.ts')}; export { cariRute } from ${JSON.stringify(process.cwd() + '/src/game/rute.ts')}; export { inGutter, tertutup } from ${JSON.stringify(process.cwd() + '/src/world/layout.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/core/simpan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/aku.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/timbangan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/hari.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/dev/contoh.ts')};` : null) }] });
+const { output } = await build({ write: false, logLevel: 'silent', input: 'uji', platform: 'node', plugins: [{ name: 'uji', resolveId: (i) => (i === 'uji' ? '\0uji' : null), load: (i) => (i === '\0uji' ? `export * from ${JSON.stringify(process.cwd() + '/src/game/misi.ts')}; export { hasilMarkas } from ${JSON.stringify(process.cwd() + '/src/game/cerita.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/state.ts')}; export { LAKON } from ${JSON.stringify(process.cwd() + '/src/game/lakon.ts')}; export { SEMUA_PEMBELI } from ${JSON.stringify(process.cwd() + '/src/game/lakonHari2.ts')}; export { cariRute } from ${JSON.stringify(process.cwd() + '/src/game/rute.ts')}; export { RUMAH, rutePindah } from ${JSON.stringify(process.cwd() + '/src/game/pindah.ts')}; export { LETAK, SEHARI_HARI } from ${JSON.stringify(process.cwd() + '/src/game/tokoh.ts')}; export { inGutter, tertutup, walkHeight } from ${JSON.stringify(process.cwd() + '/src/world/layout.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/core/simpan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/aku.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/timbangan.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/game/hari.ts')}; export * from ${JSON.stringify(process.cwd() + '/src/dev/contoh.ts')};` : null) }] });
 const M = await import('data:text/javascript;base64,' + Buffer.from(output[0].code).toString('base64'));
 const uji = (nama, fn) => { try { fn(); console.log('  ok    ' + nama); } catch (e) { console.error(`  GAGAL ${nama}\n        ${e.message}`); process.exitCode = 1; } };
 const letak = { x: 0, z: 0, yaw: 0 };
@@ -103,6 +103,19 @@ uji('yang memandu jalan punya rute yang aman dan suara', () => {
     const r = M.cariRute(p.dari, p.ke); assert.ok(r.length > 10); for (const q of r.slice(3, -3)) assert.ok(!M.inGutter(q.x, q.z) && !M.tertutup(q.x, q.z), `rutenya menabrak di ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`);
     for (const [, , t] of p.kata) assert.ok(t in berekaman, `belum direkam: ${t}`);
   }
+});
+
+uji('tokoh yang ganti tempat bisa berjalan ke sana', () => {
+  const L = M.LETAK, tamat = { turunBus: 1, anakKota: 1, pagiMbah: 2, temanPertama: 3, markas: 4, permen: 4 }; let n = 0;
+  for (const kenal of [{}, tamat]) for (const [t, kebiasaan] of Object.entries(M.SEHARI_HARI)) {
+    if (t === 'Mas Yanto') continue; const tempat = new Set(); for (let hour = 5; hour < 23; hour += 0.25) tempat.add(kebiasaan({ ...M.newState(), day: 6, hour, tamat: kenal })); if (L.mainBola[t]) tempat.add(L.mainBola[t]);
+    const titik = [...tempat].map((q) => q ?? M.RUMAH[t]); assert.ok(titik.every(Boolean), `${t} tidak punya rumah`);
+    for (const a of titik) for (const b of titik) if (a !== b) {
+      const r = M.rutePindah(a, b, () => {}); n++; assert.ok(Math.hypot(r[0].x - a.x, r[0].z - a.z) < 0.01 && Math.hypot(r.at(-1).x - b.x, r.at(-1).z - b.z) < 0.01, `${t}: rutenya tidak sampai`);
+      for (let i = 1; i < r.length; i++) { assert.ok(Math.hypot(r[i].x - r[i - 1].x, r[i].z - r[i - 1].z) < 5, `${t}: rutenya melompat`); for (let u = 0; u <= 1; u += 0.1) { const x = r[i - 1].x + (r[i].x - r[i - 1].x) * u, z = r[i - 1].z + (r[i].z - r[i - 1].z) * u; assert.ok(!(M.inGutter(x, z) && M.walkHeight(x, z) < -0.05), `${t}: masuk selokan di ${x.toFixed(1)}, ${z.toFixed(1)}`); } }
+    }
+  }
+  assert.ok(n > 20);
 });
 
 console.log('Misi contoh bercabang:');

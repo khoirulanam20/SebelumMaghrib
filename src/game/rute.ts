@@ -37,7 +37,7 @@ export function cariRute(a: P2, b: P2, rapikan?: (p: P2) => void): P2[] {
   r = sama(r).map((p) => ({ ...p })); if (rapikan) for (const p of r.slice(1, -1)) rapikan(p); return r;
 }
 const rata = (q: P2[]): P2 => ({ x: q.reduce((s, p) => s + p.x, 0) / q.length, z: q.reduce((s, p) => s + p.z, 0) / q.length });
-function sama(q: P2[]): P2[] {
+export function sama(q: P2[]): P2[] {
   const r: P2[] = [q[0]]; let sisa = 1;
   for (let i = 1; i < q.length; i++) { const l = jarak(q[i - 1], q[i]); let t = sisa; for (; t <= l; t += 1) r.push({ x: q[i - 1].x + ((q[i].x - q[i - 1].x) * t) / l, z: q[i - 1].z + ((q[i].z - q[i - 1].z) * t) / l }); sisa = t - l; }
   const akhir = q[q.length - 1]; if (jarak(r[r.length - 1], akhir) > 0.3) r.push(akhir); return r;
