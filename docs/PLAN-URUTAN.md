@@ -33,12 +33,13 @@ Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan 
 
 **Bersamaan, oleh pemilik:** mencoba versi terbaru di Itel. Versi itu perlu di-push dulu. Kalau masih hitam, bisu, atau berat, perbaikannya didahulukan, dan C menunggu.
 
-### Putaran 2: dua sekaligus, sesudah putaran 1 digabung
+### Putaran 2: tiga sekaligus, sesudah putaran 1 digabung
 
 | Pekerjaan | Plan | Kenapa menunggu |
 |---|---|---|
 | **E. Pengenalan mekanik** hari 1 dan 2 | [Tutorial](PLAN-TUTORIAL.md) tahap 1 dan 2 | Mengubah `cerita.ts` dan Buku Tulis, sama dengan A dan B |
 | **F. Perbaikan kecil:** kamera layangan, halaman Kredit, sekitar 26 kalimat tanpa suara | [Dialog](PLAN-DIALOG.md) | Tidak menunggu siapa pun. Boleh mulai lebih awal begitu ada tempat kosong |
+| **G. Detail mobil dan motor:** kaca tembus pandang dengan setir, jok, dan sopir sungguhan; lampu, spidometer, kabel, dan celana pengendara motor | [Visual](PLAN-VISUAL.md) nomor 7 dan 8 | Berkasnya sendiri (`bentukKendaraan.ts`). Isi mobil hanya digambar saat dekat |
 
 ### Putaran 3: berurutan, tidak bisa paralel
 
@@ -84,4 +85,5 @@ Setiap putaran satu paket cerita, ditemani isi kampung yang tidak memakai berkas
 - Prioritas dan pembagian di atas disetujui, dan putaran 1 dimulai.
 - Warga: 24 orang dulu. Gerobak ditinggal dengan terpal, kecuali sepeda es yang dibawa pulang.
 - Hari 7, tiga kalimat diganti: alasan cucian sepi bukan karena hujan, "uang berasnya", dan "Duduk dulu, Nak".
-- **Masih menunggu:** pilihan suara Pak Supri.
+- Suara Pak Supri memakai Asad. Barang Hilang terbuka sesudah Farel punya sepeda.
+- **Detail mobil dan motor masuk putaran 2.**
