@@ -367,15 +367,22 @@ function lantaiDi(x: number, z: number) {
   }
   return null;
 }
+/** Bahu tanah yang digambar menanjak ke tepi aspal (aspal.ts), selebar setengah jalan sampai BAHU_ASPAL dari garis tengahnya. */
+export const BAHU_ASPAL = 3.55;
+function bahuAspal(x: number, z: number) {
+  const naik = (jarak: number, puncak: number) => puncak * Math.max(0, Math.min(1, (BAHU_ASPAL - jarak) / (BAHU_ASPAL - DESA.lebar / 2)));
+  if (x > 78 && x < 350 && Math.abs(z) < BAHU_ASPAL) return naik(Math.abs(z), 0.06);
+  const q = diJalan(x, z, (j) => j === DESA); return q ? naik(q.jarak, TINGGI_JALAN.aspal) : 0;
+}
 /** Tinggi pijakan pemain. */
 export function walkHeight(x: number, z: number) {
   if (onBridge(x, z)) return 0.08;
   const g = gutterHeight(x, z); if (g !== null) return g;
   const f = lantaiDi(x, z); if (f) return f.bahan === 'aspal' ? f.h - lubangAspal(1, x, z) : f.h;
   const t = polisiTidur(x, z); if (t !== null) return t;
-  const j = jalanDi(x, z); if (j) return j === DESA ? TINGGI_JALAN.aspal - lubangAspal(0, x, z) : TINGGI_JALAN[j.jenis];
+  const j = jalanDi(x, z); if (j === DESA) return TINGGI_JALAN.aspal - lubangAspal(0, x, z); if (j?.jenis === 'paving') return TINGGI_JALAN.paving; // jalan tanah hanya warna di tanah, jadi pijakannya tanah itu sendiri
   if (diMulut(x, z)) return TINGGI_JALAN.paving;
-  return terrainHeight(x, z);
+  const tanah = terrainHeight(x, z); return tanah > -0.03 ? Math.max(tanah, bahuAspal(x, z)) : tanah;
 }
 /** Bahan yang diinjak pemain. Urutannya sama dengan walkHeight. */
 export function permukaan(x: number, z: number): Permukaan {
