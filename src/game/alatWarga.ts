@@ -32,7 +32,7 @@ const BENTUK = {
   buku: () => rakit([-1, 1].flatMap((s): Bagian => [[kotak(0.15, 0.008, 0.2).translate(s * 0.075, 0, 0).rotateZ(s * 0.22), 0x3a6ab0], [kotak(0.14, 0.012, 0.186).translate(s * 0.072, 0.009, 0).rotateZ(s * 0.22), 0xf6eed8], [kotak(0.09, 0.002, 0.07).translate(s * 0.075, 0.016, 0.03).rotateZ(s * 0.22), s > 0 ? 0xe2974c : 0x7fb36a]])),
   papan: () => rakit([[kotak(0.92, 0.03, 0.16), KAYU2], [kotak(0.93, 0.004, 0.03, 0, 0.0145, 0.03), 0xa87745], [kotak(0.93, 0.004, 0.012, 0, 0.0145, -0.045), 0xa87745]]),
   amplas: () => rakit([[kotak(0.09, 0.035, 0.06), KAYU], [kotak(0.092, 0.01, 0.062, 0, -0.02), 0x5a4a3a]]),
-  tampah: () => rakit([[silinder(0.27, 0.3, 0.035, 0, 0, 0, 22), ANYAM], [silinder(0.305, 0.305, 0.018, 0, 0.022, 0, 22), 0xa87f45], ...lingkar(0.24, 22, 0.024, [0xf6ead0, 0xfaf1dc, 0xf0dfb8], (x, z) => silinder(0.042, 0.042, 0.007, x, 0, z, 9))]),
+  tampah: () => rakit([[silinder(0.27, 0.3, 0.035, 0, 0, 0, 22), ANYAM], [new THREE.TorusGeometry(0.29, 0.014, 6, 26).rotateX(PI / 2).translate(0, 0.022, 0), 0xa87f45], ...lingkar(0.24, 22, 0.024, [0xf6ead0, 0xfaf1dc, 0xf0dfb8], (x, z) => silinder(0.042, 0.042, 0.007, x, 0, z, 9))]),
   kerupuk: () => rakit([[silinder(0.042, 0.042, 0.007, 0, 0, 0, 9), 0xfaf1dc]]),
   bambu: () => rakit([[batangan(0.034, -1.35, 0.85, 8), 0x9ab35a], ...[-1.05, -0.65, -0.25, 0.15, 0.55].map((y): Bagian[number] => [silinder(0.037, 0.037, 0.018, 0, y, 0, 8), 0x76903f])]),
   galah: () => rakit([[batangan(0.018, -1.25, 0.5), 0xc9b56a], [kotak(0.16, 0.018, 0.02, 0, -1.24, 0), 0xb08e4f], ...[-0.06, 0, 0.06].map((x): Bagian[number] => [silinder(0.006, 0.006, 0.09, x, -1.28, 0, 5), BESI])]),
@@ -195,7 +195,7 @@ export class AlatWarga {
   /** Pupuk yang ditebar, atau air dari gembor. */
   tabur(dt: number, warna: number, ya: boolean, air = false) {
     if (!ya) return; if (!this.butir) this.butir = new Taburan(this.c.root.parent as THREE.Scene, new THREE.IcosahedronGeometry(air ? 0.011 : 0.008, 0), warna, 48); if ((this.butirT -= dt) > 0) return; this.butirT = air ? 0.05 : 0.035;
-    if (air) { V.set(0, -0.05, 0.33).applyQuaternion(this.benda[0].quaternion).add(this.benda[0].position); this.butir.lempar(V.x, V.y, V.z, this.yaw, 2, 0.5, walkHeight(V.x, V.z)); } else { this.tapak('R', V); this.butir.lempar(V.x, V.y, V.z, this.yaw - 0.3, 3, 2.4, Math.max(SALURAN_AIR, walkHeight(V.x + Math.sin(this.yaw) * 1.5, V.z + Math.cos(this.yaw) * 1.5))); }
+    if (air) { V.set(0, -0.09, 0.33).applyQuaternion(this.benda[0].quaternion).add(this.benda[0].position); this.butir.lempar(V.x, V.y, V.z, this.yaw, 2, 0.5, walkHeight(V.x, V.z)); } else { this.tapak('R', V); this.butir.lempar(V.x, V.y, V.z, this.yaw - 0.3, 3, 2.4, Math.max(SALURAN_AIR, walkHeight(V.x + Math.sin(this.yaw) * 1.5, V.z + Math.cos(this.yaw) * 1.5))); }
   }
   /** Kaki petani makin berlumpur selama bekerja di sawah. */
   kotor(dt: number) {

@@ -1087,7 +1087,8 @@ export class Game implements Tuan {
         if (dudukan) dudukan.tengok += (((!n.patuh && d < 6 ? Math.max(-1, Math.min(1, wrap(Math.atan2(dx, dz) - r.rotation.y))) : 0)) - dudukan.tengok) * Math.min(1, dt * 4); n.c.detail(d); if (r.visible) n.c.update(dt, dudukan ? 'duduk' : 'diam', 0); continue;
       }
       const r = n.c.root; r.rotation.y += wrap(want - r.rotation.y) * Math.min(1, dt * 7);
-      r.position.set(n.x, walkHeight(n.x, n.z) + (n.duduk ? n.duduk - n.c.pangku : 0), n.z);
+      const y = walkHeight(n.x, n.z) + (n.duduk ? n.duduk - n.c.pangku : 0), naik = y - r.position.y, halus = r.visible && !n.duduk && !this.sutradara.aktif && Math.abs(naik) < 0.4 && Math.hypot(n.x - r.position.x, n.z - r.position.z) < 0.3; // undakan ditapaki, tidak dilompati
+      r.position.set(n.x, halus ? r.position.y + naik * (1 - Math.exp(-dt * 13)) : y, n.z);
       r.visible = Math.hypot(n.x - this.camera.position.x, n.z - this.camera.position.z) < 60 && !this.takDigambar.has(n); n.c.detail(d); if (r.visible) n.duduk && !n.ke ? n.c.santai(dt, n.duduk - n.c.pangku) : n.c.update(dt, pose, n.gerak?.laju ?? n.laju ?? 1.4);
       if (d < 0.5 && d > 0.01 && !this.sutradara.aktif && !(this.giat && !this.giat.k.bebas)) { this.reaksi.senggol(n); p.x += (dx / d) * (0.5 - d); p.z += (dz / d) * (0.5 - d); }
     }
