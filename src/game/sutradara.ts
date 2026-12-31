@@ -9,6 +9,7 @@ import type { Input } from '../core/input';
 import type { Hud } from '../ui/hud';
 import { resolveCircle } from '../world/collision';
 import type { AcaraGudang } from '../world/gudang';
+import type { AcaraTejo } from './rumahTejo';
 import { walkHeight, type P2 } from '../world/layout';
 import type { Orang } from './kegiatan/jenis';
 import { DAGANGAN, LEHER_GARAM, garam, gimbot, helaiBulu, petasan, sandal } from './kegiatan/benda';
@@ -40,7 +41,7 @@ interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** T
 /** Lama barang berpindah tangan dan masuk saku (detik). */
 const PINDAH = 0.32, SAKU = 0.45;
 /** Kejadian di dunia yang diatur game.ts selama adegan. */
-export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'turunKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | 'pulas' | AcaraGudang | AcaraSampingan;
+export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'turunKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | 'pulas' | 'taruhSendok' | AcaraGudang | AcaraSampingan | AcaraTejo;
 export interface Babak {
   siapa?: string; teks?: string; /** Yang mulutnya ikut bergerak kalau `siapa` bukan satu tokoh. */ mulut?: string[];
   /** Paling sebentar (detik). */ lama?: number; /** Jeda sesudah kalimatnya selesai. Negatif = babak berikutnya menyela. */ jeda?: number;

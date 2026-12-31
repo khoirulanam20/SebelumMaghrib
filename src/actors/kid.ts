@@ -18,7 +18,7 @@ type Bahan = THREE.MeshToonMaterialParameters;
 export class Kid extends Rig {
   /** Ekspresi dasar. `null` = mengikuti gerakan. */
   mood: Mood | null = null;
-  private faces = new Map<string, THREE.Texture>(); private look = 0; private outfit!: Outfit;
+  private faces = new Map<string, THREE.Texture>(); private look = 0; outfit!: Outfit;
   private asli = new Map<string, THREE.SkinnedMesh>(); private tulang = new Map<string, THREE.Bone>();
   /** Bagian dari warga.glb dan tekstur milik penampilan sekarang; dibuang saat berganti. */
   private tambahan: THREE.SkinnedMesh[] = []; private buang: { dispose(): void }[] = [];

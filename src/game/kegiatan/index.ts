@@ -14,6 +14,7 @@ import { tanding } from './tanding';
 import { jaga, jagaRutin } from './jagaWarung';
 import { permen } from './warung';
 import { siMbah } from './siMbah';
+import { pungutJemuran } from './pungutJemuran';
 
-export const KEGIATAN: Record<NamaKegiatan | 'mainBola', Buat> = { mainBola, ojek, dikejar, tendang, latihan, tanding, sapu, ayam, jaga, jagaRutin, pancing, kelereng, permen, betulkan, belajar, kejar, jemuran, cariSepi, siMbah };
+export const KEGIATAN: Record<NamaKegiatan | 'mainBola', Buat> = { mainBola, ojek, dikejar, tendang, latihan, tanding, sapu, ayam, jaga, jagaRutin, pancing, kelereng, permen, betulkan, belajar, kejar, jemuran, cariSepi, siMbah, pungutJemuran };
 export type { Dunia, Kegiatan, Orang } from './jenis';

@@ -121,7 +121,7 @@ export const watakDari = (kunci: string): Watak | null => orangDari(kunci)?.wata
 // ---------- rahasia ----------
 /** Misi yang membuka tiap rahasia. Belum ada di cerita.ts: samakan namanya saat misinya dibuat. */
 export const PEMBUKA: Record<Rahasia, string> = { buTejo: 'utangBuTejo', tejo: 'rahasiaRangga' };
-export const terbuka = (s: GameState, r: Rahasia) => PEMBUKA[r] in s.tamat;
+export const terbuka = (s: GameState, r: Rahasia) => PEMBUKA[r] in s.tamat || (r === 'buTejo' && ['tungguMalam', 'bukuDitutup'].includes(s.misi[PEMBUKA.buTejo])); // sandalnya sudah dilihat
 export const tersembunyi = (s: GameState, o: Orang) => !!o.rahasia && !terbuka(s, o.rahasia);
 export const BELUM_TAHU = 'belum tahu';
 /** Orangnya, atau null kalau tidak ada atau masih rahasia. */

@@ -54,7 +54,7 @@ export const NAMA_MAKAN: Record<Makan, string> = { sarapan: 'Sarapan', siang: 'M
 export const dihangatkan = (s: GameState) => s.hariIni.includes('pulangTelat');
 /** Makanan yang sedang tersaji di meja. null = di luar jam makan, atau sudah dimakan. */
 export function waktuMakan(s: GameState): Makan | null {
-  for (const [m, [a, b]] of Object.entries(JAM_MAKAN) as [Makan, [number, number]][]) if (s.hour >= a && s.hour < (m === 'malam' && dihangatkan(s) ? DIHANGATKAN : b) && !s.makan.includes(m[0] + m[1])) return m;
+  for (const [m, [a, b]] of Object.entries(JAM_MAKAN) as [Makan, [number, number]][]) if (s.hour >= a && s.hour < (m === 'malam' && (dihangatkan(s) || s.misi.utangBuTejo === 'bukuDitutup') ? DIHANGATKAN : b) && !s.makan.includes(m[0] + m[1])) return m;
   return null;
 }
 /** Mbah ikut duduk: pagi sebelum membuka warung, dan setiap malam. */

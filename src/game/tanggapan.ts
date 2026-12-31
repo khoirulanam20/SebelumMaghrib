@@ -31,7 +31,7 @@ const REAKSI: Reaksi[] = [
   { nama: 'dafaMenyoraki', siapa: 'Dafa', r: 5.8, kalau: kemarinMalu, kata: () => [{ siapa: 'Dafa', klip: 'sorak', mood: 'senang' }] },
   { nama: 'ranggaMengangguk', siapa: 'Rangga', r: 5.8, kalau: kemarinMalu, kata: () => [{ siapa: 'Rangga', klip: 'angguk', mood: 'senang' }] },
   // tidak ada yang bercerita, tapi Mbah menatap Farel sedikit lebih lama
-  { nama: 'mbahMenatap', siapa: 'Mbah', r: 5, diam: true, kalau: (s, n) => sesudah(s, 'utangPakRt') && hasilPakRt(s) === 'terima' && s.day - s.tamat.utangPakRt < 3 && di(n, LETAK.warung), kata: () => [{ siapa: 'Mbah' }, { siapa: 'Mbah' }, { siapa: 'Mbah', klip: 'lesu', mood: 'sedih' }] },
+  { nama: 'mbahMenatap', siapa: 'Mbah', r: 5, diam: true, kalau: (s, n) => sesudah(s, 'utangPakRt') && !('utangBuTejo' in s.tamat) && hasilPakRt(s) === 'terima' && s.day - s.tamat.utangPakRt < 3 && di(n, LETAK.warung), kata: () => [{ siapa: 'Mbah' }, { siapa: 'Mbah' }, { siapa: 'Mbah', klip: 'lesu', mood: 'sedih' }] },
   // hari-hari sesudah permen di warung
   { nama: 'mbahMelirik', siapa: 'Mbah', r: 5, diam: true, kalau: (s, n) => sesudah(s, 'markas') && hasilMarkas(s) === 'ambil' && di(n, LETAK.warung), kata: () => [{ siapa: 'Mbah', klip: 'geleng', mood: 'sedih' }] },
   { nama: 'mbahTersenyum', siapa: 'Mbah', r: 5, kalau: (s, n) => sesudah(s, 'markas') && hasilMarkas(s) !== 'ambil' && di(n, LETAK.warung), kata: () => [{ siapa: 'Mbah', klip: 'lambai', mood: 'senang' }] },

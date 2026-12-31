@@ -29,7 +29,7 @@ function partsOf(l: Look): Part[] {
   for (const e of l.extras ?? []) list.push({ name: e.part, color: e.color, second: e.second });
   const feet = l.feet ?? 0x6b4a35;
   if (body === 'anak') list.push({ name: 'anak_kulit', color: l.skin, skin: true }, { name: 'anak_kaus', box: SHIRT }, l.skirt ? { name: 'anak_rok', box: BOTTOM, wrap: true } : { name: 'anak_celana', box: BOTTOM },
-    l.shoes ? { name: 'anak_sepatu', color: feet, second: 0xf4efe6 } : { name: 'anak_sandal', color: feet, kanan: l.feet2 });
+    ...(l.nyeker ? [] : [l.shoes ? { name: 'anak_sepatu', color: feet, second: 0xf4efe6 } : { name: 'anak_sandal', color: feet, kanan: l.feet2 }]));
   else {
     list.push({ name: 'dewasa_lengan', color: l.skin, skin: true }, { name: 'dewasa_kaki', color: l.skin, skin: true, bawah: l.skirt ? undefined : 0.17 }, { name: 'dewasa_sandal', color: feet });
     list.push({ name: l.skirt ? 'blus' : 'kemeja', box: SHIRT }, l.skirt ? { name: 'rok_panjang', box: BOTTOM, wrap: true } : { name: 'celana_panjang', box: BOTTOM });

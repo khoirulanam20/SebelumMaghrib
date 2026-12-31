@@ -1,5 +1,7 @@
 import { MISI, awalCerita, belumBeres, kabarPagi, langkah, maju, menungguHari, mulai, opsiTerbuka, putuskan, segarkan, tandaTahu, tugasKini, usai } from '../game/misi';
 import type { Game } from '../game/game';
+import type { HasilBuTejo } from '../game/bukuTejo';
+import { disembunyikan, tutupBuku } from '../game/bukuTejo';
 import type { HasilPakRt, HasilYanto } from '../game/cerita';
 import { JAM as WAKTU, akhiriHari } from '../game/hari';
 import type { GameState } from '../game/state';
@@ -11,7 +13,7 @@ import { PLACES, type P2 } from '../world/layout';
 // Tombol J: lompat ke misi mana saja. Tombol N: langsung ke pagi hari berikutnya. Hanya di mode pengembangan.
 type Permen = 'ambil' | 'bayar' | 'tolak';
 /** Hasil misi yang dilewati, seolah sudah dimainkan. */
-interface Hasil { permen?: Permen; uang?: 'kembalikan' | 'simpan'; kelereng?: 'menang' | 'kalah'; yanto?: HasilYanto; rt?: HasilPakRt }
+interface Hasil { permen?: Permen; uang?: 'kembalikan' | 'simpan'; kelereng?: 'menang' | 'kalah'; yanto?: HasilYanto; rt?: HasilPakRt; tejo?: HasilBuTejo; malam?: 'ngaku' | 'diam' }
 /** Hari terakhir yang sudah punya cerita. */
 const TERAKHIR = Math.max(...Object.values(MISI).map((m) => (m.bab && m.hari) || 0));
 const BOBOT: Record<Permen, number> = { ambil: -8, bayar: -4, tolak: 8 };
@@ -29,6 +31,7 @@ const NAMA: Record<string, string> = {
   'utangYanto.kejar': 'Kejar-kejaran', 'utangYanto.lagiTidur': 'Mas Yanto pura-pura tidur', 'utangYanto.jemuran': 'Mencari di jemuran', 'utangYanto.ketahuan': 'Ketahuan di balik jemuran', 'utangYanto.pangkalan': 'Ikuti Mas Yanto ke pangkalan',
   'utangPakRt.namaKedua': 'Nama kedua di buku utang', 'utangPakRt.keBalai': 'Ke balai bareng Rangga', 'utangPakRt.cariSepi': 'Menunggu Pak RT sendirian', 'utangPakRt.sst': 'Pak RT menyodorkan uang',
   'mancingRizky.jalan': 'Ikut Rizky dari rumahnya', 'mancingRizky.jalanDua': 'Ikut Rizky dari depan rumah Mbah', 'mancingRizky.mancing': 'Mencari riak besar', 'mancingRizky.pulang': 'Membawa ikannya ke Mbah', 'barangHilang.cari': 'Mencari kacamata',
+  'utangBuTejo.bukuTerakhir': 'Nama terakhir di buku utang', 'utangBuTejo.rumahBuTejo': 'Mengetuk pintu di gang tembus', 'utangBuTejo.jemuran': 'Menyelamatkan jemuran', 'utangBuTejo.limaBelasRibu': 'Lima belas ribu, lalu sandal',
 };
 /** Bagian yang ceritanya berbeda menurut hasil sebelumnya: satu baris untuk tiap hasil. */
 const CABANG: Record<string, [string, Hasil][]> = {
@@ -37,21 +40,25 @@ const CABANG: Record<string, [string, Hasil][]> = {
   'markas.setor': [['Kembali ke markas, permen diambil', { permen: 'ambil' }], ['Kembali ke markas, permen dibayar', { permen: 'bayar' }], ['Kembali ke markas tanpa permen', { permen: 'tolak' }]],
   'utangYanto.setor': [['Setor ke Mbah, ditagih baik-baik', { yanto: 'baik' }], ['Setor ke Mbah, dibaca keras-keras', { yanto: 'malu' }]],
   'utangPakRt.lapor': [['Lapor ke Mbah, uangnya ditolak', { rt: 'tolak' }], ['Lapor ke Mbah, uangnya diterima', { rt: 'terima' }], ['Lapor ke Mbah, dibongkar di depan warga', { rt: 'bongkar' }]],
+  'utangBuTejo.tungguMalam': [['Menunggu malam, minta kelonggaran', { rt: 'tolak', tejo: 'kelonggaran' }], ['Menunggu malam, ditulis lunas', { rt: 'tolak', tejo: 'lunas' }], ['Menunggu malam, ditagih', { rt: 'tolak', tejo: 'tagih' }]],
+  'utangBuTejo.bukuDitutup': (['kelonggaran', 'lunas', 'tagih'] as const).flatMap((tejo): [string, Hasil][] => (['tolak', 'terima'] as const).map((rt): [string, Hasil] => [`Makan malam: ${{ kelonggaran: 'kelonggaran', lunas: 'ditulis lunas', tagih: 'ditagih' }[tejo]}${rt === 'terima' ? ', uang Pak RT masih disimpan' : ''}`, { rt, tejo }])),
 };
 /** Tempat mulai yang bukan di dekat tujuannya. */
 const MULAI: Record<string, P2> = { 'turunBus.ojek': PLACES.halteKota, 'turunBus.dibonceng': LETAK.ojekPasar, 'turunBus.nyasar': PLACES.rumah, 'turunBus.ayam': PLACES.rumah };
-const JAM: Record<string, number> = { anakKota: 10, temanPertama: 9, markas: 9, utangYanto: 7.5, utangPakRt: 9 };
+const JAM: Record<string, number> = { anakKota: 10, temanPertama: 9, markas: 9, utangYanto: 7.5, utangPakRt: 9, utangBuTejo: 9 };
 
 /** Selesaikan satu langkah misi seolah sudah dimainkan. */
 function lewati(s: GameState, id: string, h: Hasil) {
+  if (id === 'utangBuTejo') s.hour = Math.max(JAM[id], s.hour); // kalau masih subuh, jemurannya dianggap ditinggal semalam
   const l = langkah(s, id)!, o = l.tiba ?? Object.values(l.bicara ?? {})[0], uang = (n = 0) => void (s.money += n), permen = h.permen ?? 'tolak';
   if (o?.pilih) {
-    const q = opsiTerbuka(s, o.pilih), [nama, x] = q.find(([n]) => n === (id === 'utangYanto' ? h.yanto : id === 'utangPakRt' ? h.rt : null)) || (permen === 'tolak' && q.find(([n]) => n === 'tolak')) || q[0];
+    const q = opsiTerbuka(s, o.pilih), [nama, x] = q.find(([n]) => n === (id === 'utangYanto' ? h.yanto : id === 'utangPakRt' ? h.rt : id === 'utangBuTejo' ? h.tejo : null)) || (permen === 'tolak' && q.find(([n]) => n === 'tolak')) || q[0];
     o.efek?.(s); uang((o.hadiah ?? 0) + (x.hadiah ?? 0)); putuskan(s, id, nama, x);
   } else if (l.kegiatan) {
     const n = l.kegiatan.nama, simpan = n === 'jaga' && h.uang === 'simpan'; geser(s, n === 'permen' ? BOBOT[permen] : simpan ? -2 : n === 'jaga' ? 2 : 0); if (simpan) uang(500);
     usai(s, id, n === 'jaga' ? h.uang ?? 'kembalikan' : n === 'permen' ? permen : n === 'kelereng' ? h.kelereng ?? 'menang' : undefined);
-  } else { o?.efek?.(s); uang(o?.hadiah); maju(s, id); }
+  } else if (s.misi[id] === 'bukuDitutup') { const d = disembunyikan(s); tutupBuku(s, d.suap || d.bohong ? h.malam ?? 'ngaku' : undefined); }
+  else { o?.efek?.(s); uang(o?.hadiah); maju(s, id); }
   segarkan(s);
 }
 /** Selesaikan misi utama hari ini. Warungnya selalu jujur, dan `permen` = jawaban di markas. */
@@ -68,7 +75,7 @@ export function sampaiKe(id: string, ke: string, h: Hasil = {}): GameState {
   }
   if (s.misi[id] !== ke) throw Error(`${id}.${ke} tidak bisa dicapai`);
   if (id !== 'turunBus' || ke !== 'ojek') s.bab = MISI[id].bab ?? '';
-  s.hour = JAM[id] ?? s.hour; s.lacak = id; const k = kabarPagi(s); if (k) s.hariIni.push(tandaTahu(k)); return s; // tugasnya langsung terlihat
+  s.hour = ke === 'bukuDitutup' ? 18.5 : JAM[id] ?? s.hour; s.lacak = id; const k = kabarPagi(s); if (k) s.hariIni.push(tandaTahu(k)); return s; // tugasnya langsung terlihat
 }
 /** Side quest: ceritanya dimainkan sampai ia bisa ditemukan, dan misi hari itu sudah beres. `ke` kosong = belum ditemukan. */
 export function sampaiSampingan(id: string, ke = '', h: Hasil & { siMbah?: 'lepas' | 'bawa' } = {}): GameState {

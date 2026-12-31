@@ -144,13 +144,13 @@ export class Cakrawala {
     this.u = { ...langit, gelap: { value: 0 }, kabut: { value: 0 }, topi: { value: 0 }, t: { value: 0 }, cerah: { value: new THREE.Color() }, teduh: { value: new THREE.Color() } };
     this.a = awan(this.u); this.a.susun((this.hari = 1)); scene.add(gunung(this.u), this.a.o);
   }
-  /** `malam` 0 sampai 1. */
-  update(jam: number, malam: number, hari: number, kini: number) {
+  /** `malam` dan `mendung` 0 sampai 1. */
+  update(jam: number, malam: number, hari: number, kini: number, mendung = 0) {
     const u = this.u, s = THREE.MathUtils.smoothstep; if (hari !== this.hari) this.a.susun((this.hari = hari));
     this.a.geo.instanceCount = hemat.aktif ? 9 : BANYAK; this.t = kini; u.t.value = this.t; u.gelap.value = malam;
     u.kabut.value = 1 - s(jam, 6.5, 9.5) * (1 - s(jam, 17.5, 19.5) * 0.35); u.topi.value = 0.25 + 0.75 * s(jam, 7, 11.5) - 0.35 * s(jam, 15.5, 18);
     const bot = u.bot.value as THREE.Color, top = u.top.value as THREE.Color, k = 1 - malam;
-    (u.cerah.value as THREE.Color).set(0xffffff).lerp(bot, 0.12 + malam * 0.6).multiplyScalar(0.5 + 0.5 * k); (u.teduh.value as THREE.Color).copy(top).lerp(bot, 0.55).lerp(PUTIH, 0.3 * k).multiplyScalar(0.55 + 0.4 * k);
+    (u.cerah.value as THREE.Color).set(0xffffff).lerp(bot, 0.12 + malam * 0.6).multiplyScalar((0.5 + 0.5 * k) * (1 - 0.24 * mendung)); (u.teduh.value as THREE.Color).copy(top).lerp(bot, 0.55).lerp(PUTIH, 0.3 * k).multiplyScalar((0.55 + 0.4 * k) * (1 - 0.16 * mendung));
   }
 }
 const PUTIH = new THREE.Color(0xffffff);

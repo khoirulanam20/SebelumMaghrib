@@ -9,7 +9,7 @@ export const KENAL_TOKOH: Record<Tokoh, (s: GameState) => boolean> = {
 };
 const pembeli = (s: GameState) => 'pagiMbah' in s.tamat || 'pagiMbah.jaga' in s.pilih, teman = (s: GameState) => 'anakKota' in s.tamat;
 /** Yang ditemui lewat cerita langsung dikenal: tiga pembeli di hari 2, anak-anak yang ikut main bola di hari 1, dan bidan yang merawat Farel. Dihitung dari ceritanya, jadi berlaku juga untuk simpanan lama. */
-const LEWAT_CERITA: Record<string, (s: GameState) => boolean> = { ...Object.fromEntries(Object.entries(KENAL_TOKOH).map(([t, f]) => [orangDari(t)!.nama, f])), Narti: pembeli, Slamet: pembeli, Azka: pembeli, Ilham: teman, Zaki: teman, Herlina: (s) => s.celaka > 0 };
+const LEWAT_CERITA: Record<string, (s: GameState) => boolean> = { ...Object.fromEntries(Object.entries(KENAL_TOKOH).map(([t, f]) => [orangDari(t)!.nama, f])), Narti: pembeli, Slamet: pembeli, Azka: pembeli, Ilham: teman, Zaki: teman, Herlina: (s) => s.celaka > 0, 'Bu Tejo': () => true };
 
 /** `kunci` = nama, panggilan, atau `Warga 0` dan seterusnya. Yang masih rahasia tidak pernah dikenal. */
 export function kenal(s: GameState, kunci: string): boolean { const o = cariWarga(s, kunci); return !!o && (s.kenal.includes(o.nama) || !!LEWAT_CERITA[o.nama]?.(s)); }
