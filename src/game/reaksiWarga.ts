@@ -5,6 +5,7 @@ import { lega } from './keseharian';
 import type { Giliran, Sapaan } from './sapaan';
 import type { GameState } from './state';
 import { orangDari, watakDari, type Watak } from './warga';
+import { kataKabar } from './kabar';
 import { KATA_DENGAR, REAKSI, TERIMA_MAAF, bisaDuduk, catatMarah, ceritakan, isiPanggilan, jawabSapa, masihMarah, mintaMaaf, tegurKabar, type Condongnya, type Sebab, type Ucap } from './watak';
 
 // Warga yang disapa, ditabrak, kena bola, atau diganggu: menanggapi menurut wataknya.
@@ -36,7 +37,8 @@ export class ReaksiWarga {
     if (masihMarah(s, kunci)) { mintaMaaf(s, kunci); return this.bicara(n, kunci, [{ siapa: 'Farel', teks: `Maaf${pak}. Aku nggak sengaja.`, klip: 'merendah', mood: 'sedih' }, ...this.giliran(n, kunci, [TERIMA_MAAF[watak]])]); }
     let q = this.sapaKe.get(kunci); if (!q || q.hari !== s.day) this.sapaKe.set(kunci, (q = { hari: s.day, kali: 0, lalu: [] })); q.lalu = [...q.lalu.filter((t) => this.T - t < RENTANG), this.T]; const ke = q.kali++, sapaan = farel ? [farel] : [];
     if (q.lalu.length >= KALI) { q.lalu = []; if (watak === 'pemarah') catatMarah(s, kunci); this.bicara(n, kunci, this.giliran(n, kunci, REAKSI[watak].ganggu)); this.sesudah = { n, kunci, pergi: watak === 'pendiam' || watak === 'pemarah', cerita: false }; return; }
-    this.bicara(n, kunci, [...sapaan, ...this.giliran(n, kunci, tegurKabar(s, kunci) ? [{ teks: KATA_DENGAR, klip: 'telunjuk', mood: 'biasa' }] : jawabSapa(watak, dasar, ke, c))]);
+    const kata = kataKabar(s, kunci, n.sapa);
+    this.bicara(n, kunci, [...sapaan, ...this.giliran(n, kunci, tegurKabar(s, kunci) ? [{ teks: KATA_DENGAR, klip: 'telunjuk', mood: 'biasa' }] : kata ? [{ teks: kata, klip: n.sapa === 'ibu' ? 'bicaraC' : 'geleng', mood: n.sapa === 'ibu' ? 'senang' : 'biasa' }] : jawabSapa(watak, dasar, ke, c))]);
   }
 
   // ---------- kena sesuatu ----------

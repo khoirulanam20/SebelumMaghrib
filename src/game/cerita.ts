@@ -1,6 +1,7 @@
 import type { Bab, Langkah, Misi } from './misi';
 import { PLACES } from '../world/layout';
 import type { GameState } from './state';
+import { ANAK, IBU } from './sepiAturan';
 import { BUBAR_BOLA, LETAK } from './tokoh';
 
 // Naskah cerita utama. Kalimat yang direkam ditulis persis seperti di docs/DIALOG-DAFTAR.md: rekamannya dicari menurut teksnya (tools/dialog.mjs).
@@ -22,7 +23,7 @@ export const mbahDiGudang = (s: GameState) => ['keGudang', 'betulkan', 'punyaKam
 export const gudangTerkunci = (s: GameState) => !('utangYanto' in s.tamat) && (!('utangYanto' in s.misi) || ['rakKosong', 'dadah', 'kalah'].includes(s.misi.utangYanto));
 const TUTUP: [number, string] = [16.5, 'Warungnya sebentar lagi tutup.'], YANTO_PULANG: [number, string] = [17, 'Mas Yanto sudah nggak kelihatan.'], BALAI_TUTUP: [number, string] = [16, 'Balai desanya sebentar lagi tutup.'];
 const BAPAK_PANGKALAN: Langkah['warga'] = { 'Bapak 1': { look: 'bapak', di: LETAK.bapakPangkalan[0] }, 'Bapak 2': { look: 'edi', di: LETAK.bapakPangkalan[1] } };
-const WARGA_BALAI: Langkah['warga'] = { 'Warga Balai 1': { look: 'hadi', di: LETAK.wargaBalai[0] }, 'Warga Balai 2': { look: 'ibuPasar', di: LETAK.wargaBalai[1] }, 'Warga Balai 3': { look: 'kosim', di: LETAK.wargaBalai[2] } };
+const WARGA_BALAI: Langkah['warga'] = { 'Warga Balai 1': { look: 'hadi', di: LETAK.wargaBalai[0] }, 'Warga Balai 2': { look: 'ibuPasar', di: LETAK.wargaBalai[1] }, 'Warga Balai 3': { look: 'kosim', di: LETAK.wargaBalai[2] }, 'Ibu Lewat': { look: 'ibuKota', di: IBU.rumah }, 'Anak SD 1': { look: 'kiper', di: ANAK.dekat[0] }, 'Anak SD 2': { look: 'anakRental', di: ANAK.dekat[1] } };
 const DI_BALAI: Langkah['letak'] = { 'Pak RT': LETAK.balai, ...LETAK.pagarBalai };
 export type HasilMarkas = 'ambil' | 'bayar' | 'tolak';
 /** Yang dilakukan Farel terhadap permen di warung Mbah; null = belum memilih. */

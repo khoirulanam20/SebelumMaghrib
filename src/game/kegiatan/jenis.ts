@@ -62,6 +62,8 @@ export interface Kegiatan {
   readonly ajar?: Pelajaran;
   /** Bola sedang dipakai kegiatan ini: `boleh` = tombol oper dan tendang berlaku, `label` = tulisannya. */
   readonly bola?: { boleh: boolean; label: string | null };
+  /** Tulisan tombol interaksi selama kegiatan `bebas`; tombolnya sendiri dibaca kegiatan ini. `redup` = belum waktunya. */
+  readonly tombol?: { label: string; redup?: boolean } | null;
   /** Bola masuk gawang. Mengembalikan false = tulisan "GOOOL!" diurus kegiatan ini, 'lawan' = sama, tapi Farel yang kebobolan. */
   gol?(): void | false | 'lawan';
   /** Bersihkan semua yang ditambahkan ke dunia. */

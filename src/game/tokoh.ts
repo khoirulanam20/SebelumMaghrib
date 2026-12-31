@@ -68,7 +68,7 @@ export const LETAK = {
   tiangWarung: hadap(diTapak(TEMPAT.warung, 2.9, 3.9), PLACES.warung),
   pagarBalai: { Rangga: hadap(diTapak(PUSAT.balai, -4.6, 7), PLACES.balai), Dafa: hadap(diTapak(PUSAT.balai, -5.7, 6.6), PLACES.balai) },
   sampingBalai: hadap(diTapak(PUSAT.balai, 6.3, 0.4), PLACES.sampingBalai),
-  wargaBalai: [hadap(diTapak(PUSAT.balai, -1.4, 7.2), PLACES.balai), hadap(diTapak(PUSAT.balai, 0, 7.6), PLACES.balai), hadap(diTapak(PUSAT.balai, 1.4, 7.1), PLACES.balai)],
+  wargaBalai: [hadap(diTapak(PUSAT.balai, -1.4, 7.2), PLACES.balai), hadap(diTapak(PUSAT.balai, 0.55, 7.7), PLACES.balai), hadap(diTapak(PUSAT.balai, 1.4, 7.1), PLACES.balai)],
   /** Nabila membantu di halaman rumahnya. */
   halamanNabila: { ...diTapak(HOUSES[13], 1.5, HOUSES[13].d / 2 + 2.1), yaw: HOUSES[13].rot + 0.6 },
 } satisfies Record<string, Tempat | Tempat[] | Partial<Record<Tokoh, Tempat>>>;
