@@ -4,29 +4,13 @@ import { wrap } from '../../actors/player';
 import { PLACES, TEMPAT, diTapak, walkHeight } from '../../world/layout';
 import { rupiah } from '../state';
 import { catatKabar } from '../kabar';
-import { geser, tindakan } from '../timbangan';
-import { ANTRE, kelebihan, kembalian, mintaBarang } from '../lakonHari2';
+import { geser } from '../timbangan';
 import { DEPAN_TOPLES, depanToples, ketahuan, segenggam } from '../lakonHari4';
 import type { Lakon } from '../sutradara';
 import { berdiri } from './benda';
 import type { Buat } from './jenis';
 
 const W = TEMPAT.warung, DEPAN = PLACES.warung, TOPLES = DEPAN_TOPLES;
-/** Menjaga warung sendirian: ambilkan barangnya, hitung kembaliannya. Pembeli terakhir uangnya kelebihan. Semuanya cutscene yang disambung dengan pilihan. */
-export const jaga: Buat = (d, usai) => {
-  const p = d.player; if (p.riding) p.toggleBike();
-  const nomor = (j?: string) => Number(j?.slice(1) ?? 0);
-  const layani = (i: number): void => { const q = ANTRE[i]; q ? minta(i) : usai('kembalikan'); };
-  const minta = (i: number, lagi = false): void => { const q = ANTRE[i]; d.lakon(mintaBarang(q, lagi), (j) => (nomor(j) !== q.benar ? minta(i, true) : q.kembali ? hitung(i) : lebih(i)), q.barang.map(([t], k) => [`b${k}`, t])); };
-  const hitung = (i: number, lagi = false): void => { const q = ANTRE[i]; d.lakon(kembalian(q, lagi), (j) => (q.kembali![nomor(j)] === q.uang - q.harga ? layani(i + 1) : hitung(i, true)), q.kembali!.map((k, n) => [`k${n}`, rupiah(k)])); };
-  const lebih = (i: number) => d.lakon(kelebihan(ANTRE[i]), (j) => {
-    if (j === 'simpan') { tindakan(d.s, 'simpanUang'); geser(d.s, -2); d.s.money += 500; } else { tindakan(d.s, 'kembalikanUang'); geser(d.s, 2); }
-    usai(j === 'simpan' ? 'simpan' : 'kembalikan');
-  }, [['kembalikan', 'Panggil dan kembalikan'], ['simpan', 'Diam saja, masukkan ke saku']]);
-  layani(0);
-  return { bebas: false, update() {}, tutup() { d.pamitkan('Pembeli'); p.teleport(DEPAN.x, DEPAN.z); p.yaw = W.rot + Math.PI; d.input.yaw = W.rot + 0.35; } };
-};
-
 /** Tantangan Rangga: permen di toples, Mbah di depan rak. Memilihnya lewat cutscene; mengambilnya dimainkan: tahan tombol hanya selagi Mbah menunduk. */
 export const permen: Buat = (d, usai) => {
   const p = d.player, h = d.hud, m = d.orang('Mbah')!, HARGA = 500; let main = false, isi = 0, t = 0, lihat = false, ganti = 0, ingat = 0, bunyi = 0;

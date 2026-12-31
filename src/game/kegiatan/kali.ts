@@ -10,6 +10,7 @@ import { AIR, HADAP_KALI, Pancing } from '../mancing';
 import { sedang } from '../misi';
 import { Pemeran } from '../pemeran';
 import { MENIT_PER_DETIK } from '../state';
+import { besarIkan } from '../warungAturan';
 import { SEKOTAK, muat, ukuranIkan } from '../tas';
 import { bersihkan, rakit, silinder } from './benda';
 import type { Buat, Kegiatan } from './jenis';
@@ -58,7 +59,8 @@ export const pancing: Buat = (d, usai) => {
   const pasang = () => { alat.tampak(true, false); alat.lengkung(0); h.ukur(null); pindah('umpan', 1.9); };
   /** Hasil lemparan ditentukan saat pelampungnya menyentuh air. Yang belum pernah berhasil di misi, atau sudah sial dua kali, pasti disambar. */
   const undi = () => {
-    const r = Math.random(), i = IKAN + TAMBAH_JAUH * tenaga; hasil = misi || sial >= 2 || r < i ? 'ikan' : r < i + BEKAS ? 'bekas' : 'kosong'; besar = misi ? 0.5 : jepit(0.4 + 0.12 * tenaga + Math.random() ** 1.6 * 0.3, 0.4, 0.74); cium = hasil === 'bekas' ? 0 : hasil === 'kosong' ? 1 + Math.floor(acak(0, 2)) : misi ? 1 + Math.floor(acak(0, 2)) : Math.floor(acak(0, 4));
+    const pelet = !misi && d.s.umpan > 0; if (pelet) d.s.umpan--; // satu lemparan, satu butir
+    const r = Math.random(), i = IKAN + TAMBAH_JAUH * tenaga; hasil = misi || sial >= 2 || r < i ? 'ikan' : r < i + BEKAS ? 'bekas' : 'kosong'; besar = misi ? 0.5 : besarIkan(tenaga, Math.random(), pelet); cium = hasil === 'bekas' ? 0 : hasil === 'kosong' ? 1 + Math.floor(acak(0, 2)) : misi ? 1 + Math.floor(acak(0, 2)) : Math.floor(acak(0, 4));
     // kadang sebentar, kadang lama; pagi dan sore ikannya lebih lapar
     const lapar = d.s.hour < 9 || d.s.hour > 15.5 ? 0.7 : 1; pindah('tunggu', misi ? acak(2, 4.5) : jepit(1.8 - Math.log(1 - Math.random()) * 4.2, 1.8, 15) * lapar);
   };
