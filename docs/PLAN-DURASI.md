@@ -32,6 +32,31 @@ Dialog dihitung dari panjang rekaman yang dipakai di adegan. Jarak diukur lurus 
 
 Kejaran hari 5 jalurnya jauh lebih panjang daripada jarak lurus di tabel ini.
 
+## Dimainkan langsung
+
+31 Desember 2026, ketujuh hari dimainkan dari awal misi sampai selesai oleh program yang berjalan, berlari, menekan tombol, dan menjawab seperti pemain. Program ini tahu jalannya dan tidak pernah berhenti, jadi pemain biasa lebih lama. Beberapa kegiatan tidak bisa ia selesaikan, dan lamanya **diperkirakan**.
+
+| Hari | Terukur | Perkiraan | Jumlah | Kegiatan yang diperkirakan |
+|---|---|---|---|---|
+| 1 | 356 detik | 70 detik | sekitar 7 menit | Tendangan pertama, latihan bola |
+| 2 | 173 detik | 135 detik | sekitar 5 menit | Sarapan, ayam, jaga warung |
+| 3 | 187 detik | 0 | **3 menit 7 detik** | Tidak ada |
+| 4 | 111 detik | 35 detik | sekitar 2,5 menit | Permen |
+| 5 | 295 detik | 160 detik | sekitar 7,5 menit | Betulkan sepeda, belajar, jemuran, ke pangkalan |
+| 6 | 125 detik | 45 detik | sekitar 3 menit | Tagih waktu sepi |
+| 7 | 127 detik | 40 detik | sekitar 3 menit | Malamnya |
+
+**Seluruh cerita utama rilis pertama sekitar 31 menit,** rata-rata 4,5 menit sehari. Satu misi RDR 2 rata-rata 29 menit.
+
+Yang terasa saat dimainkan:
+
+- **Mancing bersama Rizky hanya 17 detik,** lebih pendek daripada jalan menuju bentengnya (83 detik).
+- **Menyelamatkan jemuran hanya 16 detik,** padahal itu puncak hari 7.
+- **"Turun dari Bus" 2 menit 26 detik,** dan pemain memegang kendali hanya 27 detik. Sisanya menonton atau dibonceng.
+- **Kejaran hari 5 bisa tamat dengan jalan kaki** dalam 76 detik, tanpa menyentuh sepeda. Kalau Farel diam saja, kejarannya diulang terus tanpa akhir dan tanpa layar gagal.
+- **Hari 7 menyuruh menunggu malam** tanpa saran kegiatan.
+- **Yang sudah terasa pas:** hari 5 karena kegiatannya berganti-ganti, serta pertandingan bola dan menyapu, masing-masing lebih dari satu menit.
+
 ## Bedanya
 
 1. **Kegiatan inti selesai terlalu cepat.** Mancing pertama bersama Rizky berhenti sesudah satu ikan, dan ikan itu pasti dapat.
@@ -52,18 +77,20 @@ Usul lama satu misi utama: **8 sampai 12 menit**, dari kegiatannya, bukan dari j
 |---|---|---|---|
 | 1 | Pagi hari 6 jelas | Mbah bilang mau membuka warung dulu, titiknya pindah ke warung, tugasnya "Tunggu Mbah buka warung" | Kecil |
 | 2 | Mancing pertama hari 3 | Tiga ikan: diajari, mencoba sendiri, lalu lomba kecil. Yang terakhir besar dan bisa lepas | Sedang |
-| 3 | Kejaran hari 5 | Mas Yanto punya laju sendiri dan melambat hanya karena belokan, ayam, orang, atau portal. Pemain mengejar lewat jalan pintas. **Kecepatan sepeda tidak diubah** | Sedang |
+| 3 | Kejaran hari 5 | Harus naik sepeda, karena jalan kaki membuatnya lolos. Mas Yanto bisa ditangkap di tengah jalan, dan pos ronda jadi batas akhirnya. Mas Yanto punya laju sendiri dan melambat hanya karena belokan, ayam, orang, atau portal. Pemain mengejar lewat jalan pintas. **Kecepatan sepeda tidak diubah** | Sedang |
 | 4 | Gagal dan timer | Lihat [rencananya](PLAN-GAGAL.md) | Sedang |
+| 5 | Jemuran hari 7 | Dari 16 detik menjadi sekitar 2 menit: hujannya datang bertahap, dan kain beterbangan ke beberapa tempat | Sedang |
+| 6 | Menunggu malam di hari 7 | Ada saran kegiatan, atau pilihan istirahat sampai sore | Kecil |
 
 ### Sesudah rilis
 
 | No | Perbaikan | Isinya | Ukuran |
 |---|---|---|---|
-| 5 | Kejutan hari 2 | Waktu jaga warung sendirian, uang kembaliannya kurang atau ada pembeli yang mau berutang | Sedang |
-| 6 | Hari 4 lebih panjang | Mengintai warung dulu bersama geng sebelum mengambil permen | Sedang |
-| 7 | Obrolan jalan bareng | Dua kali lebih panjang, disela kalau pemain menjauh, dan disambung lagi | Sedang |
-| 8 | Perjalanan pulang | Satu obrolan pendek sesudah puncak misi | Sedang |
-| 9 | Akibat yang terlihat besoknya | Warga menyebut yang kamu lakukan kemarin, lebih sering dari sekarang | Besar |
+| 7 | Kejutan hari 2 | Waktu jaga warung sendirian, uang kembaliannya kurang atau ada pembeli yang mau berutang | Sedang |
+| 8 | Hari 4 lebih panjang | Mengintai warung dulu bersama geng sebelum mengambil permen | Sedang |
+| 9 | Obrolan jalan bareng | Dua kali lebih panjang, disela kalau pemain menjauh, dan disambung lagi | Sedang |
+| 10 | Perjalanan pulang | Satu obrolan pendek sesudah puncak misi | Sedang |
+| 11 | Akibat yang terlihat besoknya | Warga menyebut yang kamu lakukan kemarin, lebih sering dari sekarang | Besar |
 
 ### Yang tidak perlu ditiru
 
@@ -73,4 +100,4 @@ Usul lama satu misi utama: **8 sampai 12 menit**, dari kegiatannya, bukan dari j
 
 ## Yang perlu diperhatikan
 
-Nomor 2, 5, 6, 7, dan 8 butuh rekaman baru. Jatah suaranya hampir habis: 11,8 dari 12 MB. Batasnya perlu dinaikkan, atau rekaman lama dikompres lagi.
+Nomor 2, 5, 7, 8, 9, dan 10 butuh rekaman baru. Jatah suaranya hampir habis: 11,8 dari 12 MB. Batasnya perlu dinaikkan, atau rekaman lama dikompres lagi.
