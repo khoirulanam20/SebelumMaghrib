@@ -81,10 +81,11 @@ export class Fishes {
   }
 }
 
-/** Ayam mendatangi jagung sejauh ini dari rumahnya (meter). */
+const jarak2 = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z);
+/** Ayam mendatangi jagung sejauh ini (meter). */
 const DATANG = 16;
 type KeadaanAyam = 'bebas' | 'digendong' | 'pulang';
-interface Ayam { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; /** Kandang aslinya. `hx`/`hz` boleh dipindah sementara oleh pekerjaan ayam hilang. */ ax: number; az: number; peck: number; jago: boolean; bunyi: number; kabur: number; w: number; patuk: number; k: KeadaanAyam; rute: P2[]; i: number; macet: number }
+interface Ayam { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; /** Kandang aslinya. `hx`/`hz` boleh dipindah sementara oleh pekerjaan ayam hilang. */ ax: number; az: number; peck: number; jago: boolean; bunyi: number; kabur: number; w: number; patuk: number; k: KeadaanAyam; rute: P2[]; i: number; macet: number; /** Dipanggil jagung: pulangnya berlari. */ buru?: boolean }
 export class Chickens {
   private list: Ayam[] = []; private q = { jarak: 0, laju: 0, depan: 0, menunduk: false, lapar: false };
   /** Titik ini sedang terlihat pemain. Diisi game.ts: ayam yang tersesat hanya dipindahkan di luar pandangan. */ terlihat: (q: P2) => boolean = () => true;
@@ -98,11 +99,24 @@ export class Chickens {
   get jumlah() { return this.list.length; }
   /** Jagung di tanah: ayam di sekitarnya mendatangi dan tidak takut lagi. */
   umpan: P2 | null = null;
-  /** Ada ayam yang rumahnya cukup dekat untuk mendatangi jagung di titik ini. */
-  dekat(u: P2) { return this.list.some((c) => c.k === 'bebas' && Math.hypot(c.hx - u.x, c.hz - u.z) < DATANG); }
+  /** Ada ayam yang cukup dekat untuk mendatangi jagung di titik ini. */
+  dekat(u: P2) { return this.list.some((c) => c.k !== 'digendong' && Math.hypot(c.g.position.x - u.x, c.g.position.z - u.z) < DATANG); }
+  /** Dua ayam kandang terdekat pasti datang ke `u`. Dipanggil tiap frame selama jagungnya ada. Yang jauh muncul dari luar pandangan, atau berlari lewat jalan kalau sedang terlihat. */
+  undang(u: P2) {
+    const l = (c: Ayam) => Math.hypot(c.ax - u.x, c.az - u.z), jauh = (q: P2) => Math.hypot(q.x - u.x, q.z - u.z);
+    for (const c of this.list.filter((q) => q.k !== 'digendong').sort((a, b) => l(a) - l(b)).slice(0, PER_TEMPAT)) {
+      const q = c.g.position; c.kabur = c.w = 0; if (jauh(q) < DATANG * 0.6 && c.macet < 4 && c.k === 'bebas') continue; if (this.terlihat(q)) { if (c.k === 'bebas' && jauh(q) >= DATANG * 0.6) this.pulangkan(c); c.buru = true; continue; }
+      cari: for (const r of [7, 8.5, 10, 12]) for (let i = 0; i < 16; i++) {
+        const a = i * 0.3927, t = { x: u.x + Math.cos(a) * r, z: u.z + Math.sin(a) * r }; if (this.terlihat(t) || this.list.some((o) => o !== c && jarak2(o.g.position, t) < 0.5)) continue;
+        // jalannya ke jagung harus lapang, supaya tidak tertahan pagar
+        let lapang = true; for (let k = 0; k <= r / 0.3 && lapang; k++) { const e = (k * 0.3) / r, g = { x: t.x + (u.x - t.x) * e, z: t.z + (u.z - t.z) * e }, h = { ...g }; resolveCircle(h, 0.2); lapang = jarak2(g, h) < 0.05; }
+        if (lapang) { q.set(t.x, walkHeight(t.x, t.z), t.z); c.k = 'bebas'; c.macet = 0; break cari; }
+      }
+    }
+  }
 
   // ---------- menangkap dan menggendong ----------
-  private lapar(c: Ayam) { const u = this.umpan; return !!u && c.k === 'bebas' && Math.hypot(c.hx - u.x, c.hz - u.z) < DATANG; }
+  private lapar(c: Ayam) { const u = this.umpan; return !!u && c.k !== 'digendong' && jarak2(c.g.position, u) < (c.k === 'pulang' ? 5 : DATANG); }
   private menunduk(c: Ayam) { return c.k !== 'digendong' && c.patuk < PATUK && c.kabur <= 0; }
   /** Ayam yang bisa disambar dari tempat Farel berdiri, atau -1. */
   calon(p: P2) { let n = -1, d = JANGKAU_AYAM; this.list.forEach((c, i) => { const l = Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z); if (c.k !== 'digendong' && c.kabur <= 0 && l < d) { d = l; n = i; } }); return n; }
@@ -145,7 +159,7 @@ export class Chickens {
         if (d < (c.jago ? 110 : 25)) hewan(c.jago ? 'jago' : 'babon', q, c.jago ? 0.9 : 0.45, c.jago ? 9 : 2.5);
       }
       if (c.kabur > 0) { if (d < 4) c.dir = Math.atan2(dx, dz) + Math.sin(t * 5 + n) * 0.4; v = LAJU_KABUR; c.t = 1; }
-      else if (lapar) { const a = n * 2.4, ux = u!.x + Math.cos(a) * 0.55 - q.x, uz = u!.z + Math.sin(a) * 0.55 - q.z; if (Math.hypot(ux, uz) > 0.25) { c.dir = Math.atan2(ux, uz); v = 2.8; } else c.dir = a + Math.PI; }
+      else if (lapar) { const a = n * 2.4, ux = u!.x + Math.cos(a) * 0.55 - q.x, uz = u!.z + Math.sin(a) * 0.55 - q.z; if (Math.hypot(ux, uz) > 0.25) { c.dir = Math.atan2(ux, uz); v = 2.8; c.macet += dt; } else { c.dir = a + Math.PI; c.macet = 0; if (c.k === 'pulang') c.k = 'bebas'; } }
       else if (c.k === 'pulang') v = this.berjalanPulang(c, dt, d);
       // selama diintai ia hanya mematuk dan menengok di tempat
       else if (d < CURIGA && p.speed < LAJU_KAGET && c.w > 0) c.t = Math.max(c.t, 1.3);
@@ -163,10 +177,10 @@ export class Chickens {
   }
   /** Satu langkah di rute pulangnya. Yang tersangkut atau jauh dari pemain langsung sampai, asal tidak terlihat. */
   private berjalanPulang(c: Ayam, dt: number, d: number): number {
-    const q = c.g.position, h = { x: c.hx, z: c.hz }; if (!jauhDariRumah(q, h)) { c.k = 'bebas'; return 0; }
+    const q = c.g.position, h = { x: c.hx, z: c.hz }; if (!jauhDariRumah(q, h)) { c.k = 'bebas'; c.buru = false; c.macet = 0; return 0; }
     c.macet += dt; if ((d > 40 || c.macet > 6) && !this.terlihat(q) && !this.terlihat(h)) { this.pindah(c); return 0; }
     let r = c.rute[c.i]; while (r && Math.hypot(r.x - q.x, r.z - q.z) < 0.5) { r = c.rute[++c.i]; c.macet = 0; } if (r && c.macet > 6) { c.i++; c.macet = 3; }
-    r ??= h; c.dir = Math.atan2(r.x - q.x, r.z - q.z); return 1.7;
+    r ??= h; c.dir = Math.atan2(r.x - q.x, r.z - q.z); return c.buru ? 3.4 : 1.7;
   }
 }
 

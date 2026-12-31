@@ -3,6 +3,7 @@ import { N, PANJANG } from '../../actors/gerak';
 import { sfx } from '../../core/audio';
 import { soft } from '../../core/materials';
 import { PLACES, diTapak, walkHeight } from '../../world/layout';
+import { resolveCircle } from '../../world/collision';
 import { Taburan, bersihkan, sapuLidi } from './benda';
 import type { Buat } from './jenis';
 
@@ -83,7 +84,7 @@ export const sapuDi = (PUSAT: Halaman, beres: string, pergi = Infinity): Buat =>
 /** Memberi makan ayam: tiga genggam jagung, ayam di sekitar berdatangan. */
 export const ayam: Buat = (d, usai) => {
   const jagung = new Taburan(d.scene, new THREE.IcosahedronGeometry(0.022), 0xf0c33a, 90), p = d.player, A = PLACES.ayam;
-  let genggam = 0, jeda = 0.2, ayun = 1, akhir = 0; if (p.riding) p.toggleBike();
+  let genggam = 0, jeda = 0.2, ayun = 1, akhir = 0, tunggu = 0; if (p.riding) p.toggleBike();
   return {
     bebas: false,
     update(dt) {
@@ -92,14 +93,19 @@ export const ayam: Buat = (d, usai) => {
       if (genggam < 3 && jeda <= 0 && d.input.hit('interaksi')) {
         genggam++; jeda = 0.9; ayun = 0; sfx.tabur(); const x = p.pos.x + Math.sin(p.yaw) * 0.4, z = p.pos.z + Math.cos(p.yaw) * 0.4;
         jagung.lempar(x, p.pos.y + 0.9, z, p.yaw, 28, 1.9, walkHeight(x, z)); d.chickens.umpan = { x: p.pos.x + Math.sin(p.yaw) * 1.5, z: p.pos.z + Math.cos(p.yaw) * 1.5 };
-        if (genggam === 3) { d.hud.prompt(null); d.hud.toast('Ayamnya rebutan. Yang kemarin ngejar kamu pura-pura nggak kenal.', 3.4); }
+        if (genggam === 3) d.hud.prompt(null);
       }
-      if (genggam === 3 && (akhir += dt) > 4) usai();
+      const u = d.chickens.umpan; if (u) d.chickens.undang(u); tunggu += genggam === 3 ? dt : 0; if (!u || genggam < 3) return;
+      // ceritanya baru lanjut sesudah ayamnya benar-benar datang
+      if (!akhir && !d.chickens.letak.some((q) => Math.hypot(q.x - u.x, q.z - u.z) < 1.2) && tunggu < 14) return;
+      if (!akhir) d.hud.toast('Ayamnya rebutan. Yang kemarin ngejar kamu pura-pura nggak kenal.', 3.4); if ((akhir += dt) > 4) usai();
     },
     akhir() { const k = p.char, a = Math.sin(Math.min(1, ayun) * Math.PI); k.lengan('L', -0.7, 0.05, -1.3, 0.5); k.lengan('R', -0.5 - a * 1.1, 0.1 + a * 0.3, -0.9 + a * 0.7); },
     kamera(c, lihat, dt) {
       const k = Math.min(1, dt * 3), sx = Math.cos(p.yaw), sz = -Math.sin(p.yaw); lihat.lerp(new THREE.Vector3(p.pos.x + Math.sin(p.yaw), p.pos.y + 0.45, p.pos.z + Math.cos(p.yaw)), k);
-      c.position.lerp(new THREE.Vector3(p.pos.x - Math.sin(p.yaw) * 1.9 + sx * 1.5, p.pos.y + 1.75, p.pos.z - Math.cos(p.yaw) * 1.9 + sz * 1.5), k); return true;
+      // dekat pagar kameranya maju, supaya tidak berdiri di balik tembok
+      const di = (m: number) => ({ x: p.pos.x + (sx * 1.5 - Math.sin(p.yaw) * 1.9) * m, z: p.pos.z + (sz * 1.5 - Math.cos(p.yaw) * 1.9) * m }), lapang = (m: number) => { for (let i = 0.25; i <= m; i += 0.08) { const a = di(i), b = { ...a }; resolveCircle(b, 0.2); if (Math.hypot(a.x - b.x, a.z - b.z) > 0.02) return false; } return true; }, m = [1, 0.85, 0.7, 0.55, 0.45].find(lapang) ?? 0.4, q = di(m);
+      c.position.lerp(new THREE.Vector3(q.x, p.pos.y + 1.75 + (1 - m) * 0.5, q.z), k); return true;
     },
     tutup() { d.hud.prompt(null); d.chickens.umpan = null; jagung.buang(); },
   };

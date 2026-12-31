@@ -42,7 +42,7 @@ export function muat(s: GameState, apa: keyof typeof SEKOTAK | 'bekal' | 'mainan
 
 export type Kelompok = 'semua' | 'makanan' | 'tangkapan' | 'mainan' | 'penting';
 export const KELOMPOK: Record<Kelompok, string> = { semua: 'Semua', makanan: 'Makanan', tangkapan: 'Tangkapan', mainan: 'Mainan', penting: 'Penting' };
-export type Gambar = 'ikan' | 'yuyu' | 'kelereng' | 'mobil' | 'garam' | 'jagung' | 'senter' | 'permen' | 'umpan' | 'chiki' | 'tazos' | 'kertas' | 'gelasan' | 'lem' | 'bambu' | 'layangan' | JajanTas;
+export type Gambar = 'ikan' | 'yuyu' | 'kelereng' | 'mobil' | 'garam' | 'jagung' | 'senter' | 'permen' | 'umpan' | 'chiki' | 'tazos' | 'kertas' | 'gelasan' | 'lem' | 'bambu' | 'layangan' | 'bukuUtang' | JajanTas;
 /** `simpan` = jajanan di tangan masuk tas. */
 export type Aksi = 'makan' | 'simpan' | 'lepas' | 'buang' | 'buka';
 export interface Barang { id: string; nama: string; jumlah: number; gambar: Gambar; kelompok: Exclude<Kelompok, 'semua'>; kata: string; aksi: [Aksi, string][]; /** Untuk bekal: urutannya di tas. */ ke?: number }

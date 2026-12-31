@@ -38,9 +38,23 @@ Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan 
 | Pekerjaan | Plan | Kenapa menunggu |
 |---|---|---|
 | **E. Pengenalan mekanik** hari 1 dan 2, dan halaman "Yang belum lengkap" di Buku Tulis | [Tutorial](PLAN-TUTORIAL.md) tahap 1 dan 2, [Koleksi](PLAN-KOLEKSI.md) | Mengubah `cerita.ts` dan Buku Tulis, sama dengan A dan B |
-| **F. Perbaikan kecil:** kamera layangan, halaman Kredit, sekitar 26 kalimat tanpa suara | [Dialog](PLAN-DIALOG.md) | Tidak menunggu siapa pun. Boleh mulai lebih awal begitu ada tempat kosong |
+| **F. Perbaikan kecil:** kamera layangan, halaman Kredit, sekitar 26 kalimat tanpa suara, dan dua glitch jaga warung (lihat di bawah tabel) | [Dialog](PLAN-DIALOG.md) | Tidak menunggu siapa pun. Boleh mulai lebih awal begitu ada tempat kosong |
 | **G. Detail mobil dan motor:** kaca tembus pandang dengan setir, jok, dan sopir sungguhan; lampu, spidometer, kabel, dan celana pengendara motor | [Visual](PLAN-VISUAL.md) nomor 7 dan 8 | Berkasnya sendiri (`bentukKendaraan.ts`). Isi mobil hanya digambar saat dekat |
 | **H. Empat tingkat grafis yang benar-benar beda** di Setelan, sekaligus meringankan pemandangan luar | [Grafis](PLAN-GRAFIS.md) | Sesudah G, karena detail mobil ikut diatur per tingkat. Selesai sebelum diuji di Itel |
+
+Dua glitch jaga warung yang masuk F (temuan pemilik, 31 Desember 2026):
+
+1. Pembeli menerima barangnya di dalam kresek, lalu tiba-tiba ia memegang gulanya tanpa kresek. Seharusnya kreseknya dibawa sampai ia pergi.
+2. Mbah berjalan menembus galon. Seharusnya ia memutarinya.
+
+**Cara memegang benda (sudah dianalisa, menunggu persetujuan):** letak bendanya mengikuti telapak tangan, tetapi kemiringannya mengikuti badan. Jadi waktu tangannya berputar, bendanya tidak ikut.
+
+| Benda | Yang terjadi | Usul |
+|---|---|---|
+| Buku utang | Satu-satunya yang mencoba mengikuti tangan, tetapi hitungannya bisa berbalik arah. Sampai 173 derajat dalam satu gambar | Arahnya dikunci ke telapak, tidak dihitung ulang dari nol tiap gambar |
+| Sandal, uang, kaleng, bulu, pulpen | Tetap tegak sementara tangannya berputar, melenceng 70 sampai 120 derajat | Ikut telapak, dengan pegangan sendiri untuk tiap benda |
+| Jajan | Kemiringannya memakai angka tetap, bukan arah tangan | Ikut telapak, dan ujungnya diarahkan ke mulut waktu digigit |
+| Garam, gula, kantong ikan, jeriken | Memang menggantung, jadi tetap tegak itu benar | Cukup jarinya dirapatkan ke pegangannya |
 
 ### Putaran 3: berurutan, tidak bisa paralel
 

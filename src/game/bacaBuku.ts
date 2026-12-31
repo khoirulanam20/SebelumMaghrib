@@ -14,10 +14,10 @@ const SAMPUL = 0x2b5f96, KERTAS = 0xfff6df;
 export class BacaBuku implements DariTas {
   readonly lama: [number, number] = [0.9, 0.6]; readonly fov = 38;
   private g = new THREE.Group(); private kiri = new THREE.Group(); private kanan = new THREE.Group(); private gambar: Record<'kiri' | 'kanan', THREE.CanvasTexture>; private v = new THREE.Vector3(); private w = new THREE.Vector3();
-  constructor(private p: Player) {
+  constructor(private p: Player, sampul = SAMPUL) {
     const muka = (h: THREE.Group, s: 1 | -1) => {
       const c = document.createElement('canvas'); c.width = 384; c.height = 512; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-      h.add(rakit([[kotak(L, T, 0.003, (s * L) / 2, 0, -0.0085), SAMPUL], [kotak(L - 0.005, T - 0.008, 0.007, (s * (L - 0.005)) / 2, 0, -0.0036), KERTAS]]), new THREE.Mesh(new THREE.PlaneGeometry(L - 0.005, T - 0.008).translate((s * (L - 0.005)) / 2, 0, 0.0002), soft({ map: t }))); this.g.add(h); return t;
+      h.add(rakit([[kotak(L, T, 0.003, (s * L) / 2, 0, -0.0085), sampul], [kotak(L - 0.005, T - 0.008, 0.007, (s * (L - 0.005)) / 2, 0, -0.0036), KERTAS]]), new THREE.Mesh(new THREE.PlaneGeometry(L - 0.005, T - 0.008).translate((s * (L - 0.005)) / 2, 0, 0.0002), soft({ map: t }))); this.g.add(h); return t;
     };
     this.gambar = { kiri: muka(this.kiri, -1), kanan: muka(this.kanan, 1) }; this.g.visible = false; p.char.root.add(this.g);
   }

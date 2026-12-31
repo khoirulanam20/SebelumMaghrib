@@ -195,7 +195,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
   /** Yang perlu dilakukan sekarang. Pesanannya sendiri tidak pernah ditulis. */
   const tuntun = () => {
     const o = lagiUang(), n = kembali.reduce((a, b) => a + b, 0); if (o?.tahap === 'kembali') return `Harganya ${rupiah(o.q.harga)}, uangnya ${rupiah(o.q.uang)}. Di tanganmu ${rupiah(n)}.`; if (!misi && s.jaga > 2) return '';
-    if (uang) return 'Masukkan uangnya ke kaleng merah.'; if (o?.uang) return 'Terima uangnya.'; if (!tamu.some((q) => q.tahap === 'tunggu')) return ''; if (!kresek) return tangan ? 'Buka kresek yang digantung di kanan.' : 'Ambil kresek di kanan, lalu cari pesanannya.'; return kresek.isi.length ? 'Kalau sudah lengkap, serahkan ke pembelinya.' : 'Cari pesanannya di rak dan di meja.';
+    if (uang) return 'Masukkan uangnya ke kaleng merah.'; if (o?.uang) return 'Terima uangnya.'; if (!tamu.some((q) => q.tahap === 'tunggu')) return ''; if (!kresek) return tangan ? 'Buka kresek yang digantung di kiri.' : 'Ambil kresek di kiri, lalu cari pesanannya.'; return kresek.isi.length ? 'Kalau sudah lengkap, serahkan ke pembelinya.' : 'Cari pesanannya di rak dan di meja.';
   };
   hud.toast(layar.sentuh ? 'Geser layar untuk melihat ke rak di belakangmu' : `Lihat sekeliling dengan mouse. ${tulisanTombol('interaksi')} atau klik untuk mengambil`, 6);
 

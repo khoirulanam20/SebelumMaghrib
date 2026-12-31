@@ -86,13 +86,15 @@ export const BUBAR_BOLA = 17.4;
 export const WARUNG_BUKA = 7, WARUNG_TUTUP = 17;
 /** Mbah berangkat sebelum jam buka, supaya jam 7 sudah siap. */
 const BERANGKAT_WARUNG = WARUNG_BUKA - 0.31;
+/** Pagi hari ini Mbah pamit duluan waktu Farel bangun (lihat lakonTidur.ts), jadi ia sudah berangkat. */
+const pamitDuluan = (s: GameState) => s.misi.utangPakRt === 'namaKedua' || s.misi.utangBuTejo === 'bukuTerakhir';
 const siang = (s: GameState) => s.hour >= KELUAR && s.hour < PULANG;
 /** Farel sudah kenal markas, jadi gengnya berkumpul di sana sampai malam. */
 const kenalMarkas = (s: GameState) => 'markas' in s.tamat;
 /** Tempat biasa menurut hari dan jam; null = tidak ada di luar. Langkah misi boleh memindahkan tokoh lewat `letak`. */
 export const SEHARI_HARI: Record<Tokoh, (s: GameState) => Tempat | null> = {
   // yang sudah sering telat ditunggu Mbah sambil duduk di teras
-  Mbah: (s) => (s.hour >= BERANGKAT_WARUNG && s.hour < WARUNG_TUTUP ? LETAK.warung : s.hour >= 19 ? LETAK.teras : LETAK.halaman),
+  Mbah: (s) => (s.hour >= (pamitDuluan(s) ? 6.5 : BERANGKAT_WARUNG) && s.hour < WARUNG_TUTUP ? LETAK.warung : s.hour >= 19 ? LETAK.teras : LETAK.halaman),
   Rangga: (s) => (kenalMarkas(s) && s.hour >= 13 && s.hour < BUBAR ? LETAK.markas.Rangga : siang(s) && s.hour >= 7.5 ? LETAK.mainBola.Rangga : null),
   Dafa: (s) => (kenalMarkas(s) && s.hour >= 13 && s.hour < BUBAR - 0.5 ? LETAK.markas.Dafa : siang(s) && s.hour >= 8 ? LETAK.mainBola.Dafa : null),
   // siang ia pulang sebentar membawa ikan

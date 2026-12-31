@@ -123,6 +123,11 @@ export class Menu {
     this.tampil(b.akar, balik, b.fokus); this.khusus = (e) => b.tekan(e);
   }
 
+  /** Isi buku utang Mbah: nama, jumlah, dan keadaannya. */
+  utang(baris: { nama: string; jumlah: string; kata: string }[], balik: () => void) {
+    this.tampil(this.halaman('Buku Utang Mbah', balik, el('ul', 'daftar-utang', ...baris.map((q) => el('li', '', el('b', '', q.nama), el('span', '', q.jumlah), el('em', '', q.kata))))), balik);
+  }
+
   /** Layar cermin: penampilan Farel. */
   cermin(awal: Aku, selesai: (a: Aku) => void, [teks, balik]: [string, () => void]) {
     const tutup = (lalu: () => void) => () => { this.g.tutupPanggung(); lalu(); }, batal = tutup(balik);

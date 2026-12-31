@@ -1,10 +1,12 @@
+import { bukuDibawa } from './cerita';
 import { rupiah, type GameState } from './state';
 
 // Isi Roda Mainan dan aturannya. Tanpa Three.js. Tampilannya di ui/roda.ts, bendanya di tangan di pegangan.ts.
 
-export type Pegang = 'kosong' | 'kelereng' | 'jagung' | 'senter';
+/** `bukuUtang` tidak dipegang terus: begitu dipilih, bukunya langsung dibuka dan dibaca. */
+export type Pegang = 'kosong' | 'kelereng' | 'jagung' | 'senter' | 'bukuUtang';
 /** Letak tiap mainan di roda selalu sama, supaya tangan pemain hafal arahnya. null = mainan yang belum ada. */
-export const LETAK_RODA: (Pegang | null)[] = ['kosong', 'kelereng', 'jagung', 'senter', null, null, null, null];
+export const LETAK_RODA: (Pegang | null)[] = ['kosong', 'kelereng', 'jagung', 'senter', 'bukuUtang', null, null, null];
 /** Senter mulai berguna sejak jam ini sampai pagi. */
 const GELAP = 17.25, TERANG = 5.75;
 export const SENTER_HARI = 2, SENTER_JAM = 17.5;
@@ -12,10 +14,10 @@ export const SENTER_HARI = 2, SENTER_JAM = 17.5;
 export interface Keadaan { /** Di dalam ruangan. */ dalam: boolean; sepeda: boolean; /** Tangannya memegang jajanan. */ makan: boolean }
 export interface IsiRoda { id: Pegang; nama: string; jumlah: number; /** Kenapa belum bisa dipilih. */ alasan: string | null }
 
-export const punya = (s: GameState, n: Pegang) => (n === 'kosong' ? true : n === 'kelereng' ? s.kelereng > 0 && 'temanPertama' in s.tamat : n === 'jagung' ? s.jagung > 0 : s.senter);
+export const punya = (s: GameState, n: Pegang) => (n === 'kosong' ? true : n === 'kelereng' ? s.kelereng > 0 && 'temanPertama' in s.tamat : n === 'jagung' ? s.jagung > 0 : n === 'bukuUtang' ? bukuDibawa(s) : s.senter);
 /** Punya sesuatu untuk dipilih selain tangan kosong. */
 export const adaMainan = (s: GameState) => LETAK_RODA.some((n) => n && n !== 'kosong' && punya(s, n));
-const NAMA: Record<Pegang, string> = { kosong: 'Tangan kosong', kelereng: 'Kelereng', jagung: 'Jagung', senter: 'Senter' };
+const NAMA: Record<Pegang, string> = { kosong: 'Tangan kosong', kelereng: 'Kelereng', jagung: 'Jagung', senter: 'Senter', bukuUtang: 'Buku utang Mbah' };
 export function alasan(s: GameState, n: Pegang, k: Keadaan): string | null {
   if (n === 'kosong') return null;
   if (k.sepeda) return 'Turun dulu'; if (k.makan) return 'Habiskan dulu jajannya';

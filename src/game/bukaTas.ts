@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BENDA_UTANG } from './kegiatan/bendaUtang';
 import { mainkan, sfx } from '../core/audio';
 import { soft } from '../core/materials';
 import type { Player } from '../actors/player';
@@ -44,7 +45,7 @@ function bentukTas(warna: string) {
 function bentuk(n: Gambar): THREE.Object3D {
   const g = new THREE.Group(), isi = (geo: THREE.BufferGeometry, c: number, p: V3) => { const m = new THREE.Mesh(geo, soft({ color: c })); m.position.set(...p); m.castShadow = true; g.add(m); };
   if (n === 'ikan' || n === 'yuyu') { const m = tangkapan(n, 0.5), k = m.geometry.boundingBox!.getSize(new THREE.Vector3()), u = (n === 'ikan' ? 0.2 : 0.13) / Math.max(k.x, k.y, k.z); m.scale.setScalar(u); if (n === 'ikan') m.rotation.set(-1.1, 0.5, 0); g.add(m); }
-  else if (n === 'garam') g.add(garam());
+  else if (n === 'garam') g.add(garam()); else if (n === 'bukuUtang') g.add(BENDA_UTANG.bukuUtang());
   else if (n === 'kelereng') [[0, 0, 0, 0x4d9fd0], [0.03, 0.004, 0.012, 0xd9584c], [-0.028, 0.002, 0.014, 0x5fae62], [0.004, 0.026, 0.01, 0xf7c93e]].forEach(([x, y, z, c]) => isi(new THREE.SphereGeometry(0.015, 14, 10), c, [x, y, z]));
   else if (n === 'mobil') { isi(new THREE.BoxGeometry(0.06, 0.022, 0.13), 0xd9382e, [0, 0.016, 0]); isi(new THREE.BoxGeometry(0.042, 0.02, 0.05), 0xcfe6f2, [0, 0.036, -0.005]); isi(new THREE.BoxGeometry(0.066, 0.006, 0.018), 0xf7c93e, [0, 0.05, -0.058]); for (const x of [-0.034, 0.034]) for (const z of [-0.04, 0.042]) isi(new THREE.CylinderGeometry(0.018, 0.018, 0.016, 14).rotateZ(Math.PI / 2), 0x29242a, [x, 0.012, z]); }
   else if (n === 'jagung') { const m = kantongJagung(); m.castShadow = true; m.position.y = 0.05; g.add(m); } else if (n === 'senter') { const m = DAGANGAN.senter(); m.castShadow = true; m.rotation.x = -1.1; g.add(m); }

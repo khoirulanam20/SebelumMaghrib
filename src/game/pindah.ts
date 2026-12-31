@@ -4,7 +4,7 @@ import { cariRute, lewatKering, sama } from './rute';
 import type { Tempat, Tokoh } from './tokoh';
 
 // Tokoh yang berganti tempat benar-benar berjalan ke sana lewat jalan kampung. Tanpa Three.js.
-export interface Perjalanan { rute: P2[]; s: number; /** null = pulang, lalu masuk rumah. */ ke: Tempat | null; /** Lama menunggu di tepi jalan raya (detik). */ tunggu: number; laju: number }
+export interface Perjalanan { rute: P2[]; s: number; /** null = pulang, lalu masuk rumah. */ ke: Tempat | null; /** Lama menunggu di tepi jalan raya (detik). */ tunggu: number; laju: number; /** Baru pamit dari dalam rumah: tetap berjalan walau Farel belum keluar. */ pamit?: boolean }
 
 const pintu = (nama: number): P2 => { const h = HOUSES[nama]; return diTapak(h, 0, h.d / 2 + 0.9); };
 /** Depan pintu rumah masing-masing. Yang tidak ada di sini tidak berjalan pulang: Mbah tinggal bersama Farel, dan Mas Yanto naik motornya. */

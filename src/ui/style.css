@@ -88,6 +88,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #menu h3 { font-size: calc(19px * var(--teks, 1)); margin: 14px 0 4px; font-weight: 800; color: #b32a21; } #menu h3:first-child { margin-top: 0; }
 #menu .buku p { margin: 0 0 12px; } #menu .kabar:empty { display: none; } #menu .buku .kabar { margin: 10px 0 0; }
 #menu .kaki { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+#menu .daftar-utang { list-style: none; margin: 6px 0 0; padding: 0; } #menu .daftar-utang li { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; padding: 8px 0; border-bottom: 2px solid #c9dbe6; font-size: calc(20px * var(--teks, 1)); } #menu .daftar-utang em { grid-column: 1 / -1; font-style: normal; font-size: .85em; color: #b32a21; }
 #menu .daftar, #menu .rak { display: flex; flex-direction: column; gap: 9px; }
 #menu .baris { display: flex; gap: 9px; } #menu .kaleng { flex: 1; text-align: left; }
 #menu .kaleng > span, #menu .kaleng > span > * { display: block; } #menu .kaleng b { font-weight: 800; color: var(--blue); } #menu .kaleng.rusak b { color: #a3221a; } #menu .kaleng.lama b { color: #7a5c3e; }
