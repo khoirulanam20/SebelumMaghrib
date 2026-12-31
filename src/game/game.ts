@@ -938,10 +938,10 @@ export class Game implements Tuan {
   }
   /** Kendaraan yang melihat Farel, membunyikan klakson, dan menyentuhnya. */
   private laluLintas(dt: number) {
-    const p = this.player, { traffic, giat, sutradara } = this, sibuk = sutradara.aktif || this.hud.blocking || this.hud.busyFade || !!p.aksi || !!p.kendali || !!giat || !!this.cari || this.batas.aktif, jauh = !!giat && !giat.k.bebas && !giat.k.arah;
+    const p = this.player, { traffic, giat, sutradara } = this, sibuk = sutradara.aktif || this.hud.blocking || this.hud.busyFade || !!p.aksi || !!p.kendali || !!giat || !!this.cari, jauh = !!giat && !giat.k.bebas && !giat.k.arah;
     traffic.sepi = sutradara.sepi || !!giat?.k.sepi; traffic.kosong = giat?.k.arah ?? 0;
     let vx = dt > 0 ? (p.pos.x - this.posLalu.x) / dt : 0, vz = dt > 0 ? (p.pos.z - this.posLalu.z) / dt : 0; if (Math.hypot(vx, vz) > 25) vx = vz = 0; // baru dipindahkan
-    this.honkT -= dt; const j = traffic.update(dt, jauh ? null : { x: p.pos.x, z: p.pos.z, vx, vz, lingkar: p.lingkar, naik: p.riding }, sibuk);
+    this.honkT -= dt; const j = traffic.update(dt, jauh ? null : { x: p.pos.x, z: p.pos.z, vx, vz, lingkar: p.lingkar, naik: p.riding }, sibuk || this.batas.aktif);
     if (j.klakson && this.honkT < 0) { this.honkT = 0.6; sfx.honk(j.klakson.pos, j.klakson.motor); }
     if (j.dorong && !sibuk) { const { x, z } = j.dorong, l = Math.hypot(x, z) || 1, v = Math.min(0, (p.vel.x * x + p.vel.z * z) / l); p.pos.x += x; p.pos.z += z; p.vel.x -= (v * x) / l; p.vel.z -= (v * z) / l; }
     if (j.tabrak && !sibuk) { const b = p.riding ? p.bike : null; if (p.tertabrak(j.tabrak.akibat, j.tabrak.arah) === 'luka') { this.celaka = { j: j.tabrak, b, mulai: false }; traffic.beku = true; this.sapaan.tutup(); } }
