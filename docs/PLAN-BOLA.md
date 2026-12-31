@@ -97,7 +97,7 @@ Kalimat baru, memakai suara tokoh yang sama. Semuanya sudah direkam.
 
 ## Tambahan: main bola kapan saja
 
-**Status: ide dari pemilik (31 Desember 2026), rinciannya menunggu persetujuan.**
+**Status: disetujui, belum dikerjakan.** (31 Desember 2026)
 
 Main bola jadi kegiatan bebas, sama seperti mancing dan main kelereng. Sesudah misi hari 1 selesai, Farel bisa main **kapan saja, asal ada anak di lapangan.** Tidak ada batas berapa kali sehari.
 
