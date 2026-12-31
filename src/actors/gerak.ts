@@ -43,6 +43,8 @@ export const KLIP = {
   tunduk: { lama: 1, ulang: true, kunci: [[0, { dada: [0.15, 0, 0], leher: [0.38, 0, 0], L: [-0.12, 0, 0.02, -0.55, -0.6], R: [-0.12, 0, 0.02, -0.55, -0.6] }], [1, { dada: [0.15, 0, 0], leher: [0.38, 0, 0], L: [-0.12, 0, 0.02, -0.55, -0.6], R: [-0.12, 0, 0.02, -0.55, -0.6] }]] },
   angguk: { lama: 0.95, kunci: [[0, NOL], [0.2, { leher: [0.28, 0, 0], dada: [0.04, 0, 0] }], [0.42, { leher: [-0.05, 0, 0] }], [0.62, { leher: [0.2, 0, 0] }], [0.95, NOL]] },
   geleng: { lama: 1.2, kunci: [[0, NOL], [0.2, { leher: [0.04, 0.35, 0] }], [0.46, { leher: [0.04, -0.35, 0] }], [0.72, { leher: [0.04, 0.28, 0] }], [0.95, { leher: [0.02, -0.15, 0] }], [1.2, NOL]] },
+  /** Mengelus lengan yang baru kena. */
+  elusLengan: { lama: 2, kunci: [[0, NOL], [0.3, { L: [-0.5, 0, 0.1, -1.35, -0.7], R: [-0.75, 0, -0.1, -1.35, -1], dada: [0.1, 0.1, 0], leher: [0.24, 0.3, 0] }], [0.65, { L: [-0.5, 0, 0.1, -1.35, -0.7], R: [-0.45, 0, -0.1, -1.1, -1.05], dada: [0.1, 0.12, 0], leher: [0.24, 0.3, 0] }], [1, { L: [-0.5, 0, 0.1, -1.35, -0.7], R: [-0.75, 0, -0.1, -1.35, -1], dada: [0.1, 0.1, 0], leher: [0.24, 0.3, 0] }], [1.45, { L: [-0.5, 0, 0.1, -1.35, -0.7], R: [-0.45, 0, -0.1, -1.1, -1.05], dada: [0.08, 0.1, 0], leher: [0.2, 0.25, 0] }], [2, NOL]] },
   lipatTangan: { lama: 1, ulang: true, kunci: [[0, { L: lipatL, R: lipatR, dada: [-0.03, 0, 0] }], [1, { L: lipatL, R: lipatR, dada: [-0.03, 0, 0] }]] },
   pinggang: { lama: 1, ulang: true, kunci: [[0, { L: pinggang, R: pinggang, dada: [-0.08, 0, 0] }], [1, { L: pinggang, R: pinggang, dada: [-0.08, 0, 0] }]] },
   /** Mundur karena digertak: dua tangan di depan dada. */

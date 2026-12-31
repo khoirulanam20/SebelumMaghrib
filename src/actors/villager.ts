@@ -166,6 +166,8 @@ function material(map: THREE.Texture, cell: THREE.Vector2) {
 }
 
 type Sendi = Record<string, Joint>;
+/** Lama menekuk lutut sampai duduk, dan lama jatuh sampai berdiri lagi (detik). */
+const LAMA_DUDUK = 0.55, LAMA_JATUH = 2.6;
 /** Duduk diam di motor: tangan di setang, atau berpegangan pada orang di depannya. */
 export function dudukMotor(j: Sendi, bonceng = false) {
   j.pinggul.set(0); j.dada.set(bonceng ? 0.02 : 0.1); j.leher.set(bonceng ? 0 : -0.08);
@@ -196,13 +198,31 @@ export class Villager extends Rig {
     this.dewasa = adult; if (look.skirt) { this.stride = adult ? 0.62 : 0.85; this.armOut = adult ? 0.1 : 0.12; }
     if (look.size) this.root.scale.setScalar(look.size);
   }
+  /** Dilepas dari dunia dan tidak dipakai lagi. */
+  buang() { this.root.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.lukis.map.dispose(); this.mesh.skeleton.dispose(); }
   /** Jarinya dicari saat pertama kali menggenggam, karena kebanyakan warga tidak memegang apa-apa. */
   genggam(n: 'L' | 'R', k = 1) { this.jari ??= new Jari(this.mesh, this.dewasa); super.genggam(n, k); }
   /** Hemat gambar menurut jarak ke pemain. */
   detail(d: number) { this.far = d > FAR * hemat.dekat; this.mesh.castShadow = d < 40; }
   duduk(bonceng = false) { dudukMotor(this.j, bonceng); }
   /** Duduk di bangku; dipanggil tiap frame sebagai ganti `update`. */
-  santai(dt: number) { this.body.position.set(0, 0, 0); this.kedip(dt); dudukBangku(this.j, this.t); }
+  santai(dt: number) {
+    const b = this.body.position, r = this.root, s = r.scale.x;
+    if (!this.terduduk) { // baru datang: lututnya menekuk pelan-pelan, tidak langsung berganti pose
+      this.terduduk = true; const naik = (this.tinggiLalu - r.position.y) / s; this.turun = Math.abs(naik) < 0.7 ? { w: 1, y: naik, q: Object.values(this.j).map((k) => k.bone.quaternion.clone()) } : null;
+    }
+    b.set(0, 0, 0); this.body.quaternion.identity(); this.kedip(dt); dudukBangku(this.j, this.t); if (this.sikap && this.dewasa) for (const n of ['L', 'R']) { this.j['paha' + n].tambah(0.14); this.j['lutut' + n].tambah(-0.14); } /* telapaknya menyentuh lantai */ this.pasangSikap(); const a = this.turun;
+    if (a) { const w = (a.w = Math.max(0, a.w - dt / LAMA_DUDUK)), k = w * w * (3 - 2 * w); Object.values(this.j).forEach((o, i) => o.bone.quaternion.slerp(a.q[i], k)); b.y = a.y * k; b.z = 0.1 * Math.sin(Math.PI * k); if (!w) this.turun = null; }
+    this.tinggiLalu = r.position.y + b.y * s;
+  }
+  private terduduk = false; private turun: { w: number; y: number; q: THREE.Quaternion[] } | null = null; private tinggiLalu = 99;
+  /** Sikap badan menurut wataknya, di atas pose apa pun: condong dada, tunduk leher, dan renggang lengan (radian). */
+  sikap: { dada: number; leher: number; lengan: number } | null = null;
+  private pasangSikap() { const { sikap: a, j } = this; if (!a) return; j.dada.tambah(a.dada); j.leher.tambah(a.leher - a.dada * 0.6); if (!this.terduduk) { j.lenganL.tambah(0, 0, a.lengan); j.lenganR.tambah(0, 0, -a.lengan); } }
+  /** Jatuh terduduk lalu bangun sendiri, misalnya tertabrak sepeda. Terlempar ke belakang ke `arah` (radian di dunia); letaknya digeser reaksiWarga.ts. */
+  jatuh(arah: number) { if (this.jatuhU < 1) return; this.jatuhU = 0; this.root.rotation.y = arah + Math.PI; }
+  /** Kemajuan jatuhnya, 1 = tidak sedang jatuh. */ jatuhU = 1;
+  get sedangJatuh() { return this.jatuhU < 1; }
   /** Pusat tempurung kepala di koordinat dunia, untuk memasang helm. */
   pusatKepala(v: THREE.Vector3) { const l = this.j.leher.bone; return l.getWorldPosition(v).add(new THREE.Vector3(0, 0.19, -0.03).multiplyScalar(this.root.scale.x)); }
   /** Wajah untuk cutscene, dipanggil setelah `update`. Ekspresi baru dilukis ulang di tekstur yang sama. */
@@ -213,8 +233,10 @@ export class Villager extends Rig {
   usaiEkspresi() { if (this.mood === null) return; this.mood = null; this.lukis.wajah(CELLS(this.look.face?.mood ?? 'biasa')); this.lukis.map.needsUpdate = true; }
   kedip(dt: number) { this.t += dt; const i = this.t % 3.4 < 0.12 ? 3 : 0; this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE); }
   update(dt: number, pose: Pose, speed = 0) {
-    this.move(dt, pose, speed); const { t } = this;
-    const i = t % 3.4 < 0.12 ? 3 : pose === 'masak' ? 4 : pose === 'udara' ? 5 : pose === 'diam' ? [0, 0, 1, 0, 2][Math.floor(t / 1.7) % 5] : 0;
+    if (this.terduduk) { this.terduduk = false; this.turun = null; this.lamaSambung = LAMA_DUDUK; const e = this.body.matrixWorld.elements, p = this.root.position; this.sambungkan = Math.hypot(e[12] - p.x, e[13] - p.y, e[14] - p.z) < 1; /* kecuali sudah dipindah ke tempat lain */ } else this.lamaSambung = 0.22;
+    if (this.jatuhU < 1) { this.jatuhU = Math.min(1, this.jatuhU + dt / LAMA_JATUH); this.jatuhT = this.jatuhU; pose = 'jatuh'; }
+    this.move(dt, pose, speed); if (pose === 'diam' || pose === 'jalan' || pose === 'lari') this.pasangSikap(); this.tinggiLalu = this.root.position.y + this.body.position.y * this.root.scale.x; const { t } = this;
+    const i = t % 3.4 < 0.12 ? 3 : pose === 'masak' ? 4 : pose === 'udara' || (pose === 'jatuh' && this.jatuhU < 0.75) ? 5 : pose === 'diam' ? [0, 0, 1, 0, 2][Math.floor(t / 1.7) % 5] : 0;
     this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE);
   }
 }

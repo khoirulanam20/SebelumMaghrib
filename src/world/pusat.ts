@@ -228,6 +228,7 @@ export function pusat(b: Builder) {
       const r = rng(5);
       for (let i = 0; i < 9; i++) { const lay = Math.floor(i / 4); b.add(new THREE.SphereGeometry(0.34, 8, 6), i % 3 ? 0xe6dcc3 : 0xd9c9a0, -0.6 + (i % 4) * 0.62 + lay * 0.3, k.y0 + 0.16 + lay * 0.3, k.z1 + 0.75 + r() * 0.1, [0, r(), 0], [1, 0.42, 0.62]); }
       b.box(0.5, 0.9, 0.4, 3.3, k.y0, k.z1 + 0.7, 0x4f7fc0); b.box(0.7, 0.05, 0.5, 3.3, k.y0 + 0.9, k.z1 + 0.7, 0x8d9299); // timbangan
+      bangku(b, -1.4, k.y0, k.z1 + 0.4, 0.85); // untuk yang menjaga, di antara pintu dan karung
     });
   }
 

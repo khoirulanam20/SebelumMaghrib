@@ -11,6 +11,7 @@ const arah = (f: number) => { const u = f - Math.floor(f); return u < SERET ? -0
 export class SapuWarga {
   private alat: THREE.Object3D | null = null; private f = Math.random(); private kuat = 0;
   /** Sapunya masih di tangan, termasuk selagi gerakannya memudar. */ get dipegang() { return this.kuat > 0; }
+  buang() { this.kuat = 0; this.alat?.removeFromParent(); this.alat = null; }
   simpan() { this.kuat = 0; if (this.alat) this.alat.visible = false; }
   /** Sesudah badannya digerakkan. `kerja` false = berhenti pelan-pelan; `lepas` = badannya dipakai obrolan, sapunya cukup ikut di tangan. */
   update(dt: number, n: Npc, kerja: boolean, lepas = false) {

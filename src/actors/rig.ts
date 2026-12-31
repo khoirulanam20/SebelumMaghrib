@@ -81,7 +81,8 @@ export class Rig {
   /** Sudut kaki terakhir dan sisa selisihnya saat berganti gaya, supaya perpindahannya halus. */
   private sudut = { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }; private sisa = { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }; private gaya = '';
   /** Sambungan halus saat pindah antara berdiri dan sepeda: pose terakhir memudar ke pose baru. */
-  private sambung = { w: 0, q: [] as THREE.Quaternion[], p: new THREE.Vector3(), b: new THREE.Quaternion() }; private tadiSepeda: number | null = null; /** Minta sambungan halus pada frame berikutnya. */ sambungkan = false;
+  private sambung = { w: 0, q: [] as THREE.Quaternion[], p: new THREE.Vector3(), b: new THREE.Quaternion() }; private tadiSepeda: number | null = null; /** Minta sambungan halus pada frame berikutnya. */ sambungkan = false; /** Lama sambungan itu (detik). */ lamaSambung = 0.22;
+  private kiniSambung = 0.22;
   /** Kemajuan adegan jatuh (0..1) saat pose 'jatuh': terlempar, terduduk, lalu bangun. */
   jatuhT = 0;
   /** Panjang paha, betis, dan tinggi mata kaki. Diukur sekali dari modelnya. */
@@ -105,7 +106,7 @@ export class Rig {
       const lama = this.body.matrixWorld.clone(); this.root.updateWorldMatrix(true, false); this.root.matrixWorld.clone().invert().multiply(lama).decompose(this.sambung.p, this.sambung.b, vec());
       this.sambung.w = 1; this.sambung.q = Object.values(j).map((k) => k.bone.quaternion.clone());
     }
-    this.tadiSepeda = mode; this.sambungkan = false; this.body.quaternion.identity();
+    this.tadiSepeda = mode; if (this.sambungkan) this.kiniSambung = this.lamaSambung; else if (this.sambung.w === 1) this.kiniSambung = 0.22; this.sambungkan = false; this.body.quaternion.identity();
     const ease = (v: number, to: number, r: number) => v + (to - v) * (1 - Math.exp(-dt * r));
     this.blend = ease(this.blend, moving ? 1 : 0, 11); this.lean = ease(this.lean, pose === 'lari' ? 1 : 0, 9);
     const run = this.lean, B = this.blend, napak = campur(NAPAK_JALAN, NAPAK_LARI, run);
@@ -142,7 +143,7 @@ export class Rig {
     if (pose === 'masak') { j.dada.set(0.14); j.leher.set(0.2, 0, 0); }
     if (bike) this.naikSepeda(this.dudukan!); else if (mode === 2) this.terjatuh(this.jatuhT);
     if (this.sambung.w > 0) {
-      const a = this.sambung, k = (a.w = Math.max(0, a.w - dt / 0.22)), w = k * k * (3 - 2 * k);
+      const a = this.sambung, k = (a.w = Math.max(0, a.w - dt / this.kiniSambung)), w = k * k * (3 - 2 * k);
       Object.values(j).forEach((o, i) => o.bone.quaternion.slerp(a.q[i], w)); this.body.position.lerp(a.p, w); this.body.quaternion.slerp(a.b, w);
     }
   }
