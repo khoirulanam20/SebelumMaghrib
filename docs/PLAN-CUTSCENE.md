@@ -2,6 +2,23 @@
 
 **Status:** adegan contoh sandal terbang sudah jadi (30 Desember 2026). Rincian adegan lainnya ada di [PLAN-CUTSCENE-TAHAP2.md](PLAN-CUTSCENE-TAHAP2.md). Ceritanya tetap. Yang berubah hanya cara menampilkannya.
 
+## Aturan untuk setiap adegan
+
+1. **Orang datang dan pergi dengan berjalan.** Ia sudah terlihat di latar sebelum bicara.
+2. **Barang berpindah lewat tangan,** dan selalu ada di satu tempat yang jelas.
+3. **Badan tidak saling tembus** dan tidak terbenam di lantai. Orang yang tidak ikut adegan disingkirkan dari titiknya.
+4. **Posisi akhir adegan sama dengan posisi awal permainan** sesudahnya.
+5. **Diperiksa gambar demi gambar** sebelum masuk ke game utama.
+
+Hasil pemeriksaan otomatis di misi hari 1 sampai 4 dan hari 6 (31 Desember 2026), belum diperbaiki:
+
+| Misi | Yang ditemukan |
+|---|---|
+| Hari 1, naik ojek | Farel baru ada saat kamera berganti |
+| Hari 2, bangun tidur | Farel bergeser 0,7 m dalam sekejap |
+| Hari 2, jaga warung | Pembeli muncul di depan mata |
+| Hari 3, sore sama Rizky | Farel pindah 4,6 m dan Rizky 2 m saat kamera berganti |
+
 ## Permintaan
 
 - Cutscene mengalir sendiri. Pemain hanya memencet kalau mau melewati.

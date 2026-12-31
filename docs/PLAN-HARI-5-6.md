@@ -185,6 +185,18 @@ Isyarat menunggu sesudah 8 detik: Mas Yanto mengguncang kaleng, bunyinya jelas a
 
 Pangkalan memang hanya sekitar 28 m dari warung, jadi kalimat ini masuk akal.
 
+### Catatan sesudah pemilik mencoba kerangkanya (31 Desember 2026)
+
+Setiap kejadian harus terlihat urutannya. Tidak ada orang atau barang yang muncul, hilang, atau pindah sendiri.
+
+| Bagian | Yang terlihat di kerangka | Yang harus terjadi |
+|---|---|---|
+| **B. Dadah!** | Mas Yanto berteriak lalu tetap duduk di motornya, dan hilang di langkah berikutnya | Menstarter, melaju ke jalan, berbelok, mengecil di kejauhan, dan tetap ada sampai tidak terlihat |
+| **C. Warung ditutup** | Papannya langsung terpasang | Mbah keluar dari balik meja, memasang papan, lalu berjalan |
+| **D dan E. Gudang** | Pintunya tertutup terus, sepedanya langsung ada | Buka gembok, dorong pintu, lihat isi gudang, tarik kain, tuntun sepeda keluar, lap debunya, taruh di depan gudang, baru dipompa |
+| **E. Rizky** | Langsung berdiri di gang | Terlihat berjalan mendekat, berhenti melihat sepeda, baru bicara |
+| **G. Lagi tidur** | Badannya terbenam di lantai pos, dan Pak RT berdiri di titik yang sama dengan Farel | Mogok, turun, lari ke pos, naik ke lantai, berbaring. Pak RT tidak ada di situ |
+
 ### Bagian yang dimainkan di hari 5
 
 #### Membetulkan sepeda (langkah 5, sekitar 40 detik)
