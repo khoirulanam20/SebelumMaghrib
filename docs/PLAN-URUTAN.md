@@ -37,7 +37,7 @@ Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan 
 
 | Pekerjaan | Plan | Kenapa menunggu |
 |---|---|---|
-| **E. Pengenalan mekanik** hari 1 dan 2 | [Tutorial](PLAN-TUTORIAL.md) tahap 1 dan 2 | Mengubah `cerita.ts` dan Buku Tulis, sama dengan A dan B |
+| **E. Pengenalan mekanik** hari 1 dan 2, dan halaman "Yang belum lengkap" di Buku Tulis | [Tutorial](PLAN-TUTORIAL.md) tahap 1 dan 2, [Koleksi](PLAN-KOLEKSI.md) | Mengubah `cerita.ts` dan Buku Tulis, sama dengan A dan B |
 | **F. Perbaikan kecil:** kamera layangan, halaman Kredit, sekitar 26 kalimat tanpa suara | [Dialog](PLAN-DIALOG.md) | Tidak menunggu siapa pun. Boleh mulai lebih awal begitu ada tempat kosong |
 | **G. Detail mobil dan motor:** kaca tembus pandang dengan setir, jok, dan sopir sungguhan; lampu, spidometer, kabel, dan celana pengendara motor | [Visual](PLAN-VISUAL.md) nomor 7 dan 8 | Berkasnya sendiri (`bentukKendaraan.ts`). Isi mobil hanya digambar saat dekat |
 

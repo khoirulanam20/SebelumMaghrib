@@ -1,6 +1,6 @@
 # Plan: koleksi, tukar mainan, dan sesudah tamat
 
-**Status: usulan, belum disetujui dan belum dikerjakan.** Dari obrolan dengan pemilik, 31 Desember 2026.
+**Status: halaman "Yang belum lengkap" disetujui untuk putaran 2, sisanya usulan. Belum ada yang dikerjakan.** Dari obrolan dengan pemilik, 31 Desember 2026.
 
 Tujuannya: pemain punya alasan kembali setiap hari, juga sesudah ceritanya habis. Semua angka usulan awal.
 
@@ -36,38 +36,77 @@ Lima saja, dan semuanya punya halaman di Buku Tulis. Koleksi yang hanya dipajang
 | **Tazos** | 20 | Chiki, tukar, adu | Diadu dan ditukar | Sudah ada |
 | **Kartu gambar (gabur)** | 24, empat seri | Dibeli per lembar, diadu dengan ditepuk, disembunyikan di kampung | Seri lengkap ditukar dengan hadiah | Baru |
 | **Kelereng jagoan** | 8 | Menang dari lawan tertentu, side quest | Masing-masing beda berat dan lajunya | Kelereng biasa sudah ada |
-| **Ikan dan hewan kecil** | 12 | Mancing, menangkap di sawah dan selokan | Dijual, dimasak Mbah, digambar Farel | Mancing sudah ada |
+| **Ikan dan hewan kecil** | 12, di luar enam Hewan Omongan Warga | Mancing, menangkap di sawah dan selokan | Dijual, dimasak Mbah, digambar Farel | Mancing sudah ada |
 | **Bagian sepeda** | Mengikuti [plan sepeda](PLAN-SEPEDA.md) | Bengkel, balapan, side quest | Sepeda makin cepat dan khas | Sebagian di plan |
 
 **Disimpan untuk nanti:** tutup botol, perangko, dan stiker. Terlalu banyak koleksi membuat semuanya terasa sama.
 
-## 3. Sesudah tamat
+## 3. Sesudah tamat: isi RDR2 versi kampung
 
-Di RDR2, sesudah cerita utama ada epilog, lalu pemain bebas berkeliling: menyelesaikan misi orang asing, berburu hewan legendaris, mengumpulkan kartu rokok, dan mengejar tantangan sampai 100%. Versi kita:
+Semuanya bisa ditemukan sejak hari-hari cerita, dan tetap ada sesudah tamat. Tidak ada penanda di peta. Petunjuknya dari obrolan warga dan dari melihat sekitar, sama dengan side quest.
 
-| RDR2 | Versi kita |
-|---|---|
-| Misi orang asing | Side quest yang belum ditemukan |
-| Kartu rokok | Kartu gambar dan tazos |
-| Hewan legendaris | Ikan langka, seperti Si Mbah |
-| Tantangan berjenjang | Tantangan Bocil: bola, sepeda, kali, dan mainan |
-| Merawat kuda | Meningkatkan sepeda |
-| Persentase tamat | Buku Tulis yang halamannya penuh |
+| RDR2 | Versi kita | Jumlah |
+|---|---|---|
+| Hewan legendaris | **Hewan Omongan Warga** | 6 |
+| Kartu rokok | **Kartu gambar** (gabur) | 24, empat seri |
+| Tulang dinosaurus | **Harta Pendaman** untuk Mbah Karso | 10 |
+| Dreamcatcher | **Layangan Nyangkut** | 10 |
+| Misi orang asing | **Side quest** yang sudah direncanakan | 10, dua sudah jadi |
+| Tantangan berburu, menembak jitu, dan lainnya | **Tantangan Bocil** | 4 jenis, masing-masing 5 jenjang |
+| Kompendium dan tamat 100% | **Halaman "Yang belum lengkap"** di Buku Tulis | Satu halaman |
 
-- **Sesudah hari 7 di rilis pertama:** tazos, mancing, kelereng, bola, layangan, dan kerja kecil tetap jalan. Yang kurang adalah tujuan yang terlihat.
-- **Tambahan paling murah untuk rilis pertama:** satu halaman "Yang belum lengkap" di Buku Tulis. Isinya hal yang sudah ada di game, jadi tidak perlu permainan baru.
+### Hewan Omongan Warga
+
+Warga membicarakannya dulu, dan ceritanya sering dilebih-lebihkan. Farel mencari sendiri tempat dan jamnya. **Tidak ada yang dibunuh:** hewannya dilihat dari dekat, digambar di Buku Tulis, lalu dilepas. Kekecualiannya Si Mbah, karena di side quest-nya pemain boleh membawanya pulang.
+
+| Hewan | Kata warga | Kenyataannya | Cara menemuinya |
+|---|---|---|---|
+| **Si Mbah** | "Ikan sebesar bantal" | Memang sebesar bantal | Side quest Mancing Bareng Rizky, sudah ada |
+| **Lele Pintu Air** | "Pernah menarik orang sampai jatuh" | Yang jatuh Mas Yanto, karena terpeleset | Malam, di pintu air, dengan umpan khusus |
+| **Jago Si Komandan** | "Tidak pernah kalah" | Takut pada anak ayam | Subuh, di atap yang berpindah-pindah |
+| **Yuyu Capit Satu** | "Capitnya sebesar tangan" | Sebesar tangan bayi | Selokan, sesudah magrib |
+| **Capung Emas** | "Kalau hinggap di jarimu, besok beruntung" | Harus berdiri diam cukup lama | Sawah, sore yang cerah |
+| **Burung Hantu Beringin** | "Itu jelmaan" | Induk yang menjaga anaknya | Malam, di pohon beringin |
+
+### Harta Pendaman
+
+Mbah Karso pernah mengubur kaleng berisi barang masa kecilnya, dan ia lupa di mana saja. Farel menemukan tanah yang warnanya sedikit berbeda, lalu menggalinya: gasing, uang logam lama, peluit, atau foto. **Setiap barang membuat Mbah Karso ingat satu cerita pendek tentang kampung.** Cocok dengan tokohnya, yang ingin ceritanya didengar. Kalau sepuluh terkumpul, ceritanya utuh, dan Farel boleh menyimpan satu barang.
+
+### Layangan Nyangkut
+
+Sepuluh layangan putus tersangkut di pohon, atap, dan tiang bambu. Seperti dreamcatcher, pemain menemukannya dengan melihat ke atas. Diambil dengan memanjat, galah, atau ketapel. **Tidak ada yang di kabel listrik,** supaya anak-anak tidak menirunya. Hadiahnya layangan paling besar, dibuat dari potongan sepuluh layangan itu.
+
+### Tantangan Bocil
+
+| Tantangan | Padanannya di RDR2 | Jenjang 1 | Jenjang 5 | Hadiah |
+|---|---|---|---|---|
+| **Jago Bidik** (kelereng, lalu ketapel) | Menembak jitu | Kena satu kelereng dari 2 m | Lima kaleng tanpa meleset | Kelereng jagoan |
+| **Raja Kali** (ikan dan yuyu) | Berburu dan memancing | Dapat 3 ikan | Semua jenis ikan dalam sehari | Topi pancing |
+| **Raja Jalanan** (sepeda) | Berkuda | Keliling kampung tanpa jatuh | Menang balap jalan raya | Hiasan sepeda |
+| **Bintang Lapangan** (bola) | Tantangan lain | Cetak satu gol | Menang 2 lawan 2 tanpa kebobolan | Kaus tim |
+
+Lima jenjang saja, bukan sepuluh, karena satu hari main hanya 24 menit. Lawan terakhir tiap jenis adalah teman yang paling jago. Kalau keempatnya selesai, warga menyapa Farel dengan julukan baru.
+
+### Yang sengaja tidak diambil
+
+Berburu dengan membunuh, buronan, perampokan, dan judi uang. Tidak cocok dengan cerita anak dan nada gamenya.
 
 ## Urutan yang disarankan
 
-| Tahap | Isi | Kapan |
-|---|---|---|
-| 1 | Halaman "Yang belum lengkap" | Putaran 2, sebelum rilis |
-| 2 | Tukar dunia: baterai Game Boy dan Mobil Balap | Putaran 4 |
-| 3 | Kartu gambar | Putaran 5 |
-| 4 | Kelereng jagoan, ikan langka, Tantangan Bocil | Putaran 6 |
+| Tahap | Isi | Kapan | Alasannya |
+|---|---|---|---|
+| 1 | Halaman "Yang belum lengkap" | **Putaran 2, sebelum rilis (disetujui)** | Memakai isi yang sudah ada |
+| 2 | Tantangan Bocil, tanpa ketapel dan balapan | Rilis kecil pertama | Permainannya sudah ada, tinggal dihitung dan diberi hadiah |
+| 3 | Layangan Nyangkut dan Harta Pendaman | Putaran 4, bersama ketapel dari hari 8 | Mengajak pemain menjelajah |
+| 4 | Tukar dunia dan kartu gambar | Putaran 5 | Butuh permainan tepuk yang baru |
+| 5 | Hewan Omongan Warga | Putaran 6 | Butuh hewan dan rekaman suara baru |
 
 ## Perlu diputuskan
 
-1. Halaman "Yang belum lengkap" masuk sebelum rilis?
+1. Daftar versi kampung di bagian 3 sudah cocok?
 2. Mobil balap dibawa Farel dari kota, atau tetap dibeli di pasar? **Saran:** dibawa dari kota tetapi rusak, dan suku cadangnya dibeli di pasar. Side quest menabungnya tetap terpakai.
 3. Nama di game: "kartu gambar" atau "gabur"? **Saran:** "gambaran" sebagai nama umum, dan satu anak menyebutnya "gabur".
+
+## Keputusan pemilik (31 Desember 2026)
+
+- Halaman "Yang belum lengkap" di Buku Tulis dibuat sebelum rilis.
