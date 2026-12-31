@@ -32,12 +32,13 @@ const semu = (x: number, h: number, z: number): [number, number, number] => { co
 const WARNA_LANGIT = `vec3 langit(float y){ return mix(bot, top, smoothstep(-.02, .5, y)); }`;
 
 function gunung(u: Record<string, THREE.IUniform>) {
-  const pos: number[] = [], nor: number[] = [], isi: number[] = [], lamp: number[] = [], idx: number[] = [];
+  const pos: number[] = [], nor: number[] = [], isi: number[] = [], lamp: number[] = [], idx: number[] = [], /** Versi sederhana: titiknya sama, kotaknya empat kali lebih besar. */ kasar: number[] = [];
   const titik = (p: number[], n: THREE.Vector3, zona: number, redup: number, jenis: number, l: [number, number, number] = [0, 0, 0]) => { pos.push(...p); nor.push(n.x, n.y, n.z); isi.push(zona, redup, jenis); lamp.push(...l); return pos.length / 3 - 1; };
   const N = new THREE.Vector3(), atas = new THREE.Vector3(0, 1, 0);
   // perbukitan rendah melingkar di depan kaki gunung
   const m = 300, bukit = (a: number) => 0.022 + 0.011 * Math.sin(a * 3 + 1) + 0.008 * Math.sin(a * 7 + 2.3) + 0.004 * Math.sin(a * 17) + 0.0022 * Math.abs(Math.sin(a * 61)) + 0.0014 * Math.abs(Math.sin(a * 143));
   for (let i = 0; i <= m; i++) { const a = (i / m) * Math.PI * 2, x = Math.sin(a) * 592, z = -Math.cos(a) * 592, t = Math.max(0.012, bukit(a)); [-0.35, 0.004, t].forEach((y, k) => titik([x, y * 592, z], N.set(-x / 592, 1.2, -z / 592).normalize(), k / 2, 0.35, 1)); if (i) for (const k of [0, 1]) { const q = i * 3 + k, p = q - 3; idx.push(p, q, p + 1, q, q + 1, p + 1); } }
+  const akhirBukit = idx.length;
   for (const g of GUNUNG) {
     const cx = Math.sin(g.arah * der) * g.jauh, cz = -Math.cos(g.arah * der) * g.jauh, hadap = Math.atan2(-cz, -cx), R = Math.round(g.ruas / 4), awal = pos.length / 3, redup = Math.min(1, (g.jauh - 9) / 12);
     // hanya sisi yang menghadap kampung, ditambah sedikit punggungnya
@@ -46,14 +47,16 @@ function gunung(u: Record<string, THREE.IUniform>) {
       N.set(-(dr * c - df * s) * 1.5, 1, -(dr * s + df * c) * 1.5).normalize(); titik(semu(cx + c * r, h, cz + s * r), N, h / g.tinggi, redup, 0);
       if (i && j) { const q = awal + i * (g.ruas + 1) + j, p = q - g.ruas - 1; idx.push(p - 1, p, q - 1, p, q, q - 1); }
     }
+    for (let i = 0; i < R; i += 2) for (let j = 2; j <= g.ruas; j += 2) { const p = awal + i * (g.ruas + 1) + j, q = awal + Math.min(R, i + 2) * (g.ruas + 1) + j; kasar.push(p - 2, p, q - 2, p, q, q - 2); }
   }
+  const akhirGunung = idx.length;
   // lampu kampung di lereng bawah kedua gunung besar, berkumpul di beberapa tempat
   for (let k = 0; k < 64; k++) {
     const g = GUNUNG[k % 5 < 3 ? 0 : 1], a = (n: number) => { const v = Math.sin(k * 91.7 + n * 47.3) * 43758.5453; return v - Math.floor(v); }, kampung = Math.floor(a(1) * 6), hadap = Math.atan2(Math.cos(g.arah * der), -Math.sin(g.arah * der));
     const f = hadap + (kampung - 2.5) * 0.36 + (a(2) - 0.5) * 0.16, r = g.kaki * (0.5 + 0.045 * ((kampung * 5) % 4) + (a(3) - 0.5) * 0.05), x = Math.sin(g.arah * der) * g.jauh + Math.cos(f) * r, z = -Math.cos(g.arah * der) * g.jauh + Math.sin(f) * r, p = semu(x, lereng(g, r, f), z).map((v) => v * 0.985), s = 0.75 + a(4) * 0.6;
     const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => titik(p, atas, a(5), 0, 2, [i * s, j * s, 0])); idx.push(q[0], q[1], q[2], q[0], q[2], q[3]);
   }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('isi', new THREE.Float32BufferAttribute(isi, 3)); geo.setAttribute('lampu', new THREE.Float32BufferAttribute(lamp, 3)); geo.setIndex(idx);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('isi', new THREE.Float32BufferAttribute(isi, 3)); geo.setAttribute('lampu', new THREE.Float32BufferAttribute(lamp, 3)); const sederhana = [...idx.slice(0, akhirBukit), ...kasar, ...idx.slice(akhirGunung)]; geo.setIndex([...idx, ...sederhana]);
   const w = (h: number) => ({ value: new THREE.Color(h) });
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, fog: false, uniforms: { ...u, ladang: w(0x8fae58), hutan: w(0x3f7a4c), batu: w(0x8d8577), bukit: w(0x6a9a4e), lampuW: w(0xffc873) },
@@ -79,7 +82,7 @@ function gunung(u: Record<string, THREE.IUniform>) {
         #include <colorspace_fragment>
       }`,
   });
-  const o = new THREE.Mesh(geo, mat); o.frustumCulled = false; o.matrixAutoUpdate = false; o.name = 'gunung'; return o;
+  const o = new THREE.Mesh(geo, mat); o.frustumCulled = false; o.matrixAutoUpdate = false; o.name = 'gunung'; o.onBeforeRender = () => (hemat.aktif ? geo.setDrawRange(idx.length, sederhana.length) : geo.setDrawRange(0, idx.length)); return o;
 }
 
 // ---------- awan ----------

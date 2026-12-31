@@ -11,6 +11,7 @@ import { BukuTulis } from './bukuTulis';
 import { sfx, suaraDialog } from '../core/audio';
 import type { P2 } from '../world/layout';
 import { Peta, type DataPeta } from './peta';
+import { NAMA_TINGKAT, hemat, type Tingkat } from '../render/kualitas';
 
 /** Yang dibutuhkan menu dari game. */
 export interface Tuan {
@@ -174,6 +175,10 @@ export class Menu {
       const tanda = () => opsi.forEach(([v], n) => g.children[n].setAttribute('aria-pressed', String(setelan[k] === v)));
       opsi.forEach(([v, t]) => g.append(tombol(t, () => { ubah({ [k]: v }); tanda(); }))); tanda(); return baris(nama, g);
     };
+    const barisGrafis = pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ...(Object.keys(NAMA_TINGKAT) as Tingkat[]).map((t): [Tingkat, string] => [t, NAMA_TINGKAT[t][0]])]), artiGrafis = el('p', 'arti'), otomatis = barisGrafis.querySelector('button')!;
+    // dibaca sesudah tingkatnya diterapkan, supaya "Otomatis" menyebut yang sedang dipakai
+    const tulisGrafis = () => { const [nama, arti] = NAMA_TINGKAT[hemat.tingkat], oto = setelan.grafis === 'otomatis'; otomatis.textContent = oto ? `Otomatis (${nama})` : 'Otomatis'; artiGrafis.textContent = (oto ? 'Turun sendiri kalau gamenya berat. ' : '') + arti; };
+    barisGrafis.addEventListener('click', tulisGrafis); tulisGrafis();
     const kotak = el('div', 'tombol-tombol hanya-tombol'), semua = new Map<Aksi, HTMLButtonElement>();
     const segarkan = () => semua.forEach((b, a) => { b.textContent = tulisanTombol(a); b.setAttribute('aria-label', `${NAMA_AKSI[a]}: ${tulisanTombol(a)}`); });
     for (const a of Object.keys(NAMA_AKSI) as Aksi[]) {
@@ -192,7 +197,7 @@ export class Menu {
     const ulang = () => this.tanya('Kembalikan semua setelan ke awal? Progres ceritamu tidak terpengaruh.', 'Kembalikan', () => { ubah({ ...BAWAAN, tombol: { ...BAWAAN.tombol } }); this.setelan(balik); }, () => this.setelan(balik));
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
       el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1), baris('Coba suara dialog', el('div', 'pilih', tombol('Putar suara Mbah', coba))),
-      el('h3', '', 'Tampilan'), pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ['irit', 'Irit'], ['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]),
+      el('h3', '', 'Tampilan'), barisGrafis, artiGrafis,
       pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Peta kecil', 'petaKecil', [[true, 'Tampil'], [false, 'Sembunyi']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),
       el('h3', 'hanya-tombol', 'Tombol'), el('h3', 'hanya-sentuh', 'Kontrol'), el('ul', 'hanya-sentuh', ...['Geser jempol kiri untuk jalan. Dorong sampai tepi untuk lari.', 'Geser sisi kanan layar untuk memutar kamera.', 'Tombol A untuk yang tertulis di sampingnya, tombol B untuk lompat.', 'Ketuk layar untuk lanjut, tahan untuk melewati dialog atau adegan.', 'Ketuk peta kecil untuk membukanya, dan ketuk tugas untuk membuka Buku Tulis.'].map((t) => el('li', '', t))), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);

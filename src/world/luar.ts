@@ -141,7 +141,7 @@ function pepohonan(scene: THREE.Scene) {
   const r = rng(977), petak = new Map<string, { q: Bentuk; x: number; z: number; r: number }>(), M = new THREE.Matrix4(), P = new THREE.Vector3(), malam: number[] = [];
   const taruh = (jenis: keyof typeof POLA, x: number, z: number, s = 1, rot = r() * 6.28) => {
     if (keluar(x, z) > 60) jenis = jenis === 'bulat' ? 'bulatJauh' : jenis === 'bambu' ? 'bambuJauh' : jenis;
-    const bentuk = POLA[jenis][Math.floor(r() * POLA[jenis].length)], y = tinggiLuar(x, z), a = Math.atan2(z, x - 110), k = `${Math.floor(((a + Math.PI) / (Math.PI * 2)) * 10) % 10}${keluar(x, z) > 85 ? 'j' : 'd'}`; if (!petak.has(k)) petak.set(k, { q: new Bentuk(), x, z, r: 0 });
+    const bentuk = POLA[jenis][Math.floor(r() * POLA[jenis].length)], y = tinggiLuar(x, z), a = Math.atan2(z, x - 110), k = `${Math.floor(((a + Math.PI) / (Math.PI * 2)) * 10) % 10}${keluar(x, z) > 85 ? 2 : keluar(x, z) > 26 ? 1 : 0}`; if (!petak.has(k)) petak.set(k, { q: new Bentuk(), x, z, r: 0 });
     const o = petak.get(k)!.q; M.makeRotationY(rot).scale(P.set(s, s * (0.92 + r() * 0.16), s)).setPosition(x, y - 0.1, z);
     for (let i = 0; i < bentuk.p.length; i += 3) { P.set(bentuk.p[i], bentuk.p[i + 1], bentuk.p[i + 2]).applyMatrix4(M); o.p.push(P.x, P.y, P.z); P.set(bentuk.n[i], bentuk.n[i + 1], bentuk.n[i + 2]).transformDirection(M); o.n.push(P.x, P.y, P.z); } o.c.push(...bentuk.c);
     // jendela yang menyala saat malam
@@ -164,7 +164,7 @@ function pepohonan(scene: THREE.Scene) {
     else { const n = 1 + Math.floor(r() * 3); for (let m = 0; m < n; m++) { const u = x + (m ? (r() - 0.5) * 11 : 0), v = z + (m ? (r() - 0.5) * 11 : 0); if (bebas(u, v, 1.5)) taruh(k < 0.72 ? 'bulat' : k < 0.87 ? 'bambu' : 'kelapa', u, v, 1 + r() * 0.6); } }
   }
   const mat = toon({ vertexColors: true, side: THREE.DoubleSide }), buatGeo = (p: number[], n: number[] | null, c: number[]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); if (n) g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeBoundingBox(); return g; };
-  const list = [...petak.values()].map(({ q }) => { const m = new THREE.Mesh(buatGeo(q.p, q.n, q.c), mat); m.name = 'pohonLuar'; m.matrixAutoUpdate = false; scene.add(m); return { m, kotak: m.geometry.boundingBox! }; });
+  const list = [...petak].map(([k, { q }]) => { const m = new THREE.Mesh(buatGeo(q.p, q.n, q.c), mat); m.name = 'pohonLuar'; m.matrixAutoUpdate = false; scene.add(m); return { m, jauh: Number(k.at(-1)), kotak: m.geometry.boundingBox! }; });
   const kuning = new THREE.Color(0xffc46a).toArray(), lampu = new THREE.Mesh(buatGeo(malam, null, malam.flatMap((_, i) => (i % 3 ? [] : kuning))), nightMat); lampu.name = 'jendelaLuar'; scene.add(lampu);
   return { list, lampu };
 }
@@ -173,7 +173,7 @@ const rumah: [number, number][] = [], /** Lapis kedua di balik rumpun bambu paga
 export function duniaLuar(b: Builder, scene: THREE.Scene, tanah: Tanah) {
   cincin(scene, tanah); air(b, scene, tanah); penghalang(b); const { list, lampu } = pepohonan(scene);
   return {
-    /** Di grafis hemat, yang sudah tertelan kabut tidak digambar. */
-    update(mata: THREE.Vector3) { const n = hemat.pandang; for (const { m, kotak } of list) m.visible = n === Infinity || Math.hypot(Math.max(0, kotak.min.x - mata.x, mata.x - kotak.max.x), Math.max(0, kotak.min.z - mata.z, mata.z - kotak.max.z)) < n; lampu.visible = n === Infinity; },
+    /** Di grafis hemat, yang jauh di luar batas atau sudah tertelan kabut tidak digambar. */
+    update(mata: THREE.Vector3) { const n = hemat.pandang; for (const { m, jauh, kotak } of list) m.visible = jauh <= hemat.luar && (n === Infinity || Math.hypot(Math.max(0, kotak.min.x - mata.x, mata.x - kotak.max.x), Math.max(0, kotak.min.z - mata.z, mata.z - kotak.max.z)) < n); lampu.visible = n === Infinity; },
   };
 }

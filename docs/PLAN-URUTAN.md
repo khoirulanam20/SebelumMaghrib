@@ -1,6 +1,6 @@
 # Plan: prioritas dan yang bisa paralel
 
-Disusun ulang 31 Desember 2026 dari semua plan. **Status: putaran 1 selesai dibuat dan diuji di PC. Putaran 2 menunggu aba-aba pemilik.**
+Disusun ulang 31 Desember 2026 dari semua plan. **Status: putaran 1 selesai dibuat dan diuji di PC. Putaran 2 berjalan: F dan G sudah jadi, E sedang dikerjakan, H sesudahnya.**
 
 Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan tidak saling menunggu. Paling banyak empat sekaligus.
 
@@ -42,6 +42,8 @@ Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan 
 | **G. Detail mobil dan motor:** kaca tembus pandang dengan setir, jok, dan sopir sungguhan; lampu, spidometer, kabel, dan celana pengendara motor | [Visual](PLAN-VISUAL.md) nomor 7 dan 8 | Berkasnya sendiri (`bentukKendaraan.ts`). Isi mobil hanya digambar saat dekat |
 | **H. Empat tingkat grafis yang benar-benar beda** di Setelan, sekaligus meringankan pemandangan luar | [Grafis](PLAN-GRAFIS.md) | Sesudah G, karena detail mobil ikut diatur per tingkat. Selesai sebelum diuji di Itel |
 
+**F dan tiga usul di bawah sudah dibuat (31 Desember 2026):** semua temuan, 43 rekaman baru, tombol berhenti main, petunjuk keadaan di dekat Pak RT, cara memegang benda, serta kaki dan benda yang menapak tanah. **G sudah dibuat:** kaca, sopir, setir, jok, dan lampu.
+
 Temuan yang masuk F (31 Desember 2026):
 
 1. Pembeli menerima barangnya di dalam kresek, lalu tiba-tiba ia memegang gulanya tanpa kresek. Seharusnya kreseknya dibawa sampai ia pergi.
@@ -51,9 +53,9 @@ Temuan yang masuk F (31 Desember 2026):
 5. Hari 5: sesudah adegan "sekarang punya kamu", Rizky yang berdiri di dekat Farel berpindah sekitar 14 meter dalam sekejap. Seharusnya ia berjalan ke tempat latihan.
 6. Di luar misi, ucapan Rizky hampir selalu "Rel! Mancing, yuk!", juga waktu ia sedang di benteng. Perlu beberapa kalimat lain menurut tempat dan jamnya, dengan suara yang sama.
 
-**Membatalkan kegiatan (usul, menunggu persetujuan):** sekarang caranya berbeda-beda, dan sebagian tidak bisa dibatalkan.
+**Membatalkan kegiatan (disetujui dan sudah dibuat):** sebelumnya caranya berbeda-beda, dan sebagian tidak bisa dibatalkan.
 
-| Kegiatan | Cara berhenti sekarang |
+| Kegiatan | Cara berhenti sebelumnya |
 |---|---|
 | Mancing biasa | Tekan tombol jalan. Tidak bisa waktu ikannya sudah tersambar |
 | Main bola, latihan, tanding | Keluar jauh dari lapangan |
@@ -63,7 +65,7 @@ Temuan yang masuk F (31 Desember 2026):
 
 Usulnya satu cara untuk semua: tahan satu tombol "Berhenti main" sekitar satu detik, dan tombolnya selalu tertulis di layar. Farel berdiri dan pamit dulu, tidak langsung hilang. Berhenti di tengah taruhan kelereng atau tazos dihitung menyerah. Di dalam misi, langkahnya diulang dari awal kegiatan itu.
 
-**Cara memegang benda (sudah dianalisa, menunggu persetujuan):** letak bendanya mengikuti telapak tangan, tetapi kemiringannya mengikuti badan. Jadi waktu tangannya berputar, bendanya tidak ikut.
+**Cara memegang benda (disetujui dan sudah dibuat):** sebelumnya, letak bendanya mengikuti telapak tangan, tetapi kemiringannya mengikuti badan. Jadi waktu tangannya berputar, bendanya tidak ikut.
 
 | Benda | Yang terjadi | Usul |
 |---|---|---|

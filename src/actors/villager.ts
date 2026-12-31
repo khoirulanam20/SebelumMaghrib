@@ -201,7 +201,7 @@ export class Villager extends Rig {
   /** Dilepas dari dunia dan tidak dipakai lagi. */
   buang() { this.root.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.lukis.map.dispose(); this.mesh.skeleton.dispose(); }
   /** Hemat gambar menurut jarak ke pemain. */
-  detail(d: number) { this.far = d > FAR * hemat.dekat; this.mesh.castShadow = d < 40; }
+  detail(d: number) { this.far = d > FAR * Math.max(0.55, hemat.dekat); this.mesh.castShadow = d < 40; }
   duduk(bonceng = false) { dudukMotor(this.j, bonceng); }
   /** Tinggi pantatnya di atas titik kaki badannya selama duduk (m). Letak badannya = tinggi bangku dikurangi ini. */
   get pangku() { const [l1, l2, t] = (this.ruas ??= this.ukur()); return (l1 + l2 + t - (this.dewasa ? 0.122 : 0.07)) * this.root.scale.x; }
@@ -232,7 +232,10 @@ export class Villager extends Rig {
   }
   usaiEkspresi() { if (this.mood === null) return; this.mood = null; this.lukis.wajah(CELLS(this.look.face?.mood ?? 'biasa')); this.lukis.map.needsUpdate = true; }
   kedip(dt: number) { this.t += dt; const i = this.t % 3.4 < 0.12 ? 3 : 0; this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE); }
+  private tunggakan = 0;
   update(dt: number, pose: Pose, speed = 0) {
+    // yang jauh dari kamera digerakkan lebih jarang; letak badannya tetap berpindah tiap frame
+    const r0 = this.root.position; dt += this.tunggakan; if (dt < hemat.jeda && Math.hypot(r0.x - hemat.mata.x, r0.z - hemat.mata.z) > hemat.jauh) { this.tunggakan = dt; return; } this.tunggakan = 0;
     if (this.terduduk) { this.terduduk = false; this.turun = null; this.lamaSambung = LAMA_DUDUK; const e = this.body.matrixWorld.elements, p = this.root.position; this.sambungkan = Math.hypot(e[12] - p.x, e[13] - p.y, e[14] - p.z) < 1; /* kecuali sudah dipindah ke tempat lain */ } else this.lamaSambung = 0.22;
     if (this.jatuhU < 1) { this.jatuhU = Math.min(1, this.jatuhU + dt / LAMA_JATUH); this.jatuhT = this.jatuhU; pose = 'jatuh'; }
     this.move(dt, pose, speed); if (pose === 'diam' || pose === 'jalan' || pose === 'lari') this.pasangSikap(); this.tinggiLalu = this.root.position.y + this.body.position.y * this.root.scale.x; const { t } = this;

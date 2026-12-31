@@ -48,9 +48,10 @@ export class Sky {
   }
   /** Jarak pandang dalam meter untuk tingkat hemat; 0 = penuh. */
   pandang(n: number) { const f = this.scene.fog as THREE.Fog; f.near = n ? n * 0.4 : 110; f.far = n || 520; for (const l of this.lamps) l.visible = !n; }
-  /** Ukuran peta bayangan; 0 mematikan bayangan. */
-  bayangan(n: number) {
+  /** Ukuran peta bayangan (0 mematikannya), dan jangkauannya dari Farel dalam meter. */
+  bayangan(n: number, luas: number) {
     const s = this.sun.shadow; this.sun.castShadow = n > 0;
+    if (n && s.camera.right !== luas) { Object.assign(s.camera, { left: -luas, right: luas, top: luas, bottom: -luas }); s.camera.updateProjectionMatrix(); }
     if (n && s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; }
   }
   update(h: number, p: THREE.Vector3, hari = 1) {

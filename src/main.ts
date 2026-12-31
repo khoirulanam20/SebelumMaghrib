@@ -6,7 +6,7 @@ import { loadAssets } from './core/assets';
 import { ikuti, layar } from './core/setelan';
 import { Culling } from './render/culling';
 import { Efek } from './render/efek';
-import { KUALITAS, Penjaga, aturHemat, bacaTingkat, type Tingkat } from './render/kualitas';
+import { KUALITAS, Penjaga, aturHemat, bacaTingkat, hemat, type Tingkat } from './render/kualitas';
 import { penghitungFps } from './ui/fps';
 
 const loading = document.getElementById('loading')!, bar = loading.querySelector('i')!;
@@ -41,7 +41,7 @@ function start() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, KUALITAS[tingkat].rasioPiksel)); renderer.setSize(w, h, false);
     game.camera.aspect = w / h; game.camera.updateProjectionMatrix();
   };
-  const grafis = (t: Tingkat) => { const k = KUALITAS[(tingkat = t)]; efek.pasang(k.efek, k.pendar); game.sky.pendar = k.pendar > 0; game.sky.bayangan(k.bayangan); aturHemat(k.pandang); game.sky.pandang(k.pandang); resize(); };
+  const grafis = (t: Tingkat) => { const k = KUALITAS[(tingkat = t)]; efek.pasang(k.efek, k.pendar); game.sky.pendar = k.pendar > 0; game.sky.bayangan(k.bayangan, k.luas); aturHemat(t); game.sky.pandang(k.pandang); resize(); };
   // ukuran baru dipakai di awal frame berikutnya, karena mengganti ukuran mengosongkan gambar
   let ubahUkuran = false; new ResizeObserver(() => { ubahUkuran = true; }).observe(canvas);
   // ?grafis= untuk pengujian menang atas setelan. Penjaga tidak mengubah setelan, jadi pilihan pemain tetap tersimpan.
@@ -56,7 +56,7 @@ function start() {
   renderer.setAnimationLoop((now) => {
     const dt = (now - last) / 1000; last = now; if (ubahUkuran) { ubahUkuran = false; resize(); }
     game.step(Math.min(0.05, Math.max(0.001, dt))); fps(now); if (document.hasFocus()) penjaga?.catat(dt, tingkat); // browser memperlambat jendela yang tidak aktif
-    const c = game.cermin; efek.update(game.s.hour); if (!c && !game.ruang.aktif) culling.update(game.camera); renderer.render((c ?? game).scene, (c ?? game).camera);
+    const c = game.cermin; hemat.mata.x = game.camera.position.x; hemat.mata.z = game.camera.position.z; efek.update(game.s.hour); if (!c && !game.ruang.aktif) culling.update(game.camera); renderer.render((c ?? game).scene, (c ?? game).camera);
   });
   if (import.meta.env.DEV) {
     void import('./dev/lompat').then((m) => m.pasangLompat(game)); void import('./dev/cobaSepeda').then((m) => m.pasangCobaSepeda(game));

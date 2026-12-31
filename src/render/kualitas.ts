@@ -1,17 +1,31 @@
 /** Tingkat kualitas grafis. Tanpa Three.js. */
 export type Tingkat = 'irit' | 'rendah' | 'sedang' | 'tinggi';
-/** `pendar` = tinggi gambar pendar dalam piksel, `bayangan` = ukuran peta bayangan; 0 berarti mati. `pandang` = jarak pandang dalam meter; di atas nol berarti hemat: kabut lebih dekat, benda jauh lebih cepat disederhanakan, lampu malam tidak menerangi sekitarnya. */
-export interface Kualitas { efek: boolean; pendar: number; bayangan: number; rasioPiksel: number; pandang: number }
+export interface Kualitas {
+  /** Olah warna layar, dan tinggi gambar pendar dalam piksel (0 = mati). */ efek: boolean; pendar: number;
+  /** Ukuran peta bayangan (0 = bulatan di bawah kaki saja), dan seberapa jauh dari Farel bayangannya jatuh, dalam meter. */ bayangan: number; luas: number;
+  rasioPiksel: number;
+  /** Jarak pandang dalam meter; di atas nol berarti hemat: kabut lebih dekat, dan lampu malam tidak menerangi sekitarnya. 0 = penuh. */ pandang: number;
+  /** Pengali jarak pergantian ke versi sederhana. */ dekat: number;
+  /** Pohon di luar batas peta: 0 = hanya yang menempel di pagarnya, 1 = sampai bukit pertama, 2 = semua. */ luar: number;
+  /** Warga yang lebih jauh dari `jauh` meter dari kamera hanya digerakkan tiap `jeda` detik. */ jauh: number; jeda: number;
+}
 
 export const KUALITAS: Record<Tingkat, Kualitas> = {
-  irit: { efek: false, pendar: 0, bayangan: 0, rasioPiksel: 1, pandang: 90 },
-  rendah: { efek: false, pendar: 0, bayangan: 0, rasioPiksel: 1.4, pandang: 150 },
-  sedang: { efek: true, pendar: 270, bayangan: 2048, rasioPiksel: 1.75, pandang: 0 },
-  tinggi: { efek: true, pendar: 540, bayangan: 2048, rasioPiksel: 1.75, pandang: 0 },
+  irit: { efek: false, pendar: 0, bayangan: 0, luas: 0, rasioPiksel: 0.75, pandang: 90, dekat: 0.35, luar: 0, jauh: 14, jeda: 1 / 12 },
+  rendah: { efek: false, pendar: 0, bayangan: 1024, luas: 18, rasioPiksel: 1, pandang: 150, dekat: 0.55, luar: 1, jauh: 18, jeda: 1 / 20 },
+  sedang: { efek: true, pendar: 270, bayangan: 2048, luas: 36, rasioPiksel: 1.5, pandang: 0, dekat: 1, luar: 2, jauh: 28, jeda: 1 / 30 },
+  tinggi: { efek: true, pendar: 540, bayangan: 4096, luas: 60, rasioPiksel: 2, pandang: 0, dekat: 1.6, luar: 2, jauh: Infinity, jeda: 0 },
 };
-/** Keadaan hemat yang sedang berlaku. `dekat` = pengali jarak pergantian ke versi sederhana. */
-export const hemat = { aktif: false, pandang: Infinity, dekat: 1 };
-export function aturHemat(pandang: number) { hemat.aktif = pandang > 0; hemat.pandang = pandang || Infinity; hemat.dekat = pandang ? 0.55 : 1; }
+/** Nama dan satu kalimat penjelasannya di Setelan. */
+export const NAMA_TINGKAT: Record<Tingkat, [nama: string, arti: string]> = {
+  irit: ['Irit', 'Paling ringan, untuk HP lemah. Pemandangan jauh tertutup kabut.'],
+  rendah: ['Rendah', 'Ringan. Ada bayangan matahari di dekatmu, dan yang jauh berkabut.'],
+  sedang: ['Sedang', 'Pemandangan penuh sampai ke gunung, dan lampu berpendar saat malam.'],
+  tinggi: ['Tinggi', 'Paling bagus dan paling berat. Bayangan tajam sampai jauh.'],
+};
+/** Keadaan yang sedang berlaku. `aktif` = jarak pandangnya dibatasi, `mata` = letak kamera. */
+export const hemat = { tingkat: 'sedang' as Tingkat, aktif: false, pandang: Infinity, dekat: 1, luar: 2, jauh: Infinity, jeda: 0, mata: { x: 0, z: 0 } };
+export function aturHemat(tingkat: Tingkat) { const k = KUALITAS[tingkat]; Object.assign(hemat, { tingkat, aktif: k.pandang > 0, pandang: k.pandang || Infinity, dekat: k.dekat, luar: k.luar, jauh: k.jauh, jeda: k.jeda }); }
 const URUT: Tingkat[] = ['irit', 'rendah', 'sedang', 'tinggi'];
 export const bacaTingkat = (s: string | null) => URUT.find((t) => t === s);
 
