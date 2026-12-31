@@ -2,6 +2,7 @@ import type { Bab, Langkah, Misi } from './misi';
 import { PLACES } from '../world/layout';
 import type { GameState } from './state';
 import { ANAK, IBU } from './sepiAturan';
+import { DALAM, DEPAN_TEJO, TERAS, dt } from './tejoAturan';
 import { MOGOK } from './pelarianAturan';
 import { BUBAR_BOLA, LETAK } from './tokoh';
 
@@ -19,7 +20,7 @@ export const suasanaNatal = (s: GameState) => 'utangYanto' in s.misi || ('utangY
 /** Sampai uangnya dibayar, Mas Yanto tidak menarik ojek. */
 export const ojekLibur = (s: GameState) => 'utangYanto' in s.misi && s.misi.utangYanto !== 'setor';
 /** Bukunya sedang dibawa Farel untuk menagih. */
-export const bukuDibawa = (s: GameState) => 'utangYanto' in s.misi && s.misi.utangYanto !== 'rakKosong';
+export const bukuDibawa = (s: GameState) => ('utangYanto' in s.misi && s.misi.utangYanto !== 'rakKosong') || ('utangBuTejo' in s.misi && s.misi.utangBuTejo !== 'bukuTerakhir');
 /** Mbah sedang di gudang, jadi warungnya ditutup papan. */
 export const mbahDiGudang = (s: GameState) => ['keGudang', 'betulkan', 'punyaKamu'].includes(s.misi.utangYanto);
 /** Gudangnya masih terkunci: baru dibuka Mbah di hari Mas Yanto kabur. */
@@ -32,6 +33,9 @@ const SINGGAH = (() => { const M = LETAK.mangkal, kiri = (q: { x: number; z: num
 const BAPAK_PANGKALAN: Langkah['warga'] = { 'Bapak 1': { look: 'bapak', di: LETAK.bapakPangkalan[0] }, 'Bapak 2': { look: 'edi', di: LETAK.bapakPangkalan[1] } };
 const WARGA_BALAI: Langkah['warga'] = { 'Warga Balai 1': { look: 'hadi', di: LETAK.wargaBalai[0] }, 'Warga Balai 2': { look: 'ibuPasar', di: LETAK.wargaBalai[1] }, 'Warga Balai 3': { look: 'kosim', di: LETAK.wargaBalai[2] }, 'Ibu Lewat': { look: 'ibuKota', di: IBU.rumah }, 'Anak SD 1': { look: 'kiper', di: ANAK.dekat[0] }, 'Anak SD 2': { look: 'anakRental', di: ANAK.dekat[1] } };
 const DI_BALAI: Langkah['letak'] = { 'Pak RT': LETAK.balai, ...LETAK.pagarBalai };
+/** Sepanjang hari ini Rangga tidak kelihatan. */
+const TANPA_RANGGA: Langkah['letak'] = { Rangga: null }, DI_MEJA: Langkah['ingat'] = { Mbah: [['Mbah', 'Nanti aja di rumah, Le. Sambil makan.']] };
+const BU_TEJO = (di: typeof TERAS): Langkah['warga'] => ({ 'Bu Tejo': { look: 'buTejo', di } }), KESOREAN: [number, string] = [17, 'Sebentar lagi magrib.'];
 export type HasilMarkas = 'ambil' | 'bayar' | 'tolak';
 /** Yang dilakukan Farel terhadap permen di warung Mbah; null = belum memilih. */
 export const hasilMarkas = (s: GameState) => (s.pilih['markas.tantangan'] === 'tolak' ? 'tolak' : s.pilih['markas.permen'] ?? null) as HasilMarkas | null;
@@ -169,6 +173,24 @@ export const MISI: Record<string, Misi> = {
         tiba: { r: Infinity, adegan: 'sst', kata: [], pilih: { tanya: ['Farel', 'Uangnya diapain, ya?'], opsi: { tolak: { teks: 'Tolak uangnya', bobot: 5 }, terima: { teks: 'Terima uangnya', bobot: -3, hadiah: 2000 }, bongkar: { teks: 'Bongkar di depan warga', bobot: -5 } } } },
       },
       lapor: { sampai: TUTUP, tugas: () => 'Lapor ke Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung }, tiba: { r: 7, adegan: (s) => ({ tolak: 'laporCicil', terima: 'laporPergi', bongkar: 'laporLunas' })[hasilPakRt(s) ?? 'tolak'], kata: [] } },
+    },
+  },
+  // Namanya baru disebut Mbah di adegan pertama, dan ibunya siapa baru ketahuan dari sandal di undakan: judul dan tugasnya tidak boleh mendahului.
+  utangBuTejo: {
+    judul: 'Buku Utang Mbah: Nama Terakhir', kabar: { dari: 'Mbah', saat: 'bangun', kata: 'Mbah duluan. Nanti ambil bukunya di warung, ya.' }, bab: 'liburan', hari: 7, buka: (s) => s.tamat.utangPakRt < s.day, gambar: 'buku',
+    catatan: 'Sandal beda warna itu punya Rangga. Berarti Bu Tejo ibunya. Dan dia minta aku nggak cerita.',
+    langkah: {
+      bukuTerakhir: { sampai: TUTUP, tugas: () => 'Temui Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', letak: TANPA_RANGGA, tiba: { r: 7, adegan: 'namaTerakhir', tunggu: 'Mbah', kata: [] } },
+      rumahBuTejo: { sampai: KESOREAN, tugas: () => 'Pergi ke rumah Bu Tejo di gang tembus', di: () => DEPAN_TEJO, letak: TANPA_RANGGA, ingat: DI_MEJA, tiba: { r: 2.4, adegan: 'ketukPintu', kata: [] } },
+      // ditinggal sampai besok: paginya sudah dijemur lagi
+      jemuran: { sampai: [17.5, 'Sudah terlalu gelap.'], tugas: () => 'Selamatkan jemurannya', di: () => dt(1, 8), letak: TANPA_RANGGA, warga: BU_TEJO(DALAM), ingat: DI_MEJA, kegiatan: { nama: 'pungutJemuran', r: 15 }, mundur: { kalau: (s) => s.hour < 7, ke: 'rumahBuTejo' } },
+      limaBelasRibu: {
+        tugas: () => 'Bicara dengan Bu Tejo', di: () => DEPAN_TEJO, letak: TANPA_RANGGA, warga: BU_TEJO(DALAM),
+        tiba: { r: Infinity, adegan: (s) => (s.pilih['utangBuTejo.jemuran'] === 'dibantu' ? 'limaBelasRibuDibantu' : 'limaBelasRibu'), kata: [], pilih: { tanya: ['Farel', 'Aku bilang apa, ya?'], opsi: { kelonggaran: { teks: 'Minta kelonggaran ke Mbah', bobot: 7 }, lunas: { teks: 'Tulis sudah lunas' }, tagih: { teks: 'Harus dibayar sekarang', bobot: -5 } } } },
+      },
+      tungguMalam: { tugas: () => 'Main dulu. Bukunya dikasih ke Mbah nanti malam.', di: () => null, letak: TANPA_RANGGA, warga: BU_TEJO(TERAS), ingat: { ...DI_MEJA, Dafa: [['Dafa', 'Nggak tahu. Bantuin ibunya, kali.']] }, selesai: (s) => s.hour >= 18 },
+      // diserahkan sambil makan malam, lihat adeganMakan
+      bukuDitutup: { jam: 18, sampai: [21, 'Mbah sudah mau tidur.'], tugas: () => 'Kasih bukunya ke Mbah waktu makan malam', di: () => PLACES.rumah, letak: TANPA_RANGGA, ingat: DI_MEJA },
     },
   },
 };

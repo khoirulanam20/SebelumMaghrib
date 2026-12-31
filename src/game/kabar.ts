@@ -27,11 +27,12 @@ function kabarMarkas(s: GameState) {
   const arah = s.pilih['markas.tantangan'] === 'tolak' || s.pilih['markas.permen'] === 'tolak' ? 'jujur' : s.pilih['markas.permen'] === 'ambil' ? 'geng' : null;
   if (arah) catatKabar(s, 'markas', arah, [], s.tamat.markas, TUTUP);
 }
-/** Cara Farel menagih di hari 5 dan 6. Dua ribu dari Pak RT tidak pernah jadi kabar: hanya Mbah yang menduganya. */
+/** Cara Farel menagih di hari 5 dan 6, dan jemuran yang ia pungut di hari 7. Utangnya sendiri tidak pernah jadi kabar. Dua ribu dari Pak RT tidak pernah jadi kabar: hanya Mbah yang menduganya. */
 function kabarUtang(s: GameState) {
   const catat = (apa: string, ada: boolean, arah: Condong, saksi: string[]) => { if (ada) catatKabar(s, apa, arah, saksi, s.tamat[apa] ?? s.day, (s.tamat[apa] ?? s.day) < s.day ? TUTUP : s.hour); }, y = s.pilih['utangYanto.pangkalan'], r = s.pilih['utangPakRt.sst'];
   catat('utangYanto', !!y, y === 'malu' ? 'geng' : 'jujur', ['Bapak 1', 'Bapak 2', 'Rangga', 'Dafa']);
   catat('utangPakRt', r === 'tolak' || r === 'bongkar', r === 'bongkar' ? 'geng' : 'jujur', r === 'tolak' ? ['Pak RT'] : ['Pak RT', 'Warga Balai 1', 'Warga Balai 2', 'Warga Balai 3', 'Rangga', 'Dafa']);
+  catat('utangBuTejo', 'utangBuTejo.jemuran' in s.pilih, 'jujur', ['Tumini', 'Yuni']);
 }
 /** Pak RT mengingat perlakuan Farel kepadanya, bukan kabar umum. */
 export const sikapPakRt = (s: GameState): Condong => ({ tolak: 'jujur', bongkar: 'geng' } as Record<string, Condong>)[s.pilih['utangPakRt.sst']] ?? sikap(s, 'Pak RT');

@@ -12,6 +12,7 @@ import type { Hud } from '../../ui/hud';
 import type { Chickens } from '../activities';
 import type { Ball } from '../bola';
 import type { Pelarian } from '../pelarian';
+import type { RumahTejo } from '../rumahTejo';
 import type { GameState } from '../state';
 import type { Lakon } from '../sutradara';
 import type { Pemain } from './tanding';
@@ -32,7 +33,7 @@ export interface Dunia {
   pamitkan(nama: string): void;
   /** Rizky yang ikut memancing di dermaga. */
   temanMancing: { tengok: boolean };
-  /** Mas Yanto yang kabur naik motor. */ pelarian: Pelarian; /** Gudang Mbah dan sepeda Bapak. */ gudang: IsiGudang;
+  /** Mas Yanto yang kabur naik motor. */ pelarian: Pelarian; /** Gudang Mbah dan sepeda Bapak. */ gudang: IsiGudang; /** Jemuran di gang tembus. */ tejo: RumahTejo;
   titip(t: Titipan): void;
   /** Titik ini mungkin sedang tampak di layar. */
   terlihat(q: P2): boolean;

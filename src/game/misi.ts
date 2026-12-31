@@ -46,7 +46,7 @@ export interface Obrolan {
   efek?: (s: GameState) => void;
 }
 /** Yang dimainkan sendiri oleh pemain, di game/kegiatan. */
-export type NamaKegiatan = 'ojek' | 'dikejar' | 'tendang' | 'latihan' | 'tanding' | 'sapu' | 'ayam' | 'jaga' | 'jagaRutin' | 'pancing' | 'kelereng' | 'permen' | 'betulkan' | 'belajar' | 'kejar' | 'jemuran' | 'cariSepi';
+export type NamaKegiatan = 'ojek' | 'dikejar' | 'tendang' | 'latihan' | 'tanding' | 'sapu' | 'ayam' | 'jaga' | 'jagaRutin' | 'pancing' | 'kelereng' | 'permen' | 'betulkan' | 'belajar' | 'kejar' | 'jemuran' | 'cariSepi' | 'pungutJemuran';
 export interface Langkah {
   /** Hanya bisa dikerjakan sampai jam ini, dan alasannya. Setelahnya menunggu besok pagi. */
   sampai?: [jam: number, alasan: string];
@@ -212,7 +212,7 @@ export const perluDiingatkan = (s: GameState) => s.hour >= KABAR_SAMPAI && aktif
 export function ringkas(s: GameState): { judul: string; tugas: string; di: P2 | null } {
   const id = berjalan(s)[0]; if (id && belumDikabari(s, id)) return { judul: 'Selamat pagi', tugas: 'Sarapan dulu, baru main.', di: null };
   const b = s.lacak === LACAK || !id ? tugasBantuan(s) : null; if (b) return b;
-  return id ? { judul: MISI[id].judul, ...tugasKini(s, id) } : { judul: 'Hari Bebas', tugas: s.hour >= 17 ? 'Udah sore. Pulang dan tidur di rumah.' : (Object.keys(MISI).some((id) => MISI[id].bab && !(id in s.tamat)) ? 'Main sepuasnya. Besok ada cerita lagi.' : 'Main sepuasnya. Cerita berikutnya menyusul.'), di: null };
+  return id ? { judul: MISI[id].judul, ...tugasKini(s, id) } : { judul: 'Hari Bebas', tugas: s.hour >= 17 ? 'Udah sore. Pulang dan tidur di rumah.' : (Object.keys(MISI).some((id) => MISI[id].bab && !(id in s.tamat)) ? 'Main sepuasnya. Besok ada cerita lagi.' : 'Main sepuasnya.'), di: null };
 }
 /** Titik kuning untuk Farel yang berdiri di `p`: tujuannya, kecuali yang harus dicari sendiri. */
 export function titikKuning(s: GameState, p: P2): P2 | null { const di = ringkas(s).di, id = berjalan(s).find((q) => tugasKini(s, q).di === di), m = di && id ? langkah(s, id)?.samar : undefined; return m ? (Math.hypot(m.di.x - p.x, m.di.z - p.z) > m.r ? m.di : null) : di; }

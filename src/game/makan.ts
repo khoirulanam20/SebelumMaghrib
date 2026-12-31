@@ -43,7 +43,7 @@ function lauk(m: Makan) {
   }
   return r.jadi();
 }
-interface Penyuap { rig: Badan; piring: THREE.Vector3; nasi: THREE.Mesh; sendok: THREE.Group; muatan: THREE.Mesh; t: number; mulai: boolean; jeda: number; bunyi: number }
+interface Penyuap { rig: Badan; piring: THREE.Vector3; nasi: THREE.Mesh; sendok: THREE.Group; muatan: THREE.Mesh; /** Sendoknya sedang diletakkan di piring, 0 sampai 1. */ taruh: number; t: number; mulai: boolean; jeda: number; bunyi: number }
 
 export class MejaMakan {
   private akar = new THREE.Group(); private orang: Penyuap[] = []; private buka = -1; private t = 0; private asal = new THREE.Vector3();
@@ -56,7 +56,7 @@ export class MejaMakan {
       const piring = taruh(new THREE.Group(), u, v), nasi = mesh(isi.jadi()); nasi.position.y = 0.012; piring.add(mesh(alas.jadi()), nasi);
       s.bola(0.019, 0, 0, 0, 0xd3d8dc, [1, 0.32, 1.35]); s.ruas([0, 0.002, 0.02], [0, 0.002, 0.15], 0.0035, 0xc4cace, 6); butir.bola(0.015, 0, 0.006, 0, waktu === 'sarapan' ? 0xc98a4b : NASI, [1, 0.65, 1.2]);
       const sendok = new THREE.Group(), muatan = mesh(butir.jadi()); sendok.add(mesh(s.jadi()), muatan); sendok.visible = false; sendok.rotation.order = 'YXZ'; this.akar.add(sendok);
-      this.orang.push({ rig, piring: piring.position, nasi, sendok, muatan, t: -1, mulai: false, jeda, bunyi: -1 });
+      this.orang.push({ rig, piring: piring.position, nasi, sendok, muatan, taruh: -1, t: -1, mulai: false, jeda, bunyi: -1 });
     }
     this.akar.traverse((o) => { o.layers.set(LAYER_RUANG); o.layers.enable(LAYER_BAYANGAN_RUANG); }); scene.add(this.akar);
     p.teleport(KURSI.farel.x, KURSI.farel.z); p.kendali = (dt) => this.duduk(dt); this.duduk(0);
@@ -66,7 +66,11 @@ export class MejaMakan {
     p.pos.set(KURSI.farel.x, y, KURSI.farel.z); p.pose = 'duduk'; p.speed = 0; p.yaw = YAW; c.update(dt, 'duduk', 0);
   }
   angkatTudung() { if (this.buka < 0) this.buka = 0; }
-  mulaiSuap() { for (const o of this.orang) o.mulai = true; }
+  mulaiSuap() { for (const o of this.orang) { o.mulai = true; o.taruh = -1; } }
+  /** Suapan yang sedang jalan dihabiskan, lalu sendoknya diletakkan di piring. */
+  taruhSendok() { for (const o of this.orang) if (o.mulai && o.t >= 0) o.taruh = Math.max(0, o.taruh); }
+  /** Benda lain di atas meja, sejajar dengan mejanya. */
+  tambah(m: THREE.Mesh, u: number, v: number, naik = 0) { const q = k2(u, v); m.position.set(q.x, MEJA + naik, q.z); m.rotation.y = YAW; m.castShadow = m.receiveShadow = true; m.layers.set(LAYER_RUANG); m.layers.enable(LAYER_BAYANGAN_RUANG); this.akar.add(m); return m; }
   /** Pegangan di puncak tudung saji. */
   puncak = (): P3 => { const q = this.ruang.tudung?.position ?? this.asal; return [q.x, q.y + 0.235, q.z]; };
   /** Tempat tangan kanan yang menyuap: turun ke piring, menyendok, lalu ke mulut. */
@@ -84,7 +88,10 @@ export class MejaMakan {
       this.buka += dt; const u = halus(0.55, 1.15, this.buka), w = halus(0.95, 1.9, this.buka), ke = k3(1.0, walkHeight(KURSI.farel.x, KURSI.farel.z) + 0.01, -2.2); d.position.copy(this.asal); d.position.y += 0.34 * u; V.set(ke[0], ke[1], ke[2]); d.position.lerp(V, w); d.position.y += Math.sin(w * Math.PI) * 0.22;
     }
     for (const o of this.orang) {
-      if (!o.mulai) continue; if ((o.jeda -= dt) > 0) continue; o.t = Math.max(0, o.t) + dt; const f = (o.t / SUAP) % 1, ke = Math.floor(o.t / SUAP);
+      if (!o.mulai) continue; if (o.taruh > 0 || (o.taruh === 0 && ((o.t / SUAP) % 1 < 0.1 || (o.t / SUAP) % 1 > 0.92))) { // gagangnya bersandar di tepi piring
+        o.taruh = Math.min(1, o.taruh + dt / 0.35); const y = o.rig.root.rotation.y, k = Math.min(1, dt * 9); V.set(-0.035, 0.03, 0.01).applyAxisAngle(ATAS, y).add(o.piring); o.sendok.position.lerp(V, k); o.sendok.rotation.x += (-0.12 - o.sendok.rotation.x) * k; o.sendok.rotation.y += Math.atan2(Math.sin(y - 2.2 - o.sendok.rotation.y), Math.cos(y - 2.2 - o.sendok.rotation.y)) * k; o.muatan.visible = false; continue;
+      }
+      if ((o.jeda -= dt) > 0) continue; o.t = Math.max(0, o.t) + dt; const f = (o.t / SUAP) % 1, ke = Math.floor(o.t / SUAP);
       if (f > 0.12 && o.bunyi !== ke) { o.bunyi = ke; if (o === this.orang[0] || ke % 2) sfx.sendok(); }
       o.rig.genggam('R'); o.sendok.visible = true; o.rig.telapakTangan('R', o.sendok.position); gagang(naikKe(f), o.rig.root.rotation.y, V); o.sendok.position.sub(V); V.normalize(); o.sendok.rotation.set(-Math.asin(V.y), Math.atan2(V.x, V.z), 0); o.muatan.visible = f > 0.2 && f < 0.56;
       const sisa = Math.max(0.12, 1 - (ke + (f > 0.2 ? 1 : 0)) / BANYAK), k = o.nasi.scale; k.setScalar(k.x + (Math.cbrt(sisa) - k.x) * Math.min(1, dt * 5));
@@ -96,8 +103,11 @@ export class MejaMakan {
   }
 }
 
+/** Bahan untuk percakapan yang mengganti obrolan makan malam biasa. */
+export interface BahanMalam { meja: MejaMakan; k3: typeof k3; suap: Isyarat[]; depan(lama?: number): Babak['kamera']; berdua(lama?: number): Babak['kamera']; mbah(lama?: number): Babak['kamera'] }
+export type IntiMalam = (b: BahanMalam) => Pick<Lakon, 'babak' | 'cabang'>;
 /** Adegan makannya. Yang bicara dan berapa lama mengikuti waktu makan dan siapa yang duduk di sana. */
-export function adeganMakan(m: Makan, meja: MejaMakan, bersama: boolean, telat: boolean, hari: number, /** Kabar pagi dari Mbah, diucapkan sesudah sarapannya. */ kabar?: string): Lakon {
+export function adeganMakan(m: Makan, meja: MejaMakan, bersama: boolean, telat: boolean, hari: number, /** Kabar pagi dari Mbah, diucapkan sesudah sarapannya. */ kabar?: string, inti?: IntiMalam): Lakon {
   const suap: Isyarat[] = [{ siapa: 'Farel', raih: meja.tangan(0), raihKiri: meja.tahan(0), lihat: null }, ...(bersama ? [{ siapa: 'Mbah', raih: meja.tangan(1), raihKiri: meja.tahan(1), lihat: null } as Isyarat] : [])];
   // kameranya di sisi tangan yang menyuap, supaya sendoknya kelihatan
   const depan = (lama = 5): Babak['kamera'] => ({ dari: k3(2.3, 1.58, -2.95), ke: k3(2.22, 1.54, -2.9), lihat: k3(1.68, 1.2, -2.1), fov: 52, fovKe: 48, lama }), berdua = (lama = 5): Babak['kamera'] => ({ dari: k3(2.62, 1.88, -3.0), ke: k3(2.55, 1.84, -2.97), lihat: k3(1.93, 1.17, -2.15), fov: 60, lama });
@@ -106,8 +116,9 @@ export function adeganMakan(m: Makan, meja: MejaMakan, bersama: boolean, telat: 
   const makan = (lama: number, kamera: Babak['kamera'], lagi: Partial<Babak> = {}): Babak => ({ lama, kamera, ...lagi, acara: [[0, 'mulaiSuap']], isyarat: [...suap, ...(lagi.isyarat ?? [])] });
   const jawab = (teks: string): Babak => ({ siapa: 'Farel', teks, jeda: 0.3, kamera: depan(3), isyarat: [{ siapa: 'Farel', mood: 'senang', lihat: 'Mbah' }, { siapa: 'Mbah', mood: 'senang', lihat: 'Farel' }] });
   const kata = (teks: string, kamera: Babak['kamera']): Babak => ({ siapa: 'Mbah', teks, jeda: 0.35, kamera, isyarat: [{ siapa: 'Mbah', mood: 'senang', lihat: 'Farel' }, { t: 0.3, siapa: 'Farel', lihat: 'Mbah' }] });
-  const ganjil = hari % 2 === 1, babak: Babak[] = !bersama ? (m === 'siang' ? [buka, { siapa: 'Farel', teks: 'Asyik, ada sayur asem!', jeda: 0.2, kamera: depan(3), isyarat: [{ siapa: 'Farel', mood: 'senang' }] }, makan(5.6, depan(6))] : [buka, makan(5.6, depan(6))])
+  const lain = bersama && m === 'malam' ? inti?.({ meja, k3, suap, depan, berdua, mbah }) : undefined;
+  const ganjil = hari % 2 === 1, babak: Babak[] = lain ? [kata(telat ? 'Nasinya udah Mbah angetin lagi. Ayo, makan dulu.' : 'Makan yang banyak, Le. Seharian lari terus.', berdua()), buka, makan(4.4, berdua()), ...lain.babak] : !bersama ? (m === 'siang' ? [buka, { siapa: 'Farel', teks: 'Asyik, ada sayur asem!', jeda: 0.2, kamera: depan(3), isyarat: [{ siapa: 'Farel', mood: 'senang' }] }, makan(5.6, depan(6))] : [buka, makan(5.6, depan(6))])
     : m === 'sarapan' ? [{ ...kata('Sarapan dulu, Le. Perut kosong itu gampang marah.', berdua()), jeda: 0.2 }, buka, makan(4.6, berdua()), jawab('Enak banget, Mbah!'), kata('Dihabisin, ya. Habis ini Mbah buka warung.', mbah()), ...(kabar ? [kata(kabar, mbah())] : []), { lama: 2, kamera: berdua(3), isyarat: [{ siapa: ['Farel', 'Mbah'], lihat: null }] }]
     : [kata(telat ? 'Nasinya udah Mbah angetin lagi. Ayo, makan dulu.' : 'Makan yang banyak, Le. Seharian lari terus.', berdua()), buka, makan(4.4, berdua()), ...(ganjil ? [kata('Tadi main ke mana aja, Le? Cerita sama Mbah.', mbah()), jawab('Banyak, Mbah! Sampai lupa capek.')] : [kata('Ambil lagi ikannya. Mbah udah kenyang lihat kamu makan.', mbah()), jawab('Enak banget, Mbah!')]), { lama: 2.4, kamera: berdua(3), isyarat: [{ siapa: ['Farel', 'Mbah'], lihat: null }] }];
-  return { farel: { hadap: k2(1.65, -2.6), diam: true }, langsung: true, potong: true, pemeran: bersama ? { Mbah: { ...KURSI.mbah, yaw: YAW } } : {}, babak };
+  return { farel: { hadap: k2(1.65, -2.6), diam: true }, langsung: true, potong: true, pemeran: bersama ? { Mbah: { ...KURSI.mbah, yaw: YAW } } : {}, babak, cabang: lain?.cabang };
 }

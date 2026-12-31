@@ -250,6 +250,8 @@ export const sfx = {
   operBola: () => { mainkan('tendang', { vol: 0.45, laju: 1.15 + Math.random() * 0.1 }); },
   giringBola: (laju: number) => { mainkan('tendang', { vol: 0.1 + laju * 0.02, laju: 1.35 + Math.random() * 0.15 }); },
   jaring: () => { mainkan('langkah_rumput_lari', { vol: 0.8, laju: 0.55 }); },
+  /** Buku jari di daun pintu. */
+  ketuk: () => { mainkan('tendang', { vol: 0.4, laju: 2.3 + Math.random() * 0.15 }); },
   /** Sapuan lidi di tanah. */
   sapu: () => { mainkan('langkah_rumput_lari', { vol: 0.5, laju: 0.7 + Math.random() * 0.12 }); },
   /** Segenggam jagung jatuh ke tanah. */

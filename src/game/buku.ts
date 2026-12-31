@@ -1,3 +1,4 @@
+import { hasilBuTejo } from './bukuTejo';
 import { hasilMarkas, hasilPakRt, hasilYanto } from './cerita';
 import type { GameState } from './state';
 import { condong, type Condong } from './timbangan';
@@ -12,6 +13,7 @@ const BIASA: Record<Condong, string[]> = {
 export function kalimatMalam(s: GameState): string {
   const hariIni = (id: string) => s.tamat[id] === s.day, h = hasilMarkas(s);
   if (hariIni('markas')) return { ambil: 'Permennya manis. Aku habiskan cepat-cepat supaya nggak kepikiran.', bayar: 'Aku bayar, tapi aku bilang nyuri. Bohongnya jadi kebalik.', tolak: 'Kata Rangga aku tamu. Padahal tadi aku pengin banget megang radionya.' }[h ?? 'tolak'];
+  if (hariIni('utangBuTejo')) return s.pilih['utangBuTejo.bukuDitutup'] === 'ngaku' && hasilBuTejo(s) === 'lunas' ? 'Bohongnya cuma tahan sampai makan malam.' : { kelonggaran: 'Mbah cuma nulis satu kata di buku. Cicil. Tapi rasanya kayak nulis banyak.', lunas: 'Aku coret satu baris biar Bu Tejo senang. Kenapa pulpennya jadi berat?', tagih: 'Uangnya dilipat kecil banget. Aku nggak berani buka lipatannya.' }[hasilBuTejo(s) ?? 'kelonggaran'];
   if (hariIni('utangPakRt')) return { tolak: 'Pak RT salaman sama aku kayak sama orang gede. Tanganku sampai hangat.', terima: 'Dua ribu itu banyak. Tapi waktu Mbah bilang "oh, ya sudah", rasanya jadi sedikit.', bongkar: 'Semua orang dengar. Aku kira bakal lega. Ternyata itu uang belanja istrinya.' }[hasilPakRt(s) ?? 'tolak'];
   if (hariIni('utangYanto')) return { baik: 'Mas Yanto lari sampai ke jemuran. Aku capek ketawa, bukan capek ngejar.', malu: 'Uangnya langsung dikasih. Rangga ketawa. Mas Yanto nggak.' }[hasilYanto(s) ?? 'baik'];
   if (s.hariIni.includes('sembunyi')) return 'Senter Mbah lewat di depanku. Aku diam. Kenapa aku diam?';

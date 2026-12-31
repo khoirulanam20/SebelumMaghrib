@@ -7,6 +7,7 @@ const KEY: [number, number, number, number, number, number][] = [
   [0, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95], [5, 0x24386f, 0xe49a7b, 0xffb98a, 0.7, 1.1], [6.5, 0x5aaee0, 0xffe0b0, 0xffe0ae, 1.8, 1.45], [9, 0x3f9fe0, 0xc9ecfa, 0xfff1d4, 2.15, 1.5],
   [15, 0x3f9fe0, 0xc9ecfa, 0xffedc6, 2.15, 1.5], [17, 0x5b8fce, 0xffd08a, 0xffc27a, 2.05, 1.4], [18, 0x4a4b94, 0xff8a5c, 0xff8a4a, 1.4, 1.3], [19, 0x18224f, 0x51487f, 0x8fa8e8, 0.55, 1.0], [24, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95],
 ];
+const ABU = new THREE.Color();
 export class Sky {
   sun = new THREE.DirectionalLight(0xffffff, 2.6); private hemi = new THREE.HemisphereLight(0xffffff, 0xb7c08a, 1.7);
   private u = {
@@ -16,7 +17,7 @@ export class Sky {
   /** Efek layar aktif, jadi benda bercahaya boleh lebih terang dari putih. */
   pendar = false;
   /** 0 = siang, 1 = malam. */
-  malam = 0;
+  malam = 0; /** 0 = cerah, 1 = mendung. */ mendung = 0;
   /** Warna langit di dekat cakrawala. */
   get cakrawala() { return this.u.bot.value; }
   private dome: THREE.Mesh; private lamps: THREE.PointLight[] = []; /** Lampu di depan warung Mbah padam selama warungnya tutup. */ warungTutup = false; private lampuWarung = 1;
@@ -55,6 +56,7 @@ export class Sky {
     const a = KEY[i], b = KEY[i + 1], t = Math.max(0, Math.min(1, (h - a[0]) / (b[0] - a[0])));
     const mix = (o: THREE.Color, k: 1 | 2 | 3) => o.set(a[k]).lerp(new THREE.Color(b[k]), t), num = (k: 4 | 5) => a[k] + (b[k] - a[k]) * t;
     mix(this.u.top.value, 1); mix(this.u.bot.value, 2); mix(this.sun.color, 3); this.sun.intensity = num(4); this.hemi.intensity = num(5);
+    if (this.mendung > 0.001) { const k = this.mendung * Math.min(1, num(4) / 1.4), g = (o: THREE.Color, c: number, m: number) => o.lerp(ABU.set(c), k * m); g(this.u.top.value, 0x7f8d99, 0.8); g(this.u.bot.value, 0xb9c2c8, 0.8); g(this.sun.color, 0xe2e8ee, 0.7); this.sun.intensity *= 1 - 0.5 * k; this.hemi.intensity *= 1 - 0.1 * k; }
     (this.scene.fog as THREE.Fog).color.copy(this.u.bot.value);
     const day = h > 5.5 && h < 18.7, ang = day ? ((h - 5.5) / 13.2) * Math.PI : 1.1, night = 1 - Math.min(1, Math.max(0, (num(4) - 0.5) / 1.3));
     // dibulatkan ke texel supaya bayangan tidak bergetar
@@ -64,7 +66,7 @@ export class Sky {
     aturCahaya(night, this.pendar, performance.now() / 1000);
     // matahari yang terlihat lebih rendah dari sumber cahayanya, supaya sempat tampak sebelum terbenam; arah mendatarnya sama dengan bayangan
     this.u.arah.value.set(Math.cos(ang) * 80, day ? Math.sin(ang) * 70 - 4 : -80, 38).normalize(); this.u.surya.value.copy(this.sun.color); this.u.malam.value = Math.max(0, night * 2 - 1);
-    this.w.cloudMat.color.set(0xffffff).lerp(this.u.bot.value, 0.15 + night * 0.65);
+    this.w.cloudMat.color.set(0xffffff).lerp(this.u.bot.value, 0.15 + night * 0.65); if (this.mendung > 0.001) this.w.cloudMat.color.multiplyScalar(1 - 0.22 * this.mendung);
     this.w.mountainMats.forEach((m, k) => m.color.set(k ? 0xa9cbe2 : 0x8fb7d6).lerp(this.u.bot.value, 0.15 + k * 0.2).multiplyScalar(1 - night * 0.45));
     this.hemi.color.set(0xffffff).lerp(new THREE.Color(0x8ea6ff), night * 0.6);
     this.lampuWarung += (+!this.warungTutup - this.lampuWarung) * 0.06; this.lamps.forEach((l, k) => (l.intensity = night * (k > 1 ? 18 : 30) * (k ? 1 : this.lampuWarung)));

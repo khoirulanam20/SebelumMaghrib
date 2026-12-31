@@ -10,6 +10,10 @@ export const BENDA_UTANG = {
   duaRibu: () => rakit([-0.18, 0.18].flatMap((a, i) => lembar(0x4a7db5, 0, 0, a).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0, i * 0.003), w]))),
   /** Empat lembar seribuan. */
   empatRibu: () => rakit([-0.45, -0.15, 0.15, 0.45].flatMap((a, i) => lembar(0x4a7db5, 0, 0, a).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0, i * 0.003), w]))),
+  /** Tujuh ribu yang dilipat kecil sekali. */
+  tujuhRibu: () => rakit([[kotak(0.04, 0.026, 0.009, 0, 0.012, 0), 0x4a7db5], [kotak(0.036, 0.022, 0.0065, 0.002, 0.014, 0.006), 0x8a6a9c], [kotak(0.041, 0.003, 0.0095, 0, 0.002, 0), 0x2f5d94]]),
+  /** Pegangan jeriken air di titik nol. */
+  jeriken: () => rakit([[kotak(0.15, 0.022, 0.03, 0, 0, 0), 0x3f77ad], [kotak(0.022, 0.06, 0.03, -0.065, -0.03), 0x3f77ad], [kotak(0.022, 0.06, 0.03, 0.065, -0.03), 0x3f77ad], [kotak(0.24, 0.27, 0.14, 0, -0.19), 0x4a88c0], [kotak(0.2, 0.02, 0.142, 0, -0.12), 0x3f77ad], [kotak(0.2, 0.02, 0.142, 0, -0.26), 0x3f77ad], [silinder(0.024, 0.024, 0.035, 0.085, -0.045, 0, 10), 0xe9e4d4]]),
   /** Pegangannya di titik nol, tabungnya ke bawah. */
   pompa: () => rakit([[silinder(0.013, 0.013, 0.24, 0, 0, 0, 8).rotateZ(Math.PI / 2), 0x3a2d24], [silinder(0.007, 0.007, 0.2, 0, -0.1, 0, 8), 0xb9c0c4], [silinder(0.021, 0.021, 0.42, 0, -0.4, 0, 12), 0x3a74b8], [kotak(0.2, 0.014, 0.06, 0, -0.61), 0x4a4f55]]),
   kain: () => rakit([[kotak(0.3, 0.42, 0.03, 0, -0.17).rotateZ(0.08), 0x8d8778], [kotak(0.24, 0.36, 0.05, 0.03, -0.16).rotateZ(-0.1), 0x7f7a6c]]),

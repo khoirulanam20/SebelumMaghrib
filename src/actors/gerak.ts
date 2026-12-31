@@ -136,6 +136,15 @@ export const KLIP = {
   tidurDuduk: { lama: 3.4, ulang: true, kunci: [[0, { duduk: 1, dada: [0.12, 0, 0.06], leher: [0.2, 0, 0.16], L: lutut, R: lutut }], [2.6, { duduk: 1, dada: [0.2, 0, 0.1], leher: [0.5, 0, 0.26], L: lutut, R: lutut }], [2.85, { duduk: 1, dada: [0.1, 0, 0.04], leher: [0.12, 0, 0.1], L: lutut, R: lutut }], [3.4, { duduk: 1, dada: [0.12, 0, 0.06], leher: [0.2, 0, 0.16], L: lutut, R: lutut }]] },
   /** Berdiri di atas bangku sambil mengangkat buku tinggi-tinggi. */
   naikBangku: { lama: 1.3, ulang: true, kunci: [[0, { naik: 0.46, R: [-2.75, 0, 0.16, -0.25, 0], L: [-0.6, 0, 0.55, -1.1, 0.2], dada: [-0.08, 0, 0], leher: [-0.04, 0, 0] }], [0.65, { naik: 0.46, R: [-2.65, 0, 0.3, -0.35, 0], L: [-0.75, 0, 0.7, -0.9, 0.3], dada: [-0.05, 0.08, 0], leher: [-0.02, 0.1, 0] }], [1.3, { naik: 0.46, R: [-2.75, 0, 0.16, -0.25, 0], L: [-0.6, 0, 0.55, -1.1, 0.2], dada: [-0.08, 0, 0], leher: [-0.04, 0, 0] }]] },
+  // ---------- hari 7 ----------
+  /** Mengetuk pintu tiga kali: kena di detik 0,42, 0,7, dan 0,98. */
+  ketuk: { lama: 1.5, kunci: [[0, NOL], [0.3, { R: [-1.35, 0, 0.1, -1.15, -0.1], dada: [0.03, 0.1, 0] }], [0.42, { R: [-1.45, 0, 0.1, -0.85, -0.1], dada: [0.06, 0.14, 0] }], [0.56, { R: [-1.35, 0, 0.1, -1.15, -0.1], dada: [0.03, 0.1, 0] }], [0.7, { R: [-1.45, 0, 0.1, -0.85, -0.1], dada: [0.06, 0.14, 0] }], [0.84, { R: [-1.35, 0, 0.1, -1.15, -0.1], dada: [0.03, 0.1, 0] }], [0.98, { R: [-1.45, 0, 0.1, -0.85, -0.1], dada: [0.06, 0.14, 0] }], [1.15, { R: [-1.1, 0, 0.1, -1.1, -0.1] }], [1.5, NOL]] },
+  /** Mengeringkan tangan di kain bajunya. */
+  lapTangan: { lama: 0.8, ulang: true, kunci: [[0, { L: [-0.35, 0, 0.02, -0.8, -0.75], R: [-0.4, 0, 0.02, -0.95, -0.8], dada: [0.1, 0, 0], leher: [0.16, 0, 0] }], [0.4, { L: [-0.42, 0, 0.02, -0.98, -0.8], R: [-0.33, 0, 0.02, -0.78, -0.75], dada: [0.1, 0.03, 0], leher: [0.16, 0, 0.03] }], [0.8, { L: [-0.35, 0, 0.02, -0.8, -0.75], R: [-0.4, 0, 0.02, -0.95, -0.8], dada: [0.1, 0, 0], leher: [0.16, 0, 0] }]] },
+  /** Punggung tangan kanan di depan mulut, kepalanya menunduk sedikit. */
+  tutupMulut: { lama: 1, ulang: true, kunci: [[0, { R: [-1.25, 0, 0.2, -2.2, -0.5], L: [-0.35, 0, 0.02, -1.2, -0.85], dada: [0.08, 0, 0], leher: [0.14, 0, 0.04] }], [1, { R: [-1.25, 0, 0.2, -2.2, -0.5], L: [-0.35, 0, 0.02, -1.2, -0.85], dada: [0.08, 0, 0], leher: [0.14, 0, 0.04] }]] },
+  /** Berat di tangan kiri: badannya miring ke kanan. */
+  jinjing: { lama: 1, ulang: true, kunci: [[0, { L: [-0.02, 0, 0.06, -0.06, 0], R: [-0.1, 0, 0.5, -0.35, 0], dada: [0.05, 0, 0.16], leher: [0, 0, -0.1] }], [1, { L: [-0.02, 0, 0.06, -0.06, 0], R: [-0.1, 0, 0.5, -0.35, 0], dada: [0.05, 0, 0.16], leher: [0, 0, -0.1] }]] },
   /** Berbaring telentang, tangan di samping badan. */
   tidurDatar: { lama: 2.8, ulang: true, kunci: [[0, { L: [-0.05, 0, 0.16, -0.12, 0], R: [-0.05, 0, 0.16, -0.12, 0] }], [1.4, { L: [-0.09, 0, 0.16, -0.12, 0], R: [-0.09, 0, 0.16, -0.12, 0], dada: [-0.05, 0, 0] }], [2.8, { L: [-0.05, 0, 0.16, -0.12, 0], R: [-0.05, 0, 0.16, -0.12, 0] }]] },
   /** Berjinjit mengendap, badan sedikit membungkuk. */
