@@ -1,5 +1,5 @@
 // Menyiapkan rekaman dialog (dialog/potongan) untuk game: public/suara/dialog/<kode>.mp3 dan daftar teks -> kode di src/game/rekaman.json. Butuh ffmpeg.
-// Teksnya dari docs/DIALOG-DAFTAR.md. Pakai: npm run dialog (yang belum ada atau berubah), npm run dialog -- --cek (hanya memeriksa)
+// Teksnya dari docs/DIALOG-DAFTAR.md. Pakai: npm run dialog (yang belum ada atau berubah), npm run dialog -- --semua (ulang semuanya), npm run dialog -- --cek (hanya memeriksa)
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +16,9 @@ const isiDaftar = JSON.stringify(teks, null, 1) + '\n', kode = Object.values(tek
 
 if (!process.argv.includes('--cek')) {
   mkdirSync(HASIL, { recursive: true });
-  const antre = kode.filter((k) => !existsSync(`${HASIL}${k}.mp3`) || statSync(`${HASIL}${k}.mp3`).mtimeMs < statSync(berkas.get(k)).mtimeMs);
+  const antre = kode.filter((k) => process.argv.includes('--semua') || !existsSync(`${HASIL}${k}.mp3`) || statSync(`${HASIL}${k}.mp3`).mtimeMs < statSync(berkas.get(k)).mtimeMs);
   const ubah = (k) => new Promise((ok, gagal) => {
-    const p = spawn('ffmpeg', ['-v', 'error', '-y', '-i', berkas.get(k), '-ac', '1', '-ar', '44100', '-af', 'loudnorm=I=-18:TP=-2:LRA=9', '-ar', '44100', '-b:a', '64k', `${HASIL}${k}.mp3`], { stdio: ['ignore', 'ignore', 'inherit'] });
+    const p = spawn('ffmpeg', ['-v', 'error', '-y', '-i', berkas.get(k), '-ac', '1', '-ar', '44100', '-af', 'loudnorm=I=-18:TP=-2:LRA=9', '-ar', '44100', '-b:a', '48k', `${HASIL}${k}.mp3`], { stdio: ['ignore', 'ignore', 'inherit'] });
     p.on('error', gagal); p.on('exit', (c) => (c ? gagal(new Error(`${k}: ffmpeg ${c}`)) : ok()));
   });
   let i = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (i < antre.length) await ubah(antre[i++]); }));

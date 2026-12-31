@@ -129,6 +129,13 @@ Tulisan tombolnya berubah dari "Pinjam" menjadi **"Ambil sepeda Rangga"**, supay
 - Kalau ditinggal dan pemiliknya menemukannya, sepedanya diambil tanpa Farel tahu. Honor tetap, karena pelakunya tidak ketahuan.
 - Hanya bisa membawa satu sepeda curian.
 
+### Becak dan motor di pasar
+
+- Tulisan tombolnya "Ambil becak" dan "Ambil motor". Pemiliknya Sarip untuk becak, dan pedagang pasar untuk motor.
+- Honor dan saksi mengikuti tabel di atas. Pemiliknya lebih cepat sadar, karena kendaraannya dipakai bekerja.
+- Tidak bisa diklaim di bengkel. Kalau ditinggalkan, pemiliknya mengambilnya kembali.
+- Menumpang dengan membayar tetap boleh dan tidak dianggap mencuri.
+
 ### Mengklaimnya di bengkel
 
 | Langkah | Yang terjadi |
@@ -160,7 +167,9 @@ Tahap 1 dan 2 sebaiknya dikerjakan bersama hari 5. Tahap 3 memakai jadwal dari [
 
 **Yang harus dijaga:** simpanan lama mencatat sepeda warga yang sedang dipinjam. Sampai tahap 5 selesai, sepeda warga tidak bisa dinaiki. Saat kaleng lama dibuka, Farel diturunkan dan sepedanya dikembalikan ke pemiliknya.
 
-## H. Yang perlu diputuskan
+## H. Keputusan pemilik
 
-1. **Becak dan motor** di pasar: tetap boleh dinaiki, atau ikut aturan mencuri? Waktunya sudah diputuskan: motor terbuka sesudah misi hari 5 selesai.
-2. **Sepeda empat teman** tidak bisa diklaim: setuju, atau boleh juga?
+Disetujui 31 Desember 2026:
+
+1. **Becak dan motor di pasar dianggap mencuri kalau dibawa,** dengan aturan ketahuan yang sama seperti sepeda di bagian F. Motor baru bisa dinaiki sesudah misi hari 5 selesai.
+2. **Sepeda Rangga, Nabila, Rizky, dan Dafa** boleh diambil, tetapi tidak bisa menjadi milik Farel.
