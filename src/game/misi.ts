@@ -1,5 +1,6 @@
 import type { WargaName } from '../actors/warga';
 import { PLACES, type P2 } from '../world/layout';
+import { LACAK, tugasBantuan } from './bantuanAturan';
 import { BAB, MISI } from './cerita';
 import { newState, type GameState } from './state';
 import type { Panduan } from './pemandu';
@@ -208,6 +209,7 @@ export const perluDiingatkan = (s: GameState) => s.hour >= KABAR_SAMPAI && aktif
 /** Yang tampil di HUD, peta, dan kaleng. */
 export function ringkas(s: GameState): { judul: string; tugas: string; di: P2 | null } {
   const id = berjalan(s)[0]; if (id && belumDikabari(s, id)) return { judul: 'Selamat pagi', tugas: 'Sarapan dulu, baru main.', di: null };
+  const b = s.lacak === LACAK || !id ? tugasBantuan(s) : null; if (b) return b;
   return id ? { judul: MISI[id].judul, ...tugasKini(s, id) } : { judul: 'Hari Bebas', tugas: s.hour >= 17 ? 'Udah sore. Pulang dan tidur di rumah.' : (Object.keys(MISI).some((id) => MISI[id].bab && !(id in s.tamat)) ? 'Main sepuasnya. Besok ada cerita lagi.' : 'Main sepuasnya. Cerita berikutnya menyusul.'), di: null };
 }
 export const catatan = (s: GameState, id: string) => { const c = MISI[id].catatan; return typeof c === 'function' ? c(s) : c; };

@@ -305,9 +305,20 @@ export class Mainan {
     q.bunyi.atur(q.g.visible ? q.alir * 0.9 : 0, 1.55, { x: q.x, y: 0.4, z: q.z });
   }
   private tumpahkan(q: Pompa) { if (q.tuang > 0) return; q.tuang = 1; mainkan('cebur', { pos: { x: q.x, y: 0.2, z: q.z }, vol: 0.5, laju: 1.25 }); }
-  private memompa(q: Pompa) {
+  /** Mengisi `banyak` ember dengan irama: tuasnya naik sendiri, dan harus ditekan saat sampai di atas. `usai(false)` = berhenti sebelum penuh. */
+  isiEmber(di: P2, banyak: number, usai: (penuh: boolean) => void): boolean { const q = this.pompaDi(di); if (!q || q.dipakai || this.aktif) return false; this.memompa(q, { banyak, usai }); return true; }
+  pompaDi(di: P2) { return this.pompa.find((q) => Math.hypot(q.x - di.x, q.z - di.z) < 1.5); }
+  private memompa(q: Pompa, irama?: { banyak: number; usai: (penuh: boolean) => void }) {
     const Z = -1.08, henti = diTapak(q, 0, Z), tuju = this.dekati(henti, q.rot), o = new THREE.Vector3(q.x, walkHeight(henti.x, henti.z), q.z);
-    let tahap: 'dekat' | 'pompa' | 'lepas' = 'dekat', fase = 0, u = 0; q.dipakai = true;
+    let tahap: 'dekat' | 'pompa' | 'lepas' = 'dekat', fase = 0, u = 0, ember = 0, tunggu = 0, kuat = 0, mau = false, lama = 0; q.dipakai = true;
+    const diAtas = () => fase >= Math.PI - 0.01 && fase < Math.PI + 0.01, penuh = () => !!irama && ember >= irama.banyak;
+    /** Satu langkah irama. Ditekan terlalu cepat atau terlambat: tuasnya turun tanpa banyak air. */
+    const berirama = (dt: number, i: Input | null) => {
+      if ((lama += dt) > 0.6 && i && (i.held('mundur') || i.held('kiri') || i.held('kanan'))) tahap = 'lepas'; if (q.tuang > 0) { mau = false; q.alir *= Math.exp(-dt * 5); return; } if (penuh()) { tahap = 'lepas'; return; }
+      if (fase < Math.PI - 0.01) { fase = Math.min(Math.PI, fase + dt * 4.2); tunggu = 0; if (mau) { if (fase < Math.PI * 0.72) { kuat = 0.2; fase = 2 * Math.PI - fase; this.sekali('irama', 'Terlalu cepat. Tekan waktu tuasnya sampai di atas'); mau = false; } } q.alir *= Math.exp(-dt * 6); }
+      else if (diAtas()) { tunggu += dt; if (mau || tunggu > 0.8) { kuat = mau ? 1 : 0.12; mau = false; fase = Math.PI + 0.02; } }
+      else { const v = 3 + 4.5 * kuat; fase += dt * v; q.alir += (kuat - q.alir) * (1 - Math.exp(-dt * 14)); q.isi = Math.min(1, q.isi + (kuat * 0.18 * dt * v) / Math.PI); mau = false; if (fase >= 2 * Math.PI) fase = 0; if (q.isi >= 1) { ember++; mainkan('plung', { vol: 0.5 }); this.kabar(penuh() ? 'Semua ember sudah penuh!' : `Ember ${ember} dari ${irama!.banyak} penuh`); fase = 0; if (!penuh()) q.tuang = 1; } }
+    };
     /** Tuas naik `f` (0 = bawah, 1 = atas). Kedua tangan mengikuti ujung tuasnya. */
     const badan = (f: number) => {
       const s = -0.28 + f * 0.42, d = berdiri(0, Z), dy = PEGANGAN.y - ENGSEL.y, dz = PEGANGAN.z - ENGSEL.z; q.tuas.rotation.x = s;
@@ -317,11 +328,12 @@ export class Mainan {
     };
     const awal = () => (1 - Math.cos(fase)) / 2; // fase 0 = tuas di bawah
     this.mulai({
-      aman: henti, label: () => (tahap === 'pompa' ? 'Berhenti memompa' : null), tekan: () => { if (tahap === 'pompa') tahap = 'lepas'; }, lepas: () => { q.dipakai = false; },
+      aman: henti, label: () => (tahap !== 'pompa' ? null : irama ? (q.tuang > 0 ? 'Ganti ember' : diAtas() ? 'Tekan sekarang!' : 'Tunggu tuasnya naik') : 'Berhenti memompa'), tekan: () => { if (irama) mau = true; else if (tahap === 'pompa') tahap = 'lepas'; }, lepas: () => { q.dipakai = false; irama?.usai(penuh()); },
       gerak: (dt, i) => {
-        if (tahap === 'dekat') { const s = tuju(dt); if (s === null || this.gerakBaru(i)) return this.selesai(); if (s) { tahap = 'pompa'; this.p.char.sambungkan = true; this.sekali('pompa', `Tahan ${tulisanTombol('maju')} untuk memompa`); } return; }
+        if (tahap === 'dekat') { const s = tuju(dt); if (s === null || this.gerakBaru(i)) return this.selesai(); if (s) { tahap = 'pompa'; this.p.char.sambungkan = true; if (!irama) this.sekali('pompa', `Tahan ${tulisanTombol('maju')} untuk memompa`); } return; }
         u = jepit(u + (tahap === 'pompa' ? dt : -dt) / 0.35, 0, 1);
-        if (tahap === 'pompa' && u >= 1) {
+        if (irama && tahap === 'pompa' && u >= 1) berirama(dt, i);
+        else if (tahap === 'pompa' && u >= 1) {
           if (i && (i.hit('mundur') || i.hit('kiri') || i.hit('kanan'))) tahap = 'lepas';
           // satu ayunan yang sudah mulai diselesaikan walaupun tombolnya dilepas
           const jalan = !!i && (i.held('maju') || i.held('lompat')) && q.isi < 1, sisa = fase % (2 * Math.PI);
