@@ -19,18 +19,19 @@ export class Sapaan {
   /** Berapa kali seseorang sudah disapa hari ini, supaya jawabannya tidak selalu sama. */
   private kali = new Map<string, number>(); private hari = 0;
   constructor(private a: { farel: Player; hud: Hud }) { this.farel = new Pemeran('Farel', a.farel.char, null); }
+  private jual = false; /** Jual beli sedang berlangsung: tombolnya dikunci sampai obrolannya selesai. */ get berjual() { return this.jual && this.aktif; }
   get aktif() { return this.main.size > 0; }
   punya(n: Lawan) { for (const q of this.main.values()) if (q.n === n) return true; return false; }
   /** Jawaban berikutnya untuk orang ini. Setelah semua kalimatnya habis, sekali hanya mengangguk, lalu mulai lagi. */
   pilih(nama: string, hari: number, kalimat: string[]): Giliran {
     if (hari !== this.hari) { this.hari = hari; this.kali.clear(); }
-    const k = this.kali.get(nama) ?? 0; this.kali.set(nama, k + 1); const teks = kalimat[k % (kalimat.length + 1)];
+    const k = this.kali.get(nama) ?? 0; this.kali.set(nama, k + 1); const n = kalimat.length, teks = k % (n + 1) < n ? kalimat[(hari + k) % n] : null; // tiap hari mulai dari kalimat yang berbeda
     return teks ? { siapa: nama, teks, mood: 'senang' } : { siapa: nama, klip: 'angguk', mood: 'senang' };
   }
-  mulai(orang: Record<string, Lawan>, giliran: Giliran[]) {
-    this.tutup(); for (const [nama, n] of Object.entries(orang)) this.main.set(nama, { n, m: new Pemeran(nama, n.c, n) });
+  mulai(orang: Record<string, Lawan>, giliran: Giliran[], lambai = true, jual = false) {
+    this.tutup(); this.jual = jual; for (const [nama, n] of Object.entries(orang)) this.main.set(nama, { n, m: new Pemeran(nama, n.c, n) });
     // Farel menoleh dan melambai dulu, kecuali ia memang menyapa dengan kata
-    void suaraDialog.siap(giliran.map((q) => q.teks)); this.antre = [...giliran]; this.jeda = giliran[0]?.siapa === 'Farel' ? 0 : 0.45; this.farel.mood = 'senang'; if (this.bisa) this.farel.main('lambai');
+    void suaraDialog.siap(giliran.map((q) => q.teks)); this.antre = [...giliran]; this.jeda = giliran[0]?.siapa === 'Farel' ? 0 : 0.45; this.farel.mood = 'senang'; if (this.bisa && lambai) this.farel.main('lambai');
   }
   /** Radio di markas menyala sebentar. */
   nyalakanRadio() { this.sisaRadio = LAMA_RADIO; }

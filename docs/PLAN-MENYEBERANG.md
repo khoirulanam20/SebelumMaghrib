@@ -99,12 +99,15 @@ Cek otomatis yang perlu dibuat: berdiri di zebra lalu menyeberang 200 kali tidak
 1. **Seberapa galak lalu lintasnya.** Saran: seperti di atas, luka hanya terjadi kalau menyeberang sembarangan.
 2. **Suara.** Tokoh barunya sopir angkot, pengendara motor, sopir mobil, dan Bu Bidan. Suara Eleven v4 yang dipakai: Redy, Josan, Razaq, dan Herna. Gantinya kalau kurang cocok: Rizud (angkot), Naufal (motor), Rony (mobil), Ibu Iis (Bu Bidan).
 
-## Bug yang dicatat, belum dikerjakan
+## Kendaraan warga tidak lagi bertumpuk (sudah dikerjakan)
 
-**Kendaraan warga saling tembus di jalan.** Dilaporkan pemain: kendaraan yang sedang jalan kadang bertumpuk dengan kendaraan lain. Tiga dugaan dari membaca `Traffic.update` di `src/actors/vehicles.ts`, belum dibuktikan:
+Simulasi 15 menit membuktikan dugaannya: kendaraan yang sampai di ujung jalan muncul lagi tanpa melihat ada siapa di sana, lalu yang bertumpuk jalan terus bersama.
 
-1. Kendaraan yang sampai di ujung jalan langsung muncul lagi di ujung satunya, tanpa melihat apakah di sana sudah ada kendaraan lain.
-2. Sopir hanya menjaga jarak dengan kendaraan yang ada di depannya. Kalau sudah terlanjur sejajar atau bertumpuk, tidak ada yang mengalah, jadi keduanya jalan terus bersama.
-3. Saat memutari Farel lewat lajur sebelah, kendaraan dari arah lawan mungkin terlambat berhenti.
+- `ujungJalan` di `src/actors/sopir.ts`: yang sampai ujung menunggu tak terlihat, dan baru masuk lagi setelah kendaraan terdekat searahnya 25 sampai 70 m di depan.
+- `sekitar`: makin kencang makin jauh jaraknya. Yang kedekatan melambat sampai renggang. Yang memutar diberi ruang oleh arah lawan, dan kendaraan yang sedang tersembunyi ikut dihitung sebelum memutar.
+- `tools/cek-seberang.mjs` mengecek lalu lintas 30 menit tanpa tumpukan dan tanpa macet, juga saat ada yang berdiri di lajur.
 
-Perbaikannya: muncul lagi hanya kalau ujung jalannya kosong, dan yang bertumpuk dipisahkan dengan menahan yang belakang. `tools/cek-seberang.mjs` ditambah cek bahwa tidak ada dua kendaraan yang bertumpuk selama lalu lintas berjalan lama.
+## Warga memutari benda di jalan (sudah dikerjakan)
+
+- `src/game/sisih.ts`: yang berjalan bergeser ke samping untuk memutari sepeda, becak, motor, ayam, kucing, bola, dan orang lain. Farel yang menghalangi ditunggu 2,5 detik dulu, lalu diputari.
+- `lewatKering` di `src/game/rute.ts`: rute yang masuk selokan diganti jalan lewat jembatan terdekat. Berlaku untuk pindah tempat, mengantar Farel, kembali sesudah adegan, dan mencari Farel malam hari.

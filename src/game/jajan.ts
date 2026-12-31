@@ -97,7 +97,7 @@ export interface DuniaJajan {
   /** Mengobrol sambil jalan, tanpa kotak dialog. */
   obrol: (nama: string, siapa: Lawan, giliran: Giliran[]) => void;
 }
-export interface TitikJajan extends P2 { r: number; label: () => string; use: () => void }
+export interface TitikJajan extends P2 { r: number; label: () => string | null; use: () => void }
 
 export class Penjaja {
   private orang = {} as Record<NamaJajan, Penjual>; private terpal = {} as Record<NamaJajan, THREE.Group>;
@@ -109,9 +109,11 @@ export class Penjaja {
       kecilkan(p.c); const t = (this.terpal[n] = new THREE.Group()); t.add(new THREE.Mesh(bentukTerpal(...g.terpal), kain)); t.position.set(g.x, 0, g.z); t.rotation.y = g.rot; t.children[0].receiveShadow = true; t.visible = false; d.scene.add(t);
     }
   }
+  /** Tangannya masih memegang jajanan. */
+  get sedangMakan() { return !!this.makanan; }
   /** Titik beli di depan tiap gerobak. */
   titik(): TitikJajan[] {
-    return NAMA.map((n) => ({ ...depanGerobak(GEROBAK[n]), r: 1.9, label: () => (this.orang[n].pergi ? `Gerobak ${JAJAN[n].nama} (tutup)` : `Beli ${JAJAN[n].nama} (${rupiah(PRICE[n])})`), use: () => this.beli(n) }));
+    return NAMA.map((n) => ({ ...depanGerobak(GEROBAK[n]), r: 1.9, label: () => (this.makanan ? null : this.orang[n].pergi ? `Gerobak ${JAJAN[n].nama} (tutup)` : `Beli ${JAJAN[n].nama} (${rupiah(PRICE[n])})`), use: () => this.beli(n) }));
   }
   private beli(n: NamaJajan) {
     const { s, hud, player: p } = this.d, j = JAJAN[n], harga = PRICE[n], g = GEROBAK[n];

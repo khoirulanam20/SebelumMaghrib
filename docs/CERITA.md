@@ -103,15 +103,15 @@ Farel menyapu halaman, memberi makan ayam, lalu menjaga warung sebentar. Pembeli
 - **Petunjuk:** Mbah cepat-cepat menutup buku utangnya saat Farel datang.
 
 #### 4. Teman Pertama (hari 3)
-Rizky mengajari Farel memancing. Nabila menunjukkan beringin dan benteng kayunya. Mereka main kelereng sampai sore, dan Rizky meminta maaf karena diam saja di lapangan.
+Rizky mengajari Farel memancing. Nabila menunjukkan benteng kayunya di belakang rumah Mbah. Mereka main kelereng sampai sore, dan Rizky meminta maaf karena diam saja di lapangan.
 
 - **Belajar:** memancing dan main kelereng.
 - **Petunjuk:** di benteng ada ukiran huruf **"R"**. Rizky mengira itu kebetulan cocok dengan namanya. Sebenarnya itu untuk Rangga.
 
 > **Rizky:** "Kemarin aku mau belain. Tapi mulutku nggak mau kebuka."
 
-#### 5. Markas Pos Ronda (hari 4) ⭐
-Rangga mengajak Farel ke pos ronda terbengkalai di batas desa. Ada komik, radio, dan petasan milik Dafa. Syarat masuk geng: mengambil permen dari warung Mbah.
+#### 5. Markas Kebun Bambu (hari 4) ⭐
+Rangga mengajak Farel ke gubuk tua di kebun bambu, dekat pintu air. Ada komik, radio, dan petasan milik Dafa. Syarat masuk geng: mengambil permen dari warung Mbah.
 
 | Pilihan | Akibat | Bobot |
 |---|---|---|
@@ -164,17 +164,17 @@ Sikap Rangga pagi itu mengikuti perlakuan Farel kepada ibunya:
 | Bohong bahwa sudah lunas | Berterima kasih, dan mengira Farel mudah diajak berbohong |
 | Menagih paksa | Dingin: "Semalam ibuku nggak makan." |
 
-Rangga tetap mengajak Farel memancing berdua. Bapaknya merantau dan sudah lama tidak pulang. Benteng di beringin itu buatan bapaknya.
+Rangga tetap mengajak Farel memancing berdua. Bapaknya merantau dan sudah lama tidak pulang. Benteng itu buatan bapaknya.
 
 > **Rangga:** "Itu bukan tempatnya Rizky. Itu punya bapakku."
 
-Sorenya di pos ronda, anak-anak geng menertawakan orang yang berutang. Dafa bertanya siapa saja yang ada di buku. Rangga menunduk.
+Sorenya di markas, anak-anak geng menertawakan orang yang berutang. Dafa bertanya siapa saja yang ada di buku. Rangga menunduk.
 
 | Pilihan | Akibat | Bobot |
 |---|---|---|
 | **Jaga rahasia:** "Itu urusan Mbah." | Farel diejek sok suci. Rangga berutang budi | +12 |
 | **Alihkan ke Pak RT** | Rangga aman, tetapi orang lain dipermalukan | −6 |
-| **Sebut Bu Tejo** | Pos ronda sunyi. Rangga pergi tanpa bicara | −12 |
+| **Sebut Bu Tejo** | Markas sunyi. Rangga pergi tanpa bicara | −12 |
 
 **Penutup:** Mbah bertanya, "Rangga itu anaknya baik, to?" Jawabannya tidak dinilai.
 
@@ -284,20 +284,24 @@ Bus Farel berpapasan dengan rombongan mobil proyek yang masuk ke desa. Seorang p
 
 ## Misi sampingan
 
+**Tidak terikat hari.** Misi sampingan bisa dimainkan di hari mana saja, dan tidak pernah hangus karena harinya lewat. Yang membukanya adalah kenal orangnya atau sikap Farel, bukan tanggalnya.
+
 | # | Misi | Terbuka | Isi | Hubungan dengan cerita | Bobot |
 |---|---|---|---|---|---|
-| 1 | **Undangan Kerja Bakti** | Hari 2 | Antar undangan Pak RT ke tiga rumah | Mengenal warga sebelum menagih mereka | +3 |
-| 2 | **Kurang Satu Pemain** | Hari 2 | Cetak 3 gol untuk tim lapangan | Latihan untuk pertandingan hari 12 | 0 |
-| 3 | **Masak-masakan** | Hari 3 | Cari ikan dan yuyu bersama Nabila | Nabila bercerita kenapa ia tidak suka geng | 0 |
-| 4 | **Mancing Bareng Rizky** | Hari 4 | Tangkap ikan besar yang selalu lolos | Rizky makin percaya kepada Farel | 0 |
-| 5 | **Barang Hilang** | Hari 5 | Cari kacamata Mbah Karso, yang ada di kepalanya | Ia tahu cerita bapak Rangga | +3 |
-| 6 | **Biji Karet** | Hari 5 | Kumpulkan, lalu adu kuat | Menang jujur atau curang | +3 / −3 |
-| 7 | **Mobil Balap** | Hari 6 | Menabung, lalu beli di pasar | Dipinjamkan kepada Rizky atau Rangga | +3 / −3 |
-| 8 | **Mangga Pak RT** | Hari 5, dekat geng | Mencuri mangga tanpa ketahuan | Pak RT lebih curiga saat ditagih | −5 |
-| 9 | **Uji Nyali** | Hari 8, dekat geng | Masuk kebun bambu malam-malam | "Hantunya" ternyata Dafa yang juga ketakutan | −3 |
-| 10 | **Lampu Petromaks** | Hari 8, dekat warga | Cari belut malam-malam bersama Pak RT, Rizky, dan Nabila | Imbangan Uji Nyali untuk jalur jujur | +5 |
+| 1 | **Undangan Kerja Bakti** | Sesudah misi 1 | Antar undangan Pak RT ke tiga rumah | Mengenal warga sebelum menagih mereka | +3 |
+| 2 | **Kurang Satu Pemain** | Sesudah misi 2 | Cetak 3 gol untuk tim lapangan | Latihan untuk pertandingan hari 12 | 0 |
+| 3 | **Masak-masakan** | Sesudah kenal Nabila (misi 4) | Cari ikan dan yuyu bersama Nabila | Nabila bercerita kenapa ia tidak suka geng | 0 |
+| 4 | **Mancing Bareng Rizky** | Sesudah kenal Rizky (misi 4) | Tangkap ikan besar yang selalu lolos | Rizky makin percaya kepada Farel | 0 |
+| 5 | **Barang Hilang** | Sesudah misi 1 | Cari kacamata Mbah Karso, yang ada di kepalanya | Ia tahu cerita bapak Rangga | +3 |
+| 6 | **Biji Karet** | Sesudah misi 2 | Kumpulkan, lalu adu kuat | Menang jujur atau curang | +3 / −3 |
+| 7 | **Mobil Balap** | Sejak awal | Menabung, lalu beli di pasar | Dipinjamkan kepada Rizky atau Rangga | +3 / −3 |
+| 8 | **Mangga Pak RT** | Dekat geng | Mencuri mangga tanpa ketahuan | Pak RT lebih curiga saat ditagih | −5 |
+| 9 | **Uji Nyali** | Dekat geng, malam hari | Masuk kebun bambu malam-malam | "Hantunya" ternyata Dafa yang juga ketakutan | −3 |
+| 10 | **Lampu Petromaks** | Dekat warga dan kenal Rizky serta Nabila, malam hari | Cari belut malam-malam bersama Pak RT, Rizky, dan Nabila | Imbangan Uji Nyali untuk jalur jujur | +5 |
 
 **Dekat geng** berarti Farel sudah diterima di misi 5 atau timbangannya di bawah 0. **Dekat warga** berarti timbangannya di atas 0.
+
+Kolom "Hubungan dengan cerita" berlaku kalau misinya dimainkan sebelum bagian cerita itu. Kalau dimainkan sesudahnya, kalimatnya menyesuaikan dan ceritanya tetap utuh.
 
 ---
 
@@ -308,8 +312,8 @@ Bus Farel berpapasan dengan rombongan mobil proyek yang masuk ke desa. Seorang p
 | Rumah Mbah | Hampir semua misi | Ada sebagai rumah Budi |
 | Warung Mbah | 3, 5, 6 | Ada sebagai Warung Bu Tini |
 | Lapangan | 2, 10 | Ada |
-| Beringin | 4, 8, 9, 10 | Pohonnya ada, benteng kayu belum |
-| Markas geng | 5, 7 | Belum ada. Pos ronda yang sekarang dipakai Pak RT |
+| Benteng Nabila | 4, 8, 9, 10 | Ada, di belakang rumah Mbah, dekat tungku masak-masakan |
+| Markas geng | 5, 7 | Ada: gubuk tua di kebun bambu, dekat pintu air |
 | Sungai dan sawah | 4, 7, 10 | Ada. Arena perang lumpur belum |
 | Rumah Bu Tejo | 6 | Pilih salah satu rumah warga |
 | Pangkalan ojek | 6 | Belum ada |
@@ -332,3 +336,5 @@ Sistem misi sekarang belum punya pilihan bercabang, timbangan, atau misi yang te
 ## Disimpan untuk Chapter 2
 
 Proyek lahan, Engkong Mahmud, dan rahasia Bapak. Rumah Engkong boleh terlihat di peta, tetapi belum dijelaskan.
+
+Side quest musiman juga menunggu chapter berikutnya: tujuh belasan dan membangunkan sahur. Rinciannya di [PLAN-EKONOMI.md](PLAN-EKONOMI.md).

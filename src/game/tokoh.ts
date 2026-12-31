@@ -1,4 +1,4 @@
-import { DENAH_MBAH, DESA, HALTE, PLACES, TEMPAT, diTapak, padaJalan, type P2 } from '../world/layout';
+import { DENAH_MBAH, DERMAGA, DESA, HALTE, HOUSES, MELATI, PLACES, TEMPAT, diTapak, padaJalan, type P2 } from '../world/layout';
 import { dekatDi } from '../world/jalur.ts';
 import type { GameState } from './state';
 
@@ -14,6 +14,8 @@ export interface Tempat extends P2 {
   duduk?: number;
   /** Duduk di motor yang diparkir di titik ini. */
   motor?: boolean;
+  /** Duduk memancing di tepi dermaga. */
+  mancing?: boolean;
   /** Titik pemain berdiri saat mengajak bicara, kalau bukan di tempat tokohnya (misalnya di depan meja warung). */
   bicara?: P2;
 }
@@ -36,7 +38,9 @@ export const LETAK = {
   /** Hari 1 ia mangkal di depan gerbang pasar. */
   ojekPasar: { ...OJEK_PASAR, yaw: Math.atan2(-1.5, -OJEK_PASAR.z), motor: true },
   balai: { ...PLACES.balai, yaw: 0 }, pos: { ...PLACES.pakRt, yaw: TEMPAT.pos.rot },
-  mancing: { ...di(PLACES.mancing, 0.4, 1.6), yaw: 1.4 },
+  mancing: { ...DERMAGA.rizky, yaw: Math.PI / 2, mancing: true },
+  /** Berdiri di dermaga, sesudah mancing. */
+  dermaga: { ...di(PLACES.mancing, 0.4, 1.6), yaw: 1.4 },
   /** Setengah lingkaran di lapangan, menghadap pemain. */
   mainBola: { Rangga: hadap(di(L, 0.2, -2.6), L), Dafa: hadap(di(L, 1.9, -2.2), L), Rizky: hadap(di(L, -1.9, -2.1), L), Nabila: hadap(di(L, -2.7, -1.1), L) },
   /** Yang menonton dari pinggir lapangan. */
@@ -52,26 +56,41 @@ export const LETAK = {
   /** Nabila menata kelereng di lingkaran saat Farel pertama kali datang. */
   susunKelereng: hadap(diTapak(B, 1.4, 3.45), PLACES.kelereng),
   depanRumah: hadap(PLACES.panggil, PLACES.rumah),
+  /** Nabila membantu di halaman rumahnya. */
+  halamanNabila: { ...diTapak(HOUSES[13], 1.5, HOUSES[13].d / 2 + 2.1), yaw: HOUSES[13].rot + 0.6 },
 } satisfies Record<string, Tempat | Partial<Record<Tokoh, Tempat>>>;
+
+/** Titik ronda Pak RT di Gang Melati, didatangi bergiliran. */
+export const TITIK_RONDA: Tempat[] = [0.12, 0.45, 0.8, 0.45].map((u) => { const { x, z } = padaJalan(MELATI, MELATI.panjang * u, 0.9); return { x, z, yaw: 0 }; });
 
 /** Jam pagi saat semua orang keluar rumah, dan jam mereka pulang. */
 export const KELUAR = 5.5, PULANG = 17.75, BUBAR = 22;
+/** Pak RT berkeliling membawa senter di antara jam ini. */
+export const RONDA = 20.8, RONDA_SELESAI = 22.8;
 /** Jam anak-anak berhenti main bola. */
 export const BUBAR_BOLA = 17.4;
-/** Jam Mbah menutup warung dan pulang ke rumah. */
-export const WARUNG_TUTUP = 17;
+/** Jam Mbah membuka warung, dan jam ia menutupnya lalu pulang. */
+export const WARUNG_BUKA = 7, WARUNG_TUTUP = 17;
+/** Mbah berangkat sebelum jam buka, supaya jam 7 sudah siap. */
+const BERANGKAT_WARUNG = WARUNG_BUKA - 0.31;
 const siang = (s: GameState) => s.hour >= KELUAR && s.hour < PULANG;
 /** Farel sudah kenal markas, jadi gengnya berkumpul di sana sampai malam. */
 const kenalMarkas = (s: GameState) => 'markas' in s.tamat;
 /** Tempat biasa menurut hari dan jam; null = tidak ada di luar. Langkah misi boleh memindahkan tokoh lewat `letak`. */
 export const SEHARI_HARI: Record<Tokoh, (s: GameState) => Tempat | null> = {
   // yang sudah sering telat ditunggu Mbah sambil duduk di teras
-  Mbah: (s) => (s.hour >= 8 && s.hour < WARUNG_TUTUP ? LETAK.warung : s.hour >= 19 ? LETAK.teras : LETAK.halaman),
-  Rangga: (s) => (kenalMarkas(s) && s.hour >= 13 && s.hour < BUBAR ? LETAK.markas.Rangga : siang(s) ? LETAK.mainBola.Rangga : null),
-  Dafa: (s) => (kenalMarkas(s) && s.hour >= 13 && s.hour < BUBAR ? LETAK.markas.Dafa : siang(s) ? LETAK.mainBola.Dafa : null),
-  Rizky: (s) => (!siang(s) ? null : s.hour >= 15 && 'temanPertama' in s.tamat ? LETAK.benteng.Rizky : LETAK.mancing),
-  Nabila: (s) => (siang(s) ? LETAK.benteng.Nabila : null),
+  Mbah: (s) => (s.hour >= BERANGKAT_WARUNG && s.hour < WARUNG_TUTUP ? LETAK.warung : s.hour >= 19 ? LETAK.teras : LETAK.halaman),
+  Rangga: (s) => (kenalMarkas(s) && s.hour >= 13 && s.hour < BUBAR ? LETAK.markas.Rangga : siang(s) && s.hour >= 7.5 ? LETAK.mainBola.Rangga : null),
+  Dafa: (s) => (kenalMarkas(s) && s.hour >= 13 && s.hour < BUBAR - 0.5 ? LETAK.markas.Dafa : siang(s) && s.hour >= 8 ? LETAK.mainBola.Dafa : null),
+  // siang ia pulang sebentar membawa ikan
+  // kadang pagi-pagi ia sudah menunggu di depan rumah Mbah
+  Rizky: (s) => ('temanPertama' in s.tamat && s.day > 4 && s.day % 2 === 1 && s.hour >= 6 && s.hour < 7.6 ? LETAK.depanRumah : !siang(s) || (s.hour >= 12 && s.hour < 13) ? null : s.hour >= 15 && 'temanPertama' in s.tamat ? LETAK.benteng.Rizky : LETAK.mancing),
+  Nabila: (s) => (!siang(s) || (s.hour >= 12 && s.hour < 12.8) ? null : s.hour < 9 ? LETAK.halamanNabila : LETAK.benteng.Nabila),
   'Mas Yanto': (s) => (s.hour >= KELUAR && s.hour < 21 ? LETAK.ojek : null),
-  // di hari ia menerima garam, ia tetap di balai sampai pulang
-  'Pak RT': (s) => (siang(s) ? (s.tamat.turunBus === s.day ? LETAK.balai : LETAK.pos) : null),
+  // di hari ia menerima garam, ia tetap di balai sampai pulang. Sesudah itu: pos, balai, pos lagi, lalu ronda
+  'Pak RT': (s) => {
+    if (s.tamat.turunBus === s.day) return siang(s) ? LETAK.balai : null;
+    if (s.hour < KELUAR || s.hour >= RONDA_SELESAI) return null;
+    return s.hour >= RONDA ? TITIK_RONDA[Math.floor((s.hour - RONDA) / 0.4) % TITIK_RONDA.length] : s.hour >= 8.5 && s.hour < 15 ? LETAK.balai : LETAK.pos;
+  },
 };

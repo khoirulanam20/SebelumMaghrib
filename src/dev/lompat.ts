@@ -1,41 +1,85 @@
-import { MISI, belumBeres, langkah, maju, menungguHari, opsiTerbuka, putuskan, segarkan, usai } from '../game/misi';
+import { MISI, awalCerita, belumBeres, langkah, maju, menungguHari, opsiTerbuka, putuskan, segarkan, tugasKini, usai } from '../game/misi';
 import type { Game } from '../game/game';
-import { LAKON } from '../game/lakon';
+import { akhiriHari } from '../game/hari';
 import type { GameState } from '../game/state';
 import { geser } from '../game/timbangan';
+import { LETAK } from '../game/tokoh';
+import { PLACES, type P2 } from '../world/layout';
 
-// Tombol N: langsung ke pagi hari berikutnya. Hanya di mode pengembangan.
+// Tombol J: lompat ke misi mana saja. Tombol N: langsung ke pagi hari berikutnya. Hanya di mode pengembangan.
 type Permen = 'ambil' | 'bayar' | 'tolak';
+/** Hasil misi yang dilewati, seolah sudah dimainkan. */
+interface Hasil { permen?: Permen; uang?: 'kembalikan' | 'simpan'; kelereng?: 'menang' | 'kalah' }
 /** Hari terakhir yang sudah punya cerita. */
 const TERAKHIR = Math.max(...Object.values(MISI).map((m) => (m.bab && m.hari) || 0));
 const BOBOT: Record<Permen, number> = { ambil: -8, bayar: -4, tolak: 8 };
+/** Kejadian malam bukan bagian dari misi: diputar di tempat Farel sekarang. */
+const MALAM = { telat: 'Pulang telat', toplesAmbil: 'Mbah bertanya, permen diambil', toplesBayar: 'Mbah bertanya, permen dibayar', dijemput: 'Dijemput Mas Yanto' } as const;
 
-const JUDUL: Record<string, string> = { pembuka: 'Hari 1: turun dari bus', mangkal: 'Hari 1: Mas Yanto mangkal', bertemuMbah: 'Hari 1: bertemu Mbah', garam: 'Hari 1: garam untuk Pak RT', bolehIkut: 'Hari 1: boleh ikut main?', sandalTerbang: 'Hari 1: sandal terbang', bangunPagi: 'Hari 2: bangun pagi', bukuWarung: 'Hari 2: buku di warung', laporJujur: 'Hari 2: lapor ke Mbah, uang dikembalikan', laporSimpan: 'Hari 2: lapor ke Mbah, uang disimpan', rizkyDiKali: 'Hari 3: Rizky di kali', dapatIkan: 'Hari 3: dapat ikan', benteng: 'Hari 3: benteng', soreMenang: 'Hari 3: sore, sesudah menang', soreKalah: 'Hari 3: sore, sesudah kalah', dipanggil: 'Hari 4: dipanggil Rangga', tantangan: 'Hari 4: tantangan di markas', setorAmbil: 'Hari 4: setor permen, diambil', setorBayar: 'Hari 4: setor permen, dibayar', setorTolak: 'Hari 4: kembali tanpa permen' };
-/** Kejadian malam, diputar di tempat Farel sekarang. */
-const MALAM = { telat: 'Malam: pulang telat', toplesAmbil: 'Malam: Mbah bertanya, permen diambil', toplesBayar: 'Malam: Mbah bertanya, permen dibayar', dijemput: 'Malam: dijemput Mas Yanto' } as const;
-/** Tulisan pilihan dalam sebuah adegan, diambil dari misinya. */
-const jawaban = (adegan: string) => Object.fromEntries(Object.values(MISI).flatMap((m) => Object.values(m.langkah)).filter((l) => l.tiba?.adegan === adegan && l.tiba.pilih).flatMap((l) => Object.entries(l.tiba!.pilih?.opsi ?? {}).map(([n, o]) => [n, o.teks])));
-/** Selesaikan misi utama hari ini seolah sudah dimainkan. Warungnya selalu jujur, dan `permen` = jawaban di markas. */
+/** Nama tiap bagian misi di daftar. Yang tidak ada di sini memakai tulisan tugasnya. */
+const NAMA: Record<string, string> = {
+  'turunBus.ojek': 'Turun dari bus', 'turunBus.dibonceng': 'Dibonceng Mas Yanto', 'turunBus.sampai': 'Bertemu Mbah', 'turunBus.nyasar': 'Mengantar garam', 'turunBus.ayam': 'Dikejar ayam', 'turunBus.antarGaram': 'Garam sampai ke Pak RT',
+  'anakKota.keLapangan': 'Ikuti Dafa ke lapangan', 'anakKota.tendang': 'Menendang bola', 'anakKota.dibela': 'Sandal terbang', 'anakKota.latihan': 'Latihan bola bersama Rangga', 'anakKota.tanding': 'Main 2 lawan 2',
+  'pagiMbah.bangun': 'Bangun pagi', 'pagiMbah.sapu': 'Menyapu halaman', 'pagiMbah.ayam': 'Memberi makan ayam', 'pagiMbah.keWarung': 'Ikut Mbah ke warung', 'pagiMbah.jaga': 'Jaga warung',
+  'temanPertama.rizky': 'Bertemu Rizky di kali', 'temanPertama.pancing': 'Mancing', 'temanPertama.dapat': 'Dapat ikan', 'temanPertama.benteng': 'Ikuti Rizky ke benteng', 'temanPertama.kelereng': 'Main kelereng',
+  'markas.dipanggil': 'Dipanggil Rangga', 'markas.tantangan': 'Ikuti Rangga ke markas', 'markas.permen': 'Permen di warung Mbah',
+};
+/** Bagian yang ceritanya berbeda menurut hasil sebelumnya: satu baris untuk tiap hasil. */
+const CABANG: Record<string, [string, Hasil][]> = {
+  'pagiMbah.upah': [['Lapor ke Mbah, uang dikembalikan', { uang: 'kembalikan' }], ['Lapor ke Mbah, uang disimpan', { uang: 'simpan' }]],
+  'temanPertama.sore': [['Sore, sesudah menang', { kelereng: 'menang' }], ['Sore, sesudah kalah', { kelereng: 'kalah' }]],
+  'markas.setor': [['Kembali ke markas, permen diambil', { permen: 'ambil' }], ['Kembali ke markas, permen dibayar', { permen: 'bayar' }], ['Kembali ke markas tanpa permen', { permen: 'tolak' }]],
+};
+/** Tempat mulai yang bukan di dekat tujuannya. */
+const MULAI: Record<string, P2> = { 'turunBus.ojek': PLACES.halteKota, 'turunBus.dibonceng': LETAK.ojekPasar, 'turunBus.nyasar': PLACES.rumah, 'turunBus.ayam': PLACES.rumah };
+const JAM: Record<string, number> = { anakKota: 10, temanPertama: 9, markas: 9 };
+
+/** Selesaikan satu langkah misi seolah sudah dimainkan. */
+function lewati(s: GameState, id: string, h: Hasil) {
+  const l = langkah(s, id)!, o = l.tiba ?? Object.values(l.bicara ?? {})[0], uang = (n = 0) => void (s.money += n), permen = h.permen ?? 'tolak';
+  if (o?.pilih) {
+    const q = opsiTerbuka(s, o.pilih), [nama, x] = (permen === 'tolak' && q.find(([n]) => n === 'tolak')) || q[0];
+    o.efek?.(s); uang((o.hadiah ?? 0) + (x.hadiah ?? 0)); putuskan(s, id, nama, x);
+  } else if (l.kegiatan) {
+    const n = l.kegiatan.nama, simpan = n === 'jaga' && h.uang === 'simpan'; geser(s, n === 'permen' ? BOBOT[permen] : simpan ? -2 : n === 'jaga' ? 2 : 0); if (simpan) uang(500);
+    usai(s, id, n === 'jaga' ? h.uang ?? 'kembalikan' : n === 'permen' ? permen : n === 'kelereng' ? h.kelereng ?? 'menang' : undefined);
+  } else { o?.efek?.(s); uang(o?.hadiah); maju(s, id); }
+  segarkan(s);
+}
+/** Selesaikan misi utama hari ini. Warungnya selalu jujur, dan `permen` = jawaban di markas. */
 export function tamatkan(s: GameState, permen: Permen = 'tolak') {
-  for (let i = 0; i < 60; i++) {
-    const id = belumBeres(s)[0]; if (!id) return;
-    const l = langkah(s, id)!, o = l.tiba ?? Object.values(l.bicara ?? {})[0], uang = (n = 0) => void (s.money += n);
-    if (o?.pilih) {
-      const q = opsiTerbuka(s, o.pilih), [nama, x] = (permen === 'tolak' && q.find(([n]) => n === 'tolak')) || q[0];
-      o.efek?.(s); uang((o.hadiah ?? 0) + (x.hadiah ?? 0)); putuskan(s, id, nama, x);
-    } else if (l.kegiatan) {
-      const n = l.kegiatan.nama; geser(s, n === 'permen' ? BOBOT[permen] : n === 'jaga' ? 2 : 0);
-      usai(s, id, n === 'jaga' ? 'kembalikan' : n === 'permen' ? permen : n === 'kelereng' ? 'menang' : undefined);
-    } else { o?.efek?.(s); uang(o?.hadiah); maju(s, id); }
-    segarkan(s);
+  for (let i = 0; i < 60; i++) { const id = belumBeres(s)[0]; if (!id) return; lewati(s, id, { permen }); }
+}
+/** Cerita dari awal sampai tepat sebelum langkah ini dimainkan. */
+export function sampaiKe(id: string, ke: string, h: Hasil = {}): GameState {
+  const s = awalCerita();
+  for (let i = 0; i < 200 && s.misi[id] !== ke; i++) {
+    const kini = belumBeres(s)[0]; if (!kini) { akhiriHari(s); continue; }
+    // masuk ke markas dulu: menolak di tantangan langsung menamatkan misinya
+    if (id === 'markas' && kini === id && s.misi[id] === 'tantangan') { const [nama, x] = Object.entries(langkah(s, id)!.tiba!.pilih!.opsi).find(([n]) => n !== 'tolak')!; putuskan(s, id, nama, x); segarkan(s); } else lewati(s, kini, h);
   }
+  if (s.misi[id] !== ke) throw Error(`${id}.${ke} tidak bisa dicapai`);
+  if (id !== 'turunBus' || ke !== 'ojek') s.bab = MISI[id].bab ?? '';
+  s.hour = JAM[id] ?? s.hour; s.lacak = id; return s;
+}
+/** Semua yang bisa dilompati dalam satu misi: tulisan, langkah, dan hasil sebelumnya. */
+export const bagian = (id: string): [string, string, Hasil][] => Object.keys(MISI[id].langkah).flatMap((l): [string, string, Hasil][] => CABANG[`${id}.${l}`]?.map(([t, h]): [string, string, Hasil] => [t, l, h]) ?? [[NAMA[`${id}.${l}`] ?? MISI[id].langkah[l].tugas(awalCerita()), l, {}]]);
+
+/** Lompat ke satu langkah. Cerita di kaleng ikut berpindah. */
+export function lompatKe(g: Game, id: string, ke: string, h: Hasil = {}) {
+  const baru = sampaiKe(id, ke, h), l = MISI[id].langkah[ke], { aku, ajar } = g.s;
+  g.keMisi(MISI[id].judul, { ...baru, aku, ajar }, MULAI[`${id}.${ke}`] ?? l.pandu?.dari ?? tugasKini(baru, id).di, l.tiba?.adegan === 'bangunPagi');
 }
 
 export function pasangLompat(g: Game) {
   const tidur = (permen?: Permen) => { tamatkan(g.s, permen); g.tidurDev(); };
+  const batal = { text: 'Batal' };
+  const isi = (id: string) => g.hud.ask('Developer', `${MISI[id].judul}: mulai dari mana? Cerita yang tersimpan ikut berpindah.`, [...bagian(id).map(([text, l, h]) => ({ text, run: () => lompatKe(g, id, l, h) })), { text: 'Kembali', run: () => daftar() }]);
+  const malam = () => g.hud.ask('Developer', 'Tonton kejadian malam yang mana? Ceritanya tidak berubah.', [...Object.entries(MALAM).map(([n, text]) => ({ text, run: () => g.malam(n as keyof typeof MALAM, () => {}) })), { text: 'Kembali', run: () => daftar() }]);
+  const daftar = () => g.hud.ask('Developer', 'Lompat ke misi yang mana?', [
+    ...Object.entries(MISI).filter(([, m]) => m.bab).map(([id, m]) => ({ text: `Hari ${m.hari}: ${m.judul}`, run: () => isi(id) })), ...(g.ruang.aktif || !g.aman ? [] : [{ text: 'Kejadian malam', run: malam }]), batal]);
   addEventListener('keydown', (e) => {
-    if (e.code === 'KeyJ' && !e.repeat && g.aman && !g.ruang.aktif) return g.hud.ask('Developer', 'Tonton cutscene yang mana?', [ // tidak mengubah cerita
-      ...Object.keys(LAKON).map((n) => ({ text: JUDUL[n] ?? n, run: () => g.putar(n, () => {}, Object.entries(jawaban(n))) })), ...Object.entries(MALAM).map(([n, text]) => ({ text, run: () => g.malam(n as keyof typeof MALAM, () => {}) })), { text: 'Batal' }]);
+    if (e.code === 'KeyJ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && g.bolehLompat) return daftar();
     if (e.code !== 'KeyN' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !g.hud.started || g.dijeda || g.cermin) return;
     if (!g.aman) return g.hud.toast('Selesaikan dulu yang sedang berjalan, baru lompat hari');
     const s = g.s, sisa = belumBeres(s).filter((id) => !menungguHari(s, id));
@@ -43,7 +87,7 @@ export function pasangLompat(g: Game) {
     const markas = sisa.includes('markas') && !('markas.permen' in s.pilih);
     g.hud.ask('Developer', `Cerita hari ${s.day} belum selesai. Anggap selesai, lalu lompat ke besok?`, [
       ...(markas ? [{ text: 'Ya, permennya diambil', run: () => tidur('ambil') }, { text: 'Ya, permennya dibayar', run: () => tidur('bayar') }, { text: 'Ya, Farel menolak', run: () => tidur('tolak') }] : [{ text: 'Ya, lompat', run: () => tidur() }]),
-      { text: 'Batal' },
+      batal,
     ]);
   });
 }

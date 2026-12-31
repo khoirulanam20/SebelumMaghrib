@@ -19,7 +19,7 @@ export class Sky {
   malam = 0;
   /** Warna langit di dekat cakrawala. */
   get cakrawala() { return this.u.bot.value; }
-  private dome: THREE.Mesh; private lamps: THREE.PointLight[] = [];
+  private dome: THREE.Mesh; private lamps: THREE.PointLight[] = []; /** Lampu di depan warung Mbah padam selama warungnya tutup. */ warungTutup = false; private lampuWarung = 1;
   constructor(private scene: THREE.Scene, private w: { cloudMat: THREE.MeshBasicMaterial; mountainMats: THREE.MeshBasicMaterial[] }) {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.09;
     Object.assign(this.sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 220 });
@@ -67,6 +67,6 @@ export class Sky {
     this.w.cloudMat.color.set(0xffffff).lerp(this.u.bot.value, 0.15 + night * 0.65);
     this.w.mountainMats.forEach((m, k) => m.color.set(k ? 0xa9cbe2 : 0x8fb7d6).lerp(this.u.bot.value, 0.15 + k * 0.2).multiplyScalar(1 - night * 0.45));
     this.hemi.color.set(0xffffff).lerp(new THREE.Color(0x8ea6ff), night * 0.6);
-    this.lamps.forEach((l, k) => (l.intensity = night * (k > 1 ? 18 : 30)));
+    this.lampuWarung += (+!this.warungTutup - this.lampuWarung) * 0.06; this.lamps.forEach((l, k) => (l.intensity = night * (k > 1 ? 18 : 30) * (k ? 1 : this.lampuWarung)));
   }
 }

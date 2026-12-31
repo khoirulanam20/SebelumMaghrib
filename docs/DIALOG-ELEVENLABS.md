@@ -14,6 +14,14 @@ Tulisan dalam kurung siku adalah petunjuk emosi dan jeda, jadi biarkan saja. `[l
 
 ```text
 Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, natural and sincere, hesitates when nervous. Clean studio recording.
+
+[long pause]
+
+[happy] Beli kelereng lima, Mbah!
+
+[long pause]
+
+[happy] Kelerengnya lima, Mas!
 ```
 
 **Teks:**
@@ -292,6 +300,10 @@ Mbah, aku main dulu, ya! Pulangnya agak malam.
 
 ```text
 Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly raspy voice, slow and calm pace, gentle but firm, soft Javanese accent. Clean studio recording.
+
+[long pause]
+
+[gentle] Nih, lima butir. Jangan sampai hilang, ya, Le.
 ```
 
 **Teks:**
@@ -487,7 +499,7 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 
 [long pause]
 
-[laughs] Mantap! Mulai sekarang, kamu anak pos ronda.
+[laughs] Mantap! Mulai sekarang, kamu anak markas.
 
 [long pause]
 
@@ -644,6 +656,42 @@ Woi, Rel! Sini!
 [long pause]
 
 [laughs] Tuh kan, malam lebih seru!
+
+[long pause]
+
+[chuckles] Tendanganmu masih jelek. Tapi datang terus aja.
+
+[long pause]
+
+[relaxed] Duduk mana aja. Anak markas bebas.
+
+[long pause]
+
+[teasing] Eh, si tamu. Masih takut sama Mbah?
+
+[long pause]
+
+[casually] Nggak mau ambil permen, ya nggak apa-apa. Main bola tetap boleh.
+
+[long pause]
+
+[impressed] Kamu tuh aneh, Rel. Tapi berani.
+
+[long pause]
+
+[mischievously] Permen di warung Mbahmu masih banyak, kan? [laughs] Bercanda, Rel!
+
+[long pause]
+
+[relaxed] Tamu boleh duduk. Asal jangan bengong.
+
+[long pause]
+
+[laughs] Sandalmu masih utuh, nggak?
+
+[long pause]
+
+[excited] Nah, ini dia anak markas!
 ```
 
 ## Rizky: `rizky.mp3`
@@ -778,6 +826,10 @@ Hati-hati, ya, Rel.
 
 ```text
 Indonesian girl, about 11 years old, clear and sharp voice, smart, assertive, fast talker, caring underneath. Clean studio recording.
+
+[long pause]
+
+[teasing] Kelerengmu habis? Beli dulu, baru boleh nantang aku.
 ```
 
 **Teks:**
@@ -1300,6 +1352,14 @@ Beli gula setengah kilo, Dek. Ini uangnya.
 
 ```text
 [calm] Patok pertama di sini. Sampai ujung sawah sana.
+```
+
+## Mas Penjual: `tambahan_mas_penjual.mp3`
+
+**Teks:**
+
+```text
+[cheerful] Siap, lima butir! Awas, jangan sampai menggelinding.
 ```
 
 ## Penjual mainan di mall: `tambahan_penjual_mainan_di_mall.mp3`

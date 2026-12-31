@@ -24,9 +24,13 @@ export interface Dunia {
   /** Tambah orang sementara, yang bisa disorot kamera saat berbicara. */
   tamu(nama: string, look: Look, di: P2, yaw: number): Orang;
   pamitkan(nama: string): void;
+  /** Rizky yang ikut memancing di dermaga. */
+  temanMancing: { tengok: boolean };
   titip(t: Titipan): void;
   /** Putar satu cutscene di tengah kegiatan. `opsi` = [nama, tulisan] untuk pilihannya. */
   lakon(l: Lakon, usai: (jawab?: string) => void, opsi?: [string, string][]): void;
+  /** Warga yang sedang melihat Farel. */
+  saksi(): string[];
   /** Kamera meluncur halus dari tempatnya sekarang ke belakang Farel. */
   luncur(): void;
   /** Tutup kegiatan ini tanpa memajukan ceritanya. Mulai lagi kalau pemain kembali. */

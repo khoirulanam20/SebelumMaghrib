@@ -34,6 +34,10 @@ export function duduk(y: number, z: number, t = 0) {
   for (const [n, s] of SISI) { kaki(d, n, s * 0.088, h - 0.15, z + 0.205 + s * goyang, 0.22); d.pegang[n].set(s * 0.095, h + 0.07, z + 0.12); }
   return d;
 }
+/** Dari berdiri di tepi lantai (u = 0) sampai duduk di situ dengan kaki menggantung (u = 1): jongkok, kakinya keluar, lalu turun. */
+export function turunDuduk(u: number, t: number) {
+  const b = duduk(0, 0, t); if (u >= 1) return b; const d = campur(berdiri(0, -0.02), b, { y: halus(0.02, 0.72, u), z: u, badan: u, kakiY: halus(0.6, 1, u), kakiZ: halus(0.2, 0.66, u), tangan: halus(0.5, 1, u) }); d.condong += 0.35 * Math.sin(Math.PI * u); return d;
+}
 interface Bobot { y: number; z: number; badan: number; kakiY: number; kakiZ: number; tangan: number }
 function campur(a: Dudukan, b: Dudukan, w: Bobot) {
   const d = pose(), v = (p: THREE.Vector3, q: THREE.Vector3, y: number, z: number, o: THREE.Vector3) => o.set(mix(p.x, q.x, z), mix(p.y, q.y, y), mix(p.z, q.z, z));

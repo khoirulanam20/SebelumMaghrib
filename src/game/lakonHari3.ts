@@ -1,4 +1,4 @@
-import { PLACES, TEMPAT, diTapak, walkHeight, type P2 } from '../world/layout';
+import { PLACES, TEMPAT, diTapak, walkHeight, type P2, DERMAGA } from '../world/layout';
 import type { Babak, Lakon, P3 } from './sutradara';
 import { LETAK } from './tokoh';
 
@@ -6,10 +6,10 @@ import { LETAK } from './tokoh';
 
 // ---------- kali ----------
 // a ke arah kali (timur), b ke kiri orang yang menghadap kali (utara). Titik nolnya Rizky, dan tingginya dari tanah tempat ia berdiri.
-const R = LETAK.mancing, A = PLACES.mancing, YR = walkHeight(R.x, R.z), dr = (a: number, b: number): P2 => ({ x: R.x + a, z: R.z - b }), r3 = (a: number, y: number, b: number): P3 => [R.x + a, YR + y, R.z - b];
-const PELAMPUNG = r3(3.4, 0, 0), KALI = { x: A.x + 5, z: A.z }, KAKI_FAREL: P3 = [A.x + 0.05, walkHeight(A.x, A.z) + 0.1, A.z];
+const R = LETAK.dermaga, A = PLACES.mancing, YR = walkHeight(R.x, R.z), dr = (a: number, b: number): P2 => ({ x: R.x + a, z: R.z - b }), r3 = (a: number, y: number, b: number): P3 => [R.x + a, YR + y, R.z - b];
+/** Rizky duduk di tepi dermaga, Farel berdiri di sebelah kirinya. */
+const S = LETAK.mancing, F: P2 = { x: S.x - 0.3, z: S.z - 1.2 }, s3 = (a: number, y: number, b: number): P3 => [S.x + a, DERMAGA.h + y, S.z - b], PELAMPUNG = s3(2.7, -0.8, -0.35), KALI = { x: F.x + 5, z: F.z }, KAKI_FAREL: P3 = [F.x + 0.05, DERMAGA.h + 0.1, F.z];
 /** Bidikan awal mancing, supaya permainannya mulai tanpa berganti gambar. */
-const MANCING: P3 = [A.x - 2.1, walkHeight(A.x, A.z) + 2, A.z - 2.5];
 
 // ---------- benteng ----------
 const B = TEMPAT.benteng, db = (u: number, v: number) => diTapak(B, u, v), b3 = (u: number, y: number, v: number): P3 => { const p = db(u, v); return [p.x, walkHeight(p.x, p.z) + y, p.z]; };
@@ -46,16 +46,14 @@ function sore(menang: boolean): Lakon {
 
 export const HARI3: Record<string, Lakon> = {
   rizkyDiKali: {
-    farel: { di: A, hadap: KALI }, potong: true, pemeran: { Rizky: R }, awal: [{ siapa: 'Rizky', klip: 'mancing', bawa: 'pancing', lihat: PELAMPUNG }, { siapa: 'Farel', lihat: 'Rizky' }],
+    farel: { di: F, hadap: KALI }, potong: true, pemeran: { Rizky: S }, awal: [{ siapa: 'Rizky', lihat: PELAMPUNG }, { siapa: 'Farel', lihat: 'Rizky' }],
     babak: [
       // pura-pura sibuk, padahal melirik
-      { lama: 3.1, kamera: { dari: r3(2.3, 1.05, 2.9), ke: r3(2.15, 1.0, 2.5), lihat: r3(-0.1, 0.8, 0.45), fov: 44, lama: 3.4 }, isyarat: [{ t: 1.2, siapa: 'Rizky', lihat: 'Farel' }, { t: 2.0, siapa: 'Rizky', lihat: PELAMPUNG }] },
-      { lama: 1.5, kamera: { dari: r3(1.0, 0.4, 2.0), ke: r3(0.92, 0.36, 1.95), lihat: KAKI_FAREL, fov: 36, lama: 1.8 }, isyarat: [{ siapa: 'Rizky', lihat: KAKI_FAREL }, { t: 0.7, siapa: 'Farel', klip: 'pakaiSandal', lihat: KAKI_FAREL }] },
-      { siapa: 'Rizky', teks: 'Kamu yang sandalnya terbang, kan? Aku Rizky.', jeda: 0.1, kamera: { dari: r3(1.5, 1.0, 1.15), ke: r3(1.4, 0.98, 1.0), lihat: 'Rizky', naik: -0.1, fov: 40, lama: 4 }, isyarat: [{ siapa: 'Rizky', mood: 'malu' }, { t: 0.7, siapa: 'Rizky', lihat: 'Farel' }, { t: 1.9, siapa: 'Rizky', mood: 'senang' }] },
-      { lama: 1.7, kamera: { dari: r3(1.2, 0.98, 0.75), ke: r3(1.12, 0.97, 0.85), lihat: 'Farel', naik: -0.07, fov: 40, lama: 2 }, isyarat: [{ siapa: 'Farel', mood: 'malu', klip: 'garuk', lihat: 'Rizky' }, { t: 0.9, siapa: 'Farel', mood: 'senang' }, { siapa: 'Rizky', ke: dr(0, -0.25), laju: 0.7 }] },
-      { siapa: 'Rizky', teks: 'Kalau umpannya goyang, jangan langsung ditarik. Tunggu dulu.', jeda: 0.1, kamera: { dari: r3(2.5, 1.15, 2.4), ke: r3(2.3, 1.1, 2.15), lihat: r3(-0.1, 0.75, 0.55), fov: 42, lama: 5 }, isyarat: [{ siapa: 'Rizky', hadap: KALI, klip: 'mancing', lihat: PELAMPUNG }, { siapa: 'Farel', klip: null, lihat: PELAMPUNG }, { t: 2.4, siapa: 'Rizky', lihat: 'Farel' }, { t: 2.8, siapa: 'Farel', lihat: 'Rizky' }] },
-      // jorannya berpindah tangan
-      { lama: 1.9, kamera: { dari: MANCING, lihat: [A.x + 3, walkHeight(A.x, A.z) + 0.5, A.z], fov: 50, lama: 2, geser: 1.6 }, isyarat: [{ siapa: 'Farel', klip: 'terima', sambut: { dari: 'Rizky', sisi: 'R' } }, { t: 0.5, siapa: 'Farel', bawa: 'pancing', klip: 'mancing', lihat: PELAMPUNG }, { t: 0.51, siapa: 'Rizky', bawa: null, klip: null, mood: 'senang' }] },
+      { lama: 3.1, kamera: { dari: s3(2.3, 0.95, 2.5), ke: s3(2.1, 0.88, 2.2), lihat: s3(-0.1, 0.5, 0.55), fov: 44, lama: 3.4 }, isyarat: [{ t: 1.2, siapa: 'Rizky', lihat: 'Farel' }, { t: 2.0, siapa: 'Rizky', lihat: PELAMPUNG }] },
+      { lama: 1.5, kamera: { dari: s3(1.0, 0.38, 1.0), ke: s3(0.92, 0.34, 1.0), lihat: KAKI_FAREL, fov: 36, lama: 1.8 }, isyarat: [{ siapa: 'Rizky', lihat: KAKI_FAREL }, { t: 0.7, siapa: 'Farel', klip: 'pakaiSandal', lihat: KAKI_FAREL }] },
+      { siapa: 'Rizky', teks: 'Kamu yang sandalnya terbang, kan? Aku Rizky.', jeda: 0.1, kamera: { dari: s3(1.35, 0.72, 0.95), ke: s3(1.25, 0.7, 0.85), lihat: 'Rizky', naik: -0.1, fov: 40, lama: 4 }, isyarat: [{ siapa: 'Rizky', mood: 'malu' }, { t: 0.7, siapa: 'Rizky', lihat: 'Farel' }, { t: 1.9, siapa: 'Rizky', mood: 'senang' }] },
+      { lama: 1.7, kamera: { dari: s3(1.05, 0.95, 0.65), ke: s3(0.98, 0.94, 0.75), lihat: 'Farel', naik: -0.07, fov: 40, lama: 2 }, isyarat: [{ siapa: 'Farel', mood: 'malu', klip: 'garuk', lihat: 'Rizky' }, { t: 0.9, siapa: 'Farel', mood: 'senang' }] },
+      { siapa: 'Rizky', teks: 'Kalau umpannya goyang, jangan langsung ditarik. Tunggu dulu.', jeda: 0.3, kamera: { dari: s3(2.4, 1.05, 2.2), ke: s3(2.2, 1.0, 1.95), lihat: s3(-0.1, 0.5, 0.6), fov: 42, lama: 5 }, isyarat: [{ siapa: 'Rizky', lihat: PELAMPUNG }, { siapa: 'Farel', klip: null, lihat: PELAMPUNG }, { t: 2.4, siapa: 'Rizky', lihat: 'Farel' }, { t: 2.8, siapa: 'Farel', lihat: 'Rizky' }] },
     ],
   },
   dapatIkan: {
@@ -64,7 +62,7 @@ export const HARI3: Record<string, Lakon> = {
       { siapa: 'Farel', teks: 'Dapat! Rizky, aku dapat ikan!', jeda: 0, kamera: { dari: r3(1.5, 1.0, 1.0), ke: r3(1.35, 0.98, 1.05), lihat: [A.x, YR + 0.75, A.z], fov: 42, lama: 3 }, isyarat: [{ siapa: 'Farel', klip: 'angkatIkan' }] },
       { siapa: 'Rizky', teks: 'Tuh, kan! Kamu bisa!', jeda: 0.3, kamera: { dari: r3(2.2, 0.9, 0.9), ke: r3(2.05, 0.9, 0.75), lihat: r3(0, 0.85, 0.15), fov: 42, lama: 2.6 }, isyarat: [{ siapa: 'Rizky', klip: 'sorak', mood: 'senang' }] },
       { lama: 2.5, kamera: { dari: r3(1.45, 1.1, 1.2), ke: r3(1.3, 1.06, 1.25), lihat: [A.x + 0.1, YR + 0.72, A.z], fov: 46, lama: 2.8 }, isyarat: [{ siapa: 'Farel', klip: 'amati', lihat: null }, { t: 0.45, siapa: 'Farel', bawaKiri: 'kantongIkan', bawa: null, bunyi: 'tabur' }, { t: 0.7, siapa: 'Farel', klip: 'pamerKantong' }] },
-      { siapa: 'Rizky', teks: 'Ayo ikut. Ada yang harus kamu lihat.', jeda: 0, kamera: { dari: r3(-2.9, 1.35, 1.9), ke: r3(-3.2, 1.4, 2.2), lihat: r3(-0.2, 0.8, 0.5), fov: 46, lama: 3.4 }, isyarat: [{ siapa: 'Farel', lihat: 'Rizky', hadap: R }, { siapa: 'Rizky', hadap: A, lihat: 'Farel', klip: 'lambai' }, { t: 1.2, siapa: 'Rizky', klip: null }, { t: 1.5, siapa: 'Rizky', ke: dr(-1.7, 0.3), laju: 1.6 }, { t: 1.9, siapa: 'Farel', hadap: dr(-3, 0.6), bawaKiri: null }] },
+      { siapa: 'Rizky', teks: 'Ayo ikut. Ada yang harus kamu lihat.', jeda: 0, kamera: { dari: r3(-1.55, 1.4, 2.5), ke: r3(-1.7, 1.45, 2.6), lihat: r3(-0.45, 0.8, 0.5), fov: 54, lama: 3.4 }, isyarat: [{ siapa: 'Farel', lihat: 'Rizky', hadap: R }, { siapa: 'Rizky', hadap: A, lihat: 'Farel', klip: 'lambai' }, { t: 1.2, siapa: 'Rizky', klip: null }, { t: 1.5, siapa: 'Rizky', ke: dr(-1.7, 0.3), laju: 1.6 }, { t: 1.9, siapa: 'Farel', hadap: dr(-3, 0.6), bawaKiri: null }] },
     ],
   },
   benteng: {

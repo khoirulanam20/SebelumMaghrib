@@ -1,4 +1,4 @@
-import { DESA, JALUR, MELATI, padaJalan, type P2, inGutter } from '../world/layout';
+import { DESA, JALUR, MELATI, padaJalan, type P2, inGutter, walkHeight } from '../world/layout';
 import type { Jalur } from '../world/jalur';
 
 // Mencari jalan kaki dari satu tempat ke tempat lain lewat jalan kampung. Tanpa Three.js.
@@ -16,6 +16,24 @@ function bangun() {
     const l = Math.hypot(n.x - m.x, n.z - m.z); if (m.j !== n.j && l < TEMU) n.ke.push([m, l]);
   }
   return (jaringan = semua);
+}
+/** Di lubang selokan yang terbuka, bukan di atas jembatan atau tutupnya. */
+export const basah = (p: P2) => inGutter(p.x, p.z) && walkHeight(p.x, p.z) < -0.05;
+const sepanjang = (a: P2, b: P2): P2[] => { const n = Math.max(1, Math.ceil(jarak(a, b) / 0.15)); return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, z: a.z + ((b.z - a.z) * i) / n })); };
+/** Garis lurus dari `a` ke `b` melewati lubang selokan. */
+export const terpotong = (a: P2, b: P2) => sepanjang(a, b).some(basah);
+/** Di dalam lubang selokan atau di bibirnya. */
+export const tepi = (p: P2) => basah(p) || [0.2, -0.2].some((d) => basah({ x: p.x + d, z: p.z }) || basah({ x: p.x, z: p.z + d }));
+/** Bagian rute yang masuk selokan atau menembus benda padat diganti jalan memutar. */
+export function lewatKering(r: P2[], padat: (p: P2) => boolean = () => false): P2[] {
+  const n = r.length, putus = (i: number) => terpotong(r[i], r[i + 1]) || (i > 1 && i < r.length - 4 && (padat(r[i + 1]) || padat({ x: (r[i].x + r[i + 1].x) / 2, z: (r[i].z + r[i + 1].z) / 2 })));
+  for (let kali = 0, dari = 0; kali < 12 && r.length < n * 3 + 40; kali++) {
+    let i = dari; while (i < r.length - 1 && !putus(i)) i++; if (i >= r.length - 1) break;
+    let akhir = i + 1; for (let k = i + 1; k < Math.min(r.length - 1, i + 9); k++) if (putus(k)) akhir = k + 1;
+    let a = Math.max(0, i - 4), b = Math.min(r.length - 1, akhir + 4); const buruk = (p: P2) => tepi(p) || padat(p); while (a > 0 && buruk(r[a])) a--; while (b < r.length - 1 && buruk(r[b])) b++;
+    const putar = sama([r[a], ...memutari(r[a], r[b], buruk)]); r = [...r.slice(0, a), ...putar, ...r.slice(b + 1)]; dari = a + putar.length - 1;
+  }
+  return r;
 }
 const jarak = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z);
 

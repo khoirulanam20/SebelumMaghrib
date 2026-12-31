@@ -113,10 +113,10 @@ Tanpa cerita baru dulu. Semua aturan ditulis sebagai data dan fungsi murni tanpa
 - 296 rekaman dialog dipasang lewat `rekaman.json`. Kalau naskah berubah, `npm run dialog -- --cek` memberi tahu.
 - Nama tokoh tetap Farel, jadi isian nama di Cermin dilepas.
 
-Misi 1 sampai 5, dari turun bus sampai Markas Pos Ronda. **Ini ujian terpenting:** apakah Rangga terasa seru dan menolaknya terasa sulit.
+Misi 1 sampai 5, dari turun bus sampai Markas Kebun Bambu. **Ini ujian terpenting:** apakah Rangga terasa seru dan menolaknya terasa sulit.
 
 - **Tokoh:** Mbah, Rangga, Rizky, Nabila, Dafa, Mas Yanto. Memakai sistem warga yang ada, dengan sandal beda warna untuk Rangga.
-- **Tempat:** benteng kayu di beringin dan markas geng di batas desa. Warung Bu Tini menjadi Warung Mbah.
+- **Tempat:** benteng kayu di belakang rumah Mbah dan markas geng di kebun bambu dekat pintu air. Warung Bu Tini menjadi Warung Mbah.
 - **Kegiatan baru:** menyapu, memberi makan ayam, menjaga warung, dan main kelereng.
 - **Tindakan kecil pertama:** menyapa warga dan uang kembalian.
 - **Pulang malam:** Mbah memanggil, mencari dengan senter, dan menunggu di depan pintu. Warga dan warung ikut tutup saat malam.

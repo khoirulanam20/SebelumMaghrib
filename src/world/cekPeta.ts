@@ -68,14 +68,14 @@ export function cekPeta(d: Desa): Hasil {
       const kena = j.x.some((x, k) => keBangunan(b, [x, j.z[k]]) < j.lebar / 2);
       if (kena) masalah.push(`${b.nama} menutupi ${j.nama === 'saluran' ? 'saluran' : `jalan ${j.nama}`}`);
     }
-    for (const [nama, poly] of area) if (kenaPoligon(b, poly)) masalah.push(`${b.nama} masuk ke ${nama}`);
+    for (const [nama, poly] of area) if (!(b.nama === 'Markas' && nama === 'kebun bambu') && kenaPoligon(b, poly)) masalah.push(`${b.nama} masuk ke ${nama}`);
     if (sudut(b).some(([x, z]) => Math.abs(x - kaliX(z)) < d.kali.setengah_lebar + 1)) masalah.push(`${b.nama} masuk ke kali`);
     // pintu depan harus dekat jalan
     const pintu = diBangunan(b, 0, b.d / 2 + 1), t = terdekat(jalur, ...pintu), jauh = t.jarak - t.jalur.lebar / 2;
     if (jauh > 14) peringatan.push(`${b.nama}: pintu depan ${jauh.toFixed(0)} m dari jalan terdekat (${t.jalur.nama})`);
   });
   for (const j of jalur) for (const [nama, poly] of area) {
-    if (nama === 'lapangan') continue; // jalan boleh berakhir di tepi lapangan
+    if (nama === 'lapangan' || (nama === 'kebun bambu' && j.nama === 'bambu')) continue; // jalan boleh berakhir di tepi lapangan, dan jalan setapak ke markas masuk kebun bambu
     if (j.x.some((x, k) => dalamPoligon(poly, [x, j.z[k]]))) masalah.push(`Jalan ${j.nama} melewati ${nama}`);
   }
   for (const [nama, q] of Object.entries(d.tempat)) {

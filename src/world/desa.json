@@ -9,7 +9,8 @@
   "lapangan": {"lebar": 3.0, "titik": [[-21, -2], [-18, 10], [-21, 20], [-18, 29]], "jenis": "tanah"},
   "kidul": {"lebar": 2.6, "titik": [[-66, -1], [-63, 12], [-68, 26], [-66, 42], [-73, 56], [-68, 71], [-52, 78], [-32, 76], [-12, 79], [4, 74], [12, 64]], "jenis": "tanah"},
   "makam": {"lebar": 1.6, "titik": [[-77, -39], [-90, -46], [-98, -58]], "jenis": "setapak"},
-  "engkong": {"lebar": 1.4, "titik": [[4, 74], [10, 88], [24, 94], [35, 96]], "jenis": "setapak"}
+  "engkong": {"lebar": 1.4, "titik": [[4, 74], [10, 88], [24, 94], [35, 96]], "jenis": "setapak"},
+  "bambu": {"lebar": 1.5, "titik": [[48.5, -31.2], [48, -42], [46, -52], [47, -61], [51.6, -66.6]], "jenis": "setapak"}
  },
  "kali": {"x": 72, "ayun": 6, "frek": 0.03, "setengah_lebar": 9.5},
  "potongan_gang": {"nama": "gang", "x0": -35, "x1": -11, "z": -34, "jembatan": [-22, -33.6], "papan": [[-30, 0.9], [-29, 0.9], [-15, 0.9]], "polisi": [-14]},
@@ -58,8 +59,8 @@
   {"nama": "Warung Mbah", "jenis": "fas", "x": 3.6, "z": -5.6, "rot": 103, "w": 6.4, "d": 5.5},
   {"nama": "Rental PS", "jenis": "fas", "x": -22.8, "z": -11.3, "rot": -13, "w": 7.1, "d": 6.4},
   {"nama": "Pos ronda", "jenis": "fas", "x": -31, "z": 3.4, "rot": 171, "w": 4, "d": 3.5},
-  {"nama": "Markas", "jenis": "fas", "x": -102.5, "z": 1.6, "rot": -14, "w": 4, "d": 3.5},
-  {"nama": "Benteng", "jenis": "fas", "x": -97.2, "z": 14.2, "rot": 8, "w": 3.2, "d": 2.6},
+  {"nama": "Markas", "jenis": "fas", "x": 53, "z": -71.5, "rot": -15, "w": 4, "d": 3.5},
+  {"nama": "Benteng", "jenis": "fas", "x": -13, "z": -62, "rot": 4, "w": 3.2, "d": 2.6},
   {"nama": "Musala Al-Ikhlas", "jenis": "musala", "x": -66, "z": -56.5, "rot": 66, "w": 11, "d": 10},
   {"nama": "Balai desa", "jenis": "fas", "x": -80, "z": 13.5, "rot": -164, "w": 10, "d": 8},
   {"nama": "SD Negeri", "jenis": "fas", "x": -96, "z": 28.5, "rot": -162, "w": 17, "d": 8},
@@ -90,9 +91,9 @@
   "halteKampung": [-12, 4.6],
   "udin": [-15, 31],
   "siti": [-8, -59],
-  "tungku": [-10, -58],
+  "tungku": [-9.8, -61.6],
   "kepiting": [21.5, 21.5],
-  "mancing": [61, -24],
+  "mancing": [64.2, -25.2],
   "musala": [-60.1, -53.9],
   "sd": [-97.7, 23.3],
   "engkong": [37.3, 98.1]

@@ -10,7 +10,7 @@ import { ASPAL, DESA, RAYA, type P2 } from '../world/layout';
 import { dalamLubang } from '../world/rusak.ts';
 import { dekatDi, titikPada, type Jalur } from '../world/jalur.ts';
 import { Loop } from '../core/audio';
-import { Sopir, type Akibat } from './sopir.ts';
+import { Sopir, sekitar, ujungJalan, type Akibat } from './sopir.ts';
 import { MOBIL, MOTOR, bentukHelm, bentukMobil, bentukMotor, letakRoda, teksturKendaraan, type Jenis, type V3 } from './bentukKendaraan';
 
 const jepit = THREE.MathUtils.clamp, putaran = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -180,7 +180,7 @@ export function tepiJalan(x: number, z: number, kosong: (x: number, z: number) =
   const { s } = dekatDi(LINTASAN, x, z); for (const j of [3.6, 4.2, 5]) for (const k of [0, 2, -2, 4, -4, 7, -7]) for (const n of [1, -1]) { const q = diJalanRaya(s + k, n * j), t = titikPada(LINTASAN, s + k); if (kosong(q.x, q.z)) return { ...q, yaw: Math.atan2(t.ax, t.az) }; }
   return null;
 }
-interface Mobilitas { k: Kendaraan; look: Look; jenis: Jenis; motor: boolean; dir: number; u: number; sopir: Sopir; max: number; mesin: Loop; nada: number; yaw: number | null; putar: number; fase: number; hilang?: boolean }
+interface Mobilitas { k: Kendaraan; look: Look; jenis: Jenis; motor: boolean; dir: number; u: number; sopir: Sopir; max: number; mesin: Loop; nada: number; yaw: number | null; putar: number; fase: number; hilang?: boolean; antre: number | null }
 /** Pemain menurut lalu lintas: letak, laju (m/detik), dan lingkaran badannya [dx, dz, jari-jari]. */
 export interface Penyeberang { x: number; z: number; vx: number; vz: number; lingkar: [number, number, number][]; naik: boolean }
 /** Yang terjadi di jalan pada satu frame. */
@@ -199,12 +199,14 @@ export class Traffic {
     let motor = 0; const list: [Jenis, number, number, number][] = [['angkot', 0x2f9e6b, -60, 1], ['motor', 0xd8322c, -10, 1], ['keluarga', 0xe4e2da, 90, 1], ['angkot', 0x3f7fd0, 210, 1], ['motor', 0x2d5fb5, 290, 1], ['motor', 0x3b3e46, 20, -1], ['angkot', 0x2f9e6b, 130, -1], ['sedan', 0xa52f2a, 230, -1], ['motor', 0xe88b2c, 300, -1]];
     for (const [jenis, c, x, dir] of list) {
       const m = jenis === 'motor', look = m ? PENGENDARA[motor % PENGENDARA.length].look : jenis === 'angkot' ? WARGA.toko : WARGA.bapak, k = makeVehicle(jenis, c, m ? motor++ : 0), max = m ? 9 : jenis === 'angkot' ? 7 : 8, sopir = jenis === 'motor' ? new Sopir(0.95, 0.35, 1.7, max) : new Sopir(MOBIL[jenis].z[1], MOBIL[jenis].w + 0.02, LAJUR * 2, max); scene.add(k.g);
-      this.cars.push({ k, look, jenis, motor: m, dir, u: dekatDi(LINTASAN, x, 0).s, sopir, max, mesin: new Loop(m ? 'motor' : jenis === 'angkot' ? 'angkot' : 'mobil', { ref: m ? 5 : 6 }), nada: 0.95 + (this.cars.length % 4) * 0.035, yaw: null, putar: 0, fase: this.cars.length * 1.7 });
+      this.cars.push({ k, look, jenis, motor: m, dir, u: dekatDi(LINTASAN, x, 0).s, antre: null, sopir, max, mesin: new Loop(m ? 'motor' : jenis === 'angkot' ? 'angkot' : 'mobil', { ref: m ? 5 : 6 }), nada: 0.95 + (this.cars.length % 4) * 0.035, yaw: null, putar: 0, fase: this.cars.length * 1.7 });
     }
     this.update(0, null);
   }
   /** Tidak ada kendaraan yang sudah terlalu dekat dari titik ini. */
-  lengang(q: P2) { const s = dekatDi(LINTASAN, q.x, q.z).s; return this.cars.every((c) => { const a = (s - c.u) * c.dir; return c.hilang || a < -4 || a > 6 + c.sopir.v * 2.2; }); }
+  lengang(q: P2) { const s = dekatDi(LINTASAN, q.x, q.z).s; return this.cars.every((c) => { const a = (s - c.u) * c.dir; return c.hilang || c.antre !== null || a < -4 || a > 6 + c.sopir.v * 2.2; }); }
+  /** Jarak ke kendaraan di depan `q` yang searah dengan `yaw`. */
+  depan(q: P2, yaw: number) { const s = dekatDi(LINTASAN, q.x, q.z).s, t = titikPada(LINTASAN, s), dir = t.ax * Math.sin(yaw) + t.az * Math.cos(yaw) > 0 ? 1 : -1; let m = Infinity; for (const c of this.cars) { const a = (c.u - s) * dir; if (c.dir === dir && !c.hilang && c.antre === null && a > 0) m = Math.min(m, a); } return m; }
   /** Matikan suara mesin selama pemain di dalam ruangan, karena lalu lintasnya berhenti. */
   senyap() { for (const c of this.cars) c.mesin.henti(); }
   /** `p` null = pemain tidak ada di jalan. `kebal` = ada, tapi tidak bisa tertabrak. */
@@ -219,20 +221,16 @@ export class Traffic {
     const warga = this.pejalan.map((q) => dekatDi(LINTASAN, q.x, q.z).s);
     for (const c of this.cars) {
       const { g } = c.k, S = c.sopir, asal = -c.dir * LAJUR, depan = (pp.s - c.u) * c.dir, diam = this.penabrak === c;
+      ujungJalan(c, this.cars, LINTASAN.panjang) && (c.yaw = null); if (c.antre !== null) { g.visible = false; c.mesin.atur(0, 1, g.position); continue; }
       const kosong = this.sepi || this.kosong === c.dir; if (kosong) c.hilang = true;
       const f = dekat && !c.hilang && Math.abs(depan) < 24 ? { depan, samping: sisi, maju: vs * c.dir, geser: vx, naik: p!.naik, lingkar: p!.lingkar.map(([x, z, r]): [number, number, number] => [lurus(x, z) * c.dir, kanan(x, z), r]) } : null;
-      let muka: [number, number] | null = null, lega = true;
-      for (const o of this.cars) if (o !== c) {
-        const a = (o.u - c.u) * c.dir, sela = a - S.P - o.sopir.P;
-        if (o.dir === c.dir) { if (a > 0 && (!muka || sela < muka[0])) muka = [sela, o.sopir.v]; }
-        else { if (!o.hilang && a > -4 && a < 26) lega = false; if (a > 0 && sela < 15 && (o.sopir.geser > 0.3 || o.sopir.lewat) && (!muka || sela < muka[0])) muka = [sela - 1, 0]; } // yang memutar didahulukan
-      }
+      const { lega, muka: dekatnya } = sekitar(c, this.cars); let muka = dekatnya;
       for (const q of warga) { const sela = (q - c.u) * c.dir - S.P - 1.2; if (sela > -1 && sela < 24 && (!muka || sela < muka[0])) muka = [Math.max(0, sela), 0]; }
       const garis = zebra === undefined || c.hilang ? null : (zebra - c.u) * c.dir - 1.9 - S.P, sopan = this.zebraT < TUNGGU_ZEBRA;
       const r = S.maju(dt, { farel: f, lajur: asal, max: diam ? 0 : c.max, gas: c.motor ? 3.4 : 2.4, zebra: sopan && garis !== null && garis < 22 && garis > -S.v * S.v / 18 ? garis : null, pelan: !sopan && garis !== null && garis < 16 && garis > -6, muka, lega });
       if (r === 'klakson' || r === 'omel1' || r === 'omel2') j.klakson = { pos: g.position, motor: c.motor, panjang: r === 'omel2' }; if (r && r !== 'klakson') j.kata = { jenis: c.jenis, apa: r };
       c.u += S.v * c.dir * dt;
-      if (c.u > LINTASAN.panjang) { c.u = 0; c.yaw = null; } if (c.u < 0) { c.u = LINTASAN.panjang; c.yaw = null; }
+      if (c.u > LINTASAN.panjang || c.u < 0) continue;
       // motor meliuk pelan di lajurnya, jadi ikut miring dan berbelok
       const liuk = c.motor ? 0.24 : 0.05, w = c.motor ? 0.11 : 0.05, x = asal + c.dir * S.geser + liuk * Math.sin(c.u * w + c.fase), serong = liuk * w * Math.cos(c.u * w + c.fase) + S.miring;
       const t = titikPada(LINTASAN, c.u), nx = -t.az, nz = t.ax, px = t.x + nx * x, pz = t.z + nz * x, jauh = p ? Math.hypot(px - p.x, pz - p.z) : 999, yaw = Math.atan2((t.ax + nx * serong) * c.dir, (t.az + nz * serong) * c.dir);

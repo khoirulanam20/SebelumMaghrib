@@ -27,6 +27,26 @@ export interface Keadaan {
   /** Kendaraan di depannya: jarak bemper ke bemper, dan lajunya. */ muka: [number, number] | null; /** Lajur sebelah kosong. */ lega: boolean;
 }
 
+/** Satu kendaraan di jalan. `antre` = sudah sampai ujung, dan baru masuk lagi setelah kendaraan terdekat searahnya sejauh ini (m). */
+export interface DiJalan { u: number; dir: number; sopir: Sopir; hilang?: boolean; antre: number | null }
+/** Yang harus dijaga jaraknya di depan `c`: [bemper ke bemper, lajunya], dan apakah lajur sebelah kosong untuk memutar. */
+export function sekitar(c: DiJalan, semua: DiJalan[]): { muka: [number, number] | null; lega: boolean } {
+  let muka: [number, number] | null = null, lega = true; const S = c.sopir, dekat = (sela: number, v: number) => { if (!muka || sela < muka[0]) muka = [sela, v]; }, serong = (s: Sopir) => s.lewat || s.geser > 0.3;
+  for (const o of semua) if (o !== c && o.antre === null) {
+    const a = (o.u - c.u) * c.dir, sela = a - S.P - o.sopir.P;
+    if (o.dir === c.dir) { if (a > 0 || (a === 0 && semua.indexOf(o) < semua.indexOf(c))) dekat(sela, o.sopir.v); }
+    else { if (a > -4 && a < 58) lega = false; if (a > 0 && sela < 40) { if (serong(o.sopir)) dekat(sela - 16, 0); else if (serong(S)) dekat(sela - 0.5, 0); } } // yang memutar didahulukan dan diberi ruang
+  }
+  return { muka, lega };
+}
+/** Sampai di ujung: kembali ke awal, tetapi menunggu dulu sampai jalannya kosong. Mengembalikan true saat ia baru berpindah. */
+export function ujungJalan(c: DiJalan, semua: DiJalan[], panjang: number, acak = Math.random): boolean {
+  const awal = c.dir > 0 ? 0 : panjang;
+  if (c.antre === null) { if (c.u >= 0 && c.u <= panjang) return false; c.u = awal; c.antre = 25 + acak() * 45; c.sopir.v = 0; return true; }
+  if (semua.every((o) => o === c || o.dir !== c.dir || o.antre !== null || (o.u - awal) * c.dir > c.antre!)) { c.antre = null; c.hilang = true; c.sopir.v = 6; }
+  return false;
+}
+
 export class Sopir {
   v: number; sabar = 0; private lihat = 0; private tahap = 0; private serong = 0; lewat = false; private diklakson = false;
   /** `P` dan `L` = separuh panjang dan separuh lebar badannya, `pindah` = sejauh apa bergeser saat memutar. */
@@ -52,7 +72,8 @@ export class Sopir {
       if (!this.diklakson && this.v > 3.5 && ujung < 9) { reaksi = 'klakson'; this.diklakson = true; }
     } else { this.lihat = 0; if (!f || ujung > 16 || belakang < 0) this.diklakson = false; }
     if (k.zebra !== null && k.zebra > -0.2) batas = Math.min(batas, lajuAman(k.zebra)); if (k.pelan) batas = Math.min(batas, 3.6);
-    if (k.muka) batas = Math.min(batas, lajuAman(k.muka[0] - 1.6, k.muka[1])); if (this.lewat) batas = Math.min(batas, 3);
+    if (k.muka) { const [sela, laju] = k.muka, jaga = 1.6 + this.v * 0.9; batas = Math.min(batas, sela < jaga ? laju * jepit(sela / jaga, 0, 1) : lajuAman(sela - jaga, laju)); } // makin kencang makin jauh jaraknya; yang kedekatan melambat sampai renggang lagi
+    if (this.lewat) batas = Math.min(batas, 3);
     this.v = batas > this.v ? Math.min(batas, this.v + Math.min((k.max - this.v) * 1.2 + 0.2, k.gas) * dt) : Math.max(batas, this.v - REM * dt); if (this.v < 0.02) this.v = 0;
 
     // kesabaran: hanya berkurang kalau benar-benar berhenti karena Farel, bukan karena antre

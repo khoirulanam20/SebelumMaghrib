@@ -37,6 +37,7 @@ export interface Obrolan {
   pilih?: Pilihan;
   /** Tulisan di tombol interaksi, kalau berbeda dari biasanya. */
   label?: string;
+  /** Tulisan pengganti saat hadiahnya masuk. */ rincian?: (s: GameState) => string | undefined;
   hadiah?: number;
   /** Harga yang dibayar lebih dulu. Kalau uangnya kurang, `kurang` yang diucapkan dan misinya tetap maju. */
   bayar?: number; kurang?: Kata[];

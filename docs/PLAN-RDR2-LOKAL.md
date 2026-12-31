@@ -24,7 +24,7 @@ Keputusan pemilik (30 Desember 2026):
 | RDR 2 | Versi kita | Cara kerjanya |
 |---|---|---|
 | Honor | **Nama Baik**: Bocil Bandel sampai Anak Teladan | Naik karena salim, membantu, jujur. Turun karena jahil. Mengubah sapaan, julukan, harga, dan titipan yang ditawarkan |
-| Saksi | **Gosip kampung** | Hanya berubah kalau ada yang melihat. Kabarnya baru sampai ke warung esok hari |
+| Saksi | **Gosip kampung** | **Sudah ada untuk permen di hari 4** (`kabar.ts`). Yang melihat langsung tahu dan ceritanya menyebar sejak hari itu. Tanpa saksi, kabarnya bocor esok pagi. Dua hari kemudian semua tahu. Kejahilan lain tinggal memakai `catatKabar` |
 | Wanted dan bounty | **Dilaporin ke Ibu** | Saksi berjalan ke rumahmu. Kamu bisa minta maaf, membujuk, atau sembunyi. Kalau gagal: diomeli, jajan dipotong, atau sepeda disita sehari |
 | Greet, antagonize | **Salim, sapa, ledek** | Tombol saat dekat warga. Warga mengingat perlakuan terakhir |
 | Bank dan toko | **Warung dan buku utang** | Anak yang dipercaya boleh berutang dan membayar nanti |
@@ -93,9 +93,9 @@ Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis
 | Paket | Isi | Selesai kalau |
 |---|---|---|
 | 3. Cerita Chapter 1 | Diganti oleh [PLAN-CERITA.md](PLAN-CERITA.md) | Lihat plan itu |
-| 4. Kampung hidup | Jadwal warga, salim dan ledek, Nama Baik, gosip, lapor Ibu, utang warung | Kejahilan yang dilihat saksi punya akibat esok harinya, yang tidak dilihat tidak |
-| 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan, sepeda, hujan, musik, peta krayon (peta dasar dengan tombol M sudah ada) | Satu hari penuh terasa beda antara cerah dan hujan |
-| 6. Isi dunia | Kejadian kampung, titipan, permainan, koleksi, tantangan, markas, mode foto | Ada kegiatan untuk bermain bebas setelah tamat |
+| 4. Kampung hidup | Jadwal warga ([PLAN-DESA-HIDUP.md](PLAN-DESA-HIDUP.md)), salim dan ledek, Nama Baik, gosip, lapor Ibu, utang warung | Kejahilan yang dilihat saksi punya akibat esok harinya, yang tidak dilihat tidak |
+| 5. Badan, barang, suasana | Perut dan Tenaga, tas, Roda Mainan, sepeda ([PLAN-SEPEDA.md](PLAN-SEPEDA.md)), hujan, musik, peta krayon (peta dasar dengan tombol M sudah ada) | Satu hari penuh terasa beda antara cerah dan hujan |
+| 6. Isi dunia | Kejadian kampung, titipan dan kerja kecil ([PLAN-EKONOMI.md](PLAN-EKONOMI.md)), permainan, koleksi, tantangan, markas, mode foto | Ada kegiatan untuk bermain bebas setelah tamat |
 
 ### Dicatat untuk nanti: kasih makan ayam kapan saja (Paket 6)
 

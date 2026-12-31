@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 438 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 450 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,18 +10,18 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 97 | 3.912 |
-| Mbah | 57 | 3.253 |
-| Rangga | 58 | 2.914 |
+| Farel | 99 | 3.975 |
+| Mbah | 58 | 3.308 |
+| Rangga | 65 | 3.279 |
 | Rizky | 33 | 1.559 |
-| Nabila | 31 | 1.602 |
+| Nabila | 32 | 1.664 |
 | Dafa | 36 | 1.836 |
 | Bu Tejo | 12 | 615 |
 | Pak RT | 21 | 1.033 |
 | Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
-| Pemeran tambahan | 74 | 3.685 |
-| **Total** | **438** | **21.605** |
+| Pemeran tambahan | 75 | 3.748 |
+| **Total** | **450** | **22.213** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -88,7 +88,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_04_03` | Nggak apa-apa, Riz. Aku juga pasti takut. | Rizky minta maaf |
 | `farel_04_04` | [curious] Siapa aja yang tahu? | Berjalan ke benteng |
 
-### Misi 5: Markas Pos Ronda
+### Misi 5: Markas Kebun Bambu
 
 | File | Teks | Situasi |
 |---|---|---|
@@ -198,6 +198,8 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_um_17` | [in pain] Aduh... lututku perih. | Tertabrak di jalan |
 | `farel_um_18` | [wincing] Aduh, aduh... pelan-pelan, Bu. | Diobati di puskesmas |
 | `farel_um_19` | [apologetic] Maaf, Mbah. Nanti aku lihat kanan kiri dulu. | Dijemput Mbah di puskesmas |
+| `farel_um_20` | [happy] Beli kelereng lima, Mbah! | Beli kelereng di warung |
+| `farel_um_21` | [happy] Kelerengnya lima, Mas! | Beli kelereng di toko mainan |
 
 ---
 
@@ -240,7 +242,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_03_14` | [warm] Ibu yang beli gula tadi cerita ke Mbah. Uangnya kamu balikin, ya. | Kalau uang dikembalikan |
 | `mbah_03_15` | [thoughtful] Ibu yang beli gula bilang uangnya kurang lima ratus. Ya sudah... mungkin dia salah hitung. | Kalau uang disimpan |
 
-### Misi 5: Markas Pos Ronda
+### Misi 5: Markas Kebun Bambu
 
 | File | Teks | Situasi |
 |---|---|---|
@@ -317,6 +319,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_13` | [worried] Lagi, Le? Jantung Mbah ini sudah tua, lho. | Puskesmas, kedua kali |
 | `mbah_um_14` | [sighs] Mbah sampai hafal jalan ke sini, saking seringnya. | Puskesmas, seterusnya |
 | `mbah_um_15` | [warmly] Yang penting kamu nggak apa-apa, Le. | Puskesmas, sebelum pulang |
+| `mbah_um_16` | [gentle] Nih, lima butir. Jangan sampai hilang, ya, Le. | Menjual kelereng |
 
 ---
 
@@ -346,13 +349,13 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 | `rangga_02_10` | [friendly] Besok main lagi. Pakai sepatu, ya. | Selesai main bola |
 | `rangga_02_11` | [shouting] Rebut, Rel! Jangan dilihatin doang! | Lawan membawa bola |
 
-### Misi 5: Markas Pos Ronda
+### Misi 5: Markas Kebun Bambu
 
 | File | Teks | Situasi |
 |---|---|---|
 | `rangga_05_01` | [excited] Selamat datang di markas. Nggak semua orang boleh masuk sini. | Farel masuk |
 | `rangga_05_02` | [mischievously] Syaratnya gampang. Ambil permen dari warung Mbahmu. Segenggam aja. | Memberi syarat |
-| `rangga_05_03` | [laughs] Mantap! Mulai sekarang, kamu anak pos ronda. | Permen diserahkan |
+| `rangga_05_03` | [laughs] Mantap! Mulai sekarang, kamu anak markas. | Permen diserahkan |
 | `rangga_05_04` | [impressed] Hm. Baru kamu yang berani nolak. | Farel menolak |
 | `rangga_05_05` | [chuckles] Ya udah, kamu tamu. Tapi tamu nggak boleh megang radio. | Farel menolak |
 | `rangga_05_06` | [excited] Ikut aku. Ada yang mau kutunjukin. | Mengajak Farel jalan ke markas |
@@ -436,7 +439,14 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 | `rangga_um_02` | [mischievously] Udah magrib, takut dicari Mbah? | Farel mau pulang |
 | `rangga_um_03` | [laughs] Tuh kan, malam lebih seru! | Farel ikut nongkrong malam |
 | `rangga_um_04` | [chuckles] Tendanganmu masih jelek. Tapi datang terus aja. | Menyapa, sebelum ke markas |
-| `rangga_um_05` | [relaxed] Duduk mana aja. Anak pos ronda bebas. | Di markas |
+| `rangga_um_05` | [relaxed] Duduk mana aja. Anak markas bebas. | Di markas |
+| `rangga_um_06` | [teasing] Eh, si tamu. Masih takut sama Mbah? | Menyapa, sesudah Farel menolak |
+| `rangga_um_07` | [casually] Nggak mau ambil permen, ya nggak apa-apa. Main bola tetap boleh. | Menyapa, sesudah Farel menolak |
+| `rangga_um_08` | [impressed] Kamu tuh aneh, Rel. Tapi berani. | Menyapa, sesudah Farel menolak |
+| `rangga_um_09` | [mischievously] Permen di warung Mbahmu masih banyak, kan? [laughs] Bercanda, Rel! | Menyapa, sesudah Farel menolak |
+| `rangga_um_10` | [relaxed] Tamu boleh duduk. Asal jangan bengong. | Di markas, sesudah Farel menolak |
+| `rangga_um_11` | [laughs] Sandalmu masih utuh, nggak? | Menyapa, sebelum ke markas |
+| `rangga_um_12` | [excited] Nah, ini dia anak markas! | Menyapa anak markas |
 
 ---
 
@@ -615,6 +625,7 @@ Indonesian girl, about 11 years old, clear and sharp voice, smart, assertive, fa
 | `nabila_um_01` | Rel, sini bentar. | Memanggil |
 | `nabila_um_02` | [firm] Aku pulang. Kamu juga harusnya pulang. | Menjelang malam |
 | `nabila_um_03` | [matter-of-fact] Kalau mau main kelereng lagi, gacukmu bawa sendiri. | Menyapa |
+| `nabila_um_04` | [teasing] Kelerengmu habis? Beli dulu, baru boleh nantang aku. | Farel mau main tanpa kelereng |
 
 ---
 
@@ -639,7 +650,7 @@ Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, ch
 | `dafa_02_05` | [excited, shouting] Dua gol, ya! Yang kalah beliin es! | Mulai main 2 lawan 2 |
 | `dafa_02_06` | [out of breath, proud] Aku ngalah. Dia kan anak baru. | Kalah main 2 lawan 2 |
 
-### Misi 5: Markas Pos Ronda
+### Misi 5: Markas Kebun Bambu
 
 | File | Teks | Situasi |
 |---|---|---|
@@ -1039,3 +1050,4 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_49` | [gentle] Tahan sebentar, ya. Ini agak perih. | Bu Bidan, membersihkan luka |
 | `warga_um_50` | [warmly] Nah, sudah. Lecet aja. Tapi nyebrangnya lihat kanan kiri, ya. | Bu Bidan, selesai memplester |
 | `warga_um_51` | [teasing] Kamu lagi, kamu lagi. Sini, plesternya Ibu ganti. | Bu Bidan, kedua kalinya hari itu |
+| `warga_um_52` | [cheerful] Siap, lima butir! Awas, jangan sampai menggelinding. | Mas Penjual, menjual kelereng |

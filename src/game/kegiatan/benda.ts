@@ -29,14 +29,6 @@ export function gimbot() {
   return rakit([[kotak(0.074, 0.122, 0.024), 0xb9bcc4], [kotak(0.052, 0.04, 0.003, 0, -0.028, -0.0125), 0x8d909b], [kotak(0.056, 0.006, 0.003, 0, 0.03, -0.0125), 0x8d909b], [kotak(0.058, 0.05, 0.004, 0, 0.026, 0.0125), 0x565b6e], [kotak(0.042, 0.036, 0.003, 0, 0.026, 0.0145), 0x5f6b4a], [kotak(0.024, 0.008, 0.006, -0.018, -0.022, 0.013), 0x24252b], [kotak(0.008, 0.024, 0.006, -0.018, -0.022, 0.013), 0x24252b],
     [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.012, -0.027, 0.014), 0xa02c50], [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.026, -0.018, 0.014), 0xa02c50]]);
 }
-/** Condongnya joran ke depan saat dipegang (radian). */
-export const CONDONG_JORAN = 1.02;
-/** Joran bambu dengan senar dan pelampungnya. Dipegang di titik nol, dan senarnya jatuh ke air kalau condongnya CONDONG_JORAN. */
-export function joran() {
-  const c = Math.cos(CONDONG_JORAN), s = Math.sin(CONDONG_JORAN), ujung = new THREE.Vector3(0, 2.6, 0), maju = 0.75, turun = 1.95, kail = new THREE.Vector3(0, 2.6 - turun * c + maju * s, turun * s + maju * c), arah = kail.clone().sub(ujung), l = arah.length();
-  const senar = new THREE.CylinderGeometry(0.003, 0.003, l, 4).translate(0, l / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), arah.normalize())).translate(0, 2.6, 0);
-  return rakit([[silinder(0.016, 0.005, 2.6, 0, 1.3, 0, 6), 0xb98f4a], [silinder(0.02, 0.02, 0.3, 0, 0.1, 0, 8), 0x5a3b2c], [senar, 0xf4efe6], [new THREE.SphereGeometry(0.06, 12, 8).translate(kail.x, kail.y, kail.z), 0xe23f2f]]);
-}
 /** Titik di leher plastik garam yang digenggam, di atas titik nolnya. */
 export const LEHER_GARAM = 0.105;
 /** Sebungkus garam, plastiknya diikat karet. Lehernya panjang supaya masih terlihat di atas genggaman. */

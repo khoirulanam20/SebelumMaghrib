@@ -122,7 +122,9 @@ export const FIELD = { x: -30, z: 49, hw: 27, hd: 19 };
 /** Pelataran pasar kecamatan. Gerbangnya di tengah sisi selatan. */
 export const PASAR = { x: 262, z: -37, hw: 35, hd: 28 };
 export const riverX = (z: number) => 72 + 6 * Math.sin(z * 0.03);
-export const FISHING: P2[] = [-62, -24, 26, 58].map((z) => ({ x: riverX(z) - 6.2, z }));
+/** Dermaga bambu tempat mancing: jalan masuk dari tebing, lalu lantai yang lebar di atas air. Farel memancing di PLACES.mancing. */
+export const DERMAGA = { h: 0.12, jalan: { x: 60.15, z: -24.4, w: 4.1, d: 1.8 }, lantai: { x: 63.8, z: -24.4, w: 3.2, d: 3.8 }, /** Rak joran di sudut belakang, dan tempat berdiri untuk mengambilnya. */ rak: { x: 62.36, z: -25.8 }, ambil: { x: 63, z: -25.75 }, /** Tempat duduk di tepi, kakinya menggantung ke air. */ farel: { x: 65.28, z: -25.2 }, rizky: { x: 65.28, z: -23.7 }, /** Kaleng cacing di sebelah kiri Farel. */ umpan: { x: 65.27, z: -25.53 } };
+export const FISHING: P2[] = [-62, 26, 58].map((z) => ({ x: riverX(z) - 6.2, z }));
 
 // ---------- bangunan ----------
 /** Bangunan dengan putaran dalam radian. rot 0 = menghadap selatan (+z). */
@@ -354,6 +356,7 @@ const FLOORS: Floor[] = [
   lantai(TEMPAT.musala, 0, 0, 4.45, 4.45, 0.4, 'keramik'), lantai(TEMPAT.musala, 0, 4.65, 1.5, 0.2, 0.26, 'beton'), lantai(TEMPAT.musala, 0, 5, 1.5, 0.18, 0.13, 'beton'),
   ...Object.values(PUSAT).map((q) => lantai(q, 0, 0, q.w / 2, q.d / 2, 0.25, 'keramik')),
   ...[HALTE, { x: PLACES.halteKota.x, z: -7, rot: 0 }].map((q) => lantai(q, 0, 0, 2.55, 1.15, 0.16, 'beton')),
+  ...[DERMAGA.jalan, DERMAGA.lantai].map((q) => ({ x: q.x, z: q.z, rot: 0, hw: q.w / 2, hd: q.d / 2, h: DERMAGA.h, bahan: 'beton' as const })),
   ...ROADS.map((q) => ({ x: q.x, z: q.z, rot: 0, hw: q.w / 2, hd: q.d / 2, h: 0.06, bahan: 'aspal' as const })),
 ];
 function lantaiDi(x: number, z: number) {

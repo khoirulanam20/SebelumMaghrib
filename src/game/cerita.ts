@@ -54,7 +54,7 @@ export const MISI: Record<string, Misi> = {
       jaga: { tugas: () => 'Jaga warung', di: () => PLACES.warung, letak: { Mbah: null }, kegiatan: { nama: 'jaga', r: Infinity } },
       upah: {
         tugas: () => 'Lapor ke Mbah', di: () => 'Mbah', letak: { Mbah: LETAK.warung },
-        tiba: { r: 7, hadiah: 1000, adegan: (s) => (jujurDiWarung(s) ? 'laporJujur' : 'laporSimpan'), kata: [] },
+        tiba: { r: 7, hadiah: 1000, rincian: (s) => (jujurDiWarung(s) ? undefined : '+Rp1.500: upah Rp1.000, uang lebih Rp500'), adegan: (s) => (jujurDiWarung(s) ? 'laporJujur' : 'laporSimpan'), kata: [] },
       },
     },
   },
@@ -64,10 +64,10 @@ export const MISI: Record<string, Misi> = {
     langkah: {
       rizky: { sampai: [17, 'Rizky sudah pulang.'], tugas: () => 'Ada anak mancing di kali. Samperin', di: () => 'Rizky', letak: { Rizky: LETAK.mancing }, tiba: { r: 5, adegan: 'rizkyDiKali', kata: [] } },
       pancing: { sampai: [17.4, 'Rizky sudah pulang.'], tugas: () => 'Mancing bareng Rizky', di: () => PLACES.mancing, letak: { Rizky: LETAK.mancing }, kegiatan: { nama: 'pancing', r: 3 } },
-      dapat: { tugas: () => 'Mancing bareng Rizky', di: () => 'Rizky', letak: { Rizky: LETAK.mancing }, tiba: { r: Infinity, adegan: 'dapatIkan', kata: [] } },
+      dapat: { tugas: () => 'Mancing bareng Rizky', di: () => 'Rizky', letak: { Rizky: LETAK.dermaga }, tiba: { r: Infinity, adegan: 'dapatIkan', kata: [] } },
       benteng: {
         sampai: [17.4, 'Rizky dan Nabila sudah pulang.'], tugas: () => 'Ikuti Rizky', di: () => PLACES.benteng, letak: { Rizky: LETAK.benteng.Rizky, Nabila: LETAK.susunKelereng },
-        pandu: { siapa: 'Rizky', dari: LETAK.mancing, ke: LETAK.benteng.Rizky, kata: [[4, 'Rizky', 'Tempatnya rahasia. Eh, nggak rahasia-rahasia banget, sih.'], [0.6, 'Farel', 'Siapa aja yang tahu?'], [0.4, 'Rizky', 'Aku sama Nabila. Sekarang kamu.']] },
+        pandu: { siapa: 'Rizky', dari: LETAK.dermaga, ke: LETAK.benteng.Rizky, kata: [[4, 'Rizky', 'Tempatnya rahasia. Eh, nggak rahasia-rahasia banget, sih.'], [0.6, 'Farel', 'Siapa aja yang tahu?'], [0.4, 'Rizky', 'Aku sama Nabila. Sekarang kamu.']] },
         tiba: { r: 5, adegan: 'benteng', kata: [] },
       },
       kelereng: { sampai: [17.4, 'Rizky dan Nabila sudah pulang.'], tugas: () => 'Main kelereng di depan benteng', di: () => PLACES.kelereng, letak: { Rizky: LETAK.benteng.Rizky, Nabila: LETAK.susunKelereng }, kegiatan: { nama: 'kelereng', r: 2.6 } },
@@ -75,9 +75,9 @@ export const MISI: Record<string, Misi> = {
     },
   },
   markas: {
-    judul: 'Markas Pos Ronda', bab: 'liburan', hari: 4, buka: (s) => 'temanPertama' in s.tamat, gambar: 'permen',
+    judul: 'Markas Kebun Bambu', bab: 'liburan', hari: 4, buka: (s) => 'temanPertama' in s.tamat, gambar: 'permen',
     catatan: (s) => ({
-      ambil: 'Aku anak pos ronda sekarang. Permennya manis. Tapi tiap lihat toples Mbah, perutku nggak enak.',
+      ambil: 'Aku anak markas sekarang. Permennya manis. Tapi tiap lihat toples Mbah, perutku nggak enak.',
       bayar: 'Mereka kira aku berani nyuri. Padahal kubayar. Kenapa aku malah malu bilang yang sebenarnya?',
       tolak: 'Aku nolak. Diejek cucu kesayangan. Tapi Rangga ngelihatin aku lama banget, kayak kaget.',
     })[hasilMarkas(s) ?? 'tolak'],

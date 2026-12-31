@@ -58,7 +58,7 @@ function angka(v: unknown): number { if (typeof v !== 'number' || !Number.isFini
 const letak = (v: Letak): Letak => ({ x: angka(v.x), z: angka(v.z), yaw: angka(v.yaw) });
 const letakSepeda = (v: LetakSepeda): LetakSepeda => (v.roboh === 1 || v.roboh === -1 ? { ...letak(v), roboh: v.roboh } : letak(v));
 /** Isian yang bentuknya bukan angka, tulisan, atau ya/tidak: dibaca satu per satu. */
-const KHUSUS = new Set(['aku', 'misi', 'tamat', 'pilih', 'hariIni', 'penentuan', 'buku', 'ajar']);
+const KHUSUS = new Set(['aku', 'misi', 'tamat', 'pilih', 'hariIni', 'penentuan', 'buku', 'kabar', 'ajar']);
 const PENENTUAN = ['', 'bela', 'ikut', 'netral', 'damai'] as const;
 /** Isian yang belum ada di simpanan lama memakai nilai awal; isian yang salah jenis dianggap rusak. */
 function bacaState(d: Record<string, unknown>): GameState {
@@ -77,6 +77,8 @@ function bacaState(d: Record<string, unknown>): GameState {
   for (const [hari, kalimat] of isi(d.buku ?? {})) if (typeof kalimat === 'string') awal.buku[hari] = kalimat;
   for (const [n, kali] of isi(d.ajar ?? {})) if (typeof kali === 'number') awal.ajar[n] = angka(kali);
   if (Array.isArray(d.hariIni)) awal.hariIni = d.hariIni.filter((q) => typeof q === 'string');
+  if (Array.isArray(d.kabar)) for (const k of d.kabar) if (k && typeof k.apa === 'string' && (k.arah === 'jujur' || k.arah === 'geng') && Array.isArray(k.tahu)) awal.kabar.push({ apa: k.apa, arah: k.arah, hari: angka(k.hari), jam: angka(k.jam), saksi: k.saksi === true, tahu: k.tahu.filter((q: unknown) => typeof q === 'string') });
+  if (!('kelereng' in d) && awal.pilih['temanPertama.kelereng'] === 'menang') awal.kelereng = 3; // simpanan dari sebelum kelereng dihitung
   awal.penentuan = PENENTUAN.find((q) => q === d.penentuan) ?? '';
   // langkah yang sudah tidak ada: ulangi misinya dari awal, daripada kalengnya tidak bisa dibuka
   for (const [id, l] of isi(d.misi)) if (Object.hasOwn(MISI, id) && !(id in awal.tamat)) awal.misi[id] = typeof l === 'string' && Object.hasOwn(MISI[id].langkah, l) ? l : Object.keys(MISI[id].langkah)[0];

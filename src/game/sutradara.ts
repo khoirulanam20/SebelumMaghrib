@@ -10,7 +10,7 @@ import type { Hud } from '../ui/hud';
 import { resolveCircle } from '../world/collision';
 import { walkHeight, type P2 } from '../world/layout';
 import type { Orang } from './kegiatan/jenis';
-import { CONDONG_JORAN, DAGANGAN, LEHER_GARAM, garam, gimbot, helaiBulu, joran, petasan, sandal } from './kegiatan/benda';
+import { DAGANGAN, LEHER_GARAM, garam, gimbot, helaiBulu, petasan, sandal } from './kegiatan/benda';
 import { tangkapan, kantongBerisi } from './kegiatan/tangkap';
 import { Pemeran, bacaan, type P3, type Titik } from './pemeran';
 
@@ -30,7 +30,7 @@ export interface Isyarat {
   /** Tangan menuju titik ini, dihitung dari detik sejak isyaratnya. null = ditarik lagi. */ raih?: ((t: number) => P3) | null; raihKiri?: ((t: number) => P3) | null; /** Matanya terpejam. */ merem?: boolean;
   /** Tangan menyentuh orang ini: dua tangan di pipi, atau tangan kanan mengusap kepala. null = ditarik lagi. */ sentuh?: { siapa: string; di: 'pipi' | 'kepala' } | null; /** Terlihat atau tidak. */ tampak?: boolean;
 }
-const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, pancing: joran, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi };
+const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi };
 export type Bawaan = keyof typeof BARANG;
 interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** Tempatnya sebelum berpindah tangan. */ dari: THREE.Vector3 | null; t: number }
 /** Lama barang berpindah tangan dan masuk saku (detik). */
@@ -222,7 +222,6 @@ export class Sutradara {
       if (apa === 'bulu') b.position.y += 0.035;
       // lehernya digenggam, bungkusnya menggantung dan berayun sedikit
       if (apa === 'garam' || apa === 'gula') { b.rotation.set(Math.sin(this.umur * 2.3) * 0.07, y, Math.sin(this.umur * 1.7) * 0.09); b.position.sub(W.set(0, LEHER_GARAM, 0).applyQuaternion(b.quaternion)); }
-      if (apa === 'pancing') b.rotation.set(CONDONG_JORAN, y, 0, 'YXZ');
       if (apa === 'ikan') { const g = Math.sin(this.umur * 19) * 0.14; b.position.add(W.set(0.01, -0.03, 0.035).applyAxisAngle(ATAS, y)); b.rotation.set(-1.35 + g, y + 0.6, g, 'YXZ'); }
       if (apa === 'kantongIkan') b.rotation.set(Math.sin(this.umur * 3.1) * 0.07, y, Math.sin(this.umur * 2.3) * 0.08, 'YXZ');
       if (q.dari && q.t < PINDAH) b.position.lerp(q.dari, 1 - halus(q.t / PINDAH));
@@ -252,6 +251,8 @@ export class Sutradara {
     if (this.lepas >= 1) return; this.lepas = Math.min(1, this.lepas + dt / 1.3); const c = this.a.camera, e = halus(this.lepas);
     c.position.lerpVectors(this.lepasPos, c.position, e); Q.copy(c.quaternion); c.quaternion.copy(this.lepasQ).slerp(Q, e); c.fov = this.lepasFov + (c.fov - this.lepasFov) * e; c.updateProjectionMatrix();
   }
+  /** Hentikan adegannya tanpa melanjutkan ceritanya. */
+  batal() { if (this.aktif) { this.usai = () => {}; this.selesai(true); } }
   private selesai(dilewati: boolean) {
     if (dilewati) { this.sisaAcara(this.l.babak.length); for (const q of this.isyarat) if (q.siapa === 'Farel') this.jalankan(q, true); for (const b of this.l.babak.slice(this.i + 1)) for (const q of b.isyarat ?? []) if (q.siapa === 'Farel' && (q.ke || q.hadap)) this.jalankan(q, true); }
     this.farelSampai(); const { farel: p, hud, input } = this.a; if (this.farelHadap !== null) p.yaw = this.farelHadap; this.aktif = false; this.isyarat = []; this.aksi = []; this.acara = []; p.char.root.visible = true; this.surut = 0.7;

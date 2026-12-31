@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { AYUN, AYUNAN, LUNCUR, PEROSOTAN, lintasan, tanggaZ, tempatDuduk } from './benda';
 import { Builder, rng } from './builder';
 import * as L from './layout';
-import { bamboo, beringin, bush, kamboja, tree } from './tumbuhan';
+import { bamboo, beringin, kamboja, tree } from './tumbuhan';
 
 /**
  * Pusat desa dan tempat cerita (tahap F): balai desa, SD, TK, puskesmas, KUD, warnet, rumah Engkong, beringin, makam, kebun bambu.
@@ -302,17 +302,16 @@ export function pusat(b: Builder) {
     for (const [dx, dz, s] of [[-5.5, -1, 1], [4.5, -4.5, 2], [1, 3.6, 3]]) if (L.dalamPoligon(M, cx + dx, cz + dz)) kamboja(b, cx + dx, cz + dz, s);
   }
 
-  // --- kebun bambu: rumpun rapat dengan lapangan kecil di tengahnya (markas, Bab 3) ---
+  // --- kebun bambu: rumpun rapat dengan lapangan kecil di tengahnya untuk markas (world/tempat.ts) ---
   {
-    const K = L.KEBUN_BAMBU, cx = K.reduce((s, q) => s + q[0], 0) / K.length, cz = K.reduce((s, q) => s + q[1], 0) / K.length, r = rng(23);
+    const K = L.KEBUN_BAMBU, cx = K.reduce((s, q) => s + q[0], 0) / K.length, cz = K.reduce((s, q) => s + q[1], 0) / K.length, r = rng(23), M = L.TEMPAT.markas;
+    // depan gubuknya lapang, dan ada celah ke jalan setapak di barat
+    const diMarkas = (x: number, z: number) => { const { u, v } = L.keTapak(M, x, z); return Math.abs(u) < (v > 0 ? 5.6 : 2.9) && v > -2.6 && v < 8.4; };
     for (let x = cx - 14, i = 0; x <= cx + 14; x += 3.1) for (let z = cz - 22; z <= cz + 22; z += 3.1, i++) {
       const px = x + r() * 1.6 - 0.8, pz = z + r() * 1.6 - 0.8;
-      if (!L.dalamPoligon(K, px, pz) || Math.hypot(px - cx, pz - cz) < 4.2 || L.tepiJalan(px, pz) < 1.6 || L.keSaluran(px, pz) < 3) continue;
+      if (!L.dalamPoligon(K, px, pz) || diMarkas(px, pz) || L.tepiJalan(px, pz) < 1.6 || L.keSaluran(px, pz) < 3) continue;
       bamboo(b, px, pz, 300 + i);
     }
-    // markas: tikar, peti, dan batang bambu untuk duduk
-    b.at(cx, 0, cz, 0.4, () => { b.box(2.2, 0.03, 1.6, 0, 0.01, 0, 0xc9a84e); b.box(0.7, 0.45, 0.5, 1.5, 0, -0.9, 0x6b4226); b.box(0.74, 0.06, 0.54, 1.5, 0.45, -0.9, 0x4a3324); b.collide(0.7, 0.5, 1.5, -0.9, 0.5); b.cyl(0.09, 0.09, 2.2, -1.6, 0.09, 0.4, 0xa9bf55, 6, [Math.PI / 2, 0, 0.5]); });
-    for (let i = 0; i < 6; i++) bush(b, cx + Math.cos(i) * 5, cz + Math.sin(i) * 5, 40 + i);
   }
 
   // --- rumah jaga pintu air (Bab 7) ---

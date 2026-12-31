@@ -87,6 +87,7 @@ export class Chickens {
       g.position.set(hx + i, 0, hz); scene.add(g); this.list.push({ c, g, dir: i * 3, t: 0, hx, hz, peck: 0, jago: !i, bunyi: 3 + Math.random() * 20, kaget: 0 });
     }
   }
+  /** Letak semua ayam. */ get letak() { return this.list.map((c) => c.g.position); }
   /** Jagung di tanah: ayam di sekitarnya mendatangi dan tidak takut lagi. */
   umpan: P2 | null = null;
   update(dt: number, p: Player, t: number, jam: number) {
@@ -125,6 +126,7 @@ export class Cats {
       this.list.push({ c, g, dir: i * 2, t: 4 + i * 3, hx, hz, sit: 1, walk: 0, phase: 0, bunyi: 4, kaget: 0 });
     });
   }
+  /** Letak semua kucing. */ get letak() { return this.list.map((c) => c.g.position); }
   update(dt: number, p: Player, t: number) {
     for (const c of this.list) {
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz), scared = d < 2.6 && p.speed > 4.6; let v = 0;

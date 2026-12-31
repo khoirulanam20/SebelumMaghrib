@@ -58,7 +58,7 @@ const setor = (bayar: boolean): Lakon => ({
       : { lama: 1.6, kamera: farelDekat, isyarat: [{ siapa: 'Farel', bawa: 'permen', klip: 'beri', lihat: null }] },
     { siapa: 'Dafa', teks: 'Wah, permen susu! Bagi dua, bagi dua!', jeda: 0.2, kamera: { dari: m3(1.2, 1.15, 3.75), ke: m3(1.0, 1.1, 3.72), lihat: m3(-0.36, 0.86, 3.62), fov: 44, lama: 3.4 },
       isyarat: [{ siapa: 'Dafa', ke: DEKAT, laju: 2.6, mood: 'senang' }, { siapa: 'Farel', lihat: 'Dafa' }, { t: 0.6, siapa: 'Dafa', hadap: TAMU, klip: 'terima', sambut: { dari: 'Farel', sisi: 'R' } }, { t: 1, siapa: 'Dafa', bawa: 'permen' }, { t: 1.01, siapa: 'Farel', bawa: null, klip: null }, { t: 1.4, siapa: 'Dafa', klip: 'sorak' }] },
-    { siapa: 'Rangga', teks: 'Mantap! Mulai sekarang, kamu anak pos ronda.', jeda: 0.3, kamera: { dari: m3(-0.05, 1.15, 1.55), ke: m3(0, 1.1, 1.85), lihat: m3(0.05, 0.86, 3.85), fov: 42, lama: 4.4 },
+    { siapa: 'Rangga', teks: 'Mantap! Mulai sekarang, kamu anak markas.', jeda: 0.3, kamera: { dari: m3(-0.05, 1.15, 1.55), ke: m3(0, 1.1, 1.85), lihat: m3(0.05, 0.86, 3.85), fov: 42, lama: 4.4 },
       isyarat: [{ siapa: 'Rangga', klip: null, ke: RANGKUL, laju: 1.8, mood: 'senang' }, { t: 1, siapa: 'Rangga', hadap: TAMU, klip: 'tepuk', tepuk: 'Farel' }, { t: 1.2, siapa: 'Farel', mood: 'senang', lihat: 'Rangga' }, { siapa: 'Dafa', klip: 'pamer' }] },
     // senyum, tapi matanya ke tanah
     { lama: 2.6, kamera: { dari: m3(-0.3, 1.0, 2.55), ke: m3(-0.25, 0.98, 2.75), lihat: 'Farel', naik: -0.08, fov: 36, fovKe: 32, lama: 2.8 }, isyarat: [{ t: 0.4, siapa: 'Farel', lihat: m3(-0.2, 0.1, 3.4) }, { t: 1.2, siapa: 'Farel', mood: 'malu' }, { t: 2.2, siapa: 'Rangga', klip: null, tepuk: null }] },

@@ -12,12 +12,12 @@ const bola = LETAK.mainBola, F = di(0, 0.5);
 const JATUH = di(0.95, -1.35), AMBIL = di(0.78, -1.64), KAKI = di(-0.12, 0.16), MAJU = di(0.42, -1.5);
 const ANAK = ['Dafa', 'Anak bola', 'Anak kecil'], SEMUA = [...ANAK, 'Rizky', 'Nabila'];
 
-// markas: u ke kanan, v ke depan, dihitung dari tengah pos ronda
+// markas: u ke kanan, v ke depan, dihitung dari tengah gubuknya
 const M = TEMPAT.markas, dm = (u: number, v: number) => diTapak(M, u, v), m3 = (u: number, y: number, v: number): P3 => { const p = dm(u, v); return [p.x, walkHeight(p.x, p.z) + y, p.z]; };
 const TAMU = dm(-0.05, 4.05), RADIO = m3(-1.05, 0.78, 0.45);
 // depan rumah: a ke arah rumah, b ke samping kanannya Rangga
 const P = PLACES.panggil, arah = Math.atan2(PLACES.rumah.x - P.x, PLACES.rumah.z - P.z), dp = (a: number, b: number): P2 => ({ x: P.x + Math.sin(arah) * a - Math.cos(arah) * b, z: P.z + Math.cos(arah) * a + Math.sin(arah) * b }), p3 = (a: number, y: number, b: number): P3 => { const p = dp(a, b); return [p.x, walkHeight(p.x, p.z) + y, p.z]; };
-const BARAT = { x: P.x - 9, z: P.z - 0.1 };
+const TIMUR = { x: P.x + 9, z: P.z - 0.1 };
 
 // halte pasar: s sepanjang jalan (positif = arah datangnya angkot), v ke samping dari tepi jalan (positif = sisi halte)
 const dj = (s: number, v: number): P2 => ({ x: PLACES.halteKota.x - s, z: -1.55 - v }), naik3 = (p: P2, y: number): P3 => [p.x, walkHeight(p.x, p.z) + y, p.z], j3 = (s: number, y: number, v: number) => naik3(dj(s, v), y);
@@ -157,9 +157,9 @@ export const LAKON: Record<string, Lakon> = {
     babak: [
       { siapa: 'Rangga', teks: 'Woi, Rel! Sini!', lama: 2.3, jeda: 0.2, kamera: { dari: p3(2.5, 1.0, 0.95), ke: p3(2.1, 1.02, 0.8), lihat: 'Rangga', naik: -0.16, fov: 36, lama: 2.6 },
         isyarat: [{ t: 0.15, siapa: 'Rangga', klip: 'lambai', mood: 'senang' }] },
-      // menunjuk ke barat, lalu berjalan lebih dulu
-      { lama: 2.7, kamera: { dari: [P.x + 1.7, walkHeight(P.x, P.z) + 1.3, P.z - 1.75], ke: [P.x + 1.5, walkHeight(P.x, P.z) + 1.3, P.z - 1.3], lihat: [P.x - 3.2, walkHeight(P.x, P.z) + 0.72, P.z + 0.35], fov: 42, lama: 2.8 },
-        isyarat: [{ siapa: 'Rangga', hadap: BARAT, lihat: null }, { t: 0.2, siapa: 'Rangga', klip: 'tunjuk' }, { t: 1.2, siapa: 'Rangga', lihat: 'Farel' }, { t: 1.75, siapa: 'Rangga', klip: null, lihat: null, ke: { x: P.x - 3, z: P.z - 0.1 }, laju: 1.7 }, { t: 1.6, siapa: 'Farel', hadap: BARAT, lihat: 'Rangga' }] },
+      // menunjuk ke timur, ke arah markas, lalu berjalan lebih dulu
+      { lama: 2.7, kamera: { dari: [P.x - 1.7, walkHeight(P.x, P.z) + 1.3, P.z - 1.75], ke: [P.x - 1.5, walkHeight(P.x, P.z) + 1.3, P.z - 1.3], lihat: [P.x + 3.2, walkHeight(P.x, P.z) + 0.72, P.z + 0.35], fov: 42, lama: 2.8 },
+        isyarat: [{ siapa: 'Rangga', hadap: TIMUR, lihat: null }, { t: 0.2, siapa: 'Rangga', klip: 'tunjuk' }, { t: 1.2, siapa: 'Rangga', lihat: 'Farel' }, { t: 1.75, siapa: 'Rangga', klip: null, lihat: null, ke: { x: P.x + 3, z: P.z - 0.1 }, laju: 1.7 }, { t: 1.6, siapa: 'Farel', hadap: TIMUR, lihat: 'Rangga' }] },
     ],
   },
   tantangan: {

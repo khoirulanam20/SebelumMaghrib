@@ -6,7 +6,8 @@ import { resolveCircle } from '../world/collision';
 import type { P2 } from '../world/layout';
 import type { Orang } from './kegiatan/jenis';
 import { Pemeran, bacaan } from './pemeran';
-import { cariRute, diRute, titikRute } from './rute';
+import { cariRute, diRute, lewatKering, titikRute } from './rute';
+import type { Geser } from './sisih';
 import type { Tokoh } from './tokoh';
 
 // Seseorang yang berjalan di depan dan diikuti Farel. Tidak ada gagal: kalau Farel tertinggal, ia menunggu dan melambai.
@@ -21,11 +22,11 @@ const batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), 
 export type Pejalan = Orang & { gerak?: { pose: Pose; laju: number } };
 
 export class Pemandu {
-  readonly rute: P2[]; /** Sudah sampai di tujuan. */ sampai = false; menunggu = false;
+  readonly rute: P2[]; /** Sudah sampai di tujuan. */ sampai = false; menunggu = false; private henti = false;
   private s: number; private v = 0; private pose: Pose = 'diam'; private lambai = 0; private i = 0; private jeda: number; private t = 0; private lama = 0; /** Kalimat yang sedang diucapkan. */ private ucap = false;
-  private dia: Pemeran; private farel: Pemeran; private patuh?: boolean; private farelBicara = false;
-  constructor(readonly p: Panduan, private n: Pejalan, private a: { farel: Player; hud: Hud }) {
-    const f = a.farel.pos; this.rute = cariRute(p.dari, p.ke, (q) => resolveCircle(q, 0.35)); this.jeda = p.kata[0]?.[0] ?? 0;
+  private dia: Pemeran; private farel: Pemeran; private patuh?: boolean; private farelBicara = false; private geser: Geser = { o: 0, tunggu: 0 };
+  constructor(readonly p: Panduan, private n: Pejalan, private a: { farel: Player; hud: Hud; /** Letak badannya setelah memutari benda di jalan. */ sisih: (g: Geser, p: P2, hx: number, hz: number, dt: number, sisa: number) => P2 & { henti: boolean } }) {
+    const f = a.farel.pos; this.rute = lewatKering(cariRute(p.dari, p.ke), (q) => resolveCircle({ ...q }, 0.3)); this.jeda = p.kata[0]?.[0] ?? 0;
     // baru saja beradegan di dekat sini: lanjut dari tempatnya. Kalau permainan dibuka di tengah jalan, ia menunggu di dekat Farel. Selain itu di titik awal.
     const kini = diRute(this.rute, n), dekat = diRute(this.rute, f), jarak = Math.hypot(n.x - f.x, n.z - f.z), akhir = this.rute.length - 1;
     if (!n.pergi && kini.d < 3 && kini.s < akhir - 3 && jarak < 25) this.s = kini.s;
@@ -40,8 +41,9 @@ export class Pemandu {
     if (!this.menunggu && d > TERTINGGAL && depan > 0) { this.menunggu = true; this.lambai = 0.7; } else if (this.menunggu && d < MENYUSUL) { this.menunggu = false; this.dia.main(null); }
     const sisa = akhir - this.s; let mau = 0;
     if (bebas && !this.menunggu && !this.sampai) mau = Math.min(batas(f.speed + (DEPAN - depan) * 0.9, depan < 4 ? 1.7 : 1.1, LAJU_MAKS), 0.6 + sisa * 2);
-    this.v += batas(mau - this.v, -7 * dt, 4 * dt); this.s = Math.min(akhir, this.s + this.v * dt); if (sisa < 0.05 && !this.sampai) { this.sampai = true; this.v = 0; }
-    const q = titikRute(rute, this.s), maju = titikRute(rute, Math.min(akhir, this.s + 1.2)); n.x = q.x; n.z = q.z;
+    if (this.henti) mau = 0; this.v += batas(mau - this.v, this.henti ? -30 * dt : -7 * dt, 4 * dt); this.s = Math.min(akhir, this.s + this.v * dt); if (sisa < 0.05 && !this.sampai) { this.sampai = true; this.v = 0; }
+    const q = titikRute(rute, this.s), maju = titikRute(rute, Math.min(akhir, this.s + 1.2)), lalu = titikRute(rute, Math.max(0, this.s - 0.5)), hl = Math.hypot(maju.x - lalu.x, maju.z - lalu.z) || 1;
+    const k = this.a.sisih(this.geser, q, (maju.x - lalu.x) / hl, (maju.z - lalu.z) / hl, dt, sisa); this.henti = k.henti; n.x = k.x; n.z = k.z;
     if (this.v > 0.2 && sisa > 0.3) n.yaw = Math.atan2(maju.x - n.x, maju.z - n.z); else if (this.menunggu || this.sampai || !bebas) n.yaw = Math.atan2(f.pos.x - n.x, f.pos.z - n.z);
     this.pose = this.v < 0.2 ? 'diam' : this.v > (this.pose === 'lari' ? LARI - 0.5 : LARI) ? 'lari' : 'jalan'; n.gerak = { pose: this.pose, laju: this.v };
     if (this.menunggu && bebas && (this.lambai -= dt) < 0) { this.lambai = LAMBAI; this.dia.main('lambai'); }

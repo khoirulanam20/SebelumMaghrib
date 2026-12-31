@@ -35,7 +35,7 @@ Jaraknya garis lurus, jadi jalan kakinya sedikit lebih jauh. Yang terpanjang, da
 **Isi obrolan di jalan.** Setiap kali mengikuti atau dibonceng orang, selalu ada obrolannya, juga di misi sampingan. Isinya bukan basa-basi, tetapi membawa cerita:
 - **Petunjuk:** hal kecil yang baru masuk akal beberapa hari kemudian, seperti utang, huruf R, atau sandal beda warna.
 - **Gosip:** kata orang tentang tetangga. Boleh salah, dan pemain bisa membuktikannya sendiri.
-- **Sejarah kampung:** siapa membangun pos ronda, kenapa bentengnya di bawah beringin, dulu kalinya seperti apa.
+- **Sejarah kampung:** siapa membangun pos ronda, kenapa bentengnya di belakang rumah Mbah, dulu kalinya seperti apa.
 - **Sesuai orangnya:** Pak RT bergosip sambil menjaga nama baik, Mas Yanto selalu punya alasan, Rizky cerita tempat rahasia, Mbah bicara soal warung dan masa lalu, Rangga menguji nyali.
 - Satu atau dua kalimat tiap giliran, dengan jeda supaya suara kampung terdengar. Jalan yang jauh dibagi beberapa potong.
 - Yang penting untuk misi tidak hanya disebut di sini, karena pemain bisa melewatinya.
@@ -90,12 +90,12 @@ Kolom "Lama" adalah perkiraan, dihitung dari panjang rekaman ditambah waktu untu
 | 15 | **Benteng** | Nabila menyusun kelereng, melirik, lalu berdiri dengan tangan dilipat. Farel meraba huruf R di tiang. Rizky bangga, Nabila menatap huruf itu sedikit terlalu lama | 21 dtk |
 | 16 | **Sore bersama Rizky** | Menyambung dari hasil kelereng. Berdua duduk di depan benteng saat langit jingga. Rizky bicara tanpa menatap Farel, dan Farel menyenggol bahunya | 14 dtk |
 
-### Hari 4: Markas Pos Ronda
+### Hari 4: Markas Kebun Bambu
 
 | No | Adegan | Yang diperlihatkan | Lama |
 |---|---|---|---|
-| 17 | **Dipanggil Rangga** | Rangga bersandar di pagar, melambai, lalu menunjuk ke barat dan berjalan lebih dulu. Pemain langsung mengikutinya | 6 dtk |
-| 18 | **Markas dan tantangan** | Pos ronda dari jauh, radio berbunyi. Rangga merentangkan tangan menyambut. Dafa memamerkan petasan dan menariknya saat Farel mendekat. Rangga merendahkan suara, lalu semua diam menunggu. **Pilihan 1, 2.** Mengangguk: Dafa bersiul dan Rangga menepuk bahu. Menolak: Dafa mengejek, Rangga menatap lama dengan wajah kaget | 27 dtk + jawaban |
+| 17 | **Dipanggil Rangga** | Rangga bersandar di pagar, melambai, lalu menunjuk ke arah markas dan berjalan lebih dulu. Pemain langsung mengikutinya | 6 dtk |
+| 18 | **Markas dan tantangan** | Gubuk markas dari jauh, radio berbunyi. Rangga merentangkan tangan menyambut. Dafa memamerkan petasan dan menariknya saat Farel mendekat. Rangga merendahkan suara, lalu semua diam menunggu. **Pilihan 1, 2.** Mengangguk: Dafa bersiul dan Rangga menepuk bahu. Menolak: Dafa mengejek, Rangga menatap lama dengan wajah kaget | 27 dtk + jawaban |
 | 19 | **Permen di toples** | Wajah Farel, toples, punggung Mbah. **Pilihan 1, 2, 3.** Mengambil diam-diam tetap dimainkan dengan menahan tombol. Menyelipkan uang: tangan menaruh lima ratus di bawah toples. Batal: Mbah menoleh dan tersenyum | 10 dtk + permainan |
 | 20 | **Kembali ke markas, lalu Mbah malam harinya** | **Ambil:** Dafa berebut permen, Rangga merangkul Farel, Farel tersenyum tapi matanya ke bawah. **Bayar:** sama, tetapi Farel ragu dulu. **Menolak:** tangan kosong, diejek, Rangga menggeser duduk memberi tempat. **Malamnya:** Mbah memegang toples dan bertanya, Farel menatap jempol kakinya | 14 + 8 dtk |
 
@@ -235,7 +235,7 @@ Tiap tahap berhenti di titik yang bisa langsung kamu mainkan.
 8. **Kejadian malam, menyapa, dan obrolan kecil.** **Sudah dibuat:** kejadian malam di `src/game/lakonMalam.ts`. Kameranya dicarikan yang tidak terhalang, karena tempatnya bisa di mana saja. Mbah yang mencari dengan senter sekarang memutari bangunan. Sistem cutscene lama (`adegan.ts`) sudah dihapus.
 9. **Pemeriksaan akhir:** main hari 1 sampai 4 penuh, dengan ketiga jalan di hari 4.
 
-Tombol pengembang **J** diubah menjadi daftar adegan, supaya tiap adegan bisa ditonton langsung tanpa main dari awal.
+Tombol pengembang **J** berisi daftar misi. Tiap misi bisa dimulai dari bagian mana saja, juga di tengah cutscene. Kejadian malam ditonton dari daftar yang sama.
 
 **Pengenalan tombol.** Tidak ada daftar tombol di layar. Tombol baru dikenalkan sekali, saat pertama kali dibutuhkan, dan petunjuknya hilang begitu pemain melakukannya. Berlaku juga untuk permainan di hari berikutnya.
 

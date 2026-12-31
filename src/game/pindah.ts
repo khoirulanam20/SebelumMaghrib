@@ -1,6 +1,6 @@
 import { DESA, HOUSES, TEMPAT, diTapak, inGutter, walkHeight, type P2 } from '../world/layout';
 import { dekatDi } from '../world/jalur.ts';
-import { cariRute, sama } from './rute';
+import { cariRute, lewatKering, sama } from './rute';
 import type { Tempat, Tokoh } from './tokoh';
 
 // Tokoh yang berganti tempat benar-benar berjalan ke sana lewat jalan kampung. Tanpa Three.js.
@@ -37,8 +37,8 @@ export function rutePindah(a: P2, b: P2, geser: (p: P2) => unknown): P2[] {
   const p = da ? CELAH[1] : a, q = db ? CELAH[1] : b, l = jarak(p, q), garis = sama([p, q]).map((t) => ({ ...t }));
   const lega = l < 30 && garis.every((t, i) => { if (!i || i === garis.length - 1) return true; const g = { ...t }; geser(g); return jarak(g, t) < 0.05 && !inGutter(t.x, t.z); });
   if (!lega && l < 9) for (const t of garis.slice(1, -1)) geser(t);
-  const tengah = lega || l < 9 ? garis : cariRute(p, q, geser);
-  const r = sama([...(da ? [a, CELAH[0]] : []), ...tengah, ...(db ? [CELAH[0], b] : [])]).map((t) => ({ ...t })); r[r.length - 1] = { x: b.x, z: b.z }; return lewatJembatan(r);
+  const tengah = lega || l < 9 ? garis : cariRute(p, q);
+  const r = sama([...(da ? [a, CELAH[0]] : []), ...tengah, ...(db ? [CELAH[0], b] : [])]).map((t) => ({ ...t })); r[r.length - 1] = { x: b.x, z: b.z }; return lewatKering(lewatJembatan(r), (t) => { const g = { ...t }; geser(g); return jarak(g, t) > 0.02; });
 }
 /** Sedang di badan jalan raya, bukan di tepinya. `s` = letaknya di sepanjang jalan. */
 export function diJalanRaya(p: P2) { const d = dekatDi(DESA, p.x, p.z); return { s: d.s, di: d.jarak < DESA.lebar / 2 - 0.7 }; }

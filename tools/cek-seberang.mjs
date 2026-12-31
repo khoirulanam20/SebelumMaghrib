@@ -1,5 +1,5 @@
 // Menguji sopir terhadap penyeberang tanpa membuka game. Pakai: npm run cek-seberang
-import { Sopir, SABAR } from '../src/actors/sopir.ts';
+import { Sopir, SABAR, sekitar, ujungJalan } from '../src/actors/sopir.ts';
 
 const DT = 1 / 40, LAJUR = -1.4, salah = [], uji = (nama, ok, isi) => { console.log(`  ${ok ? 'ok   ' : 'SALAH'} ${nama.padEnd(52)} ${isi}`); if (!ok) salah.push(nama); };
 const acak = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
@@ -35,6 +35,25 @@ for (const jenis of Object.keys(JENIS)) {
   const trotoar = jalan(jenis, -30, { s: 0, x: -3.3 }, () => {}, 12); uji('berdiri di tepi jalan: lewat saja', trotoar.berat === 0 && trotoar.u > 40, `sampai ${trotoar.u.toFixed(0)} m`);
   const seiring = jalan(jenis, -20, { s: 0, x: LAJUR }, (_t, q) => { q.vs = 5; }, 15, { naik: true }); uji('sepeda searah di depannya: mengikuti', seiring.berat === 0, AKIBAT[seiring.berat]);
   const adu = jalan(jenis, 0, { s: 30, x: LAJUR }, (_t, q) => { q.vs = -10; }, 6, { naik: true }); uji('sepeda melawan arus kencang: jatuh atau terluka', adu.berat >= 2, `${AKIBAT[adu.berat]} ${adu.laju.toFixed(1)} m/detik`);
+}
+// lalu lintas ramai: sembilan kendaraan seperti di game, dari yang sudah renggang maupun yang sengaja ditumpuk
+function ramai(lama, { tumpuk = false, orang = null } = {}) {
+  const L = 420, isi = [['angkot', 30, 1], ['motor', 80, 1], ['mobil', 180, 1], ['angkot', 300, 1], ['motor', 380, 1], ['motor', 110, -1], ['angkot', 220, -1], ['mobil', 320, -1], ['motor', 390, -1]];
+  const C = isi.map(([j, u, dir], i) => ({ j, dir, u: tumpuk ? 200 + (i % 3) : u, antre: null, sopir: new Sopir(...JENIS[j].slice(0, 4)) })); let tindih = 0, lewat = 0, macet = 0, putaran = 0;
+  for (let t = 0; t < lama; t += DT) {
+    const f = orang?.(t); let gerak = false;
+    for (const c of C) {
+      if (ujungJalan(c, C, L, acak)) putaran++; if (c.antre !== null) continue; const [, , , max, gas] = JENIS[c.j], { muka, lega } = sekitar(c, C), x = -c.dir * 1.4, dulu = c.sopir.lewat;
+      c.sopir.maju(DT, { farel: f ? { depan: (f.u - c.u) * c.dir, samping: f.x, maju: 0, geser: 0, lingkar: [[0, 0, 0.3]], naik: false } : null, lajur: x, max, gas, zebra: null, pelan: false, muka, lega }); c.u += c.sopir.v * c.dir * DT; if (c.sopir.v > 0.3) gerak = true; if (c.sopir.lewat && !dulu) lewat++;
+    }
+    macet = gerak ? 0 : macet + DT; if (macet > 40) return { tindih, lewat, macet, putaran };
+    if (t > (tumpuk ? 12 : 0)) C.forEach((a, i) => C.slice(i + 1).forEach((b) => { if (a.antre !== null || b.antre !== null) return; const y = (c) => c.dir * (c.sopir.geser - 1.4); if (Math.abs(a.u - b.u) < a.sopir.P + b.sopir.P && Math.abs(y(a) - y(b)) < a.sopir.L + b.sopir.L) tindih += DT; }));
+  }
+  return { tindih, lewat, macet: 0, putaran };
+}
+console.log('\nlalu lintas');
+for (const [nama, lama, k] of [['30 menit tanpa gangguan', 1800, {}], ['berawal bertumpuk: terurai dalam 12 detik', 600, { tumpuk: true }], ['ada yang berdiri di lajur, 30 menit', 1800, { orang: (t) => (t % 90 < 60 ? { u: 150 + (Math.floor(t / 90) % 5) * 30, x: Math.floor(t / 90) % 2 ? 1.4 : -1.4 } : null) }]]) {
+  const h = ramai(lama, k); uji(nama, h.tindih === 0 && !h.macet && h.putaran > 5, `bertumpuk ${h.tindih.toFixed(1)} detik, memutar ${h.lewat} kali, ${h.putaran} kali sampai ujung${h.macet ? ', MACET' : ''}`);
 }
 // menyeberang sembarangan, sekadar gambaran
 let n = [0, 0, 0, 0]; for (let i = 0; i < 300; i++) { const v = i % 2 ? 1.7 : 6.2; n[jalan('mobil', -acak() * 30, { s: 0, x: 3.4 }, (_t, q) => { q.vx = q.x > -3.4 ? -v : 0; }, 8).berat]++; }

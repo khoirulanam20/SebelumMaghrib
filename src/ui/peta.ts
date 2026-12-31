@@ -1,4 +1,4 @@
-import { BUDI, DESA, FIELD, HALTE, MELATI, PASAR, PLACES, PUSAT, TEMPAT, TERRAIN, padaJalan, riverX, type P2 } from '../world/layout';
+import { BUDI, DERMAGA, DESA, FIELD, HALTE, MELATI, PASAR, PLACES, PUSAT, TEMPAT, TERRAIN, padaJalan, riverX, type P2, type Tapak } from '../world/layout';
 import type { Jalur } from '../world/jalur';
 import { setelan } from '../core/setelan';
 
@@ -6,15 +6,22 @@ import { setelan } from '../core/setelan';
 export interface DataPeta {
   dasar: HTMLCanvasElement; tugas: string;
   pemain: P2 & { yaw: number }; tujuan: P2 | null; sepeda: P2 | null; penanda: P2 | null;
+  /** Misi yang sudah tamat, untuk tempat yang baru muncul sesudahnya. */ tamat: Record<string, unknown>;
 }
 type G = CanvasRenderingContext2D;
 const TINTA = '#35231f', KUNING = '#f7c93e', BIRU = '#2466ab', MERAH = '#d9382e';
 
 /** Nama tempat, yang penting lebih dulu: kalau tulisannya bertabrakan, yang belakangan disembunyikan. */
-const NAMA: [string, P2][] = [
-  ['Rumah Mbah', BUDI], ['Warung Mbah', TEMPAT.warung], ['Lapangan', FIELD], ['Pasar Sukamaju', PASAR], ['Balai desa', PUSAT.balai], ['Musala', TEMPAT.musala], ['SD Negeri', PUSAT.sd], ['Warnet', PUSAT.warnet],
-  ['Rental PS', TEMPAT.rental], ['Pos ronda', TEMPAT.pos], ['Benteng', TEMPAT.benteng], ['Halte', HALTE], ['Puskesmas', PUSAT.puskesmas], ['TK Melati', PUSAT.tk], ['KUD', PUSAT.kud], ['Rumah Engkong', PUSAT.engkong], ['Halte pasar', PLACES.halteKota],
+const NAMA: [string, P2, misi?: string][] = [
+  ['Rumah Mbah', BUDI], ['Warung Mbah', TEMPAT.warung, 'pagiMbah'], ['Lapangan', FIELD, 'anakKota'], ['Pasar Sukamaju', PASAR], ['Balai desa', PUSAT.balai, 'turunBus'], ['Markas', TEMPAT.markas, 'markas'], ['Benteng', TEMPAT.benteng, 'temanPertama'], ['Tempat mancing', DERMAGA.lantai, 'temanPertama'], ['Musala', TEMPAT.musala], ['SD Negeri', PUSAT.sd], ['Warnet', PUSAT.warnet],
+  ['Rental PS', TEMPAT.rental], ['Pos ronda', TEMPAT.pos, 'turunBus'], ['Halte', HALTE], ['Puskesmas', PUSAT.puskesmas], ['TK Melati', PUSAT.tk], ['KUD', PUSAT.kud], ['Rumah Engkong', PUSAT.engkong], ['Halte pasar', PLACES.halteKota],
 ];
+/** Bangunan yang baru tergambar di peta sesudah misinya tamat: [tapak, warna, misi]. Sebelum itu tempatnya sudah ada di dunia, hanya belum ada di peta. */
+const BANGUNAN: [Pick<Tapak, 'x' | 'z' | 'w' | 'd' | 'rot'>, string, string][] = [[TEMPAT.warung, '#f7c93e', 'pagiMbah'], [TEMPAT.pos, '#8a6a4a', 'turunBus'], [TEMPAT.markas, '#8a6a4a', 'markas'], [TEMPAT.benteng, '#b5762f', 'temanPertama'], [{ ...DERMAGA.lantai, rot: 0 }, '#b5762f', 'temanPertama'], [{ ...DERMAGA.jalan, rot: 0 }, '#b5762f', 'temanPertama']];
+/** Menggambar bangunan yang sudah terbuka. `g` memakai satuan meter dunia. */
+export function bangunanTerbuka(g: G, tamat: Record<string, unknown>) {
+  for (const [t, warna, misi] of BANGUNAN) if (misi in tamat) { g.save(); g.translate(t.x, t.z); g.rotate(-t.rot); g.fillStyle = warna; g.fillRect(-t.w / 2, -t.d / 2, t.w, t.d); g.restore(); }
+}
 const tengah = (j: Jalur, t: number): [P2, number] => { const a = padaJalan(j, j.panjang * t - 2), b = padaJalan(j, j.panjang * t + 2), r = Math.atan2(b.z - a.z, b.x - a.x); return [padaJalan(j, j.panjang * t), Math.abs(r) > Math.PI / 2 ? r + Math.PI : r]; };
 /** Nama jalan dan kali ditulis miring mengikuti arahnya. */
 const ALUR: [string, P2, number][] = [['Gang Melati', ...tengah(MELATI, 0.5)], ['Jalan Desa', ...tengah(DESA, 0.3)], ['Kali', { x: riverX(-70), z: -70 }, Math.PI / 2]];
@@ -86,13 +93,14 @@ export class Peta {
     const r = this.kanvas.width / w; g.setTransform(r, 0, 0, r, 0, 0);
     g.fillStyle = '#20304e'; g.fillRect(0, 0, w, h);
     g.imageSmoothingQuality = 'high'; g.drawImage(d.dasar, this.px({ x: TERRAIN.minX, z: 0 }), this.py({ x: 0, z: TERRAIN.minZ }), W * this.k, H * this.k);
+    g.save(); g.translate(this.px({ x: 0, z: 0 }), this.py({ x: 0, z: 0 })); g.scale(this.k, this.k); bangunanTerbuka(g, d.tamat); g.restore();
 
     const teks = setelan.teks, isi: number[][] = []; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     const muat = (x: number, y: number, l: number, t: number) => { const b = [x - l / 2, y - t / 2, x + l / 2, y + t / 2]; if (isi.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return false; isi.push(b); return true; };
     const tulis = (t: string, x: number, y: number, warna: string, tepi: string) => { g.lineWidth = 4; g.strokeStyle = tepi; g.strokeText(t, x, y); g.fillStyle = warna; g.fillText(t, x, y); };
     const u = 15 * teks; g.font = `800 ${u}px "Baloo 2"`;
     for (const p of [d.pemain, d.tujuan, d.penanda]) if (p) isi.push([this.px(p) - 9, this.py(p) - 9, this.px(p) + 9, this.py(p) + 9]);
-    const nama: [string, P2][] = d.sepeda ? [...NAMA, ['Sepeda', d.sepeda]] : NAMA;
+    const nama: [string, P2][] = NAMA.filter(([, , misi]) => !misi || misi in d.tamat).map(([t, p]) => [t, p]); if (d.sepeda) nama.push(['Sepeda', d.sepeda]);
     for (const [, p] of nama) isi.push([this.px(p) - 5, this.py(p) - 5, this.px(p) + 5, this.py(p) + 5]);
     for (const [t, p] of nama) {
       const x = this.px(p), y = this.py(p), l = g.measureText(t).width + 8;

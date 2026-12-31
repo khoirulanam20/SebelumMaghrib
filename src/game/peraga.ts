@@ -31,7 +31,7 @@ export class Senter {
 
 /** Toples permen di meja warung. Isinya berkurang kalau Farel mengambilnya. */
 export class Toples {
-  private permen: THREE.InstancedMesh; private kertas: THREE.Group; private tutup: THREE.Group;
+  private permen: THREE.InstancedMesh; private kertas: THREE.Group;
   constructor(scene: THREE.Scene) {
     const W = TEMPAT.warung, g = new THREE.Group(), q = diTapak(W, LETAK_TOPLES[0], LETAK_TOPLES[2]); g.position.set(q.x, LETAK_TOPLES[1], q.z); g.rotation.y = W.rot; scene.add(g);
     const kaca = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.27, 20, 1, true).translate(0, 0.135, 0), new THREE.MeshPhysicalMaterial({ color: 0xdff2f4, transparent: true, opacity: 0.28, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false }));
@@ -44,9 +44,8 @@ export class Toples {
       const m = new THREE.Group(); m.add(rakit([[kotak(lebar, tinggi, 0.012), 0x8a6844]]), new THREE.Mesh(new THREE.PlaneGeometry(lebar * 0.96, tinggi * 0.92).translate(0, 0, 0.0075), soft({ map: x }))); return m;
     };
     this.kertas = papan(['PERMEN', 'TINGGAL DIKIT'], 0.3, 0.17, '#fbf3dc'); this.kertas.position.set(-0.34, 0.09, 0.1); this.kertas.rotation.x = -0.2; g.add(this.kertas);
-    this.tutup = papan(['TUTUP'], 0.72, 0.28, '#f3e4c0'); const d = diTapak(W, 0, 2.62); this.tutup.position.set(d.x, 1.62, d.z); this.tutup.rotation.y = W.rot; scene.add(this.tutup);
   }
-  update(sedikit: boolean, tutup: boolean) { this.permen.count = sedikit ? 9 : 90; this.kertas.visible = sedikit; this.tutup.visible = tutup; }
+  update(sedikit: boolean) { this.permen.count = sedikit ? 9 : 90; this.kertas.visible = sedikit; }
 }
 /** Buku utang Mbah: terbuka di meja, ditutup, lalu diselipkan di bawah kaleng kerupuk dengan ujung yang masih kelihatan. */
 export class BukuUtang {
