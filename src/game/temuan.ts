@@ -6,7 +6,7 @@ import { mainkan, sfx } from '../core/audio';
 import { layar, tulisanTombol } from '../core/setelan';
 import type { Hud } from '../ui/hud';
 import { DERMAGA, type P2 } from '../world/layout';
-import { belSetang, ikanBesar, jinjing, joranRizky, pikulFarel, tongkat } from './bendaSampingan';
+import { belSetang, dibonceng, ikanBesar, jinjing, joranRizky, peluk, pikulFarel, tongkat } from './bendaSampingan';
 import type { TitikBantuan } from './bantuan';
 import type { Npc } from './game';
 import { serah } from './kegiatan/siMbah';
@@ -33,12 +33,13 @@ const jarak = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z), LIHAT = 7, /**
 export class TemuanDunia {
   readonly karso: MbahKarso; private aksi: (TitikBantuan | null)[] = Array(8).fill(null); private t = 0; private hari = -1; private lihatT = 0; private umur = 0;
   /** Joran yang dibawa Rizky selama berjalan atau menunggu. */ private bawaan = [joranRizky(), joranRizky()]; private banyak = 0; private serahU = 1; private dariP = new THREE.Vector3(); private dariQ = new THREE.Quaternion(); private jorFarel = joranRizky(); private rak = joranRizky();
-  private ikan = ikanBesar(); private ikanMbah = 0; private ikanP = new THREE.Vector3(); private ikanQ = new THREE.Quaternion(); private belTerpasang = false; private V = new THREE.Vector3(); private Q = new THREE.Quaternion();
+  private ikan = ikanBesar(); /** Ikannya sedang di boncengan sepeda, dan sudah sejauh mana berpindahnya. */ private dibonceng = false; private bonceng = 1; private ikanMbah = 0; private ikanP = new THREE.Vector3(); private ikanQ = new THREE.Quaternion(); private belTerpasang = false; private V = new THREE.Vector3(); private Q = new THREE.Quaternion();
   constructor(private d: TuanTemuan) {
     const a = (i: number) => this.aksi[i]; for (let i = 0; i < this.aksi.length; i++) d.titik({ use: () => a(i)?.use(), get x() { return a(i)?.x ?? 1e6; }, get z() { return a(i)?.z ?? 1e6; }, get r() { return a(i)?.r ?? 1; }, label: () => a(i)?.label() ?? null });
     this.karso = new MbahKarso({ scene: d.scene, s: d.s, farel: d.player, tambah: d.tambah, pintu: d.pintu, terlihat: d.terlihat, sibuk: (n) => d.punya(NAMA_KARSO) || d.sapaan.punya(n) }); d.sorot(NAMA_KARSO, this.karso.n);
     this.rak.name = 'joran Rizky'; this.rak.position.set(RAK_JORAN.x, DERMAGA.h, RAK_JORAN.z); this.rak.rotation.z = 0.1; for (const m of [...this.bawaan, this.jorFarel, this.rak, this.ikan]) { m.visible = false; m.frustumCulled = false; d.scene.add(m); } this.rak.frustumCulled = true;
   }
+  /** Si Mbah masih di pelukan Farel. */ get membawaIkan() { return sedang(this.d.s, 'mancingRizky', 'pulang') && !bertanda(this.d.s, 'ikanDiMbah'); }
   /** Orang yang menawarkannya, kalau sedang ada di tempatnya. */
   private penawar(t: Temuan): Npc | null { const n = this.d.orang(t.siapa), q = tempatTemuan(this.d.s, t); return !n || n.pergi || n.jalan || n.ke || n.c.sedangJatuh || jarak(n, q) > 0.6 || (t.id === 'mancingRizky' && this.banyak < 2) || (t.id === 'barangHilang' && !this.karso.diMeja) ? null : n; }
   /** Semua langsung menurut jam dan ceritanya: sesudah memuat, tidur, atau layar gelap. */
@@ -69,8 +70,8 @@ export class TemuanDunia {
   private titikKarso(i: number): number {
     const { s, sapaan, player: p } = this.d, k = this.karso, n = k.n; if (!k.diTeras) return i;
     if ('barangHilang' in s.misi) {
-      if (!k.diMeja || p.riding) return i; if (!sapaan.punya(n)) for (const [nama, q] of Object.entries(PERIKSA)) { if (bertanda(s, `lihat:${nama}`)) continue; this.aksi[i++] = { ...q.di, r: 0.85, label: () => q.label, use: () => this.periksaBenda(nama, n) }; }
-      this.aksi[i++] = { x: n.x, z: n.z, r: 2.6, label: () => 'Bicara sama Mbah Karso', use: () => this.d.putar('kacamataKetemu', (jawab) => this.ketemu(jawab), OPSI_KACAMATA) }; return i;
+      if (!k.diMeja || p.riding) return i; if (!sapaan.punya(n)) for (const [nama, q] of Object.entries(PERIKSA)) { if (bertanda(s, `lihat:${nama}`) || jarak(q.di, p.pos) > 0.68) continue; /* dari agak jauh yang muncul bicara dengannya */ this.aksi[i++] = { ...q.di, r: 1.35, label: () => q.label, use: () => this.periksaBenda(nama, n) }; }
+      this.aksi[i++] = { x: n.x, z: n.z, r: 2.3, label: () => 'Bicara sama Mbah Karso', use: () => this.d.putar('kacamataKetemu', (jawab) => this.ketemu(jawab), OPSI_KACAMATA) }; return i;
     }
     if (this.aksi.some((a) => a && a.x === n.x && a.z === n.z)) return i;
     this.aksi[i++] = { x: n.x, z: n.z, r: 2.4, label: () => (sapaan.punya(n) ? null : labelSapa(s, NAMA_KARSO)), use: () => { sapaan.mulai({ [NAMA_KARSO]: n }, [sapaan.pilih(NAMA_KARSO, s.day, ['Kamu anaknya siapa, ya? Oh iya, cucunya Mbah.'])], !p.riding); kenalan(s, NAMA_KARSO); } }; return i;
@@ -80,7 +81,7 @@ export class TemuanDunia {
     sapaan.mulai({ [NAMA_KARSO]: n }, [...(tanya ? [{ siapa: 'Farel', teks: 'Terakhir dipakai buat apa, Mbah?' }] : []), { siapa: NAMA_KARSO, teks: PERIKSA[nama].kata, klip: nama === 'catur' ? 'garuk' : undefined }], false);
   }
   private ketemu(jawab?: string) {
-    const { s } = this.d; if (jawab !== 'tunjuk' && jawab !== 'meja') return; s.pilih['barangHilang.cari'] = jawab; geser(s, 3); tandai(s, 'belKuno'); this.karso.dudukkan(); this.karso.kacamata('mata'); this.karso.bukaLaci(false); this.d.periksa(); this.t = 0;
+    const { s } = this.d; if (jawab !== 'tunjuk' && jawab !== 'meja') return; s.pilih['barangHilang.cari'] = jawab; geser(s, 3); tandai(s, 'belKuno'); this.karso.dudukkan(); this.karso.kacamata('mata'); this.karso.bukaLaci(false); this.d.periksa(); this.t = 0; if (!this.d.player.adaMilik) this.d.hud.toast('Bel kunonya kamu simpan dulu. Nanti dipasang kalau sudah punya sepeda.', 5);
   }
 
   // ---------- kejadian selama adegan ----------
@@ -109,11 +110,14 @@ export class TemuanDunia {
     const { s, player: p } = this.d; if (luar) this.karso.akhir(dt); serah.akhir?.(dt);
     const n = this.d.orang('Rizky'), r = n?.c.root, ada = luar && !!n && !n.pergi && !!r?.visible && r.position.distanceToSquared(p.pos) < 3000;
     if (ada && this.banyak) { const jalan = !!n!.jalan || !!n!.ke || !!(n as { gerak?: unknown }).gerak; this.V.set(0.27, (jalan ? 0.66 : 0.6) * r!.scale.x, 0.2).applyAxisAngle(ATAS, r!.rotation.y).add(r!.position); n!.c.raih('L', this.V, 1); }
-    this.bawaan.forEach((m, i) => { m.visible = ada && i < this.banyak; if (m.visible) tongkat(m, n!.c, 'L', 0.58, i * 0.045); });
+    this.bawaan.forEach((m, i) => { m.visible = ada && i < this.banyak; if (m.visible) tongkat(m, n!.c, 'L', 0.58, i * 0.13); });
     this.jorFarel.visible = serah.joran; if (serah.joran) { pikulFarel(this.jorFarel, p.char, p.char.root.rotation.y); if (this.serahU < 1) { this.serahU = Math.min(1, this.serahU + dt / 0.45); const k = this.serahU * this.serahU * (3 - 2 * this.serahU), m = this.jorFarel; m.position.lerpVectors(this.dariP, this.V.copy(m.position), k); m.quaternion.slerpQuaternions(this.dariQ, this.Q.copy(m.quaternion), k); } }
     if (!serah.dipakai) this.rak.visible = !serah.joran && (bertanda(s, 'joranRizky') || bertanda(s, 'joranTitip'));
-    const bawa = sedang(s, 'mancingRizky', 'pulang') && !bertanda(s, 'ikanDiMbah'), m = this.d.orang('Mbah');
-    if (this.ikanMbah > 0 && (!m || m.pergi || !this.d.terlihat(m) || jarak(m, p.pos) > 30 || !luar)) this.ikanMbah = 0; this.ikan.visible = bawa || this.ikanMbah > 0; if (bawa) jinjing(this.ikan, p.char, this.umur);
+    const bawa = this.membawaIkan, m = this.d.orang('Mbah');
+    if (this.ikanMbah > 0 && (!m || m.pergi || !this.d.terlihat(m) || jarak(m, p.pos) > 30 || !luar)) this.ikanMbah = 0; this.ikan.visible = bawa || this.ikanMbah > 0; if (bawa) {
+      if (p.riding !== this.dibonceng) { this.dibonceng = p.riding; this.bonceng = 0; this.ikanP.copy(this.ikan.position); this.ikanQ.copy(this.ikan.quaternion); } p.riding ? dibonceng(this.ikan, p.bike.root) : peluk(this.ikan, p.char, this.umur);
+      if ((this.bonceng = Math.min(1, this.bonceng + dt / 0.45)) < 1 && this.ikanP.distanceToSquared(this.ikan.position) < 9) { const k = this.bonceng * this.bonceng * (3 - 2 * this.bonceng); this.ikan.position.lerpVectors(this.ikanP, this.V.copy(this.ikan.position), k); this.ikan.quaternion.slerpQuaternions(this.ikanQ, this.Q.copy(this.ikan.quaternion), k); }
+    }
     else if (this.ikanMbah > 0 && m) { this.ikanMbah = Math.min(1, this.ikanMbah + dt / 0.5); jinjing(this.ikan, m.c, this.umur, 'R'); const k = this.ikanMbah * this.ikanMbah * (3 - 2 * this.ikanMbah); this.ikan.position.lerpVectors(this.ikanP, this.V.copy(this.ikan.position), k); this.ikan.quaternion.slerpQuaternions(this.ikanQ, this.Q.copy(this.ikan.quaternion), k); }
   }
 }

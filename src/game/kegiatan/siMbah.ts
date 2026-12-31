@@ -4,7 +4,7 @@ import type { Mood } from '../../actors/wardrobe';
 import { mainkan, sfx, suaraDialog } from '../../core/audio';
 import { layar, tulisanTombol as T } from '../../core/setelan';
 import { DERMAGA, walkHeight, type P2 } from '../../world/layout';
-import { bayanganBesar, ikanBesar, jinjing, pikulFarel, riakBesar, tongkat } from '../bendaSampingan';
+import { bayanganBesar, ikanBesar, peluk, pikulFarel, riakBesar, tongkat } from '../bendaSampingan';
 import { DARATAN, siMbahDiDermaga, type AksiSiMbah } from '../lakonSampingan';
 import { turunDuduk } from '../mainan';
 import { AIR, HADAP_KALI, Pancing } from '../mancing';
@@ -80,7 +80,7 @@ export const siMbah: Buat = (d, usai) => {
     const j = alat.joran, r = riz(); pindahJ = Math.min(1, pindahJ + dt / 0.4); ikanT += dt; if (fase !== 'adegan' && fase !== 'simpan' && fase !== 'taruh') return;
     if (fase === 'adegan') {
       alat.tampak(true, false); alat.lengkung(0);
-      if (jorankuDi === 'lantai') alat.taruh(DARATAN.joranku.x, DARATAN.joranku.z); else if (jorankuDi === 'rizky' && r) { if (joranDia.visible) tongkat(j, r.c, 'R', 0.55, 0.02); else { r.c.genggam('R'); r.c.telapakTangan('R', j.position); j.rotation.set(0.16, r.c.root.rotation.y, 0, 'YXZ'); } } else if (jorankuDi === 'farel') { c.genggam('R'); c.telapakTangan('R', j.position); j.rotation.set(0.16, c.root.rotation.y, 0, 'YXZ'); }
+      if (jorankuDi === 'lantai') alat.taruh(DARATAN.joranku.x, DARATAN.joranku.z); else if (jorankuDi === 'rizky' && r) { if (joranDia.visible) tongkat(j, r.c, 'R', 0.55, 0.02); else { r.c.genggam('R'); r.c.telapakTangan('R', j.position); j.rotation.set(0.12, r.c.root.rotation.y, 0.3, 'YXZ'); } } else if (jorankuDi === 'farel') { c.genggam('R'); c.telapakTangan('R', j.position); j.rotation.set(0.14, c.root.rotation.y, 0.18, 'YXZ'); }
       if (pindahJ < 1) { const k = halus(pindahJ); j.position.lerpVectors(jP, V.copy(j.position), k); j.quaternion.slerpQuaternions(jQ, Qt.copy(j.quaternion), k); }
       if (joranDia.visible && r) { diaU = Math.min(1, diaU + dt / 0.4); tongkat(joranDia, r.c, 'L', 0.55, 0); if (diaU < 1) { const k = halus(diaU); joranDia.position.lerpVectors(jP2, V.copy(joranDia.position), k); joranDia.quaternion.slerpQuaternions(jQ2, Qt.copy(joranDia.quaternion), k); } }
     }
@@ -89,14 +89,14 @@ export const siMbah: Buat = (d, usai) => {
     } else if (ikanDi === 'keAir') { // didorong ke tepi, masuk ke air, lalu berenang menjauh
       const a = halus(ikanT / 0.95), b = jepit((ikanT - 0.95) / 0.4), e = jepit((ikanT - 1.35) / 1.9); ikan.position.set(ikanP.x + a * 0.8 + b * 0.35 + e * 3.4, H + 0.1 - b * b * (H - AIR + 0.22) - e * 0.4, ikanP.z + Math.sin(e * 7) * 0.12 * (1 - e)); Qt.setFromEuler(E.set(b * (1 - e) * 0.4, Math.PI / 2, 0, 'YXZ')); ikan.quaternion.slerpQuaternions(ikanQ, Qt, halus(a * 0.35 + b * 0.65)); if (b > 0) ikan.rotation.y += Math.sin(ikanT * 12) * 0.12;
       if (ikanT >= 1.2 && ikanT - dt < 1.2) { sfx.splash(); const q = cincin[0]; q.visible = true; q.userData.t = 0; q.position.set(ikanP.x + 1.1, AIR + 0.03, ikanP.z); } ikan.visible = e < 0.75;
-    } else if (ikanDi === 'jinjing') { jinjing(ikan, c, umur); const k = halus(ikanT / 0.4); if (k < 1) { ikan.position.lerpVectors(ikanP, V.copy(ikan.position), k); ikan.quaternion.slerpQuaternions(ikanQ, Qt.copy(ikan.quaternion), k); } }
+    } else if (ikanDi === 'jinjing') { peluk(ikan, c, umur); const k = halus(ikanT / 0.4); if (k < 1) { ikan.position.lerpVectors(ikanP, V.copy(ikan.position), k); ikan.quaternion.slerpQuaternions(ikanQ, Qt.copy(ikan.quaternion), k); } }
   };
   serah.akhir = benda;
   /** Ikannya sudah di dermaga: sisanya cutscene, lalu pilihannya. */
   const adegan = () => {
     p.kendali = null; p.terpaku = false; p.pos.set(px, H, S.z); c.root.rotation.set(0, p.yaw, 0); p.sync(0); pindah('adegan'); jorankuDi = 'lantai'; pindahJ = 0; jP.copy(alat.joran.position); jQ.copy(alat.joran.quaternion); h.gumam(null); aku.main(null); dia?.main(null);
     d.lakon(siMbahDiDermaga(ikan.position, pasang), (jawab) => {
-      beres = true; const r = riz(); if (jawab === 'bawa') { if (r) r.patuh = false; tandai(d.s, 'bawaSiMbah'); hapusTanda(d.s, 'joranTitip'); if (teman.tergeletak) teman.angkat(); return usai('bawa'); }
+      beres = true; if (jawab === 'bawa') { pegangRizky(false); tandai(d.s, 'bawaSiMbah'); hapusTanda(d.s, 'joranTitip'); if (teman.tergeletak) teman.angkat(); return usai('bawa'); }
       if (ikanDi === 'dermaga') ikan.visible = false; else if (ikanT < 1.4) ikanT = 1.4; teman.berdiri = false; pegangRizky(false); pegang = true; pindah('simpan'); jalan(DERMAGA.ambil, () => pindah('taruh', 0.8));
     }, OPSI_SIMBAH);
   };
@@ -146,7 +146,7 @@ export const siMbah: Buat = (d, usai) => {
         case 'cebur': {
           h.prompt(null); if (t - dt < 0.35 && t >= 0.35) kata('Awas, Rel! Kupegangin bajumu!'); const a = halus(t / 0.6), b = halus((t - 2.3) / 0.75); px = S.x + 0.08 * a - 0.78 * b; condong = 0.44 * a * (1 - b) - 0.16 * b * (1 - halus((t - 2.8) / 0.4)) + (a >= 1 && b <= 0 ? Math.sin(t * 9) * 0.035 : 0);
           pelampung.position.set(S.x + 0.95 + Math.sin(t * 7) * 0.12, AIR - 0.18, S.z + Math.sin(t * 5) * 0.25); if (Math.floor(t * 2.4) !== Math.floor((t - dt) * 2.4) && t < 2.4) { alat.denyut = 1; mainkan('plung', { vol: 0.6, laju: 0.7 }); }
-          if (r) { const gx = px - 0.62, gz = S.z + 0.16, l = Math.hypot(gx - r.x, gz - r.z), k = Math.min(l, dt * 3.2); if (l > 0.01) { r.x += ((gx - r.x) / l) * k; r.z += ((gz - r.z) / l) * k; } r.yaw = l > 0.5 ? Math.atan2(gx - r.x, gz - r.z) : HADAP_KALI - 0.12; (r as { gerak?: unknown }).gerak = l > 0.08 ? { pose: 'jalan', laju: 2.6 } : undefined; }
+          if (r) { const gx = px - 0.68, gz = S.z + 0.16, l = Math.hypot(gx - r.x, gz - r.z), k = Math.min(l, dt * 3.6); if (l > 0.01) { r.x += ((gx - r.x) / l) * k; r.z += ((gz - r.z) / l) * k; } r.yaw = l > 0.5 ? Math.atan2(gx - r.x, gz - r.z) : HADAP_KALI - 0.12; (r as { gerak?: unknown }).gerak = l > 0.08 ? { pose: 'jalan', laju: 2.6 } : undefined; }
           if (t < sampai) return; sfx.splash(); sfx.win(); rasa('kaget', 4); ikan.visible = true; ikanDi = 'dermaga'; dari.copy(pelampung.position); return pindah('naikIkan', 2);
         }
         case 'naikIkan': condong *= Math.exp(-dt * 8); if (r) (r as { gerak?: unknown }).gerak = undefined; if (t > sampai) adegan(); return;
@@ -180,12 +180,13 @@ export const siMbah: Buat = (d, usai) => {
       const duduk = u > 0.5 || fase === 'duduk'; let k = Math.min(1, dt * 3), jenis = 'biasa'; if (fase === 'adegan') return false;
       if (fase === 'bisik') { jenis = 'depan'; V.set(S.x + 2.35, H + 0.62, S.z - 0.35 - t * 0.02); W.set(S.x - 0.1, H + 0.42, S.z + 0.85); }
       else if (fase === 'cebur' || fase === 'naikIkan') { jenis = 'samping'; V.set(S.x + 1.55, H + 0.85, S.z - 2.75); W.set(S.x - 0.25, H + 0.55, S.z + 0.15); }
+      else if (fase === 'simpan' || fase === 'taruh') { jenis = 'rak'; V.set(60.9, H + 2.15, -22.6); W.set(63, H + 0.6, -25.6); }
       else if (duduk) { V.set(S.x - 2.35, H + 1.95, S.z - 1.55); W.set(S.x + 1.7, H + 0.1, S.z + 0.45); } else if (fase === 'adu') { V.set(S.x - 2.9, H + 1.75, S.z - 1.7); W.set(S.x + 0.9, H + 0.45, S.z + 0.35); } else { V.set(p.pos.x - 2.9, H + 2, p.pos.z - 2.3); W.set(p.pos.x + 0.5, H + 0.6, p.pos.z + 0.3); }
       if (jenis !== potong) { if (potong) k = 1; potong = jenis; } cam.position.lerp(V, k); lihat.lerp(W, k); return true;
     },
     tutup() {
       petunjuk(false); h.prompt(null); h.ukur(null); teman.tengok = teman.bicara = teman.berdiri = false; serah.akhir = null; serah.dipakai = false; const r = riz(); if (r) { (r as { gerak?: unknown }).gerak = undefined; pegangRizky(false); } dia = null;
-      if (u > 0) berdiri(); else { p.kendali = null; p.terpaku = false; } c.dudukan = null; c.root.rotation.set(0, p.yaw, 0); c.usaiEkspresi(); alat.buang(); joranDia.removeFromParent(); ikan.removeFromParent(); bersihkan(bayang, ...cincin); if (!beres || fase === 'taruh') { p.sync(0); if (!beres) d.input.yaw = Math.atan2(-2.1, -2.5); d.luncur(); }
+      if (u > 0) berdiri(); else { p.kendali = null; p.terpaku = false; } c.dudukan = null; c.root.rotation.set(0, p.yaw, 0); c.usaiEkspresi(); alat.buang(); joranDia.removeFromParent(); ikan.removeFromParent(); bersihkan(bayang, ...cincin); if (!beres || fase === 'taruh') { p.sync(0); d.input.yaw = beres ? Math.atan2(-2.1, 3.1) : Math.atan2(-2.1, -2.5); d.luncur(); }
     },
   };
 };

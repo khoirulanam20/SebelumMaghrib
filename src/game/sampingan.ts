@@ -34,7 +34,7 @@ export interface Temuan {
 export const TUNDA_SAMPINGAN = 2, PINDAH_SESUDAH = 3;
 
 // ---------- Mancing Bareng Rizky ----------
-const R30 = HOUSES[30], RIZKY_RUMAH: Tempat = { ...diTapak(R30, 1.7, 4.7), yaw: R30.rot }, RIZKY_GANG: Tempat = hadap({ x: PLACES.panggil.x - 2.4, z: PLACES.panggil.z + 0.3 }, { x: PLACES.panggil.x + 2, z: PLACES.panggil.z + 0.6 });
+const R30 = HOUSES[30], /** Di jalan masuk pagarnya. */ RIZKY_RUMAH: Tempat = { ...diTapak(R30, -0.1, 6.3), yaw: R30.rot + 0.35 }, RIZKY_GANG: Tempat = hadap({ x: PLACES.panggil.x - 2.4, z: PLACES.panggil.z + 0.3 }, { x: PLACES.panggil.x + 2, z: PLACES.panggil.z + 0.6 });
 /** Jarak Farel ke dermaga sebelum permainannya mulai (m). */
 const R_DERMAGA = 2.4;
 const keDermaga = (dari: P2): Langkah => ({
@@ -48,7 +48,7 @@ const keDermaga = (dari: P2): Langkah => ({
 export const RUMAH_KARSO = 1, tk = (u: number, v: number) => diTapak(HOUSES[RUMAH_KARSO], u, v);
 const K = HOUSES[RUMAH_KARSO];
 export const KARSO = {
-  ambang: tk(0, 1.65), /** Dari pintu ke belakang mejanya. */ lewatMeja: [tk(0, 1.98), tk(0.7, 1.98)], /** Dari belakang meja ke depan kursi. */ lewatKursi: [tk(2.16, 1.98), tk(2.2, 2.5), tk(2.72, 2.52)],
+  ambang: tk(-0.08, 1.2), /** Di luar jangkauan daun pintu, tempatnya menunggu pintu menutup atau membuka. */ luar: tk(-0.22, 2.55), /** Dari sana ke belakang mejanya. */ lewatMeja: [tk(0.1, 2.0), tk(0.7, 1.98)], /** Dari belakang meja ke depan kursi. */ lewatKursi: [tk(2.16, 1.98), tk(2.2, 2.5), tk(2.72, 2.52)],
   meja: { ...tk(1.4, 1.98), yaw: K.rot } as Tempat, kursi: { ...tk(2.72, 1.95), yaw: K.rot, duduk: 0.42 } as Tempat,
 };
 /** Tinggi mejanya, dan muka lacinya. */ export const TINGGI_MEJA = 0.6, LACI = { u: 1.95, v: 2.55, y: 0.5 } as const;
@@ -59,7 +59,7 @@ export const PERIKSA: Record<string, { di: P2; label: string; kata: string }> = 
   koran: { di: tk(0.98, 2.62), label: 'Lihat korannya', kata: 'Tadi Mbah baca koran. Terus matanya capek, kacamatanya Mbah naikkan.' },
   catur: { di: tk(1.42, 2.62), label: 'Lihat papan caturnya', kata: 'Main catur sendiri itu pusing, Nak. Mbah garuk-garuk kepala, kok ada yang keras.' },
   cangkir: { di: tk(1.86, 2.62), label: 'Lihat cangkirnya', kata: 'Kalau ngopi, kacamatanya berembun. Jadi Mbah singkirkan dulu ke atas.' },
-  kursi: { di: tk(2.72, 2.2), label: 'Lihat kursi goyangnya', kata: 'Di kursi nggak ada, kok. Sudah Mbah duduki, nggak bunyi krek.' },
+  kursi: { di: tk(2.62, 2.5), label: 'Lihat kursi goyangnya', kata: 'Di kursi nggak ada, kok. Sudah Mbah duduki, nggak bunyi krek.' },
 };
 /** Pilihan waktu bicara dengannya. Tidak ada yang menyebut di mana kacamatanya. */
 export const OPSI_KACAMATA: [string, string][] = [['tunjuk', 'Tunjuk tempatnya'], ['meja', 'Ambil diam-diam, bilang ketemu di meja'], ['lagi', 'Cari lagi dulu']];
@@ -72,7 +72,7 @@ export const SAMPINGAN: Record<string, Misi> = {
     langkah: {
       jalan: keDermaga(RIZKY_RUMAH), jalanDua: keDermaga(RIZKY_GANG),
       mancing: { sampai: [17, 'Udah sore, ikannya udah pada tidur.'], jam: 6, tugas: () => 'Tangkap Si Mbah bareng Rizky', di: () => PLACES.mancing, perlu: 'Rizky', letak: { Rizky: LETAK.mancing }, kegiatan: { nama: 'siMbah', r: R_DERMAGA }, lanjut: (s) => (s.pilih['mancingRizky.mancing'] === 'bawa' ? 'pulang' : 'tamat') },
-      pulang: { tugas: () => 'Bawa ikannya pulang ke Mbah', di: () => 'Mbah', letak: { Rizky: null }, selesai: (s) => bertanda(s, 'ikanDiMbah') },
+      pulang: { tugas: () => 'Bawa ikannya pulang ke Mbah', di: () => 'Mbah', letak: { Rizky: RIZKY_RUMAH }, selesai: (s) => bertanda(s, 'ikanDiMbah') },
     },
   },
   barangHilang: {

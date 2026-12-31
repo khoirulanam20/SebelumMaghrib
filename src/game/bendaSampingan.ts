@@ -33,6 +33,14 @@ const V = new THREE.Vector3();
 export function jinjing(m: THREE.Object3D, r: Rig, t: number, sisi: 'L' | 'R' = 'L') {
   r.genggam(sisi); r.telapakTangan(sisi, m.position); m.rotation.set(-Math.PI / 2 + Math.sin(t * 2.1) * 0.05, r.root.rotation.y + 0.2, Math.sin(t * 1.7) * 0.05, 'YXZ'); m.position.sub(V.set(0, 0, 0.31).applyQuaternion(m.quaternion));
 }
+/** Farel memeluk Si Mbah melintang di depan dada, seperti bantal. */
+export function peluk(m: THREE.Object3D, r: Rig, t: number) {
+  const u = r.root.scale.x, y = r.root.rotation.y; m.rotation.set(0, y + Math.PI / 2 - 0.12, 0.16 + Math.sin(t * 2.1) * 0.03, 'YXZ'); m.position.set(0, 0.64 * u, 0.3 * u).applyQuaternion(r.root.quaternion).add(r.root.position);
+  for (const s of ['L', 'R'] as const) { r.genggam(s, 0.5); r.raih(s, W.set((s === 'L' ? 1 : -1) * 0.17, 0.56, 0.36).multiplyScalar(u).applyQuaternion(r.root.quaternion).add(r.root.position), 1); }
+}
+/** Ditaruh melintang di boncengan sepeda. */
+export function dibonceng(m: THREE.Object3D, sepeda: THREE.Object3D) { sepeda.updateWorldMatrix(true, false); m.position.set(0, 0.63, -0.5).applyMatrix4(sepeda.matrixWorld); sepeda.getWorldQuaternion(m.quaternion).multiply(MELINTANG); }
+const W = new THREE.Vector3(), MELINTANG = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, Math.PI / 2, 'YXZ'));
 
 /** Joran digenggam seperti tongkat, `naik` meter di atas pangkalnya. `miring` memisahkan yang kedua dari yang pertama. */
 export function tongkat(m: THREE.Object3D, r: Rig, sisi: 'L' | 'R', naik = 0.55, miring = 0) {

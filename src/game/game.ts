@@ -327,7 +327,7 @@ export class Game implements Tuan {
     this.spots.push({ ...DEKAT_MEJA, r: 1, ruang: 'rumah', misi: () => true, label: () => { const m = waktuMakan(s); return m && !this.pandu && !this.cari ? NAMA_MAKAN[m] : null; }, use: () => this.makan() });
     add(PLACES.gudang, 2.2, () => (gudangTerkunci(s) ? 'Buka gudang' : null), () => h.gumam('Mbah', 'Itu isinya barang lama, Le.', 3.5));
     add(PLACES.rental, 1.9, () => (this.tetangga.dijaga('rental') ? `Main PS 30 menit (${rupiah(PRICE.ps)})` : this.s.hour > 20.5 ? 'Rental PS (sudah tutup)' : 'Rental PS (belum buka)'), () => !this.tetangga.dijaga('rental') ? h.toast('Yang jaga rental lagi nggak ada.') : this.pay(PRICE.ps, () => h.fade('Main PS... satu ronde lagi... satu ronde lagi...', () => { s.hour += 0.5; h.toast('Menang 3-2 lawan anak gang sebelah!'); })));
-    add(PLACES.mancing, 3.2, () => ('temanPertama' in s.tamat ? 'Mancing' : null), () => { if (!this.penuh('ikan')) this.mulaiGiat('', 'pancing'); });
+    add(PLACES.mancing, 3.2, () => ('temanPertama' in s.tamat && !this.temuan.membawaIkan ? 'Mancing' : null), () => { if (!this.penuh('ikan')) this.mulaiGiat('', 'pancing'); });
     for (const f of FISHING) add(f, 3, () => 'Nangkep ikan', () => this.fish());
     const ride = (to: P2, name: string) => () => {
       if (this.player.riding) return h.toast(`Turun dulu dari ${this.player.bike.jenis}`);
