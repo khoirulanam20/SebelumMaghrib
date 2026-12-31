@@ -20,7 +20,7 @@ export const kejar: Buat = (d, usai) => {
     if (kini) { kt += dt; const sisa = suaraDialog.sisa(); if (sisa !== null) lama = Math.min(kt + sisa, suaraDialog.lama(bacaan(kini[1])) + 1); if (kt < lama) return; kini = null; hud.gumam(null); }
     const k = antre.shift(); if (!k) return; kini = k; kt = 0; lama = bacaan(k[1]); hud.gumam(k[0], k[1], 30); k[2]?.();
   };
-  if (p.riding && p.bike !== b) p.toggleBike(); if (!p.riding && Math.hypot(b.root.position.x - p.pos.x, b.root.position.z - p.pos.z) > 14) p.parkBike(B.x, B.z + 1.05, -Math.PI / 2, b); // simpanan yang sepedanya tertinggal jauh
+  if (p.riding && p.bike !== b) p.toggleBike(); const jarak = Math.hypot(b.root.position.x - p.pos.x, b.root.position.z - p.pos.z); if (!p.riding && (jarak > 14 || (jarak > 4 && !d.terlihat({ x: b.root.position.x, z: b.root.position.z })))) p.parkBike(B.x, B.z + 1.05, -Math.PI / 2, b); // simpanan yang sepedanya tertinggal jauh
   const halang = new Rintangan(d.scene, (q) => { const l = Math.hypot(q.x - p.pos.x, q.z - p.pos.z); return l > 60 || (l > 14 && !d.terlihat(q)); });
   pelarian.mulai(p.pos); void suaraDialog.siap(KATA_KEJAR);
   /** Ditagih: ia menjawab sambil oleng, lalu ngegas lagi. Yang ketiga kalinya motornya batuk. */

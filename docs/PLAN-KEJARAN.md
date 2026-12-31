@@ -1,6 +1,6 @@
 # Rencana: kejaran Mas Yanto dan perbaikan Hari 5
 
-Status: **menunggu persetujuan.** Kodenya belum diubah.
+Status: **disetujui dan sudah dikerjakan.**
 
 ## Aturan untuk semua cutscene
 

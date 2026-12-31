@@ -732,6 +732,8 @@ Woi, Rel! Sini!
 [long pause]
 
 [excited] Nah, ini dia anak markas!
+
+[cheerful] Aku ke markas dulu, ya!
 ```
 
 ## Rizky: `rizky.mp3`
@@ -1566,6 +1568,12 @@ Ini, Mbah. Empat ribu.
 [sighs] Uangnya di kaleng, di bawah bangku pangkalan. Ayo, ke sana.
 
 [sheepish] Aku tuh mau bayar dari kemarin. Cuma kakiku jalan sendiri.
+
+[nervous, hurried] Waduh! Kapan-kapan, ya!
+
+[shouting, playful] Besok! Sumpah, besok!
+
+[panicked] Lho, lho... kok motornya batuk-batuk?
 ```
 
 ## Rangga: tambahan hari 5 dan 6

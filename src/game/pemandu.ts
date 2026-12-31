@@ -51,7 +51,7 @@ export class Pemandu {
     if (this.henti) mau = 0; this.v += batas(mau - this.v, this.henti ? -30 * dt : -7 * dt, 4 * dt); this.s = Math.min(batasnya, this.s + this.v * dt); if (!singgah && sisa < 0.05 && !this.sampai) { this.sampai = true; this.v = 0; }
     const q = titikRute(rute, this.s), maju = titikRute(rute, Math.min(akhir, this.s + 1.2)), lalu = titikRute(rute, Math.max(0, this.s - 0.5)), hl = Math.hypot(maju.x - lalu.x, maju.z - lalu.z) || 1;
     const k = this.a.sisih(this.geser, q, (maju.x - lalu.x) / hl, (maju.z - lalu.z) / hl, dt, sisa); this.henti = k.henti; n.x = k.x; n.z = k.z;
-    if (singgah && (tiba || mundur || sisa < 0.3)) n.yaw = singgah.yaw; else if (this.v > 0.2 && sisa > 0.3) n.yaw = Math.atan2(maju.x - n.x, maju.z - n.z); else if (this.menunggu || this.sampai || !bebas) n.yaw = Math.atan2(f.pos.x - n.x, f.pos.z - n.z);
+    if (singgah && (tiba || mundur || sisa < 0.3)) n.yaw += Math.max(-1.7 * dt, Math.min(1.7 * dt, Math.atan2(Math.sin(singgah.yaw - n.yaw), Math.cos(singgah.yaw - n.yaw)))); else if (this.v > 0.2 && sisa > 0.3) n.yaw = Math.atan2(maju.x - n.x, maju.z - n.z); else if (this.menunggu || this.sampai || !bebas) n.yaw = Math.atan2(f.pos.x - n.x, f.pos.z - n.z);
     this.pose = this.v < 0.2 ? 'diam' : this.v > (this.pose === 'lari' ? LARI - 0.5 : LARI) ? 'lari' : 'jalan'; n.gerak = { pose: this.pose, laju: this.v };
     if (this.menunggu && bebas && (this.lambai -= dt) < 0) { this.lambai = LAMBAI; this.dia.main('lambai'); }
     this.obrolan(dt, bebas, d);

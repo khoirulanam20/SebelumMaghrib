@@ -685,6 +685,7 @@ export class Game implements Tuan {
           const u = { x: q.x + Math.sin(maju + a) * r, z: q.z + Math.cos(maju + a) * r }, g = { ...u }; if (!resolveCircle(g, 0.4) && !tepi(u)) { t = u; break cari; }
         }
         p.teleport(t.x, t.z); p.yaw = Math.atan2(q.x - t.x, q.z - t.z); this.input.yaw = p.yaw + Math.PI;
+        if (sepedaFarelAda(this.s)) for (const a of [1.6, -1.6, 2.4, -2.4, 3.1]) { const u = { x: t.x + Math.sin(p.yaw + a) * 1.4, z: t.z + Math.cos(p.yaw + a) * 1.4 }; if (!resolveCircle({ ...u }, 0.6) && !tepi(u)) { p.aturMilik(true); p.parkBike(u.x, u.z, p.yaw, p.milik); break; } } // sepedanya ikut dibawa
       }
       this.aturTokoh(true); this.wargaLangsung(); this.jajan.atur(true); this.periksa();
     }, 0.8);

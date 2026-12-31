@@ -222,7 +222,9 @@ export class Player {
     }
     if (a.tahap === 'dekat') {
       const ke = this.samping(b, a.sisi * a.berdiri), v = Math.min(2.4, 0.5 + 6 * this.pos.distanceTo(ke)); // melambat menjelang sampai
-      a.u = Math.min(1, a.u + (v * dt) / Math.max(0.05, 2 * Math.hypot((1 - a.u) * (a.lewat.x - a.dari.x) + a.u * (ke.x - a.lewat.x), (1 - a.u) * (a.lewat.z - a.dari.z) + a.u * (ke.z - a.lewat.z)))); const t = a.u, bx = this.pos.x, bz = this.pos.z, di = (k: 'x' | 'z') => a.dari[k] * (1 - t) ** 2 + a.lewat[k] * 2 * t * (1 - t) + ke[k] * t * t;
+      const di = (k: 'x' | 'z') => a.dari[k] * (1 - t) ** 2 + a.lewat[k] * 2 * t * (1 - t) + ke[k] * t * t, bx = this.pos.x, bz = this.pos.z; let t = a.u, bawah = a.u, atas = Math.min(1, a.u + 0.25);
+      // sejauh mungkin di lengkungnya, tapi tidak lebih dari satu langkah: tidak pernah melompat
+      for (let i = 0; i < 12; i++) { t = i ? (bawah + atas) / 2 : atas; if (Math.hypot(di('x') - bx, di('z') - bz) <= v * dt) { bawah = t; if (!i) break; } else atas = t; } t = a.u = bawah;
       this.pos.x = di('x'); this.pos.z = di('z'); this.pos.y = walkHeight(this.pos.x, this.pos.z); this.speed = Math.hypot(this.pos.x - bx, this.pos.z - bz) / Math.max(dt, 1e-4);
       const sisa = this.pos.distanceTo(ke), mau = sisa > 0.3 && this.speed > 0.4 ? Math.atan2(this.pos.x - bx, this.pos.z - bz) : r.rotation.y, beda = wrap(mau - this.yaw); this.yaw = wrap(this.yaw + Math.max(-11 * dt, Math.min(11 * dt, beda)));
       this.pose = this.speed > 0.4 ? 'jalan' : 'diam'; this.sync(dt);
