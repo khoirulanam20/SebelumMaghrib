@@ -26,8 +26,9 @@ export const pulihSenang = (s: GameState) => ({ penuh: 1.25, habis: 0.85, biasa:
 const ubah = (s: GameState, n: number) => { s.senang = Math.max(0, Math.min(1, s.senang + n)); };
 
 /** Rasa sesudah satu kegiatan. `cerita` = bagian dari misi, jadi kalah kelereng di sana bukan kalah taruhan. `berdua` = ada teman di dekatnya. */
-export function sesudahGiat(nama: NamaKegiatan, hasil: string | undefined, cerita: boolean, berdua: boolean): Peristiwa | null {
+export function sesudahGiat(nama: NamaKegiatan | 'mainBola', hasil: string | undefined, cerita: boolean, berdua: boolean): Peristiwa | null {
   if (nama === 'latihan' || nama === 'tanding') return 'mainBareng';
+  if (nama === 'mainBola') return hasil === 'menang' ? 'menang' : 'mainBareng'; // kalah pun tetap senang: tidak ada taruhannya
   if (nama === 'kelereng') return hasil === 'menang' ? 'menang' : cerita ? 'mainBareng' : 'kalah';
   if (nama === 'ayam') return 'beriAyam';
   return nama === 'pancing' && berdua ? 'mainBareng' : null;

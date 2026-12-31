@@ -39,6 +39,7 @@ export const TETANGGA: DataWarga[] = [
   { nama: 'anakRental', sapa: 'anak', rumah: 16, keluar: 6.6, pulang: 17.2, tujuan: [
     { nama: 'rental', di: { ...diTapak(R, 2.2, 4.3), yaw: R.rot + 0.3 }, klip: ['pinggang', 'garuk', 'siul', 'lipatTangan'], bobot: 2 },
     { nama: 'nonton PS', di: di(R, 0.5, 2.9, 0, -2), klip: ['intip', 'sorak', 'lipatTangan', 'tertawa', 'tunjuk'], bobot: 3, jam: [8, 24] },
+    { nama: 'lapangan', di: titik(-14, 45), klip: ['tiruTendang', 'pinggang', 'sorak'], bobot: 6, jam: [15.3, 16.9] },
     beli(-2.9, 3), jajan(GEROBAK.cilok, 0.8), halaman(16, 1.6, ['menguap', 'garuk', 'jongkok'])] },
   { nama: 'bapak', sapa: 'bapak', rumah: 3, keluar: 5.5, pulang: 18.35, tujuan: [
     { nama: 'musala', di: di(M, -0.7, 6.1, -0.4, 0), klip: ['tunduk', 'terima', 'tunduk', 'angguk'], jam: [17.2, 18.35], pasti: true },
@@ -63,6 +64,7 @@ export const TETANGGA: DataWarga[] = [
     { nama: 'mengobrol', di: di(H[25], 1.6, 4, 0.3, 4.1), klip: ['bicaraB', 'angguk', 'tertawa', 'bicaraA'], jam: [15.2, 16], pasti: true, lewat: depan(25) },
     { nama: 'puskesmas', di: di(PUSAT.puskesmas, 1.4, 4.7, 0, 0), klip: ['lipatTangan', 'angguk', 'silau'], jam: [8, 14] }] },
   { nama: 'anakKecil', sapa: 'anak', rumah: 6, keluar: 7, pulang: 17.1, tujuan: [
+    { nama: 'lapangan', di: titik(-13, 53), klip: ['sorak', 'tiruTendang', 'tertawa'], bobot: 5, jam: [8, 10.5] }, { nama: 'lapangan', di: titik(-12, 52), klip: ['sorak', 'tiruTendang', 'tertawa'], bobot: 5, jam: [15.6, 16.8] },
     halaman(6, 1.5, ['jongkok', 'pungut', 'jongkok', 'sorak']), beli(-3.6, 4.4), jajan(GEROBAK.cilok, 0),
     { nama: 'nonton PS', di: di(R, -0.5, 3.9, 0, -2), klip: ['intip', 'sorak', 'tertawa'], jam: [9, 16.8] }] },
 ];

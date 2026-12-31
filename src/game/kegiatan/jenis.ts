@@ -13,6 +13,7 @@ import type { Ball } from '../bola';
 import type { Pelarian } from '../pelarian';
 import type { GameState } from '../state';
 import type { Lakon } from '../sutradara';
+import type { Pemain } from './tanding';
 
 /** Warga yang ditaruh di dunia. `bebas` = letaknya diatur kegiatan, bukan oleh game. */
 export interface Orang { c: Villager; x: number; z: number; yaw: number; pergi?: boolean; /** Arah hadapnya dipegang kegiatan: tidak menoleh sendiri ke pemain. */ patuh?: boolean; /** Berjalan ke titik ini, lalu diam. */ ke?: P2; /** `ke` ditempuh dengan melangkah mundur. */ mundur?: boolean; /** Letaknya sedang diatur kegiatan, jadi tidak dikembalikan ke tempat menurut misinya. */ dipegang?: boolean; /** Menempel di kendaraan: letak dan arahnya mengikuti `g`. Dengan `dudukan` ia duduk, tanpa itu berdiri. */ tempel?: Tempel }
@@ -24,6 +25,7 @@ export interface Dunia {
   scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; hud: Hud; input: Input; player: Player; ball: Ball; chickens: Chickens;
   /** Barang di rak dan meja warung Mbah. */ warung: IsiWarung;
   orang(nama: string): Orang | undefined;
+  /** Anak yang sedang di lapangan dan bisa diajak main bola, selain penjaga gawang bambu. */ pemainBola(): Pemain[];
   /** Tambah orang sementara, yang bisa disorot kamera saat berbicara. */
   tamu(nama: string, look: Look, di: P2, yaw: number): Orang;
   pamitkan(nama: string): void;
@@ -60,8 +62,8 @@ export interface Kegiatan {
   readonly ajar?: Pelajaran;
   /** Bola sedang dipakai kegiatan ini: `boleh` = tombol oper dan tendang berlaku, `label` = tulisannya. */
   readonly bola?: { boleh: boolean; label: string | null };
-  /** Bola masuk gawang. Mengembalikan false = tulisan "GOOOL!" diurus kegiatan ini. */
-  gol?(): void | false;
+  /** Bola masuk gawang. Mengembalikan false = tulisan "GOOOL!" diurus kegiatan ini, 'lawan' = sama, tapi Farel yang kebobolan. */
+  gol?(): void | false | 'lawan';
   /** Bersihkan semua yang ditambahkan ke dunia. */
   tutup(): void;
 }
