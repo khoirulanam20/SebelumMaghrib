@@ -113,7 +113,7 @@ import { KELUAR_PINTU, MENYELIMUTI, pamitPagi } from './lakonTidur';
 import { isiBukuUtang } from './bukuUtang';
 import { diselimuti } from './malamAturan';
 import { MalamMbah } from './malamMbah';
-import { Pemandu, type Pejalan } from './pemandu';
+import { Pemandu, SABAR, TEPI, type Pejalan } from './pemandu';
 import { Sapaan } from './sapaan';
 import { sebut, type Aku } from './aku';
 import { Panggung } from '../ui/panggung';
@@ -453,7 +453,7 @@ export class Game implements Tuan {
   /** Pasang atau lepas orang yang memandu jalan, mengikuti langkah misinya. */
   private aturPandu() {
     const k = this.hud.started && !this.sutradara.aktif ? kini(this.s, 'pandu') : null; if (this.pandu?.p === k?.isi) return;
-    this.lepasPandu(); const n = k && this.tokoh[k.isi.siapa]; if (n) this.pandu = new Pemandu(k.isi, n, { farel: this.player, hud: this.hud, sisih: (g, p, hx, hz, dt, sisa) => this.sisih(n, g, p, hx, hz, dt, sisa), raya: (kini, muka, sabar) => { const { traffic: t } = this; if (diJalanRaya(kini).di) { t.pejalan.push({ x: kini.x, z: kini.z }); return false; } if (!diJalanRaya(muka).di) return false; if (!sabar && !t.lengang(muka)) return true; t.pejalan.push(muka); return false; } }, k.isi.kataLain?.(this.s) ?? k.isi.kata);
+    this.lepasPandu(); const n = k && this.tokoh[k.isi.siapa]; if (n) this.pandu = new Pemandu(k.isi, n, { farel: this.player, hud: this.hud, sisih: (g, p, hx, hz, dt, sisa) => this.sisih(n, g, p, hx, hz, dt, sisa), raya: (kini, muka, sabar) => { const { traffic: t } = this; if (diJalanRaya(kini).di) { t.pejalan.push({ x: kini.x, z: kini.z }); return false; } if (!diJalanRaya(muka).di) return false; if (t.ditempati(muka) || (!sabar && !t.lengang(muka, true))) return true; t.pejalan.push(muka); return false; } }, k.isi.kataLain?.(this.s) ?? k.isi.kata);
   }
   /** Farel sudah jauh meninggalkan orang yang diikuti, yang tujuannya sudah jelas: tidak perlu ditunggu di sana. */
   /** Anak yang biasa main di lapangan, ikut main 2 lawan 2. */ private anakBola!: Npc; /** Penonton yang jadi kiper tim Farel. */ private kiperKecil!: Npc;
@@ -823,8 +823,8 @@ export class Game implements Tuan {
     const sini = diJalanRaya(n).di; if (sini) this.traffic.pejalan.push({ x: n.x, z: n.z }); // kendaraan berhenti untuknya, juga selagi ia disapa di tengah jalan
     if (this.dihadang(n, hadang, d, dt) || n.c.sedangJatuh || this.sapaan.punya(n) || (this.hud.blocking && d < 5)) return false;
     // di tepi jalan raya ia menunggu sampai lengang dulu
-    const muka = titikRute(j.rute, Math.min(akhir, j.s + 0.9));
-    if (!sini && diJalanRaya(muka).di) { if (!this.traffic.lengang(muka) && (j.tunggu += dt) < 15) return false; j.tunggu = 0; this.traffic.pejalan.push(muka); }
+    const muka = titikRute(j.rute, Math.min(akhir, j.s + TEPI));
+    if (sini) j.tunggu = 0; else if (diJalanRaya(muka).di) { if (this.traffic.ditempati(muka) || (!this.traffic.lengang(muka, true) && (j.tunggu += dt) < SABAR)) return false; this.traffic.pejalan.push(muka); }
     // titik rutenya bisa sedikit bergeser karena menghindari benda, jadi langkahnya diukur dalam meter
     const i = Math.min(akhir - 1, Math.floor(j.s)), a = j.rute[i], b = j.rute[i + 1], l = Math.max(0.2, Math.hypot(b.x - a.x, b.z - a.z));
     const q = titikRute(j.rute, j.s), u = titikRute(j.rute, Math.max(0, j.s - 0.6)), v = titikRute(j.rute, Math.min(akhir, j.s + 0.6)), hv = Math.hypot(v.x - u.x, v.z - u.z) || 1, g = (n.geser ??= { o: 0, tunggu: 0, x: q.x, z: q.z, di: q, tuju: q });

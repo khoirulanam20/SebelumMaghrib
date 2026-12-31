@@ -37,7 +37,7 @@ export const cuciMotor = (motor: THREE.Object3D, l: Lumpur): Buat => (d, usai) =
         else if (tahap === 'sabun') { const q = l.noda[kini], k = Math.min(1, maju / GOSOK); q.m.scale.set(0.035 * (1 - k) + 0.001, 0.09 * (1 - k) + 0.001, 0.13 * (1 - k) + 0.001); q.busa.visible = true; q.busa.scale.set(0.05 * k, 0.1 * k, 0.14 * k); if (k >= 1) { q.m.visible = false; sudah.add(kini); maju = 0; sfx.blip(); if (sudah.size === l.noda.length) { tahap = 'bilas'; d.hud.toast('Tinggal dibilas!', 2.6); } } }
         else if (tahap === 'bilas') { const k = 1 - Math.min(1, maju / BILAS); for (const q of l.noda) q.busa.scale.set(0.05 * k + 0.001, 0.1 * k + 0.001, 0.14 * k + 0.001); if (k <= 0) { for (const q of l.noda) q.busa.visible = false; tahap = 'beres'; maju = 0; } }
       }
-      d.hud.ukur(tahap === 'beres' ? null : tahap === 'sabun' ? (sudah.size + maju / GOSOK) / l.noda.length : maju / (tahap === 'siram' ? SIRAM : BILAS), tahap === 'siram' ? 'Menyiram' : tahap === 'sabun' ? 'Menyabun' : 'Membilas');
+      d.hud.ukur(tahap === 'beres' ? null : tahap === 'sabun' ? (sudah.size + maju / GOSOK) / l.noda.length : maju / (tahap === 'siram' ? SIRAM : BILAS), tahap === 'siram' ? 'Menyiram' : tahap === 'sabun' ? 'Menyabun' : 'Membilas', 'air');
     },
     akhir() {
       const siram = tahap !== 'sabun', aktif = kerja && tahap !== 'beres' && kini >= 0; tetes.visible = aktif && siram; if (!aktif) return p.char.usaiEkspresi();

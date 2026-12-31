@@ -54,7 +54,7 @@ export const kelereng: Buat = (d, usai) => {
     for (const q of sasaran) if (!q.keluar) { const dx = q.x - gacuk.x, dz = q.z - gacuk.z, maju = dx * sx + dz * sz, samping = dx * dx + dz * dz - maju * maju, m = (R * 2.25) ** 2; if (maju <= 0 || samping >= m) continue; const j = maju - Math.sqrt(m - samping); if (j < l) { l = Math.max(0.02, j); kena = q; } }
     return { l, kena, arah: kena ? Math.atan2(kena.x - gacuk.x - sx * l, kena.z - gacuk.z - sz * l) : 0 };
   };
-  const papan = () => h.ukur(tahan > 0 && giliran === 0 ? tenaga : 0, PEMAIN.map((n) => `${n} ${skor[n]}`).join('  ·  '));
+  const papan = () => h.ukur(tahan > 0 && giliran === 0 ? tenaga : 0, PEMAIN.map((n) => `${n} ${skor[n]}`).join('  ·  '), 'kelereng');
   /** Tempat jongkok di samping garis bidikan, supaya tangan kanannya pas di gacuk. */
   const jongkok = (a: number): P2 => ({ x: gacuk.x - Math.sin(a) * 0.27 + Math.cos(a) * 0.36, z: gacuk.z - Math.cos(a) * 0.27 - Math.sin(a) * 0.36 });
   const petunjuk = (ya: boolean) => { if (ya === ditunjuk) return; ditunjuk = ya; h.ajar(ya ? (layar.sentuh ? [['Sisi kanan', 'geser untuk membidik'], ['Jempol kiri', 'pindah tempat']] : [['Mouse', 'membidik'], [`${T('maju')} ${T('mundur')}`, 'pindah tempat'], [`${T('interaksi')} / klik`, 'tahan untuk tenaga']]) : null); };

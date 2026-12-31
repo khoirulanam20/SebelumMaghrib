@@ -1,3 +1,4 @@
+import { diJalanRaya as diAspal } from './pindah';
 import * as THREE from 'three';
 import { MOTOR } from '../actors/bentukKendaraan';
 import type { Dudukan } from '../actors/rig';
@@ -173,7 +174,7 @@ export class Pelarian {
     const pegang = ambil ? halus(p.diam / 0.6) : taruh ? 1 - halus((p.diam - 0.75) / 0.5) : 1, tegak = ambil ? halus((p.diam - 0.6) / 0.5) : taruh ? 1 - halus((p.diam - 0.1) / 0.55) : 1; this.tuntun = pegang; this.k!.g.rotation.z = -MOTOR.miring * (1 - tegak);
     const y = n.c.root.rotation.y, lx = g.position.x, lz = g.position.z, tetap = ambil ? MOGOK : taruh ? MANGKAL : null, w = tetap ? 1 - Math.exp(-dt * 8) : 1, yaw = tetap ? tetap.yaw : y, q = tetap ?? { x: n.x - Math.cos(y) * SAMPING, z: n.z + Math.sin(y) * SAMPING };
     const putar = beda(yaw, g.rotation.y) * w; g.rotation.set(0, g.rotation.y + putar, 0); g.position.x += (q.x - lx) * w; g.position.z += (q.z - lz) * w; g.position.y = walkHeight(g.position.x, g.position.z);
-    const maju = (g.position.x - lx) * Math.sin(y) + (g.position.z - lz) * Math.cos(y); this.k!.maju(dt, dt > 0 ? batas(maju / dt, -2, 3) : 0, { setir: tetap ? 0.42 * (1 - tegak) : batas(putar * 8, -0.4, 0.4) }); if (!tetap) this.alat.pejalan({ x: g.position.x, z: g.position.z });
+    const maju = (g.position.x - lx) * Math.sin(y) + (g.position.z - lz) * Math.cos(y); this.k!.maju(dt, dt > 0 ? batas(maju / dt, -2, 3) : 0, { setir: tetap ? 0.42 * (1 - tegak) : batas(putar * 8, -0.4, 0.4) }); if (!tetap && diAspal(g.position).di) this.alat.pejalan({ x: g.position.x, z: g.position.z }); // di tepi jalan ia yang menunggu, jadi kendaraan tidak ikut berhenti
   }
   /** Sprei di jemuran Warga 16. Hanya ada selama Mas Yanto bersembunyi, dan hanya dia yang bergerak padahal tidak ada angin. */
   private jemuran(dt: number, l: string | undefined) {

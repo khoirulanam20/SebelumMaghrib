@@ -217,7 +217,7 @@ export class Bantuan {
       tombol: () => (air ? this.serahGalon(serahkan) : this.serahKiriman(k, q!, serahkan)),
       tiap: (dt) => {
         const belok = dt > 0 ? wrap(p.yaw - yaw) / dt : 0; yaw = p.yaw; jeda -= dt;
-        if (air) { v = goyang(v, dt, { laju: p.speed, belok, lari: p.speed > 2.7 }); hud.ukur(v, v > 0.65 ? 'Oleng!' : 'Goyang'); if (v >= 1) { v = 0.4; k.salah++; sfx.splash(); hud.toast('Tumpah! Berhenti sebentar biar tenang.', 2.8); } return Math.sin(performance.now() * 0.006) * v * 0.16; }
+        if (air) { v = goyang(v, dt, { laju: p.speed, belok, lari: p.speed > 2.7 }); hud.ukur(v, v > 0.65 ? 'Oleng!' : 'Goyang', 'air'); if (v >= 1) { v = 0.4; k.salah++; sfx.splash(); hud.toast('Tumpah! Berhenti sebentar biar tenang.', 2.8); } return Math.sin(performance.now() * 0.006) * v * 0.16; }
         if (jeda < 0 && p.speed > 1.2) { c.x = p.pos.x + Math.sin(p.yaw) * 0.4; c.z = p.pos.z + Math.cos(p.yaw) * 0.4; const { x, z } = c; resolveCircle(c, 0.24); if (Math.hypot(c.x - x, c.z - z) > 0.03) { jeda = 1.5; sfx.fail(); if (q!.pecah) { k.salah++; hud.toast('Duk! Isinya bunyi krek.', 2.6); } else hud.toast('Duk! Untung nggak kenapa-kenapa.', 2.2); } }
       },
       turun: (x, z) => { k.langkah = 0; k.barang = { x, z }; b.rotation.z = 0; this.susunBarang(); },

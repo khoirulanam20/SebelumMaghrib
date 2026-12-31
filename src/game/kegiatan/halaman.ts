@@ -63,7 +63,7 @@ export const sapuDi = (PUSAT: Halaman, beres: string, pergi = Infinity): Buat =>
         // di tengah lingkaran daunnya bertumpuk jadi gundukan kecil
         o.position.set(q.x, walkHeight(q.x, q.z) + 0.015 + (i % 5) * 0.004 + q.y + Math.max(0, 1 - l / JADI) * 0.12 * ((i * 0.37) % 1), q.z); o.rotation.set(Math.min(1, q.y * 9) * Math.sin(q.r * 2), q.r, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
       });
-      m.instanceMatrix.needsUpdate = true; d.hud.ukur(masuk / (n * 0.88), 'Halaman bersih');
+      m.instanceMatrix.needsUpdate = true; d.hud.ukur(masuk / (n * 0.88), 'Halaman bersih', 'sapu');
       if (!selesai && masuk >= n * 0.88) { selesai = 1; sfx.win(); d.hud.toast(beres, 2.6); }
       if (selesai && (selesai += dt) > 2.4) usai();
     },

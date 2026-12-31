@@ -1920,6 +1920,12 @@ Direkam satu per satu, kodenya di DIALOG-DAFTAR.md.
 [gentle] Ada yang nggak sabar, ya? Ini, upah buat yang tadi.
 
 [warm] Makasih, ya, Le. Ini upahmu.
+
+[warm] Nih, jagungnya. Masukin tas dulu, terus kasih ke ayam di seberang gang.
+
+[surprised] Lho, habis? Ya sudah, ini lagi. Yang ini buat ayamnya, ya.
+
+[gentle] Ini senter buat kamu, Le. Kalau kemalaman, dinyalakan.
 ```
 
 ## Anak kecil di warung dan anak lapangan

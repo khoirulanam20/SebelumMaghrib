@@ -22,12 +22,14 @@ export interface Panduan {
 }
 /** Jarak (m) Farel dianggap tertinggal, jarak ia dianggap menyusul lagi, dan jarak yang dijaga orang di depan. */
 const TERTINGGAL = 10, MENYUSUL = 5.5, DEPAN = 2.6;
+/** Paling lama menunggu di tepi jalan raya (detik). Sesudah itu ia menyeberang, dan tetap dianggap menyeberang sejauh sekian meter. */
+export const SABAR = 8; const SEBERANG = 4; /** Berhenti sekian meter sebelum aspal, jadi tidak terserempet kendaraan yang lewat. */ export const TEPI = 1.6;
 const LAJU_MAKS = 5.6, LARI = 3.4, LAMBAI = 5;
 const batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export type Pejalan = Orang & { gerak?: { pose: Pose; laju: number } };
 
 export class Pemandu {
-  readonly rute: P2[] = []; /** Meter ke berapa tiap persinggahannya, yang sedang dituju, dan sudah berapa lama di sana (detik). */ private perhentian: number[] = []; ke = 0; diam = 0; private tunggu = 0; /** Sudah sampai di tujuan. */ sampai = false; menunggu = false; private henti = false;
+  readonly rute: P2[] = []; /** Meter ke berapa tiap persinggahannya, yang sedang dituju, dan sudah berapa lama di sana (detik). */ private perhentian: number[] = []; ke = 0; diam = 0; private tunggu = 0; private lewat = -1; /** Sudah sampai di tujuan. */ sampai = false; menunggu = false; private henti = false;
   private s: number; private v = 0; private pose: Pose = 'diam'; private lambai = 0; private i = 0; private jeda: number; private t = 0; private lama = 0; /** Kalimat yang sedang diucapkan. */ private ucap = false;
   private dia: Pemeran; private farel: Pemeran; private patuh?: boolean; private farelBicara = false; private geser: Geser = { o: 0, tunggu: 0 };
   constructor(readonly p: Panduan, private n: Pejalan, private a: { farel: Player; hud: Hud; /** Letak badannya setelah memutari benda di jalan. */ sisih: (g: Geser, p: P2, hx: number, hz: number, dt: number, sisa: number) => P2 & { henti: boolean }; /** Di tepi jalan raya dan belum aman. `sabar` = sudah lama menunggu. */ raya: (kini: P2, muka: P2, sabar: boolean) => boolean }, private kata = p.kata) {
@@ -49,7 +51,7 @@ export class Pemandu {
     const singgah = p.singgah?.[this.ke], batasnya = singgah ? this.perhentian[this.ke] : akhir, sisa = batasnya - this.s, tiba = !!singgah && sisa < 0.03, mundur = !!singgah?.mundur; let mau = 0;
     if (tiba) { this.diam += dt; if (this.diam >= singgah.lama && bebas) { this.ke++; this.diam = 0; } }
     if (bebas && !this.menunggu && !this.sampai) mau = Math.min(batas(f.speed + (DEPAN - depan) * 0.9, depan < 4 ? 1.7 : 1.1, LAJU_MAKS), 0.6 + sisa * 2); if (mundur) mau = Math.min(mau, 0.9);
-    if (tiba || (mau > 0 && this.a.raya(n, titikRute(rute, Math.min(akhir, this.s + 0.9)), (this.tunggu += dt) > 15))) mau = 0; else this.tunggu = 0;
+    if (tiba || (mau > 0 && this.a.raya(n, titikRute(rute, Math.min(akhir, this.s + TEPI)), (this.tunggu += dt) > SABAR || this.s < this.lewat))) mau = 0; else { if (this.tunggu > SABAR) this.lewat = this.s + SEBERANG; this.tunggu = 0; }
     if (this.henti) mau = 0; this.v += batas(mau - this.v, this.henti ? -30 * dt : -7 * dt, 4 * dt); this.s = Math.min(batasnya, this.s + this.v * dt); if (!singgah && sisa < 0.05 && !this.sampai) { this.sampai = true; this.v = 0; }
     const q = titikRute(rute, this.s), maju = titikRute(rute, Math.min(akhir, this.s + 1.2)), lalu = titikRute(rute, Math.max(0, this.s - 0.5)), hl = Math.hypot(maju.x - lalu.x, maju.z - lalu.z) || 1;
     const k = this.a.sisih(this.geser, q, (maju.x - lalu.x) / hl, (maju.z - lalu.z) / hl, dt, sisa); this.henti = k.henti; n.x = k.x; n.z = k.z;

@@ -21,6 +21,17 @@ export const IKON = {
   tenaga: '<svg viewBox="0 0 32 32"><path d="M11 4q8-3 10 5c1 5-2 7-1 12 1 6-3 8-6 8s-6-3-5-9c1-5-3-13 2-16z" fill="#2f8fc4" stroke="#35231f" stroke-width="2"/><path d="M16 8q-5 2-6 8M16 8q4 3 4 8" fill="none" stroke="#f7c93e" stroke-width="2.800" stroke-linecap="round"/></svg>',
   senang: '<svg viewBox="0 0 32 32"><path d="M13 21q-7 1-6 5t-4 4" fill="none" stroke="#35231f" stroke-width="1.600" stroke-linecap="round"/><path d="M27 4 25 18 13 21 11 9z" fill="#e2574c" stroke="#35231f" stroke-width="2" stroke-linejoin="round"/><path d="M27 4 11 9 13 21z" fill="#f7c93e"/><path d="M27 4 25 18 13 21 11 9zM27 4 13 21M11 9 25 18" fill="none" stroke="#35231f" stroke-width="1.600" stroke-linejoin="round"/></svg>',
 };
+/** Ikon di tengah lingkaran kegiatan, dan yang penuhnya berarti bahaya. */
+const IKON_UKUR = {
+  layang: IKON.senang,
+  sapu: '<svg viewBox="0 0 32 32"><path d="M25 4 14 17" fill="none" stroke="#35231f" stroke-width="3.4" stroke-linecap="round"/><path d="M10 14l8 7-5 7q-6 1-9-3z" fill="#f0b43c" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 19l-4 6M15 21l-4 6" fill="none" stroke="#35231f" stroke-width="1.4"/></svg>',
+  kail: '<svg viewBox="0 0 32 32"><path d="M18 3v15a6 6 0 1 1-12-1l4 3" fill="none" stroke="#35231f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 25q4-5 8 0-4 5-8 0zM27 25l3-3v6z" fill="#2f8fc4" stroke="#35231f" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  kelereng: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#7cc7e8" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 21q3-11 14-10-2 10-14 10z" fill="#e2574c"/><circle cx="12" cy="10.500" r="2" fill="#fff"/></svg>',
+  tazos: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#f7c93e" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m16 8 2.400 5.200 5.600.6-4.200 3.800 1.200 5.600-5-2.900-5 2.900 1.200-5.600L8 13.800l5.600-.6z" fill="#d9382e" stroke="#35231f" stroke-width="1.400" stroke-linejoin="round"/></svg>',
+  air: '<svg viewBox="0 0 32 32"><path d="M16 4q9 11 9 16a9 9 0 0 1-18 0q0-5 9-16z" fill="#4aa9dc" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 20q0 4 4 5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+  permen: '<svg viewBox="0 0 32 32"><path d="M9 16 3 11v10zM23 16l6-5v10z" fill="#f7c93e" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="16" r="7.500" fill="#e2574c" stroke="#35231f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 14q4-4 8 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+};
+export type IkonUkur = keyof typeof IKON_UKUR; const RAWAN: IkonUkur[] = ['layang', 'kail', 'permen'];
 const RENDAH = 0.25, NAMA_BADAN = ['Perut', 'Tenaga', 'Senang'];
 /** Tulisan tombol yang berarti Farel di depan penjual, jadi uangnya tampil. */
 const PENJUAL = /Rp|\b([Bb]eli|[Jj]ual|[Jj]ajan)\b|[Ll]ihat mainan/;
@@ -48,7 +59,7 @@ export class Hud {
       <div id="toast" role="status"></div><div id="keadaan" role="status"><i></i><span></span></div><div id="prompt"></div><div id="ajar" role="status" hidden></div>
       <div id="honor"><i></i><b></b><span role="status"></span></div>
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
-      <div id="ukur" class="card" hidden><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
+      <div id="ukur" hidden><div class="lingkar"></div><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
       <div id="kabar" role="status"><small></small><b></b><span></span></div>
       <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="kata-lakon"><b></b><span></span></div><div id="pilih-lakon"></div><div id="lewati"><i></i><span></span></div><div id="berhenti"><i></i><kbd></kbd><span>tahan: berhenti main</span></div>
       <div id="kartu"><small></small><b></b></div>
@@ -132,7 +143,13 @@ export class Hud {
   private gumamT = 0;
   /** Batang kemajuan kegiatan, 0..1. null = sembunyikan. */
   /** Bilah tenaga atau kemajuan. `tipis` = hanya bilahnya, di tepi bawah layar, supaya yang di tengah tetap terlihat. */
-  ukur(v: number | null, teks = '', tipis = false) { const u = $('ukur'); u.hidden = v === null; if (v === null) return; u.classList.toggle('tipis', tipis); u.children[0].textContent = teks; (u.children[1].firstElementChild as HTMLElement).style.width = `${Math.max(0, Math.min(1, v)) * 100}%`; }
+  /** Ukuran kegiatan (0..1): lingkaran berikon di dekat perut dan tenaga. `true` = garis tipis di bawah, untuk kuatnya lemparan dan tendangan. */
+  ukur(v: number | null, teks = '', gaya: IkonUkur | true = true) {
+    const u = $('ukur'); u.hidden = v === null; if (v === null) return; const isi = Math.max(0, Math.min(1, v)), tipis = gaya === true; u.classList.toggle('tipis', tipis);
+    const [ring, kata, bar] = u.children as unknown as HTMLElement[], tulis = tipis ? teks : teks.replaceAll('  ·  ', '\n'); if (kata.textContent !== tulis) kata.textContent = tulis;
+    if (tipis) return void ((bar.firstElementChild as HTMLElement).style.width = `${isi * 100}%`);
+    if (ring.dataset.ikon !== gaya) { ring.dataset.ikon = gaya; ring.innerHTML = IKON_UKUR[gaya]; } ring.style.setProperty('--isi', `${isi * 100}%`); ring.classList.toggle('rawan', isi > 0.75 && RAWAN.includes(gaya));
+  }
 
   timing(text: string, speed: number, width: number, done: (ok: boolean) => void) {
     this.mini = { t: 0, speed, width, zone: 0.2 + Math.random() * (0.72 - width), done };

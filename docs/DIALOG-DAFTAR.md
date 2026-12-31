@@ -390,6 +390,9 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_27` | [gentle] Sudah capek? Ini, upah buat yang tadi. | Jaga warung, berhenti di tengah |
 | `mbah_um_28` | [gentle] Ada yang nggak sabar, ya? Ini, upah buat yang tadi. | Jaga warung, ada pembeli yang pergi |
 | `mbah_um_29` | [warm] Makasih, ya, Le. Ini upahmu. | Jaga warung, selesai |
+| `mbah_um_30` | [warm] Nih, jagungnya. Masukin tas dulu, terus kasih ke ayam di seberang gang. | Hari 2, menyerahkan kantong jagung |
+| `mbah_um_31` | [surprised] Lho, habis? Ya sudah, ini lagi. Yang ini buat ayamnya, ya. | Hari 2, jagungnya habis duluan |
+| `mbah_um_32` | [gentle] Ini senter buat kamu, Le. Kalau kemalaman, dinyalakan. | Hari 2 sore, menyerahkan senter |
 | `mbah_06_23` | [hesitant] Yang terakhir... Bu Tejo. Lima belas ribu. | Hari 7 |
 | `mbah_06_24` | [gentle] Rumahnya di gang tembus. Kamu lihat dulu orangnya, baru bukunya. | Hari 7 |
 | `mbah_06_25` | [sad] Ini uang berasnya, Le. | Hari 7 |

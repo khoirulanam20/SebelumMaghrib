@@ -31,7 +31,7 @@ export const permen: Buat = (d, usai) => {
       if (ingat && t > ingat) { ingat = 0; lihat = true; ganti = t + 1.5 + Math.random() * 0.8; }
       if (lihat && t > ganti) { lihat = false; ganti = t + 1.5 + Math.random() * 1.6; }
       if (tahan && !lihat) { isi += dt / 3.4; if ((bunyi -= dt) < 0) { bunyi = 0.45; sfx.kelereng(0.05); } }
-      h.ukur(isi, lihat ? 'Mbah melihat ke arahmu' : ingat ? 'Mbah berhenti menata rak...' : 'Tahan untuk meraih permen'); h.prompt(lihat || ingat ? 'Lepas dulu!' : 'Tahan: raih permen');
+      h.ukur(isi, lihat ? 'Mbah melihat ke arahmu' : ingat ? 'Mbah berhenti menata rak...' : 'Tahan untuk meraih permen', 'permen'); h.prompt(lihat || ingat ? 'Lepas dulu!' : 'Tahan: raih permen');
       if ((tahan && lihat && t - (ganti - 2.3) > 0.9) || isi >= 1) { main = false; h.ukur(null); h.prompt(null); m.yaw = isi >= 1 ? sibuk : m.yaw; if (isi >= 1) { const ada = d.saksi(); catatKabar(d.s, 'markas', 'geng', ada); d.lakon(segenggam, () => { akhiri('ambil', -8); if (ada.length) h.toast('Ada yang melihatmu mengambil permen', 4); }); } else { sfx.fail(); tanya(ketahuan); } }
     },
     akhir() {

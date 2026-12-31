@@ -217,8 +217,10 @@ export class Traffic {
     }
     this.update(0, null);
   }
-  /** Tidak ada kendaraan yang sudah terlalu dekat dari titik ini. */
-  lengang(q: P2) { const s = dekatDi(LINTASAN, q.x, q.z).s; return this.cars.every((c) => { const a = (s - c.u) * c.dir; return c.hilang || c.antre !== null || a < -4 || a > 6 + c.sopir.v * 2.2; }); }
+  /** Tidak ada kendaraan yang sudah terlalu dekat dari titik ini. `jalanKaki` = yang sudah berhenti di depannya sedang memberi jalan, jadi boleh menyeberang. */
+  lengang(q: P2, jalanKaki = false) { const s = dekatDi(LINTASAN, q.x, q.z).s; return this.cars.every((c) => { const a = (s - c.u) * c.dir; return c.hilang || c.antre !== null || (jalanKaki && c.sopir.v < 0.15 && a > c.sopir.P + 0.3) || a < -4 || a > 6 + c.sopir.v * 2.2; }); }
+  /** Ada kendaraan yang badannya sedang tepat di titik ini, misalnya berhenti karena Farel di jalan. */
+  ditempati(q: P2) { const s = dekatDi(LINTASAN, q.x, q.z).s; return this.cars.some((c) => !c.hilang && c.antre === null && Math.abs(s - c.u) < c.sopir.P + 0.25); }
   /** Jarak ke kendaraan di depan `q` yang searah dengan `yaw`. */
   depan(q: P2, yaw: number) { const s = dekatDi(LINTASAN, q.x, q.z).s, t = titikPada(LINTASAN, s), dir = t.ax * Math.sin(yaw) + t.az * Math.cos(yaw) > 0 ? 1 : -1; let m = Infinity; for (const c of this.cars) { const a = (c.u - s) * dir; if (c.dir === dir && !c.hilang && c.antre === null && a > 0) m = Math.min(m, a); } return m; }
   /** Matikan suara mesin selama pemain di dalam ruangan, karena lalu lintasnya berhenti. */

@@ -106,14 +106,12 @@ uji('tokoh pulang saat magrib, dan tugasnya memberi tahu', () => {
 console.log('Adegan dan jalan bareng:');
 const TOPLES = { depanToples: M.depanToples, ketahuan: M.ketahuan, segenggam: M.segenggam }, malam = new Set(M.SEMUA_MALAM().map(([n]) => n));
 const semuaLangkah = Object.values(M.MISI).flatMap((m) => Object.values(m.langkah)), berekaman = JSON.parse(readFileSync('src/game/rekaman.json', 'utf8'));
-// kalimat Mbah yang masih menunggu rekaman; sesudah ada, semuanya wajib punya
-const MENUNGGU = new Set(['kasihJagung', 'jagungLagi', 'kasihSenter']);
 // hari 5 dan 6 ditulis sebelum rekamannya dipasang; sesudah terpasang semuanya wajib punya
 const BUKU_UTANG = ['utangYanto', 'utangPakRt'].flatMap((id) => Object.values(M.MISI[id].langkah)), sudahRekam = 'Ini sepeda bapakmu, waktu dia seumur kamu.' in berekaman, adeganBaru = new Set(BUKU_UTANG.flatMap((l) => [].concat(typeof l.tiba?.adegan === 'function' ? ['setorYanto', 'setorYantoMalu', 'laporCicil', 'laporPergi', 'laporLunas'] : l.tiba?.adegan ?? [])));
 for (const [n, l] of [...Object.entries(M.LAKON), ...M.SEMUA_PEMBELI(), ...Object.entries(TOPLES), ...M.SEMUA_MALAM(), ['siMbahDiDermaga', M.siMbahDiDermaga({ x: 0, y: 0, z: 0 }, () => {})]]) uji(`${n}: tokoh, pilihan, dan rekamannya lengkap`, () => {
   const ada = new Set(['Farel', ...Object.keys(l.pemeran), ...Object.keys(l.tamu ?? {})]), babak = [...l.babak, ...Object.values(l.cabang ?? {}).flat()]; assert.ok(l.babak[0].kamera, 'bidikan pertama tanpa kamera');
   for (const i of [...(l.awal ?? []), ...babak.flatMap((b) => [...(b.isyarat ?? []), ...(b.tunggu ?? [])])]) for (const o of [i.siapa].flat()) assert.ok(ada.has(o), `${o} tidak ada di adegan`);
-  for (const b of babak) { if (b.teks) { assert.ok(b.teks in berekaman || (!sudahRekam && adeganBaru.has(n)) || MENUNGGU.has(n), `belum direkam: ${b.teks}`); assert.ok(b.mulut || ada.has(b.siapa), `${b.siapa} bicara tapi tidak ada`); } else assert.ok(b.lama || b.pilih, 'babak tanpa lama'); }
+  for (const b of babak) { if (b.teks) { assert.ok(b.teks in berekaman || (!sudahRekam && adeganBaru.has(n)), `belum direkam: ${b.teks}`); assert.ok(b.mulut || ada.has(b.siapa), `${b.siapa} bicara tapi tidak ada`); } else assert.ok(b.lama || b.pilih, 'babak tanpa lama'); }
   if (n in TOPLES || malam.has(n)) return assert.deepEqual(Object.keys(l.cabang ?? {}).sort(), l.babak.at(-1).pilih ? ['ambil', 'bayar', 'tolak'] : []);
   const tawar = M.Sampingan.TEMUAN.find((t) => t.lakon === n), sampingan = tawar ? Object.keys(tawar.opsi) : n === 'kacamataKetemu' ? M.Sampingan.OPSI_KACAMATA.map(([q]) => q) : null; if (sampingan) { assert.equal(babak.filter((b) => b.pilih).length, 1); return assert.deepEqual(Object.keys(l.cabang).sort(), [...sampingan].sort()); }
   if (!(n in M.LAKON)) return assert.equal(l.babak.at(-1).pilih, true); const opsi = semuaLangkah.filter((q) => q.tiba?.adegan === n || (q === M.MISI.utangBuTejo.langkah.limaBelasRibu && n.startsWith('limaBelasRibu'))).flatMap((q) => Object.keys(q.tiba.pilih?.opsi ?? {})); assert.equal(l.babak.filter((b) => b.pilih).length, opsi.length ? 1 : 0); assert.deepEqual(Object.keys(l.cabang ?? {}).sort(), opsi.sort(), 'kelanjutan pilihan tidak cocok dengan misinya');
@@ -744,7 +742,7 @@ uji('tangan: tiap bentuk punya tiga jari, dan bentuk per klip menunjuk klip yang
   for (const [n, b] of Object.entries(T.TANGAN_KLIP)) { assert.ok(n in M.KLIP, `klip ${n} tidak ada`); for (const v of Object.values(b)) assert.ok(v in T.BENTUK, `${n}: ${v}`); }
 });
 uji('tangan: jari digerakkan satu-satu hanya dari dekat dan di luar grafis Irit', () => {
-  const j = M.Tangan.jariKasar; assert.ok(!j(false)); assert.ok(j(true)); M.aturHemat(90); assert.ok(j(false)); M.aturHemat(150); assert.ok(!j(false)); M.aturHemat(0); assert.ok(!j(false));
+  const j = M.Tangan.jariKasar; assert.ok(!j(false)); assert.ok(j(true)); M.aturHemat('irit'); assert.ok(j(false)); M.aturHemat('rendah'); assert.ok(!j(false)); M.aturHemat('tinggi'); assert.ok(!j(false));
 });
 uji('model: tulang lama tetap di depan dengan urutan yang sama, tulang bahu dan jari di belakang', () => {
   const lama = ['pinggul', 'dada', 'leher', 'lengan', 'siku', 'paha', 'lutut', 'kaki'], baru = ['bahu', 'jempol', 'telunjuk', 'jari'];
