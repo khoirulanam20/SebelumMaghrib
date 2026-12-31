@@ -33,13 +33,14 @@ Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan 
 
 **Bersamaan, oleh pemilik:** mencoba versi terbaru di Itel. Versi itu perlu di-push dulu. Kalau masih hitam, bisu, atau berat, perbaikannya didahulukan, dan C menunggu.
 
-### Putaran 2: tiga sekaligus, sesudah putaran 1 digabung
+### Putaran 2: E, F, dan G sekaligus, lalu H
 
 | Pekerjaan | Plan | Kenapa menunggu |
 |---|---|---|
 | **E. Pengenalan mekanik** hari 1 dan 2, dan halaman "Yang belum lengkap" di Buku Tulis | [Tutorial](PLAN-TUTORIAL.md) tahap 1 dan 2, [Koleksi](PLAN-KOLEKSI.md) | Mengubah `cerita.ts` dan Buku Tulis, sama dengan A dan B |
 | **F. Perbaikan kecil:** kamera layangan, halaman Kredit, sekitar 26 kalimat tanpa suara | [Dialog](PLAN-DIALOG.md) | Tidak menunggu siapa pun. Boleh mulai lebih awal begitu ada tempat kosong |
 | **G. Detail mobil dan motor:** kaca tembus pandang dengan setir, jok, dan sopir sungguhan; lampu, spidometer, kabel, dan celana pengendara motor | [Visual](PLAN-VISUAL.md) nomor 7 dan 8 | Berkasnya sendiri (`bentukKendaraan.ts`). Isi mobil hanya digambar saat dekat |
+| **H. Empat tingkat grafis yang benar-benar beda** di Setelan, sekaligus meringankan pemandangan luar | [Grafis](PLAN-GRAFIS.md) | Sesudah G, karena detail mobil ikut diatur per tingkat. Selesai sebelum diuji di Itel |
 
 ### Putaran 3: berurutan, tidak bisa paralel
 

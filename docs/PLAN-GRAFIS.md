@@ -2,7 +2,7 @@
 
 Tujuan: game terlihat lebih hidup dan sinematik lewat enam teknik, **tanpa mengubah gaya kartun yang sudah disetujui** dan tanpa membuat game berat.
 
-Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Berikutnya tahap 4. Mode Ultimate untuk PC dicatat 31 Desember 2026 dan belum dikerjakan.
+Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Berikutnya tahap 4. Mode Ultimate untuk PC dicatat 31 Desember 2026 dan belum dikerjakan. Empat tingkat yang benar-benar beda masuk putaran 2 di `PLAN-URUTAN.md`.
 
 **Optimasi menunggu chapter 1 selesai** (diputuskan 31 Desember 2026). PC sudah aman. HP Android kelas bawah sudah lumayan, tetapi grafisnya perlu disesuaikan. Yang dikerjakan nanti:
 
@@ -74,6 +74,42 @@ Beberapa sumber menyebut malam di RDR 2 berjalan lebih cepat daripada siang, tet
 | Bayangan | 1024 | 2048 | 2048 |
 
 Awalnya dipilih lewat `?grafis=rendah|sedang|tinggi`, lalu masuk menu setelan. Kalau frame lambat terus selama beberapa detik, game turun satu tingkat sendiri.
+
+## Empat tingkat yang benar-benar terasa beda (diminta 31 Desember 2026, belum dikerjakan)
+
+Pemilik ingin Irit, Rendah, Sedang, dan Tinggi di Setelan jelas bedanya. Sekarang belum:
+
+- **Sedang dan Tinggi hampir sama.** Satu-satunya beda adalah kehalusan cahaya lampu.
+- **Irit dan Rendah mirip di layar komputer biasa.** Bedanya jarak pandang, sedangkan beda ketajamannya hanya terlihat di layar yang rapat seperti HP.
+- **Gunung digambar penuh di semua tingkat,** termasuk Irit.
+
+Pembagian yang diusulkan:
+
+| Yang diatur | Irit | Rendah | Sedang | Tinggi |
+|---|---|---|---|---|
+| Untuk siapa | HP lemah | HP biasa | HP kuat dan PC biasa | PC dengan kartu grafis |
+| Ketajaman gambar | Di bawah layar, sekitar 0,75 | 1, seperti layar biasa | Sampai 1,5 | Sampai 2 |
+| Bayangan | Bulatan di bawah kaki | Bayangan matahari kasar, dekat saja | Bayangan sedang | Bayangan tajam dan lebih jauh |
+| Jarak pandang | 90 m | 150 m | Penuh | Penuh |
+| Gunung dan pohon luar | Gunung sederhana, tanpa pohon luar | Gunung sederhana, sedikit pohon | Penuh, yang jauh disederhanakan | Penuh |
+| Rumput dan rumah detail | Dekat sekali | Dekat | Seperti sekarang | Lebih jauh |
+| Cahaya lampu malam | Tanpa pendar | Tanpa pendar | Pendar biasa | Pendar halus |
+| Warga yang jauh | Gerakannya paling jarang dihitung | Jarang | Agak jarang | Selalu |
+
+Yang **tidak boleh berubah** di tingkat mana pun: jumlah warga, cerita, petunjuk misi, wajah tokoh saat bicara, dan jarak orang serta kendaraan mulai terlihat saat menyeberang.
+
+**Di Setelan:**
+- Di bawah pilihan Grafis ada satu kalimat yang menjelaskan tingkat itu, misalnya "Paling ringan. Pemandangan jauh tertutup kabut."
+- Perubahannya langsung terlihat tanpa memuat ulang.
+- "Otomatis" menulis tingkat yang sedang dipakai, misalnya "Otomatis (Rendah)".
+
+**Syarat selesai:**
+- Foto tempat yang sama di empat tingkat, siang dan malam, bisa dibedakan tanpa membaca tulisannya.
+- Setiap turun satu tingkat, beban gambarnya turun paling sedikit seperempat, diukur di titik yang sama.
+- Pergantian tingkat tidak membuat benda hilang atau muncul di dekat pemain.
+- Irit dan Rendah dinilai di Itel, Sedang di iPhone.
+
+**Hasil ukur 31 Desember 2026** (PC, 9 titik, sebelum dan sesudah putaran 1): menggambar 7,7 menjadi 8,3 ms di Sedang dan 5,1 menjadi 5,5 ms di Irit. Hitungan game 1,7 menjadi 2,2 ms. Tambahan terbesarnya pemandangan luar batas, sampai 81 ribu segitiga di sawah. Gunung sendiri 25 ribu di semua tingkat.
 
 ## Tahapan
 
