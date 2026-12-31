@@ -51,6 +51,11 @@ function bentuk(n: Gambar): THREE.Object3D {
   else if (n === 'permen') g.add(DAGANGAN.permen()); else if (n === 'umpan') { isi(new THREE.CylinderGeometry(0.034, 0.034, 0.04, 18), 0x3f8f5a, [0, 0, 0]); isi(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 18), 0x6b4a32, [0, 0.021, 0]); }
   else if (n === 'chiki') { isi(new THREE.SphereGeometry(0.055, 14, 10).scale(1, 1.15, 0.42), 0xe2362c, [0, 0, 0]); for (const y of [-0.058, 0.058]) isi(new THREE.BoxGeometry(0.095, 0.014, 0.006), 0xb8261e, [0, y, 0]); isi(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 16).rotateX(Math.PI / 2), 0xf7c93e, [0, 0, 0.023]); }
   else if (n === 'tazos') [0x2f6fb0, 0xd8322c, 0xf7c93e, 0x3f8a4a].forEach((c, i) => isi(new THREE.CylinderGeometry(0.026, 0.026, 0.005, 20), c, [(i % 2) * 0.004, i * 0.0065, 0]));
+  else if (n === 'kertas') [0xd8322c, 0xf7c93e, 0x3f8fd0].forEach((c, i) => isi(new THREE.CylinderGeometry(0.014, 0.014, 0.2, 10).rotateZ(0.12 * (i - 1)), c, [(i - 1) * 0.02, 0.01, 0]));
+  else if (n === 'gelasan') { isi(new THREE.CylinderGeometry(0.034, 0.034, 0.06, 18), 0xc23b6a, [0, 0, 0]); for (const y of [-0.034, 0.034]) isi(new THREE.CylinderGeometry(0.042, 0.042, 0.01, 18), 0xf2e4c0, [0, y, 0]); }
+  else if (n === 'lem') { isi(new THREE.BoxGeometry(0.05, 0.075, 0.03), 0xf7f0d8, [0, 0, 0]); isi(new THREE.BoxGeometry(0.052, 0.034, 0.032), 0xf7c93e, [0, -0.012, 0]); isi(new THREE.CylinderGeometry(0.005, 0.012, 0.03, 8), 0xd8322c, [0, 0.052, 0]); }
+  else if (n === 'bambu') for (const y of [-0.11, 0, 0.11]) { isi(new THREE.CylinderGeometry(0.014, 0.014, 0.105, 10), 0x8fae4a, [0, y, 0]); isi(new THREE.CylinderGeometry(0.016, 0.016, 0.006, 10), 0xc8cf86, [0, y + 0.054, 0]); }
+  else if (n === 'layangan') { const s = new THREE.Shape([[0, 0.13], [0.11, 0.035], [0, -0.13], [-0.11, 0.035]].map(([x, y]) => new THREE.Vector2(x, y))); isi(new THREE.ExtrudeGeometry(s, { depth: 0.002, bevelEnabled: false }), 0xd8322c, [0, 0.03, 0]); isi(new THREE.BoxGeometry(0.004, 0.26, 0.004), 0xd7b066, [0, 0.03, 0.004]); isi(new THREE.BoxGeometry(0.22, 0.004, 0.004), 0xd7b066, [0, 0.065, 0.005]); }
   else g.add(bentukJajan(n));
   return g;
 }

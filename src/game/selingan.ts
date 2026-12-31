@@ -9,11 +9,12 @@ import type { Buat } from './kegiatan/jenis';
 import type { GameState } from './state';
 import { PASANG, banyakDobel, bisaAdu, pasangAdu, sudahTukar, type TemanTazos } from './tazosAturan';
 import type { Keranjang } from './warungAturan';
+import { LayangDunia, type TuanLayang } from './layangDunia';
 import type { Peristiwa } from './senang';
 
-// Mainan kecil di sela cerita: chiki berhadiah dan tazos. Semuanya menunggu sampai orang dan tempatnya tidak dipakai misi.
+// Mainan kecil di sela cerita: chiki berhadiah, tazos, dan layang-layang (layangDunia.ts). Semuanya menunggu sampai orang dan tempatnya tidak dipakai misi.
 
-export interface TuanSelingan {
+export interface TuanSelingan extends TuanLayang {
   s: GameState; hud: Hud; orang(n: string): Npc | undefined;
   /** Orangnya sedang bebas mengerjakan kesehariannya. */ leluasa(t: TemanTazos): boolean;
   /** Dunia berhenti untuk layar ini. */ layar(buat: () => LayarDunia): void;
@@ -23,7 +24,10 @@ export interface TuanSelingan {
 }
 const AJAK: Record<TemanTazos, string> = { Rizky: 'Eh, tazosmu dobel? Aku juga bawa, nih.', Nabila: 'Tazosmu mana? Aku punya yang bagus.', Dafa: 'Punyaku langka semua. Mau lihat?' };
 export class Selingan {
-  constructor(private d: TuanSelingan) { halamanTambahan('Tazos', halamanTazos, { gambar: 'kelereng', urutan: 2 }); }
+  private layang: LayangDunia;
+  constructor(private d: TuanSelingan) { this.layang = new LayangDunia(d); halamanTambahan('Tazos', halamanTazos, { gambar: 'kelereng', urutan: 2 }); }
+  /** Tiap frame selama Farel di luar rumah. */
+  update() { this.layang.update(); }
   /** Sesudah membayar di warung. */
   beli(k: Keranjang) { if (k.chiki) this.d.nanti(() => this.d.hud.ask('', k.chiki! > 1 ? `Ada ${k.chiki} bungkus chiki di tanganmu.` : 'Chikinya bunyi klotak waktu digoyang.', [{ text: 'Buka sekarang', run: () => this.d.nanti(() => this.chiki()) }, { text: 'Simpan dulu', run: () => {} }])); }
   chiki() { if (this.d.s.chiki) this.d.layar(() => new LayarChiki(this.d.s)); }

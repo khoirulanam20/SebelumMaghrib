@@ -2,6 +2,7 @@ import { newState, type GameState } from '../game/state';
 import { BATAS } from '../game/timbangan';
 import { bacaAku } from '../game/aku';
 import { bisaDisimpan } from '../game/tas';
+import { BATANG_AWAL, MAKS_BAMBU, MAKS_LAYANGAN, rapikanLayangan } from '../game/layangAturan';
 import { cariTazos } from '../game/tazosAturan';
 import { MISI, segarkan } from '../game/misi';
 import { NAMA_RUANG, type NamaRuang } from '../world/layout';
@@ -60,7 +61,7 @@ function angka(v: unknown): number { if (typeof v !== 'number' || !Number.isFini
 const letak = (v: Letak): Letak => ({ x: angka(v.x), z: angka(v.z), yaw: angka(v.yaw) });
 const letakSepeda = (v: LetakSepeda): LetakSepeda => (v.roboh === 1 || v.roboh === -1 ? { ...letak(v), roboh: v.roboh } : letak(v));
 /** Isian yang bentuknya bukan angka, tulisan, atau ya/tidak: dibaca satu per satu. */
-const KHUSUS = new Set(['aku', 'misi', 'tamat', 'pilih', 'hariIni', 'penentuan', 'buku', 'kabar', 'ajar', 'kenal', 'marah', 'ikan', 'bekal', 'tazos']);
+const KHUSUS = new Set(['aku', 'misi', 'tamat', 'pilih', 'hariIni', 'penentuan', 'buku', 'kabar', 'ajar', 'kenal', 'marah', 'ikan', 'bekal', 'tazos', 'bambu', 'bambuTebang', 'layangan']);
 const PENENTUAN = ['', 'bela', 'ikut', 'netral', 'damai'] as const;
 /** Isian yang belum ada di simpanan lama memakai nilai awal; isian yang salah jenis dianggap rusak. */
 function bacaState(d: Record<string, unknown>): GameState {
@@ -84,6 +85,9 @@ function bacaState(d: Record<string, unknown>): GameState {
   // ikan dulu hanya jumlah: dianggap berukuran sedang dan masih segar
   if (typeof d.ikan === 'number') awal.ikan = 's'.repeat(Math.max(0, Math.min(99, Math.floor(angka(d.ikan))))); else if (typeof d.ikan === 'string') awal.ikan = d.ikan.replace(/[^ksbKSB]/g, '');
   for (const [id, n] of isi(d.tazos ?? {})) if (cariTazos(id) && typeof n === 'number' && n >= 1) awal.tazos[id] = Math.floor(angka(n));
+  if (typeof d.bambu === 'string') awal.bambu = d.bambu.replace(/[^mpt]/g, '').slice(0, MAKS_BAMBU);
+  for (const [i, h] of isi(d.bambuTebang ?? {})) if (/^\d+$/.test(i) && +i < BATANG_AWAL.length && typeof h === 'number') awal.bambuTebang[i] = angka(h);
+  if (Array.isArray(d.layangan)) awal.layangan = d.layangan.map(rapikanLayangan).filter((q) => q !== null).slice(0, MAKS_LAYANGAN);
   if (Array.isArray(d.bekal)) for (const b of d.bekal) if (b && bisaDisimpan(b.n)) awal.bekal.push({ n: b.n, sisa: Math.max(0.05, Math.min(1, angka(b.sisa))) });
   if (Array.isArray(d.kabar)) for (const k of d.kabar) if (k && typeof k.apa === 'string' && (k.arah === 'jujur' || k.arah === 'geng') && Array.isArray(k.tahu)) awal.kabar.push({ apa: k.apa, arah: k.arah, hari: angka(k.hari), jam: angka(k.jam), saksi: k.saksi === true, tahu: k.tahu.filter((q: unknown) => typeof q === 'string') });
   if (!('kelereng' in d) && awal.pilih['temanPertama.kelereng'] === 'menang') awal.kelereng = 3; // simpanan dari sebelum kelereng dihitung
