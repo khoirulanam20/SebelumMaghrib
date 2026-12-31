@@ -1,6 +1,6 @@
 # Plan: poles grafis, ringan tapi detail
 
-Disusun 31 Desember 2026. **Baru plan, menunggu persetujuanmu.**
+Disusun 31 Desember 2026. **Tahap 1 disetujui untuk dikerjakan bersama putaran 2.** Tahap lainnya masih usulan.
 
 Tujuannya: gaya kartunnya tetap, tetapi badan, baju, dan gerak terlihat benar dari dekat, baik saat cutscene maupun saat main. Game sekaligus dibuat lebih ringan.
 
@@ -123,5 +123,5 @@ Ini sedikit berbeda dari keputusan awal, yaitu semua grafis di akhir. Bedanya ha
 
 ## Yang perlu kamu putuskan
 
-1. **Tahap 1 bersama putaran 2, atau semua di akhir?** Saranku bersama putaran 2.
+1. ✅ **Tahap 1 bersama putaran 2.** Diputuskan 31 Desember 2026.
 2. **Target HP terendah tetap Itel S25?** Saranku ya.
