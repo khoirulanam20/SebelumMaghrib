@@ -16,6 +16,7 @@ import type { Pelarian } from '../pelarian';
 import type { RumahTejo } from '../rumahTejo';
 import type { GameState } from '../state';
 import type { Lakon } from '../sutradara';
+import type { Pegang } from '../roda';
 import type { Pemain } from './tanding';
 
 /** Warga yang ditaruh di dunia. `bebas` = letaknya diatur kegiatan, bukan oleh game. */
@@ -42,6 +43,7 @@ export interface Dunia {
   lakon(l: Lakon, usai: (jawab?: string) => void, opsi?: [string, string][]): void;
   /** Warga yang sedang melihat Farel. */
   saksi(): string[];
+  /** Mainan yang sedang dipilih di Roda Mainan. */ pegang(): Pegang;
   /** Kamera meluncur halus dari tempatnya sekarang ke belakang Farel. */
   luncur(): void;
   /** Tutup kegiatan ini tanpa memajukan ceritanya. Mulai lagi kalau pemain kembali. */
@@ -50,6 +52,7 @@ export interface Dunia {
 export interface Kegiatan {
   /** Pemain tetap bergerak sendiri dan jam terus berjalan. */
   bebas: boolean;
+  /** Roda Mainan dan mainan di tangan tetap bisa dipakai. */ readonly roda?: boolean;
   /** Tetap berjalan selama ada dialog. */
   terus?: boolean;
   update(dt: number): void;

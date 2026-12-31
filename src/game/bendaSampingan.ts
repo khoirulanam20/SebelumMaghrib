@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { kantongJagung } from './kegiatan/benda';
 import type { Rig } from '../actors/rig';
 import { soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
@@ -61,7 +62,7 @@ const bel = (r: Rakit) => { // kubah kuningan, tuas di samping, dan jepitan seta
 export const belSetang = () => mesh('bel', bel);
 /** Barang di tangan selama cutscene (sutradara.ts). Geometrinya dibuang sesudahnya, jadi disalin. */
 const salin = (m: THREE.Mesh) => { m.geometry = m.geometry.clone(); return m; };
-export const BENDA_SAMPINGAN = { belKuno: () => salin(belSetang()) };
+export const BENDA_SAMPINGAN = { belKuno: () => salin(belSetang()), kantongJagung };
 
 // ---------- teras Mbah Karso, koordinat rumahnya, tinggi dari lantai teras ----------
 const KAYU = 0x8a5a34, KAYU_TUA = 0x6b4326;

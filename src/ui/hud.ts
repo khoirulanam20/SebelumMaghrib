@@ -204,6 +204,8 @@ export class Hud {
     if (n === this.uangLalu) return; const m = $('money'), awal = this.uangLalu < 0; this.beda = awal ? 0 : (m.classList.contains('baru') ? this.beda : 0) + n - this.uangLalu; this.uangLalu = n;
     m.children[0].textContent = rupiah(n); m.children[1].textContent = this.beda ? `${this.beda > 0 ? '+' : '-'}${rupiah(Math.abs(this.beda))}` : ''; m.classList.toggle('kurang', this.beda < 0); if (!awal) this.kilas(m, 'baru', LAMA_UANG);
   }
+  /** Ikon perut dan tenaga tetap terlihat selama sedang dikenalkan. */
+  kenalkan(...on: boolean[]) { on.forEach((v, i) => $('badan').children[i].classList.toggle('tampak', v)); }
   private isiBadan = [-1, -1, -1]; /** Jam makan dan sedang di rumah: jamnya ikut tampil. */ jamMakan = false;
   private badan(s: GameState) {
     const ada = adaSenang(s); ($('badan').children[2] as HTMLElement).hidden = !ada; if (!ada) this.isiBadan[2] = -2;
