@@ -68,7 +68,7 @@ function gunung(u: Record<string, THREE.IUniform>) {
         else {
           float a = atan(d.x, d.z), goyah = .035 * sin(a * 37.) + .025 * sin(a * 83. + vIsi.x * 9.), z = vIsi.x + goyah;
           // tiga lapis: ladang berteras, hutan, lalu batu di puncak
-          vec3 c = mix(ladang * (.94 + .1 * smoothstep(-.3, .5, sin(vIsi.x * 150. + goyah * 60.))), hutan, smoothstep(.2, .3, z)); c = mix(c, batu, smoothstep(.62, .78, z));
+          vec3 c = mix(ladang * (.97 + .05 * smoothstep(-.3, .5, sin(vIsi.x * 170. + .9 * sin(a * 9.)))), hutan, smoothstep(.2, .3, z)); c = mix(c, batu, smoothstep(.62, .78, z));
           if (vIsi.z > .5) c = bukit;
           vec3 n = normalize(vN); float s = smoothstep(-.12, .75, dot(n, normalize(vec3(arah.x, max(arah.y, .25), arah.z)))), b = smoothstep(0., .8, dot(n, bulan));
           c *= mix(vec3(.5, .6, .78), vec3(1.02) + (surya - vec3(.6)) * .25, s) * mix(1., .24, gelap); c += vec3(.03, .045, .1) * b * malam;
@@ -90,11 +90,11 @@ function awan(u: Record<string, THREE.IUniform>) {
   const letak = new THREE.InstancedBufferAttribute(new Float32Array(BANYAK * 4), 4), sifat = new THREE.InstancedBufferAttribute(new Float32Array(BANYAK * 4), 4); geo.setAttribute('letak', letak); geo.setAttribute('sifat', sifat);
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, uniforms: u,
-    vertexShader: `attribute vec4 letak; attribute vec4 sifat; uniform float t; uniform float topi; varying vec2 vP; varying vec4 vS; varying float vY; varying float vSurya; uniform vec3 arah;
+    vertexShader: `attribute vec4 letak; attribute vec4 sifat; uniform float t; uniform float topi; varying vec2 vP; flat varying vec4 vS; varying float vY; varying float vSurya; uniform vec3 arah;
       void main(){ vP = position.xy; vS = sifat; float a = letak.x + sifat.z * t, e = letak.y; vec2 s = letak.zw * (sifat.x < .5 ? mix(.55, 1., topi) : 1.);
         vec3 d = vec3(sin(a) * cos(e), sin(e), -cos(a) * cos(e)), k = vec3(cos(a), 0., sin(a)), y = cross(k, d); vec3 q = d + k * position.x * s.x + y * position.y * s.y; vY = normalize(q).y; vSurya = dot(normalize(q), arah);
         gl_Position = projectionMatrix * viewMatrix * vec4(q * 575. + cameraPosition, 1.); }`,
-    fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 surya; uniform vec3 cerah; uniform vec3 teduh; uniform float t; uniform float topi; varying vec2 vP; varying vec4 vS; varying float vY; varying float vSurya; ${WARNA_LANGIT}
+    fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 surya; uniform vec3 cerah; uniform vec3 teduh; uniform float t; uniform float topi; varying vec2 vP; flat varying vec4 vS; varying float vY; varying float vSurya; ${WARNA_LANGIT}
       float acak(float n){ return fract(sin(n) * 43758.5453); }
       float bising(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); float n = i.x + i.y * 57.; return mix(mix(acak(n), acak(n + 1.), f.x), mix(acak(n + 57.), acak(n + 58.), f.x), f.y); }
       void main(){
@@ -108,8 +108,10 @@ function awan(u: Record<string, THREE.IUniform>) {
           pekat = smoothstep(.38, .8, n) * smoothstep(1., .25, length(vP * vec2(1., 1.05))) * .55; terang = 1.;
         } else { // gumpalan berdasar rata
           float j = 0., atasnya = 0.; vec2 p = vP;
-          for (int i = 0; i < 7; i++) { float k = float(i), x = (k - 3.) * .24 + (acak(s + k) - .5) * .16 + .03 * sin(t * .06 + k * 1.7 + s), r = (.42 - abs(k - 3.) * .06) * (.72 + .5 * acak(s * 1.3 + k)) * (1. + .05 * sin(t * .045 + k * 2.3)); vec2 c = vec2(x, -.42 + r * .85); float q = exp(-dot(p - c, p - c) / (r * r) * 1.9); j += q; atasnya += q * (p.y - c.y) / r; }
-          pekat = smoothstep(.3, .58, j) * smoothstep(-.62, -.36, p.y + .03 * sin(p.x * 9. + s)) * .97; terang = smoothstep(-.35, .75, atasnya / max(j, .001) + p.y * .55);
+          for (int i = 0; i < 9; i++) { // enam gumpal di alas, tiga di atasnya; tepinya menyatu lembut
+            float k = float(i), u = acak(s + k), v = acak(s * 1.3 + k * 2.1), naik = step(5.5, k), x = mix((k - 2.5) * .26 + (u - .5) * .12, (k - 7.) * .27 + (acak(s) - .5) * .4, naik), r = mix((.3 - abs(k - 2.5) * .045) * (.8 + .4 * v), .2 + .13 * v, naik) * (1. + .05 * sin(t * .045 + k * 2.3));
+            vec2 c = vec2(x + .02 * sin(t * .06 + k * 1.7 + s), -.46 + r * .8 + naik * (.3 + .2 * u)); float q = exp((r - length(p - c)) / .045); j += q; atasnya += q * (p.y - c.y) / r; }
+          pekat = smoothstep(-.005, .07, .045 * log(j + 1e-6)) * smoothstep(-.6, -.42, p.y + .02 * sin(p.x * 9. + s)) * .97; terang = smoothstep(-.5, .75, atasnya / max(j, 1e-6) * .7 + p.y * .7 + .1);
         }
         if (pekat < .004) discard;
         vec3 c = mix(teduh, cerah, terang) + surya * pow(max(vSurya, 0.), 14.) * .22;
@@ -128,7 +130,7 @@ function awan(u: Record<string, THREE.IUniform>) {
     const cerah = a(), putar = a() * 6.28;
     const urut = Array.from({ length: SERAT + GUMPAL }, (_, i) => (i % 3 === 0 ? 1 : 2)); let i1 = 0, i2 = 0;
     for (const j of urut) if (j === 1) { const i = i1++; taruh(putar + (i / SERAT) * 6.28 + a() * 0.7, 0.42 + a() * 0.55, 0.4 + a() * 0.35, 0.13 + a() * 0.12, 1, 0.0005 + a() * 0.0004, 0.35 + 0.65 * (1 - cerah)); }
-      else { const i = i2++, w = 0.13 + a() * a() * 0.2; taruh(putar + 0.4 + (i / GUMPAL) * 6.28 + a() * 0.4, 0.3 + a() * 0.42, w, w * (0.4 + a() * 0.16), 2, 0.0009 + a() * 0.0008, i > 5 + cerah * 7 ? 0 : 1); }
+      else { const i = i2++, w = 0.13 + a() * a() * 0.2; taruh(putar + 0.4 + (i / GUMPAL) * 6.28 + a() * 0.4, 0.3 + a() * 0.42, w, w * (0.62 + a() * 0.2), 2, 0.0009 + a() * 0.0008, i > 5 + cerah * 7 ? 0 : 1); }
     letak.needsUpdate = sifat.needsUpdate = true;
   };
   return { o, geo, susun };

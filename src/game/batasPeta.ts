@@ -29,7 +29,8 @@ export class BatasPeta {
     if (!this.tahap) {
       const n = f.grounded ? this.keluar() : null; if (!n) return null;
       const u = this.terakhir; this.bilang = !u || (this.jam - u.jam > LAGI && Math.hypot(f.pos.x - u.x, f.pos.z - u.z) > PINDAH);
-      // berbalik ke dalam, condong ke arah ia datang supaya tidak menempel ke tepi
+      // berbalik ke dalam, serong kalau di sudut peta
+      const { pos: p } = f, sudut = 5; if (!n.x) n.x = p.x < BOUNDS.minX + sudut ? -1 : p.x > BOUNDS.maxX - sudut ? 1 : 0; if (!n.z) n.z = p.z < BOUNDS.minZ + sudut ? -1 : p.z > BOUNDS.maxZ - sudut ? 1 : 0;
       this.arah = f.yaw; this.ke = Math.atan2(-n.x, -n.z); if (this.bilang) { this.terakhir = { x: f.pos.x, z: f.pos.z, jam: this.jam }; this.kata('Kata Mbah nggak boleh ke sana.'); } this.ganti('henti');
     }
     this.t += dt; const { riding } = f, berat = riding && f.bike.fisik.berat;
@@ -42,7 +43,7 @@ export class BatasPeta {
     const beda = wrap(this.ke + Math.PI - kamera.yaw); if (Math.abs(beda) > 0.6) kamera.yaw += Math.sign(beda) * Math.min(2.1, this.t * 4 + (this.tahap === 'pulang' ? 2.1 : 0), (Math.abs(beda) - 0.55) * 3) * dt;
     if (this.tahap === 'balik') {
       // kaki: badan berputar sambil melangkah kecil. Kendaraan: setang dibelokkan penuh dan lajunya ditahan
-      this.arah = menuju(this.arah, this.ke, dt * 3.6); this.maju = riding ? 1 : 0.42; f.batasLaju = riding ? (berat ? 1.7 : 2.1) : Infinity;
+      this.arah = menuju(this.arah, this.ke, dt * 3.6); this.maju = riding ? 1 : 0.42; f.batasLaju = riding ? (berat ? 3 : 2.3) : Infinity;
       if (Math.abs(wrap(this.ke - f.yaw)) < 0.2 || this.t > (riding ? 9 : 2.5)) { this.dari = { x: f.pos.x, z: f.pos.z }; this.ganti('pulang'); }
       return { input: this.tiruan, yaw: (riding ? this.ke : this.arah) + Math.PI };
     }

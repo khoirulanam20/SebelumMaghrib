@@ -161,6 +161,7 @@ export class Game implements Tuan {
     const cone = part(this.marker, new THREE.ConeGeometry(0.28, 0.5, 4), 0xf7c93e, 0, 0, 0); cone.rotation.x = Math.PI; cone.castShadow = false; this.scene.add(this.marker);
     this.senter = new Senter(this.scene); this.toples = new Toples(this.scene); this.isiWarung = new IsiWarung(this.scene); this.buku = new BukuUtang(this.scene);
     this.mainan = new Mainan(this.scene, this.player, (t, detik) => this.hud.toast(t, detik));
+    this.batas = new BatasPeta(this.player, (teks) => this.hud.gumam('Farel', teks, 3.5));
     this.sutradara = new Sutradara({ scene: this.scene, camera: this.camera, hud: this.hud, input: this.input, farel: this.player, orang: (n) => this.tokoh[n], tamu: (n, look, di, yaw) => this.tamu(n, look, di, yaw), acara: (n, langsung) => this.acara(n, langsung) });
     this.bulu = new BuluNempel(this.scene); this.ajar = new Ajar({ s: () => this.s, hud: this.hud, input: this.input, player: this.player }); this.sapaan = new Sapaan({ farel: this.player, hud: this.hud, nama: (siapa, n) => sebutan(this.s, siapa === 'Warga' ? this.kunciWarga(n as Npc) : siapa) }); this.scene.add(this.mangkal.g); this.pemancing = new PemancingRizky(this.scene, () => this.tokoh.Rizky);
     this.malamMbah = new MalamMbah({ s: () => this.s, farel: this.player, mbah: () => this.tokoh.Mbah, ruang: this.ruang, gumam: (...a) => this.hud.gumam(...a), lampuTeras: (y) => this.rumahHidup.lampu(0, y && (this.s.hour > 17.5 || this.s.hour < 5.6)), pulangkan: () => { if (!this.sutradara.punya('Mbah')) this.taruh(this.tokoh.Mbah, letakTokoh(this.s, 'Mbah')); },
@@ -798,7 +799,7 @@ export class Game implements Tuan {
     c.getWorldDirection(this.arahKamera); return d < 6 || (dx * this.arahKamera.x + dz * this.arahKamera.z) / d > 0.3;
   }
   private arahKamera = new THREE.Vector3(); private ajar!: Ajar;
-  private sutradara!: Sutradara; private batas = new BatasPeta(this.player, (teks) => this.hud.gumam('Farel', teks, 3.5));
+  private sutradara!: Sutradara; private batas: BatasPeta;
 
   step(dt: number) {
     const { s, hud, input, player: p } = this;

@@ -100,6 +100,7 @@ function penghalang(b: Builder) {
     // rumpun bambu rapat di balik pagar, dengan semak di kakinya. `s` menjauhi peta
     const s = Math.abs(z1 - z0) < 1 ? Math.sign(z0) : -1, nx = Math.abs(z1 - z0) < 1 ? 0 : 1, nz = nx ? 0 : s;
     for (let d = 1.5, i = 0; d < l; d += 5.6 + r() * 1.6, i++) { const g = 2.6 + (i % 2) * 2.2 + r(); V.bamboo(b, x0 + ux * d + nx * g, z0 + uz * d + nz * g, i, false); }
+    for (let d = 2; d < l; d += 3.4 + r()) lapis.push([x0 + ux * d + nx * (8 + r() * 3.5), z0 + uz * d + nz * (8 + r() * 3.5)]);
     for (let d = 1, i = 0; d < l; d += 2.3 + r() * 1.6, i++) V.bush(b, x0 + ux * d + nx * 1.1, z0 + uz * d + nz * 1.1, i);
   };
   pagar(81, -114.8, 337.6, -114.8); pagar(81, 113.2, 337.6, 113.2); pagar(337.6, -114.8, 337.6, -6.4); pagar(337.6, 6.4, 337.6, 113.2);
@@ -115,14 +116,19 @@ class Bentuk {
     [a, b, c].forEach((q, i) => { this.p.push(...q); if (pusat) { const d = [q[0] - pusat[0], q[1] - pusat[1], q[2] - pusat[2]], e = Math.hypot(d[0], d[1], d[2]) || 1; this.n.push(d[0] / e, d[1] / e, d[2] / e); } else this.n.push(m[0] / l, m[1] / l, m[2] / l); this.w.set(warna[i % warna.length]).toArray(this.c, this.c.length); });
   }
   batang(a: number[], b: number[], r0: number, r1: number, w0: number, w1: number) { const t = [0, 1, 2].map((i) => [Math.cos(i * 2.094), Math.sin(i * 2.094)]); for (let i = 0; i < 3; i++) { const [c, s] = t[i], [e, f] = t[(i + 1) % 3], A = [a[0] + c * r0, a[1], a[2] + s * r0], B = [a[0] + e * r0, a[1], a[2] + f * r0], C = [b[0] + c * r1, b[1], b[2] + s * r1], D = [b[0] + e * r1, b[1], b[2] + f * r1]; this.tri(A, C, B, [w0, w1, w0]); this.tri(B, C, D, [w0, w1, w1]); } }
-  gumpal(x: number, y: number, z: number, r: number, sy: number, bawah: number, atas: number, acak: () => number) { const g = new THREE.IcosahedronGeometry(1, 1), P = g.attributes.position, k = new Map<string, number>(), di = (i: number) => { const s = `${P.getX(i).toFixed(2)},${P.getY(i).toFixed(2)},${P.getZ(i).toFixed(2)}`; if (!k.has(s)) k.set(s, 0.84 + acak() * 0.3); const m = r * k.get(s)!; return [x + P.getX(i) * m, y + P.getY(i) * m * sy, z + P.getZ(i) * m]; }; for (let i = 0; i < P.count; i += 3) this.tri(di(i), di(i + 1), di(i + 2), [0, 1, 2].map((q) => (P.getY(i + q) > 0.15 ? atas : bawah)), [x, y - r * 0.2, z]); g.dispose(); }
+  gumpal(x: number, y: number, z: number, r: number, sy: number, bawah: number, atas: number, acak: () => number, rinci = 1) { const g = new THREE.IcosahedronGeometry(1, rinci), P = g.attributes.position, k = new Map<string, number>(), di = (i: number) => { const s = `${P.getX(i).toFixed(2)},${P.getY(i).toFixed(2)},${P.getZ(i).toFixed(2)}`; if (!k.has(s)) k.set(s, 0.84 + acak() * 0.3); const m = r * k.get(s)!; return [x + P.getX(i) * m, y + P.getY(i) * m * sy, z + P.getZ(i) * m]; }; for (let i = 0; i < P.count; i += 3) this.tri(di(i), di(i + 1), di(i + 2), [0, 1, 2].map((q) => (P.getY(i + q) > 0.15 ? atas : bawah)), [x, y - r * 0.2, z]); g.dispose(); }
 }
 const buat = (fn: (q: Bentuk, r: () => number) => void, benih: number) => { const q = new Bentuk(); fn(q, rng(benih)); return q; };
+const bambu = (s: number, rumpun: number, besar: number) => buat((q, r) => { for (let i = 0; i < 7; i++) { // batang melengkung ke luar, daunnya berumpun menjuntai dari ruas atas
+      const a = i * 0.9 + r() * 0.5, d = 0.3 + r() * 0.6, H = 6.5 + r() * 3, o = 1.4 + r() * 1.7, x = Math.cos(a), z = Math.sin(a), at = (t: number) => [x * (d + o * t * t), H * t - 0.7 * t ** 4, z * (d + o * t * t)]; q.batang(at(0), at(0.6), 0.1, 0.07, 0x7f9a45, 0x93a94e); q.batang(at(0.6), at(1), 0.07, 0.03, 0x93a94e, 0xa9b95e);
+      for (let k = 0; k < rumpun; k++) { const p0 = at(0.36 + (k / (rumpun - 1)) * 0.63), e = r() * 6.28, w = (0.75 + r() * 0.45) * besar, g = (0.9 + r() * 0.5) * (0.4 + besar * 0.6), geser = (1 - besar) * 1.1,  cx = Math.cos(e) * w, cz = Math.sin(e) * w, p = [p0[0] + (r() - 0.5) * geser, p0[1], p0[2] + (r() - 0.5) * geser]; q.tri([p[0] - cx, p[1] - g * 0.35, p[2] - cz], [p[0] + cz * 0.25, p[1] + 0.35, p[2] - cx * 0.25], [p[0] + cx, p[1] - g * 0.35, p[2] + cz], [0x5f9140, 0x86b152, 0x5f9140], [p[0], p[1] - 1.5, p[2]]); q.tri([p[0] - cx, p[1] - g * 0.35, p[2] - cz], [p[0] + cx, p[1] - g * 0.35, p[2] + cz], [p[0], p[1] - g * 1.25, p[2]], [0x5f9140, 0x5f9140, 0x46752f], [p[0], p[1] - 2.2, p[2]]); }
+    } }, s + 20);
 const POLA = {
   kelapa: [1, 2, 3].map((s) => buat((q, r) => { const H = 6.5 + r() * 2.5, lx = (r() - 0.5) * 1.6, lz = (r() - 0.5) * 1.6; q.batang([0, 0, 0], [lx * 0.35, H * 0.5, lz * 0.35], 0.2, 0.14, 0x7b6547, 0x8d7655); q.batang([lx * 0.35, H * 0.5, lz * 0.35], [lx, H, lz], 0.14, 0.1, 0x8d7655, 0x8d7655);
     for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.28 + r() * 0.5, l = 2.3 + r() * 0.7, c = Math.cos(a), e = Math.sin(a), w = 0.42, at = (t: number, k: number) => [lx + c * l * t - e * k * w, H + 0.75 * Math.sin(t * 2.5) * (1 - t * 0.4) - t * t * 1.5, lz + e * l * t + c * k * w]; q.tri(at(0, 0), at(0.55, 1), at(0.55, -1), [0x5b8f3c, 0x74a94a, 0x4f8436]); q.tri(at(0.55, 1), at(1, 0), at(0.55, -1), [0x74a94a, 0x8fbd58, 0x4f8436]); } }, s)),
   bulat: [1, 2, 3].map((s) => buat((q, r) => { q.batang([0, 0, 0], [0, 2.6, 0], 0.26, 0.18, 0x6d5136, 0x6d5136); q.gumpal(0, 4.1, 0, 2.3, 0.85, 0x3d7232, 0x6aa045, r); q.gumpal((r() - 0.5) * 2.2, 3.4 + r(), (r() - 0.5) * 2.2, 1.6, 0.85, 0x3d7232, 0x79ab4b, r); }, s + 10)),
-  bambu: [1, 2].map((s) => buat((q, r) => { for (let i = 0; i < 9; i++) { const a = i * 0.7 + r(), d = 0.5 + r() * 0.5, H = 6.5 + r() * 3, o = 1.3 + r() * 1.5, x = Math.cos(a), z = Math.sin(a); q.batang([x * d, 0, z * d], [x * (d + o * 0.35), H * 0.55, z * (d + o * 0.35)], 0.16, 0.5, 0x7f9a45, 0x6d9440); q.batang([x * (d + o * 0.35), H * 0.5, z * (d + o * 0.35)], [x * (d + o), H, z * (d + o)], 0.85, 0.1, 0x55853a, 0x9cbc5a); } }, s + 20)),
+  bambu: [1, 2].map((s) => bambu(s, 7, 1)), /** Untuk yang dekat pagar: daunnya lebih kecil dan rapat. */ bambuRapat: [3, 4, 5].map((s) => bambu(s, 11, 0.6)),
+  /** Dilihat dari jauh saja: segitiganya seperempat. */ bulatJauh: [1, 2, 3].map((s) => buat((q, r) => { q.batang([0, 0, 0], [0, 2.6, 0], 0.26, 0.18, 0x6d5136, 0x6d5136); q.gumpal(0, 4.1, 0, 2.6, 0.85, 0x3d7232, 0x6aa045, r, 0); q.gumpal((r() - 0.5) * 2.4, 3.4 + r(), (r() - 0.5) * 2.4, 1.9, 0.85, 0x3d7232, 0x79ab4b, r, 0); }, s + 10)), bambuJauh: [1, 2].map((s) => bambu(s, 4, 1.25)),
   semak: [1, 2].map((s) => buat((q, r) => { q.gumpal(0, 0.7, 0, 1.5, 0.8, 0x4c7f37, 0x82ad4f, r); }, s + 30)),
   rumah: [0xb5533a, 0xa1472f, 0xc06a45, 0x8f4a35].map((genteng, s) => buat((q) => {
     const w = 3.8, d = 3.1, h = 2.9, tembok = [0xe9dfc6, 0xd7e3dc, 0xf0e7d6, 0xd9c7a8][s], S = [[-w, -d], [w, -d], [w, d], [-w, d]]; for (let i = 0; i < 4; i++) { const [a, b] = S[i], [c, e] = S[(i + 1) % 4]; q.tri([a, 0, b], [a, h, b], [c, 0, e], [tembok]); q.tri([c, 0, e], [a, h, b], [c, h, e], [tembok]); }
@@ -134,6 +140,7 @@ const POLA = {
 function pepohonan(scene: THREE.Scene) {
   const r = rng(977), petak = new Map<string, { q: Bentuk; x: number; z: number; r: number }>(), M = new THREE.Matrix4(), P = new THREE.Vector3(), malam: number[] = [];
   const taruh = (jenis: keyof typeof POLA, x: number, z: number, s = 1, rot = r() * 6.28) => {
+    if (keluar(x, z) > 60) jenis = jenis === 'bulat' ? 'bulatJauh' : jenis === 'bambu' ? 'bambuJauh' : jenis;
     const bentuk = POLA[jenis][Math.floor(r() * POLA[jenis].length)], y = tinggiLuar(x, z), a = Math.atan2(z, x - 110), k = `${Math.floor(((a + Math.PI) / (Math.PI * 2)) * 10) % 10}${keluar(x, z) > 85 ? 'j' : 'd'}`; if (!petak.has(k)) petak.set(k, { q: new Bentuk(), x, z, r: 0 });
     const o = petak.get(k)!.q; M.makeRotationY(rot).scale(P.set(s, s * (0.92 + r() * 0.16), s)).setPosition(x, y - 0.1, z);
     for (let i = 0; i < bentuk.p.length; i += 3) { P.set(bentuk.p[i], bentuk.p[i + 1], bentuk.p[i + 2]).applyMatrix4(M); o.p.push(P.x, P.y, P.z); P.set(bentuk.n[i], bentuk.n[i + 1], bentuk.n[i + 2]).transformDirection(M); o.n.push(P.x, P.y, P.z); } o.c.push(...bentuk.c);
@@ -143,6 +150,7 @@ function pepohonan(scene: THREE.Scene) {
   const bebas = (x: number, z: number, m: number) => keAspal(x, z) > 4.5 + m && keKali(x, z) > 11 + m && keKampung(x, z) > 0.4;
   // ujung jalan di kedua sisi: rumpun dua baris di antara jalan dan peta
   for (const [j, mulai, sisi] of [[L.JALAN_BARAT, 98, 1], [L.JALAN_TIMUR, 62, 1]] as const) for (let s = mulai; s < j.panjang + 22; s += 3.6) for (const [o, k] of [[9, 1.15], [13.5, 1.3]]) { const p = L.padaJalan(j, Math.min(s, j.panjang)), lebih = Math.max(0, s - j.panjang), q = sisi * (j === L.JALAN_BARAT ? -1 : 1); taruh('bambu', p.x + p.nx * o * q + p.ax * lebih + r(), p.z + p.nz * o * q + p.az * lebih + r(), k + r() * 0.15); }
+  for (const [x, z] of lapis) taruh(r() < 0.8 ? 'bambuRapat' : 'semak', x, z, 0.85 + r() * 0.35);
   for (const [x, z, rad, n] of KAMPUNG) {
     for (let i = 0, k = 0; i < 200 && k < n; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * rad * 0.8, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d; if (keAspal(u, v) < 10 || rumah.some(([p, q]) => Math.hypot(p - u, q - v) < 11)) continue; rumah.push([u, v]); taruh('rumah', u, v, 1, Math.round(r() * 4) * 1.5708 + r() * 0.3); k++; }
     for (let i = 0; i < n * 2.4; i++) { const a = r() * 6.28, d = (0.35 + r() * 0.85) * rad, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d; if (keAspal(u, v) > 7 && rumah.every(([p, q]) => Math.hypot(p - u, q - v) > 6)) taruh(r() < 0.45 ? 'kelapa' : r() < 0.75 ? 'bulat' : 'semak', u, v, 0.9 + r() * 0.4); }
@@ -160,7 +168,7 @@ function pepohonan(scene: THREE.Scene) {
   const kuning = new THREE.Color(0xffc46a).toArray(), lampu = new THREE.Mesh(buatGeo(malam, null, malam.flatMap((_, i) => (i % 3 ? [] : kuning))), nightMat); lampu.name = 'jendelaLuar'; scene.add(lampu);
   return { list, lampu };
 }
-const rumah: [number, number][] = [];
+const rumah: [number, number][] = [], /** Lapis kedua di balik rumpun bambu pagar, diisi penghalang(). */ lapis: [number, number][] = [];
 
 export function duniaLuar(b: Builder, scene: THREE.Scene, tanah: Tanah) {
   cincin(scene, tanah); air(b, scene, tanah); penghalang(b); const { list, lampu } = pepohonan(scene);
