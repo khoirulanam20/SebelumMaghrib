@@ -182,6 +182,8 @@ body:has(#hud.tanpa-peta) #sentuh .peta-kecil { display: none; }
 .sentuh #hud #badan { top: calc(var(--sa) + 122px); bottom: auto; left: calc(var(--sl) + var(--tepi) + 4px); gap: 6px; } .sentuh #hud.tanpa-peta #badan { top: calc(var(--bawah-tugas, 46px) + 12px); } .sentuh #badan > div { width: 40px; height: 40px; } .sentuh #badan svg { width: 21px; height: 21px; }
 .sentuh #status { top: 10px; right: calc(var(--sr) + var(--tepi) + var(--jempol) + 12px); max-width: 160px; gap: 2px 12px; font-size: calc(16px * var(--teks, 1)); }
 .sentuh #prompt { display: none; }
+/* Tombolnya bisa ditekan, tetapi belum waktunya. */
+.redup #prompt.on, .redup #sentuh .aksi { opacity: .45; }
 /* di atas deretan tombol kanan bawah, jadi tidak menutupinya */
 .sentuh #hud { --alas: calc(max(var(--sb), 8px) + max(74px, 8px + var(--tinggi-gumam, 0px))); } .sentuh #hud:has(#ukur:not([hidden], .tipis)):has(#gumam.on) { --alas: calc(30vh + 44px + 32px * var(--teks, 1)); } .sentuh #hud:has(#ukur.tipis:not([hidden])):not(:has(#gumam.on)) { --naik: 0px; }
 .sentuh #ajar { max-width: calc(100vw - var(--sl) - var(--sr) - 300px); font-size: calc(16px * var(--teks, 1)); }

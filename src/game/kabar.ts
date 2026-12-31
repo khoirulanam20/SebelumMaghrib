@@ -27,6 +27,26 @@ function kabarMarkas(s: GameState) {
   const arah = s.pilih['markas.tantangan'] === 'tolak' || s.pilih['markas.permen'] === 'tolak' ? 'jujur' : s.pilih['markas.permen'] === 'ambil' ? 'geng' : null;
   if (arah) catatKabar(s, 'markas', arah, [], s.tamat.markas, TUTUP);
 }
+/** Cara Farel menagih di hari 5 dan 6. Dua ribu dari Pak RT tidak pernah jadi kabar: hanya Mbah yang menduganya. */
+function kabarUtang(s: GameState) {
+  const catat = (apa: string, ada: boolean, arah: Condong, saksi: string[]) => { if (ada) catatKabar(s, apa, arah, saksi, s.tamat[apa] ?? s.day, (s.tamat[apa] ?? s.day) < s.day ? TUTUP : s.hour); }, y = s.pilih['utangYanto.pangkalan'], r = s.pilih['utangPakRt.sst'];
+  catat('utangYanto', !!y, y === 'malu' ? 'geng' : 'jujur', ['Bapak 1', 'Bapak 2', 'Rangga', 'Dafa']);
+  catat('utangPakRt', r === 'tolak' || r === 'bongkar', r === 'bongkar' ? 'geng' : 'jujur', r === 'tolak' ? ['Pak RT'] : ['Pak RT', 'Warga Balai 1', 'Warga Balai 2', 'Warga Balai 3', 'Rangga', 'Dafa']);
+}
+/** Pak RT mengingat perlakuan Farel kepadanya, bukan kabar umum. */
+export const sikapPakRt = (s: GameState): Condong => ({ tolak: 'jujur', bongkar: 'geng' } as Record<string, Condong>)[s.pilih['utangPakRt.sst']] ?? sikap(s, 'Pak RT');
+/** Kata warga yang baru mendengar cerita dari hari 5 dan 6. Tiap orang mengatakannya sekali, dan ceritanya basi sesudah beberapa hari. */
+const KATA_KABAR: { apa: string; arah: Condong; sapa: string; teks: string }[] = [
+  { apa: 'utangPakRt', arah: 'jujur', sapa: 'ibu', teks: 'Pak RT muji-muji kamu, lho. Katanya sopan.' }, { apa: 'utangPakRt', arah: 'geng', sapa: 'bapak', teks: 'Kasihan Pak RT. Nggak usah begitu, Le.' },
+  { apa: 'utangYanto', arah: 'jujur', sapa: 'ibu', teks: 'Mas Yanto sampai ngumpet di jemuran, ya? Kocak!' }, { apa: 'utangYanto', arah: 'geng', sapa: 'bapak', teks: 'Nagih itu nggak perlu teriak-teriak, Le.' },
+], BASI = 4;
+export function kataKabar(s: GameState, siapa: string, sapa: string | undefined): string | null {
+  kabarUtang(s);
+  for (const q of KATA_KABAR) if (q.sapa === sapa) {
+    const k = s.kabar.find((b) => b.apa === q.apa && b.arah === q.arah), tanda = `${q.apa}: ${siapa}`; if (!k || s.day - k.hari >= BASI || k.tahu.includes(tanda) || !sampai(s, k, siapa)) continue;
+    k.tahu.push(tanda); return q.teks;
+  } return null;
+}
 /** Sudah sampaikah kabarnya ke orang ini? Yang sudah tahu tidak lupa lagi. */
 export function sampai(s: GameState, k: Berita, siapa: string): boolean {
   if (k.tahu.includes(siapa)) return true;
@@ -37,6 +57,6 @@ export function sampai(s: GameState, k: Berita, siapa: string): boolean {
 /** Bagaimana orang ini memperlakukan Farel: nama baiknya kalau sudah jelas, kalau belum, kabar terakhir yang sampai kepadanya. */
 export function sikap(s: GameState, siapa: string): Condong {
   const c = condong(s); if (c !== 'seimbang') return c;
-  kabarMarkas(s); for (let i = s.kabar.length - 1; i >= 0; i--) if (sampai(s, s.kabar[i], siapa)) return s.kabar[i].arah;
+  kabarMarkas(s); kabarUtang(s); for (let i = s.kabar.length - 1; i >= 0; i--) if (sampai(s, s.kabar[i], siapa)) return s.kabar[i].arah;
   return 'seimbang';
 }

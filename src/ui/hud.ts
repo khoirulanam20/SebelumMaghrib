@@ -157,7 +157,7 @@ export class Hud {
   /** Interaksi yang bisa dipakai sekarang, untuk tombol di layar sentuh. */
   tawaran: string | null = null;
   /** `ringkas` = pemain sudah hafal, cukup tombolnya. */
-  prompt(t: string | null, ringkas = false) { this.tawaran = t; const p = $('prompt'), k = `${+ringkas}${t}`; p.classList.toggle('on', !!t); if (t && p.dataset.t !== k) { p.dataset.t = k; p.setAttribute('aria-label', t); p.replaceChildren(this.kbd(), ringkas ? '' : t); } }
+  prompt(t: string | null, ringkas = false, redup = false) { this.tawaran = t; document.body.classList.toggle('redup', redup); const p = $('prompt'), k = `${+ringkas}${t}`; p.classList.toggle('on', !!t); if (t && p.dataset.t !== k) { p.dataset.t = k; p.setAttribute('aria-label', t); p.replaceChildren(this.kbd(), ringkas ? '' : t); } }
   /** Petunjuk tombol yang sedang dibutuhkan: pasangan tombol dan gunanya. */
   ajar(isi: [tombol: string, kata: string][] | null) {
     const a = $('ajar'); a.hidden = !isi; $('hud').classList.toggle('tunjuk-tugas', !!isi?.some(([t]) => t === 'Ketuk tugas')); if (!isi) return; // yang harus diketuk ikut tampil

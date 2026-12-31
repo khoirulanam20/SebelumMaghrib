@@ -8,7 +8,7 @@ import type { Orang } from './kegiatan/jenis';
 
 // Menyapa dan obrolan kecil: orangnya langsung bicara, permainan tidak berhenti, dan Farel tetap bisa berjalan.
 /** Satu giliran. `teks` kosong = hanya gerakan, tanpa kata. */
-export interface Giliran { siapa: string; teks?: string; klip?: NamaKlip; mood?: Mood; /** Dijalankan saat gilirannya mulai. */ saat?: () => void }
+export interface Giliran { siapa: string; teks?: string; klip?: NamaKlip; mood?: Mood; /** Kepalanya menoleh menjauhi Farel. */ paling?: boolean; /** Dijalankan saat gilirannya mulai. */ saat?: () => void }
 export type Lawan = Orang & { wait?: number; duduk?: number; tempel?: unknown };
 /** Obrolan berhenti sendiri kalau Farel sudah sejauh ini (m). */
 const JAUH = 6, JEDA = 0.35, LAMA_RADIO = 9;
@@ -54,8 +54,8 @@ export class Sapaan {
   /** Kepala, mulut, dan tangan. Dipanggil setelah semua badan digerakkan. */
   akhir(dt: number) {
     if (!this.aktif) return; const { char, pos, speed } = this.a.farel, k = this.kini, sisa = suaraDialog.sisa(), keras = sisa === null ? batas(0.45 + 0.75 * Math.sin(this.t * 17) * Math.sin(this.t * 5.3), 0, 1) : suaraDialog.keras();
-    const suara = (nama: string) => (k?.teks && k.siapa === nama ? keras : -1), titik = (q: Titik, ke: Parameters<Pemeran['rig']['kepala']>[0]) => (typeof q === 'string' ? this.main.get(q)?.m.rig ?? char : char).kepala(ke);
-    for (const [nama, { n, m }] of this.main) if (n.c.root.visible) { m.lihat = 'Farel'; m.update(dt, suara(nama), titik, true, pos, !!(n.duduk || n.tempel)); }
+    const suara = (nama: string) => (k?.teks && k.siapa === nama ? keras : -1), titik = (q: Titik, ke: Parameters<Pemeran['rig']['kepala']>[0]) => (typeof q !== 'string' ? ke.set(q[0], q[1], q[2]) : (this.main.get(q)?.m.rig ?? char).kepala(ke));
+    for (const [nama, { n, m }] of this.main) if (n.c.root.visible) { const p = k?.paling && k.siapa === nama, a = Math.atan2(pos.x - n.x, pos.z - n.z) + 1.9; m.lihat = p ? [n.x + Math.sin(a) * 4, pos.y + 1.2, n.z + Math.cos(a) * 4] : 'Farel'; m.update(dt, suara(nama), titik, true, pos, !!(n.duduk || n.tempel)); }
     if (!this.bisa) return;
     const lawan = k && k.siapa !== 'Farel' ? k.siapa : [...this.main.keys()][0]; this.farel.lihat = lawan; this.farel.update(dt, suara('Farel'), titik, true, pos, speed > 0.2);
   }
