@@ -6,7 +6,7 @@ import { HOUSES, walkHeight, type P2 } from '../world/layout';
 import { kacamata, kursiKarso, laciKarso, mejaKarso } from './bendaSampingan';
 import type { Npc } from './game';
 import { Pemeran } from './pemeran';
-import { KARSO, LACI, RUMAH_KARSO, TINGGI_MEJA, kepalaKarso, tk } from './sampingan';
+import { SAMPINGAN, KARSO, LACI, RUMAH_KARSO, TINGGI_MEJA, kepalaKarso, tk } from './sampingan';
 import type { GameState } from './state';
 
 // Mbah Karso di teras rumah nomor 1: perabotnya, kesehariannya, dan kacamatanya. Ia keluar dan masuk lewat pintunya.
@@ -27,7 +27,7 @@ export class MbahKarso {
     this.g.position.set(H.x, this.tinggi, H.z); this.g.rotation.y = H.rot; this.laci.position.set(LACI.u, LACI.y, LACI.v); this.kursi.position.set(2.72, 0, 1.95); this.g.add(mejaKarso(), this.laci, this.kursi); d.scene.add(this.g, this.kaca);
     const kotak = (u: number, v: number, hw: number, hd: number, h: number) => { const q = tk(u, v); colliders.push({ x: q.x, z: q.z, hw, hd, rot: H.rot, h: this.tinggi + h, y0: 0 }); }; kotak(1.4, 2.55, 0.55, 0.25, TINGGI_MEJA); kotak(2.72, 1.93, 0.29, 0.34, 1);
   }
-  private get mencari() { const { s } = this.d, id = 'barangHilang'; return s.day >= 2 && !(id in s.tamat); }
+  private get mencari() { const { s } = this.d, id = 'barangHilang'; return !(id in s.tamat) && (id in s.misi || SAMPINGAN[id].buka(s)); }
   /** Titik jalurnya menurut jam. */
   private get mau() {
     const { s } = this.d, h = s.hour, k = JAM_KARSO, siang = h >= k.pagi && h < k.pulang; if (!siang) return -1;

@@ -20,7 +20,7 @@ Daftar dan bobotnya dari [CERITA.md](CERITA.md), cara menemukannya dari [PLAN-MU
 | 2 | Kurang Satu Pemain | Sesudah hari 1 | 4 menit | Kaus tim lapangan | 0 |
 | 3 | Masak-masakan | Kenal Nabila | 6 menit | Makan bersama, tungku bisa dipakai kapan saja | 0 |
 | 4 | Mancing Bareng Rizky | Kenal Rizky | 5 menit | Joran Rizky, gambar Si Mbah | 0 |
-| 5 | Barang Hilang | Sesudah hari 1 | 4 menit | Bel sepeda kuno, cerita benteng | +3 |
+| 5 | Barang Hilang | Sehari sesudah punya sepeda | 4 menit | Bel sepeda kuno, cerita benteng | +3 |
 | 6 | Biji Karet | Sesudah hari 1 | 5 menit | 10 kelereng, biji jagoan | +3 / −3 |
 | 7 | Mobil Balap | Sejak awal | Menabung | Mobil balap, bisa dimainkan | +3 / −3 |
 | 8 | Mangga Pak RT | Dekat geng | 5 menit | 4 mangga, bisa ditukar ke Dafa | −5 / +1 |
@@ -56,7 +56,7 @@ Daftar dan bobotnya dari [CERITA.md](CERITA.md), cara menemukannya dari [PLAN-MU
 - **Hadiah:** joran Rizky, yang membuat ikan besar lebih sering menyambar, dan gambar Si Mbah di Buku Tulis. Joran diberikan kalau ikannya dilepas. Kalau dibawa, Mbah memasaknya untuk makan malam.
 
 ### 5. Barang Hilang
-- **Mulai:** Mbah Karso meraba-raba meja di teras.
+- **Mulai:** Mbah Karso meraba-raba meja di teras. Baru muncul sehari sesudah Farel punya sepeda, karena hadiahnya bel sepeda.
 - **Main:** kacamatanya ada di atas kepalanya. Pemain yang jeli boleh langsung bilang. Yang belum sadar bisa memeriksa teras: tiap benda memancing cerita pendek yang makin lucu, misalnya "Tadi habis baca koran, terus garuk kepala."
 - **Pilihan:** bilang langsung, atau pura-pura menemukannya di meja supaya ia tidak malu.
 - **Cerita:** benteng di belakang rumah Mbah dibuat bapaknya Rangga. Bu Tejo tidak disebut.

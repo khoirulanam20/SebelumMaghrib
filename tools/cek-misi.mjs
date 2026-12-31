@@ -739,6 +739,7 @@ uji('side quest: tidak ada tugas atau penanda sebelum diterima, dan yang lama te
   const { sampingan, ...lama } = M.newState(); M.simpan(1, kaleng(lama)); assert.deepEqual(M.buka(1).data.s.sampingan, S.sampinganKosong());
   for (const rusak of [5, 'x', [], { tunda: 3, tanda: 'a', dengar: { mancingRizky: 9, hantu: 1 }, panggil: { hari: 'x' } }]) { M.simpan(1, kaleng({ ...M.newState(), sampingan: rusak })); assert.deepEqual(M.buka(1).data.s.sampingan, S.sampinganKosong()); }
 });
+uji('side quest: Barang Hilang menunggu Farel punya sepeda', () => { const { buka } = M.Sampingan.SAMPINGAN.barangHilang, s = M.newState(); s.day = 5; assert.ok(!buka(s)); s.misi.utangYanto = 'setor'; assert.ok(!buka(s)); s.misi = {}; s.tamat.utangYanto = 5; assert.ok(!buka(s)); s.day = 6; assert.ok(buka(s)); assert.ok(M.Spek.sepedaFarelAda(M.sampaiSampingan('barangHilang'))); });
 uji('side quest: ditolak muncul lagi dua hari kemudian, dan panggilannya berjarak', () => {
   const S = M.Sampingan, A = M.SampinganAturan; for (const t of S.TEMUAN) { const s = M.sampaiSampingan(t.id), honor = JSON.stringify(s.timbangan); A.tolakTemuan(s, t); assert.equal(JSON.stringify(s.timbangan), honor); assert.ok(!S.terbukaTemuan(s, t)); s.day++; assert.ok(!S.terbukaTemuan(s, t)); s.day++; assert.ok(S.terbukaTemuan(s, t)); assert.ok(S.terdengar(s).includes(t.dengar[1])); }
   const s = M.sampaiSampingan('mancingRizky'); s.hour = 8; let n = 0; for (; s.hour < 13; s.hour += 0.1) if (A.bolehPanggil(s)) { A.catatPanggil(s); n++; } assert.equal(n, 2); s.day++; assert.ok(A.bolehPanggil(s));

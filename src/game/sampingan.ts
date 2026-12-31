@@ -76,7 +76,7 @@ export const SAMPINGAN: Record<string, Misi> = {
     },
   },
   barangHilang: {
-    judul: 'Barang Hilang', buka: (s) => s.day >= 2, gambar: 'bel',
+    judul: 'Barang Hilang', /** Hadiahnya bel, jadi menunggu Farel punya sepeda. Mulai besok paginya, supaya Mbah Karso tidak berpindah di depan mata. */ buka: (s) => (s.tamat.utangYanto ?? Infinity) < s.day, gambar: 'bel',
     catatan: (s) => (s.pilih['barangHilang.cari'] === 'tunjuk' ? 'Kacamata Mbah Karso ada di kepalanya sendiri. Dia malah ketawa. Aku dikasih bel sepeda kuno.' : 'Kacamata Mbah Karso ketemu. Di mana ketemunya, itu rahasiaku. Aku dikasih bel sepeda kuno.'),
     langkah: { cari: { jam: 7, sampai: [17.25, 'Mbah Karso sudah masuk rumah.'], tugas: () => 'Bantu cari kacamata Mbah Karso', di: () => tk(1.4, 2.9), selesai: (s) => ['tunjuk', 'meja'].includes(s.pilih['barangHilang.cari']) } },
   },
