@@ -113,7 +113,7 @@ export class LawanLayang {
     this.k.belok = belok * (0.55 + 0.45 * this.lihai); this.k.tarik = tarik; return this.k;
   }
 }
-/** Layangan tiap calon lawan, dan lihainya. Hanya anak yang memang sedang berdiri di lapangan. */
+/** Layangan tiap calon lawan, dan lihainya. Hanya anak yang memang sedang main di lapangan; ia menyusul ke tepi sawah. */
 export const LAWAN: Record<string, { sebut: string; lihai: number; l: Layangan }> = {
   'Kiper kecil': { sebut: 'Zaki', lihai: 0.45, l: { a: 3, b: 4, motif: 2, gambar: 2, berat: 0.4, miring: 0.15, kuat: 0.65, rapi: 0.75 } },
   Rizky: { sebut: 'Rizky', lihai: 0.7, l: { a: 1, b: 7, motif: 3, gambar: 3, berat: 0.32, miring: -0.1, kuat: 0.8, rapi: 0.7 } },

@@ -10,9 +10,15 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t, halus = (t: nu
 
 // ---------- kamar ----------
 const k2 = (u: number, v: number) => diTapak(BUDI, u, v), k3 = (u: number, y: number, v: number): P3 => { const p = k2(u, v); return [p.x, y, p.z]; };
-export const KASUR_ATAS = 0.71;
+export const KASUR_ATAS = 0.71, LANTAI = 0.3;
 /** Tepi atas selimut di sumbu v: biasanya, dan sesudah ditarik. */
 export const SELIMUT = { u: -2.93, bawah: -2.4, atas: -2.98, lama: 0.8 };
+/** Bangkit dari kasur sampai tasnya di punggung (detik): berdiri, selangkah ke samping kasur, lalu mengambil tasnya. */
+export const BANGKIT = { /** Dari berbaring sampai duduk di tepi kasur. */ duduk: 0.95, berdiri: 0.7, langkah: 1.25, ambil: 1.7, pakai: 0.95 };
+/** Tas selama tidur ada di lantai dekat kepala kasur. Letaknya dihitung dari tempatnya di punggung: tergeletak, diangkat, diayun lewat bahu kanan, lalu terpasang. `t` = detik sejak diambil. */
+const AYUN_TAS: P3[] = [[-0.05, -0.43, -0.7], [0.16, -0.08, -0.4], [0.36, 0.12, -0.04], [0.2, 0.05, 0.12], [0, 0, 0]];
+export const tasDi = (t: number): P3 => { const k = halus(t / BANGKIT.pakai) * (AYUN_TAS.length - 1), i = Math.min(AYUN_TAS.length - 2, Math.floor(k)), a = AYUN_TAS[i], b = AYUN_TAS[i + 1]; return [0, 1, 2].map((n) => mix(a[n], b[n], k - i)) as P3; };
+const gagangTas = (t: number): P3 => { const [u, y, v] = tasDi(t - 0.55); return k3(-2.05 + u, LANTAI + y + 0.78, -1.75 + v + 0.06); };
 /** 0 = selimut di dada, 1 = menutup kepala. */
 export const tarikan = (t: number) => halus(t / SELIMUT.lama);
 const tepi = (s: 1 | -1) => (t: number): P3 => k3(SELIMUT.u + s * 0.13, KASUR_ATAS + mix(0.32, 0.43, tarikan(t)), mix(SELIMUT.bawah, SELIMUT.atas, tarikan(t)) + 0.05);
@@ -28,7 +34,7 @@ const saku = (): P3 => w3(0.7, 0.9, 0.52);
 
 export const HARI2: Record<string, Lakon> = {
   bangunPagi: {
-    farel: { hadap: k2(0, 0), diam: true }, langsung: true, potong: true, pemeran: { Mbah: LETAK.halaman }, awal: [{ siapa: 'Farel', merem: true }],
+    farel: { hadap: k2(0, 0), diam: true }, langsung: true, pemeran: { Mbah: LETAK.halaman }, awal: [{ siapa: 'Farel', merem: true }],
     babak: [
       { lama: 2.8, acara: [[0, 'tidur']], isyarat: [{ t: 0.7, siapa: 'Farel', bunyi: 'jago' }], kamera: { dari: k3(-1.35, 1.95, 0.55), ke: k3(-1.6, 1.75, 0.05), lihat: k3(-2.8, 0.75, -2.2), fov: 48, lama: 3 } },
       { siapa: 'Mbah', teks: 'Bangun, Le. Ayamnya udah sarapan duluan, lho. Eh, belum. Kan kamu yang ngasih.', jeda: 0.1, acara: [[2.6, 'selimut']], kamera: { dari: k3(-1.75, 1.8, -1.75), ke: k3(-1.42, 1.95, -1.3), lihat: k3(-2.9, 0.95, -2.45), fov: 38, fovKe: 46, lama: 5 },
@@ -38,7 +44,9 @@ export const HARI2: Record<string, Lakon> = {
         isyarat: [{ t: 1.7, siapa: 'Farel', raih: null, raihKiri: null, klip: 'lesu', mood: 'sedih' }, { t: 2.6, siapa: 'Farel', merem: false }] },
       { lama: 2.7, kamera: { dari: k3(-1.24, 1.3, -1.55), ke: k3(-1.26, 1.28, -1.65), lihat: 'Farel', naik: -0.04, fov: 50, lama: 2.8 }, isyarat: [{ siapa: 'Farel', klip: 'menguap', mood: 'biasa' }, { t: 0.5, siapa: 'Farel', merem: true }, { t: 1.9, siapa: 'Farel', merem: false }] },
       { lama: 1.5, kamera: { dari: k3(-1.26, 1.28, -1.65), lihat: 'Farel', naik: -0.04, fov: 50, lama: 2, geser: 0.3 }, isyarat: [{ siapa: 'Farel', klip: 'garuk' }] },
-      { lama: 0.1, acara: [[0, 'bangun']], isyarat: [{ siapa: 'Farel', klip: null, merem: false }] },
+      // turun dari kasur dan memakai tasnya, dilihat dari belakang supaya kameranya tinggal menyambung ke permainan
+      { lama: 3.15, acara: [[0.15, 'turunKasur']], kamera: { dari: k3(-1.62, 1.72, 0.62), ke: k3(-1.75, 1.8, 0.8), lihat: k3(-2.15, 0.95, -1.95), fov: 46, lama: 3.4 }, isyarat: [{ siapa: 'Farel', klip: null, merem: false }, { t: 1.2, siapa: 'Farel', klip: 'pungut' }, { t: 1.3, siapa: 'Farel', raih: gagangTas }, { t: 1.95, siapa: 'Farel', klip: null }, { t: 2.5, siapa: 'Farel', raih: null }] },
+      { lama: 0.1, acara: [[0, 'bangun']] },
     ],
   },
   bukuWarung: {

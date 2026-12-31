@@ -28,6 +28,8 @@ const dj = (s: number, v: number): P2 => ({ x: PLACES.halteKota.x - s, z: -1.55 
 const kerangka = (o: P2, yaw: number) => { const d = (a: number, b: number): P2 => ({ x: o.x + Math.sin(yaw) * a + Math.cos(yaw) * b, z: o.z + Math.cos(yaw) * a - Math.sin(yaw) * b }); return [d, (a: number, y: number, b: number) => naik3(d(a, b), y)] as const; };
 const TURUN = dj(0.3, 2.75), H = PLACES.halteKota, MAINAN = ((o: P2, k: P2): P3 => { const l = Math.hypot(k.x - o.x, k.z - o.z); return naik3({ x: o.x + ((k.x - o.x) / l) * 0.5, z: o.z + ((k.z - o.z) / l) * 0.6 }, 0.55); })(H, dj(0.5, 0));
 const Y = LETAK.ojekPasar, [dy, y3] = kerangka(Y, Y.yaw);
+/** Memutari motornya kalau Farel datang dari sisi lain: lewat depan, atau lewat belakang kalau ia memang dari belakang. */
+const putariMotor = (p: P2): P2[] => { const s = Math.sin(Y.yaw), c = Math.cos(Y.yaw), a = (p.x - Y.x) * s + (p.z - Y.z) * c, b = (p.x - Y.x) * c - (p.z - Y.z) * s; return b > 0.6 ? [] : a + ((1.9 - a) * (-0.5 - b)) / (0.35 - b) > 1 || a > 1 ? [dy(1.9, 0.35)] : [dy(-1.5, 0.9)]; };
 // Mbah menunggu di ujung jembatan kecil di depan rumah
 const MB = { x: PLACES.rumah.x - 0.45, z: LETAK.halaman.z - 0.2, yaw: 0 }, [db, b3] = kerangka(MB, MB.yaw), SAMPAI = db(0.56, 0.02);
 const RT = PLACES.balai, RTY = PUSAT.balai.rot, [dr, r3] = kerangka(RT, RTY), ANTAR = dr(0.86, 0), LARI_DAFA = dr(2.6, -7);
@@ -53,9 +55,10 @@ export const LAKON: Record<string, Lakon> = {
     ],
   },
   mangkal: {
-    farel: { di: dy(0.75, 1.35), hadap: Y }, pemeran: { 'Mas Yanto': Y }, potong: true, sepi: true, awal: [{ siapa: 'Mas Yanto', mood: 'biasa', lihat: null }, { siapa: 'Farel', lihat: 'Mas Yanto' }],
+    farel: { di: dy(0.75, 1.35), hadap: Y, lewat: putariMotor }, pemeran: { 'Mas Yanto': Y }, potong: true, sepi: true, awal: [{ siapa: 'Mas Yanto', mood: 'biasa', lihat: null }, { siapa: 'Farel', lihat: 'Mas Yanto' }],
     babak: [
-      { lama: 2.7, kamera: { dari: y3(2.5, 1.25, -0.9), ke: y3(2.3, 1.25, -0.7), lihat: y3(-0.1, 1.05, 0.15), fov: 38, lama: 3 }, isyarat: [{ t: 0.1, siapa: 'Mas Yanto', klip: 'menguap' }, { t: 2.05, siapa: 'Mas Yanto', lihat: 'Farel', mood: 'kaget' }] },
+      // dari belakang Farel, kameranya bergeser ke depan motor selagi ia berjalan mendekat
+      { lama: 3.3, kamera: { dari: y3(4.3, 1.5, -1.5), ke: y3(3.9, 1.45, -1.4), lihat: y3(0.1, 0.95, 0.55), fov: 42, lama: 3.4, geser: 1.3 }, isyarat: [{ t: 0.5, siapa: 'Mas Yanto', klip: 'menguap' }, { t: 2.45, siapa: 'Mas Yanto', lihat: 'Farel', mood: 'kaget' }] },
       { siapa: 'Mas Yanto', teks: 'Cucunya Mbah, ya? Ayo naik! Buat kamu, gratis.', jeda: 0.2, kamera: { dari: y3(2.25, 1.35, 1.35), ke: y3(2.0, 1.35, 1.3), lihat: y3(-0.1, 1.05, 0.1), fov: 40, fovKe: 37, lama: 4.4 },
         isyarat: [{ siapa: 'Mas Yanto', klip: 'lambai', mood: 'senang' }, { t: 1.7, siapa: 'Mas Yanto', klip: 'tepukJok' }] },
       { lama: 1.5, kamera: { dari: y3(1.65, 1.15, 0.25), ke: y3(1.6, 1.12, 0.35), lihat: 'Farel', naik: -0.14, fov: 38, lama: 1.6 }, isyarat: [{ siapa: 'Farel', klip: 'angguk', mood: 'senang' }, { t: 0.85, siapa: 'Farel', ke: dy(0, 0.75), laju: 1.3, lihat: null }] },
