@@ -1,6 +1,6 @@
 # Plan: urutan dan yang bisa paralel
 
-Disusun 31 Desember 2026 dari semua plan yang belum dikerjakan. **Disetujui. Gelombang 1 selesai, dan gelombang 2 sedang dikerjakan.**
+Disusun 31 Desember 2026 dari semua plan yang belum dikerjakan. **Disetujui. Gelombang 1 selesai, dan sisanya dikerjakan dalam tiga putaran di bawah.**
 
 Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan tidak saling menunggu. Berkas yang paling sering berebut adalah `game.ts` dan `cerita.ts`, jadi perubahan di sana digabung oleh satu orang.
 
@@ -14,6 +14,16 @@ Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan 
 | **D. Sepeda:** lima sifat, ukuran, pemilik, menabrak orang | [Sepeda](PLAN-SEPEDA.md) tahap 1 | `player.ts`, `sepeda.ts`, `tunggangan.ts` |
 
 - Menabrak orang memerlukan gerak jatuh warga, yang bersinggungan dengan C. Bagian itu dipasang terakhir, sesudah C dan D digabung.
+
+## Tiga putaran (disetujui 31 Desember 2026)
+
+Isi gelombang 2 dan 3 dibagi ulang supaya tidak ada yang menunggu. Setiap putaran digabung, diuji, lalu berhenti sampai pemilik bilang lanjut.
+
+| Putaran | Dikerjakan bersamaan |
+|---|---|
+| **1 (sedang jalan)** | Fondasi hari 5 dan 6, rekaman suaranya, main bola kapan saja, serta chiki, tazos, dan layangan |
+| **2** | Gudang, belajar sepeda, dan kamar Mbah; Mas Yanto; Pak RT; ayam dan kerja kecil |
+| **3** | Keranjang, boncengan, dan bengkel; sisa warga; cara menemukan side quest; tutorial hari 1 dan 2 |
 
 ## Gelombang 2: cerita hari 5 dan 6
 
@@ -52,6 +62,7 @@ Paling banyak empat berjalan bersamaan. Yang kelima mulai begitu ada yang selesa
 ## Paling akhir
 
 - Cerita hari 7 sampai 14, direncanakan per dua hari. Hari 7 dan 8 sudah disetujui di [PLAN-HARI-7-8.md](PLAN-HARI-7-8.md), hari 9 sampai 12 di [PLAN-HARI-9-10.md](PLAN-HARI-9-10.md) dan [PLAN-HARI-11-12.md](PLAN-HARI-11-12.md). Hari 13 dan 14 sudah ditulis di [PLAN-HARI-13-14.md](PLAN-HARI-13-14.md).
+- **Melengkapi dialog:** obrolan yang masih berupa kartu, dan kalimat yang belum punya suara. Dikerjakan sesudah semua putaran selesai, atau saat Chapter 1 ditinjau ulang.
 - Bug grafis di [PLAN-VISUAL.md](PLAN-VISUAL.md), hujan, dan optimasi HP.
 - Wudu dan salat, sesudah Chapter 1 selesai.
 
