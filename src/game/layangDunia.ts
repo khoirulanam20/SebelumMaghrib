@@ -40,8 +40,11 @@ export class LayangDunia {
   update(dt: number, bebas: boolean, sibuk: boolean) {
     const { s, player: p } = this.d; this.kebun.update(s, p.pos, this.ditebang); this.tiang.update(dt, p.pos, angin(s.day, s.hour)); const g = this.guru;
     if (g && this.ditebang < 0 && (this.d.dicari('Rizky') || Math.hypot(g.x - p.pos.x, g.z - p.pos.z) > 16)) this.lepasGuru();
+    const q0 = this.sampai; if (q0 && !g) this.sampai = null; else if (q0 && g && bebas && ((q0.t += dt) > 5 || !g.ke)) { this.sampai = null; g.ke = undefined; g.laju = undefined; g.yaw = Math.atan2(p.pos.x - g.x, p.pos.z - g.z); q0.fn(); }
     const j = this.jatuh; if (!j) return; if (sibuk) { if (this.punya === null) pungut(s, j.l); return this.beresJatuh(); } if (s.day !== this.hari) return this.beresJatuh(); if (!bebas) return; const q = j.update(dt); if (!q) return; const siapa = this.punya ?? this.lawanKini; this.beresJatuh(); this.d.hud.toast(q === 'hilang' ? 'Layangannya sudah dibawa orang' : `Keduluan ${siapa}!`, 3);
   }
+  /** Rizky masih berjalan mendekat; bicaranya menunggu ia sampai. */
+  private sampai: { t: number; fn: () => void } | null = null;
   private lepasGuru() { const g = this.guru; if (!g) return; this.guru = null; g.c.usaiEkspresi(); Object.assign(g, { dipegang: false, patuh: false, ke: undefined }); }
   // ---------- bambu ----------
   private lihat(i: number) {
@@ -52,8 +55,8 @@ export class LayangDunia {
   /** Pertama kali: Rizky menyusul dan mengajari memilih. */
   private ajari(i: number) {
     const { s, hud } = this.d; hud.fade('Rizky menyusul ke kebun bambu', () => {
-      const n = this.d.orang('Rizky')!, { aman } = BATANG[i], p = this.d.player.pos, l = Math.hypot(aman.x - p.x, aman.z - p.z) || 1, x = p.x + ((aman.x - p.x) / l) * 1.3, z = p.z + ((aman.z - p.z) / l) * 1.3; n.c.dudukan = null; Object.assign(n, { x, z, yaw: Math.atan2(p.x - x, p.z - z), pergi: false, duduk: undefined, tempel: undefined, ke: undefined, path: undefined, dipegang: true, patuh: true }); n.c.root.rotation.y = n.yaw; this.guru = n; s.layangTahu = true;
-      this.d.nanti(() => hud.say([['Rizky', 'Bapakku yang nebang. Kita tinggal pilih batangnya.'], ['Rizky', 'Yang masih ada pelepahnya jangan. Masih muda, gampang patah.'], ['Rizky', 'Yang kuning kusam juga jangan. Kuat sih, tapi berat.'], ['Rizky', 'Cari yang hijau tua dan bersih. Itu yang pas.']], () => this.d.nanti(() => this.lihat(i))));
+      const n = this.d.orang('Rizky')!, { aman } = BATANG[i], p = this.d.player.pos, l = Math.hypot(aman.x - p.x, aman.z - p.z) || 1, ax = (aman.x - p.x) / l, az = (aman.z - p.z) / l, ke = { x: p.x - az * 1.2, z: p.z + ax * 1.2 }, x = ke.x + ax * 7, z = ke.z + az * 7; n.c.dudukan = null; Object.assign(n, { x, z, yaw: Math.atan2(p.x - x, p.z - z), pergi: false, duduk: undefined, tempel: undefined, ke, laju: 2.6, path: undefined, dipegang: true, patuh: true }); n.c.root.rotation.y = n.yaw; this.guru = n; s.layangTahu = true;
+      this.sampai = { t: 0, fn: () => hud.say([['Rizky', 'Bapakku yang nebang. Kita tinggal pilih batangnya.'], ['Rizky', 'Yang masih ada pelepahnya jangan. Masih muda, gampang patah.'], ['Rizky', 'Yang kuning kusam juga jangan. Kuat sih, tapi berat.'], ['Rizky', 'Cari yang hijau tua dan bersih. Itu yang pas.']], () => this.d.nanti(() => this.lihat(i))) };
     }, 0.7);
   }
   private tebang(i: number) {

@@ -50,6 +50,8 @@ function adu(d: Dunia, usai: Usai): Kegiatan {
   const tanda = sandal(p.char); tanda.scale.setScalar(1.75); tanda.position.set(P.x - 0.1, walkHeight(P.x, P.z) + 0.03, P.z + 0.75); d.scene.add(tanda); m.mood = 'senang';
   const ganti = (f: typeof fase) => { fase = f; t = 0; siapT = 0; ayun = -1; pegang = false; };
   const lepaskan = () => { if (!milikku) return; milikku = false; Object.assign(k, { patuh: false, ke: undefined, laju: undefined }); };
+  /** Ia berpapasan dengan Farel waktu bertukar tempat: menyisih, tidak menembus. */
+  const menyisih = () => { const x = k.x - p.pos.x, z = k.z - p.pos.z, l = Math.hypot(x, z) || 1; if (l < 0.75) { k.x += (x / l) * (0.75 - l); k.z += (z / l) * (0.75 - l) + 0.02; } };
   const papan = () => `Kamu ${skor.kita}, dia ${skor.mereka}`;
   const nilai = (masuk: boolean) => {
     kali[giliran]++; if (masuk) giliran ? skor.mereka++ : skor.kita++; const senang = giliran ? masuk : !masuk; m.main(senang ? 'sorak' : null); if (senang === false) D.farel.main('sorak');
@@ -61,7 +63,7 @@ function adu(d: Dunia, usai: Usai): Kegiatan {
     get bola() { return { boleh: !D.bubar && giliran === 0 && fase === 'siap', label: giliran === 0 && fase === 'siap' ? D.tulisan : null }; },
     gol() { if (ball.jala < 0 || D.bubar || !(fase === 'terbang' || (fase === 'siap' && !giliran))) return false; const lawan = giliran === 1; nilai(true); return lawan ? 'lawan' : false; },
     update(dt) {
-      if (D.langkah(dt)) return; t += dt; D.label(dt); ball.gesit = 1.35; const b = ball.pos, l = jarak(b, P);
+      if (D.langkah(dt)) return; t += dt; D.label(dt); ball.gesit = 1.35; const b = ball.pos, l = jarak(b, P); menyisih();
       if (fase === 'ambil') {
         if (giliran && !milikku && !k.patuh) { milikku = true; k.patuh = true; }
         const siap = giliran ? milikku : !k.patuh && Math.abs(k.x - (GX - 0.9)) < 0.1;
@@ -71,7 +73,7 @@ function adu(d: Dunia, usai: Usai): Kegiatan {
       if (giliran && milikku && fase !== 'terbang' && fase !== 'hasil') { const q = { x: P.x - 0.55, z: P.z }; k.laju = 3.4; if (jarak(k, q) > 0.08) k.ke = q; else { k.ke = undefined; k.yaw = Math.PI / 2; } }
       if (fase === 'siap' && !giliran) {
         if (pegang && !ball.dikuasai && ball.vel.x > 6) return ganti('terbang'); pegang = ball.dikuasai;
-        if (b.x > P.x + 2.2 || (l > 4 && !ball.dikuasai)) { hud.toast('Tendangnya dari dekat sandal, jangan digiring', 2.8); ganti('ambil'); }
+        if (b.x > P.x + 4 || (l > 4 && !ball.dikuasai)) { hud.toast('Tendangnya dari dekat sandal, jangan digiring', 2.8); ganti('ambil'); }
       } else if (fase === 'siap') { // bolanya menunggu di titiknya sampai Farel berdiri di gawang
         ball.giring(P.x, P.z); const jaga = Math.abs(p.pos.x - (GX - 0.9)) < 1.9 && Math.abs(p.pos.z - CZ) < LEBAR + 0.4; if (!jaga && (ingat += dt) > 7) { ingat = 0; hud.toast('Berdiri di depan gawang dulu'); }
         if (ayun >= 0) { if ((ayun += dt) > 0.13) { ball.sodor({ x: GX + 0.3, z: CZ + bidik }, 8.6 + kali[1] * 0.8); sfx.kick(); ganti('terbang'); } return; }
@@ -114,7 +116,7 @@ function rebutan(d: Dunia, usai: Usai, lawan: Pemain): Kegiatan {
     const l = jarak(b, { x: GX, z: CZ }) || 1; ke({ x: b.x + ((GX - b.x) / l) * 0.45, z: b.z + ((CZ - b.z) / l) * 0.45 }, 4.7 * L);
     rebutDia = lama > 1.4 && jeda <= 0 && jarak(n, b) < 0.85 ? rebutDia + dt : Math.max(0, rebutDia - dt); if (rebutDia > (p.speed > 4.5 ? 0.22 : 0.9) / L ** 2) ambil(); // sambil lari bolanya lebih gampang direbut
   };
-  if (jarak(ball.pos, AWAL) > 25 || ball.diluar) ball.taruh(AWAL.x, AWAL.z); else ball.gulir(ball.pos, AWAL, jepit(jarak(ball.pos, AWAL) / 6, 0.4, 1.8));
+  if (jarak(ball.pos, AWAL) > 25 || ball.jala) ball.taruh(AWAL.x, AWAL.z); else ball.gulir(ball.pos, AWAL, jepit(jarak(ball.pos, AWAL) / 6, 0.4, 2.6));
   hud.toast('Rebutan bola, satu gawang. Dua gol duluan menang!', 3.4);
   return {
     bebas: true,
