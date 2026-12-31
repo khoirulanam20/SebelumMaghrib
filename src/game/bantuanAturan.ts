@@ -67,6 +67,14 @@ export function tampak(s: GameState): Tawaran[] {
   const b = s.bantuan, sisa = SEHARI - beresHariIni(s) - (b.kini ? 1 : 0); if (!b.benih || sisa <= 0) return [];
   return jadwalKini(b.benih, s.day).filter((t) => t.id !== b.kini?.id && !(t.id in b.beres) && s.day - Math.max(t.hari, b.tunda[t.id] ?? 0) <= LAMA_TANDA + (t.kerja === 'motor' ? 2 : 0) && (b.tunda[t.id] ?? 0) <= s.day && (t.kerja !== 'motor' || motorBebas(s))).slice(0, sisa);
 }
+/** Peminta dan penerima pekerjaan hari ini: hari ini mereka tidak ikut giliran keluar rumah. Tidak berubah sepanjang hari. */
+export function yangMembantu(benih: number, hari: number): ReadonlySet<string> {
+  if (sibukIni?.benih === benih && sibukIni.hari === hari) return sibukIni.a; const a = new Set<string>(); if (benih) for (const t of jadwalKini(benih, hari)) if (hari - t.hari <= LAMA_TANDA) { a.add(pemberi(t, hari)); if (t.kerja === 'kirim') a.add(kiriman(t).ke); }
+  sibukIni = { benih, hari, a }; return a;
+}
+let sibukIni: { benih: number; hari: number; a: ReadonlySet<string> } | null = null;
+/** Pekerjaan yang ditunda dari hari lain, atau yang sedang dikerjakan, juga memakai orangnya. */
+export const sedangMembantu = (s: GameState, nama: string) => (!!s.bantuan.kini || Object.keys(s.bantuan.tunda).length > 0) && [...tampak(s), ...(s.bantuan.kini ? [s.bantuan.kini] : [])].some((t) => pemberi(t, s.day) === nama || (t.kerja === 'kirim' && kiriman(t).ke === nama));
 /** Ditolak dengan halus: muncul lagi sesudah dua hari, selama belum diurus sendiri oleh orangnya. */
 export const tolak = (s: GameState, t: Tawaran) => { s.bantuan.tunda[t.id] = s.day + TUNDA; };
 export function terima(s: GameState, t: Tawaran) { s.bantuan.kini = { ...t, langkah: 0, salah: 0, barang: null }; s.lacak = LACAK; }

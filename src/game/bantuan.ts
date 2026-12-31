@@ -9,6 +9,7 @@ import type { Hud } from '../ui/hud';
 import { resolveCircle } from '../world/collision';
 import { HOUSES, PLACES, PUSAT, RUMAH_PASAR, TEMPAT, diTapak, inGutter, tepiJalan, walkHeight, type P2 } from '../world/layout';
 import type { Chickens } from './activities';
+import { rupaGiliran } from '../actors/wargaGiliran';
 import { GALON_WARUNG, JAM_BANTUAN, JAM_BERHENTI, KATA, LAPAK, PANGGIL, PANGGIL_KENAL, SALAH_RUMAH, adaKue, asal, banyakEmber, depanRumah, goyang, judulKerja, kataMinta, kiriman, lepaskan, motorBebas, panggilan, pemberi, rumahnya, selesai, tampak, tempatAyam, terima, tolak, tugasBantuan, upah, type Kiriman, type KerjaKini, type Tawaran } from './bantuanAturan';
 import type { Npc } from './game';
 import { bawa } from './kegiatan/bawa';
@@ -43,7 +44,7 @@ const jarak = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z), DEKAT = 80, LA
 /** Yang badannya sudah diatur bagian lain. Yang bukan ini berdiri di teras rumahnya selama ia butuh bantuan. */
 const BERBADAN = new Set(['Mbah', 'Yanto', ...Object.keys(LAPAK), ...TETANGGA_LAMA.map(([, n]) => n), ...PENJAGA_TEMPAT.map((p) => p.kunci)]);
 const BAJU = [0x8fb0d8, 0xc9b27a, 0x7d8f5a, 0xd8793a, 0x5fb3a2, 0xb5a068, 0x9a86b8, 0xd0705a];
-function rupa(nama: string): Look { const o = orangDari(nama)!, u = giliran(nama), l = o.peran === 'ibu' ? [WARGA.ibu, WARGA.ibuPasar, WARGA.penjualTelur][Math.floor(u * 3)] : o.umur > 55 ? WARGA.pakDe : [WARGA.bapak, WARGA.arif, WARGA.eko][Math.floor(u * 3)]; return { ...l, shirt: BAJU[Math.floor(u * 97) % BAJU.length] }; }
+function rupa(nama: string): Look { const tetap = rupaGiliran(nama); if (tetap) return tetap; const o = orangDari(nama)!, u = giliran(nama), l = o.peran === 'ibu' ? [WARGA.ibu, WARGA.ibuPasar, WARGA.penjualTelur][Math.floor(u * 3)] : o.umur > 55 ? WARGA.pakDe : [WARGA.bapak, WARGA.arif, WARGA.eko][Math.floor(u * 3)]; return { ...l, shirt: BAJU[Math.floor(u * 97) % BAJU.length] }; }
 const TERAS = (nama: string) => diTapak(rumahnya(nama)!, -1.1, 2.75);
 
 // ---------- benda ----------
@@ -165,10 +166,11 @@ export class Bantuan {
   private buang(q: Tanda) { q.g.removeFromParent(); const lepas = (o: THREE.Object3D | null | undefined) => { if (!(o instanceof THREE.InstancedMesh)) return; o.removeFromParent(); o.geometry.dispose(); (o.material as THREE.Material).dispose(); o.dispose(); }; lepas(q.daun); lepas(q.g.userData.bulu); }
   /** Orang yang butuh bantuan, dan yang menunggu kiriman, berdiri di terasnya. */
   private orang() {
+    const sedangKeluar = (b: Npc | undefined) => !!b && !b.pergi && this.d.terlihat(b); // ia masih berjalan pulang di depan mata
     const { d } = this, { s, player: p } = d, k = s.bantuan.kini, mau = new Map<string, P2>(), jam = s.hour >= JAM_BANTUAN[0] - 0.5 && s.hour < JAM_BERHENTI, tambah = (n: string) => { if (jam && !BERBADAN.has(n) && jarak(TERAS(n), p.pos) < DEKAT) mau.set(n, TERAS(n)); };
     for (const { t } of this.tanda.values()) if (this.semua.some((q) => q.id === t.id)) tambah(pemberi(t, s.day)); if (k?.kerja === 'kirim' && kiriman(k).rumah) tambah(kiriman(k).ke);
     for (const [n, di] of this.tamuku) { const b = d.badan(n); if (!mau.has(n) && !d.terlihat(di) && !(b && d.sapaan.punya(b))) { d.pamitkan(n); this.tamuku.delete(n); } }
-    for (const [n, di] of mau) if (!this.tamuku.has(n) && !d.terlihat(di)) { const h = rumahnya(n)!, b = d.tamu(n, rupa(n), di, hadap(di, diTapak(h, -0.6, 8)).yaw); b.kunci = n; this.tamuku.set(n, di); }
+    for (const [n, di] of mau) if (!this.tamuku.has(n) && !d.terlihat(di) && !sedangKeluar(d.badan(n))) { const h = rumahnya(n)!, b = d.tamu(n, rupa(n), di, hadap(di, diTapak(h, -0.6, 8)).yaw); b.kunci = n; this.tamuku.set(n, di); }
   }
   /** Barang yang sedang diantar: di tumpukannya, di tanah tempat terakhir diturunkan, atau di tangan. */
   private susunBarang() {
