@@ -1,3 +1,4 @@
+import { MAKS_LAYANGAN, layanganWarung } from './layangAturan';
 import { PRICE, type GameState } from './state';
 import { KOTAK, muat, terpakai } from './tas';
 
@@ -5,15 +6,18 @@ import { KOTAK, muat, terpakai } from './tas';
 
 // ---------- barang ----------
 /** Semua barang yang jumlahnya terlihat di rak. */
-export type NamaBarang = 'esLilin' | 'permen' | 'kelereng' | 'umpan' | 'jagung' | 'kopi' | 'teh' | 'mi' | 'gula' | 'garam' | 'tepung' | 'kecap' | 'sabun' | 'obatNyamuk' | 'telur' | 'beras' | 'minyak' | 'kerupuk';
+export type NamaBarang = 'esLilin' | 'permen' | 'kelereng' | 'umpan' | 'jagung' | 'kopi' | 'teh' | 'mi' | 'gula' | 'garam' | 'tepung' | 'kecap' | 'sabun' | 'obatNyamuk' | 'telur' | 'beras' | 'minyak' | 'kerupuk' | 'chiki' | 'kertas' | 'gelasan' | 'lem' | 'layangan';
 interface Data { nama: string; /** Yang diucapkan saat dihitung, kalau lebih pendek dari namanya. */ sebut?: string; harga: number; /** Banyaknya di rak saat penuh. */ stok: number; /** Bagian stok yang habis dibeli warga sampai sore. */ laris?: number; /** Di dalam kresek, yang berat merusak yang rapuh di bawahnya. */ sifat?: 'berat' | 'rapuh' }
 export const BARANG: Record<NamaBarang, Data> = {
   esLilin: { nama: 'Es lilin', harga: PRICE.esLilin, stok: 6, laris: 0.5 }, permen: { nama: 'Permen', harga: 50, stok: 60, laris: 0.3 }, kelereng: { nama: 'Kelereng', harga: PRICE.kelereng, stok: 12, laris: 0.2 }, umpan: { nama: 'Umpan pelet', harga: 100, stok: 6, laris: 0.2 }, jagung: { nama: 'Jagung', harga: PRICE.jagung, stok: 20 },
   kopi: { nama: 'Kopi', harga: 300, stok: 12, laris: 0.5 }, teh: { nama: 'Teh', harga: 400, stok: 6, laris: 0.35 }, mi: { nama: 'Mi instan', sebut: 'Mi', harga: 350, stok: 12, laris: 0.5 }, gula: { nama: 'Gula', harga: 2500, stok: 6, laris: 0.3, sifat: 'berat' }, garam: { nama: 'Garam', harga: 500, stok: 6, laris: 0.2, sifat: 'berat' },
   tepung: { nama: 'Tepung', harga: 1000, stok: 6, laris: 0.3, sifat: 'berat' }, kecap: { nama: 'Kecap', harga: 750, stok: 6, laris: 0.2, sifat: 'berat' }, sabun: { nama: 'Sabun', harga: 500, stok: 8, laris: 0.3 }, obatNyamuk: { nama: 'Obat nyamuk', harga: 400, stok: 6, laris: 0.3 },
   telur: { nama: 'Telur', harga: 150, stok: 30, laris: 0.5, sifat: 'rapuh' }, beras: { nama: 'Beras', harga: 1000, stok: 6, laris: 0.3, sifat: 'berat' }, minyak: { nama: 'Minyak', harga: 1200, stok: 6, laris: 0.4, sifat: 'berat' }, kerupuk: { nama: 'Kerupuk', harga: 100, stok: 8, laris: 0.4, sifat: 'rapuh' },
+  chiki: { nama: 'Chiki berhadiah', harga: 200, stok: 63, laris: 0.3 }, kertas: { nama: 'Kertas layangan', harga: 100, stok: 7, laris: 0.2 }, gelasan: { nama: 'Benang gelasan', harga: 300, stok: 5, laris: 0.2 }, lem: { nama: 'Lem dan karet', harga: 100, stok: 3, laris: 0.3 }, layangan: { nama: 'Layang-layang', harga: 500, stok: 2 },
 };
 export const NAMA_BARANG = Object.keys(BARANG) as NamaBarang[];
+/** Yang dilayani saat jaga warung. Jajan dan mainan yang digantung tidak pernah dipesan, jadi tidak perlu bisa dibidik. */
+export const DILAYANI = NAMA_BARANG.filter((n) => !['chiki', 'kertas', 'gelasan', 'lem', 'layangan'].includes(n));
 
 /** Tanda di `hariIni`: hilang saat hari berganti, yaitu sesudah Mbah belanja subuh dan raknya penuh lagi. */
 const tanda = (n: NamaBarang) => `laku:${n}`;
@@ -26,23 +30,25 @@ export function stok(s: GameState, n: NamaBarang): number {
 
 // ---------- membeli ----------
 /** Yang dijual ke Farel, urut dari kiri ke kanan di warungnya. */
-export const DIJUAL = ['jagung', 'kelereng', 'esLilin', 'umpan', 'permen'] as const satisfies NamaBarang[];
+export const DIJUAL = ['jagung', 'kelereng', 'kertas', 'gelasan', 'chiki', 'lem', 'esLilin', 'umpan', 'permen', 'layangan'] as const satisfies NamaBarang[];
 export type Jual = (typeof DIJUAL)[number];
 /** Isi satu kali beli, dan keterangannya. */
 export const ISI: Record<Jual, [isi: number, satuan: string, kata: string]> = {
   jagung: [1, 'genggam', 'Buat ayam. Sekali tabur, langsung dikerubungi.'], kelereng: [5, 'butir', 'Lima butir. Buat taruhan sama Nabila.'], esLilin: [1, 'batang', 'Dingin. Habis ini larinya lebih kencang.'], umpan: [5, 'butir', 'Lima butir. Ikan yang besar lebih suka ini.'], permen: [1, 'butir', 'Manis. Enak dibawa buat bagi-bagi.'],
+  chiki: [1, 'bungkus', 'Di dalamnya ada tazos. Gambarnya belum ketahuan.'],
+  kertas: [1, 'lembar', 'Kertas minyak. Selembar jadi satu layangan.'], gelasan: [1, 'gulung', 'Benangnya tajam. Buat nerbangin, dan buat ngadu.'], lem: [1, 'botol', 'Sama karetnya sekalian. Buat bikin layangan.'], layangan: [1, 'buah', 'Tinggal terbang. Tapi buatan sendiri bisa lebih jago.'],
 };
-/** Kelereng, jagung, dan umpan baru ditawarkan sesudah Farel tahu gunanya. */
-export const terbuka = (s: GameState, n: Jual) => (n === 'kelereng' || n === 'umpan' ? 'temanPertama' in s.tamat : n !== 'jagung' || 'pagiMbah' in s.tamat);
+/** Kelereng, jagung, umpan, dan perlengkapan layangan baru ditawarkan sesudah Farel tahu gunanya. */
+export const terbuka = (s: GameState, n: Jual) => (n === 'kelereng' || n === 'umpan' || n === 'kertas' || n === 'gelasan' || n === 'lem' || n === 'layangan' ? 'temanPertama' in s.tamat : n !== 'jagung' || 'pagiMbah' in s.tamat);
 export type Keranjang = Partial<Record<Jual, number>>;
 export const isiKeranjang = (k: Keranjang) => DIJUAL.flatMap((n): [Jual, number][] => (k[n] ? [[n, k[n]!]] : []));
 export const total = (k: Keranjang) => isiKeranjang(k).reduce((a, [n, b]) => a + b * BARANG[n].harga, 0);
 /** Barangnya masuk ke tas. Es lilin tidak ikut: langsung dimakan. */
-function masukTas(s: GameState, k: Keranjang) { s.jagung += (k.jagung ?? 0) * ISI.jagung[0]; s.kelereng += (k.kelereng ?? 0) * ISI.kelereng[0]; s.umpan += (k.umpan ?? 0) * ISI.umpan[0]; s.permen += (k.permen ?? 0) * ISI.permen[0]; }
+function masukTas(s: GameState, k: Keranjang) { s.jagung += (k.jagung ?? 0) * ISI.jagung[0]; s.kelereng += (k.kelereng ?? 0) * ISI.kelereng[0]; s.umpan += (k.umpan ?? 0) * ISI.umpan[0]; s.permen += (k.permen ?? 0) * ISI.permen[0]; s.chiki += (k.chiki ?? 0) * ISI.chiki[0]; s.kertas += k.kertas ?? 0; s.gelasan += k.gelasan ?? 0; s.lem += k.lem ?? 0; if (k.layangan) s.layangan = [...s.layangan, ...Array.from({ length: k.layangan }, (_, i) => layanganWarung(s.day + s.layangan.length + i))]; }
 /** Alasan satu `n` lagi tidak bisa ditambahkan, atau null. `makan` = Farel masih memegang jajanan. */
 export function halangan(s: GameState, k: Keranjang, n: Jual, makan: boolean): string | null {
   const baru = { ...k, [n]: (k[n] ?? 0) + 1 }; if (n === 'esLilin' && makan) return 'Habiskan dulu yang di tangan';
-  if (n === 'esLilin' && k.esLilin) return 'Satu dulu, nanti keburu cair'; if (stok(s, n) < baru[n]!) return 'Habis. Besok Mbah belanja lagi';
+  if (n === 'esLilin' && k.esLilin) return 'Satu dulu, nanti keburu cair'; if (n === 'layangan' && s.layangan.length + baru.layangan! > MAKS_LAYANGAN) return 'Layanganmu sudah tiga'; if (stok(s, n) < baru[n]!) return 'Habis. Besok Mbah belanja lagi';
   if (total(baru) > s.money) return 'Uangmu nggak cukup'; const c = { ...s }, lama = terpakai(s); masukTas(c, baru); return terpakai(c) > Math.max(KOTAK, lama) ? 'Tasmu penuh' : null;
 }
 /** Bayar semuanya sekali. Mengembalikan false, tanpa mengubah apa pun, kalau uangnya kurang atau keranjangnya kosong. */

@@ -82,9 +82,9 @@ class Tukang {
   /** Label melengkung di muka tabung. */
   lengkung(r: number, h: number, x: number, y: number, z: number, label: Label, lebar = 2) { this.bentuk(new THREE.CylinderGeometry(r, r, h, 10, 1, true, -lebar / 2, lebar).translate(x, y + h / 2, z), 0xffffff, label, true); }
   /** Bungkus plastik berisi: tebal di tengah, rapat di tepinya. */
-  bantal(w: number, h: number, d: number, warna: number, label: Label) {
+  bantal(w: number, h: number, d: number, warna: number, label: Label, [depan, belakang] = [4, 2]) {
     for (const s of [1, -1]) {
-      const g = new THREE.PlaneGeometry(w, h, s > 0 ? 4 : 2, s > 0 ? 4 : 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, (d / 2) * (1 - Math.abs((2 * p.getX(i)) / w) ** 3) * (1 - Math.abs((2 * p.getY(i)) / h) ** 4));
+      const g = new THREE.PlaneGeometry(w, h, s > 0 ? depan : belakang, s > 0 ? depan : belakang), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, (d / 2) * (1 - Math.abs((2 * p.getX(i)) / w) ** 3) * (1 - Math.abs((2 * p.getY(i)) / h) ** 4));
       g.computeVertexNormals(); if (s < 0) g.rotateY(Math.PI); g.translate(0, h / 2, 0); this.bentuk(g, warna, s > 0 ? label : undefined, s > 0);
     }
   }
@@ -98,7 +98,22 @@ class Tukang {
 const KELERENG = [0x4d9fd0, 0xd9584c, 0x5fae62, 0xf7c93e, 0x9a6ac0], PERMEN = [0xfaf3e2, 0x7cc0e8, 0xf3b6c4];
 const ES = [0xf08fb0, 0x8ac84a, 0xf2b632];
 const plastik = (t: Tukang, isi: number, ikat: number, r = 0.08) => { t.bola(r, 0, r, 0, isi, [1, 1, 0.8], 10); t.tabung(r * 0.4, r * 0.16, 0.035, 0, r * 1.9, 0, 0xe6eaec, 8); t.tabung(r * 0.15, r * 0.5, 0.06, 0, r * 2.25, 0, 0xf0f3f4, 8); t.tabung(r * 0.24, r * 0.24, 0.012, 0, r * 2.2, 0, ikat, 8); };
+const CHIKI = [['chikiMerah', 0xe2362c], ['chikiBiru', 0x2a62b8], ['chikiHijau', 0x3f9a3c]] as const;
+/** Renceng chiki di palang, [renceng, urutan dari atas]. Di depan tempat Farel melayani dibuat pendek supaya pembelinya tetap terlihat. Yang paling bawah diambil dulu. */
+const RENCENG = Array.from({ length: 5 }, (_, k) => Array.from({ length: 16 }, (_, i) => [i, k] as const).filter(([i]) => k < (i < 10 ? 4 + ((i * 7) % 2) : 3)).reverse()).flat();
+const KERTAS = [0xffffff, 0x8a5ac0, 0xe98ac0, 0x5fae4d, 0x3f8fd0, 0xf7c93e, 0xd8322c], LAYANGAN = [[0xd8322c, 0xf7c93e], [0x3f8fd0, 0xffffff]];
+/** Condongnya gulungan kertas ke-`i` di dalam embernya. */
+const condong = (i: number): [number, number] => { const a = i * 0.9, r = i ? 0.068 : 0; return [Math.cos(a) * r, Math.sin(a) * r]; };
 const BENTUK: Record<NamaBarang, (t: Tukang, i: number) => void> = {
+  kertas: (t, i) => { const [x, z] = condong(i); t.bentuk(new THREE.CylinderGeometry(0.026, 0.026, 0.33, 8).rotateZ(-x * 2).rotateX(z * 2).translate(0, 0.165, 0), KERTAS[i]); },
+  gelasan: (t) => { t.tabung(0.066, 0.066, 0.12, 0, 0, 0, 0xc23b6a, 14); t.lengkung(0.0675, 0.1, 0, 0.01, 0, 'gelasan', 2.2); },
+  lem: (t) => { t.kotak(0.05, 0.075, 0.03, 0, 0, 0, 0xf7f0d8, 'lem'); t.tabung(0.012, 0.005, 0.03, 0, 0.075, 0, 0xd8322c, 6); },
+  layangan: (t, i) => t.di(0, 0.25, 0, 0, () => {
+    const [a, b] = LAYANGAN[i], muka = (q: number[][]) => new THREE.ShapeGeometry(new THREE.Shape(q.map(([x, y]) => new THREE.Vector2(x, y)))), s = [[0, 0.25], [0.21, 0.07], [0, -0.25], [-0.21, 0.07]];
+    t.bentuk(muka(s), a); t.bentuk(muka(s).rotateY(Math.PI), a); for (const q of [[[0, 0.25], [0.21, 0.07], [0, 0.07]], [[0, 0.07], [0, -0.25], [-0.21, 0.07]]]) t.bentuk(muka(q).translate(0, 0, 0.002), b);
+    t.kotak(0.007, 0.5, 0.006, 0, -0.25, 0.006, 0xd7b066); t.bentuk(new THREE.CylinderGeometry(0.0035, 0.0035, 0.42, 5).rotateZ(1.57).translate(0, 0.07, 0.008), 0xd7b066); for (let k = 0; k < 4; k++) t.bentuk(new THREE.ConeGeometry(0.022, 0.05, 3).rotateZ(k % 2 ? 1.2 : -1.2).translate((k % 2) * 0.03 - 0.015, -0.29 - k * 0.05, 0.004), k % 2 ? a : b); t.kotak(0.003, 0.2, 0.003, 0, 0.25, 0, 0xf4efe6);
+  }),
+  chiki: (t, i) => { const [l, w] = CHIKI[(RENCENG[i][0] * 2) % 3]; t.bantal(0.155, 0.176, 0.05, w, l, [3, 1]); },
   esLilin: (t, i) => { t.tabung(0.02, 0.02, 0.13, 0, 0, 0, ES[i % 3], 10); t.bola(0.02, 0, 0.13, 0, ES[i % 3], [1, 1, 1], 8); t.tabung(0.007, 0.016, 0.035, 0, 0.145, 0, 0xf6dfe8, 6); },
   permen: (t) => [[-0.028, 0.02], [0.026, 0.024], [0, 0.055]].forEach(([x, y], i) => { t.bola(0.021, x, y, 0, PERMEN[i], [1.25, 1, 1], 8); for (const s of [-1, 1]) t.bentuk(new THREE.ConeGeometry(0.015, 0.02, 6).rotateZ(s * 1.57).translate(x + s * 0.034, y, 0), PERMEN[i]); }),
   kelereng: (t, i) => [[-0.03, 0, 0.02], [0.03, 0, 0.022], [0, 0, -0.03], [0.004, 0.036, 0.002]].forEach(([x, y, z], k) => t.bola(0.022, x, y + 0.022, z, KELERENG[(i + k) % 5], [1, 1, 1], 7)),
@@ -113,7 +128,7 @@ const BENTUK: Record<NamaBarang, (t: Tukang, i: number) => void> = {
   kerupuk: (t) => { for (const [x, y, z] of [[-0.03, 0.055, 0], [0.034, 0.075, 0.02], [0, 0.125, 0.006]]) { t.bentuk(new THREE.TorusGeometry(0.036, 0.015, 4, 9).translate(x, y, z), 0xf6ead0); t.bola(0.02, x, y, z, 0xfaf1dc, [1, 1, 0.6], 6); } t.tabung(0.04, 0.012, 0.045, 0, 0.165, 0, 0xeef3f4, 8); t.tabung(0.012, 0.036, 0.045, 0, 0.205, 0, 0xf4f7f8, 8); t.tabung(0.015, 0.015, 0.01, 0, 0.2, 0, 0xd8322c, 8); },
 };
 /** Tinggi barangnya, untuk titik tengahnya. */
-const TINGGI: Record<NamaBarang, number> = { esLilin: 0.16, permen: 0.07, kelereng: 0.08, umpan: 0.08, jagung: 0.05, kopi: 0.17, teh: 0.17, mi: 0.16, gula: 0.2, garam: 0.18, tepung: 0.21, kecap: 0.27, sabun: 0.1, obatNyamuk: 0.18, telur: 0.06, beras: 0.27, minyak: 0.27, kerupuk: 0.24 };
+const TINGGI: Record<NamaBarang, number> = { chiki: 0.18, kertas: 0.33, gelasan: 0.12, lem: 0.1, layangan: 0.5, esLilin: 0.16, permen: 0.07, kelereng: 0.08, umpan: 0.08, jagung: 0.05, kopi: 0.17, teh: 0.17, mi: 0.16, gula: 0.2, garam: 0.18, tepung: 0.21, kecap: 0.27, sabun: 0.1, obatNyamuk: 0.18, telur: 0.06, beras: 0.27, minyak: 0.27, kerupuk: 0.24 };
 
 // ---------- letak ---------- u = kanan, v = ke depan, dari tengah warung (sama dengan tapaknya)
 /** Permukaan tiap papan rak dan meja, dan barisan belakang serta depannya. */
@@ -122,6 +137,9 @@ export const TOPLES_KELERENG: V3 = [-2.34, MEJA, 1.1], TERMOS: V3 = [-0.16, 0.18
 /** Barang berjajar di rak: `k` kolom, dua baris, `tumpuk` lapis. Urut dari yang paling belakang dan paling bawah, supaya yang laku diambil dari depan atas. */
 const jajar = (u: number, y: number, k: number, sela: number, tumpuk = 1, tinggi = 0): V3[] => [BELAKANG, DEPAN].flatMap((v) => Array.from({ length: tumpuk * k }, (_, i): V3 => [u + (i % k) * sela, PAPAN[y] + Math.floor(i / k) * tinggi, v]));
 const LETAK: Record<NamaBarang, V3[]> = {
+  chiki: RENCENG.map(([i, k]): V3 => [i < 10 ? -2.48 + i * 0.185 : 0.16 + (i - 10) * 0.19, 2.34 - k * 0.182, 1.1 + ((i * 5 + k * 3) % 4) * 0.008]),
+  kertas: KERTAS.map((_, i): V3 => { const [x, z] = condong(i); return [-2.2 + x, PAPAN[1] + 0.075, -1.98 + z]; }), gelasan: Array.from({ length: 5 }, (_, i): V3 => [-1.88 + (i % 3) * 0.17 + (i > 2 ? 0.085 : 0), PAPAN[1] + (i > 2 ? 0.125 : 0), -1.93]),
+  lem: Array.from({ length: 3 }, (_, i): V3 => [-0.92 + i * 0.066, MEJA + 0.016, 1.1]), layangan: [[1.62, 1.87, 1.44], [2.2, 1.91, 1.44]],
   mi: jajar(-2.35, 2, 3, 0.2, 2, 0.162), kopi: jajar(-1.6, 2, 6, 0.125), teh: jajar(-0.66, 2, 3, 0.165), sabun: jajar(0.62, 2, 2, 0.19, 2, 0.102), obatNyamuk: jajar(1.75, 2, 3, 0.21),
   garam: jajar(-0.98, 1, 3, 0.17), gula: jajar(0.62, 1, 3, 0.21), tepung: jajar(1.3, 1, 3, 0.175), kecap: jajar(2.02, 1, 3, 0.125), beras: jajar(-2.3, 0, 3, 0.25), minyak: jajar(-1.32, 0, 3, 0.135), kerupuk: jajar(0.6, 0, 4, 0.175),
   telur: Array.from({ length: 30 }, (_, i): V3 => [TELUR[0] - 0.15 + (i % 6) * 0.06, TELUR[1] + 0.02, TELUR[2] - 0.12 + Math.floor(i / 6) * 0.06]),
@@ -132,7 +150,7 @@ const LETAK: Record<NamaBarang, V3[]> = {
   permen: [[0.98, MEJA + 0.31, 1.08]], // toplesnya sendiri digambar di game/peraga.ts
 };
 /** Arah hadap tiap barang supaya raknya tidak terlalu rapi. */
-const miring = (n: NamaBarang, i: number) => (n === 'jagung' || n === 'telur' || n === 'esLilin' ? i * 1.3 : (((i * 37 + n.length * 11) % 13) / 13 - 0.5) * 0.2);
+const miring = (n: NamaBarang, i: number) => (n === 'kertas' ? 0 : n === 'jagung' || n === 'telur' || n === 'esLilin' ? i * 1.3 : (((i * 37 + n.length * 11) % 13) / 13 - 0.5) * 0.2);
 
 /** Yang tidak pernah berkurang: pajangan, wadah, dan perabot. */
 function pajangan(t: Tukang) {
@@ -140,25 +158,15 @@ function pajangan(t: Tukang) {
   for (let i = 0; i < 16; i++) t.di(-2.4 + (i % 8) * 0.095, PAPAN[3] + (i > 7 ? 0.122 : 0), -1.93, 0, () => t.kotak(0.085, 0.12, 0.04, 0, 0, 0, 0xcfc6b4, 'rokok'));
   for (const [u, a] of [[-1.25, 0.05], [-0.72, -0.04], [0.75, 0.03], [1.28, -0.06]]) t.di(u, PAPAN[3], -2.02, a, () => t.kotak(0.46, 0.28, 0.32, 0, 0, 0, 0xb98a56, 'kardus'));
   for (let i = 0; i < 5; i++) t.di(1.8 + i * 0.16, PAPAN[3], -1.96, 0.05 * (i % 3), () => t.bantal(0.15, 0.21, 0.07, 0x2f7fc0, 'gosok'));
-  // gulungan kertas layangan di dalam ember, dan kaleng benang gelasan
-  t.di(-2.2, PAPAN[1], -1.98, 0, () => { t.tabung(0.1, 0.125, 0.16, 0, 0, 0, 0xe8893c, 16); [0xd8322c, 0xf7c93e, 0x3f8fd0, 0x5fae4d, 0xe98ac0, 0xffffff, 0x8a5ac0].forEach((w, i) => { const a = i * 0.9, r = i ? 0.068 : 0; t.bentuk(new THREE.CylinderGeometry(0.026, 0.026, 0.33, 10).rotateZ(-Math.cos(a) * r * 2).rotateX(Math.sin(a) * r * 2).translate(Math.cos(a) * r, 0.24, Math.sin(a) * r), w); }); });
-  for (let i = 0; i < 5; i++) t.di(-1.88 + (i % 3) * 0.17 + (i > 2 ? 0.085 : 0), PAPAN[1] + (i > 2 ? 0.125 : 0), -1.93, 0, () => { t.tabung(0.066, 0.066, 0.12, 0, 0, 0, 0xc23b6a, 16); t.lengkung(0.0675, 0.1, 0, 0.01, 0, 'gelasan', 2.2); });
+  // ember kertas layangan
+  t.di(-2.2, PAPAN[1], -1.98, 0, () => { t.tabung(0.1, 0.125, 0.16, 0, 0, 0, 0xe8893c, 14); });
   for (let i = 0; i < 6; i++) t.di(1.5 + (i % 3) * 0.3, PAPAN[0], i < 3 ? -2.1 : -1.93, 0.04, () => { t.tabung(0.075, 0.09, 0.16 + (i % 2) * 0.05, 0, 0, 0, [0x3f8fd0, 0xd8483a, 0x5fae74][i % 3], 14); t.tabung(0.094, 0.094, 0.014, 0, 0.16 + (i % 2) * 0.05, 0, 0xf4f4ee, 14); });
   // meja: toples kue, laci lem dan karet, rak telur, tutup toples kelereng, dan radio
   for (const [u, w, i] of [[-2.05, 0xd8a25c, 0], [-1.79, 0xa86a3a, 1]] as const) { for (let k = 0; k < 14; k++) { const a = k * 2.4, r = k % 5 ? 0.058 : 0; i ? t.bola(0.024, u + Math.cos(a) * r, MEJA + 0.03 + Math.floor(k / 5) * 0.05, 1.12 + Math.sin(a) * r, w, [1, 1, 1], 7) : t.bentuk(new THREE.CylinderGeometry(0.036, 0.036, 0.014, 10).rotateX(a).translate(u + Math.cos(a) * r, MEJA + 0.04 + Math.floor(k / 5) * 0.05, 1.12 + Math.sin(a) * r), w); } t.tabung(0.1, 0.1, 0.03, u, MEJA + 0.22, 1.12, i ? 0x3f86c9 : 0xd8463c, 18); t.tabung(0.098, 0.098, 0.01, u, MEJA, 1.12, 0xbfd9dc, 18); }
   { const [u, y, v] = TOPLES_KELERENG; t.tabung(0.115, 0.115, 0.03, u, y + 0.25, v, 0xe3b13e, 18); t.tabung(0.112, 0.112, 0.01, u, y, v, 0xbfd9dc, 18); }
   t.di(TELUR[0], TELUR[1], TELUR[2], 0, () => { t.kotak(0.4, 0.03, 0.34, 0, 0, 0, 0x9a8f80); for (const s of [-1, 1]) t.kotak(0.4, 0.05, 0.012, 0, 0, s * 0.166, 0x857a6c); });
-  t.di(-0.84, MEJA, 1.08, 0.04, () => { t.kotak(0.27, 0.012, 0.24, 0, 0, 0, 0x8a6240); for (const s of [-1, 1]) { t.kotak(0.27, 0.06, 0.012, 0, 0, s * 0.114, 0xa87b4e); t.kotak(0.012, 0.06, 0.24, s * 0.129, 0, 0, 0xa87b4e); } t.bola(0.013, 0, 0.032, 0.124, 0xd9b45c, [1, 1, 1], 6); for (let i = 0; i < 3; i++) t.di(-0.08 + i * 0.066, 0.016, 0.02, 0.1, () => { t.kotak(0.05, 0.075, 0.03, 0, 0, 0, 0xf7f0d8, 'lem'); t.tabung(0.012, 0.005, 0.03, 0, 0.075, 0, 0xd8322c, 8); }); for (let i = 0; i < 6; i++) t.bentuk(new THREE.TorusGeometry(0.018, 0.0035, 4, 12).rotateX(1.5).translate(0.09 + (i % 2) * 0.014, 0.018 + i * 0.006, -0.05 + (i % 3) * 0.05), [0xd8483a, 0xf2c23c, 0x3f8fd0][i % 3]); });
+  t.di(-0.84, MEJA, 1.08, 0.04, () => { t.kotak(0.27, 0.012, 0.24, 0, 0, 0, 0x8a6240); for (const s of [-1, 1]) { t.kotak(0.27, 0.06, 0.012, 0, 0, s * 0.114, 0xa87b4e); t.kotak(0.012, 0.06, 0.24, s * 0.129, 0, 0, 0xa87b4e); } t.bola(0.013, 0, 0.032, 0.124, 0xd9b45c, [1, 1, 1], 6); for (let i = 0; i < 6; i++) t.bentuk(new THREE.TorusGeometry(0.018, 0.0035, 4, 12).rotateX(1.5).translate(0.09 + (i % 2) * 0.014, 0.018 + i * 0.006, -0.05 + (i % 3) * 0.05), [0xd8483a, 0xf2c23c, 0x3f8fd0][i % 3]); });
   t.di(-1.52, MEJA, 0.93, 0.12, () => { t.kotak(0.26, 0.17, 0.09, 0, 0, 0, 0x5a3a26, 'radio'); t.bentuk(new THREE.TorusGeometry(0.09, 0.007, 5, 12, Math.PI).translate(0, 0.165, 0), 0x2a211c); t.bentuk(new THREE.CylinderGeometry(0.003, 0.004, 0.34, 5).translate(0, 0.17, 0).rotateZ(-0.5).translate(0.11, 0.16, -0.03), 0xc9cfd0); });
-  // renceng chiki di palang; di depan tempat Farel melayani dibuat pendek supaya pembelinya tetap terlihat
-  const CHIKI = [['chikiMerah', 0xe2362c], ['chikiBiru', 0x2a62b8], ['chikiHijau', 0x3f9a3c]] as const;
-  for (let i = 0; i < 16; i++) { const kiri = i < 10, u = kiri ? -2.48 + i * 0.185 : 0.16 + (i - 10) * 0.19, n = kiri ? 4 + ((i * 7) % 2) : 3, [l, w] = CHIKI[(i * 2) % 3]; for (let k = 0; k < n; k++) t.di(u, 2.34 - k * 0.182, 1.1 + ((i * 5 + k * 3) % 4) * 0.008, ((i + k) % 3) * 0.06 - 0.06, () => t.bantal(0.155, 0.176, 0.05, w, l)); }
-  // layangan jadi, digantung di atas jalan masuk
-  for (const [u, y, a, b] of [[1.62, 2.12, 0xd8322c, 0xf7c93e], [2.2, 2.16, 0x3f8fd0, 0xffffff]]) t.di(u, y, 1.44, 0.08, () => {
-    const s = new THREE.Shape([[0, 0.25], [0.21, 0.07], [0, -0.25], [-0.21, 0.07]].map(([x, z]) => new THREE.Vector2(x, z))), k = new THREE.Shape([[0, 0.25], [0.21, 0.07], [0, 0.07]].map(([x, z]) => new THREE.Vector2(x, z))), q = new THREE.Shape([[0, 0.07], [0, -0.25], [-0.21, 0.07]].map(([x, z]) => new THREE.Vector2(x, z)));
-    t.bentuk(new THREE.ShapeGeometry(s), a); t.bentuk(new THREE.ShapeGeometry(s).rotateY(Math.PI), a); for (const g of [k, q]) t.bentuk(new THREE.ShapeGeometry(g).translate(0, 0, 0.002), b);
-    t.kotak(0.007, 0.5, 0.006, 0, -0.25, 0.006, 0xd7b066); t.bentuk(new THREE.CylinderGeometry(0.0035, 0.0035, 0.42, 5).rotateZ(1.57).translate(0, 0.07, 0.008), 0xd7b066); for (let i = 0; i < 4; i++) t.bentuk(new THREE.ConeGeometry(0.022, 0.05, 3).rotateZ(i % 2 ? 1.2 : -1.2).translate((i % 2) * 0.03 - 0.015, -0.29 - i * 0.05, 0.004), i % 2 ? a : b); t.kotak(0.003, 0.2, 0.003, 0, 0.25, 0, 0xf4efe6);
-  });
   // termos es di atas bangku kecil dengan tutup bersandar di kakinya, dan karung jagung di samping meja
   t.di(TERMOS[0], TERMOS[1], TERMOS[2], 0, () => { t.kotak(0.4, 0.035, 0.3, 0, 0.32, 0, 0xa87b4e); for (const x of [-0.16, 0.16]) for (const z of [-0.11, 0.11]) t.kotak(0.035, 0.32, 0.035, x, 0, z, 0x7d5a3a); t.kotak(0.36, 0.3, 0.26, 0, 0.355, 0, 0xf4f6f6, 'esLilin'); t.kotak(0.375, 0.05, 0.275, 0, 0.64, 0, 0x2f7fc0); t.kotak(0.32, 0.004, 0.22, 0, 0.6905, 0, 0xcfe6f0); t.bentuk(new THREE.BoxGeometry(0.035, 0.3, 0.27).rotateZ(0.2).translate(0.245, 0.15, 0.02), 0x2f7fc0); });
   const karung = (r: number, h: number, isi: number, label?: Label) => { t.bentuk(new THREE.LatheGeometry([[0, 0], [r * 0.9, 0], [r * 1.06, h * 0.2], [r, h * 0.7], [r * 0.9, h * 0.93], [r * 1.02, h], [r * 0.98, h * 1.05], [r * 0.84, h * 0.97]].map(([x, y]) => new THREE.Vector2(x, y)), 16), 0xd9c49a); t.bentuk(new THREE.CircleGeometry(r * 0.9, 16).rotateX(-Math.PI / 2).translate(0, h * 0.92, 0), isi); if (label) t.lengkung(r * 1.045, h * 0.42, 0, h * 0.24, 0, label, 1.3); };
@@ -199,7 +207,7 @@ export class IsiWarung {
     const bohlam = new THREE.SphereGeometry(0.052, 12, 9), w = new Float32Array(bohlam.attributes.position.count * 3); C.set(0xffe2a0); for (let i = 0; i < w.length; i += 3) C.toArray(w, i); bohlam.setAttribute('color', new THREE.BufferAttribute(w, 3)); const l = new THREE.Mesh(bohlam, cahaya.lampu); l.position.set(0.6, 2.42, 0.2); this.g.add(l);
     this.terangkat = new THREE.Mesh(this.geo('mi', 0), this.mat); this.terangkat.visible = false; this.terangkat.castShadow = true; this.g.add(this.terangkat); this.g.visible = false;
   }
-  private geo(n: NamaBarang, i: number) { const kunci = `${n}${n === 'mi' ? +(i % 6 < 3) : n === 'sabun' ? i % 2 : n === 'esLilin' ? i % 3 : 0}`; let q = this.satuan.get(kunci); if (!q) { const t = new Tukang(); BENTUK[n](t, i); this.satuan.set(kunci, (q = t.jadi())); } return q; }
+  private geo(n: NamaBarang, i: number) { const kunci = `${n}${n === 'mi' ? +(i % 6 < 3) : n === 'sabun' ? i % 2 : n === 'esLilin' ? i % 3 : n === 'chiki' ? (RENCENG[i][0] * 2) % 3 : n === 'kertas' || n === 'layangan' ? i : 0}`; let q = this.satuan.get(kunci); if (!q) { const t = new Tukang(); BENTUK[n](t, i); this.satuan.set(kunci, (q = t.jadi())); } return q; }
   /** Satu barang untuk dipegang. Geometri dan bahannya dipakai bersama: cukup dilepas dari dunia, jangan dibuang. */
   barang(n: NamaBarang) { const m = new THREE.Mesh(this.geo(n, this.depan(n)), this.mat); m.castShadow = true; return m; }
   /** Urutan satuan paling depan yang masih terlihat. */

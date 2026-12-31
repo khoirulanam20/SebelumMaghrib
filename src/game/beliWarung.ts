@@ -16,7 +16,7 @@ type V3 = [number, number, number];
 const W = TEMPAT.warung, BUKA = 0.6, TUTUP = 0.45, TERBANG = 0.55;
 const taruh = ([u, y, v]: V3, ke: THREE.Vector3) => { const q = diTapak(W, u, v); return ke.set(q.x, y, q.z); };
 /** Letak kamera untuk tiap barang, dan saat membayar. */
-const MATA: Record<Jual, V3> = { jagung: [-1.95, 1.5, 2.75], kelereng: [-2.02, 1.5, 1.98], esLilin: [0.12, 1.55, 2.5], umpan: [0.42, 1.5, 1.98], permen: [0.86, 1.58, 1.98] };
+const MATA: Record<Jual, V3> = { jagung: [-1.95, 1.5, 2.75], kelereng: [-2.02, 1.5, 1.98], chiki: [-1.5, 1.72, 2.55], esLilin: [0.12, 1.55, 2.5], umpan: [0.42, 1.5, 1.98], permen: [0.86, 1.58, 1.98], kertas: [-2.05, 1.72, -0.35], gelasan: [-1.72, 1.7, -0.45], lem: [-0.84, 1.6, 1.95], layangan: [1.8, 1.9, 3] };
 const MATA_BAYAR: V3 = [0.62, 1.62, 2.75], LIHAT_BAYAR: V3 = [0.12, 1.12, 0.3];
 const halus = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 /** Rekaman yang sudah ada, dipakai kalau belanjanya hanya satu macam ini. */

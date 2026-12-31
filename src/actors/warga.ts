@@ -50,6 +50,8 @@ export const WARGA = {
   wahyu: { skin: SK[1], hair: HITAM, shirt: 0x5a6fb0, pants: 0x33363c, style: 'pendek', adult: true, print: 'bintang', printColor: 0xf0d25a, feet: 0x3a3a44, size: 0.96, face: { smirk: true } },
 } satisfies Record<string, Look>;
 export type WargaName = keyof typeof WARGA;
+/** Bapak Rizky, petani yang menebang bambu. Hanya muncul kalau dipanggil. */
+export const SUPRI: Look = { skin: SK[2], hair: 0x4a4246, shirt: 0x6f7f8f, pants: 0x5a4a3a, style: 'topi', adult: true, sleeves: true, extras: [{ part: 'topi', color: 0xc9a56a, second: 0x8f6f3e }], print: 'garis', printColor: 0xc3cdd6, feet: 0x4a3a32, size: 1.02, face: bapak };
 
 /** Pengendara motor di jalan desa, dirakit dengan cara yang sama seperti warga. `bonceng` duduk di belakangnya. */
 export interface Pengendara { look: Look; helm: number; bonceng?: { look: Look; helm: number } }

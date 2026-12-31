@@ -15,7 +15,7 @@ import { Pemeran, bacaan } from '../pemeran';
 import { MENIT_PER_DETIK, rupiah } from '../state';
 import { geser, tindakan } from '../timbangan';
 import { TETANGGA_LAMA } from '../warga';
-import { BARANG, NAMA_BARANG, PECAHAN, daftar, masukkan, mulaiJaga, pecah, periksaKresek, selesaiJaga, selisih, sesuaikan, stok, susunGiliran, terjual, ucapan, type CatatanJaga, type DiKresek, type NamaBarang, type Pesanan } from '../warungAturan';
+import { BARANG, DILAYANI, NAMA_BARANG, PECAHAN, daftar, masukkan, mulaiJaga, pecah, periksaKresek, selesaiJaga, selisih, sesuaikan, stok, susunGiliran, terjual, ucapan, type CatatanJaga, type DiKresek, type NamaBarang, type Pesanan } from '../warungAturan';
 import { LETAK } from '../tokoh';
 import { DAGANGAN, bersihkan, kotak, lembar, rakit, silinder } from './benda';
 import type { Buat, Dunia, Orang } from './jenis';
@@ -165,7 +165,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
   };
 
   // ---------- bidikan ----------
-  const semua: Sasaran[] = [], BARANGNYA = NAMA_BARANG.map((n) => ({ n, di: new THREE.Vector3() })), tujuan = (di: THREE.Vector3, r: number, label: string | null, aksi?: () => void, lain: Partial<Sasaran> = {}) => semua.push({ di, r, label, aksi: label ? aksi : undefined, ...lain });
+  const semua: Sasaran[] = [], BARANGNYA = DILAYANI.map((n) => ({ n, di: new THREE.Vector3() })), tujuan = (di: THREE.Vector3, r: number, label: string | null, aksi?: () => void, lain: Partial<Sasaran> = {}) => semua.push({ di, r, label, aksi: label ? aksi : undefined, ...lain });
   const V = { kresek: titik([KRESEK[0], KRESEK[1] + 0.13, KRESEK[2]], new THREE.Vector3()), gantung: titik([GANTUNGAN[0], GANTUNGAN[1], GANTUNGAN[2]], new THREE.Vector3()), kaleng: titik([KALENG[0], KALENG[1] + 0.08, KALENG[2]], new THREE.Vector3()) };
   const cari = () => {
     semua.length = 0; const bayarnya = lagiUang(), hitung = bayarnya?.tahap === 'kembali' ? bayarnya : null, kecil = (n: NamaBarang) => BARANG[n].nama.toLowerCase();
