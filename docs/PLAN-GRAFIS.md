@@ -75,7 +75,7 @@ Beberapa sumber menyebut malam di RDR 2 berjalan lebih cepat daripada siang, tet
 
 Awalnya dipilih lewat `?grafis=rendah|sedang|tinggi`, lalu masuk menu setelan. Kalau frame lambat terus selama beberapa detik, game turun satu tingkat sendiri.
 
-## Empat tingkat yang benar-benar terasa beda (diminta 31 Desember 2026, belum dikerjakan)
+## Empat tingkat yang benar-benar terasa beda (disetujui 31 Desember 2026, belum dikerjakan)
 
 Pemilik ingin Irit, Rendah, Sedang, dan Tinggi di Setelan jelas bedanya. Sekarang belum:
 
@@ -83,7 +83,7 @@ Pemilik ingin Irit, Rendah, Sedang, dan Tinggi di Setelan jelas bedanya. Sekaran
 - **Irit dan Rendah mirip di layar komputer biasa.** Bedanya jarak pandang, sedangkan beda ketajamannya hanya terlihat di layar yang rapat seperti HP.
 - **Gunung digambar penuh di semua tingkat,** termasuk Irit.
 
-Pembagian yang diusulkan:
+Pembagiannya:
 
 | Yang diatur | Irit | Rendah | Sedang | Tinggi |
 |---|---|---|---|---|
