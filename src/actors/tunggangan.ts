@@ -30,6 +30,9 @@ export interface Fisik {
   berat: boolean;
   /** Tempat berdiri sebelum naik (jarak dari tengah dan majunya), dan jaraknya saat turun seketika. */
   berdiri: number; zNaik: number; turunSeketika: number;
+  /** Hanya sepeda: jari-jari roda, sudut saat tergeletak, dan tinggi setangnya (m). */ jari?: number; rebah?: number; tinggi?: number;
+  /** Hanya sepeda, menurut speknya (game/spekSepeda.ts): kuatnya rem, cepatnya setang menurut, beratnya menanjak, goyangan di tanah kasar, dan laju yang hilang di lubang. */
+  rem?: number; sigap?: number; tanjak?: number; goyah?: number; hentak?: number;
 }
 
 export interface Tunggangan {

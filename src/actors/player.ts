@@ -1,26 +1,35 @@
 import * as THREE from 'three';
 import type { Pose } from './character';
 import { Kid } from './kid';
-import { GAYA, JARAK_RODA, REBAH, Sepeda } from './sepeda';
+import { GAYA, Sepeda } from './sepeda';
 import { Becak, Motor, type Tunggangan } from './tunggangan';
 import { SEPEDA_WARGA } from '../world/gang';
 import { PARKIRAN } from '../world/pasar';
-import { BOUNDS, PLACES, diSelokan, permukaan, tengahSelokan, walkHeight } from '../world/layout';
+import { BOUNDS, HOUSES, PLACES, diSelokan, diTapak, permukaan, tengahSelokan, walkHeight } from '../world/layout';
 import { pijakan, resolveCircle } from '../world/collision';
 import type { Input } from '../core/input';
 import type { Akibat } from './sopir.ts';
+import { KASAR, PEMILIK_PASAR, SEPEDA_FAREL, SEPEDA_RUMAH, SEPEDA_TOKOH, diTanjakan, type DataSepeda } from '../game/spekSepeda';
 import { BunyiSepeda, sfx, LAJU_JALAN, LAJU_LARI } from '../core/audio';
 
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** Urutan gaya sepeda warga, supaya yang berdekatan berbeda bentuk dan warna. */
-const RAGAM = ['jengki', 'bmxBiru', 'miniPink', 'gunungUngu', 'jengkiHijau', 'miniTosca', 'bmxMerah', 'gunungKuning'] as const;
-
-/** Yang boleh dinaiki selain sepeda Farel, dengan tempat asalnya. Urutannya tersimpan di kaleng: tambahkan hanya di belakang. Dipanggil setelah kampung dibangun, karena SEPEDA_WARGA baru terisi saat itu. */
-const pinjaman = () => [...SEPEDA_WARGA.map((q, i) => ({ ...q, buat: (): Tunggangan => new Sepeda(GAYA[RAGAM[i % RAGAM.length]]) })), ...PARKIRAN.map((q) => ({ ...q, buat: (): Tunggangan => (q.jenis === 'becak' ? new Becak(q.ragam) : q.jenis === 'motor' ? new Motor(q.warna) : new Sepeda(GAYA[q.gaya])) }))];
+const rakitSepeda = (d: DataSepeda) => new Sepeda(GAYA[d.gaya], d);
+interface Asal { x: number; z: number; yaw: number; pemilik: string; data?: DataSepeda; buat: () => Tunggangan }
+/** Semua kendaraan orang, dengan pemilik dan tempat asalnya. Urutannya tersimpan di kaleng: tambahkan hanya di belakang. Dipanggil setelah kampung dibangun, karena SEPEDA_WARGA baru terisi saat itu. */
+const milikOrang = (): Asal[] => {
+  const punya = (q: { x: number; z: number; yaw: number }, d: DataSepeda): Asal => ({ x: q.x, z: q.z, yaw: q.yaw, pemilik: d.pemilik, data: d, buat: () => rakitSepeda(d) });
+  return [
+    ...SEPEDA_WARGA.map((q) => punya(q, SEPEDA_RUMAH[q.rumah] ?? SEPEDA_RUMAH.rental)),
+    ...PARKIRAN.map((q, i): Asal => { const o = PEMILIK_PASAR[i]; return typeof o === 'object' ? punya(q, o) : { x: q.x, z: q.z, yaw: q.yaw, pemilik: o, buat: () => (q.jenis === 'becak' ? new Becak(q.ragam) : q.jenis === 'motor' ? new Motor(q.warna) : new Sepeda(GAYA[q.gaya])) }; }),
+    ...SEPEDA_TOKOH.map((d) => punya({ ...diTapak(HOUSES[d.rumah], -4.3, 1.2), yaw: HOUSES[d.rumah].rot + 0.3 }, d)),
+  ];
+};
 
 /** Laju (m/detik) tegak lurus ke benda padat yang membuat jatuh dari sepeda. Menyerempet atau pelan tidak apa-apa. */
 const HANTAM = 7;
+/** Jari-jari roda sepeda ukuran sedang. */
+const RODA_BIASA = 0.215;
 /** Miring sepeda yang bersandar di bibir selokan. */
 const SANDAR = 0.66;
 /** Jarak berdiri dari roda saat mulai mengangkat sepeda yang tergeletak. */
@@ -32,8 +41,9 @@ export class Player {
   yaw = 0; speed = 0; riding = false; grounded = true; pose: Pose = 'diam';
   boost = 0; /** Laju tertinggi saat ini, misalnya sambil menyapu (m/detik). */ batasLaju = Infinity; /** Sisa waktu tidak bisa lari karena lututnya sakit (detik). */ pincang = 0;
   char = new Kid();
-  /** Sepeda milik Farel, dan semua sepeda warga yang boleh dipinjam. */
-  milik: Tunggangan = new Sepeda(); private asal = pinjaman(); warga = this.asal.map((q) => q.buat());
+  /** Sepeda milik Farel, dan semua kendaraan orang lain dengan pemiliknya. */
+  milik: Tunggangan = rakitSepeda(SEPEDA_FAREL); readonly asal = milikOrang(); warga = this.asal.map((q) => q.buat());
+  /** Sepeda Farel sudah ada di dunia. Sebelum itu tidak digambar, tidak padat, dan tidak bisa dinaiki. */ adaMilik = false;
   /** Sepeda, becak, atau motor yang sedang, atau terakhir, dinaiki. */
   bike = this.milik;
   /** Sedang mendekati, menaiki, atau turun dari sepeda. Selama itu tombol gerak tidak berlaku. */
@@ -48,14 +58,22 @@ export class Player {
   private wasDeep = false; private bunyi = new BunyiSepeda(); private jatuh = 0; private setir = 0; private miring = 0; private macet = 0; private dongak = 0; private kayuh = false; private belok = 0; private mundur = false;
 
   constructor(scene: THREE.Scene) {
-    scene.add(this.char.root, ...this.sepeda.map((b) => b.root)); this.char.tapak = (laju) => sfx.langkah(permukaan(this.pos.x, this.pos.z), laju);
+    this.milik.root.visible = false; scene.add(this.char.root, this.milik.root, ...this.warga.map((b) => b.root)); this.char.tapak = (laju) => sfx.langkah(permukaan(this.pos.x, this.pos.z), laju);
     this.parkBike(PLACES.sepeda.x, PLACES.sepeda.z, 1.2); this.kembalikan();
   }
-  get sepeda() { return [this.milik, ...this.warga]; }
+  get sepeda() { return this.adaMilik ? this.semua : this.warga; }
+  private semua = [this.milik, ...this.warga];
+  /** Munculkan atau sembunyikan sepeda Farel. Yang baru muncul berdiri di halaman Mbah. */
+  aturMilik(ada: boolean) {
+    if (ada === this.adaMilik) return; this.adaMilik = ada;
+    if (ada) return this.parkBike(PLACES.sepeda.x, PLACES.sepeda.z, 1.2);
+    if (this.riding && this.bike === this.milik) this.toggleBike(); this.milik.root.visible = false;
+  }
   /** Pinjaman kembali ke tempat parkirnya: semuanya, atau hanya becak dan motor. */
   kembalikan(hanyaBerat = false) { this.warga.forEach((b, i) => { const q = this.asal[i]; if ((b.fisik.berat || !hanyaBerat) && (!this.riding || b !== this.bike)) this.parkBike(q.x, q.z, q.yaw, b); }); }
   /** Sepeda terdekat dari pemain, dengan jaraknya. */
-  sepedaDekat() { let b = this.milik, d = Infinity; for (const q of this.sepeda) { const e = this.jarak(q); if (e < d) { d = e; b = q; } } return { b, d }; }
+  sepedaDekat(boleh: (b: Tunggangan) => boolean = () => true) { let b = this.warga[0], d = Infinity; for (const q of this.sepeda) {
+    if (!boleh(q)) continue; const e = this.jarak(q); if (e < d) { d = e; b = q; } } return { b, d }; }
   /** Jarak dari pemain; untuk becak dan motor yang panjang dihitung dari sisi badannya. */
   private jarak(b: Tunggangan) {
     const { x, z } = this.diBadan(b, this.pos.x, this.pos.z), k = b.fisik.kotak; if (!k.length) return Math.hypot(x, z);
@@ -68,7 +86,7 @@ export class Player {
   }
   /** Tinggi dan miring kendaraan yang diam, supaya kedua rodanya menapak di tanah yang tidak rata. */
   private tapakParkir(b: Tunggangan) {
-    const { depan, belakang } = b.fisik, r = 0.2;
+    const { depan, belakang, jari: r = 0.2 } = b.fisik;
     // roda di dekat undakan bertumpu di bibirnya, bukan menembusnya
     const roda = (z: number) => Math.max(...[-0.85, -0.5, 0, 0.5, 0.85].map((q) => this.samping(b, 0, z + q * r).y - r * (1 - Math.sqrt(1 - q * q))));
     const d = roda(depan), k = roda(belakang); return { y: k + ((d - k) * -belakang) / (depan - belakang), miring: -Math.atan2(d - k, depan - belakang) };
@@ -89,7 +107,7 @@ export class Player {
     this.vel.set(0, 0, 0); this.aksi = { ...a, tahap: 'dekat' };
   }
   /** Sudut roboh terjauh ke sisi `s` sebelum setangnya menyentuh tembok. */
-  private ruangRoboh(b: Tunggangan, s: number) { for (let f = 0.2; f < REBAH; f += 0.08) if (resolveCircle(this.samping(b, s * (0.77 * Math.sin(f) + 0.19 * Math.cos(f)), 0.1), 0.05) || (diSelokan(b.root.position.x, b.root.position.z) && f > SANDAR)) return f - 0.08; return REBAH; }
+  private ruangRoboh(b: Tunggangan, s: number) { const { rebah = 1.12, tinggi = 0.77 } = b.fisik; for (let f = 0.2; f < rebah; f += 0.08) if (resolveCircle(this.samping(b, s * (tinggi * Math.sin(f) + 0.19 * Math.cos(f)), 0.1), 0.05) || (diSelokan(b.root.position.x, b.root.position.z) && f > SANDAR)) return f - 0.08; return rebah; }
   robohkan(b: Tunggangan, s: 1 | -1, dorong = 1.5, langsung = false) {
     let f = this.ruangRoboh(b, s); if (f < 0.7) { const g = this.ruangRoboh(b, -s); if (g > f) { f = g; s = s > 0 ? -1 : 1; } }
     b.jatuhkan(s, Math.max(0.2, f), dorong, langsung);
@@ -100,10 +118,10 @@ export class Player {
     for (const b of this.sepeda) {
       const o = b.root.position; if ((this.riding && b === this.bike) || (o.x - this.pos.x) ** 2 + (o.z - this.pos.z) ** 2 > (b.fisik.berat || this.bike.fisik.berat ? 16 : 4)) continue;
       if (b.fisik.berat) { this.sandung(b, badan, dt); continue; }
-      const tidur = b.tidur; if (this.pos.y > o.y + 0.75 - 0.45 * tidur) continue; // dilompati
+      const tidur = b.tidur; if (this.pos.y > o.y + (b.fisik.tinggi ?? 0.77) - 0.02 - 0.45 * tidur) continue; // dilompati
       const s = Math.sin(b.root.rotation.y), c = Math.cos(b.root.rotation.y), xc = b.roboh * 0.4 * tidur, tebal = 0.1 + 0.18 * tidur;
       for (const [maju, r] of badan) {
-        const wx = this.pos.x + sy * maju - o.x, wz = this.pos.z + cy * maju - o.z, x = c * wx - s * wz, z = s * wx + c * wz, dx = x - xc, dz = z - Math.max(-0.46, Math.min(0.48, z)), d = Math.hypot(dx, dz), masuk = r + tebal - d;
+        const wx = this.pos.x + sy * maju - o.x, wz = this.pos.z + cy * maju - o.z, x = c * wx - s * wz, z = s * wx + c * wz, dx = x - xc, dz = z - Math.max(b.fisik.belakang - 0.02, Math.min(b.fisik.depan + 0.02, z)), d = Math.hypot(dx, dz), masuk = r + tebal - d;
         if (masuk <= 0) continue;
         const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0, X = c * nx + s * nz, Z = -s * nx + c * nz, v = Math.max(0, -(this.vel.x * X + this.vel.z * Z)), keluar = Math.min(masuk, Math.max(1.2, v * 1.3) * dt);
         this.pos.x += X * keluar; this.pos.z += Z * keluar;
@@ -153,13 +171,13 @@ export class Player {
       if (b.geser.lengthSq() > 1e-4 && !dasar) { o.x += b.geser.x * dt; o.z += b.geser.z * dt; b.geser.multiplyScalar(Math.exp(-dt * 5)); resolveCircle(o, 0.2); const q = this.samping(b, b.roboh * 0.6), x = q.x, z = q.z; if (resolveCircle(q, 0.12)) { o.x += q.x - x; o.z += q.z - z; } }
       if (!dasar && !b.cemplung && diSelokan(o.x, o.z)) { o.x = lx; o.z = lz; b.geser.set(0, 0, 0); } // tidak terdorong masuk selokan
       // sepeda yang tergeletak mengikuti miring tanah; saat nyemplung dia turun lewat gravitasi, bukan meloncat
-      const d = this.samping(b, 0, 0.46).y, k = this.samping(b, 0, -0.44).y, y = (d + k) / 2 + 0.03 * b.tidur, e = 1 - Math.exp(-dt * 14); o.y += (y - o.y) * (o.y - y > 0.02 ? e : 1); b.root.rotation.x += (-Math.atan2(d - k, JARAK_RODA) - b.root.rotation.x) * e;
+      const { depan, belakang } = b.fisik, d = this.samping(b, 0, depan).y, k = this.samping(b, 0, belakang).y, y = (d + k) / 2 + 0.03 * b.tidur, e = 1 - Math.exp(-dt * 14); o.y += (y - o.y) * (o.y - y > 0.02 ? e : 1); b.root.rotation.x += (-Math.atan2(d - k, depan - belakang) - b.root.rotation.x) * e;
     }
   }
   private perluDiangkat(b: Tunggangan) { return !!b.roboh && (b.batas > 0.7 || diSelokan(b.root.position.x, b.root.position.z)); }
   /** Farel terlempar ke tempat kosong terdekat di arah lajunya. Di selokan sepedanya nyemplung; menabrak benda padat (`bentur`) sepedanya roboh di tempat. */
   private terlempar(bentur = false) {
-    const b = this.bike, r = b.root, v = this.maju(), arah = this.yaw + (v < 0 ? Math.PI : 0), roda = r.position.clone(), z = v < 0 ? -0.44 : 0.46;
+    const b = this.bike, r = b.root, v = this.maju(), arah = this.yaw + (v < 0 ? Math.PI : 0), roda = r.position.clone(), z = v < 0 ? b.fisik.belakang : b.fisik.depan;
     const q = bentur ? null : tengahSelokan(this.pos.x + Math.sin(this.yaw) * z, this.pos.z + Math.cos(this.yaw) * z), yaw = !q ? this.yaw : wrap(q.yaw + (Math.cos(q.yaw - this.yaw) < 0 ? Math.PI : 0));
     let ke = this.pos.clone(); const jauh = 0.95 + (bentur ? 0 : Math.min(0.7, Math.abs(v) * 0.08));
     cari: for (const j of [jauh, 1.3, 0.9]) for (const d of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.7, -1.7, 2.3, -2.3, Math.PI]) {
@@ -279,7 +297,7 @@ export class Player {
     else for (let i = 0; i < n; i++) {
       this.pos.x += (this.vel.x * dt) / n; this.pos.z += (this.vel.z * dt) / n; const mx = this.pos.x, mz = this.pos.z;
       if (this.riding) resolveCircle(this.pos, 0.45); else if (!this.tembus) resolveCircle(this.pos, 0.32, this.pos.y, ((Math.hypot(this.vel.x, this.vel.z) + 1.5) * dt) / n);
-      if (this.riding) { const k = this.maju() < -0.05 ? -0.42 : 0.42, ux = Math.sin(this.yaw) * k, uz = Math.cos(this.yaw) * k, q = { x: this.pos.x + ux, z: this.pos.z + uz }; if (resolveCircle(q, 0.26)) { this.pos.x = q.x - ux; this.pos.z = q.z - uz; } } // roda yang di muka arah gerak tidak menembus tembok
+      if (this.riding) { const { depan, belakang, jari = RODA_BIASA } = fisik, k = this.maju() < -0.05 ? belakang - jari + 0.235 : depan + jari - 0.255, ux = Math.sin(this.yaw) * k, uz = Math.cos(this.yaw) * k, q = { x: this.pos.x + ux, z: this.pos.z + uz }; if (resolveCircle(q, 0.26)) { this.pos.x = q.x - ux; this.pos.z = q.z - uz; } } // roda yang di muka arah gerak tidak menembus tembok
       const tx = this.pos.x - mx, tz = this.pos.z - mz, tl = Math.hypot(tx, tz); if (tl > 1e-5) hantam = Math.max(hantam, -(this.vel.x * tx + this.vel.z * tz) / tl);
     }
     if (this.riding && hantam > HANTAM) { this.terlempar(true); return this.jalankan(dt); }
@@ -320,7 +338,7 @@ export class Player {
       if (y <= g) {
         if (w.v < -0.9) hentak = Math.max(hentak, -w.v / 2);
         if (naik > 0.012 && terjal) { // gundukan atau tepi jalan: rodanya terpental, makin kencang makin tinggi
-          w.v = Math.min(0.24 * this.speed, Math.sqrt(30 * naik)); w.y += Math.min(naik, Math.max(0.05, 3.5 * dt)); if (naik > 0.04) { hentak = Math.max(hentak, Math.min(1, this.speed / 8)); this.vel.x *= 0.95; this.vel.z *= 0.95; }
+          w.v = Math.min(0.24 * this.speed, Math.sqrt(30 * naik)); w.y += Math.min(naik, Math.max(0.05, 3.5 * dt)); if (naik > 0.04) { hentak = Math.max(hentak, Math.min(1, this.speed / 8)); const { hentak: hilang = 0.05, goyah = 0 } = this.bike.fisik; this.vel.x *= 1 - hilang; this.vel.z *= 1 - hilang; this.oleng = Math.max(this.oleng, goyah * 1.6 * Math.min(1, this.speed / 8)); }
         } else { w.y = g; w.v = Math.max(0, w.v); } // yang baru terpental tidak ditahan lagi
       } else if (diam && w.y - ujung < 0.015 + L * 0.5) { w.y = ujung; w.v = 0; }
       else w.y = y;
@@ -335,16 +353,28 @@ export class Player {
   private maju() { return this.vel.x * Math.sin(this.yaw) + this.vel.z * Math.cos(this.yaw); }
   /** Mengerem, lalu mundur pelan didorong kaki kiri. `kiri` = 1 membelokkan setang ke kiri. */
   private mundurkan(dt: number, kiri: number, max: number) {
-    const { depan, belakang, setir, genggam } = this.bike.fisik, J = depan - belakang; let v = this.maju(); v = v > 0.05 ? Math.max(0, v - 9 * dt) : v + (-max - v) * (1 - Math.exp(-dt * 4));
+    const { depan, belakang, setir, genggam } = this.bike.fisik, J = depan - belakang; let v = this.maju(); v = v > 0.05 ? Math.max(0, v - (this.bike.fisik.rem ?? 9) * dt) : v + (-max - v) * (1 - Math.exp(-dt * 4));
     const batas = Math.min(0.5, setir, Math.atan((genggam * J) / Math.max(v * v, 0.5))); this.setir += (kiri * batas - this.setir) * (1 - Math.exp(-dt * 7)); this.miring *= Math.exp(-dt * 7);
     this.yaw = wrap(this.yaw + (this.belok = (v * Math.tan(this.setir)) / J) * dt); this.vel.x = Math.sin(this.yaw) * v; this.vel.z = Math.cos(this.yaw) * v;
   }
+  /** Setang yang bergoyang (radian): di tanah kasar, sesudah terpental di lubang, dan sesudah menyenggol orang. Sepeda yang tahan hampir tidak goyang. */
+  private goyangan(dt: number, v: number) {
+    const f = this.bike.fisik; this.oleng *= Math.exp(-dt * 2.2); if (this.oleng < 0.004) this.oleng = 0; if (!f.goyah) return 0; this.goyangT += dt;
+    const kasar = (KASAR[permukaan(this.pos.x, this.pos.z)] ?? 0) * f.goyah * Math.min(1, Math.max(0, v - 1) / 5); this.kasar += (kasar - this.kasar) * (1 - Math.exp(-dt * 5));
+    return (this.kasar + this.oleng) * (0.65 * Math.sin(this.goyangT * 6.3) + 0.35 * Math.sin(this.goyangT * 10.7 + 1));
+  }
+  private goyangT = 0; private kasar = 0; private oleng = 0;
+  /** Sepeda mengenai orang. `dorong` = berhenti, `oleng` = tertahan lalu goyang, `jatuh` = Farel terlempar dan sepedanya roboh. */
+  menabrakOrang(akibat: 'dorong' | 'oleng' | 'jatuh') {
+    if (akibat === 'jatuh' && !this.bike.fisik.berat) return this.terlempar(true);
+    sfx.guncang(akibat === 'dorong' ? 0.4 : 0.7); this.vel.multiplyScalar(akibat === 'dorong' ? 0 : 0.45); if (akibat !== 'dorong') this.oleng = 0.34;
+  }
   /** Sepeda berbelok lewat setang: makin kencang makin lebar beloknya, dan badannya miring ke dalam tikungan. */
   private gowes(dt: number, has: boolean, want: number, max: number) {
-    const f = this.bike.fisik, J = f.depan - f.belakang, diff = has ? wrap(want - this.yaw) : 0; let v = this.maju();
+    const f = this.bike.fisik, J = f.depan - f.belakang, diff = has ? wrap(want - this.yaw) : 0; let v = this.maju(); if (f.tanjak) max *= diTanjakan(f.tanjak, Math.tan(-this.dongak));
     max *= 1 - Math.min(0.68, Math.abs(diff) * 0.34); v += ((has ? max : 0) - v) * Math.min(1, dt * (has ? (max < v ? f.gas[1] : f.gas[0]) : this.aksi ? 5 : f.gas[2]));
     const batas = Math.min(f.setir, Math.atan((f.genggam * J) / Math.max(v * v, 0.5))), mau = Math.max(-batas, Math.min(batas, Math.atan((4 * diff * J) / Math.max(v, 0.6))));
-    this.setir += (mau - this.setir) * (1 - Math.exp(-dt * (f.berat ? 6 : 10))); let belok = (Math.max(0, v) * Math.tan(this.setir)) / J;
+    this.setir += (mau - this.setir) * (1 - Math.exp(-dt * (f.sigap ?? 6))); const goyang = this.goyangan(dt, v); let belok = (Math.max(0, v) * Math.tan(this.setir + goyang)) / J;
     if (Math.abs(diff) > 0.4 && v < 1.4) belok += Math.sign(diff) * f.geser * (1 - v / 1.4); // hampir berhenti: sepedanya digeser dengan kaki, supaya tidak terjebak di depan tembok
     this.belok = belok; this.yaw = wrap(this.yaw + belok * dt); this.vel.x = Math.sin(this.yaw) * v; this.vel.z = Math.cos(this.yaw) * v;
     this.miring += (-Math.max(-0.42, Math.min(0.42, Math.atan((v * belok) / 9.8) * f.miring)) - this.miring) * (1 - Math.exp(-dt * 7));
@@ -352,7 +382,7 @@ export class Player {
   /** Badan Farel ditempelkan ke tunggangannya, termasuk ayunan suspensinya. */
   private tempel() { const { acuan } = this.bike, r = this.char.root; acuan.updateWorldMatrix(true, false); acuan.getWorldPosition(r.position); acuan.getWorldQuaternion(r.quaternion); }
   sync(dt: number) {
-    for (const b of this.sepeda) b.root.visible = b === this.bike || b.root.position.distanceToSquared(this.pos) < 90 * 90;
+    for (const b of this.sepeda) b.root.visible = (b === this.bike && this.riding) || b.root.position.distanceToSquared(this.pos) < 90 * 90;
     const r = this.char.root; this.char.dudukan = this.riding ? this.bike.dudukan : null;
     if (this.riding) {
       const b = this.bike.root, sx = Math.sin(this.yaw), cz = Math.cos(this.yaw), h = (x: number, z: number) => Math.max(-0.16, Math.min(0.16, walkHeight(this.pos.x + sx * z + cz * x, this.pos.z + cz * z - sx * x) - this.pos.y));
@@ -360,7 +390,7 @@ export class Player {
       if (this.roda) this.dongak += (-Math.atan2(this.roda[0].y - this.roda[1].y, this.bike.fisik.depan - this.bike.fisik.belakang) - this.dongak) * (1 - Math.exp(-dt * 25));
       this.macet = this.kayuh && this.speed < 0.25 ? this.macet + dt : 0;
       b.position.copy(this.pos); b.rotation.y = this.yaw; b.rotation.x = this.dongak;
-      this.bike.update(dt, { laju: this.maju() < 0 ? -this.speed : this.speed, kayuh: this.kayuh, ngebut: this.speed > 9, setir: this.setir, miring: this.miring, berhenti: this.kayuh ? this.macet > 0.35 : this.maju() < 0.9, tanahKiri: h(0.23, 0.05), guncang: this.pantul.o, belok: this.belok });
+      this.bike.update(dt, { laju: this.maju() < 0 ? -this.speed : this.speed, kayuh: this.kayuh, ngebut: this.speed > this.bike.fisik.laju[0] + 0.5, setir: this.setir + (this.kasar + this.oleng) * Math.sin(this.goyangT * 6.3), miring: this.miring, berhenti: this.kayuh ? this.macet > 0.35 : this.maju() < 0.9, tanahKiri: h(0.23, 0.05), guncang: this.pantul.o, belok: this.belok });
       this.tempel();
     } else { r.position.copy(this.pos); r.rotation.set(0, this.yaw, 0); }
     this.char.update(dt, this.pose, this.speed);
