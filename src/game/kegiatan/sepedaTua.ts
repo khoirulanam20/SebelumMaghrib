@@ -21,28 +21,37 @@ const GESER = 2.4;
 
 /** Memompa ban lalu memasang rantai. Mbah memegangi sepedanya. */
 export const betulkan: Buat = (d, usai) => {
-  const { player: p, input, hud, gudang } = d, b = gudang.sepeda, mbah = d.orang('Mbah')!, asal = { patuh: mbah.patuh }, pompa = new Pompa(), rantai = new Rantai(), angin = new Loop('angin'), yaw = arah(L.farel, SEPEDA_LUAR);
-  let tahap: 'pompa' | 'rantai' | 'jadi' = 'pompa', t = 0, /** Lama bannya sudah keras. */ keras = 0, desis = 0, tarik = 0, geser = 0, yawLalu = input.yaw, ketuk = 0, diam = 0, naik = 0, tekan = 0; if (p.riding) p.toggleBike(); hud.prompt(null);
+  const { player: p, input, hud, gudang } = d, b = gudang.sepeda, mbah = d.orang('Mbah')!, asal = { patuh: mbah.patuh }, pompa = new Pompa(), rantai = new Rantai(), angin = new Loop('angin'), yaw = arah(L.farel, SEPEDA_LUAR), hadapRantai = arah(L.rantai, diTapak(G, -0.1, 2.3)); let jongkok = 1;
+  let tahap: 'pompa' | 'pindah' | 'rantai' | 'jadi' = 'pompa', t = 0, /** Lama bannya sudah keras. */ keras = 0, desis = 0, tarik = 0, geser = 0, yawLalu = input.yaw, ketuk = 0, diam = 0, naik = 0, tekan = 0; if (p.riding) p.toggleBike(); hud.prompt(null);
   const badanPompa = rakit([[silinder(0.023, 0.023, 0.42, 0, 0.235, 0, 12), 0x3a74b8], [silinder(0.026, 0.026, 0.02, 0, 0.44, 0, 12), 0xb9c0c4], [kotak(0.2, 0.016, 0.07, 0, 0.012), 0x4a4f55]]), gagang = rakit([[silinder(0.014, 0.014, 0.25, 0, 0, 0, 8).rotateZ(Math.PI / 2), 0x3a2d24], [silinder(0.007, 0.007, 0.4, 0, -0.2, 0, 8), 0xb9c0c4]]);
   const alas = g3(-0.92, 0, 2.32), pentil = g3(-0.5, 0.09, 2.34), selang = rakit([[new THREE.TubeGeometry(new THREE.CatmullRomCurve3([alas.clone().setY(alas.y + 0.06), g3(-0.8, 0.02, 2.43), g3(-0.62, 0.02, 2.45), pentil]), 16, 0.008, 5), 0x2c2a29]]);
+  const lepas = rakit([[new THREE.TubeGeometry(new THREE.CatmullRomCurve3([alas.clone().setY(alas.y + 0.06), g3(-0.86, 0.014, 2.46), g3(-0.74, 0.012, 2.62), g3(-0.6, 0.012, 2.6)]), 16, 0.008, 5), 0x2c2a29]]); lepas.visible = false; d.scene.add(lepas); // selangnya sesudah dicabut
   badanPompa.position.copy(alas); badanPompa.rotation.y = gagang.rotation.y = yaw; d.scene.add(badanPompa, gagang, selang);
   const badan = new Float32Array(PANJANG), v = new THREE.Vector3(), w = new THREE.Vector3(), dudukan = (x: number, y: number, z: number, ke: THREE.Vector3) => b.root.localToWorld(ke.set(x, y, z)), roda = g3(-0.44, 0.2, 2.3), wajah = new THREE.Vector3();
   const dia = new Pemeran('Mbah', mbah.c, mbah), titik = (q: Titik, ke: THREE.Vector3) => (typeof q === 'string' ? p.char.kepala(ke) : ke.set(...q)); Object.assign(mbah, { ...L.mbah, patuh: true, dipegang: true, ke: undefined, duduk: undefined, yaw: G.rot }); mbah.c.root.rotation.y = mbah.yaw;
   dia.main('merendah'); dia.tuju = (ke) => dudukan(0.04, 0.64, -0.27, ke); dia.raihKe = 1; dia.tujuKiri = (ke) => dudukan(0.17, 0.77, 0.1, ke); dia.lihat = [roda.x, roda.y, roda.z];
   gudang.angkat(0); b.kempiskan(1); b.bengkel(0, 1); berdiri(p, L.farel.x, L.farel.z, yaw);
   const caraRantai = () => hud.toast(layar.sentuh ? 'Geser jari pelan untuk memutar pedalnya' : `Geser mouse pelan, atau tahan ${tulisanTombol('kiri')} atau ${tulisanTombol('kanan')}`, 5);
-  const mulaiRantai = () => { tahap = 'rantai'; t = diam = 0; selang.visible = badanPompa.visible = gagang.visible = false; hud.prompt(null); gudang.angkat(1); berdiri(p, L.rantai.x, L.rantai.z, arah(L.rantai, diTapak(G, -0.1, 2.3))); yawLalu = input.yaw; geser = 0; caraRantai(); };
-  const kam = { pompa: [g3(-0.35, 0.95, 4.85), g3(-0.5, 0.5, 2.3), 40], rantai: [g3(-1.0, 0.62, 3.35), g3(-0.12, 0.27, 2.3), 38], jadi: [g3(-1.25, 0.42, 3.45), g3(-0.3, 0.33, 2.3), 40] } as const; let baru = true;
+  /** Farel mencabut selangnya, lalu berjalan memutari roda belakang ke rantainya. Pompanya ditinggal berdiri. */
+  const mulaiPindah = () => {
+    tahap = 'pindah'; t = 0; hud.prompt(null); selang.visible = false; lepas.visible = true; mainkan('klik', { vol: 0.4 }); p.terpaku = false; p.char.root.rotation.x = 0; const lewat = [diTapak(G, -0.95, 2.95), L.rantai]; let k = 0;
+    p.kendali = (dt) => {
+      const q = lewat[0], dx = q.x - p.pos.x, dz = q.z - p.pos.z, l = Math.hypot(dx, dz), v = lewat.length > 1 ? 1.35 : Math.min(1.35, 0.4 + l * 4); k += dt; if (l < (lewat.length > 1 ? 0.2 : 0.05) || k > 4) { if (lewat.length > 1 && k <= 4) return void lewat.shift(); p.kendali = null; p.speed = 0; return mulaiRantai(); }
+      p.pos.x += (dx / l) * Math.min(l, v * dt); p.pos.z += (dz / l) * Math.min(l, v * dt); p.pos.y = walkHeight(p.pos.x, p.pos.z); p.yaw += Math.atan2(Math.sin(arah(p.pos, q) - p.yaw), Math.cos(arah(p.pos, q) - p.yaw)) * Math.min(1, dt * 9); p.speed = v; p.pose = 'jalan'; p.sync(dt);
+    };
+  };
+  const mulaiRantai = () => { tahap = 'rantai'; t = diam = 0; hud.prompt(null); gudang.angkat(1); berdiri(p, L.rantai.x, L.rantai.z, p.yaw); jongkok = 0; yawLalu = input.yaw; geser = 0; caraRantai(); };
+  const kam = { pompa: [g3(-0.35, 0.95, 4.85), g3(-0.5, 0.5, 2.3), 40], pindah: [g3(-0.8, 1.05, 4.7), g3(-0.25, 0.5, 2.35), 42], rantai: [g3(-1.0, 0.62, 3.35), g3(-0.12, 0.27, 2.3), 38], jadi: [g3(-1.25, 0.42, 3.45), g3(-0.3, 0.33, 2.3), 40] } as const; let baru = true;
   return {
     bebas: false, get fov() { return kam[tahap][2]; },
     update(dt) {
-      t += dt; const tahan = input.held('interaksi') || input.klik.tahan; if (tahap !== 'pompa') berdiri(p, L.rantai.x, L.rantai.z, p.yaw); else berdiri(p, L.farel.x, L.farel.z, yaw);
+      t += dt; const tahan = input.held('interaksi') || input.klik.tahan; if (tahap === 'rantai' || tahap === 'jadi') berdiri(p, L.rantai.x, L.rantai.z, p.yaw + Math.atan2(Math.sin(hadapRantai - p.yaw), Math.cos(hadapRantai - p.yaw)) * Math.min(1, dt * 8)); else if (tahap === 'pompa') berdiri(p, L.farel.x, L.farel.z, yaw);
       if (tahap === 'pompa') {
         const lalu = pompa.tarik, bunyi = pompa.langkah(dt, tahan && t > 0.35); tarik = pompa.tarik; tekan = Math.max(0, lalu - tarik) / Math.max(dt, 1e-3); hud.prompt(pompa.penuh ? null : tahan ? 'Lepas untuk menekan' : 'Tahan untuk menarik');
         if (bunyi === 'tarik') mainkan('langkah_rumput_jalan', { vol: 0.45, laju: 1.25 - 0.4 * pompa.keras }); if (bunyi === 'tekan' || bunyi === 'desis') mainkan('langkah_tanah_jalan', { vol: 0.5, laju: 0.95 - 0.35 * pompa.keras });
         if (bunyi === 'desis') { desis = 0.7; hud.toast('Pentilnya mendesis. Tarik sampai penuh.', 2.6); }
         desis = Math.max(0, desis - dt); angin.atur(desis > 0 ? 0.5 * Math.min(1, desis * 3) : Math.min(0.4, tekan * 0.14), desis > 0 ? 2.6 : 1.7 - 0.7 * pompa.keras); b.kempiskan(1 - pompa.keras);
-        if (!pompa.penuh || tarik > 0) keras = 0; else if ((keras += dt) > 1) { angin.henti(); mulaiRantai(); }
+        if (!pompa.penuh || tarik > 0) keras = 0; else if ((keras += dt) > 1) { angin.henti(); mulaiPindah(); }
       } else if (tahap === 'rantai') {
         const mentah = (Math.abs(input.yaw - yawLalu) / Math.max(dt, 1e-3)) * GESER; yawLalu = input.yaw; geser += (Math.min(mentah, 8) - geser) * (1 - Math.exp(-dt * 7)); if (geser < 0.05) geser = 0;
         const lepas = rantai.langkah(dt, Math.min(1, Math.abs(input.axis().x)), geser), maju = rantai.laju * dt; b.bengkel(maju, 1 - rantai.masuk);
@@ -50,15 +59,15 @@ export const betulkan: Buat = (d, usai) => {
         diam = rantai.laju > 0.1 ? 0 : diam + dt; if (diam > 7) { diam = 0; caraRantai(); }
         if (rantai.terpasang) { tahap = 'jadi'; t = 0; b.bengkel(0, 0); gudang.putar(13); mainkan('klik', { vol: 0.7, laju: 1 }); sfx.bell(); }
       } else if (t > 1.9) return usai();
-      naik += ((tahap === 'pompa' ? 0 : 1) - naik) * Math.min(1, dt * 5);
+      jongkok += (1 - jongkok) * Math.min(1, dt * 6); naik += ((tahap === 'rantai' || tahap === 'jadi' ? 1 : 0) - naik) * Math.min(1, dt * 5);
     },
     akhir(dt) {
       const k = p.char; badan.fill(0);
       if (tahap === 'pompa') {
         const u = tarik; badan[N.dada] = 0.62 - 0.36 * u; badan[N.leher] = -0.12 + 0.1 * u; badan[N.jongkok] = 0.2 * (1 - u) + 0.02; badan[N.pinggul] = 0.05 * (1 - u); k.lakon(badan); gagang.position.copy(alas).y += GAGANG + TARIK * u; k.root.updateMatrixWorld(true);
         for (const n of ['L', 'R'] as const) { v.set(n === 'L' ? 0.085 : -0.085, 0.02, 0).applyAxisAngle(w.set(0, 1, 0), yaw).add(gagang.position); k.genggam(n); k.raih(n, v, 1); } k.ekspresi(pompa.keras > 0.6 && u < 0.5 ? 'kesal' : 'biasa', 0, 0, false);
-      } else {
-        badan[N.jongkok] = 1; badan[N.dada] = 0.38 + Math.sin(b.pedalKanan.position.z * 9) * 0.05; badan[N.leher] = 0.12; k.lakon(badan); k.root.updateMatrixWorld(true);
+      } else if (tahap !== 'pindah') {
+        badan[N.jongkok] = jongkok; badan[N.dada] = 0.38 * jongkok + Math.sin(b.pedalKanan.position.z * 9) * 0.05; badan[N.leher] = 0.12; k.lakon(badan); k.root.updateMatrixWorld(true);
         if (tahap === 'rantai') { b.root.localToWorld(v.copy(b.pedalKanan.position)); k.genggam('R'); k.raih('R', v, naik); dudukan(-0.05, 0.36, 0.08, v); k.raih('L', v, naik * 0.9); } k.ekspresi(tahap === 'jadi' ? 'senang' : 'biasa', 0, 0, false);
       }
       dia.mood = tahap === 'jadi' ? 'senang' : 'biasa'; dia.lihat = tahap === 'jadi' ? 'Farel' : [roda.x, roda.y, roda.z]; dia.update(dt, -1, titik, true, wajah);
@@ -67,7 +76,7 @@ export const betulkan: Buat = (d, usai) => {
       const [dari, ke] = kam[tahap], q = baru ? 1 : 1 - Math.exp(-dt * 3.4); baru = false; c.position.lerp(dari, q); lihat.lerp(ke, q); return true;
     },
     tutup() {
-      angin.henti(); hud.prompt(null); p.terpaku = false; p.char.usaiEkspresi(); mbah.c.usaiEkspresi(); bersihkan(badanPompa, gagang, selang); Object.assign(mbah, { patuh: asal.patuh, dipegang: false, ke: undefined });
+      angin.henti(); hud.prompt(null); p.terpaku = false; if (tahap === 'pindah') p.kendali = null; p.char.usaiEkspresi(); mbah.c.usaiEkspresi(); bersihkan(badanPompa, gagang, selang, lepas); Object.assign(mbah, { patuh: asal.patuh, dipegang: false, ke: undefined });
     },
   };
 };
