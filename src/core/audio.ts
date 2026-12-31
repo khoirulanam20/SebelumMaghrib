@@ -267,6 +267,12 @@ export const sfx = {
   honor: (naik: boolean) => nada(naik ? [523, 784] : [330, 247], 'triangle', 0.16, 0.17),
   /** Farel bersiul pelan sambil berjalan. */
   siulan: () => nada([1319, 1568, 1760, 1568, 2093, 1760], 'sine', 0.035, 0.2),
+  /** Bersin yang ditahan: tarikan napas pendek, lalu semburan. */
+  bersin: (pos: Titik, keras: number) => {
+    if (!ctx || dijeda || ctx.state !== 'running') return; const c = ctx, r = c.sampleRate, n = Math.round(r * 0.62), b = c.createBuffer(1, n, r), y = b.getChannelData(0), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = pemosisi(4);
+    for (let i = 0; i < n; i++) { const u = i / r; y[i] = (Math.random() * 2 - 1) * (u < 0.2 ? 0.8 * u : u < 0.27 ? 0 : Math.exp(-(u - 0.27) * 11)) + (u > 0.27 ? 0.35 * Math.sin(u * 1500 - u * u * 700) * Math.exp(-(u - 0.27) * 16) : 0); }
+    s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.6; g.gain.value = 0.9 * keras; letakkan(p, pos); s.connect(f).connect(g).connect(p).connect(gerbang.efek); s.start(); s.onended = () => p.disconnect();
+  },
   splash: () => { mainkan('cebur', { vol: 0.6 }); },
   /** Farel kehabisan napas, dan perutnya yang kosong. */
   terengah: () => { mainkan('terengah', { vol: 0.4 }); }, perut: () => { mainkan('perut', { vol: 0.5 }); }, sendok: () => { mainkan('sendok', { vol: 0.3 }); },

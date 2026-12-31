@@ -134,6 +134,10 @@ export const KLIP = {
   menuntun: { lama: 1, ulang: true, kunci: [[0, { dada: [0.14, 0.18, 0], L: [-0.7, 0, 0.45, -0.45, 0], R: [-0.85, 0, -0.1, -0.7, -0.6] }], [1, { dada: [0.14, 0.18, 0], L: [-0.7, 0, 0.45, -0.45, 0], R: [-0.85, 0, -0.1, -0.7, -0.6] }]] },
   /** Duduk pura-pura tidur, kepalanya jatuh pelan lalu tersentak. */
   tidurDuduk: { lama: 3.4, ulang: true, kunci: [[0, { duduk: 1, dada: [0.12, 0, 0.06], leher: [0.2, 0, 0.16], L: lutut, R: lutut }], [2.6, { duduk: 1, dada: [0.2, 0, 0.1], leher: [0.5, 0, 0.26], L: lutut, R: lutut }], [2.85, { duduk: 1, dada: [0.1, 0, 0.04], leher: [0.12, 0, 0.1], L: lutut, R: lutut }], [3.4, { duduk: 1, dada: [0.12, 0, 0.06], leher: [0.2, 0, 0.16], L: lutut, R: lutut }]] },
+  /** Berdiri di atas bangku sambil mengangkat buku tinggi-tinggi. */
+  naikBangku: { lama: 1.3, ulang: true, kunci: [[0, { naik: 0.46, R: [-2.75, 0, 0.16, -0.25, 0], L: [-0.6, 0, 0.55, -1.1, 0.2], dada: [-0.08, 0, 0], leher: [-0.04, 0, 0] }], [0.65, { naik: 0.46, R: [-2.65, 0, 0.3, -0.35, 0], L: [-0.75, 0, 0.7, -0.9, 0.3], dada: [-0.05, 0.08, 0], leher: [-0.02, 0.1, 0] }], [1.3, { naik: 0.46, R: [-2.75, 0, 0.16, -0.25, 0], L: [-0.6, 0, 0.55, -1.1, 0.2], dada: [-0.08, 0, 0], leher: [-0.04, 0, 0] }]] },
+  /** Berbaring telentang, tangan di samping badan. */
+  tidurDatar: { lama: 2.8, ulang: true, kunci: [[0, { L: [-0.05, 0, 0.16, -0.12, 0], R: [-0.05, 0, 0.16, -0.12, 0] }], [1.4, { L: [-0.09, 0, 0.16, -0.12, 0], R: [-0.09, 0, 0.16, -0.12, 0], dada: [-0.05, 0, 0] }], [2.8, { L: [-0.05, 0, 0.16, -0.12, 0], R: [-0.05, 0, 0.16, -0.12, 0] }]] },
   /** Berjinjit mengendap, badan sedikit membungkuk. */
   jinjit: { lama: 1.1, ulang: true, kunci: [[0, { naik: 0.05, dada: [0.24, 0, 0], leher: [-0.1, 0, 0], L: [-0.6, 0, 0.3, -1.3, -0.2], R: [-0.6, 0, 0.3, -1.3, -0.2] }], [0.55, { naik: 0.075, dada: [0.28, 0, 0.03], leher: [-0.1, 0.25, 0], L: [-0.7, 0, 0.3, -1.35, -0.2], R: [-0.55, 0, 0.3, -1.25, -0.2] }], [1.1, { naik: 0.05, dada: [0.24, 0, 0], leher: [-0.1, 0, 0], L: [-0.6, 0, 0.3, -1.3, -0.2], R: [-0.6, 0, 0.3, -1.3, -0.2] }]] },
   /** Mendorong pintu yang seret dengan dua tangan, sampai terbuka. */

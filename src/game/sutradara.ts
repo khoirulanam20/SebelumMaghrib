@@ -37,7 +37,7 @@ interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** T
 /** Lama barang berpindah tangan dan masuk saku (detik). */
 const PINDAH = 0.32, SAKU = 0.45;
 /** Kejadian di dunia yang diatur game.ts selama adegan. */
-export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur';
+export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoLewat' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'sepedaSiap';
 export interface Babak {
   siapa?: string; teks?: string; /** Yang mulutnya ikut bergerak kalau `siapa` bukan satu tokoh. */ mulut?: string[];
   /** Paling sebentar (detik). */ lama?: number; /** Jeda sesudah kalimatnya selesai. Negatif = babak berikutnya menyela. */ jeda?: number;
@@ -129,7 +129,7 @@ export class Sutradara {
   /** `langsung` = adegannya dilewati, jadi yang berjalan sudah sampai. */
   private jalankan(q: Isyarat, langsung = false) {
     for (const n of Array.isArray(q.siapa) ? q.siapa : [q.siapa]) {
-      const m = this.main.get(n); if (!m) continue; const o = m.orang as (Orang & { laju?: number }) | null;
+      const m = this.main.get(n); if (!m) continue; const o = m.orang as (Orang & { laju?: number; duduk?: number }) | null;
       if (q.klip !== undefined) m.main(q.klip); if (q.mood) m.mood = q.mood; if (q.lihat !== undefined) m.lihat = q.lihat;
       if (n === 'Farel' && q.hadap) this.farelHadap = Math.atan2(q.hadap.x - this.a.farel.pos.x, q.hadap.z - this.a.farel.pos.z);
       if (n === 'Farel' && q.ke) { this.jalanFarel(q.ke, q.laju ?? 1.3); if (langsung) this.farelSampai(); }
@@ -140,7 +140,7 @@ export class Sutradara {
       if (q.tampak !== undefined) m.rig.root.visible = q.tampak;
       if (q.merem !== undefined) m.merem = q.merem; if (q.bunyi && !langsung) sfx[q.bunyi]();
       for (const [f, sisi] of [[q.raih, 'R'], [q.raihKiri, 'L']] as const) if (f !== undefined) { const t0 = this.umur, ke = f && ((v: THREE.Vector3) => v.set(...f(this.umur - t0))); if (sisi === 'L') m.tujuKiri = ke; else { m.raihKe = ke ? 1 : 0; if (ke) m.tuju = ke; } }
-      if (o && q.ke && langsung) { o.x = q.ke.x; o.z = q.ke.z; o.ke = undefined; } else if (o && q.ke) { o.ke = { ...q.ke }; o.laju = q.laju ?? 1.3; o.mundur = q.mundur; } if (o && q.hadap) o.yaw = Math.atan2(q.hadap.x - o.x, q.hadap.z - o.z);
+      if (o && q.ke && langsung) { o.x = q.ke.x; o.z = q.ke.z; o.ke = undefined; } else if (o && q.ke) { if (this.l.tinggal?.includes(n)) o.duduk = undefined; /* pergi sungguhan, tidak duduk lagi */ o.ke = { ...q.ke }; o.laju = q.laju ?? 1.3; o.mundur = q.mundur; } if (o && q.hadap) o.yaw = Math.atan2(q.hadap.x - o.x, q.hadap.z - o.z);
       if (q.tangan === 'raih') { m.raihKe = 1; m.tuju = null; } if (q.tangan === 'pegang') { m.raihKe = 0; this.benda!.pemegang = m.rig; } if (q.tangan === 'lepas') m.raihKe = 0;
     }
   }
