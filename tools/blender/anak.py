@@ -115,7 +115,7 @@ def lengan_kaus(p, r=0.0):
     return iris(d, (q - ujung) @ ARAH, 0.006)
 
 
-def kaus(p):
+def kaus(p, rongga_lengan=True):
     q = cermin(p)
     z = p[..., Z]
     d = badan_kaus(p) - 0.003 * smoothstep(0.484, 0.48, z)
@@ -127,8 +127,35 @@ def kaus(p):
     # berongga di leher, bawah, dan ujung lengan
     d = potong(d, kerucut(p, (0, 0.012, 0.76), (0, 0.012, 0.9), 0.052, 0.053), 0.003)
     d = potong(d, np.maximum(badan_kaus(p, -0.012), z - 0.5), 0.004)
+    if not rongga_lengan:
+        return d
     dalam = np.maximum(kerucut(q, V(*BAHU) + ARAH * 0.05, V(*BAHU) + ARAH * 0.2, 0.05, 0.059), 0.085 - s)
     return potong(d, dalam, 0.004)
+
+
+def bagi(utuh, utuh_badan, badan, lengan, ketiak):
+    """`utuh_badan` = baju tanpa rongga lengan. Belah baju di lipatan ketiak jadi kain badan dan lengan. Saat berdiri permukaan luarnya tetap `utuh`; bagian yang tersembunyi
+    diteruskan ke dalam sebagai badan yang tertutup dan pangkal lengan yang bulat di sendinya, jadi tidak ada lubang ke arah mana pun lengannya diputar."""
+    def sisi_kain(k):
+        def f(p):
+            a, b = badan(p), lengan(p)
+            a, b = (a, b) if k > 0 else (b, a)
+            m = a - b  # negatif = sisi yang terlihat
+            tepi = 0.0015 + 0.006 * smoothstep(*ketiak, p[..., Z]) if k > 0 else 0.0075  # sisi badan di bawah ketiak tidak ikut menggembung ke arah lengan
+            return np.maximum((utuh_badan if k > 0 else utuh)(p), a - np.where(m < 0, tepi + 0.03 * smoothstep(0.012, 0.045, -m), tepi - (tepi + 0.002) * smoothstep(0, 0.016, m)))
+        return f
+    return sisi_kain(1), sisi_kain(-1)
+
+
+def tersembunyi(p, bagian, badan, lengan):
+    """Terang paling rendah untuk kain di balik lipatan ketiak, yang baru terlihat saat tangan diangkat."""
+    m = np.where(bagian == 1, lengan(p) - badan(p), badan(p) - lengan(p))
+    return 0.8 * smoothstep(0.004, 0.016, m)
+
+
+badan_bahu = lambda p: gabung(badan_kaus(p), kerucut(cermin(p), (0.085, 0.004, 0.73), BAHU, 0.052, 0.049), 0.028)
+lengan_bulat = lambda p: iris(kerucut(cermin(p), BAHU, V(*BAHU) + ARAH * 0.165, 0.057, 0.071), (cermin(p) - V(*BAHU)) @ ARAH - 0.128, 0.006)
+kaus_badan, kaus_lengan = bagi(kaus, lambda p: kaus(p, False), badan_bahu, lengan_bulat, (.62, .69))
 
 
 # ---------- celana ----------
@@ -164,24 +191,91 @@ def telapak_kaki(f):
     return iris(d, 0.025 - f[..., Z], 0.003)
 
 
-def telapak_tangan(q):
-    """Tangan kiri di ujung lengan (TANGAN)."""
-    # telapak menghadap badan, jari sedikit menekuk
-    tangan = elips(q, (0.254, -0.018, 0.408), (0.027, 0.039, 0.044))
-    for i, (y, pj) in enumerate([(-0.044, .036), (-0.025, .042), (-0.005, .040), (0.013, .031)]):
-        a = V(0.257, y, 0.385)
-        b = a + V(0.002, -0.003, -pj * 0.6)
-        c = b + V(-0.02, -0.002, -pj * 0.42)
-        jari = gabung(kerucut(q, a, b, 0.0125, 0.012), kerucut(q, b, c, 0.012, 0.0105), 0.004)
-        tangan = gabung(tangan, jari, 0.006)
-    jempol = gabung(kerucut(q, (0.244, -0.045, 0.418), (0.228, -0.066, 0.392), 0.015, 0.013), kerucut(q, (0.228, -0.066, 0.392), (0.218, -0.066, 0.374), 0.013, 0.011), 0.006)
-    return gabung(tangan, jempol, 0.009)
+def telapak_dasar(q):
+    """Telapak kiri tanpa jari. Menghadap badan; tepi bawahnya agak persegi supaya keempat jari berpangkal di sana."""
+    d = gabung(elips(q, (0.254, -0.018, 0.408), (0.027, 0.039, 0.044)), balok(q, (0.256, -0.016, 0.39), (0.02, 0.037, 0.02), 0.0165), 0.012)
+    d = gabung(d, kerucut(q, (0.246, -0.04, 0.428), (0.24, -0.05, 0.416), 0.015, 0.0135), 0.01)
+    for _, pts, r, _ in JARI2[1:]:  # buku jari: bagian dari telapak, supaya jari keluar dari kulit yang mulus
+        d = gabung(d, kerucut(q, pts[0], V(*pts[0]) + V(-0.003, 0, 0.02), r + 0.0014, r + 0.003), 0.007)
+    return d
+
+
+# Tiga tulang per tangan. Pangkal tiap jari bulat dan berpusat di porosnya, jadi tidak ada celah saat menekuk.
+POROS_JARI = dict(jempol=(0.241, -0.046, 0.428), telunjuk=(0.26, -0.0445, 0.369), jari=(0.26, -0.004, 0.369))
+JARI2 = [  # tulang, titik garis tengah, jari-jari pangkal dan ujung
+    ('jempol', [(0.241, -0.046, 0.428), (0.227, -0.064, 0.405), (0.217, -0.067, 0.381)], 0.0142, 0.0118),
+    ('telunjuk', [(0.26, -0.0445, 0.369), (0.2605, -0.0475, 0.342), (0.245, -0.049, 0.325)], 0.0116, 0.0102),
+    ('jari', [(0.26, -0.0235, 0.369), (0.2615, -0.0245, 0.339), (0.2445, -0.0255, 0.321)], 0.0118, 0.0104),
+    ('jari', [(0.26, -0.0035, 0.369), (0.2605, -0.0025, 0.3405), (0.2445, -0.002, 0.3235)], 0.0116, 0.0101),
+    ('jari', [(0.259, 0.0145, 0.3695), (0.2585, 0.0175, 0.344), (0.2435, 0.0195, 0.329)], 0.0106, 0.0092),
+]
+
+
+LEMAS = 0.6  # empat jari sedikit menekuk saat santai (radian); sudut di src/actors/tangan.ts dihitung dari sini
+
+
+def lemaskan(tulang, pts):
+    if tulang == 'jempol':
+        return pts
+    p, o = np.array(pts, np.float32), V(*POROS_JARI[tulang])
+    q, s, c = p - o, np.sin(LEMAS), np.cos(LEMAS)
+    return (np.stack([q[:, 0] * c + q[:, 2] * s, q[:, 1], q[:, 2] * c - q[:, 0] * s], -1) + o).tolist()
+
+
+def jari_tangan(keliling, ruas, ke=lambda p: p, besar=1.0):
+    """Kesepuluh jari sebagai kapsul terpisah: titik, muka, normal, dan nama tulangnya. `ke` memindahkan titik ke tangan dewasa."""
+    P, N, F, B = [], [], [], []
+    for tulang, pts, r0, r1 in JARI2:
+        c = np.array(lengkung(lemaskan(tulang, pts), 24))
+        jarak = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
+        s = jarak / jarak[-1]
+        di = lambda t: np.array([np.interp(t, s, c[:, i]) for i in range(3)])
+        cincin = [(0, -0.92, 0.39), (0, -0.45, 0.89)] + [(t, 0, 1) for t in np.linspace(0, 1, ruas)] + [(1, 0.5, 0.87), (1, 0.88, 0.48)]
+        titik_, normal_ = [], []
+        for t, maju, lebar in cincin:
+            arah = di(min(t + 0.04, 1)) - di(max(t - 0.04, 0))
+            arah /= np.linalg.norm(arah)
+            u = np.cross(arah, (0, 1, 0))
+            u /= np.linalg.norm(u)
+            v, r = np.cross(arah, u), r0 + (r1 - r0) * t
+            for a in np.arange(keliling) / keliling * 2 * np.pi:
+                n = (u * np.cos(a) + v * np.sin(a)) * lebar + arah * maju
+                titik_.append(di(t) + n * r)
+                normal_.append(n)
+        for t, m in ((0, -1), (1, 1)):
+            arah = di(min(t + 0.04, 1)) - di(max(t - 0.04, 0))
+            arah = arah / np.linalg.norm(arah) * m
+            titik_.append(di(t) + arah * (r0, r1)[t])
+            normal_.append(arah)
+        p, n = np.array(titik_, np.float32), np.array(normal_, np.float32)
+        # di dekat telapak, permukaan dan arah cahayanya dibaurkan supaya sambungannya halus
+        batang = lambda q: np.min([kerucut(q, c[i], c[i + 6], r0 + (r1 - r0) * s[i], r0 + (r1 - r0) * s[i + 6]) for i in range(0, len(c) - 6, 6)], 0)
+        baur = lambda q: gabung(telapak_dasar(q), batang(q), 0.012)
+        luar = telapak_dasar(p) > 0.001
+        g = np.stack([baur(p + V(*(1e-3 * (i == k) for k in range(3)))) - baur(p - V(*(1e-3 * (i == k) for k in range(3)))) for i in range(3)], -1)
+        g /= np.linalg.norm(g, axis=1, keepdims=True)
+        p = p - (g * baur(p)[:, None]) * luar[:, None]
+        n = np.where(luar[:, None], g, n)
+        f = [[i * keliling + k, i * keliling + (k + 1) % keliling, (i + 1) * keliling + (k + 1) % keliling, (i + 1) * keliling + k] for i in range(len(cincin) - 1) for k in range(keliling)]
+        a, b = len(p) - 2, len(p) - 1
+        f += [[a, (k + 1) % keliling, k] for k in range(keliling)] + [[b, (len(cincin) - 1) * keliling + k, (len(cincin) - 1) * keliling + (k + 1) % keliling] for k in range(keliling)]
+        q = f[keliling * 3]
+        if np.cross(p[q[1]] - p[q[0]], p[q[2]] - p[q[0]]) @ n[q[0]] < 0:
+            f = [t[::-1] for t in f]
+        p = ke(p)
+        for sisi_, k in (('L', 1), ('R', -1)):
+            mulai = sum(map(len, P))
+            P.append(p * V(k, 1, 1))
+            N.append(n * V(k, 1, 1))
+            F += [[mulai + i for i in (t if k > 0 else t[::-1])] for t in f]
+            B += [tulang + sisi_] * len(p)
+    return np.concatenate(P), F, np.concatenate(N), np.array(B)
 
 
 def kulit(p):
     q = cermin(p)
     d = gabung(kerucut(q, V(*BAHU) + ARAH * 0.05, SIKU, 0.043, 0.041), kerucut(q, SIKU, TANGAN, 0.041, 0.031), 0.012)
-    d = gabung(gabung(d, telapak_tangan(q), 0.014), np.full_like(d, 9), 0)
+    d = gabung(gabung(d, telapak_dasar(q), 0.014), np.full_like(d, 9), 0)
     # kaki
     betis = gabung(kerucut(q, (0.1, 0, 0.34), (0.104, 0.006, 0.19), 0.055, 0.05), kerucut(q, (0.104, 0.006, 0.19), KAKI, 0.05, 0.039), 0.02)
     telapak = telapak_kaki(putar_z(q, KAKI, PUTAR_KAKI))
@@ -227,12 +321,12 @@ def tas(p):
     pita = [(.07, .125, .735), (.083, .07, .775), (.086, 0, .79), (.094, -.07, .755), (.107, -.105, .69), (.128, -.09, .61), (.15, -.03, .545), (.15, .05, .505), (.12, .12, .48)]
     pita = lengkung(pita, 6)
     kain = gabung(badan_kaus(p), lengan_kaus(p) + 0.01, 0.045)
-    tali = iris(np.abs(kain - 0.0085) - 0.0065, jalur(q, pita, [.0185] * len(pita)), 0.005)
+    tali = iris(np.abs(kain - 0.0105) - 0.0065, jalur(q, pita, [.0185] * len(pita)), 0.005)
     return gabung(d, tali, 0.004)
 
 
 # ---------- kerangka ----------
-SENDI = dict(pinggul=(0, 0, .45), dada=(0, 0, .55), leher=(0, .02, .82), lengan=BAHU, siku=SIKU, paha=PAHA, lutut=LUTUT, kaki=KAKI)
+SENDI = dict(bahu=(.035, .01, .735), **POROS_JARI, pinggul=(0, 0, .45), dada=(0, 0, .55), leher=(0, .02, .82), lengan=BAHU, siku=SIKU, paha=PAHA, lutut=LUTUT, kaki=KAKI)
 INDUK = dict(dada='pinggul', leher='dada', lengan='dada', siku='lengan', paha='pinggul', lutut='paha', kaki='lutut')
 
 
@@ -255,6 +349,10 @@ def kerangka(nama, sendi, akhiran=''):
         for n in ('lengan', 'siku', 'paha', 'lutut', 'kaki'):
             x, y, z = sendi[n]
             tulang(n + s, (x * k, y, z), INDUK[n] + (s if n in ('siku', 'lutut', 'kaki') else ''))
+    for s, k in (('L', 1), ('R', -1)):  # yang baru selalu di belakang
+        for n, induk in (('bahu', 'dada'), ('jempol', 'siku' + s), ('telunjuk', 'siku' + s), ('jari', 'siku' + s)):
+            x, y, z = sendi[n]
+            tulang(n + s, (x * k, y, z), induk)
     bpy.ops.object.mode_set(mode='OBJECT')
     return ob
 
@@ -279,12 +377,36 @@ def bobot_kepala(p):
     return {'leher': lh, 'dada': 1 - lh}
 
 
-def bobot_kaus(p):
-    lengan = smoothstep(-.02, .04, badan_kaus(p) - lengan_kaus(p))
-    perut = smoothstep(.62, .5, p[:, 2]) * (1 - lengan)
-    w = {'dada': (1 - lengan) * (1 - perut), 'pinggul': perut}
+def ikut_bahu(p, x, z):
+    """Seberapa ikut kain di atas bahu saat bahunya naik."""
+    return smoothstep(*x, np.abs(p[:, 0])) * smoothstep(*z, p[:, 2])
+
+
+def bobot_kain(p, bagian, x=(.07, .12), z=(.6, .7), perut=(.62, .5)):
+    """Lengan baju kaku mengikuti lengan; kain badan mengikuti dada, bahu, dan pinggul."""
+    lengan, bahu, bawah = bagian == 1, ikut_bahu(p, x, z), smoothstep(*perut, p[:, 2])
+    w = {'dada': ~lengan * (1 - bahu) * (1 - bawah), 'pinggul': ~lengan * (1 - bahu) * bawah}
     for s, k in sisi(p).items():
+        w['bahu' + s] = ~lengan * bahu * k
         w['lengan' + s] = lengan * k
+    return w
+
+
+def bobot_tas(p):
+    """Talinya mengikuti kaus di bawahnya; tasnya sendiri diam di punggung."""
+    tali = smoothstep(.115, .06, p[:, 1])
+    w = {n: v * tali for n, v in bobot_kain(p, np.zeros(len(p))).items()}
+    w['dada'] = w['dada'] + 1 - tali
+    return w
+
+
+def bobot_jari(w, bagian, tulang):
+    """Titik jari (bagian 1) kaku di tulangnya masing-masing."""
+    w = {n: np.broadcast_to(v, len(bagian)) * (bagian == 0) for n, v in w.items()}
+    for n in np.unique(tulang):
+        v = np.zeros(len(bagian))
+        v[bagian == 1] = tulang == n
+        w[n] = v
     return w
 
 

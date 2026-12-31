@@ -14,9 +14,11 @@ o = {}
 o['kepala'] = mesh('kepala', kepala, (-.32, -.24, .7), (.32, .29, 1.33), .007, 9000)
 o['batok'] = mesh('batok', batok, (-.27, -.25, .82), (.27, .33, 1.34), .01, 1600)
 o['rambut'], nada_rambut = helaian('rambut', HELAI)
-o['kaus'] = mesh('kaus', kaus, (-.3, -.15, .43), (.3, .15, .83), .005, 7500)
+KOTAK_KAUS = ((-.3, -.15, .43), (.3, .15, .83), .005)
+o['kaus'], bagian_kaus = satukan('kaus', mesh('badan', kaus_badan, *KOTAK_KAUS, 4900), mesh('lengan', kaus_lengan, *KOTAK_KAUS, 2600))
 o['celana'] = mesh('celana', celana, (-.23, -.14, .21), (.23, .14, .53), .005, 5500)
-o['kulit'] = mesh('kulit', kulit, (-.32, -.17, 0.0), (.32, .1, .76), .0036, 12000)
+*JARI_, tulang_jari = jari_tangan(12, 6)
+o['kulit'], bagian_kulit = satukan('kulit', mesh('kulit', kulit, (-.32, -.17, 0.0), (.32, .1, .76), .0036, 9800), tuple(JARI_))
 o['sandal'] = mesh('sandal', sandal, (-.24, -.17, -.02), (.24, .11, .11), .003, 6000)
 o['tas'] = mesh('tas', tas, (-.2, -.15, .4), (.2, .27, .84), .004, 8000)
 
@@ -35,7 +37,7 @@ def jahitan(p):
     return lipatan * (1 - k) + garis * k
 
 
-uv_nilai(o['kaus'], jahitan, lambda p: (cermin(p) - V(*BAHU)) @ ARAH)
+uv_nilai(o['kaus'], lambda p: np.where(bagian_kaus == 1, np.maximum(jahitan(p), 0.004), jahitan(p)), lambda p: (cermin(p) - V(*BAHU)) @ ARAH)
 uv_datar(o['celana'], (-.26, .26, .22, .52), 'atlas')
 
 semua = [v for k, v in o.items() if k != 'tas']
@@ -44,7 +46,7 @@ teduh(o['kepala'], semua, gelap=KULIT_GELAP, jarak=0.12, rata=14)
 teduh(o['kulit'], semua, gelap=KULIT_GELAP, jarak=0.09)
 teduh(o['batok'], [o['rambut']], jarak=0.05, gelap=(0.4, 0.36, 0.38), rata=2)
 teduh(o['rambut'], [o['rambut'], o['kepala']], jarak=0.05, gelap=(0.42, 0.37, 0.38), warna=lambda p: nada_rambut, rata=5)
-teduh(o['kaus'], semua)
+teduh(o['kaus'], semua, lantai=tersembunyi(titik(o['kaus']), bagian_kaus, badan_bahu, lengan_bulat))
 teduh(o['celana'], semua)
 teduh(o['sandal'], semua, warna=lambda p: np.where(p[:, 2:3] > 0.0285, 1.25, 1.0))
 teduh(o['tas'], semua + [o['tas']], jarak=0.1)
@@ -54,13 +56,15 @@ rangka = kerangka('rangka', SENDI)
 bobot(o['kepala'], rangka, bobot_kepala(titik(o['kepala'])))
 for k in ('rambut', 'batok'):
     bobot(o[k], rangka, {'leher': 1.0})
-bobot(o['kaus'], rangka, bobot_kaus(titik(o['kaus'])))
+bobot(o['kaus'], rangka, bobot_kain(titik(o['kaus']), bagian_kaus))
 bobot(o['celana'], rangka, bobot_celana(titik(o['celana'])))
-bobot(o['kulit'], rangka, bobot_kulit(titik(o['kulit'])))
+bobot(o['kulit'], rangka, bobot_jari(bobot_kulit(titik(o['kulit'])), bagian_kulit, tulang_jari))
 bobot(o['sandal'], rangka, {'kaki' + s: k for s, k in sisi(titik(o['sandal'])).items()})
-bobot(o['tas'], rangka, {'dada': 1.0})
+bobot(o['tas'], rangka, bobot_tas(titik(o['tas'])))
 
 for k, v in o.items():
     v.data.materials.append(bpy.data.materials.new(k))
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format='GLB', export_animations=False, export_yup=True,
                           export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True)
+from hemat import urut_tulang  # noqa: E402
+urut_tulang(sys.argv[-1])

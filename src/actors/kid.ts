@@ -6,8 +6,7 @@ import type { Pose } from './character';
 import { LAYER_BAYANGAN, bayanganRingan } from '../render/bayangan';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
 import { Rakit } from '../core/rakit';
-import { Joint, Rig } from './rig';
-import { Jari } from './tangan';
+import { Rig } from './rig';
 import { bagianWarga, dudukMotor } from './villager';
 import { dandan, drawFace, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, type Bibir, type Mood, type Outfit } from './wardrobe';
 
@@ -29,11 +28,11 @@ export class Kid extends Rig {
     super();
     const m = model('budi'); this.body.add(m); this.root.updateMatrixWorld(true);
     m.traverse((n) => {
-      if ((n as THREE.Bone).isBone) { this.j[n.name] = new Joint(n, this.root); this.tulang.set(n.name, n as THREE.Bone); }
+      if ((n as THREE.Bone).isBone) this.tulang.set(n.name, n as THREE.Bone);
       const s = n as THREE.SkinnedMesh; if (!s.isSkinnedMesh) return;
       this.asli.set(s.name, s); this.siapkan(s);
     });
-    this.jari = new Jari(this.asli.get('kulit')!, false); this.pakai(aku);
+    this.kenali(this.tulang.values()); this.pakai(aku);
   }
 
   /** Ganti penampilan. Boleh dipanggil kapan saja. */
