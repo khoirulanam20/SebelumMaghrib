@@ -4,6 +4,7 @@ import { mainkan, sfx, suaraDialog } from '../../core/audio';
 import { soft } from '../../core/materials';
 import { layar, tulisanTombol } from '../../core/setelan';
 import type { Look } from '../../actors/character';
+import { RUPA_GILIRAN } from '../../actors/wargaGiliran';
 import { WARGA } from '../../actors/warga';
 import { PLACES, TEMPAT, diTapak, type P2 } from '../../world/layout';
 import { DUDUK_MBAH, GANTUNGAN, bentukKresek, gembung } from '../../world/isiWarung';
@@ -34,8 +35,8 @@ const DATANG = [dw(5.4, 0.8), dw(4.6, 3.3), dw(1.3, 3.3)], PULANG = [dw(-1.2, 3.
 const susuri = (o: Orang, rute: P2[]) => { if (rute.length && (!o.ke || Math.hypot(o.ke.x - o.x, o.ke.z - o.z) < 0.3)) o.ke = rute.shift(); };
 const LOOK: Record<string, Look> = {
   Suroso: WARGA.pakrt, Slamet: WARGA.bapak, Narti: WARGA.ibuPasar, Azka: WARGA.anakKecil,
-  Wartini: { ...WARGA.ibu, shirt: 0xd9a441, veil: 0x7a4a3a, skirtColor: 0x9a6a4a }, Endang: { ...WARGA.ibu, shirt: 0x7fb8d8, veil: 0xf4efe6, skirtColor: 0x5a7fa8 }, Yayuk: { ...WARGA.ibuPasar, shirt: 0xb8506a, veil: 0x5a3040, skirtColor: 0xd89aa8 },
-  Bambang: { ...WARGA.bapak, shirt: 0xc98a4a, pants: 0x4a4038, printColor: 0x8a5a2c }, Kosim: { ...WARGA.pakDe, shirt: 0xdfe8dc, pants: 0x5f7a6a }, Nanda: { ...WARGA.anakKecil, shirt: 0xe0703a, pants: 0x3a5a8c, size: 0.92 },
+  Wartini: RUPA_GILIRAN.Wartini, Endang: RUPA_GILIRAN.Endang, Yayuk: { ...WARGA.ibuPasar, shirt: 0xb8506a, veil: 0x5a3040, skirtColor: 0xd89aa8 },
+  Bambang: RUPA_GILIRAN.Bambang, Kosim: { ...WARGA.pakDe, shirt: 0xdfe8dc, pants: 0x5f7a6a }, Nanda: RUPA_GILIRAN.Nanda,
 };
 const SABAR = 110; // detik sebelum pembeli pulang
 
@@ -97,7 +98,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
   const dariKresek = () => { const k = kresek!, q = k.isi.pop()!, m = k.b.pop()!; terbang = terbang.filter((o) => o.m !== m); m.removeFromParent(); titik([KRESEK[0], KRESEK[1] + 0.2, KRESEK[2]], A); pegang(q.n, !!q.rusak, A.clone()); susunKresek(); sfx.kertas(); };
 
   // ---------- pembeli ----------
-  const NAMA_MISI = 'Pembeli', kunciAsli = (nama: string) => { const i = TETANGGA_LAMA.findIndex(([, n]) => n === nama); return nama === 'Suroso' ? 'Pak RT' : i >= 0 ? `Warga ${i}` : null; };
+  const NAMA_MISI = 'Pembeli', kunciAsli = (nama: string) => { const i = TETANGGA_LAMA.findIndex(([, n]) => n === nama); return nama === 'Suroso' ? 'Pak RT' : i >= 0 ? `Warga ${i}` : nama in RUPA_GILIRAN ? nama : null; };
   const datang = () => {
     const i = ke++, q0 = jadwal[i], q = misi ? q0 : sesuaikan(q0, (n) => sisa(n) - tamu.reduce((a, o) => a + (o.tahap === 'datang' || o.tahap === 'tunggu' ? o.q.isi[n] ?? 0 : 0), 0) + (kresek?.isi.filter((o) => o.n === n).length ?? 0) + +(tangan?.n === n)), slot = tamu.some((o) => o.slot === 0 && o.tahap !== 'pergi') ? 1 : 0, dari = DATANG[0];
     const kunci = misi && i === 2 ? NAMA_MISI : `Jaga ${i}`, o = d.tamu(kunci, misi ? ANTRE[i].look : LOOK[q.siapa.nama], dari, W.rot + Math.PI) as Orang & { laju?: number }; Object.assign(o, { patuh: true, dipegang: true, laju: 1.6 });

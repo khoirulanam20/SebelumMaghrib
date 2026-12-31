@@ -43,6 +43,6 @@ export function gerobakJajan(b: Builder) {
   });
   di(G.telurGulung, 1.4, 0.85, 1.2, () => { barang(b, 'gerobak_telur', 0, 0, 0); papan('TELUR GULUNG', 0.98, 0.26, 0.1, 0.66, 0.36, '#d8412f', '#fff3d0', 0xf4efe2); });
   di(G.gulali, 1.15, 0.8, 1.6, () => { barang(b, 'gerobak_gulali', 0, 0, 0); papan('GULALI', 0.72, 0.24, -0.08, 0.63, 0.33, '#fff7fa', '#d8397a', 0x58b3a4); });
-  di(G.esLilin, 1.8, 0.6, 1.1, () => { b.prop('sepeda', 0, 0, 0, Math.PI / 2); barang(b, 'termos_es', -0.5, 0.74, 0); b.sign('ES LILIN', 0.5, 0.2, -0.5, 1.0, 0.226, '#f6f3ea', '#1f7f6c'); });
+  // es lilin: sepeda Kang Asep, dibawa pulang tiap sore (game/pedagangPulang.ts)
   di(G.esKrim, 1.8, 0.95, 1.3, () => { barang(b, 'gerobak_es', 0, 0, 0); b.sign('ES KRIM', 1.05, 0.36, 0.05, 0.78, 0.372, '#ffffff', '#d8397a'); });
 }

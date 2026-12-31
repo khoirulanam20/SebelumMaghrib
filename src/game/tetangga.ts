@@ -1,10 +1,14 @@
 import type * as THREE from 'three';
 import type { Look } from '../actors/character';
 import type { Player } from '../actors/player';
+import { rupaGiliran } from '../actors/wargaGiliran';
 import { KLIP, type NamaKlip } from '../actors/gerak';
-import { WARGA } from '../actors/warga';
-import { HOUSES, type P2 } from '../world/layout';
+import { WARGA, type WargaName } from '../actors/warga';
+import { walkHeight, HOUSES, type P2 } from '../world/layout';
+import type { NamaJajan } from '../world/gerobak';
+import { AlatWarga, paraPara, tumpukanBambu } from './alatWarga';
 import type { Npc } from './game';
+import { GILIRAN, PARA, TUMPUKAN, sesiKini, type DataGiliran, type Sesi } from './giliranWarga';
 import { giliran } from './kabar';
 import { Pemeran, type Titik } from './pemeran';
 import { diJalanRaya, type Perjalanan } from './pindah';
@@ -23,19 +27,20 @@ export interface DuniaTetangga {
   /** Berjalan ke `ke` lewat jalan kampung. null = ke `rumah`, lalu masuk. */ berangkat(n: Npc, ke: Tempat | null, rumah: P2, laju: number): void;
   berhenti(n: Npc): void; /** Sedang diajak bicara, dipakai kegiatan, atau dipegang adegan. */ sibuk(n: Npc): boolean; terlihat(p: P2): boolean;
   /** Pintu rumah ke-`i` di HOUSES dibuka sebentar. */ pintu(i: number): void; lampu(i: number, nyala: boolean): void; warungBuka(): boolean;
+  /** Penjualnya sedang melayani di gerobaknya. */ jualan(n: NamaJajan): boolean; /** Yang hari ini dipakai pekerjaan kecil: tidak ikut bergiliran. Himpunannya sama sepanjang hari. */ libur(): ReadonlySet<string>; /** Baru saja dipakai misi atau pekerjaan: pulang dulu. */ dipakai(kunci: string): boolean;
 }
 /** rumah → buka → keluar → pilih → jalan → di → pilih ... → jalan → masuk → rumah. Mengobrol bisa terjadi di tengah jalan atau di tujuan. */
 type Tahap = 'rumah' | 'buka' | 'keluar' | 'pilih' | 'jalan' | 'di' | 'masuk' | 'obrol';
 interface Warga {
-  i: number; kunci: string; watak: Watak; /** Penjaga tempat: badannya ada selama ia bertugas. */ jaga: DataPenjaga | null; /** Sisa waktu menoleh, dan jeda sebelum menegur Farel lagi (detik). */ toleh: number; tegur: number; jeda: number; n: Npc; data: DataWarga; depan: P2; ambang: P2; /** Jam keluar dan pulangnya hari ini, sedikit berbeda tiap hari. */ hari: number; keluar: number; pulang: number; tahap: Tahap; /** Sisa waktu di tahap ini (detik). */ t: number; urut: number;
+  i: number; kunci: string; watak: Watak; /** Penjaga tempat: badannya ada selama ia bertugas. */ jaga: DataPenjaga | null; /** Keluar rumah menurut gilirannya; badannya juga hanya ada selama di luar. */ gilir: DataGiliran | null; sesi: Sesi | null; alat: AlatWarga | null; /** Sisa waktu menoleh, dan jeda sebelum menegur Farel lagi (detik). */ toleh: number; tegur: number; jeda: number; n: Npc; data: DataWarga; depan: P2; ambang: P2; /** Jam keluar dan pulangnya hari ini, sedikit berbeda tiap hari. */ hari: number; keluar: number; pulang: number; tahap: Tahap; /** Sisa waktu di tahap ini (detik). */ t: number; urut: number;
   /** Yang dituju atau sedang didatangi; null = rumahnya. */ kini: Tujuan | null; /** Titik yang masih harus dilewati, terakhir tujuannya. */ henti: P2[]; /** Ujung rute yang sedang ditempuh. */ ujung: P2 | null;
-  lawan: Warga | null; /** Rute yang ditunda selama mengobrol, dan tempatnya berhenti. */ simpan: Perjalanan | null; sx: number; sz: number; dipakai: boolean; ketuk: boolean;
-  m: Pemeran; kt: number; k: number; /** Lama gerakannya masih memudar. */ pudar: number; sapu: SapuWarga; titik: (q: Titik, ke: THREE.Vector3) => THREE.Vector3;
+  lawan: Warga | null; /** Rute yang ditunda selama mengobrol, dan tempatnya berhenti. */ simpan: Perjalanan | null; sx: number; sz: number; dipakai: boolean; ketuk: boolean; /** Membereskan alatnya dulu sebelum pindah. */ beres: boolean;
+  m: Pemeran; kt: number; k: number; /** Lama gerakannya masih memudar. */ pudar: number; wajahnya: boolean; sapu: SapuWarga; titik: (q: Titik, ke: THREE.Vector3) => THREE.Vector3;
 }
 const LAJU_PINTU = 1.1, BICARA: NamaKlip[] = ['bicaraA', 'bicaraC', 'bicaraB', 'bicaraA', 'bicaraC'], /** Pasangan yang sama tidak mengobrol lagi selama ini (detik). */ JEDA_OBROL = 180, /** Rute lebih panjang dari ini dianggap gagal (m). */ JAUH = 260;
 const kuadrat = (a: P2, b: P2) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2, arah = (a: P2, b: P2) => Math.atan2(b.x - a.x, b.z - a.z);
 /** Rumah tokoh cerita selalu ada orangnya. */
-const RUMAH_CERITA = [0, 12, 13, 15, 29, 30], RUMAH_KOSONG = 21, BANYAK = TETANGGA.length + PENJAGA_TEMPAT.length;
+const RUMAH_CERITA = [0, 12, 13, 15, 29, 30], RUMAH_KOSONG = 21, BANYAK = TETANGGA.length + PENJAGA_TEMPAT.length + GILIRAN.length;
 
 export class Tetangga {
   private w: Warga[]; private T = 0; /** Yang boleh di luar sekarang, dan setengah jam lagi. */ private boleh = new Set<string>(); private nantinya = new Set<string>(); private jatahT = 0; private mulai = 0; private lampuT = 0;
@@ -47,43 +52,48 @@ export class Tetangga {
     this.langsung();
   }
   private buat(data: DataWarga, i: number): Warga {
-    const { d } = this, kunci = data.kunci ?? `Warga ${i}`, watak = watakDari(kunci)!, n = d.tambah(WARGA[data.nama], ambang(data.rumah), HOUSES[data.rumah].rot, data.sapa, data.kunci);
-    const w: Warga = { i, kunci, watak, jaga: PENJAGA_TEMPAT.find((q) => q === data) ?? null, toleh: 0, tegur: 0, jeda: 0, n, data, depan: depan(data.rumah), ambang: ambang(data.rumah), hari: -1, keluar: 0, pulang: 0, tahap: 'rumah', t: 0, urut: 0, kini: null, henti: [], ujung: null, lawan: null, simpan: null, sx: 0, sz: 0, dipakai: false, ketuk: false, m: new Pemeran(data.nama, n.c, n), kt: 0, k: i, pudar: 0, sapu: new SapuWarga(), titik: (q, ke) => (q === 'Farel' ? d.farel.char : (w.lawan ?? w).n.c).kepala(ke) };
-    n.c.sikap = TINGKAH[watak]; return w;
+    const { d } = this, kunci = data.kunci ?? `Warga ${i}`, watak = watakDari(kunci)!, n = d.tambah(rupaGiliran(data.nama) ?? WARGA[data.nama as WargaName], ambang(data.rumah), HOUSES[data.rumah].rot, data.sapa, data.kunci);
+    const w: Warga = { i, kunci, watak, jaga: PENJAGA_TEMPAT.find((q) => q === data) ?? null, gilir: GILIRAN.find((q) => q === data) ?? null, sesi: null, alat: null, toleh: 0, tegur: 0, jeda: 0, n, data, depan: depan(data.rumah), ambang: ambang(data.rumah), hari: -1, keluar: 0, pulang: 0, tahap: 'rumah', t: 0, urut: 0, kini: null, henti: [], ujung: null, lawan: null, simpan: null, sx: 0, sz: 0, dipakai: false, ketuk: false, beres: false, m: new Pemeran(data.nama, n.c, n), kt: 0, k: i, pudar: 0, wajahnya: false, sapu: new SapuWarga(), titik: (q, ke) => (q === 'Farel' ? d.farel.char : (w.lawan ?? w).n.c).kepala(ke) };
+    n.c.sikap = TINGKAH[watak]; if (w.gilir?.alat) w.alat = new AlatWarga(w.gilir.alat); return w;
   }
   /** Anak yang sedang main bola: jadwalnya tetap di sini, badannya digerakkan bolaWarga.ts. */ readonly bermain = new Set<Npc>();
   /** Sudah sampai di lapangan menurut jadwalnya, dan tidak sedang dipakai yang lain. */
   diLapangan(n: Npc) { const w = this.w.find((q) => q.n === n); return !!w && w.tahap === 'di' && !!w.kini?.nama.endsWith('lapangan') && !this.d.sibuk(n); }
   orang(nama: DataWarga['nama']) { return this.w.find((w) => w.data.nama === nama)!.n; }
   private acak(w: Warga, apa = '') { return giliran(`${this.d.s.day}.${w.data.nama}.${w.urut}${apa}`); }
-  private waktuRumah(w: Warga) { const j = this.d.s.hour; if (w.jaga) return !this.boleh.has(w.kunci) || !bertugas(w.jaga, j); if (w.hari !== this.d.s.day) { w.hari = this.d.s.day; const u = giliran(`${w.hari}.${w.data.nama}.jam`); w.keluar = w.data.keluar + u * 0.3; w.pulang = w.data.pulang - u * 0.15 - TINGKAH[w.watak].cepat; } return j < w.keluar || j >= w.pulang || !this.boleh.has(w.data.nama) || !this.nantinya.has(w.data.nama); }
-  private bisa(q: Tujuan) { const j = this.d.s.hour; return (!q.jam || (j >= q.jam[0] && j < q.jam[1])) && (!q.warung || this.d.warungBuka()); }
+  private waktuRumah(w: Warga) { const j = this.d.s.hour; if (w.gilir) { const q = this.boleh.has(w.kunci) ? sesiKini(this.d.s.day, j, w.kunci, this.d.libur()) : null; if (q) w.sesi = q; return !q; } if (w.jaga) return !this.boleh.has(w.kunci) || !bertugas(w.jaga, j); if (w.hari !== this.d.s.day) { w.hari = this.d.s.day; const u = giliran(`${w.hari}.${w.data.nama}.jam`); w.keluar = w.data.keluar + u * 0.3; w.pulang = w.data.pulang - u * 0.15 - TINGKAH[w.watak].cepat; } return j < w.keluar || j >= w.pulang || !this.boleh.has(w.data.nama) || !this.nantinya.has(w.data.nama); }
+  private bisa(q: Tujuan) { const j = this.d.s.hour; return (!q.jam || (j >= q.jam[0] && j < q.jam[1])) && (!q.warung || this.d.warungBuka()) && (!q.hari || q.hari(this.d.s.day)) && (!q.jajan || this.d.jualan(q.jajan)); }
   /** Tujuan berikutnya. Tetap untuk hari dan urutan yang sama, dan tidak dua kali berturut-turut kecuali tempat mainnya. */
   private pilih(w: Warga): Tujuan | null {
-    w.urut++; const ada = w.data.tujuan.filter((q) => this.bisa(q)), kerja = ada.filter((q) => q.kerja && q !== w.kini), pasti = ada.find((q) => q.pasti); if (kerja.length) { let u = this.acak(w) * kerja.reduce((a, q) => a + (q.bobot ?? 1), 0); return kerja.find((q) => (u -= q.bobot ?? 1) <= 0) ?? kerja[0]; } if (pasti) return pasti;
+    w.urut++; if (w.gilir) return this.berikut(w); const ada = w.data.tujuan.filter((q) => this.bisa(q)), kerja = ada.filter((q) => q.kerja && q !== w.kini), pasti = ada.find((q) => q.pasti); if (kerja.length) { let u = this.acak(w) * kerja.reduce((a, q) => a + (q.bobot ?? 1), 0); return kerja.find((q) => (u -= q.bobot ?? 1) <= 0) ?? kerja[0]; } if (pasti) return pasti;
     let boleh = ada.filter((q) => q !== w.kini || (q.bobot ?? 1) > 1); if (!boleh.length) boleh = ada; if (w.watak === 'pendiam') { const sepi = boleh.filter((q) => this.w.filter((l) => l !== w && !l.n.pergi && kuadrat(l.n, q.di) < 9).length < 2); if (sepi.length) boleh = sepi; } let u = this.acak(w) * boleh.reduce((a, q) => a + (q.bobot ?? 1), 0);
     return boleh.find((q) => (u -= q.bobot ?? 1) <= 0) ?? boleh[0] ?? null;
   }
-  private lama(w: Warga) { const u = this.acak(w, 'lama'); if (w.kini?.nama.endsWith('lapangan')) return 80 + u * 80; if (w.kini?.kerja) return w.kini.di.duduk || w.kini.klip[0] === 'dudukTanah' ? 45 + u * 60 : 16 + u * 26; return (w.kini?.bobot ?? 1) > 1 ? 35 + u * 25 : 22 + u * 36; }
+  /** Yang bergiliran mengerjakan tujuannya berurutan, lalu mengulang dari awal. */
+  private berikut(w: Warga): Tujuan | null { const q = w.sesi?.tujuan ?? w.data.tujuan, i = w.kini ? q.indexOf(w.kini) + 1 : 0; for (let k = 0; k < q.length; k++) { const t = q[(i + k) % q.length]; if (this.bisa(t)) return t; } return null; }
+  private lama(w: Warga) { if (w.kini?.tahan) return w.kini.tahan * (0.85 + this.acak(w, 'lama') * 0.3); const u = this.acak(w, 'lama'); if (w.kini?.nama.endsWith('lapangan')) return 80 + u * 80; if (w.kini?.kerja) return w.kini.di.duduk || w.kini.klip[0] === 'dudukTanah' ? 45 + u * 60 : 16 + u * 26; return (w.kini?.bobot ?? 1) > 1 ? 35 + u * 25 : 22 + u * 36; }
 
   /** Semua langsung di tempatnya menurut jam: sesudah memuat, bangun tidur, atau layar gelap. */
   langsung() {
-    this.hitungJatah(); for (const w of [...this.w]) if (w.jaga && this.waktuRumah(w) && !w.n.dipegang) this.lepas(w); this.datangkan(true);
+    this.hitungJatah(); for (const w of [...this.w]) if ((w.jaga || w.gilir) && this.waktuRumah(w) && !w.n.dipegang) this.lepas(w); this.datangkan(true);
     for (const w of this.w) {
       const { n } = w; w.lawan = null; w.simpan = null; w.ujung = null; w.henti = []; if (n.dipegang || n.patuh) { w.dipakai = true; continue; } // sedang dipakai kegiatan
       this.d.berhenti(n); Object.assign(n, { ke: undefined, laju: undefined, geser: undefined, pose: 'diam' }); this.diam(w); w.kini = null; w.dipakai = false; w.urut = Math.floor(this.d.s.hour * 2);
-      const q = this.waktuRumah(w) ? null : this.pilih(w), p = q?.di ?? w.ambang; n.x = p.x; n.z = p.z; n.duduk = q?.di.duduk; n.yaw = q ? q.di.yaw : HOUSES[w.data.rumah].rot; n.c.root.rotation.y = n.yaw; n.pergi = !q;
-      w.kini = q; w.tahap = q ? 'di' : 'rumah'; w.t = q ? 5 + this.acak(w, 'awal') * 45 : 0;
+      const rumah = this.waktuRumah(w); if (w.sesi && !rumah) { const a = w.sesi, u = Math.floor(((this.d.s.hour - a.a) / (a.b - a.a)) * a.tujuan.length); w.kini = u > 0 ? a.tujuan[u - 1] : null; } const q = rumah ? null : this.pilih(w), p = q?.di ?? w.ambang; n.x = p.x; n.z = p.z; n.duduk = q?.di.duduk; n.yaw = q ? q.di.yaw : HOUSES[w.data.rumah].rot; n.c.root.rotation.y = n.yaw; n.pergi = !q;
+      w.kini = q; w.n.tekun = !!q?.pakai; w.alat?.simpan(); w.alat?.bawaBambu(q?.pakai === 'ambil', true); w.tahap = q ? 'di' : 'rumah'; w.t = q ? 5 + this.acak(w, 'awal') * 45 : 0;
     }
     this.nyala.fill(-1); this.lampuT = 0; this.aturLampu();
   }
-  private hitungJatah() { const { day, hour } = this.d.s; this.boleh = jatah(day, hour); this.nantinya = jatah(day, hour + 0.5); this.jatahT = 1; }
+  private hitungJatah() { const { day, hour } = this.d.s; const libur = this.d.libur(); this.boleh = jatah(day, hour, libur, this.d.dipakai); this.nantinya = jatah(day, hour + 0.5, libur, this.d.dipakai); this.jatahT = 1; }
   /** Yang sedang di luar rumah atau di ambang pintunya. */ private get diLuar() { let n = 0; for (const w of this.w) if (!w.n.pergi || w.tahap === 'buka') n++; return n; }
   /** Badan penjaga dibuat saat gilirannya, di balik pintu rumahnya. Satu orang tiap kali, supaya tidak tersendat. */
   private datangkan(semua = false) {
     for (const [k, q] of PENJAGA_TEMPAT.entries()) if (this.boleh.has(q.kunci) && !this.w.some((w) => w.jaga === q)) { const w = this.buat(q, TETANGGA.length + k); w.n.pergi = true; this.w.push(w); if (!semua) return; }
+    for (const [k, q] of GILIRAN.entries()) if (this.boleh.has(q.kunci) && !this.w.some((w) => w.gilir === q)) { const w = this.buat(q, TETANGGA.length + PENJAGA_TEMPAT.length + k); w.n.pergi = true; this.w.push(w); if (!semua) return; }
   }
-  private lepas(w: Warga) { this.diam(w); w.n.c.usaiEkspresi(); w.sapu.buang(); this.w = this.w.filter((q) => q !== w); this.d.lepas(w.n); }
+  private lepas(w: Warga) { this.diam(w); w.n.c.usaiEkspresi(); w.sapu.buang(); w.alat?.buang(); this.w = this.w.filter((q) => q !== w); this.d.lepas(w.n); }
+  /** Orangnya akan dimainkan misi atau pekerjaan kecil: badannya yang di sini dilepas, selama tidak terlihat. */
+  singkirkan(kunci: string) { const w = this.w.find((q) => q.gilir?.kunci === kunci); if (w && !w.n.dipegang && !w.n.patuh && !this.d.terlihat(w.n)) { this.d.berhenti(w.n); this.lepas(w); } }
   /** Sudah ada yang menjaga di tempat itu. */
   dijaga(tempat: string) { return this.w.some((w) => w.jaga?.tempat === tempat && !w.n.pergi && w.tahap !== 'keluar' && kuadrat(w.n, w.jaga.tujuan[0].di) < 64); }
   /** Disuruh pindah dari tempatnya sekarang: habis diganggu Farel. */
@@ -94,14 +104,21 @@ export class Tetangga {
   private aturLampu() {
     const j = this.d.s.hour;
     for (let i = 0; i < this.nyala.length; i++) {
-      const [a, b, c] = this.jamLampu[i]; let y = (j >= a && j < b) || (j >= c && j < 5.6); if (y) for (const w of this.w) if (w.data.rumah === i && !w.n.pergi && !w.jaga) y = false; // keluarga penjaga menunggu di rumah
+      const [a, b, c] = this.jamLampu[i]; let y = (j >= a && j < b) || (j >= c && j < 5.6); if (y) for (const w of this.w) if (w.data.rumah === i && !w.n.pergi && !w.jaga && !w.gilir) y = false; // keluarga penjaga menunggu di rumah
       if (this.nyala[i] !== +y) { this.nyala[i] = +y; this.d.lampu(i, y); }
     }
   }
 
+  /** Tumpukan bambu Pak Rohmat dan para-para jemuran Bu Endang: selalu ada, tetapi hanya digambar dari dekat. */
+  private perabot: THREE.Object3D[] = [];
+  private aturPerabot() {
+    if (!this.perabot.length) { const dunia = this.w[0].n.c.root.parent!; for (const [m, q] of [[tumpukanBambu(), TUMPUKAN.ambil], [tumpukanBambu(), TUMPUKAN.taruh], [paraPara(), PARA]] as const) { m.position.set(q.x, walkHeight(q.x, q.z), q.z); m.rotation.y = q.yaw; m.castShadow = m.receiveShadow = true; dunia.add(m); this.perabot.push(m); } }
+    const f = this.d.farel.pos; for (const m of this.perabot) m.visible = kuadrat(m.position, f) < 3600;
+  }
+
   update(dt: number) {
-    this.T += dt; if ((this.lampuT -= dt) <= 0) { this.lampuT = 0.5; this.aturLampu(); }
-    if ((this.jatahT -= dt) <= 0) { this.hitungJatah(); this.datangkan(); for (const w of this.w) if (w.jaga && w.tahap === 'rumah' && w.n.pergi && this.waktuRumah(w)) { this.lepas(w); break; } }
+    this.T += dt; if ((this.lampuT -= dt) <= 0) { this.lampuT = 0.5; this.aturLampu(); this.aturPerabot(); }
+    if ((this.jatahT -= dt) <= 0) { this.hitungJatah(); this.datangkan(); for (const w of this.w) if ((w.jaga || w.gilir) && w.tahap === 'rumah' && w.n.pergi && this.waktuRumah(w)) { this.lepas(w); break; } }
     let rute = true; this.mulai = (this.mulai + 1) % this.w.length; // giliran mencari rute bergantian, paling banyak satu tiap frame
     for (let a = 0; a < this.w.length; a++) if (this.langkah(this.w[(this.mulai + a) % this.w.length], dt, rute)) rute = false;
     this.bertemu();
@@ -115,7 +132,7 @@ export class Tetangga {
     if (!n.pergi && w.tahap === 'rumah') { w.tahap = 'pilih'; w.t = 0; }
     w.t -= dt; const pulang = this.waktuRumah(w);
     switch (w.tahap) {
-      case 'rumah': if (!pulang && !this.berebut(w) && this.diLuar < (w.jaga && peranHari(d.s.day, w.kunci) === 'jaga' ? PALING_BANYAK : BATAS_LUAR)) { d.pintu(w.data.rumah); w.tahap = 'buka'; w.t = 0.7; } return false;
+      case 'rumah': if (!pulang && !this.berebut(w) && this.diLuar < (w.jaga && peranHari(d.s.day, w.kunci) === 'jaga' ? PALING_BANYAK : w.gilir ? BATAS_LUAR + 1 : BATAS_LUAR)) { d.pintu(w.data.rumah); w.tahap = 'buka'; w.t = 0.7; } return false;
       case 'buka':
         if (w.t > 0) return false; Object.assign(n, { x: w.ambang.x, z: w.ambang.z, yaw: HOUSES[w.data.rumah].rot, pergi: false, geser: undefined, ke: { x: w.depan.x, z: w.depan.z }, laju: LAJU_PINTU }); n.c.root.rotation.y = n.yaw; w.tahap = 'keluar'; w.t = 9; return false;
       case 'keluar': if (n.ke && w.t > 0) return false; n.ke = undefined; n.laju = undefined; w.kini = null; w.tahap = 'pilih'; w.t = 0.2; return false;
@@ -139,7 +156,8 @@ export class Tetangga {
         if (n.ke && kuadrat(n, w.ambang) > 0.06 && (w.t > 0 || (d.terlihat(n) && w.t > -10))) return false; n.ke = undefined; n.laju = undefined; n.pergi = true; w.kini = null; w.tahap = 'rumah'; return false;
       case 'di':
         if (w.kini?.sapu) n.yaw = w.kini.di.yaw + Math.sin(this.T * 0.23) * 0.7;
-        if (!pulang && w.kini && this.bisa(w.kini) && (w.t > 0 || (w.kini.pasti && !w.kini.kerja)) && (w.kini.pasti || !this.adaPasti(w))) return false; w.tahap = 'pilih'; w.t = 0; return false;
+        if (w.alat && w.kini?.pakai) { if (w.kini.pakai !== true) w.alat.bawaBambu(w.kini.pakai === 'ambil'); if (w.beres) { if (w.alat.belumBeres && d.terlihat(n)) return false; w.beres = false; w.tahap = 'pilih'; w.t = 0; return false; } }
+        if (!pulang && w.kini && this.bisa(w.kini) && (w.t > 0 || (w.kini.pasti && !w.kini.kerja)) && (w.kini.pasti || !this.adaPasti(w))) return false; if (w.alat && w.kini?.pakai) { w.beres = true; return false; } w.tahap = 'pilih'; w.t = 0; return false;
       case 'obrol': {
         const l = w.lawan; if (w.t > 0 && l && l.lawan === w && !l.n.pergi) return false; w.lawan = null;
         if (w.simpan && Math.hypot(n.x - w.sx, n.z - w.sz) < 0.35) { n.jalan = w.simpan; n.laju = w.simpan.laju; w.tahap = 'jalan'; } else if (!w.simpan && w.kini) { n.yaw = w.kini.di.yaw; w.tahap = 'di'; w.t = 4 + this.acak(w, 'sisa') * 10; } else { w.tahap = 'pilih'; w.t = 0.5; }
@@ -148,17 +166,17 @@ export class Tetangga {
     }
   }
   private adaPasti(w: Warga) { for (const q of w.data.tujuan) if (q.pasti && this.bisa(q)) return true; return false; }
-  private tiba(w: Warga, q: Tujuan) { w.kini = q; w.tahap = 'di'; w.t = this.lama(w); w.kt = 0.6; w.ujung = null; w.henti = []; }
+  private tiba(w: Warga, q: Tujuan) { w.kini = q; w.beres = false; w.n.tekun = !!q.pakai; w.tahap = 'di'; w.t = this.lama(w); w.kt = 0.6; w.ujung = null; w.henti = []; }
   /** Berangkat ke perhentian berikutnya. */
   private lanjut(w: Warga): true {
     const { n } = w, { d } = this; while (w.henti.length > 1 && kuadrat(n, w.henti[0]) < 0.3) w.henti.shift();
-    const b = w.henti[0], q = perhentian(n, b), akhir = w.henti.length === 1 && q === b; w.ujung = q; w.tahap = 'jalan';
+    const b = w.henti[0], q = perhentian(n, b), akhir = w.henti.length === 1 && q === b; w.ujung = q; w.tahap = 'jalan'; w.n.tekun = false;
     d.berangkat(n, akhir ? w.kini?.di ?? null : { x: q.x, z: q.z, yaw: arah(n, q) }, w.depan, TINGKAH[w.watak].laju * (w.data.sapa === 'anak' ? 1.08 : 1));
     if (n.jalan && n.jalan.rute.length > JAUH) { d.berhenti(n); w.tahap = 'pilih'; w.t = 4; } return true;
   }
 
   // ---------- berpapasan ----------
-  private bebas(w: Warga) { return !w.n.pergi && !this.bermain.has(w.n) && !w.n.ke && (w.tahap === 'jalan' ? !!w.n.jalan : w.tahap === 'di'); }
+  private bebas(w: Warga) { return !w.n.pergi && !this.bermain.has(w.n) && !w.n.ke && (w.tahap === 'jalan' ? !!w.n.jalan : w.tahap === 'di' && !w.kini?.pakai && w.kini?.nama !== 'dongeng'); }
   /** Dua orang yang berdekatan berhenti, berhadapan, dan mengobrol sebentar. */
   private bertemu() {
     const { w, d } = this, n = w.length;
@@ -176,9 +194,9 @@ export class Tetangga {
   /** Sesudah semua badan digerakkan: tangan, kepala, dan wajah. */
   akhir(dt: number) {
     for (const w of this.w) {
-      const { n, m } = w; if (!n.c.root.visible || n.pergi) { if (w.pudar > 0 || w.sapu.dipegang) this.diam(w); continue; }
+      const { n, m } = w; if (!n.c.root.visible || n.pergi) { w.alat?.simpan(); if (w.pudar > 0 || w.sapu.dipegang) this.diam(w); continue; }
       if (this.bermain.has(n)) { if (w.pudar > 0) { w.pudar = 0; m.main(null); } continue; }
-      if (!this.d.sibuk(n)) this.lirik(w, dt); const badan = w.tahap === 'di' || w.tahap === 'obrol', kerja = badan || w.tegur > 0; if (!kerja && w.pudar <= 0 && !w.sapu.dipegang) continue;
+      if (!this.d.sibuk(n)) this.lirik(w, dt); const badan = w.tahap === 'di' || w.tahap === 'obrol', kerja = badan || w.tegur > 0; if (w.alat) { if (this.d.terlihat(n)) this.beralat(w, dt); else w.alat.simpan(); continue; } if (!kerja && w.pudar <= 0 && !w.sapu.dipegang) continue;
       if (this.d.sibuk(n)) { if (w.pudar > 0) { w.pudar = 0; n.c.sambungkan = true; m.main(null); n.c.usaiEkspresi(); } if (w.sapu.dipegang) { if (n.dipegang || n.patuh) w.sapu.simpan(); else w.sapu.update(dt, n, false, true); } continue; }
       if (!this.d.terlihat(n)) continue; // jauh atau di belakang kamera: cukup posisinya
       const menyapu = w.tahap === 'di' && !!w.kini?.sapu; if (menyapu || w.sapu.dipegang) w.sapu.update(dt, n, menyapu); if (menyapu) { if (w.pudar > 0) { w.pudar = 0; n.c.usaiEkspresi(); } continue; }
@@ -186,11 +204,24 @@ export class Tetangga {
       const g = w.lawan ? gayaObrol(w.watak, w.lawan.watak, w.k) : null; m.mood = this.d.marah(w.kunci) ? 'kesal' : g?.mood ?? TINGKAH[w.watak].mood; m.lihat = !kerja ? null : w.lawan ? 'lawan' : w.toleh > 0 || w.tegur > 0 ? 'Farel' : null; m.update(dt, -1, w.titik, kerja, n.c.root.position, !!n.duduk || !badan);
     }
   }
+  /** Yang membawa alat: gerakan tangan kirinya, kepala, dan wajah dulu, lalu alatnya. */
+  private beralat(w: Warga, dt: number) {
+    const { n, m } = w, alat = w.alat!, sibuk = this.d.sibuk(n), pakai = w.tahap === 'di' && !!w.kini?.pakai, kerja = pakai && !w.beres && w.kini!.pakai !== 'taruh', diam = w.tahap === 'di' || w.tahap === 'obrol';
+    if (n.c.sedangJatuh) { alat.update(dt, n, false, true); return; }
+    if (sibuk) { if (w.pudar > 0) { w.pudar = 0; n.c.sambungkan = true; m.main(null); n.c.usaiEkspresi(); } if (n.dipegang || n.patuh) alat.simpan(); else alat.update(dt, n, pakai, true); return; }
+    if (pakai && w.kini!.pakai !== true) { const q = w.kini!.pakai as 'ambil' | 'taruh'; alat.tumpukan = TUMPUKAN[q]; alat.bawaBambu(q === 'ambil'); alat.update(dt, n, q === 'ambil' ? alat.punya < 1 : alat.punya > 0); if (!alat.punya || alat.punya >= 1) this.wajah(w, dt, true); return; }
+    this.wajah(w, dt, diam && !pakai); alat.update(dt, n, kerja); if (w.gilir!.lumpur) alat.kotor(dt);
+  }
+  private wajah(w: Warga, dt: number, bergerak: boolean) {
+    const { n, m } = w, tegur = w.tegur > 0; if (bergerak || tegur) { w.pudar = 0.8; if (!tegur) this.gerakkan(w, dt); } else if (w.pudar > 0 && (w.pudar -= dt) <= 0) m.main(null);
+    const g = w.lawan ? gayaObrol(w.watak, w.lawan.watak, w.k) : null, terhalang = w.watak === 'pemarah' && (n.hadang ?? 0) > 0.8; m.mood = terhalang || this.d.marah(w.kunci) ? 'kesal' : g?.mood ?? TINGKAH[w.watak].mood; m.lihat = w.lawan ? 'lawan' : w.toleh > 0 || tegur || terhalang ? 'Farel' : null;
+    if (w.pudar > 0 || m.lihat) { w.wajahnya = true; m.update(dt, -1, w.titik, w.pudar > 0, n.c.root.position, !!n.duduk || w.tahap === 'jalan'); } else if (w.wajahnya) { w.wajahnya = false; n.c.usaiEkspresi(); }
+  }
   /** Farel mendekat: ada yang melambai, ada yang tertawa sendiri, ada yang pura-pura tidak lihat. */
   private lirik(w: Warga, dt: number) {
     w.toleh -= dt; w.tegur -= dt; w.jeda -= dt; const f = this.d.farel, l = kuadrat(w.n, f.pos), g = TINGKAH[w.watak]; if (l > 36 || w.lawan || w.n.c.sedangJatuh) { w.tegur = Math.min(w.tegur, 0); return; } const marah = this.d.marah(w.kunci);
     if (w.toleh < -2.5) w.toleh = Math.random() < (marah ? 0.9 : g.menoleh) ? 1.5 + Math.random() * 2 : -Math.random();
-    const kaget = w.watak === 'penakut', klip = marah ? 'geleng' : g.tegur; if (!klip || w.jeda > 0 || (kaget && (l > 9 || f.speed < 3.5)) || (w.watak === 'pemarah' && l > 7) || (w.n.duduk && !bisaDuduk(klip)) || w.sapu.dipegang || w.kini?.klip[0] === 'dudukTanah') return;
+    const kaget = w.watak === 'penakut', klip = marah ? 'geleng' : g.tegur; if (!klip || w.jeda > 0 || (kaget && (l > 9 || f.speed < 3.5)) || (w.watak === 'pemarah' && l > 7) || (w.n.duduk && !bisaDuduk(klip)) || w.sapu.dipegang || (w.tahap === 'di' && (w.kini?.klip[0] === 'dudukTanah' || w.kini?.pakai))) return;
     w.jeda = 45 + Math.random() * 30; w.tegur = 1.6; w.kt = 1.6; w.m.main(klip);
   }
   private gerakkan(w: Warga, dt: number) {

@@ -10,6 +10,8 @@ import type { Hud } from '../ui/hud';
 import { GEROBAK, depanGerobak, type NamaJajan } from '../world/gerobak';
 import { diTapak, type P2 } from '../world/layout';
 import { JAM } from './hari';
+import { KAMPUNG, PedagangPulang, type DuniaPedagang, type Kampung } from './pedagangPulang';
+import type { Npc } from './game';
 import type { Giliran, Lawan } from './sapaan';
 import { bisaDisimpan, muat } from './tas';
 import { telan } from './tenaga';
@@ -93,11 +95,12 @@ const GIGIT = 1.5, SIAP = 0.45;
 const halus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const campur = (a: Lengan, b: Lengan, t: number) => a.map((v, i) => v + (b[i] - v) * t) as Lengan;
 
-type Penjual = Lawan;
+type Penjual = Npc; const pulangKampung = (n: NamaJajan): n is Kampung => (KAMPUNG as NamaJajan[]).includes(n);
 /** Yang diperlukan dari game.ts. */
 export interface DuniaJajan {
   scene: THREE.Scene; s: GameState; hud: Hud; player: Player;
-  npc: (look: Look, at: P2, yaw: number, pose?: Pose) => Penjual;
+  npc: (look: Look, at: P2, yaw: number, pose?: Pose) => Npc;
+  /** Untuk pedagang kampung yang berjalan pulang. */ jalan: Omit<DuniaPedagang, 'scene' | 's' | 'farel'>;
   terlihat: (q: P2) => boolean;
   /** Mengobrol sambil jalan, tanpa kotak dialog. */
   obrol: (nama: string, siapa: Lawan, giliran: Giliran[]) => void;
@@ -105,24 +108,27 @@ export interface DuniaJajan {
 export interface TitikJajan extends P2 { r: number; label: () => string | null; use: () => void }
 
 export class Penjaja {
-  private orang = {} as Record<NamaJajan, Penjual>; private terpal = {} as Record<NamaJajan, THREE.Group>;
+  readonly pulang: PedagangPulang; private orang = {} as Record<NamaJajan, Penjual>; private terpal = {} as Record<NamaJajan, THREE.Group>;
   private makanan: { b: Benda; t: number; n: NamaJajan; awal: number; /** Gigitan yang sudah ditelan. */ telan: number } | null = null; private v = new THREE.Vector3();
   constructor(private d: DuniaJajan) {
     const kain = soft({ color: 0x2f6aa8, side: THREE.DoubleSide });
     for (const n of NAMA) {
       const g = GEROBAK[n], j = JAJAN[n], p = (this.orang[n] = d.npc(j.look, diTapak(g, ...g.penjual), g.rot, j.pose));
-      kecilkan(p.c); const t = (this.terpal[n] = new THREE.Group()); t.add(new THREE.Mesh(bentukTerpal(...g.terpal), kain)); t.position.set(g.x, 0, g.z); t.rotation.y = g.rot; t.children[0].receiveShadow = true; t.visible = false; d.scene.add(t);
+      kecilkan(p.c); if (pulangKampung(n)) continue; const t = (this.terpal[n] = new THREE.Group()); t.add(new THREE.Mesh(bentukTerpal(...g.terpal), kain)); t.position.set(g.x, 0, g.z); t.rotation.y = g.rot; t.children[0].receiveShadow = true; t.visible = false; d.scene.add(t);
     }
+    this.pulang = new PedagangPulang({ ...d.jalan, scene: d.scene, s: d.s, farel: d.player }, this.orang, Object.fromEntries(KAMPUNG.map((k) => [k, JAJAN[k].penjual.split(' ')[1]])) as Record<Kampung, string>, (k) => bentukTerpal(...GEROBAK[k].terpal));
   }
   /** Tangannya masih memegang jajanan. */
   get sedangMakan() { return !!this.makanan; }
+  /** Penjualnya ada dan sedang melayani. */
+  buka(n: NamaJajan) { return pulangKampung(n) ? this.pulang.buka(n) : !this.orang[n].pergi; }
   /** Titik beli di depan tiap gerobak. */
   titik(): TitikJajan[] {
-    return NAMA.map((n) => ({ ...depanGerobak(GEROBAK[n]), r: 1.9, label: () => (this.makanan ? null : this.orang[n].pergi ? `Gerobak ${JAJAN[n].nama} (tutup)` : `Beli ${JAJAN[n].nama} (${rupiah(PRICE[n])})`), use: () => this.beli(n) }));
+    return NAMA.map((n) => ({ ...depanGerobak(GEROBAK[n]), r: 1.9, label: () => (this.makanan || (pulangKampung(n) && this.pulang.kosong(n)) ? null : !this.buka(n) ? `Gerobak ${JAJAN[n].nama} (tutup)` : `Beli ${JAJAN[n].nama} (${rupiah(PRICE[n])})`), use: () => this.beli(n) }));
   }
   private beli(n: NamaJajan) {
     const { s, hud, player: p } = this.d, j = JAJAN[n], harga = PRICE[n], g = GEROBAK[n];
-    if (this.orang[n].pergi) return hud.toast(s.hour < BUKA ? `${j.penjual} belum datang.` : `${j.penjual} sudah pulang. Besok pagi jualan lagi.`, 3);
+    if (!this.buka(n)) return hud.toast(s.hour < 12 ? (this.orang[n].pergi || s.hour < BUKA ? `${j.penjual} belum datang.` : `${j.penjual} lagi siap-siap. Sebentar, ya.`) : `${j.penjual} sudah pulang. Besok pagi jualan lagi.`, 3);
     if (this.makanan) return hud.toast('Habiskan dulu yang di tangan');
     p.yaw = Math.atan2(g.x - p.pos.x, g.z - p.pos.z); // seluruh jual belinya lewat obrolan; menjauh sebelum membayar berarti batal
     const cukup = s.money >= harga;
@@ -154,7 +160,7 @@ export class Penjaja {
   /** Buka atau tutup gerobak menurut jam. Yang sedang terlihat pemain menunggu sampai tidak dilihat, kecuali `langsung`. */
   atur(langsung = false) {
     const h = this.d.s.hour, tutup = h < BUKA || h >= TUTUP;
-    for (const n of NAMA) { const p = this.orang[n]; if (!!p.pergi !== tutup && (langsung || !this.d.terlihat(p))) p.pergi = tutup; this.terpal[n].visible = !!p.pergi; }
+    if (langsung) this.pulang.langsung(); for (const n of NAMA) if (!pulangKampung(n)) { const p = this.orang[n]; if (!!p.pergi !== tutup && (langsung || !this.d.terlihat(p))) p.pergi = tutup; this.terpal[n].visible = !!p.pergi; }
   }
   /** Dipanggil setelah pemain dan mainan bergerak. `bebas` false = tangannya dipakai hal lain, jadi jajanannya dianggap habis. */
   update(dt: number, bebas: boolean) {

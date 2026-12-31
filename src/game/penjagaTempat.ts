@@ -1,6 +1,7 @@
 import type { NamaKlip } from '../actors/gerak';
 import type { WARGA } from '../actors/warga';
 import { PUSAT, TEMPAT, diTapak, type P2 } from '../world/layout';
+import { RUSDI, rencana } from './giliranWarga';
 import { giliran } from './kabar';
 import { rutePindah } from './pindah';
 import { TETANGGA, depan, di, type DataWarga, type Tujuan } from './tetanggaTempat';
@@ -59,11 +60,11 @@ export const bertugas = (d: DataPenjaga, jam: number) => d.sesi.some(([a, b]) =>
 export const BATAS_LUAR = 10, /** Tidak pernah lebih dari ini, termasuk saat orang bergantian. */ PALING_BANYAK = 12, /** Yang digambar di dekat kamera. */ DIGAMBAR = 8;
 /** Dipakai misi dan main bola: tidak ikut bergantian istirahat. */
 const TETAP = ['anakBola', 'kiperKecil'], BLOK = [0, 7.5, 11, 13, 15, 24], keBlok = (jam: number) => BLOK.findIndex((b) => jam < b);
-/** Siapa yang boleh di luar rumah. Penjaga didahulukan, lalu yang membantu hari itu, dan warga lama bergantian istirahat di rumah kalau tempatnya penuh. */
-export function jatah(hari: number, jam: number): Set<string> {
+/** Siapa yang boleh di luar rumah. Penjaga didahulukan, lalu yang membantu hari itu, lalu yang mendapat giliran keluar, dan warga lama bergantian istirahat di rumah kalau tempatnya penuh. `libur` = yang seharian dipakai pekerjaan kecil, `dipakai` = yang baru saja dipakai misi. */
+export function jatah(hari: number, jam: number, libur?: ReadonlySet<string>, dipakai?: (kunci: string) => boolean): Set<string> {
   const jaga: string[] = [], bantu: string[] = []; for (const d of PENJAGA_TEMPAT) if (bertugas(d, jam)) { const p = peranHari(hari, d.kunci); if (p === 'jaga') jaga.push(d.kunci); else if (p) bantu.push(d.kunci); }
-  const lama = TETANGGA.filter((t) => jam >= t.keluar && jam < t.pulang), u = (n: string, b: number | string = '') => giliran(`${hari}.${b}.${n}.jatah`), blok = keBlok(jam);
-  const perlu = (t: DataWarga) => (TETAP.includes(t.nama) ? 2 : t.tujuan.some((q) => q.pasti && q.jam && q.jam[0] < BLOK[blok] && q.jam[1] > BLOK[blok - 1]) ? 1 : 0);
+  const lama = TETANGGA.filter((t) => jam >= t.keluar && jam < t.pulang), u = (n: string, b: number | string = '') => giliran(`${hari}.${b}.${n}.jatah`), blok = keBlok(jam), keluar = rencana(hari, libur).filter((q) => jam >= q.a && jam < q.b && !dipakai?.(q.kunci)).map((q) => q.kunci), penuh = jaga.length + bantu.length + keluar.length + (jam >= RUSDI[0] && jam < RUSDI[1] ? 1 : 0);
+  const perlu = (t: DataWarga) => (TETAP.includes(t.nama) ? 3 : t.tujuan.some((q) => q.hari?.(hari) && q.jam && q.jam[0] < BLOK[blok] && q.jam[1] > BLOK[blok - 1]) ? 2 : t.tujuan.some((q) => q.pasti && q.jam && q.jam[0] < BLOK[blok] && q.jam[1] > BLOK[blok - 1]) ? 1 : 0);
   lama.sort((a, b) => perlu(b) - perlu(a) || u(a.nama, blok) - u(b.nama, blok));
-  return new Set([...jaga, ...bantu, ...lama.slice(0, BATAS_LUAR - jaga.length - bantu.length).map((t) => t.nama)]);
+  return new Set([...jaga, ...bantu, ...keluar, ...lama.slice(0, Math.max(0, BATAS_LUAR - penuh)).map((t) => t.nama)]);
 }
