@@ -157,9 +157,10 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
       usai(j === 'simpan' ? 'simpan' : 'kembalikan');
     }, [['kembalikan', 'Panggil dan kembalikan'], ['simpan', 'Diam saja, masukkan ke saku']]);
   };
+  let berhenti = false; // Farel sendiri yang minta sudah
   const selesai = () => {
     tamat = 0.01; hud.prompt(null); if (tangan) kembalikan();
-    const h = selesaiJaga(s, catat), cepat = catat.dilayani < catat.dijadwalkan; kata('Mbah', !catat.dilayani ? 'Ya sudah, main sana. Besok lagi, ya.' : h.bonus ? 'Wah, beres semua! Ini upahmu, sama permen buat di jalan.' : cepat ? 'Sudah capek? Ini, upah buat yang tadi.' : catat.rugi ? `Uangnya selisih ${rupiah(catat.rugi)}, Le. Lain kali dihitung pelan-pelan.` : 'Makasih, ya, Le. Ini upahmu.', mMbah, true);
+    const h = selesaiJaga(s, catat), cepat = catat.dilayani < catat.dijadwalkan; kata('Mbah', !catat.dilayani ? 'Ya sudah, main sana. Besok lagi, ya.' : h.bonus ? 'Wah, beres semua! Ini upahmu, sama permen buat di jalan.' : cepat && h.upah ? `${berhenti ? 'Sudah capek?' : 'Ada yang nggak sabar, ya?'} Ini, upah buat yang tadi.` : catat.rugi ? `Uangnya selisih ${rupiah(catat.rugi)}, Le. Lain kali dihitung pelan-pelan.` : 'Makasih, ya, Le. Ini upahmu.', mMbah, true);
     if (h.upah) { sfx.win(); hud.toast(`Upah jaga ${rupiah(h.upah)}${h.bonus ? ' dan 3 permen' : ''}`, 4.5); }
   };
 
@@ -179,7 +180,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
     if (!uang && !hitung) {
       if (kresek) { const akhir = kresek.isi.at(-1); tujuan(V.kresek, 0.17, tangan ? `Masukkan ${kecil(tangan.n)}` : akhir ? `Keluarkan ${kecil(akhir.n)}` : null, tangan ? keKresek : dariKresek, { catatan: tangan || akhir ? '' : 'Ambil barangnya dulu' }); } else tujuan(V.gantung, 0.2, bayarnya ? null : 'Ambil kresek', bukaKresek);
       for (const q of BARANGNYA) { isi.titik(q.n, q.di); const ini = tangan?.n === q.n, rp = `${rupiah(BARANG[q.n].harga)}`; if (tangan && !ini) continue; const ada = sisa(q.n) > 0; tujuan(q.di, q.n === 'jagung' || q.n === 'telur' ? 0.17 : 0.14, ini ? (tangan!.rusak ? `Buang ${kecil(q.n)}` : `Kembalikan ${kecil(q.n)}`) : ada ? `Ambil ${kecil(q.n)}` : null, ini ? kembalikan : () => ambil(q.n), { catatan: ada || ini ? rp : 'Habis', barang: ini ? undefined : q.n }); }
-      if (mbah && !kresek && !tangan && !bayarnya) { const di = mbah.c.kepala(new THREE.Vector3()); di.y -= 0.12; tujuan(di, 0.26, 'Sudah dulu, Mbah', () => { for (const o of tamu) if (o.tahap !== 'pergi') { bilang(o, 'Ya sudah, besok saja.', false); pulang(o); } ke = jadwal.length; }); }
+      if (mbah && !kresek && !tangan && !bayarnya) { const di = mbah.c.kepala(new THREE.Vector3()); di.y -= 0.12; tujuan(di, 0.26, 'Sudah dulu, Mbah', () => { for (const o of tamu) if (o.tahap !== 'pergi') { bilang(o, 'Ya sudah, besok saja.', false); pulang(o); } berhenti = true; ke = jadwal.length; }); }
     }
     let best = 1, hasil: Sasaran | null = null; for (const q of semua) { B.copy(q.di).sub(mata); const l = B.length(), a = B.divideScalar(l).angleTo(arah) / Math.max(0.075, q.r / l); if (a < best) { best = a; hasil = q; } } return hasil;
   };
