@@ -41,6 +41,8 @@ const susulMbah = (s: GameState) => (s.hour < WARUNG_BUKA ? 'Susul Mbah ke warun
 const TANPA_RANGGA: Langkah['letak'] = { Rangga: null }, DI_MEJA: Langkah['ingat'] = { Mbah: [['Mbah', 'Nanti aja di rumah, Le. Sambil makan.']] };
 const BU_TEJO = (di: typeof TERAS): Langkah['warga'] => ({ 'Bu Tejo': { look: 'buTejo', di } }), KESOREAN: [number, string] = [17, 'Sebentar lagi magrib.'];
 export type HasilMarkas = 'ambil' | 'bayar' | 'tolak';
+/** Segenggam permen dari toples sedang dibawa ke markas: belum boleh dimakan. */
+export const PERMEN_TOPLES = 6, permenTitipan = (s: GameState) => s.misi.markas === 'setor' && ['ambil', 'bayar'].includes(hasilMarkas(s) ?? '');
 /** Yang dilakukan Farel terhadap permen di warung Mbah; null = belum memilih. */
 export const hasilMarkas = (s: GameState) => (s.pilih['markas.tantangan'] === 'tolak' ? 'tolak' : s.pilih['markas.permen'] ?? null) as HasilMarkas | null;
 const jujurDiWarung = (s: GameState) => s.pilih['pagiMbah.jaga'] === 'kembalikan';

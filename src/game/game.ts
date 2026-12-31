@@ -373,12 +373,17 @@ export class Game implements Tuan {
 
   /** Duduk di meja makan rumah Mbah. Mbah ikut kalau sedang di rumah dan tidak dipakai misi. */
   private makan() {
-    this.periksa(); const s = this.s, m = waktuMakan(s); if (!m) return; const n = this.tokoh.Mbah, bersama = sarapanPertama(s) || (bersamaMbah(s, m) && letakTokoh(s, 'Mbah') === SEHARI_HARI.Mbah(s) && letakTokoh(s, 'Mbah') !== LETAK.warung);
+    this.periksa(); const s = this.s, m = waktuMakan(s); if (!m) return; const bersama = sarapanPertama(s) || (bersamaMbah(s, m) && letakTokoh(s, 'Mbah') === SEHARI_HARI.Mbah(s) && letakTokoh(s, 'Mbah') !== LETAK.warung);
+    // Mbah masih di luar: layarnya menghitam dulu, baru ia sudah duduk di meja
+    if (bersama && !this.hud.busyFade) return this.hud.fade('', () => this.duduk(m, true), 0.5); this.duduk(m, bersama);
+  }
+  private duduk(m: NonNullable<ReturnType<typeof waktuMakan>>, bersama: boolean) {
+    const s = this.s, n = this.tokoh.Mbah;
     const goreng = m === 'malam' && adaSiMbah(s); this.temuan.titipIkan(); this.malamMbah.lepas(); this.mainan.berhenti(); this.sapaan.tutup(); if (bersama) { this.batalJalan(n); Object.assign(n, { tempel: undefined, bicara: undefined, ke: undefined, rantau: undefined, pose: 'diam', duduk: 0.44 }); n.c.dudukan = null; diDalam(n.c.root, true); }
     this.meja = new MejaMakan(this.scene, this.ruang, this.player, bersama ? { rig: n.c } : null, m, goreng);
     const buku = bersama && m === 'malam' && sedang(s, 'utangBuTejo', 'bukuDitutup') && s.hour >= 18 ? malamBuTejo(s) : null;
     const id = kabarPagi(s), kabar = id && m === 'sarapan' && bersama && MISI[id].kabar!.saat === 'sarapan' ? MISI[id].kabar!.kata : undefined; if (kabar) this.tahuKabar(id!);
-    this.sutradara.mulai(adeganMakan(m, this.meja, bersama, m === 'malam' && dihangatkan(s), s.day, kabar, buku?.inti), (jawab) => { habiskan(s, m); if (goreng) hapusTanda(s, 'gorengSiMbah'); s.hour += 0.25; if (bersama && m === 'malam') sekaliSehari(s, 'makanMalam', 1); if (bersama) this.senangkan('makanBareng'); this.beresMeja(); if (buku) this.periksa(tutupBuku(s, jawab)); else this.periksa(); this.simpanOtomatis(); }, buku?.opsi);
+    this.sutradara.mulai(adeganMakan(m, this.meja, bersama, m === 'malam' && dihangatkan(s), s.day, kabar, buku?.inti, sarapanPertama(s)), (jawab) => { const beres = () => { habiskan(s, m); if (goreng) hapusTanda(s, 'gorengSiMbah'); s.hour += 0.25; if (bersama && m === 'malam') sekaliSehari(s, 'makanMalam', 1); if (bersama) this.senangkan('makanBareng'); this.beresMeja(); if (buku) this.periksa(tutupBuku(s, jawab)); else this.periksa(); this.simpanOtomatis(); }; if (bersama && !this.hud.busyFade) this.hud.fade('', beres, 0.4); else beres(); }, buku?.opsi);
   }
   /** Piringnya dibereskan, dan Mbah kembali ke tempatnya. */
   private beresMeja() {
@@ -715,7 +720,7 @@ export class Game implements Tuan {
   }
   /** Yang dikatakan Mbah saat Farel sampai rumah sore atau malam hari. Sekali untuk tiap kejadian. */
   private sambut() {
-    const s = this.s, n = this.tokoh.Mbah; if (sarapanPertama(s) && !this.ruang.aktif && !n.pergi && !n.jalan && !this.sapaan.aktif && Math.hypot(n.x - this.player.pos.x, n.z - this.player.pos.z) < 5 && sekaliSehari(s, 'tagihSarapan', 0)) return this.sapaan.mulai({ Mbah: n }, [{ siapa: 'Mbah', teks: 'Sarapan dulu, Le. Perut kosong itu gampang marah.', mood: 'senang' }, { siapa: 'Farel', klip: 'angguk' }]);
+    const s = this.s, n = this.tokoh.Mbah; if (sarapanPertama(s) && !this.ruang.aktif && !n.pergi && !n.jalan && !this.sapaan.aktif && Math.hypot(n.x - this.player.pos.x, n.z - this.player.pos.z) < 5 && sekaliSehari(s, 'tagihSarapan', 0)) return this.sapaan.mulai({ Mbah: n }, [{ siapa: 'Mbah', teks: 'Sarapan dulu, Le. Perut kosong itu gampang marah.', mood: 'senang' }, { siapa: 'Farel', klip: 'angguk' }, { siapa: 'Mbah', teks: 'Ayo masuk, Mbah temenin makan.', mood: 'senang' }]);
     if (s.hour < WARUNG_LEWAT || n.pergi || this.ruang.aktif || Math.hypot(n.x - this.player.pos.x, n.z - this.player.pos.z) > 5) return;
     if (s.hariIni.includes('pulangTelat') && sekaliSehari(s, 'disambut', 0)) return this.malam('telat', () => {});
     const m = hasilMarkas(s);
@@ -921,7 +926,7 @@ export class Game implements Tuan {
     if (this.celaka && !this.celaka.mulai && p.terduduk && !this.sutradara.aktif && !hud.busyFade) this.tolong();
     if (this.celaka?.mulai && !this.sutradara.aktif && !hud.busyFade) this.ruang.aktif ? this.dariPuskesmas() : this.kePuskesmas(); // adegannya dilewati selagi layar masih gelap
     if (this.antar > 0) { this.antar -= dt; this.mesinAntar.atur(this.antar > 0 ? 0.5 : 0, 0.95 + 0.1 * Math.sin(this.t * 1.7)); } p.char.plester(s.hariIni.includes('celaka'));
-    if (!this.ruang.aktif) { this.ball.akhir(dt, p); this.pelempar.akhir(dt); } this.giat?.k.akhir?.(dt); this.waktuGaram.update(dt, s, this.hud, !this.sutradara.aktif && !this.hud.blocking && !this.hud.busyFade); this.sutradara.akhir(dt); this.meja?.update(dt); if (this.meja && !this.sutradara.aktif) this.beresMeja(); this.bulu.update(p.char, !this.ruang.aktif && (sedang(s, 'turunBus', 'antarGaram') || (sedang(s, 'anakKota', 'keLapangan') && !this.sutradara.aktif))); if (!this.ruang.aktif) { this.pandu?.akhir(dt); this.pelarian.akhir(); } this.sapaan.akhir(dt); if (!this.ruang.aktif) { this.keseharian.akhir(dt); this.tetangga.akhir(dt); this.bolaWarga.akhir(dt); } if (!this.ruang.aktif) this.pemancing.akhir(dt, this.sutradara.punya('Rizky') || this.sapaan.punya(this.tokoh.Rizky)); this.temuan.akhir(dt, !this.ruang.aktif);
+    if (!this.ruang.aktif) { this.ball.akhir(dt, p); this.pelempar.akhir(dt); } this.giat?.k.akhir?.(dt); this.waktuGaram.update(dt, s, this.hud, !this.sutradara.aktif && !this.hud.blocking && !this.hud.busyFade); this.sutradara.akhir(dt); this.meja?.update(dt); if (this.meja && !this.sutradara.aktif && !this.hud.busyFade) this.beresMeja(); this.bulu.update(p.char, !this.ruang.aktif && (sedang(s, 'turunBus', 'antarGaram') || (sedang(s, 'anakKota', 'keLapangan') && !this.sutradara.aktif))); if (!this.ruang.aktif) { this.pandu?.akhir(dt); this.pelarian.akhir(); } this.sapaan.akhir(dt); if (!this.ruang.aktif) { this.keseharian.akhir(dt); this.tetangga.akhir(dt); this.bolaWarga.akhir(dt); } if (!this.ruang.aktif) this.pemancing.akhir(dt, this.sutradara.punya('Rizky') || this.sapaan.punya(this.tokoh.Rizky)); this.temuan.akhir(dt, !this.ruang.aktif);
     const luwes = bebas && !hud.blocking && !hud.busyFade && !p.riding && !p.aksi && !p.kendali && !this.mainan.aktif && !this.giat && !this.sapaan.aktif && !this.sutradara.sibuk && !this.jajan.sedangMakan;
     this.letih.akhir(dt, luwes, s.lelah, kepanasan(s, !!this.ruang.aktif) && s.tenaga < 0.85); this.aturRasa(dt, bebas && hud.started && !hud.blocking && !hud.busyFade && !this.sutradara.aktif, luwes);
     this.aturPegangan(dt, bebas && !hud.blocking && !hud.busyFade && !p.riding && !p.aksi && !p.kendali && !this.mainan.aktif && (!this.giat || !!this.giat.k.roda) && !this.sapaan.aktif && !this.sutradara.sibuk && !this.jajan.sedangMakan && !this.meja && p.pose !== 'air');
@@ -962,6 +967,7 @@ export class Game implements Tuan {
     const g = this.pegangan, { hud, s, player: p } = this; if (g.sibuk || !this.bebasMain || this.sapaan.aktif) return; this.ajar.bisa('pakai');
     if (g.kini === 'kelereng') { const q = this.spots.find((q) => q.x === PLACES.kelereng.x && q.z === PLACES.kelereng.z); if (q && Math.hypot(q.x - p.pos.x, q.z - p.pos.z) < q.r && q.label()) return q.use(); }
     if (g.kini === 'jagung') { const misi = !!this.giat?.k.roda; if (!misi && !g.adaAyam()) return hud.toast('Nggak ada ayam di dekat sini. Sayang jagungnya.', 2.6); if (!g.pakai()) return; tebar(s, misi); this.senangkan('beriAyam'); return; }
+    if (g.kini === 'permen') { if (!s.permen) return hud.toast('Yang ini ditunggu di markas.', 2.6); if (g.pakai()) { s.permen--; sfx.blip(); } return; }
     g.pakai();
   }
   /** Sesudah badan Farel digerakkan. Yang sudah habis atau tidak cocok lagi disimpan sendiri. */

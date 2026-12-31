@@ -95,8 +95,15 @@ export function bertanding(d: Dunia, usai: (hasil?: string) => void, r?: Tim<Pem
   /** Bola di kaki pembawanya ditempel terus sampai terebut. */
   const menempel = (dt: number, a: Anak, perlu: number) => { a.rebut = jarak(a.n, ball.pos) < 0.85 && a.jeda <= 0 ? a.rebut + dt * (jarak(a.n, ball.pos) < 0.6 ? 2 : 1) : Math.max(0, a.rebut - dt * 1.5); return a.rebut > perlu; };
 
+  /** Teman setim menembak sendiri kalau tinggal berhadapan dengan kiper: ke sisi yang ditinggalkan kiper, kadang terlalu ke tengah atau melebar. */
+  const menembak = (a: Anak) => {
+    const s = ball.kiper.z > CZ ? -1 : 1, u = Math.random(), z = CZ + s * (u < 0.62 ? LEBAR - 0.45 : u < 0.84 ? 0.5 : LEBAR + 0.7);
+    a.n.ke = undefined; a.n.yaw = Math.atan2(GX - a.n.x, z - a.n.z); tendang(a, () => { ball.sodor({ x: GX, z }, 12 + Math.random() * 1.5); sfx.kick(); tuju = null; penembak = a; });
+  };
   const kitaBawa = (dt: number) => { // Rangga membawa bola
-    const a = rangga, f = p.pos, dekat = terdekat(lawan, a.n), l = jarak(a.n, f);
+    const a = rangga, f = p.pos, dekat = terdekat(lawan, a.n), l = jarak(a.n, f), gawang = { x: GX, z: CZ }, lg = jarak(a.n, gawang);
+    // jalannya ke gawang kosong: digiring mendekat lalu ditembak, tidak menunggu Farel
+    if (!ayun && pegang > 0.5 && lg < 11 && lawan.every((q) => lintas(a.n, gawang, q.n) > 0.85)) { if (lg < 7.2 || (lg < 9 && jarak(dekat.n, a.n) < 1.6)) menembak(a); else ke(a, { x: GX - 5.5, z: a.n.z + (CZ - a.n.z) * 0.4 }, 3.6); return; }
     ke(a, dalam({ x: a.n.x + 4, z: a.n.z + (jarak(dekat.n, a.n) < 3 ? Math.sign(a.n.z - dekat.n.z || 1) * 3 : (CZ - a.n.z) * 0.2) }), 3.2);
     if (ayun || pegang < 0.7) return; const terbuka = lawan.every((q) => lintas(a.n, f, q.n) > 1);
     if (l > 2.5 && l < 20 && (terbuka || pegang > 2.6)) oper(a, f, p.vel.x, p.vel.z); else if (l <= 2.5 && pegang > 1.2) oper(a, f);
@@ -114,6 +121,7 @@ export function bertanding(d: Dunia, usai: (hasil?: string) => void, r?: Tim<Pem
 
   const bermain = (dt: number) => {
     const f = p.pos, b = ball.pos, farelPunya = ball.dikuasai, keluar = ball.diluar > 0.4 || !!ball.jala; tanpaGol += dt; ball.gesit = 1.35 * malas();
+    if (farelPunya || (kaki && kaki !== penembak)) penembak = null;
     if (farelPunya) { if (kaki) lepas(); tuju = null; pernahPegang += dt; bebasFarel += dt; lengah = 0; } else bebasFarel = 0;
     // tidak ada yang mengambilkan bola keluar selagi penjaga gawangnya ikut bermain: yang terdekat mengejarnya sendiri
     const pemungut = r && !r.timur && ball.diluar > 1.2 && ball.lepas && !ball.jala ? terdekat(anak, b) : null; if (pemungut && jarak(pemungut.n, b) < 0.8 && b.y < 1.1) ambil(pemungut);
@@ -154,7 +162,7 @@ export function bertanding(d: Dunia, usai: (hasil?: string) => void, r?: Tim<Pem
     // gawang sandal: bola melewati garisnya di antara kedua sandal
     if (!farelPunya && kaki !== rangga && lx > SX && b.x <= SX && Math.abs(b.z - CZ) < LEBAR && b.y < GAWANG.tinggi && (r || !skor.mereka)) { skor.mereka++; simpan(); golKita = false; sfx.fail(); hud.toast(`Kebobolan! ${skor.kita} - ${skor.mereka}`); if (kaki) lepas(); ball.vel.multiplyScalar(0.4); lawan[0].m.main('sorak'); ganti('gol'); }
   };
-  let rebutFarel = 0;
+  let rebutFarel = 0, penembak: Anak | null = null;
 
   const jagaGawang = (dt: number) => {
     if (!kiper || !kiperM) return; const b = ball.pos, KX = SX + DEPAN, datang = ball.lepas && ball.vel.x < -2 && b.x > KX,
@@ -193,7 +201,7 @@ export function bertanding(d: Dunia, usai: (hasil?: string) => void, r?: Tim<Pem
     },
     gol() {
       if (babak === 'bubar' || babak === 'gol') return; if (ball.jala < 0) return false;
-      skor.kita++; simpan(); golKita = true; digulir = false; if (kaki) lepas(); kata(GOL); rangga.m.main('sorak'); farel.main('sorak'); farel.mood = 'senang'; for (const a of lawan) a.m.mood = 'kesal'; hud.toast(`GOOOL! ${skor.kita} - ${skor.mereka}`); ganti('gol'); return false;
+      skor.kita++; simpan(); golKita = true; digulir = false; if (kaki) lepas(); kata(GOL); rangga.m.main('sorak'); farel.main('sorak'); farel.mood = 'senang'; for (const a of lawan) a.m.mood = 'kesal'; hud.toast(`GOOOL${penembak ? ` ${penembak.nama.toUpperCase()}` : ''}! ${skor.kita} - ${skor.mereka}`); penembak = null; ganti('gol'); return false;
     },
     update(dt) {
       t += dt; bicara(dt); memandang(dt); for (const a of anak) a.jeda -= dt;

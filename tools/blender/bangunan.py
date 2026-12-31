@@ -686,8 +686,9 @@ def pot(r, jenis=0, cat='#d4574a', s=1.0):
     """Kaleng bekas berisi tanaman. jenis 0 = lidah mertua, 1 = rimbun, 2 = daun lebar."""
     R, H = .125 * s, .27 * s
     c, logam = W(cat), W('#c9c6b8')
-    r.putaran((0, 0, 0), (0, H, 0), [(0, R * .97, c * .6), (.06, R, logam * .8), (.12, R * .97, c), (.32, R * .97, c), (.33, R * .985, W('#f0e6cc')), (.72, R * .985, W('#f0e6cc')), (.73, R * .97, c), (.92, R * .97, c), (.97, R * 1.05, logam), (1, R * 1.03, logam)], 14, ujung=False)
-    r.putaran((0, H * .9, 0), (0, H * .93, 0), [(0, R, W('#5a402c')), (1, R * .99, W('#5a402c'))], 12)
+    r.putaran((0, 0, 0), (0, H, 0), [(0, R * .97, c * .6), (.06, R, logam * .8), (.12, R * .97, c), (.32, R * .97, c), (.33, R * .985, W('#f0e6cc')), (.72, R * .985, W('#f0e6cc')), (.73, R * .97, c), (.92, R * .97, c), (.95, R * 1.05, logam), (.985, R * 1.06, logam), (1, R * 1.02, logam)], 22, ujung=False)
+    r.putaran((0, H, 0), (0, H * .8, 0), [(0, R * 1.02, logam), (.1, R * .95, logam * .8), (1, R * .93, logam * .45)], 22, ujung=False)
+    r.putaran((0, H * .84, 0), (0, H * .88, 0), [(0, R * .94, W('#4a3322')), (.6, R * .94, W('#5a402c')), (1, R * .5, W('#6a4c34'))], 22)
     a = acak
     if jenis == 0:
         for i in range(13):

@@ -158,7 +158,7 @@ function places(b: Builder) {
   b.prop('warung', W.x, 0, W.z, W.rot);
   b.at(W.x, 0, W.z, W.rot, () => {
     b.collide(5.6, 3.6, 0, -0.65, 3.6); b.collide(5.9, 1.7, 0, 1.95, 3.4, 2.5); b.collide(0.4, 0.3, -0.16, 1.52, 0.7); b.collide(0.42, 0.42, -2.4, 1.56, 0.66); /* termos es dan karung jagung dari isiWarung.ts */
-    tempatDuduk(b, 1.8, 0.4, -1.4, 2.2, 0.674, { sandar: true }); b.collide(1.3, 0.9, 2.2, 1.85, 0.9); b.collide(0.5, 1.2, 3.05, 0.25, 0.9);
+    tempatDuduk(b, 1.8, 0.4, -1.4, 2.2, 0.674, { sandar: true }); b.collide(0.56, 0.56, 2.56, 2.43, 0.9); b.collide(0.5, 2.2, 3.05, -0.25, 0.9); /* drum; krat dan galon di samping */
     // tanpa b.occlude: papan dindingnya bercelah, penjaganya sedikit terlihat dari belakang
     b.sign('WARUNG MBAH', 2.8, 0.54, 0, 3.08, 1.19, '#f3e4c0', '#6b3f22');
   });

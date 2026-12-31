@@ -13,7 +13,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9bd6ef; fon
 #clock.late { color: var(--sun); }
 #map { position: absolute; bottom: 20px; left: 18px; width: 180px; height: 180px; border-radius: 50%; border: 4px solid var(--ink); box-shadow: 0 4px 0 var(--ink); background: #86c653; }
 /* petunjuk tombol: kecil di pojok kanan bawah tanpa kartu, memudar begitu tidak relevan */
-#prompt { position: absolute; bottom: 30px; right: 30px; display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; font-size: calc(19px * var(--teks, 1)); font-weight: 700; white-space: nowrap; color: #fff; text-shadow: 0 1px 2px #000c, 0 0 8px #0009; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; } #prompt.on { opacity: 1; visibility: visible; }
+#prompt { position: absolute; bottom: 30px; right: 30px; display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; font-size: calc(19px * var(--teks, 1)); font-weight: 700; white-space: nowrap; color: #fff; text-shadow: 0 1px 2px #000c, 0 0 8px #0009; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; } #prompt.on { opacity: 1; visibility: visible; } #hud:has(#berhenti.on) #prompt { bottom: calc(38px + 30px * var(--teks, 1)); }
 #prompt kbd, #ajar kbd { background: #fff; color: #221815; text-shadow: none; border-radius: 5px; padding: 1px 9px; }
 kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--paper); border-radius: 7px; padding: 1px 10px; margin-right: 8px; }
 #toast { position: absolute; top: 19%; left: 50%; transform: translateX(-50%); font-size: calc(26px * var(--teks, 1)); font-weight: 800; color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-align: center; width: 90%; transition: opacity .25s; opacity: 0; }
@@ -143,7 +143,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #hud.lakon #pilih-lakon.on { display: flex; } #hud.lakon #pilih-lakon.on ~ #lewati { opacity: 0; }
 #pilih-lakon button { display: flex; align-items: center; gap: 10px; padding: 6px 18px 6px 8px; border: 2px solid #fff5; border-radius: 12px; background: #fff1; color: #fff; font: inherit; font-weight: 700; font-size: calc(clamp(15px, 2.5vh, 22px) * var(--teks, 1)); white-space: nowrap; pointer-events: auto; cursor: pointer; }
 @media (hover: hover) { #pilih-lakon button:hover { background: #fff3; border-color: #fff; } } #pilih-lakon kbd { background: var(--sun); color: #000; margin: 0; }
-#hud.lakon #kata-lakon.on { opacity: 1; } #kata-lakon b { color: var(--sun); flex: none; }
+#hud.lakon #kata-lakon.on { opacity: 1; } #hud.lakon #ukur { visibility: hidden; } #kata-lakon b { color: var(--sun); flex: none; }
 #hud.lakon #lewati { opacity: 0; transition: opacity .4s; font-size: calc(13px * var(--teks, 1)); bottom: calc(11vh + 12px); text-shadow: 0 1px 4px #000; } #hud.lakon #lewati:is(.on, .tahan) { opacity: .9; }
 /* kartu bab dan kabar misi */
 #kartu { position: absolute; left: 7vw; bottom: 30%; color: #fff; opacity: 0; transition: opacity .7s; line-height: 1; }

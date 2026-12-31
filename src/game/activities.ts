@@ -186,7 +186,7 @@ export class Chickens {
 
 /** Kucing kampung: duduk, jalan-jalan pendek, dan kabur kalau didekati sambil lari. */
 export class Cats {
-  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; sit: number; walk: number; phase: number; bunyi: number; kaget: number }[] = [];
+  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; sit: number; walk: number; phase: number; bunyi: number; kaget: number; minggir?: boolean }[] = [];
   constructor(scene: THREE.Scene, spots: [number, number][]) {
     spots.forEach(([hx, hz], i) => {
       const c = new Critter('kucing'), g = c.root; g.position.set(hx, 0, hz); scene.add(g);
@@ -197,12 +197,14 @@ export class Cats {
   update(dt: number, p: Player, t: number) {
     for (const c of this.list) {
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz), scared = d < 2.6 && p.speed > 4.6; let v = 0;
+      // Farel terlalu dekat: kucingnya menyingkir dulu, tidak tertembus kakinya
+      c.minggir = !scared && d < (c.minggir ? 1.05 : 0.78); if (c.minggir) { c.dir = Math.atan2(dx, dz); c.t = Math.max(c.t, 3); }
       c.kaget -= dt; if (d < 8) c.bunyi -= dt;
       if (scared) { if (c.kaget < 0) { hewan('kucing_geram', q, 0.7, 2.5); c.bunyi = 12; } c.kaget = 5; c.dir = Math.atan2(dx, dz); c.t = 0.9; }
       else if (c.bunyi < 0) { c.bunyi = 9 + Math.random() * 16; hewan('kucing', q, 0.6, 2.5); }
       c.t -= dt;
       if (c.t < 0) { c.t = 7 + Math.random() * 6; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 2.5 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; }
-      if (scared) v = 4; else if (c.t < 2) v = 0.7;
+      if (scared) v = d < 1.2 ? Math.max(4, p.speed + 0.8) : 4; /* tidak pernah terkejar lalu tertembus */ else if (c.minggir) v = Math.max(1.3, p.speed + 0.4); else if (c.t < 2) v = 0.7;
       q.x += Math.sin(c.dir) * v * dt; q.z += Math.cos(c.dir) * v * dt; resolveCircle(q, 0.2); q.y = walkHeight(q.x, q.z);
       const watch = !v && d < 3 ? wrap(Math.atan2(-dx, -dz) - c.g.rotation.y) : 0;
       if (Math.abs(watch) > 1.1) c.dir = Math.atan2(-dx, -dz);

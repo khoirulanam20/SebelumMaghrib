@@ -1,3 +1,4 @@
+import { PERMEN_TOPLES, hasilMarkas, permenTitipan } from './cerita';
 import { catatanLayangan, sebutan } from './layangAturan';
 import type { GameState } from './state';
 
@@ -75,6 +76,7 @@ export function isiTas(s: GameState, tangan: string | null, air: boolean): Baran
   if (s.bambu) b.push({ id: 'bambu', nama: 'Bambu', jumlah: s.bambu.length, gambar: 'bambu', kelompok: 'mainan', kata: 'Diikat di samping tas. Tinggal diraut di teras Mbah.', aksi: [] });
   s.layangan.forEach((l, i) => b.push({ id: `layangan${i}`, nama: `Layangan ${sebutan(l).toLowerCase()}`, jumlah: 1, gambar: 'layangan', kelompok: 'mainan', kata: catatanLayangan(l), aksi: [['buang', 'Buang']] }));
   if (s.mainan) b.push({ id: 'mobil', nama: 'Mobil balap', jumlah: 1, gambar: 'mobil', kelompok: 'mainan', kata: 'Baterainya sudah dicopot, sesuai pesan masnya.', aksi: [] });
+  if (permenTitipan(s)) b.push({ id: 'permenToples', nama: 'Permen dari toples', jumlah: PERMEN_TOPLES, gambar: 'permen', kelompok: 'penting', kata: hasilMarkas(s) === 'bayar' ? 'Uangnya sudah kuselipkan di bawah toples. Ditunggu di markas.' : 'Lengket di tangan. Ditunggu di markas.', aksi: [] });
   if (s.garam) b.push({ id: 'garam', nama: 'Garam', jumlah: 1, gambar: 'garam', kelompok: 'penting', kata: 'Titipan Mbah buat Pak RT. Jangan sampai basah.', aksi: [] });
   if (s.senter) b.push({ id: 'senter', nama: 'Senter', jumlah: 1, gambar: 'senter', kelompok: 'penting', kata: 'Dari Mbah. Kalau redup, dipukul sedikit.', aksi: [] });
   return b;

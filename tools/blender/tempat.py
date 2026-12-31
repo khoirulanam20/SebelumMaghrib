@@ -293,8 +293,11 @@ def warung(r):
     for i, (c, t) in enumerate((('#d9a45c', '#d8463c'), ('#e9c46a', '#d8463c'), ('#c98548', '#d8463c'), ('#e8d3a0', '#3f86c9'), ('#d58f6a', '#3f86c9'), ('#8a5a35', '#e3b13e')) if r.jauh else ()):
         toples(r, -2.35 + i * .29, 1.115, D + .04, c, t)
     # kaleng kerupuk biru
-    r.kotak((-.4, 1.33, D), (.34, .44, .32), 'polos', '#3f78b8')
-    r.lempeng((-.52, 1.2, D + .165), (-.28, 1.2, D + .165), (-.28, 1.42, D + .165), (-.52, 1.42, D + .165), 1, 1, 'polos', NOL, '#f0d9a4', False)
+    # berdiri di atas dua ganjal kayu: buku utang Mbah diselipkan di celahnya
+    for x in (-.545, -.255):
+        r.kotak((x, 1.135, D), (.035, .045, .3), 'kayu', .7)
+    r.kotak((-.4, 1.375, D), (.34, .44, .32), 'polos', '#3f78b8')
+    r.lempeng((-.52, 1.245, D + .165), (-.28, 1.245, D + .165), (-.28, 1.465, D + .165), (-.52, 1.465, D + .165), 1, 1, 'polos', NOL, '#f0d9a4', False)
     if r.jauh:
         r.kotak((.3, 1.2, D), (.5, .16, .34), 'kayu', 1.1)
     for i in range(6 if r.jauh else 0):
@@ -323,9 +326,10 @@ def warung(r):
     r.pipa([(2.82, 1.7, 1.9), (2.82, 1.5, 1.9), (2.86, 1.42, 1.9), (2.8, 1.38, 1.9)], .012, 4, w='#777f83')
     # luar
     r.pada((-1.4, y0, 2.2), lambda: bangku_kecil(r, 1.8, True))
-    for x, z in ((1.75, 1.5), (2.1, 1.62), (1.95, 1.98)):
-        galon(r, x, z, y0)
-    r.pada((0, y0, 0), lambda: drum(r, 2.45, 2.3))
+    # galon berjajar di samping, bukan di jalan masuknya
+    for z in (-.4, -.75, -1.1):
+        galon(r, X + .3, z, y0)
+    r.pada((0, y0, 0), lambda: drum(r, 2.56, 2.43))
     for i, c in enumerate(('#c23b33', '#2f6fb0')):
         krat_botol(r, X + .34, y0 + i * .34, .55, c)
     galon(r, X + .3, -.05, y0)
@@ -613,7 +617,7 @@ def bedug(r):
     k, y = '#a5663a', 1.35
     r.putaran((0, y, -.7), (0, y, .7), [(0, .5, '#7a4a2a'), (.05, .52, k), (.25, .59, k), (.5, .62, '#b3713f'), (.75, .59, k), (.95, .52, k), (1, .5, '#7a4a2a')], 18, ujung=False)
     for s in (-1, 1):
-        r.putaran((0, y, s * .68), (0, y, s * .74), [(0, .5, '#e8d5a8'), (.5, .49, '#efe0b8'), (1, .4, '#f3e7c6')], 18)
+        r.putaran((0, y, s * .68), (0, y, s * .74), [(0, .5, '#e8d5a8'), (.5, .49, '#efe0b8'), (1, .4, '#f3e7c6'), (1.001, .002, '#f3e7c6')], 18)
         for i in range(12):
             a = i / 12 * 6.2832
             r.silinder((np.cos(a) * .53, y + np.sin(a) * .53, s * .6), (np.cos(a) * .56, y + np.sin(a) * .56, s * .6), .025, n=5, w='#d9b45c')
@@ -625,10 +629,10 @@ def bedug(r):
     # gelang rotan pengikat kulit dan pasak di antaranya
     for z in (-.3, .3):
         r.putaran((0, y, z - .03), (0, y, z + .03), [(0, .605, '#5f3a22'), (.5, .625, '#6f4528'), (1, .605, '#5f3a22')], 18, ujung=False)
-    # pemukul bersandar di kuda-kuda: gagang bulat dan kepala berbalut kain
-    r.silinder((.52, .5, .86), (.14, 1.16, .83), .024, .02, 8, w='#8a5a35')
-    r.putaran((.15, 1.13, .83), (.07, 1.3, .825), [(0, .035, '#d9c7a0'), (.2, .075, '#e6d6b0'), (.6, .085, '#efe0b8'), (.9, .06, '#e6d6b0'), (1, .02, '#d9c7a0')], 10)
-    r.putaran((.145, 1.12, .83), (.135, 1.15, .83), [(0, .04), (1, .04)], 8, w='#b0473c')
+    # pemukul: ujung gagangnya di tanah, kepalanya yang berbalut kain bersandar di kulit bedug
+    r.silinder((.6, .01, 1.06), (.27, .92, .845), .024, .02, 8, w='#8a5a35')
+    r.putaran((.285, .88, .855), (.225, 1.045, .82), [(0, .035, '#d9c7a0'), (.2, .075, '#e6d6b0'), (.6, .085, '#efe0b8'), (.9, .06, '#e6d6b0'), (1, .02, '#d9c7a0')], 10)
+    r.putaran((.288, .87, .857), (.277, .9, .85), [(0, .04), (1, .04)], 8, w='#b0473c')
 
 
 # ---------- perabot gang ----------

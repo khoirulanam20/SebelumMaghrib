@@ -327,6 +327,14 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 
 [long pause]
 
+[warm] Ayo masuk, Mbah temenin makan.
+
+[long pause]
+
+[gentle] Nah, duduk sini, Le. Nasi gorengnya masih anget.
+
+[long pause]
+
 [gentle] Dihabisin, ya. Habis ini Mbah buka warung.
 
 [long pause]

@@ -4,7 +4,7 @@ import { sfx } from '../core/audio';
 import { walkHeight, type P2 } from '../world/layout';
 import type { Chickens } from './activities';
 import { halus } from './dariTas';
-import { kantongJagung, rakit, Taburan } from './kegiatan/benda';
+import { DAGANGAN, kantongJagung, rakit, Taburan } from './kegiatan/benda';
 import { Senter } from './peraga';
 import type { Pegang } from './roda';
 
@@ -28,7 +28,7 @@ export class Pegangan {
     if (n === 'kosong' || n === 'senter') return null;
     return (this.benda[n] ??= (() => {
       const m = n === 'kelereng' ? rakit([[new THREE.SphereGeometry(0.027, 16, 12), 0x3f8fd8], [new THREE.SphereGeometry(0.0276, 16, 4, 0, Math.PI * 2, 1.2, 0.5).rotateZ(0.5), 0xf7c93e]])
-        : kantongJagung();
+        : n === 'permen' ? DAGANGAN.permen() : kantongJagung();
       m.castShadow = true; this.scene.add(m); return m;
     })());
   }
@@ -57,8 +57,9 @@ export class Pegangan {
       }
     } else {
       const goyang = n === 'kelereng' && u >= 0 ? Math.sin(Math.min(1, u * 4) * Math.PI) * 0.05 - (u > 0.85 ? Math.sin(((u - 0.85) / 0.15) * Math.PI) * 0.025 : 0) : 0;
-      campur(SAKU, pegangDi, w); V.y += goyang; DEPAN.set(Math.sin(r.rotation.y), n === 'senter' ? -0.16 : 0.25, Math.cos(r.rotation.y)).normalize(); k.genggam('R', n === 'kelereng' && u >= 0 && u < 0.88 ? 0.35 : 1); k.raih('R', dunia(V), w, n === 'senter' ? DEPAN : null); k.telapakTangan('R', W);
+      campur(SAKU, pegangDi, w); V.y += goyang; if (n === 'permen' && u >= 0) V.lerp(r.worldToLocal(k.kepala(T)).add(DEPAN.set(-0.03, -0.05, 0.15)), Math.sin(u * Math.PI)); /* disuapkan */ DEPAN.set(Math.sin(r.rotation.y), n === 'senter' ? -0.16 : 0.25, Math.cos(r.rotation.y)).normalize(); k.genggam('R', n === 'kelereng' && u >= 0 && u < 0.88 ? 0.35 : 1); k.raih('R', dunia(V), w, n === 'senter' ? DEPAN : null); k.telapakTangan('R', W);
       if (n === 'kelereng') { const m = this.benda.kelereng!; W.y += 0.034; if (u >= 0) W.y += 4 * 0.42 * Math.max(0, (u - 0.1) / 0.9) * (1 - Math.max(0, (u - 0.1) / 0.9)); m.position.copy(W); if (u >= 0) m.rotation.x += dt * 14; }
+      else if (n === 'permen') { const m = this.benda.permen!; m.position.copy(W); m.position.y += 0.012; m.rotation.y = r.rotation.y; if (u >= 0.5) m.visible = false; }
       else if (nampak) (this.cahaya ??= new Senter(this.scene)).tangan(W, r.rotation.y, this.menyala);
     }
     if (this.aksi >= 1) { this.aksi = -1; if (n === 'kelereng') sfx.kelereng(0.15); }

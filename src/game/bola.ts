@@ -1,11 +1,11 @@
 // Bola di lapangan: digiring, dioper, ditendang, tertahan jaring, dan dilempar masuk lagi kalau keluar.
 import * as THREE from 'three';
-import { part } from '../actors/character';
 import { KLIP, PANJANG, Pegas, ambil } from '../actors/gerak';
 import type { Player } from '../actors/player';
 import { Villager } from '../actors/villager';
 import { WARGA } from '../actors/warga';
 import { sfx } from '../core/audio';
+import { soft } from '../core/materials';
 import type { Input } from '../core/input';
 import { resolveCircle } from '../world/collision';
 import { GAWANG, guncangJaring } from '../world/lapangan';
@@ -35,6 +35,16 @@ function hindari(a: P2, b: P2): P2 {
   return b;
 }
 
+/** Bola kulit: dua belas segi lima hitam di sudut-sudut ikosahedron, menyatu dengan permukaannya. */
+function kulitBola() {
+  const N = 9, g = new THREE.IcosahedronGeometry(R, N - 1), dasar = new THREE.IcosahedronGeometry(1, 0).attributes.position, p = g.attributes.position, w = new Float32Array(p.count * 3), hitam = new THREE.Color(0x2b2c31), putih = new THREE.Color(0xf6f3ea), M = new THREE.Matrix3(), q = [0, 1, 2].map(() => new THREE.Vector3()), c = new THREE.Vector3();
+  for (let i = 0; i < p.count; i += 3) {
+    const k = Math.floor(i / 3 / (N * N)) * 3; c.set(0, 0, 0); q.forEach((v, j) => { v.fromBufferAttribute(dasar, k + j); c.x += p.getX(i + j); c.y += p.getY(i + j); c.z += p.getZ(i + j); });
+    M.set(q[0].x, q[1].x, q[2].x, q[0].y, q[1].y, q[2].y, q[0].z, q[1].z, q[2].z).invert(); c.applyMatrix3(M); const warna = Math.max(c.x, c.y, c.z) / (c.x + c.y + c.z) > 0.655 ? hitam : putih; for (let j = 0; j < 3; j++) warna.toArray(w, (i + j) * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(w, 3)); g.setAttribute('normal', p.clone()); g.normalizeNormals(); const m = new THREE.Mesh(g, soft({ vertexColors: true })); m.castShadow = true; return m;
+}
+
 export class Ball {
   pos = new THREE.Vector3(FIELD.x, R, FIELD.z); vel = new THREE.Vector3(); private cool = 0;
   private mesh = new THREE.Group(); keeper = new Villager(WARGA.kiper); /** Kiper gawang timur. `patuh` = sedang mengambil bola yang keluar. */ kiper: Anak = { c: this.keeper, x: FIELD.x + FIELD.hw - 0.9, z: FIELD.z, yaw: -Math.PI / 2 };
@@ -45,10 +55,7 @@ export class Ball {
   private fase = 0; private tahan = -1; private siap: { t: number; aksi: () => void } | null = null; private klip = -1; private pegas = new Pegas(); private ke = new Float32Array(PANJANG);
   private copot: SandalLepas | null = null;
   constructor(private scene: THREE.Scene, private onGoal: () => void) {
-    part(this.mesh, new THREE.SphereGeometry(R, 18, 14), 0xffffff);
-    for (const v of [[0, 1, 0], [0, -1, 0], [1, 0.3, 0], [-1, -0.3, 0], [0, 0.3, 1], [0, -0.3, -1]]) {
-      const n = new THREE.Vector3(v[0], v[1], v[2]).normalize().multiplyScalar(0.125); part(this.mesh, new THREE.SphereGeometry(0.06, 8, 6), 0x25262a, n.x, n.y, n.z, false);
-    }
+    this.mesh.add(kulitBola());
     scene.add(this.mesh, this.keeper.root);
   }
   /** Dipanggil saat pemain menyentuh bola. Selama terisi, bolanya langsung tertendang dan tidak bisa digiring. */

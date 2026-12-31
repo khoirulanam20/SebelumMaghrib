@@ -27,7 +27,7 @@ const tepi = (s: 1 | -1) => (t: number): P3 => k3(SELIMUT.u + s * 0.13, KASUR_AT
 const W = TEMPAT.warung, dw = (u: number, v: number) => diTapak(W, u, v), w3 = (u: number, y: number, v: number): P3 => { const p = dw(u, v); return [p.x, y, p.z]; };
 const TULIS = dw(0.62, 0.45), MASUK = dw(1.45, 0.5), LUAR = dw(2, 2.7), MEJA = dw(0.86, 0.44), BELI = dw(0.7, 1.78), PERGI = dw(-1.4, 7);
 /** Buku utang di meja: tempatnya ditulisi, dan tempatnya diselipkan di bawah kaleng kerupuk. */
-export const BUKU = { tinggi: 1.122, lama: 1.1 };
+export const BUKU = { tinggi: 1.117, lama: 1.1 };
 export const bukuDi = (t: number): { u: number; v: number } => { const e = halus(t / BUKU.lama); return { u: mix(0.66, -0.4, e), v: mix(0.95, 0.9, e) - Math.sin(e * Math.PI) * 0.06 }; };
 const pegangBuku = (t: number): P3 => { const q = bukuDi(t); return w3(q.u + 0.03, BUKU.tinggi + 0.04, q.v - 0.05); }, pena = (t: number): P3 => w3(0.6 + ((t * 0.045) % 0.07) + Math.sin(t * 13) * 0.006, BUKU.tinggi + 0.07, 0.93 + Math.floor((t * 0.045) / 0.07) * 0.018 + Math.sin(t * 17) * 0.004);
 const saku = (): P3 => w3(0.7, 0.9, 0.52);
@@ -73,15 +73,17 @@ export const HARI2: Record<string, Lakon> = {
 /** Mbah kembali. Yang dikatakannya mengikuti uang lima ratus tadi. */
 function lapor(): Record<string, Lakon> {
   const DEKAT = dw(1.55, 0.35), datang: Babak = { siapa: 'Mbah', teks: 'Gimana, Le? Warungnya aman?', jeda: 0.2, kamera: { dari: w3(0.6, 1.8, -1.35), ke: w3(0.7, 1.76, -1.2), lihat: w3(1.6, 1.25, 0.9), fov: 50, lama: 3.2 }, isyarat: [{ siapa: 'Mbah', ke: dw(1.95, 0.9), laju: 1.8 }, { t: 1.1, siapa: 'Mbah', ke: DEKAT, laju: 1.2 }, { t: 0.4, siapa: 'Farel', hadap: DEKAT, lihat: 'Mbah' }, { t: 1.8, siapa: 'Mbah', hadap: MEJA }] };
+  // waktu melompat: ibu tadi sudah sempat bertemu Mbah
+  const nanti: Babak = { lama: 1.1, gelap: true, kamera: { dari: w3(0.2, 1.62, 1.5), ke: w3(0.22, 1.6, 1.42), lihat: 'Farel', naik: -0.1, fov: 44, lama: 1.4 } };
   const aman = (mood: 'senang' | 'malu', o: Isyarat[] = []): Babak => ({ siapa: 'Farel', teks: 'Aman, Mbah. Tadi ada tiga orang yang beli.', jeda: 0.2, kamera: { dari: w3(1.75, 1.45, -0.55), ke: w3(1.68, 1.45, -0.5), lihat: 'Farel', naik: 0, fov: 42, lama: 3.6 }, isyarat: [{ siapa: 'Farel', mood, hadap: DEKAT }, { siapa: 'Mbah', hadap: MEJA }, ...o] });
   const keluar: Babak = { lama: 2.4, kamera: { dari: w3(3.4, 1.9, 5.6), ke: w3(3.7, 2.05, 6.1), lihat: w3(0.9, 1.0, 0.9), fov: 44, lama: 2.6 }, isyarat: [{ siapa: 'Mbah', sentuh: null, klip: null, ke: dw(0.7, -0.6), laju: 1.3 }, { siapa: 'Farel', klip: null, raih: null, ke: dw(1.75, 0.75), laju: 1.8 }, { t: 0.9, siapa: 'Farel', ke: dw(1.7, 3.4), laju: 1.9, lihat: null }] };
   const dasar = { farel: { di: MEJA, hadap: BELI }, langsung: true, potong: true, tembus: true, pemeran: { Mbah: { ...dw(2.1, 3.2), yaw: W.rot + Math.PI } }, awal: [{ siapa: 'Mbah', mood: 'senang', lihat: 'Farel' }] } satisfies Omit<Lakon, 'babak'>;
   const samping: Kamera = { dari: w3(1.25, 1.65, -1.55), ke: w3(1.22, 1.62, -1.35), lihat: w3(1.2, 1.38, 0.4), fov: 44, lama: 5 };
   return {
-    laporJujur: { ...dasar, babak: [datang, aman('senang'),
+    laporJujur: { ...dasar, babak: [nanti, datang, aman('senang'),
       { siapa: 'Mbah', teks: 'Ibu yang beli gula tadi cerita ke Mbah. Uangnya kamu balikin, ya.', jeda: 0.2, kamera: samping, isyarat: [{ siapa: 'Mbah', klip: 'bicaraA' }, { t: 2.8, siapa: 'Farel', klip: 'angguk', mood: 'malu' }] },
       { siapa: 'Mbah', teks: 'Orang jujur itu tidurnya nyenyak, Le.', jeda: 0.8, kamera: { dari: w3(1.3, 1.6, -1.05), ke: w3(1.25, 1.58, -0.92), lihat: w3(1.08, 1.48, 0.42), fov: 42, fovKe: 39, lama: 4 }, isyarat: [{ siapa: 'Mbah', ke: dw(1.38, 0.38), laju: 0.8, klip: null }, { t: 0.4, siapa: 'Mbah', sentuh: { siapa: 'Farel', di: 'kepala' } }, { t: 0.9, siapa: 'Farel', mood: 'senang' }] }, keluar] },
-    laporSimpan: { ...dasar, babak: [datang, aman('malu', [{ t: 1.6, siapa: 'Farel', lihat: w3(1.2, 0.3, 0.6) }]),
+    laporSimpan: { ...dasar, babak: [nanti, datang, aman('malu', [{ t: 1.6, siapa: 'Farel', lihat: w3(1.2, 0.3, 0.6) }]),
       { siapa: 'Mbah', teks: 'Ibu yang beli gula bilang uangnya kurang lima ratus. Ya sudah... mungkin dia salah hitung.', jeda: 0.2, kamera: samping, isyarat: [{ siapa: 'Mbah', klip: 'hitungUang', bawaKiri: 'seribu', mood: 'biasa', lihat: null }, { siapa: 'Farel', lihat: 'Mbah' }, { t: 2.2, siapa: 'Farel', raih: saku, mood: 'kaget' }, { t: 4.4, siapa: 'Mbah', klip: 'angkatBahu', lihat: 'Farel' }] },
       { siapa: 'Farel', teks: 'I-iya... mungkin, Mbah.', jeda: 1, kamera: { dari: w3(0.16, 1.62, 1.36), ke: w3(0.24, 1.55, 1.22), lihat: 'Farel', naik: -0.08, fov: 44, fovKe: 40, lama: 3.4 }, isyarat: [{ siapa: 'Farel', klip: 'tunduk', mood: 'malu', raih: saku, lihat: null, hadap: BELI }, { siapa: 'Mbah', bawaKiri: null, klip: null }] }, keluar] },
   };

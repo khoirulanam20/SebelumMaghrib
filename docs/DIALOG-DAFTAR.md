@@ -392,6 +392,8 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_15` | [warmly] Yang penting kamu nggak apa-apa, Le. | Puskesmas, sebelum pulang |
 | `mbah_um_16` | [gentle] Nih, lima butir. Jangan sampai hilang, ya, Le. | Menjual kelereng |
 | `mbah_um_17` | [warm] Sarapan dulu, Le. Perut kosong itu gampang marah. | Sarapan bersama |
+| `mbah_um_33` | [warm] Ayo masuk, Mbah temenin makan. | Hari 1, mengajak sarapan dari halaman |
+| `mbah_um_34` | [gentle] Nah, duduk sini, Le. Nasi gorengnya masih anget. | Hari 1, sarapan pertama di meja |
 | `mbah_um_18` | [gentle] Dihabisin, ya. Habis ini Mbah buka warung. | Sarapan bersama |
 | `mbah_um_19` | [chuckles] Makan yang banyak, Le. Seharian lari terus. | Makan malam bersama |
 | `mbah_um_20` | [curious] Tadi main ke mana aja, Le? Cerita sama Mbah. | Makan malam bersama |
