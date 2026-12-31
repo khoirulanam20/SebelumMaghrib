@@ -205,7 +205,7 @@ Kalau rahasianya pernah dibongkar, Rangga lebih kasar di sini.
 
 **Kesempatan kedua:** kalau tadi diam, sorenya Farel bisa mengaku kepada Rangga berdua saja (+7).
 
-**Penutup:** Rangga menantang Rizky dan Nabila. Yang kalah pergi dari beringin.
+**Penutup:** Rangga menantang Rizky dan Nabila. Yang kalah pergi dari benteng.
 
 #### 10. Hari Penentuan (hari 11–12) ⭐⭐
 **Hari 11.** Rangga dan Nabila tidak sepakat soal lombanya, jadi Farel yang menentukan. Pilihan ini tidak memengaruhi timbangan.

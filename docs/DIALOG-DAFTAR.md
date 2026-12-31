@@ -12,16 +12,16 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 |---|---|---|
 | Farel | 116 | 4.600 |
 | Mbah | 82 | 4.603 |
-| Rangga | 67 | 3.368 |
+| Rangga | 67 | 3.367 |
 | Rizky | 37 | 1.732 |
 | Nabila | 32 | 1.664 |
 | Dafa | 38 | 1.921 |
 | Bu Tejo | 12 | 615 |
 | Pak RT | 22 | 1.084 |
 | Mas Yanto | 19 | 1.106 |
-| Mbah Karso | 5 | 351 |
+| Mbah Karso | 5 | 364 |
 | Pemeran tambahan | 89 | 4.499 |
-| **Total** | **519** | **25.543** |
+| **Total** | **519** | **25.555** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -448,7 +448,7 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 | `rangga_09_03` | [angry] Jawab, Rel! Kamu lihat, nggak? | Menekan Farel |
 | `rangga_09_04` | [hurt] Dafa? Bener itu? | Farel jujur |
 | `rangga_09_05` | [cold] Kenapa baru bilang sekarang? | Farel mengaku belakangan |
-| `rangga_09_06` | [angry] Pas tahun baru. Kalian lawan kami. Yang kalah pergi dari beringin. | Menantang Rizky dan Nabila |
+| `rangga_09_06` | [angry] Pas tahun baru. Kalian lawan kami. Yang kalah pergi dari benteng. | Menantang Rizky dan Nabila |
 
 ### Misi 10: Hari Penentuan
 
@@ -976,7 +976,7 @@ Elderly Indonesian man, about 78 years old, thin shaky voice, slow, forgetful, k
 |---|---|---|
 | `mbah_karso_sq05_01` | [confused] Nak, lihat kacamata Mbah, nggak? Tadi ada. Sekarang nggak kelihatan. | Membuka misi |
 | `mbah_karso_sq05_02` | [laughs] Di kepala? Walah... pantesan dicari nggak ketemu. | Kacamata ditemukan |
-| `mbah_karso_sq05_03` | [nostalgic] Benteng di beringin itu? Yang bikin bapaknya Rangga. Tiga hari tiga malam, demi ulang tahun anaknya. | Bercerita setelah misi |
+| `mbah_karso_sq05_03` | [nostalgic] Benteng di belakang rumah Mbahmu itu? Yang bikin bapaknya Rangga. Tiga hari tiga malam, demi ulang tahun anaknya. | Bercerita setelah misi |
 
 ### Misi 11: Keliling Sekali Lagi
 

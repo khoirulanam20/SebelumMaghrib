@@ -627,7 +627,7 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 
 [long pause]
 
-[angry] Pas tahun baru. Kalian lawan kami. Yang kalah pergi dari beringin.
+[angry] Pas tahun baru. Kalian lawan kami. Yang kalah pergi dari benteng.
 
 [long pause]
 
@@ -1321,7 +1321,7 @@ Elderly Indonesian man, about 78 years old, thin shaky voice, slow, forgetful, k
 
 [long pause]
 
-[nostalgic] Benteng di beringin itu? Yang bikin bapaknya Rangga. Tiga hari tiga malam, demi ulang tahun anaknya.
+[nostalgic] Benteng di belakang rumah Mbahmu itu? Yang bikin bapaknya Rangga. Tiga hari tiga malam, demi ulang tahun anaknya.
 
 [long pause]
 
