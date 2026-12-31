@@ -1,7 +1,7 @@
 import { MISI, awalCerita, belumBeres, kabarPagi, langkah, maju, menungguHari, opsiTerbuka, putuskan, segarkan, tandaTahu, tugasKini, usai } from '../game/misi';
 import type { Game } from '../game/game';
 import type { HasilPakRt, HasilYanto } from '../game/cerita';
-import { akhiriHari } from '../game/hari';
+import { JAM as WAKTU, akhiriHari } from '../game/hari';
 import type { GameState } from '../game/state';
 import { geser } from '../game/timbangan';
 import { LETAK } from '../game/tokoh';
@@ -68,6 +68,10 @@ export function sampaiKe(id: string, ke: string, h: Hasil = {}): GameState {
   if (id !== 'turunBus' || ke !== 'ojek') s.bab = MISI[id].bab ?? '';
   s.hour = JAM[id] ?? s.hour; s.lacak = id; const k = kabarPagi(s); if (k) s.hariIni.push(tandaTahu(k)); return s; // tugasnya langsung terlihat
 }
+/** Misi dari paling awal: pagi harinya, sebelum ada yang memberi kabar. Misi kedua di hari pertama mulai sesudah Farel dari rumah Pak RT. */
+export function awalMisi(id: string): GameState {
+  const s = sampaiKe(id, Object.keys(MISI[id].langkah)[0]); if (s.day > 1) { s.hour = WAKTU.bangun; s.hariIni = []; } return s;
+}
 /** Semua yang bisa dilompati dalam satu misi: tulisan, langkah, dan hasil sebelumnya. */
 export const bagian = (id: string): [string, string, Hasil][] => Object.keys(MISI[id].langkah).flatMap((l): [string, string, Hasil][] => CABANG[`${id}.${l}`]?.map(([t, h]): [string, string, Hasil] => [t, l, h]) ?? [[NAMA[`${id}.${l}`] ?? MISI[id].langkah[l].tugas(awalCerita()), l, {}]]);
 
@@ -77,13 +81,21 @@ export function lompatKe(g: Game, id: string, ke: string, h: Hasil = {}) {
   g.keMisi(MISI[id].judul, { ...baru, aku, ajar }, MULAI[`${id}.${ke}`] ?? l.pandu?.dari ?? tugasKini(baru, id).di, l.tiba?.adegan === 'bangunPagi');
 }
 
+/** Main satu misi utuh: bangun di kamar, dengar kabarnya, jalan ke tempatnya, sampai selesai. */
+export function mainkan(g: Game, id: string) {
+  const baru = awalMisi(id), { aku, ajar } = g.s, ke = Object.keys(MISI[id].langkah)[0];
+  g.keMisi(MISI[id].judul, { ...baru, aku, ajar }, MULAI[`${id}.${ke}`] ?? PLACES.pakRt, baru.day > 1);
+}
+
 export function pasangLompat(g: Game) {
   const tidur = (permen?: Permen) => { tamatkan(g.s, permen); g.tidurDev(); };
   const batal = { text: 'Batal' };
-  const isi = (id: string) => g.hud.ask('Developer', `${MISI[id].judul}: mulai dari mana? Cerita yang tersimpan ikut berpindah.`, [...bagian(id).map(([text, l, h]) => ({ text, run: () => lompatKe(g, id, l, h) })), { text: 'Kembali', run: () => daftar() }]);
+  const misi = (run: (id: string) => void) => Object.entries(MISI).filter(([, m]) => m.bab).map(([id, m]) => ({ text: `Hari ${m.hari}: ${m.judul}`, run: () => run(id) }));
+  const isi = (id: string) => g.hud.ask('Developer', `${MISI[id].judul}: mulai dari bagian mana? Cerita yang tersimpan ikut berpindah.`, [...bagian(id).map(([text, l, h]) => ({ text, run: () => lompatKe(g, id, l, h) })), { text: 'Kembali', run: () => pilihBagian() }]);
+  const pilihBagian = () => g.hud.ask('Developer', 'Lompat ke bagian dari misi yang mana?', [...misi((id) => isi(id)), { text: 'Kembali', run: () => daftar() }]);
   const malam = () => g.hud.ask('Developer', 'Tonton kejadian malam yang mana? Ceritanya tidak berubah.', [...Object.entries(MALAM).map(([n, text]) => ({ text, run: () => g.malam(n as keyof typeof MALAM, () => {}) })), { text: 'Kembali', run: () => daftar() }]);
-  const daftar = () => g.hud.ask('Developer', 'Lompat ke misi yang mana?', [
-    ...Object.entries(MISI).filter(([, m]) => m.bab).map(([id, m]) => ({ text: `Hari ${m.hari}: ${m.judul}`, run: () => isi(id) })), ...(g.ruang.aktif || !g.aman ? [] : [{ text: 'Kejadian malam', run: malam }]), batal]);
+  const daftar = () => g.hud.ask('Developer', 'Main misi yang mana? Mulai dari paling awal sampai selesai. Cerita yang tersimpan ikut berpindah.', [
+    ...misi((id) => mainkan(g, id)), { text: 'Lompat ke bagian tertentu', run: pilihBagian }, ...(g.ruang.aktif || !g.aman ? [] : [{ text: 'Kejadian malam', run: malam }]), batal]);
   addEventListener('keydown', (e) => {
     if (e.code === 'KeyJ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && g.bolehLompat) return daftar();
     if (e.code !== 'KeyN' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !g.hud.started || g.dijeda || g.cermin) return;
