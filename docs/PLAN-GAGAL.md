@@ -24,7 +24,7 @@ Ini mengubah aturan lama "tidak ada gagal misi" di plan hari 5 sampai 8. Kalau d
 | Hari 1, antar garam ke Pak RT | Tidak bisa gagal, karena pemain baru belajar jalan | Tidak ada |
 | Hari 5, kejar Mas Yanto | Mas Yanto terlalu jauh (sudah ada, sekarang langsung diulang) | Tidak ada, jaraknya yang dihitung |
 | Hari 6, tagih Pak RT waktu sepi | Ketahuan orang lain | Tidak ada |
-| Hari 7, selamatkan jemuran | Terlalu banyak yang kotor atau basah | Sampai hujan turun |
+| Hari 7, selamatkan jemuran | Tidak bisa gagal, yang terlambat hanya basah atau kotor | Tidak ada, cuacanya yang memberi tahu |
 
 ## Side quest dan kerja kecil
 
