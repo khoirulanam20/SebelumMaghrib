@@ -19,7 +19,7 @@ const tepi = (s: 1 | -1) => (t: number): P3 => k3(SELIMUT.u + s * 0.13, KASUR_AT
 
 // ---------- warung ----------
 const W = TEMPAT.warung, dw = (u: number, v: number) => diTapak(W, u, v), w3 = (u: number, y: number, v: number): P3 => { const p = dw(u, v); return [p.x, y, p.z]; };
-const TULIS = dw(0.62, 0.45), MASUK = dw(1.45, 0.5), LUAR = dw(2, 2.7), MEJA = dw(0.86, 0.44), BELI = dw(0.7, 1.78), DATANG = dw(1.9, 5.6), PERGI = dw(-1.4, 7);
+const TULIS = dw(0.62, 0.45), MASUK = dw(1.45, 0.5), LUAR = dw(2, 2.7), MEJA = dw(0.86, 0.44), BELI = dw(0.7, 1.78), PERGI = dw(-1.4, 7);
 /** Buku utang di meja: tempatnya ditulisi, dan tempatnya diselipkan di bawah kaleng kerupuk. */
 export const BUKU = { tinggi: 1.122, lama: 1.1 };
 export const bukuDi = (t: number): { u: number; v: number } => { const e = halus(t / BUKU.lama); return { u: mix(0.66, -0.4, e), v: mix(0.95, 0.9, e) - Math.sin(e * Math.PI) * 0.06 }; };
@@ -88,44 +88,10 @@ export const ANTRE: Pembeli[] = [
 ];
 const B = 'Pembeli', dasar = { farel: { di: MEJA, hadap: BELI }, langsung: true, potong: true, tembus: true } satisfies Partial<Lakon>, diMeja = { [B]: { ...BELI, yaw: W.rot + Math.PI } };
 /** Dari pundak Farel ke pembeli, dari samping pembeli ke Farel, dan dari depan ke wajah Farel. */
-const kePembeli = (q: Pembeli, lama = 4): Kamera => (q.anak ? { dari: w3(3.05, 1.6, 1.5), ke: w3(2.9, 1.55, 1.45), lihat: w3(0.8, 1.08, 1.2), fov: 46, lama } : { dari: w3(0.18, 1.8, -0.4), ke: w3(0.22, 1.77, -0.28), lihat: B, naik: -0.12, fov: 44, fovKe: 41, lama }), keFarel: Kamera = { dari: w3(2.1, 1.5, 1.2), ke: w3(2.02, 1.48, 1.15), lihat: w3(0.8, 1.3, 0.5), fov: 44, lama: 5 }, wajah: Kamera = { dari: w3(0.12, 1.66, 1.38), ke: w3(0.18, 1.64, 1.3), lihat: 'Farel', naik: -0.12, fov: 44, lama: 5 };
+const kePembeli = (q: Pembeli, lama = 4): Kamera => (q.anak ? { dari: w3(3.05, 1.6, 1.5), ke: w3(2.9, 1.55, 1.45), lihat: w3(0.8, 1.08, 1.2), fov: 46, lama } : { dari: w3(0.18, 1.8, -0.4), ke: w3(0.22, 1.77, -0.28), lihat: B, naik: -0.12, fov: 44, fovKe: 41, lama });
 /** Barang berpindah tangan di atas meja, mulai detik `t`. */
 const serahkan = (dari: string, ke: string, apa: Bawaan, t: number, kiri = false): Isyarat[] => [{ t, siapa: dari, klip: 'beri' }, { t: t + 0.3, siapa: ke, klip: 'terima', sambut: { dari, sisi: kiri ? 'L' : 'R' } }, { t: t + 0.75, siapa: ke, ...(kiri ? { bawaKiri: apa } : { bawa: apa }) }, { t: t + 0.76, siapa: dari, bawa: null }, { t: t + 1.05, siapa: [dari, ke], klip: null }];
-const tatap: Isyarat[] = [{ siapa: 'Farel', lihat: B }, { siapa: B, lihat: 'Farel' }];
 
-/** Pembeli datang (atau, kalau `lagi`, mengulang) dan Farel memilih barangnya. Jawabannya nomor barang. */
-export function mintaBarang(q: Pembeli, lagi = false): Lakon {
-  const tanya: Babak = { pilih: true, kamera: keFarel, isyarat: [{ siapa: 'Farel', klip: null, mood: 'biasa', lihat: B }], tunggu: [{ siapa: B, klip: 'tunjuk' }, { siapa: 'Farel', klip: 'garuk' }] };
-  const cabang: Record<string, Babak[]> = Object.fromEntries(q.barang.map(([, apa, rak], i): [string, Babak[]] => {
-    const benar = i === q.benar, r = dw(rak, -1.35), ambil: Babak = { lama: 2.9, kamera: { dari: w3(2.3, 1.65, 1.15), ke: w3(2.2, 1.6, 1.0), lihat: w3(0.6, 1.05, -0.5), fov: 48, lama: 3 },
-      isyarat: [{ siapa: 'Farel', klip: null, lihat: null, hadap: r, ke: r, laju: 2.3 }, { t: 1.05, siapa: 'Farel', hadap: dw(rak, -2.4), klip: 'beri' }, { t: 1.4, siapa: 'Farel', bawa: apa, klip: null, bunyi: 'tabur' }, { t: 1.6, siapa: 'Farel', hadap: MEJA, ke: MEJA, laju: 2.3 }, { t: 2.55, siapa: 'Farel', hadap: BELI, lihat: B }] };
-    const beri: Babak = q.kembali ? { lama: 1.5, kamera: kePembeli(q), isyarat: serahkan('Farel', B, apa, 0) } : { siapa: 'Farel', teks: q.hitung, jeda: 0.2, kamera: wajah, isyarat: [{ siapa: 'Farel', mood: 'senang' }, ...serahkan('Farel', B, apa, 0.3)] };
-    return [`b${i}`, [ambil, benar ? beri : { siapa: B, teks: q.salah, jeda: 0.2, kamera: kePembeli(q), isyarat: [{ siapa: 'Farel', klip: 'beri', bunyi: 'fail' }, { siapa: B, klip: 'geleng' }, { t: 0.8, siapa: 'Farel', mood: 'malu' }] }]];
-  }));
-  if (lagi) return { ...dasar, lanjutan: true, pemeran: diMeja, awal: [...tatap, { siapa: 'Farel', bawaKiri: q.lembar }], babak: [tanya], cabang };
-  return {
-    ...dasar, lanjutan: q !== ANTRE[0], pemeran: {}, tamu: { [B]: { look: q.look, di: DATANG, yaw: W.rot + Math.PI } }, awal: [...tatap, { siapa: B, bawa: q.lembar, mood: 'senang' }],
-    babak: [
-      { lama: 2.7, kamera: { dari: w3(0.12, 1.9, -0.7), ke: w3(0.16, 1.85, -0.5), lihat: B, naik: -0.2, fov: 46, lama: 2.8 }, isyarat: [{ siapa: B, ke: BELI, laju: 1.6 }] },
-      { siapa: B, teks: q.minta, jeda: 0.2, lama: 2.4, kamera: kePembeli(q), isyarat: [{ siapa: B, hadap: MEJA }, ...serahkan(B, 'Farel', q.lembar, 1.1, true)] },
-      tanya,
-    ], cabang,
-  };
-}
-/** Farel menghitung kembaliannya. Jawabannya nomor pilihan. */
-export function kembalian(q: Pembeli, lagi = false): Lakon {
-  const barang = q.barang[q.benar][1], tepat = q.uang - q.harga;
-  return {
-    ...dasar, lanjutan: true, pemeran: diMeja, awal: [...tatap, { siapa: 'Farel', bawa: q.lembar }, { siapa: B, bawaKiri: barang, mood: 'senang' }],
-    babak: [...(lagi ? [] : [{ siapa: 'Farel', teks: q.hitung, jeda: 0, kamera: wajah, isyarat: [{ siapa: 'Farel', klip: 'amati', lihat: null }] } satisfies Babak]),
-      { pilih: true, kamera: { ...wajah, dari: w3(0.18, 1.64, 1.3), ke: w3(0.24, 1.62, 1.22) }, isyarat: [{ siapa: 'Farel', klip: 'amati' }], tunggu: [{ siapa: 'Farel', klip: 'garuk', bawa: null }] }],
-    cabang: Object.fromEntries(q.kembali!.map((k, i): [string, Babak[]] => [`k${i}`, k === tepat ? [
-      { lama: 1.4, kamera: keFarel, isyarat: [{ siapa: 'Farel', bawa: 'uang', lihat: B, bunyi: 'coin' }, ...serahkan('Farel', B, 'uang', 0.1)] },
-      { siapa: B, teks: q.pas!, jeda: 0.1, kamera: kePembeli(q), isyarat: [{ siapa: B, klip: 'bicaraA', mood: 'senang', bawa: null }, { t: 0.6, siapa: 'Farel', mood: 'senang' }] },
-      { lama: 1.9, kamera: { dari: w3(0.3, 1.68, -0.75), ke: w3(0.28, 1.72, -0.9), lihat: w3(0.6, 1.1, 2.6), fov: 46, lama: 2 }, isyarat: [{ siapa: B, klip: null, lihat: null, ke: PERGI, laju: 1.7 }, { t: 0.4, siapa: 'Farel', klip: 'lambai' }] },
-    ] : [{ siapa: B, teks: k > tepat ? q.banyak! : q.kurang!, jeda: 0.2, kamera: kePembeli(q), isyarat: [{ siapa: 'Farel', klip: 'beri', bawa: 'uang', lihat: B, bunyi: 'fail' }, { siapa: B, klip: 'geleng' }, { t: 0.9, siapa: 'Farel', mood: 'malu', klip: null }] }]])),
-  };
-}
 /** Ibu pembeli sudah berbalik, dan uangnya kelebihan lima ratus. */
 export function kelebihan(q: Pembeli): Lakon {
   return {
@@ -149,5 +115,5 @@ export function kelebihan(q: Pembeli): Lakon {
     },
   };
 }
-/** Semua adegan pembeli, untuk alat pemeriksa. */
-export const SEMUA_PEMBELI = (): [string, Lakon][] => ANTRE.flatMap((q, i) => [[`pembeli ${i + 1}`, mintaBarang(q)], ...(q.kembali ? [[`kembalian ${i + 1}`, kembalian(q)]] : [['kelebihan', kelebihan(q)]])] as [string, Lakon][]);
+/** Semua adegan pembeli, untuk alat pemeriksa. Yang lain dimainkan sendiri di kegiatan/jagaWarung.ts. */
+export const SEMUA_PEMBELI = (): [string, Lakon][] => [['kelebihan', kelebihan(ANTRE[2])]];

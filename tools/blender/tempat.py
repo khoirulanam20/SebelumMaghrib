@@ -289,24 +289,29 @@ def warung(r):
     for i in range(12):
         r.kotak((-2.45 + i * .309, .62, D + .04), (.295, .84, .03), 'kayu', acak.uniform(1.1, 1.3))
     r.kotak((-.75, 1.08, D - .05), (3.8, .07, .55), 'kayu', 1.05)
-    for i, (c, t) in enumerate((('#d9a45c', '#d8463c'), ('#e9c46a', '#d8463c'), ('#c98548', '#d8463c'), ('#e8d3a0', '#3f86c9'), ('#d58f6a', '#3f86c9'), ('#8a5a35', '#e3b13e'))):
+    # dari dekat, dagangannya dirakit di game (src/world/isiWarung.ts) supaya bisa berkurang. Yang di sini hanya untuk jarak jauh
+    for i, (c, t) in enumerate((('#d9a45c', '#d8463c'), ('#e9c46a', '#d8463c'), ('#c98548', '#d8463c'), ('#e8d3a0', '#3f86c9'), ('#d58f6a', '#3f86c9'), ('#8a5a35', '#e3b13e')) if r.jauh else ()):
         toples(r, -2.35 + i * .29, 1.115, D + .04, c, t)
     # kaleng kerupuk biru
     r.kotak((-.4, 1.33, D), (.34, .44, .32), 'polos', '#3f78b8')
     r.lempeng((-.52, 1.2, D + .165), (-.28, 1.2, D + .165), (-.28, 1.42, D + .165), (-.52, 1.42, D + .165), 1, 1, 'polos', NOL, '#f0d9a4', False)
-    r.kotak((.3, 1.2, D), (.5, .16, .34), 'kayu', 1.1)
-    for i in range(6):
+    if r.jauh:
+        r.kotak((.3, 1.2, D), (.5, .16, .34), 'kayu', 1.1)
+    for i in range(6 if r.jauh else 0):
         r.kotak((.12 + i * .075, 1.3, D + .02), (.06, .06, .28), 'polos', JAJAN[(i * 3) % 8])
     # renceng
     r.balok((-2.6, 2.52, D - .02), (2.6, 2.52, D - .02), .04, .04, 'kayu', .8)
     for i in range(15):
         if 5 < i < 8:
             continue
-        renceng(r, -2.5 + i * .165 + (1.35 if i > 7 else 0), 2.5, D + .02, 4 + (i * 7) % 3, JAJAN[(i * 5) % 8])
+        if r.jauh:
+            renceng(r, -2.5 + i * .165 + (1.35 if i > 7 else 0), 2.5, D + .02, 4 + (i * 7) % 3, JAJAN[(i * 5) % 8])
+        else:
+            acak.uniform(size=2 * (4 + (i * 7) % 3))  # urutan angka acaknya tetap, jadi bangunan lain tidak ikut berubah
     # rak dalam
     for y in (.75, 1.25, 1.75, 2.25):
         r.kotak((0, y, B + .3), (5.1, .05, .42), 'kayu', .85)
-        for i in range(21):
+        for i in range(21 if r.jauh else 0):
             h = .16 + (i * 7 % 4) * .06
             r.kotak((-2.4 + i * .24, y + .03 + h / 2, B + .33), (.19, h, .24), 'polos', W(JAJAN[(i * 3 + int(y * 4)) % 8]) * .85)
     cahaya(r, (0, 1.6, B + .56), 5.2, 2.2, '#8a5c26')

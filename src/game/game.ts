@@ -37,6 +37,9 @@ import { Suara } from './suara';
 import { type GameState, MENIT_PER_DETIK, PRICE, SEBUNGKUS, TARUHAN, rupiah } from './state';
 import { Ajar } from './ajar';
 import { BukaTas } from './bukaTas';
+import { BeliWarung } from './beliWarung';
+import { IsiWarung } from '../world/isiWarung';
+import { UPAH_JAGA, bisaJaga, stok, total, type Keranjang, type NamaBarang } from './warungAturan';
 import { Pegangan } from './pegangan';
 import { SENTER_HARI, SENTER_JAM, adaMainan, alasan, punya, type Pegang } from './roda';
 import { LayarRoda } from '../ui/roda';
@@ -122,7 +125,7 @@ export class Game implements Tuan {
   private cari: { t: number; panggil: number; ujung: P2 | null; rute: P2[]; lagi: number; jauh: number } | null = null;
   /** Orang yang sedang diikuti Farel. */
   private pandu: Pemandu | null = null;
-  private senter: Senter; private toples: Toples; private buku: BukuUtang; private kamar: Kamar | null = null; private meja: MejaMakan | null = null; private letih!: Letih; private angkot: AngkotPembuka | null = null; private titipan: Titipan[] = []; private bulu!: BuluNempel; private sapaan!: Sapaan; private mangkal = motorParkir(0x2b7a5c); private pemancing!: PemancingRizky; private keseharian!: Keseharian; private tetangga!: Tetangga; private reaksi!: ReaksiWarga; private ojek?: OjekKeliling; private tanggapan!: Tanggapan; private rumahHidup!: RumahHidup; private warungTutup = false; /** Yang menggiring bola selama adegan. */ private penggiring: string | null = null; private lawan: string | null = null; private nanti: { t: number; fn: () => void }[] = [];
+  private senter: Senter; private isiWarung: IsiWarung; private toples: Toples; private buku: BukuUtang; private kamar: Kamar | null = null; private meja: MejaMakan | null = null; private letih!: Letih; private angkot: AngkotPembuka | null = null; private titipan: Titipan[] = []; private bulu!: BuluNempel; private sapaan!: Sapaan; private mangkal = motorParkir(0x2b7a5c); private pemancing!: PemancingRizky; private keseharian!: Keseharian; private tetangga!: Tetangga; private reaksi!: ReaksiWarga; private ojek?: OjekKeliling; private tanggapan!: Tanggapan; private rumahHidup!: RumahHidup; private warungTutup = false; /** Yang menggiring bola selama adegan. */ private penggiring: string | null = null; private lawan: string | null = null; private nanti: { t: number; fn: () => void }[] = [];
   private penanda: P2 | null = null; private menu: Menu; private sentuh: Sentuh; private kaleng: Kaleng | null = null; private lama = 0; private sejakSimpan = 0; private tanda = ''; private gagal = false;
   /** Ruang cermin. Selama ada, ruang ini yang digambar dan dunia berhenti. */
   cermin: Panggung | null = null;
@@ -139,7 +142,7 @@ export class Game implements Tuan {
     this.ball = new Ball(this.scene, () => this.goal()); this.ball.hadang = () => this.dekatBola(); this.ball.sesudah = () => this.ajar.pakai(TENDANG);
     this.hud = new Hud(); suaraDialog.lapor = (t) => this.hud.toast(t, 6); this.sentuh = new Sentuh(this.input, this.hud, (tegak) => jedaDunia(tegak || this.dijeda)); this.hud.lepasMouse = () => this.input.lepas(); this.hud.isi = (t) => sebut(t, this.s.aku);
     const cone = part(this.marker, new THREE.ConeGeometry(0.28, 0.5, 4), 0xf7c93e, 0, 0, 0); cone.rotation.x = Math.PI; cone.castShadow = false; this.scene.add(this.marker);
-    this.senter = new Senter(this.scene); this.toples = new Toples(this.scene); this.buku = new BukuUtang(this.scene);
+    this.senter = new Senter(this.scene); this.toples = new Toples(this.scene); this.isiWarung = new IsiWarung(this.scene); this.buku = new BukuUtang(this.scene);
     this.mainan = new Mainan(this.scene, this.player, (t, detik) => this.hud.toast(t, detik));
     this.sutradara = new Sutradara({ scene: this.scene, camera: this.camera, hud: this.hud, input: this.input, farel: this.player, orang: (n) => this.tokoh[n], tamu: (n, look, di, yaw) => this.tamu(n, look, di, yaw), acara: (n, langsung) => this.acara(n, langsung) });
     this.bulu = new BuluNempel(this.scene); this.ajar = new Ajar({ s: () => this.s, hud: this.hud, input: this.input, player: this.player }); this.sapaan = new Sapaan({ farel: this.player, hud: this.hud, nama: (siapa, n) => sebutan(this.s, siapa === 'Warga' ? this.kunciWarga(n as Npc) : siapa) }); this.scene.add(this.mangkal.g); this.pemancing = new PemancingRizky(this.scene, () => this.tokoh.Rizky);
@@ -399,10 +402,14 @@ export class Game implements Tuan {
     if (p.riding) { if (p.speed > 0.6) return this.hud.toast('Berhenti dulu', 2); } // di atas sepeda yang berhenti hanya isinya yang tampil
     else if (p.pos.y < walkHeight(x, z) - 0.05 || p.pos.y > walkHeight(x, z) + 0.12 || terrainHeight(x, z) < RIVER_WATER) return this.hud.toast(p.pos.y > walkHeight(x, z) + 0.12 ? 'Mendarat dulu' : 'Keluar dari air dulu');
     const kali = riverX(z) - x, tepi = Math.sign(kali) * 2.2, air = !this.ruang.aktif && terrainHeight(x + tepi, z) < RIVER_WATER - 0.05 ? { x: tepi, z: 0 } : null;
-    this.batalRoda(); this.pegangan.sembunyi(); this.ajar.bisa('tas'); this.hud.prompt(null); this.kunciLagi ||= this.input.terkunci; this.input.lepas(); this.input.aktif = false; jedaDunia(true); p.speed = 0; p.char.sambungkan = true;
+    this.ajar.bisa('tas'); this.berhenti();
     this.tas = new BukaTas({ scene: this.scene, camera: this.camera, s: this.s, player: p, jajan: this.jajan, air, periksa: () => this.periksa() });
   }
-  private tas: BukaTas | null = null;
+  /** Dunia berhenti untuk layar yang memakai badan Farel dan kameranya. */
+  private berhenti() {
+    const p = this.player; this.batalRoda(); this.pegangan.sembunyi(); this.hud.prompt(null); this.kunciLagi ||= this.input.terkunci; this.input.lepas(); this.input.aktif = false; jedaDunia(true); p.speed = 0; p.char.sambungkan = true;
+  }
+  private tas: BukaTas | BeliWarung | null = null;
   /** Satu frame selama tasnya terbuka: hanya Farel dan kameranya yang bergerak. */
   private langkahTas(dt: number) {
     const p = this.player; p.terpaku = true; p.update(dt, null, this.input.yaw); if (this.tas!.update(dt)) { if (this.ruang.aktif) this.ruang.update(this.sky.malam, this.sky.cakrawala, p.pos, this.sky.sun.castShadow); return; }
@@ -414,7 +421,7 @@ export class Game implements Tuan {
   private tutupGiat() { this.giat?.k.tutup(); this.giat = null; this.camDist = Math.min(this.camDist, 3); }
   private get dunia(): Dunia {
     const { scene, camera, s, hud, input, player, ball, chickens } = this;
-    return { scene, camera, s, hud, input, player, ball, chickens, orang: (n) => (n === 'Anak bola' ? this.anakBola : n === 'Kiper kecil' ? this.kiperKecil : this.tokoh[n]), tamu: (n, look, di, yaw) => this.tamu(n, look, di, yaw), pamitkan: (n) => this.pamitkan(n), temanMancing: this.pemancing, titip: (t) => void this.titipan.push(t), lakon: (l, usai, opsi) => this.sutradara.mulai(l, usai, opsi), saksi: () => this.saksi(), luncur: () => this.sutradara.mulaiLuncur(), batal: () => this.tutupGiat() };
+    return { scene, camera, s, hud, input, player, ball, chickens, warung: this.isiWarung, orang: (n) => (n === 'Anak bola' ? this.anakBola : n === 'Kiper kecil' ? this.kiperKecil : /^Warga \d$/.test(n) ? this.npcs.filter((q) => q.sapa)[+n.slice(6)] : this.tokoh[n]), tamu: (n, look, di, yaw) => this.tamu(n, look, di, yaw), pamitkan: (n) => this.pamitkan(n), temanMancing: this.pemancing, titip: (t) => void this.titipan.push(t), lakon: (l, usai, opsi) => this.sutradara.mulai(l, usai, opsi), saksi: () => this.saksi(), luncur: () => this.sutradara.mulaiLuncur(), batal: () => this.tutupGiat() };
   }
   private tamu(nama: string, look: Look, di: P2, yaw: number) { this.pamitkan(nama); const n = this.npc(look, di, yaw); n.c.root.rotation.y = yaw; return (this.tokoh[nama] = n); }
   private pamitkan(nama: string) { const n = this.tokoh[nama]; if (!n) return; n.c.root.removeFromParent(); this.npcs = this.npcs.filter((q) => q !== n); delete this.tokoh[nama]; }
@@ -479,13 +486,12 @@ export class Game implements Tuan {
   }
   private get warungBuka() { const n = this.tokoh.Mbah; const q = n.rantau ?? n; return !n.pergi && q.z === LETAK.warung.z && q.x === LETAK.warung.x; }
   private warung() {
-    const s = this.s, h = this.hud;
-    h.ask('Mbah', 'Mau jajan apa, Le?', [
-      { text: `Es lilin, lari lebih cepat (${rupiah(PRICE.esLilin)})`, run: () => (this.jajan.sedangMakan ? h.toast('Habiskan dulu yang di tangan') : s.money < PRICE.esLilin ? this.pay(PRICE.esLilin, () => {}) : this.sapaan.mulai({ Mbah: this.tokoh.Mbah }, [{ siapa: 'Farel', teks: 'Es lilinnya satu, Mbah!', mood: 'senang' }, { siapa: 'Mbah', teks: 'Nih, yang paling dingin. Makannya sambil duduk, ya.', mood: 'senang', saat: () => this.pay(PRICE.esLilin, () => this.jajan.makan('esLilin')) }, { siapa: 'Farel', klip: 'angguk', mood: 'senang' }, { siapa: 'Mbah', saat: () => this.kembalian() }], true, true)) },
-      ...('temanPertama' in s.tamat ? [{ text: `Kelereng ${SEBUNGKUS} butir (${rupiah(PRICE.kelereng)})`, run: () => this.beliKelereng('Mbah', 'Beli kelereng lima, Mbah!', 'Nih, lima butir. Jangan sampai hilang, ya, Le.') }] : []),
-      ...('pagiMbah' in s.tamat ? [{ text: `Jagung segenggam (${rupiah(PRICE.jagung)})`, run: () => { if (!muat(s, 'jagung')) return h.toast('Tasmu penuh. Keluarkan sesuatu dulu.', 3); this.pay(PRICE.jagung, () => { s.jagung++; h.toast(`Jagungmu ${s.jagung} genggam`); }); } }] : []),
-      { text: 'Lihat-lihat aja' },
-    ]);
+    if (!bisaJaga(this.s)) return this.belanja();
+    this.hud.ask('Mbah', 'Mau jajan apa, Le?', [{ text: 'Beli jajan', run: () => this.nanti.push({ t: 0, fn: () => this.belanja() }) }, { text: `Bantu jaga warung (upah ${rupiah(UPAH_JAGA)})`, run: () => this.nanti.push({ t: 0, fn: () => this.mulaiGiat('', 'jagaRutin') }) }, { text: 'Lihat-lihat aja' }]);
+  }
+  private belanja() {
+    const s = this.s; if (this.tas || this.giat || !this.warungBuka) return; this.sapaan.tutup(); this.mainan.berhenti(); this.berhenti();
+    this.tas = new BeliWarung({ scene: this.scene, camera: this.camera, s, player: this.player, isi: this.isiWarung, mbah: this.tokoh.Mbah, makan: this.jajan.sedangMakan, orang: this.npcs, usai: (k: Keranjang) => { if (k.esLilin) this.jajan.makan('esLilin'); this.periksa(); if (total(k) >= PRICE.esLilin) this.kembalian(); } });
   }
   /** Sekali sehari Mbah salah menghitung kembalian. */
   private kembalian() {
@@ -876,8 +882,9 @@ export class Game implements Tuan {
     this.laluLintas(dt);
     if (!p.kendali && !this.sutradara.tembus && (!this.giat || this.giat.k.bebas)) resolveCircle(p.pos, 0.3, Infinity); // bangku diurus player.ts
     const mainBola = this.hud.started && !this.sutradara.aktif && !this.hud.blocking && !this.hud.busyFade && (!this.giat || !!this.giat.k.bebas); if (this.sutradara.aktif || this.hud.busyFade) this.ball.sandalBalik(); this.ball.update(dt, p, mainBola, this.input); this.pelempar.update(dt, p.pos, mainBola && (!this.giat || !!this.giat.k.bola) && !this.pandu); this.crabs.update(dt, p); this.fishes.update(dt, this.t, p); this.chickens.update(dt, p, this.t, this.s.hour); this.cats.update(dt, p, this.t); this.world.update(dt, this.camera.position);
-    this.pemancing.update(dt, this.sutradara.aktif); this.keseharian.update(dt); this.reaksi.update(dt); this.tetangga.update(dt); this.aturWarung(); this.updateNpcs(dt); this.ojek?.update(dt); this.rumahHidup.update(dt, this.sky.malam, this.camera.position);
+    this.pemancing.update(dt, this.sutradara.aktif); this.keseharian.update(dt); this.reaksi.update(dt); this.tetangga.update(dt); this.aturWarung(); this.updateNpcs(dt); this.ojek?.update(dt); this.rumahHidup.update(dt, this.sky.malam, this.camera.position); this.isiWarung.update(dt, this.camera.position, this.sisaBarang);
   }
+  private sisaBarang = (n: NamaBarang) => stok(this.s, n);
 
   private wargaLangsung() { this.tetangga.langsung(); this.aturWarung(true); }
   /** Warung buka sejak ada yang menjaga, dan tutup setelah jamnya habis dan penjaganya pergi. */

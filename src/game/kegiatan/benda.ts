@@ -35,7 +35,7 @@ export const LEHER_GARAM = 0.105;
 export function garam() {
   return rakit([[new THREE.SphereGeometry(0.056, 14, 10).scale(1, 0.95, 0.8).translate(0, 0.012, 0), 0xf6f5f0], [silinder(0.01, 0.024, 0.03, 0, 0.076, 0, 8), 0xe6eaec], [silinder(0.012, 0.01, 0.05, 0, 0.11, 0, 8), 0xe6eaec], [silinder(0.036, 0.012, 0.03, 0, 0.15, 0, 8), 0xf0f3f4], [silinder(0.015, 0.015, 0.01, 0, 0.068, 0, 8), 0xc8322a]]);
 }
-const lembar = (w: number, x = 0, y = 0, a = 0): [THREE.BufferGeometry, number][] => [[kotak(0.115, 0.056, 0.0016, 0, 0.034).rotateZ(a).translate(x, y, 0), w], [kotak(0.095, 0.038, 0.0022, 0, 0.034).rotateZ(a).translate(x, y, 0), 0xe9e4cf], [silinder(0.013, 0.013, 0.0026, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0, 0.034, 0).rotateZ(a).translate(x, y, 0), w]];
+export const lembar = (w: number, x = 0, y = 0, a = 0): [THREE.BufferGeometry, number][] => [[kotak(0.115, 0.056, 0.0016, 0, 0.034).rotateZ(a).translate(x, y, 0), w], [kotak(0.095, 0.038, 0.0022, 0, 0.034).rotateZ(a).translate(x, y, 0), 0xe9e4cf], [silinder(0.013, 0.013, 0.0026, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0, 0.034, 0).rotateZ(a).translate(x, y, 0), w]];
 const bungkus = (w: number, h: number, d: number, warna: number, pita: number): [THREE.BufferGeometry, number][] => [[kotak(w, h, d), warna], [kotak(w * 1.01, h * 0.34, d * 1.04, 0, h * 0.12), pita]];
 /** Barang dagangan di warung Mbah, uang, dan alat tulisnya. Semuanya dipegang di titik nol. */
 export const DAGANGAN = {

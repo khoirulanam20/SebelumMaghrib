@@ -5,6 +5,7 @@ import type { Look } from '../../actors/character';
 import type { Player } from '../../actors/player';
 import type { Villager } from '../../actors/villager';
 import type { Dudukan } from '../../actors/rig';
+import type { IsiWarung } from '../../world/isiWarung';
 import type { P2 } from '../../world/layout';
 import type { Hud } from '../../ui/hud';
 import type { Chickens } from '../activities';
@@ -20,6 +21,7 @@ export interface Titipan { update(dt: number): boolean; buang(): void }
 /** Yang boleh dipakai sebuah kegiatan. */
 export interface Dunia {
   scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; hud: Hud; input: Input; player: Player; ball: Ball; chickens: Chickens;
+  /** Barang di rak dan meja warung Mbah. */ warung: IsiWarung;
   orang(nama: string): Orang | undefined;
   /** Tambah orang sementara, yang bisa disorot kamera saat berbicara. */
   tamu(nama: string, look: Look, di: P2, yaw: number): Orang;
