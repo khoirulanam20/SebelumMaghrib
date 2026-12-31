@@ -176,7 +176,7 @@ export class Motor extends Berat implements Tunggangan {
   readonly jenis = 'motor'; readonly gaya = { nama: 'motor bebek' };
   readonly fisik: Fisik = { depan: MOTOR.depan, belakang: MOTOR.belakang, sela: 0, laju: [10, 14.5], gas: [1.1, 3.4, 1], setir: 0.6, genggam: 9, geser: 1, miring: 1, badan: [[0.58, 0.28], [0, 0.36], [-0.6, 0.3]], kotak: [[0.3, -0.92, 0.9]], berat: true, berdiri: 0.42, zNaik: -0.06, turunSeketika: 0.8 };
   private k: Kendaraan | null = null; private diam: THREE.Mesh; private mesin = new Loop('motor'); private badan = new THREE.Group(); private y: number | null = null; private gas = 0; private setir = 0;
-  constructor(private warna: number) { super(); const g = kendaraanParkir('motor', warna); this.diam = new THREE.Mesh(g.geo, soft({ vertexColors: true, map: g.mat.map, shadowSide: THREE.FrontSide })); this.diam.castShadow = this.diam.receiveShadow = true; this.root.add(this.diam); }
+  constructor(private warna: number) { super(); this.diam = kendaraanParkir('motor', warna); this.root.add(this.diam); }
   get acuan() { return this.k?.badan ?? this.badan; }
   /** Setelah ditabrak motornya tergeletak: 0 = berdiri, 1 = rebah di sisi `rebahKe`. */
   private rebah = 0; private rebahV = 0; private rebahKe: 1 | -1 | 0 = 0; private sisiRebah: 1 | -1 = 1;

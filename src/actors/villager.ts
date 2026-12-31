@@ -180,14 +180,15 @@ export function dudukBangku(j: Sendi, t: number) {
 
 /** Warga kampung, anak maupun dewasa. Cara pakainya sama dengan `Kid`. */
 export class Villager extends Rig {
-  readonly mesh: THREE.SkinnedMesh; private lukis: ReturnType<typeof atlas>; private mood: Mood | null = null; private cell = new THREE.Vector2();
-  constructor(private look: Look) {
-    super(); this.lukis = atlas(look);
+  readonly mesh: THREE.SkinnedMesh; private lukis: ReturnType<typeof atlas>; private mood: Mood | null = null; private cell = new THREE.Vector2(); private susunan: ReturnType<typeof assemble>;
+  /** `kembar` = orang yang sama persis: bentuk, gambar, dan kedipannya dipakai bersama, dan tidak boleh dibuang selama masih ada kembarannya. */
+  constructor(private look: Look, kembar?: Villager) {
+    super(); this.lukis = kembar?.lukis ?? atlas(look); if (kembar) this.cell = kembar.cell;
     const adult = !!look.adult, src = load(), hips = src.hips[adult ? 'dewasa' : 'anak'].clone(true), any = src.meshes.get(adult ? 'dewasa_kaki' : 'kepala')!.skeleton;
     const bones = any.bones.map((b) => hips.getObjectByName(b.name) as THREE.Bone ?? (hips as THREE.Bone)), skeleton = new THREE.Skeleton(bones, any.boneInverses);
     for (const b of bones) b.name = b.name.replace('2', '');
-    const { g, full, low } = assemble(partsOf(look), skeleton, adult);
-    this.mesh = new THREE.SkinnedMesh(g, material(this.lukis.map, this.cell));
+    const { g, full, low } = (this.susunan = kembar?.susunan ?? assemble(partsOf(look), skeleton, adult));
+    this.mesh = new THREE.SkinnedMesh(g, kembar?.mesh.material ?? material(this.lukis.map, this.cell));
     this.mesh.onBeforeShadow = () => g.setDrawRange(full, low);
     this.mesh.onAfterShadow = this.mesh.onBeforeRender = () => (this.far ? g.setDrawRange(full, low) : g.setDrawRange(0, full));
     this.body.add(hips, this.mesh); this.root.updateMatrixWorld(true); this.mesh.bind(skeleton, new THREE.Matrix4());

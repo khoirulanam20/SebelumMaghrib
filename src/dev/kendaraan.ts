@@ -17,7 +17,7 @@ export function kendaraan(renderer: THREE.WebGLRenderer, q: URLSearchParams) {
     if (q.has('santai')) { // orang duduk di motor terparkir: mengangkang dan menyamping
       const m = motorParkir(0x2b7a5c), v = new Villager(WARGA.yanto); if (i % 2) { m.menyamping.add(v.root); v.santai(0.5); } else { m.g.add(v.root); v.dudukan = m.santai; v.update(0.5, 'duduk'); } m.g.position.x = (i - (jenis.length - 1) / 2) * 2.6; scene.add(m.g); return;
     }
-    if (q.has('parkir')) { const p = kendaraanParkir(k, warna[k]); g = new THREE.Mesh(p.geo, p.mat); g.castShadow = g.receiveShadow = true; }
+    if (q.has('parkir')) { g = kendaraanParkir(k, warna[k]); }
     else { const v = makeVehicle(k, warna[k], Number(q.get('ke') ?? 1)); g = v.g; jalan.push(v); }
     g.position.x = (i - (jenis.length - 1) / 2) * 2.6; scene.add(g);
   });
