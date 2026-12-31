@@ -56,6 +56,25 @@ Dilihat langsung di game dari sekitar 40 titik: kampung, pasar, sawah, kali, isi
 
 **Saran sebelum rilis:** A, B, C, dan D bersama H. Keempatnya terlihat hampir di setiap menit bermain dan ringan. E, F, dan G sesudah rilis, lalu I di akhir.
 
+## Rincian yang diusulkan untuk sesudah rilis (31 Desember 2026)
+
+**Status: menunggu persetujuan pemilik.** Ini rincian nomor A, B, C, D, E, dan F di atas. H (mobil dan motor) sudah selesai.
+
+| Paket | Isi | Irit | Rendah | Sedang | Tinggi |
+|---|---|---|---|---|---|
+| **1. Air** | Warna kali dan sawah mengikuti langit, riak, kilau matahari | Warna saja | Warna saja | Ditambah riak | Ditambah pantulan |
+| **2. Lampu malam** | Bohlam di lapak pasar, lampu halte, jendela balai menyala | Ada, tanpa cahaya ke tanah | Sama | Cahaya di tanah | Cahaya di tanah |
+| **3. Hewan kecil** | Kupu-kupu pagi, capung sore di sawah, burung di kabel, kunang-kunang malam | Tidak ada | 6 ekor | 12 ekor | 24 ekor |
+| **4. Debu dan cipratan** | Debu saat lari, rem sepeda, motor lewat, cipratan di air | Tidak ada | Sepeda saja | Semua | Semua |
+| **5. Rumah tidak kembar** | Tiga bentuk teras, tirai, kandang burung, barang sesuai penghuninya | Sama | Sama | Sama | Sama |
+| **6. Tanah tidak kosong** | Jejak roda, kerikil, daun kering, bungkus jajan | Jejak roda | Sebagian | Semua | Semua |
+
+**Urutannya:** 1 dan 2 dulu karena paling terlihat, lalu 3 dan 4, lalu 5 dan 6. Paket 1 dan 2 bisa dikerjakan bersamaan, begitu juga 3 dan 4.
+
+**Selesai kalau:** foto sebelum dan sesudah di tempat dan jam yang sama terlihat bedanya, dan kecepatan gambarnya di HP tidak turun lebih dari 5 persen di tiap tingkat grafis.
+
+**Yang perlu diputuskan:** urutannya sudah cocok, atau ada paket yang mau didahulukan?
+
 ## Urutan yang disarankan
 
 1. ✅ **Tangan dan benda** (1, 2, 3, 6). Paling sering disorot kamera, dan sekali dibuat berlaku untuk benda di hari 2 sampai 4.

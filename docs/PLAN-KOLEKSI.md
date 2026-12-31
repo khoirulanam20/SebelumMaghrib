@@ -110,3 +110,25 @@ Berburu dengan membunuh, buronan, perampokan, dan judi uang. Tidak cocok dengan 
 ## Keputusan pemilik (31 Desember 2026)
 
 - Halaman "Yang belum lengkap" di Buku Tulis dibuat sebelum rilis.
+- Koleksi dikerjakan sesudah rilis, dan plannya dibuat dulu.
+
+## Rincian tahap pertama: Tantangan Bocil dan koleksi di Buku Tulis
+
+**Status: menunggu persetujuan pemilik.** Dipilih duluan karena permainannya sudah ada, jadi tinggal dihitung, dicatat, dan diberi hadiah.
+
+| Jenjang | Jago Bidik (kelereng) | Raja Kali (mancing, yuyu) | Bintang Lapangan (bola) |
+|---|---|---|---|
+| 1 | Kena satu kelereng dari 2 m | Dapat 3 ikan | Cetak satu gol |
+| 2 | Kena tiga kali berturut-turut | Dapat 5 yuyu | Cetak gol dari luar kotak |
+| 3 | Menang lawan Rizky | Dapat 3 jenis ikan | Menang 2 lawan 2 |
+| 4 | Menang tanpa kehilangan kelereng | Dapat ikan besar tanpa senarnya merah | Tiga gol dalam satu pertandingan |
+| 5 | Menang lawan Nabila, yang paling jago | Semua jenis ikan dalam sehari | Menang tanpa kebobolan |
+| Hadiah | Kelereng jagoan | Topi pancing | Kaus tim |
+
+- **Letaknya:** satu halaman "Tantangan" di Buku Tulis, gaya coretan tangan, tanpa gulir. Hanya jenjang yang sedang dikejar yang tertulis lengkap.
+- **Tidak ada gagal dan tidak ada timer.** Kemajuannya tersimpan.
+- **Dimulai** sesudah kegiatannya dikenalkan di cerita, jadi tidak ada yang bocor lebih awal.
+- **Raja Jalanan** (sepeda) menyusul bersama balapan.
+- **Koleksi yang ikut tampil:** tazos dan ikan yang sudah ada. Kartu gambar, layangan nyangkut, dan harta pendaman menyusul di tahapnya.
+
+**Yang perlu diputuskan:** tiga tantangan ini dulu, atau mau kartu gambar yang didahulukan?

@@ -1,6 +1,6 @@
 # Rencana: misi bisa gagal, dan timer
 
-Status: **sebagian sudah jadi.** Layar gagal sudah ada dan dipakai di kejaran Mas Yanto (hari 5). Di sana belum ada "Nanti saja". Timer dan misi lain masih menunggu persetujuan pemilik.
+Status: **sebagian sudah jadi.** Layar gagal sudah ada dan dipakai di kejaran Mas Yanto (hari 5). Timer kirim barang juga sudah ada. Timer untuk misi lain masih menunggu persetujuan pemilik.
 
 Ide pemilik (31 Desember 2026): misi yang memang bisa gagal dibuat bisa gagal seperti di RDR 2, untuk main quest dan side quest yang sejenis. Contohnya mengantar sesuatu diberi timer.
 
@@ -37,7 +37,74 @@ Ini mengubah aturan lama "tidak ada gagal misi" di plan hari 5 sampai 8. Kalau d
 | Mancing Si Mbah | Tidak bisa gagal, ikannya bisa dicoba lagi | Tidak ada |
 | Mangga Pak RT dan Uji Nyali (sesudah rilis) | Ketahuan, atau lari pulang | Uji Nyali saja |
 
+## Analisa timer: semua misi satu per satu
+
+Diminta pemilik 31 Desember 2026. **Status: menunggu persetujuan,** kecuali kirim barang yang sudah jadi.
+
+**Patokannya tiga pertanyaan.** Timer dipasang hanya kalau ketiganya dijawab ya:
+
+1. Apakah ada orang yang menunggu, atau ada yang sebentar lagi rusak?
+2. Apakah pemain bisa berbuat sesuatu supaya lebih cepat?
+3. Apakah lebih seru kalau diburu? Mengobrol dan menjelajah justru rusak kalau diburu.
+
+### Main quest hari 1 sampai 7
+
+| Hari | Misi | Timer? | Alasannya |
+|---|---|---|---|
+| 1 | Antar garam ke Pak RT | Tidak | Pemain baru belajar jalan dan belum hafal kampung |
+| 1 | Main bola pertama | Tidak | Selesai karena gol, bukan waktu |
+| 2 | Kasih makan ayam, nyapu | Tidak | Kegiatan pagi yang santai |
+| 2 | Jaga warung | Tidak, cukup pembeli yang mulai gelisah | Angka waktu mengubah jaga warung jadi lomba |
+| 3 | Mancing pertama | Tidak | Lombanya dihitung dari ikan, bukan detik |
+| 3 | Main kelereng | Tidak | Bergiliran |
+| 4 | Markas | Tidak | Isinya memilih, jadi pemain perlu waktu berpikir |
+| 5 | Kejar Mas Yanto | Tidak | Jaraknya sudah jadi ukurannya |
+| 5 | Latihan sepeda | Tidak | Sedang belajar |
+| 6 | Cari tempat sepi bersama Pak RT | Tidak | Ketegangannya dari orang lewat |
+| 7 | Selamatkan jemuran | **Ya, tanpa angka** | Hujannya yang jadi timer: mendung, gerimis, lalu deras |
+
+### Main quest hari 8 sampai 14
+
+| Hari | Misi | Timer? | Alasannya |
+|---|---|---|---|
+| 8 | Tembak kaleng | Tidak | Dihitung dari jumlah giliran |
+| 9 | Pungut kelereng yang tercecer | Tidak | Suasananya sedih, jangan diburu |
+| 9 | Antar rantang ke Mbah Sarmi | Tidak | Kuahnya bisa tumpah. Timer akan menyuruh lari, bertentangan dengan mainnya |
+| 12 | Lomba bola atau perang lumpur | **Ya** | Pertandingan memang punya waktu. Sekitar 4 menit |
+| 13 | Berpamitan | Tidak, cukup sampai magrib | Harinya sendiri yang membatasi |
+| 14 | Kemasi koper, jalan ke halte | Tidak | Perpisahan tidak boleh gagal karena telat |
+
+### Side quest dan kerja kecil
+
+| Yang dikerjakan | Timer? | Alasannya |
+|---|---|---|
+| Kirim barang | **Ya, sudah jadi** | Sudah ditunggu penerimanya |
+| Angkat galon | Tidak | Ukurannya goyangan air |
+| Nyapu, isi bak, cuci motor, ayam hilang | Tidak | Pekerjaan santai |
+| 1. Undangan Kerja Bakti | **Ya, longgar** | Undangannya harus sampai sebelum acaranya mulai |
+| 2. Kurang Satu Pemain | **Ya** | Pertandingan bola |
+| 3. Masak-masakan | **Ya, hanya saat memasak** | Nasinya bisa gosong |
+| 4. Mancing Bareng Rizky | Tidak | Tegangannya ada di senar |
+| 5. Barang Hilang | Tidak | Mencari petunjuk perlu tenang |
+| 6. Biji Karet | Tidak | Menjelajah |
+| 7. Mobil Balap | Tidak, catat waktu terbaiknya saja | Lomba lawan catatan sendiri, tidak ada gagal |
+| 8. Mangga Pak RT | Tidak | Ukurannya ketahuan atau tidak |
+| 9. Uji Nyali | **Ya** | Senternya makin redup, jadi timernya terlihat dari cahayanya |
+| 10. Lampu Petromaks | **Ya, tanpa angka** | Lampunya meredup kalau lupa dipompa |
+
+**Kesimpulannya:** timer berangka hanya untuk kirim barang, undangan, dan pertandingan. Yang lain memakai tanda di dunianya, seperti hujan, senter, dan lampu.
+
+### Kirim barang, yang sudah jadi
+
+- Waktunya 50 detik ditambah jaraknya, dihitung dari orang yang berjalan membawa barang. Paling singkat sekitar satu menit.
+- Mulai saat barangnya diangkat, dan tetap jalan kalau barangnya ditaruh.
+- Habis waktu: layar gagal, lalu "Coba lagi, upahnya dipotong" atau "Nanti saja". Potongannya Rp100 tiap ulang, dan upahnya tidak pernah di bawah Rp100.
+
+## Keputusan pemilik (31 Desember 2026)
+
+- Kirim barang diberi timer. Kalau gagal boleh langsung coba lagi, upahnya dipotong.
+
 ## Yang perlu diputuskan
 
-1. Gagal di kerja kecil: boleh langsung coba lagi, atau besok lagi? Usulku langsung coba lagi, tetapi upahnya dipotong.
-2. Masuk sebelum rilis atau sesudahnya? Usulku sebelum rilis hanya layar gagal, kejaran hari 5, dan timer untuk kirim barang.
+1. Tabel analisa di atas sudah cocok?
+2. Untuk yang belum dibuat (hari 8 ke atas dan side quest nomor 1, 2, 3, 9, 10), timernya langsung dimasukkan saat misinya dikerjakan. Setuju?
