@@ -75,11 +75,13 @@ function melati(b: Builder) {
     // kanstin belang hitam putih di sisi tanpa selokan, terputus di mulut gang lain
     const n = Math.round((c - a) / 0.5), di = (i: number) => a + ((c - a) * i) / n, tengah = (i: number) => L.padaJalan(j, (di(i) + di(i + 1)) / 2, -h - 0.09);
     // di mulut gang ke jalan desa kanstinnya melengkung sendiri, jadi bukan persimpangan yang perlu tambalan tanah
-    const mulut = (s: number) => L.MULUT.some((m) => m.sudut.some((q) => q.o < 0 && (s - q.sa) * m.arah < -0.05));
-    const buka = Array.from({ length: n }, (_, i) => { const p = tengah(i); return !mulut(di(i)) && simpang(j, p.x, p.z); });
+    const sudut = L.MULUT.flatMap((m) => m.sudut.filter((q) => q.o < 0).map((q) => ({ sa: q.sa, arah: m.arah })));
+    /** Petak kanstin dipotong tepat di awal lengkungannya, jadi keduanya tidak bertumpuk dan tidak bercelah. */
+    const petak = (i: number): [number, number] => { let p = di(i), q = di(i + 1); for (const m of sudut) if (m.arah > 0) p = Math.max(p, m.sa); else q = Math.min(q, m.sa); return [p, q]; }, mulut = (i: number) => { const [p, q] = petak(i); return q - p < 0.06; };
+    const buka = Array.from({ length: n }, (_, i) => { const p = tengah(i); return !mulut(i) && simpang(j, p.x, p.z); });
     for (let i = 0; i < n; i++) {
-      const s0 = di(i), s1 = di(i + 1), p = tengah(i);
-      if (mulut(s0) || buka[i]) continue;
+      const [s0, s1] = petak(i), p = tengah(i);
+      if (mulut(i) || buka[i]) continue;
       // di mulut gang tanah kanstinnya membelok keluar dan merendah sampai rata dengan tanah
       const ujung = buka[i + 1] || buka[i + 2] ? di(buka[i + 1] ? i + 1 : i + 2) : buka[i - 1] || buka[i - 2] ? di(buka[i - 1] ? i : i - 1) : null;
       const profil = (s: number): Titik[] => { const e = ujung === null ? 0 : Math.max(0, 1 - Math.abs(ujung - s)), o = -h - 0.42 * e * e, y = 0.15 - 0.15 * Math.max(0, (e - 0.35) / 0.65) ** 1.6; return [[o - 0.175, -0.05], [o - 0.175, y], [o - 0.005, y], [o - 0.005, Math.min(0.03, y - 0.02)]]; };
