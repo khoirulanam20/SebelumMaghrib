@@ -6,7 +6,7 @@ import { Input } from '../core/input';
 import { Loop, jedaDunia, sfx, suaraDialog } from '../core/audio';
 import { buildWorld } from '../world/world';
 import { pointBlocked, resolveCircle } from '../world/collision';
-import { DESA, FISHING, MELATI, NAMA_RUANG, PLACES, TEMPAT, RIVER_WATER, diTapak, keTapak, padaJalan, riverX, walkHeight, terrainHeight, type NamaRuang, type P2 } from '../world/layout';
+import { DENAH_MBAH, DESA, FISHING, MELATI, NAMA_RUANG, PLACES, TEMPAT, RIVER_WATER, diTapak, keTapak, padaJalan, riverX, walkHeight, terrainHeight, type NamaRuang, type P2 } from '../world/layout';
 import { DENAH, KASUR, Ruang, titikRuang } from '../world/ruang';
 import { Player, wrap } from '../actors/player';
 import { part, type Look, type Pose } from '../actors/character';
@@ -702,6 +702,11 @@ export class Game implements Tuan {
       this.aturTokoh(true); this.wargaLangsung(); this.jajan.atur(true); this.periksa(); if (kini(this.s, 'tiba')?.isi.adegan === 'bangunPagi') this.ceritaJalan(); // selagi layarnya masih gelap
     }, 0.8);
   }
+  /** Duduk di bangku teras rumah Mbah sambil membawa bukunya: siangnya boleh dilewati. */
+  private get bisaTungguMbah() { const { x, z } = this.player.pos, q = DENAH_MBAH.bangku; return sedang(this.s, 'utangBuTejo', 'tungguMalam') && this.s.hour < 18 && !this.ruang.aktif && !this.hud.busyFade && Math.hypot(q.x - x, q.z - z) < 1.6; }
+  private tungguMbah() {
+    const s = this.s; this.hud.prompt(null); this.hud.fade('Menunggu Mbah pulang...', () => { lapar(s, 18 - s.hour); s.hour = 18; this.jamLalu = 18; this.suara.lupakanJam(); this.aturTokoh(true); this.wargaLangsung(); this.jajan.atur(true); this.aturLapak(true); this.periksa(); }, 2);
+  }
   /** Tidur di kasur. Kadang Mbah menyelimuti dulu. */
   private tidur() {
     const s = this.s, zzz = () => this.sleep('Zzz...'); if (!diselimuti(s.hour, s.day) || letakTokoh(s, 'Mbah') !== SEHARI_HARI.Mbah(s)) return zzz();
@@ -832,6 +837,7 @@ export class Game implements Tuan {
     if (free) { for (const q of this.nanti) q.t -= dt; const [siap] = this.nanti.filter((q) => q.t <= 0); if (siap) { this.nanti = this.nanti.filter((q) => q !== siap); siap.fn(); } }
     if (bebas) {
       s.hour += (dt * MENIT_PER_DETIK) / 60; if (lapar(s, (dt * MENIT_PER_DETIK) / 60) || (s.perut <= 0 && (this.kosongT += dt) > 45)) { this.kosongT = 0; sfx.perut(); }
+      if (s.hour >= 18 && this.jamLalu < 18 && s.misi.utangBuTejo) this.periksa(); // waktunya bukunya ditutup
       if (!p.aksi) { const k = lewatJam(s, this.jamLalu, this.diRumah).pop(); this.jamLalu = s.hour; if (k) this.alami(k); }
     }
     if (free && !this.giat && !this.cari && !p.aksi && !hud.blocking) this.ceritaJalan();
@@ -994,7 +1000,7 @@ export class Game implements Tuan {
     const latih = this.giat?.k.bola; if (latih) { this.ball.kendali(dt, input, hud, p, latih.boleh && this.bebasMain); return hud.prompt(this.bebasMain ? latih.label : null); }
     const aksi = this.giat?.k.tombol; if (aksi?.use) { this.ball.kendali(dt, input, hud, p, false); const label = this.bebasMain && !p.aksi ? aksi.label : null; hud.prompt(label); if (label && input.hit('interaksi')) aksi.use(); return; }
     if (!free || p.aksi || this.sapaan.berjual) { this.ball.kendali(dt, input, hud, p, false); const t = this.bebasMain ? this.giat?.k.tombol : null; return hud.prompt(t?.label ?? null, false, t?.redup); }
-    if (this.mainan.aktif) { hud.prompt(this.mainan.label); if (input.hit('interaksi')) this.mainan.tekan(); return; }
+    if (this.mainan.aktif) { const tunggu = this.mainan.label === 'Berdiri' && this.bisaTungguMbah; hud.prompt(tunggu ? 'Tunggu Mbah' : this.mainan.label); if (input.hit('interaksi')) tunggu ? this.tungguMbah() : this.mainan.tekan(); return; }
     let label: string | null = null, use: (() => void) | null = null, best = 1;
     if (!p.riding) this.naikSejak = this.t; const diam = p.riding && this.t - this.naikSejak > KENDARA; // tombolnya tetap berfungsi, tulisannya saja yang hilang
     if (p.riding) { label = `Turun dari ${p.bike.jenis}`; use = () => p.naikTurun(); best = 0.75; }
