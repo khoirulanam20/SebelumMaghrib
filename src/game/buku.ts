@@ -12,7 +12,7 @@ const BIASA: Record<Condong, string[]> = {
 export function kalimatMalam(s: GameState): string {
   const hariIni = (id: string) => s.tamat[id] === s.day, h = hasilMarkas(s);
   if (hariIni('markas')) return { ambil: 'Permennya manis. Aku habiskan cepat-cepat supaya nggak kepikiran.', bayar: 'Aku bayar, tapi aku bilang nyuri. Bohongnya jadi kebalik.', tolak: 'Kata Rangga aku tamu. Padahal tadi aku pengin banget megang radionya.' }[h ?? 'tolak'];
-  if (hariIni('utangPakRt')) return { tolak: 'Pak RT salaman sama aku kayak sama orang gede. Tanganku sampai hangat.', terima: 'Dua ribu itu banyak. Tapi waktu Mbah bilang "oh, ya sudah", rasanya jadi sedikit.', bongkar: 'Semua orang dengar. Aku kira bakal lega.' }[hasilPakRt(s) ?? 'tolak'];
+  if (hariIni('utangPakRt')) return { tolak: 'Pak RT salaman sama aku kayak sama orang gede. Tanganku sampai hangat.', terima: 'Dua ribu itu banyak. Tapi waktu Mbah bilang "oh, ya sudah", rasanya jadi sedikit.', bongkar: 'Semua orang dengar. Aku kira bakal lega. Ternyata itu uang belanja istrinya.' }[hasilPakRt(s) ?? 'tolak'];
   if (hariIni('utangYanto')) return { baik: 'Mas Yanto lari sampai ke jemuran. Aku capek ketawa, bukan capek ngejar.', malu: 'Uangnya langsung dikasih. Rangga ketawa. Mas Yanto nggak.' }[hasilYanto(s) ?? 'baik'];
   if (s.hariIni.includes('sembunyi')) return 'Senter Mbah lewat di depanku. Aku diam. Kenapa aku diam?';
   if (s.hariIni.includes('pulangTelat')) return s.terlambat > 1 ? 'Telat lagi. Nasinya diangetin lagi. Mbah nggak marah, itu yang bikin susah tidur.' : 'Mbah nyariin aku malam-malam. Kakinya pasti pegal.';

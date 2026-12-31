@@ -420,7 +420,7 @@ export class Game implements Tuan {
   /** Pasang atau lepas orang yang memandu jalan, mengikuti langkah misinya. */
   private aturPandu() {
     const k = this.hud.started && !this.sutradara.aktif ? kini(this.s, 'pandu') : null; if (this.pandu?.p === k?.isi) return;
-    this.lepasPandu(); const n = k && this.tokoh[k.isi.siapa]; if (n) this.pandu = new Pemandu(k.isi, n, { farel: this.player, hud: this.hud, sisih: (g, p, hx, hz, dt, sisa) => this.sisih(n, g, p, hx, hz, dt, sisa), raya: (kini, muka, sabar) => { const { traffic: t } = this; if (diJalanRaya(kini).di) { t.pejalan.push({ x: kini.x, z: kini.z }); return false; } if (!diJalanRaya(muka).di) return false; if (!sabar && !t.lengang(muka)) return true; t.pejalan.push(muka); return false; } });
+    this.lepasPandu(); const n = k && this.tokoh[k.isi.siapa]; if (n) this.pandu = new Pemandu(k.isi, n, { farel: this.player, hud: this.hud, sisih: (g, p, hx, hz, dt, sisa) => this.sisih(n, g, p, hx, hz, dt, sisa), raya: (kini, muka, sabar) => { const { traffic: t } = this; if (diJalanRaya(kini).di) { t.pejalan.push({ x: kini.x, z: kini.z }); return false; } if (!diJalanRaya(muka).di) return false; if (!sabar && !t.lengang(muka)) return true; t.pejalan.push(muka); return false; } }, k.isi.kataLain?.(this.s) ?? k.isi.kata);
   }
   /** Farel sudah jauh meninggalkan orang yang diikuti, yang tujuannya sudah jelas: tidak perlu ditunggu di sana. */
   /** Anak yang biasa main di lapangan, ikut main 2 lawan 2. */ private anakBola!: Npc; /** Penonton yang jadi kiper tim Farel. */ private kiperKecil!: Npc;

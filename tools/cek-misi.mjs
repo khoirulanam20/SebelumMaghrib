@@ -118,7 +118,7 @@ for (const [n, l] of [...Object.entries(M.LAKON), ...M.SEMUA_PEMBELI(), ...Objec
 uji('yang memandu jalan punya rute yang aman dan suara', () => {
   for (const { pandu: p } of semuaLangkah) if (p) {
     const r = M.lewatKering(M.cariRute(p.dari, p.ke), (q) => M.tertutup(q.x, q.z, 0.3)); assert.ok(r.length > 10); for (let i = 1; i < r.length; i++) assert.ok(!M.terpotong(r[i - 1], r[i]), `masuk selokan di ${r[i].x.toFixed(1)}, ${r[i].z.toFixed(1)}`); for (const q of r.slice(3, -3)) assert.ok(!M.tertutup(q.x, q.z), `rutenya menabrak di ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`);
-    for (const [, , t] of p.kata) assert.ok(t in berekaman || (!sudahRekam && BUKU_UTANG.some((q) => q.pandu === p)), `belum direkam: ${t}`);
+    for (const [, , t] of [...p.kata, ...(p.kataLain?.({ pilih: { 'utangYanto.pangkalan': 'malu' } }) ?? [])]) assert.ok(t in berekaman || (!sudahRekam && BUKU_UTANG.some((q) => q.pandu === p)), `belum direkam: ${t}`);
   }
 });
 

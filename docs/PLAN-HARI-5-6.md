@@ -300,7 +300,7 @@ Setiap kejadian harus terlihat urutannya. Tidak ada orang atau barang yang muncu
 | Siapa | Kalimat | Rekaman |
 |---|---|---|
 | Rangga | "Hari ini siapa lagi? Bacain, dong." | baru `rangga_06_03` |
-| Farel | "Nggak boleh. Kata Mbah jangan bikin orang malu." | baru `farel_06_21` |
+| Farel | "Nggak boleh. Kata Mbah jangan bikin orang malu." | baru `farel_06_21`. Kalau kemarin Mas Yanto dipermalukan: "Nggak boleh. Kemarin aja Mas Yanto jadi malu." (`farel_06_31`) |
 | Rangga | "Yang utang ya biar malu. Biar kapok." | baru `rangga_06_04` |
 
 Kalimat terakhir terasa biasa hari ini. Artinya baru berubah di hari 7, saat pemain tahu ibu Rangga ada di buku yang sama.
@@ -326,13 +326,15 @@ Isyarat menunggu sesudah 8 detik: Pak RT menggoyangkan uangnya sedikit dan mengu
 
 | Jawaban | Bidikan | Gerakan | Kalimat | Rekaman |
 |---|---|---|---|---|
-| **1. Tolak, ngobrol berdua** | Berdua, sejajar | Farel menutup buku dan mendorong uangnya kembali | **Farel:** "Maaf, Pak. Uangnya aku kembalikan. Kita ngobrol berdua aja, ya." | `farel_06_05` |
+| **1. Tolak uangnya** | Berdua, sejajar | Farel menutup buku dan mendorong uangnya kembali | **Farel:** "Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah." | `farel_06_30` |
+| | Dekat ke Pak RT | Ia memegang peci dan melihat ke arah warga | **Pak RT:** "Uangnya kepakai nutup iuran warga, Dek. Banyak yang belum bayar." | `pak_rt_06_07` |
 | | Dekat ke Pak RT | Ia melepas peci, menunduk, lalu menjabat tangan Farel seperti orang dewasa | **Pak RT:** "Kamu benar. Bapak yang salah. Bapak cicil mulai besok." | `pak_rt_06_03` |
 | **2. Terima uangnya** | Dekat ke saku Farel | Uang masuk ke saku. Farel tidak menatap Pak RT | **Farel:** "Ya udah... nanti aku bilang Bapak lagi pergi." | `farel_06_06` |
 | | Dari belakang Farel | Pak RT menepuk bahunya terlalu keras, lalu pergi | **Pak RT:** "Nah, anak pintar." | `pak_rt_06_04` |
 | **3. Bongkar di depan warga** | Kamera mundur cepat ke halaman | Farel berjalan ke depan balai dan mengangkat buku | **Farel:** "Pak RT utangnya sepuluh ribu!" | `farel_06_07` |
 | | Wajah Pak RT, warga di belakang | Ia berlari kecil dengan tangan terangkat. Warga berbisik | **Pak RT:** "Astaga! Jangan keras-keras!" | `pak_rt_06_05` |
-| | Pagar balai | Dafa bersorak, Rangga mengangguk kagum. Pak RT menyerahkan uang tanpa bicara, dan warga bubar | **Dafa:** "Wih, Pak RT aja dilawan!" | baru `dafa_06_01` |
+| | Halaman balai | Pak RT menyerahkan uangnya sambil menunduk | **Pak RT:** "Itu buat nutup iuran warga. Nih... uang belanja istri Bapak." | `pak_rt_06_08` |
+| | Pagar balai | Dafa bersorak, Rangga mengangguk kagum. warga bubar | **Dafa:** "Wih, Pak RT aja dilawan!" | baru `dafa_06_01` |
 
 #### N. Setoran kedua (sekitar 12 detik)
 
@@ -344,7 +346,8 @@ Isyarat menunggu sesudah 8 detik: Pak RT menggoyangkan uangnya sedikit dan mengu
 | | Mbah melihat ke jalan. Di kejauhan Pak RT lewat. Farel tidak tahu Mbah melihatnya | **Mbah:** "Pergi? Oh... ya sudah." | baru `mbah_06_20` |
 | **Membongkar** | Farel menaruh sepuluh ribu. Mbah tidak langsung mengambilnya | **Farel:** "Lunas, Mbah. Sepuluh ribu." | baru `farel_06_25` |
 | | Mbah merapikan uang pelan-pelan | **Mbah:** "Uangnya pas. Tapi Pak RT tadi lewat, nggak mau mampir." | baru `mbah_06_21` |
-| **Semua jalan** | Mbah menutup buku. Tangannya berhenti sebentar di sampulnya | **Mbah:** "Tinggal satu. Besok aja, Le." | baru `mbah_06_22` |
+| | Farel menggaruk kepala | **Farel:** "Itu... uang belanja istrinya, Mbah." | `farel_06_32` |
+| **Semua jalan** | Mbah menutup buku. Tangannya berhenti sebentar di sampulnya | **Mbah:** "Tinggal satu. Besok aja, Le." (`mbah_06_22`). Kalau menerima suap: "Berarti masih dua. Besok aja, Le." (`mbah_06_28`) | baru |
 
 ### Bagian yang dimainkan di hari 6: mencari waktu yang sepi
 

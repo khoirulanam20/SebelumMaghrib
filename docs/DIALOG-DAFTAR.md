@@ -133,6 +133,9 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_06_27` | [shouting] Mas Yanto! Utang di warung Mbah, empat ribu! | Mas Yanto lewat saat Farel naik sepeda |
 | `farel_06_28` | [shouting, out of breath] Cuma empat ribu, Mas! | Menagih kedua kali sambil mengejar |
 | `farel_06_29` | [shouting] Kata Mbah, hari ini! | Menagih ketiga kali sambil mengejar |
+| `farel_06_30` | Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah. | Pak RT, pilihan: tolak suap |
+| `farel_06_31` | [firm] Nggak boleh. Kemarin aja Mas Yanto jadi malu. | Rangga minta dibacakan, kemarin Mas Yanto dipermalukan |
+| `farel_06_32` | [quietly] Itu... uang belanja istrinya, Mbah. | Melapor, membongkar Pak RT |
 
 ### Misi 7: Rahasia Rangga
 
@@ -302,6 +305,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_06_21` | [sad] Uangnya pas. Tapi Pak RT tadi lewat, nggak mau mampir. | Pak RT dibongkar di depan warga |
 | `mbah_06_22` | [softly] Tinggal satu. Besok aja, Le. | Menutup hari kedua menagih |
 | `mbah_06_27` | [casual] Mbah duluan. Nanti ambil bukunya di warung, ya. | Kabar pagi |
+| `mbah_06_28` | [softly] Berarti masih dua. Besok aja, Le. | Menutup hari kedua, Pak RT belum membayar |
 
 ### Misi 7: Rahasia Rangga
 
@@ -867,6 +871,8 @@ Indonesian man, about 55 years old, deep authoritative voice, formal and slightl
 | `pak_rt_06_04` | [relieved] Nah, anak pintar. | Farel menerima suap |
 | `pak_rt_06_05` | [shocked] Astaga! Jangan keras-keras! | Farel membongkar utangnya |
 | `pak_rt_06_06` | [flustered] Nanti dulu, Dek. Bapak lagi ada urusan. | Menghindar di balai desa |
+| `pak_rt_06_07` | [ashamed] Uangnya kepakai nutup iuran warga, Dek. Banyak yang belum bayar. | Farel menolak suap |
+| `pak_rt_06_08` | [ashamed, defeated] Itu buat nutup iuran warga. Nih... uang belanja istri Bapak. | Farel membongkar utangnya |
 
 ### Misi 9: Siapa yang Merusak?
 

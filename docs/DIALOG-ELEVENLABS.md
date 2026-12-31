@@ -1627,3 +1627,33 @@ Ini, Mbah. Empat ribu.
 
 Dicari Mbahmu, tuh, di warung.
 ```
+
+## Farel: tambahan cerita Pak RT
+
+**Teks:**
+
+```text
+Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah.
+
+[firm] Nggak boleh. Kemarin aja Mas Yanto jadi malu.
+
+[quietly] Itu... uang belanja istrinya, Mbah.
+```
+
+## Pak RT: tambahan cerita Pak RT
+
+**Teks:**
+
+```text
+[ashamed] Uangnya kepakai nutup iuran warga, Dek. Banyak yang belum bayar.
+
+[ashamed, defeated] Itu buat nutup iuran warga. Nih... uang belanja istri Bapak.
+```
+
+## Mbah: tambahan cerita Pak RT
+
+**Teks:**
+
+```text
+[softly] Berarti masih dua. Besok aja, Le.
+```

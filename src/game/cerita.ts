@@ -158,13 +158,15 @@ export const MISI: Record<string, Misi> = {
       namaKedua: { sampai: TUTUP, tugas: () => 'Temui Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', tiba: { r: 7, adegan: 'namaKedua', tunggu: 'Mbah', kata: [] } },
       keBalai: {
         sampai: BALAI_TUTUP, jam: 8.5, tugas: () => 'Ke balai desa bareng Rangga', di: () => PLACES.balai, letak: DI_BALAI, warga: WARGA_BALAI,
-        pandu: { siapa: 'Rangga', dari: LETAK.tiangWarung, ke: LETAK.pagarBalai.Rangga, kata: [[0.8, 'Rangga', 'Hari ini siapa lagi? Bacain, dong.'], [0.5, 'Farel', 'Nggak boleh. Kata Mbah jangan bikin orang malu.'], [0.5, 'Rangga', 'Yang utang ya biar malu. Biar kapok.']] },
+        pandu: { siapa: 'Rangga', dari: LETAK.tiangWarung, ke: LETAK.pagarBalai.Rangga, kata: [[0.8, 'Rangga', 'Hari ini siapa lagi? Bacain, dong.'], [0.5, 'Farel', 'Nggak boleh. Kata Mbah jangan bikin orang malu.'], [0.5, 'Rangga', 'Yang utang ya biar malu. Biar kapok.']],
+          // kemarin ia sendiri yang membuat Mas Yanto malu
+          kataLain: (s) => (hasilYanto(s) === 'malu' ? [[0.8, 'Rangga', 'Hari ini siapa lagi? Bacain, dong.'], [0.5, 'Farel', 'Nggak boleh. Kemarin aja Mas Yanto jadi malu.'], [0.5, 'Rangga', 'Yang utang ya biar malu. Biar kapok.']] : null) },
         tiba: { r: 9, adegan: 'adaUrusan', kata: [] },
       },
       cariSepi: { sampai: BALAI_TUTUP, tugas: () => 'Tagih Pak RT waktu nggak ada orang', di: () => PLACES.balai, letak: DI_BALAI, warga: WARGA_BALAI, kegiatan: { nama: 'cariSepi', r: 26 } },
       sst: {
         tugas: () => 'Bicara dengan Pak RT', di: () => PLACES.sampingBalai, letak: { ...DI_BALAI, 'Pak RT': LETAK.sampingBalai }, warga: WARGA_BALAI,
-        tiba: { r: Infinity, adegan: 'sst', kata: [], pilih: { tanya: ['Farel', 'Uangnya diapain, ya?'], opsi: { tolak: { teks: 'Tolak, ngobrol berdua', bobot: 5 }, terima: { teks: 'Terima uangnya', bobot: -3, hadiah: 2000 }, bongkar: { teks: 'Bongkar di depan warga', bobot: -5 } } } },
+        tiba: { r: Infinity, adegan: 'sst', kata: [], pilih: { tanya: ['Farel', 'Uangnya diapain, ya?'], opsi: { tolak: { teks: 'Tolak uangnya', bobot: 5 }, terima: { teks: 'Terima uangnya', bobot: -3, hadiah: 2000 }, bongkar: { teks: 'Bongkar di depan warga', bobot: -5 } } } },
       },
       lapor: { sampai: TUTUP, tugas: () => 'Lapor ke Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung }, tiba: { r: 7, adegan: (s) => ({ tolak: 'laporCicil', terima: 'laporPergi', bongkar: 'laporLunas' })[hasilPakRt(s) ?? 'tolak'], kata: [] } },
     },

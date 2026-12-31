@@ -8,15 +8,17 @@ import type { Orang } from './kegiatan/jenis';
 import { Pemeran, bacaan } from './pemeran';
 import { cariRute, diRute, lewatKering, sama, titikRute } from './rute';
 import type { Geser } from './sisih';
+import type { GameState } from './state';
 import type { Tokoh } from './tokoh';
 
 // Seseorang yang berjalan di depan dan diikuti Farel. Tidak ada gagal: kalau Farel tertinggal, ia menunggu dan melambai.
+type Obrolan = [jeda: number, siapa: string, teks: string][];
 export interface Panduan {
   siapa: Tokoh; dari: P2; ke: P2; /** Sambil menggiring bola. */ bola?: boolean;
   /** Berjalan sejauh ini (m) dari tengah jalan desa. */ bahu?: number;
   /** Berhenti dulu di tempat-tempat ini sebelum sampai, menghadap `yaw` selama `lama` detik. `mundur` = melangkah mundur sampai ke sana. */
   singgah?: { di: P2; yaw: number; lama: number; mundur?: boolean }[];
-  /** Obrolan sambil jalan: [jeda sebelumnya (detik), siapa, kalimat]. */ kata: [jeda: number, siapa: string, teks: string][];
+  /** Obrolan sambil jalan: [jeda sebelumnya (detik), siapa, kalimat]. */ kata: Obrolan; /** Obrolan pengganti menurut apa yang sudah terjadi. */ kataLain?: (s: GameState) => Obrolan | null;
 }
 /** Jarak (m) Farel dianggap tertinggal, jarak ia dianggap menyusul lagi, dan jarak yang dijaga orang di depan. */
 const TERTINGGAL = 10, MENYUSUL = 5.5, DEPAN = 2.6;
@@ -28,15 +30,15 @@ export class Pemandu {
   readonly rute: P2[] = []; /** Meter ke berapa tiap persinggahannya, yang sedang dituju, dan sudah berapa lama di sana (detik). */ private perhentian: number[] = []; ke = 0; diam = 0; private tunggu = 0; /** Sudah sampai di tujuan. */ sampai = false; menunggu = false; private henti = false;
   private s: number; private v = 0; private pose: Pose = 'diam'; private lambai = 0; private i = 0; private jeda: number; private t = 0; private lama = 0; /** Kalimat yang sedang diucapkan. */ private ucap = false;
   private dia: Pemeran; private farel: Pemeran; private patuh?: boolean; private farelBicara = false; private geser: Geser = { o: 0, tunggu: 0 };
-  constructor(readonly p: Panduan, private n: Pejalan, private a: { farel: Player; hud: Hud; /** Letak badannya setelah memutari benda di jalan. */ sisih: (g: Geser, p: P2, hx: number, hz: number, dt: number, sisa: number) => P2 & { henti: boolean }; /** Di tepi jalan raya dan belum aman. `sabar` = sudah lama menunggu. */ raya: (kini: P2, muka: P2, sabar: boolean) => boolean }) {
-    const f = a.farel.pos; let dari = p.dari; for (const q of [...(p.singgah ?? []), { di: p.ke }]) { const lurus = Math.hypot(q.di.x - dari.x, q.di.z - dari.z) < 6, r = lurus ? sama([dari, q.di]) : lewatKering(cariRute(dari, q.di, undefined, p.bahu), (o) => resolveCircle({ ...o }, 0.3)); r[r.length - 1] = { x: q.di.x, z: q.di.z }; this.rute.push(...(this.rute.length ? r.slice(1) : r)); this.perhentian.push(this.rute.length - 1); dari = q.di; } this.jeda = p.kata[0]?.[0] ?? 0;
+  constructor(readonly p: Panduan, private n: Pejalan, private a: { farel: Player; hud: Hud; /** Letak badannya setelah memutari benda di jalan. */ sisih: (g: Geser, p: P2, hx: number, hz: number, dt: number, sisa: number) => P2 & { henti: boolean }; /** Di tepi jalan raya dan belum aman. `sabar` = sudah lama menunggu. */ raya: (kini: P2, muka: P2, sabar: boolean) => boolean }, private kata = p.kata) {
+    const f = a.farel.pos; let dari = p.dari; for (const q of [...(p.singgah ?? []), { di: p.ke }]) { const lurus = Math.hypot(q.di.x - dari.x, q.di.z - dari.z) < 6, r = lurus ? sama([dari, q.di]) : lewatKering(cariRute(dari, q.di, undefined, p.bahu), (o) => resolveCircle({ ...o }, 0.3)); r[r.length - 1] = { x: q.di.x, z: q.di.z }; this.rute.push(...(this.rute.length ? r.slice(1) : r)); this.perhentian.push(this.rute.length - 1); dari = q.di; } this.jeda = kata[0]?.[0] ?? 0;
     // baru saja beradegan di dekat sini: lanjut dari tempatnya. Kalau permainan dibuka di tengah jalan, ia menunggu di dekat Farel. Selain itu di titik awal.
     const kini = diRute(this.rute, n), dekat = diRute(this.rute, f), jarak = Math.hypot(n.x - f.x, n.z - f.z), akhir = this.rute.length - 1;
     if (!n.pergi && kini.d < 3 && kini.s < akhir - 3 && jarak < 25) this.s = kini.s;
     else { this.s = dekat.d < 12 ? Math.min(akhir - 1, dekat.s + 3) : 0; Object.assign(n, titikRute(this.rute, this.s)); }
     while (this.ke < this.perhentian.length - 1 && this.s > this.perhentian[this.ke] + 0.01) this.ke++;
     this.patuh = n.patuh; Object.assign(n, { pergi: false, patuh: true, ke: undefined, mundur: false, duduk: undefined, bicara: undefined }); n.gerak = { pose: 'diam', laju: 0 };
-    void suaraDialog.siap(p.kata.map((k) => k[2])); this.dia = new Pemeran(p.siapa, n.c, n); this.farel = new Pemeran('Farel', a.farel.char, null);
+    void suaraDialog.siap(kata.map((k) => k[2])); this.dia = new Pemeran(p.siapa, n.c, n); this.farel = new Pemeran('Farel', a.farel.char, null);
   }
   get berbicara() { return this.ucap; }
   /** `bebas` = pemain sedang bisa bergerak. Selama tidak, orangnya berdiri menunggu dan kalimatnya diulang nanti. */
@@ -57,18 +59,18 @@ export class Pemandu {
     this.obrolan(dt, bebas, d);
   }
   private obrolan(dt: number, bebas: boolean, d: number) {
-    const k = this.p.kata[this.i], { hud } = this.a; if (!k) return;
+    const k = this.kata[this.i], { hud } = this.a; if (!k) return;
     if (!bebas) { if (this.ucap) { this.ucap = false; this.jeda = 0.8; } return; }
     if (this.ucap) {
       this.t += dt; const sisa = suaraDialog.sisa(); if (sisa !== null) this.lama = Math.min(this.t + sisa, suaraDialog.lama(bacaan(k[2])) + 1);
-      if (this.t >= this.lama) { this.ucap = false; hud.gumam(null); this.jeda = this.p.kata[++this.i]?.[0] ?? 0; } return;
+      if (this.t >= this.lama) { this.ucap = false; hud.gumam(null); this.jeda = this.kata[++this.i]?.[0] ?? 0; } return;
     }
     if (this.menunggu || this.sampai || d > 7 || (this.jeda -= dt) > 0) return;
     this.ucap = true; this.t = 0; this.lama = bacaan(k[2]); hud.gumam(k[1], k[2], 30);
   }
   /** Kepala, mulut, dan tangan. Dipanggil setelah semua badan digerakkan. */
   akhir(dt: number) {
-    const k = this.ucap ? this.p.kata[this.i] : null, keras = suaraDialog.sisa() === null ? batas(0.45 + 0.75 * Math.sin(this.t * 17) * Math.sin(this.t * 5.3), 0, 1) : suaraDialog.keras(), f = this.a.farel;
+    const k = this.ucap ? this.kata[this.i] : null, keras = suaraDialog.sisa() === null ? batas(0.45 + 0.75 * Math.sin(this.t * 17) * Math.sin(this.t * 5.3), 0, 1) : suaraDialog.keras(), f = this.a.farel;
     const titik = (_: unknown, ke: Parameters<Pemeran['rig']['kepala']>[0]) => (_ === 'Farel' ? f.char : this.n.c).kepala(ke);
     // menoleh sebentar di awal kalimat, lalu melihat jalan lagi
     const sudut = Math.abs(wrap(Math.atan2(f.pos.x - this.n.x, f.pos.z - this.n.z) - this.n.c.root.rotation.y));
