@@ -22,7 +22,7 @@ Isi gelombang 2 dan 3 dibagi ulang supaya tidak ada yang menunggu. Setiap putara
 | Putaran | Dikerjakan bersamaan |
 |---|---|
 | **1 (hampir selesai, menunggu layangan)** | Fondasi hari 5 dan 6, rekaman suaranya, main bola kapan saja, serta chiki, tazos, dan layangan |
-| **2 (sedang jalan)** | Gudang, belajar sepeda, dan kamar Mbah; Mas Yanto; Pak RT; ayam dan kerja kecil; badan, ketiak, dan baju ([PLAN-POLES.md](PLAN-POLES.md) tahap 1) |
+| **2 (sedang jalan)** | Gudang, belajar sepeda, dan kamar Mbah; Mas Yanto; Pak RT; ayam dan kerja kecil; badan, ketiak, baju, dan tangan berjari ([PLAN-POLES.md](PLAN-POLES.md) tahap 1) |
 | **3** | Keranjang, boncengan, dan bengkel; sisa warga; cara menemukan side quest; tutorial hari 1 dan 2 |
 
 ## Gelombang 2: cerita hari 5 dan 6

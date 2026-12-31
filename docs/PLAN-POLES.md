@@ -14,6 +14,7 @@ Plan ini menyatukan sisa pekerjaan di [PLAN-VISUAL.md](PLAN-VISUAL.md), [PLAN-GR
 | **Penyebabnya:** kaus dan lengannya satu lembar kain. Kain di ketiak ikut badan dan lengan sekaligus | `bobot_kaus` di `tools/blender/anak.py` |
 | **Tidak ada tulang bahu.** Kerangkanya 13 tulang, jadi mengangkat tangan hanya memutar pangkal lengan | `SENDI` di `anak.py` dan `dewasa.py` |
 | **Farel memakai 81 ribu segitiga**, dekat maupun jauh. Ini lebih dari sepersepuluh isi layar di kebanyakan tempat | Dihitung di game, termasuk tas dan sandal |
+| **Jari sudah ada bentuknya, tetapi pendek, menyatu, dan tanpa tulang.** Semuanya hanya bisa menekuk bersama saat menggenggam, dan jempolnya diam | `src/actors/tangan.ts` |
 | Kain, tas, dan rambut kaku. Hanya badannya yang bergerak | Dilihat di game |
 
 ## Beban sekarang
@@ -31,7 +32,7 @@ Diukur 31 Desember 2026 di PC kamu (RTX 3050), grafis Sedang, saat dua pekerjaan
 
 PC masih longgar, karena batas 60 fps adalah 16,7 ms. **Yang berat adalah HP.** Itel S25 terakhir terukur 36 fps.
 
-## Tahap 1: badan dan baju
+## Tahap 1: badan, baju, dan tangan
 
 Ini yang paling kamu minta, dan paling sering terlihat di cutscene.
 
@@ -42,9 +43,26 @@ Ini yang paling kamu minta, dan paling sering terlihat di cutscene.
 - **Celana saat duduk dan naik sepeda** tidak ditembus lutut.
 - Berlaku untuk **anak, dewasa, dan semua jenis baju**: kaus, kemeja, blus, dan lengan panjang.
 
-**Lembar uji:** satu halaman yang menampilkan semua tokoh dalam 12 pose: tangan ke atas, ke depan, ke samping, bersedekap, jongkok, duduk, bersepeda, menendang, menyapu, makan, memeluk, dan tidur. Kamu menilai dari situ. Lembar yang sama dipakai lagi setiap ada baju baru.
+### Tangan berjari
 
-**Selesai kalau:** tidak ada kain yang melebar, robek, atau tembus di 12 pose itu, dilihat dari depan, samping, dan belakang.
+Diminta pemilik 31 Desember 2026.
+
+- **Bentuk:** jari terlihat terpisah dari dekat, tetap gemuk dan pendek supaya gaya kartunnya sama.
+- **Tulang:** tiga per tangan, yaitu jempol, telunjuk, dan jari lainnya yang bergerak bersama. Telunjuk dipisah karena Farel sering menunjuk.
+- **Bentuk tangan yang disiapkan:** terbuka santai, menggenggam, menunjuk, menjepit benda kecil (kelereng, uang, permen), melambai, dan mengepal.
+- **Dipakai di:** memegang setang, sapu, dan joran, menghitung uang, menyentil kelereng, menunjuk, dan salaman.
+- **Supaya tetap ringan:** jari lengkap hanya dipakai di cutscene dan saat kamera dekat. Dari jauh dan di grafis Irit, jarinya tidak digerakkan satu per satu.
+- **Pengganti yang lama:** jari sekarang ditekuk dengan memindahkan titik modelnya satu per satu. Dengan tulang, cara itu tidak diperlukan lagi.
+
+Tambahan segitiga dan waktu per frame diukur sebelum dan sesudahnya dengan `?ukur`.
+
+**Selesai kalau:** jari tidak menembus benda yang dipegang, dan tidak ada celah atau kulit robek di keenam bentuk tangan itu, untuk anak dan dewasa.
+
+### Lembar uji
+
+Satu halaman yang menampilkan semua tokoh dalam enam bentuk tangan di atas dan 12 pose: tangan ke atas, ke depan, ke samping, bersedekap, jongkok, duduk, bersepeda, menendang, menyapu, makan, memeluk, dan tidur. Kamu menilai dari situ. Lembar yang sama dipakai lagi setiap ada baju baru.
+
+**Selesai kalau:** tidak ada kain yang melebar, robek, atau tembus di semua pose itu, dilihat dari depan, samping, dan belakang.
 
 ## Tahap 2: gerak yang terasa berbobot
 
