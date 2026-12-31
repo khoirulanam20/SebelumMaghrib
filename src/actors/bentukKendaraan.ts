@@ -199,10 +199,12 @@ export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = tr
     }; r.tambah(kisi(cincin.length - 1, nS + nC + nT, (i, k) => f(...pra(i, k)), [s * balik, balik, 0], (i, k) => lewati(s, cincin[i][0], cincin[i + 1][0], k), lubang.length ? { lubang, pra } : undefined), warnanya); }
   };
   /** Ujung belakang dan depan ruang di dalam kabin; di luarnya tertutup dasbor dan papan belakang. */
-  const RUANG: [number, number] = [k0 + 0.26, k1 - 0.26], rapat = (a: number, b: number, d: number) => Array.from({ length: Math.ceil((b - a) / d) }, (_, i) => a + i * d);
-  cangkang(m.w, z0, z1, (z) => landai(m.kap, z) + 0.02, bawah, 0.2, 0.1, 0.05, [...busur, ...rapat(z0, z1, 0.34), ...PINTU, ...RUANG], bengkok, c, (s, a, b, k) => (k >= 10 && a > RUANG[0] - 0.01 && b < RUANG[1] + 0.01) || (kosong(a, b) && s > 0 && k >= 1)); // di bawah kabin tidak ada tutupnya
+  const RUANG: [number, number] = [k0 + 0.31, k1 - 0.33], rapat = (a: number, b: number, d: number) => Array.from({ length: Math.ceil((b - a) / d) }, (_, i) => a + i * d);
+  const badan = (lewati: (s: number, a: number, b: number, k: number) => boolean) => cangkang(m.w, z0, z1, (z) => landai(m.kap, z) + 0.02, bawah, 0.2, 0.1, 0.05, [...busur, ...rapat(z0, z1, 0.34), ...PINTU, ...RUANG], bengkok, c, lewati);
+  /** Tutup di bawah kabin. Dari dekat dibuka supaya ruangnya kelihatan. */ const tutup = (a: number, b: number, k: number) => k >= 10 && a > RUANG[0] - 0.01 && b < RUANG[1] + 0.01;
+  badan((s, a, b, k) => tutup(a, b, k) || (kosong(a, b) && s > 0 && k >= 1)); if (!angkot) { r.lapis = LAPIS.jauh; badan((_s, a, b, k) => !tutup(a, b, k)); r.lapis = LAPIS.tetap; }
   /** Garis atap melengkung dari kaca depan ke belakang. */
-  const puncak = (z: number) => m.atap + 0.02 - 0.075 * Math.abs((z - (k0 + k1) / 2 - 0.1) / ((k1 - k0) / 2)) ** 2.2, wk = m.w - 0.035;
+  const puncak = (z: number) => m.atap + 0.02 - 0.075 * Math.abs((z - (k0 + k1) / 2 - 0.1) / ((k1 - k0) / 2)) ** 2.2, wk = m.w - 0.035, /** Tepi bawah kabin. Di depan dan belakang lebih rendah supaya masuk ke kap, tidak menyisakan celah. */ kaki = (z: number) => m.sabuk - 0.03 - 0.11 * halus(Math.max(z - k1, k0 - z), -0.17, 0);
   // muka untuk menempelkan sesuatu: samping badan, samping kabin, dan ujung-ujungnya
   const sisi = (s: number): Muka => (z, y, h) => bengkok(s * (m.w + h), y, z), sisiKabin = (s: number): Muka => (z, y, h) => bengkokKabin(s * (wk + h), y, z), ujung = (s: number): Muka => (x, y, h) => bengkok(x, y, (s > 0 ? z1 : z0) + s * h), ujungKabin = (s: number): Muka => (x, y, h) => bengkokKabin(x, y, (s > 0 ? k1 : k0) + s * h);
 
@@ -215,7 +217,7 @@ export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = tr
     r.bingkai(muka, keliling(a, b, bawahnya, atasnya, sudut, rusuk), keliling(a + t, b - t, bawahnya + t, atasnya - t, sudut - 0.015, rusuk), luar, { dalam: 0.06 + h });
     lubang.push({ poli: keliling(a + t / 2, b - t / 2, bawahnya + t / 2, atasnya - t / 2, sudut - 0.008, [1, 1], 3), sumbu, s, batas });
     keduanya(0.24, (p) => p.panel(muka, a + t - 0.006, b - t + 0.006, bawahnya + t - 0.006, atasnya - t + 0.006, sudut - 0.013, 0, kaca, luar)); lain?.();
-    if (garis && b - a > 0.4) keduanya(0.34, (p) => { const l = (b - a) * 0.09, g = (atasnya - bawahnya) * 0.4, u = a + (b - a) * 0.34; p.panel(muka, u, u + l * 1.6, bawahnya + 0.05, atasnya - 0.05, 0.02, 0.008, kilau, luar, { n: 1, m: 3, serong: g }); p.panel(muka, u + l * 2.2, u + l * 2.8, bawahnya + 0.05, atasnya - 0.05, 0.02, 0.008, kilau, luar, { n: 1, m: 3, serong: g }); });
+    if (garis && b - a > 0.4) keduanya(0.2, (p) => { const l = (b - a) * 0.09, g = (atasnya - bawahnya) * 0.4, u = a + (b - a) * 0.34; p.panel(muka, u, u + l * 1.6, bawahnya + 0.05, atasnya - 0.05, 0.02, 0.008, kilau, luar, { n: 1, m: 3, serong: g }); p.panel(muka, u + l * 2.2, u + l * 2.8, bawahnya + 0.05, atasnya - 0.05, 0.02, 0.008, kilau, luar, { n: 1, m: 3, serong: g }); });
   };
   // bayangan sopir dan sandaran kursi di balik kaca depan, hanya sampai yang sungguhan mulai terlihat
   const siluet = () => { const f = ujungKabin(1), redup = (w: number, k: number) => new THREE.Color(w).lerp(KACA0, k).getHex(), dasar = y0 + 0.03; for (const s of [-1, 1]) keduanya(0, (p) => p.panel((x, y, h) => f(x + s * 0.36, y, h), -0.13, 0.13, dasar, dasar + T * 0.42, 0.05, 0.002, redup(0x15242b, 0.4), [0, 0.4, 1], { n: 2 })); if (sopir) keduanya(0, (p) => { p.panel((x, y, h) => f(x - 0.36, y, h), -0.17, 0.17, dasar, dasar + T * 0.2, 0.07, 0.0035, redup(0x5f83b8, 0.45), [0, 0.4, 1], { n: 2 }); p.bantal((x, y, h) => f(x - 0.36, dasar + T * 0.33 + y, 0.004 + h), 0.09, T * 0.13, 0.001, redup(0xc98d63, 0.4), [0, 0.4, 1], { n: 2.3, seg: 14, alas: 0 }); p.bantal((x, y, h) => f(x - 0.36, dasar + T * 0.415 + y, 0.0055 + h), 0.092, T * 0.055, 0.001, redup(0x2c211d, 0.3), [0, 0.4, 1], { n: 2.6, seg: 14, alas: 0 }); }); };
@@ -223,14 +225,14 @@ export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = tr
   for (const s of [1, -1]) for (const [a, b] of m.kaca) if (!(angkot && s > 0 && a < 0.4)) jendela(sisiKabin(s), 'samping', s, a, b, y0, y1);
   // kaca di daun pintu geser yang terbuka, dan kaca kecil di belakangnya
   const d0 = PINTU[0] - 0.86, d1 = PINTU[0] - 0.02; if (angkot) { jendela(sisiKabin(1), 'samping', 1, d0 + 0.09, d1 - 0.09, y0 + 0.01, y1 - 0.01, { garis: false, h: 0.075 }); jendela(sisiKabin(1), 'samping', 1, -1.72, d0 - 0.03, y0, y1, { garis: false }); }
-  const cincinKabin = [...rapat(k0, k1, 0.4), ...PINTU]; cangkang(wk, k0, k1, puncak, () => m.sabuk - 0.03, 0.17, 0.17, 0.06, cincinKabin, bengkokKabin, c, (s, a, b, k) => kosong(a, b) && s > 0 && k < 5, lubang);
+  const cincinKabin = [...rapat(k0, k1, 0.4), ...PINTU]; cangkang(wk, k0, k1, puncak, kaki, 0.17, 0.17, 0.06, cincinKabin, bengkokKabin, c, (s, a, b, k) => kosong(a, b) && s > 0 && k < 5, lubang);
 
   for (const s of [1, -1]) {
     const f = sisi(s), luar: V3 = [s, 0, 0], g = m.r + 0.02;
     // bibir spatbor yang menonjol, dan sisi dalam lubang roda
     for (const q of m.roda) {
       const n = 14; r.tambah(kisi(n, 5, (i, k) => { const a = campur(-0.12, PI + 0.12, i / n), [d, h] = ([[0, -0.02], [-0.004, 0.02], [0.016, 0.034], [0.042, 0.026], [0.058, 0.004], [0.062, -0.02]] as Sisi)[k], j = R + d; return f(q + Math.cos(a) * j, Math.max(m.dasar - 0.03, m.r + Math.sin(a) * j), h); }, [s, 0, 0]), jenis === 'sedan' ? c : cat(tua(warna, 0.94)));
-      r.tambah(kisi(n, 1, (i, k) => { const a = campur(a0, PI - a0, i / n); return bengkok(s * (m.w - k * 0.36), m.r + Math.sin(a) * R, q + Math.cos(a) * R); }, [0, -1, 0]), GELAP);
+      r.tambah(kisi(n, 1, (i, k) => { const a = campur(a0, PI - a0, i / n); return bengkok(s * (m.w - 0.03 - k * 0.33), m.r + Math.sin(a) * (R + 0.003), q + Math.cos(a) * (R + 0.003)); }, [0, -1, 0]), GELAP);
     }
     // celah pintu dan gagangnya
     for (const z of m.pintu) { if (angkot && s > 0 && z < 0.6) continue; r.lembar(f, z - 0.007, z + 0.007, (a) => Math.max(m.dasar + 0.06, bawah(a) + 0.07), m.sabuk - 0.02, 0.004, tua(warna, 0.42), luar, 1, 3); }
@@ -243,6 +245,7 @@ export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = tr
     r.lembar(f, m.roda[1] + R + 0.02, m.roda[0] - R - 0.02, m.dasar - 0.05, m.dasar + 0.02, 0.012, angkot ? HITAM : tua(warna, 0.5), luar, 4, 1, true); r.kotak(0.2, 0.2, 0.014, s * (m.w - 0.14), m.dasar - 0.06, m.roda[1] - g - 0.06, KARET, [0.08, 0, 0]);
   }
   // kolong gelap, gardan, dan knalpot
+  for (const s of [1, -1]) for (const z of m.roda) r.lembar((q, y, h) => bengkok(s * (m.w - 0.085 + h), y, q), z - R, z + R, m.dasar, m.r + R + 0.02, 0, GELAP, [s, 0, 0], 3, 1); // dinding ruang roda
   r.kotak((m.w - 0.3) * 2, 0.17, z1 - z0 - 0.5, 0, m.dasar + 0.035, tengah, GELAP); r.kotak(m.w * 2 - 0.14, 0.05, m.roda[0] - m.roda[1] - 2 * R, 0, m.dasar + 0.015, (m.roda[0] + m.roda[1]) / 2, GELAP); for (const [a, b] of [[z0 + 0.12, m.roda[1] - R], [m.roda[0] + R, z1 - 0.12]]) r.kotak(m.w * 2 - 0.22, 0.05, b - a, 0, m.dasar + 0.03, (a + b) / 2, GELAP);
   r.ruas([-m.w + 0.25, m.r, m.roda[1]], [m.w - 0.25, m.r, m.roda[1]], 0.04, 0x3b3e43); r.bola(0.11, 0, m.r, m.roda[1], 0x3b3e43); r.pipa([[-0.42, m.dasar - 0.06, z0 + 0.5], [-0.44, m.dasar - 0.08, z0 + 0.1], [-0.44, m.dasar - 0.1, z0 - 0.05]], 0.032, BESI, 5, 8); r.silinder(0.024, 0.024, 0.01, [-0.44, m.dasar - 0.103, z0 - 0.064], 0x16171a, [PI / 2 - 0.1, 0, 0], 8);
   // bemper gemuk yang melingkari ujung
@@ -274,7 +277,7 @@ export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = tr
 
   // lapisan dalam kabin, ruangnya, dan isinya. Dalam angkot terlihat lewat pintunya, jadi selalu ada
   r.lapis = angkot ? LAPIS.tetap : LAPIS.dekat; const D = 0.028, pelapis: Cat = (_x, y, _z, q) => { q.set(0x5c5a56).lerp(PELAPIS, halus(y, m.sabuk, m.atap)); };
-  cangkang(wk - D, k0 + D, k1 - D, (z) => puncak(z) - D, () => m.sabuk - 0.04, 0.17, 0.17, 0.06, [...rapat(k0, k1, 0.55), ...PINTU], bengkokKabin, pelapis, (s, a, b, k) => kosong(a, b) && s > 0 && k < 5, lubang, -1);
+  cangkang(wk - D, k0 + D, k1 - D, (z) => puncak(z) - D, (z) => kaki(z) - 0.01, 0.17, 0.17, 0.06, [...rapat(k0, k1, 0.55), ...PINTU], bengkokKabin, pelapis, (s, a, b, k) => kosong(a, b) && s > 0 && k < 5, lubang, -1);
   isiMobil(r, jenis, m, { bengkok, bengkokKabin, ruang: RUANG, kabin: m.kabin, kap: (z) => landai(m.kap, z), pintu: angkot ? (PINTU as [number, number]) : null }); r.lapis = LAPIS.tetap; r.bagian = 1;
   if (angkot) hiasanAngkot(r, m, warna, { sisi, sisiKabin, ujungKabin, bengkok, bengkokKabin, bawah, pintu: PINTU as [number, number], y0, y1 });
   else if (jenis === 'keluarga') for (const s of [1, -1]) {

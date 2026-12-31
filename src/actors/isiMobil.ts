@@ -24,8 +24,8 @@ export function isiMobil(r: Bodi, jenis: Exclude<Jenis, 'motor'>, m: Mobil, a: A
   for (const [z, s] of [[r0, 1], [r1, -1]]) r.tambah(kisi(1, 1, (i, k) => f(i ? W : -W, k ? a.kap(z) + 0.02 : lantai, z), [0, 0, s]), tua(panelnya, 0.6));
 
   // dasbor: dari kaki kaca depan melandai ke sopir lalu turun ke lutut
-  const z = a.kabin[1] - 0.02, kap = Math.max(a.kap(z), a.kap(z - 0.3)), garis: [number, number][] = [[z, kap + 0.032], [z - 0.12, kap + 0.055], [z - 0.27, kap + 0.06], [z - 0.325, kap + 0.04], [z - 0.335, kap - 0.02], [z - 0.31, kap - 0.2], [z - 0.24, lantai + 0.1]], ND = garis.length - 1;
-  r.tambah(kisi(4, ND, (i, k) => { const [q, y] = garis[k]; return f((i / 2 - 1) * (k < 2 ? W - 0.1 + k * 0.05 : W + 0.01), y, q); }, [0, 0.6, -1]), dasbor);
+  const z = a.kabin[1] - 0.075, kap = Math.max(a.kap(z), a.kap(z - 0.3)), garis: [number, number][] = [[z, kap - 0.02], [z - 0.04, kap + 0.03], [z - 0.11, kap + 0.055], [z - 0.27, kap + 0.06], [z - 0.325, kap + 0.04], [z - 0.335, kap - 0.02], [z - 0.31, kap - 0.2], [z - 0.24, lantai + 0.1]], ND = garis.length - 1;
+  r.tambah(kisi(4, ND, (i, k) => { const [q, y] = garis[k]; return (k < 4 ? a.bengkokKabin : f)((i / 2 - 1) * (k < 2 ? W - 0.05 : W + 0.01), y, q); }, [0, 0.6, -1]), dasbor);
   { // panel jarum di balik setir, radio, dan laci
     const x = K.setir[0], zd = z - 0.336, muka: Muka = (p, q, h) => [p, kap - 0.06 + q, zd - h]; r.lonjong([[z - 0.3, kap + 0.06, 0.15, 0.045], [z - 0.16, kap + 0.055, 0.14, 0.03]], tua(dasbor, 0.8), { x, n: 3, ruas: 2, seg: 10 });
     for (const s of [-1, 1]) { r.bantal((p, q, h) => [x + s * 0.062 + p, kap + 0.062 + q, z - 0.336 - h], 0.045, 0.028, 0.004, 0xe9e4d2, [0, 0, -1], { n: 2.4, seg: 12 }); r.ruas([x + s * 0.062, kap + 0.052, z - 0.344], [x + s * 0.062 + 0.02, kap + 0.078, z - 0.344], 0.003, 0xd8402f, 4); }
@@ -57,7 +57,7 @@ export function isiMobil(r: Bodi, jenis: Exclude<Jenis, 'motor'>, m: Mobil, a: A
     // bangku belakang selebar mobil, dan papan di bawah kaca belakang
     const y = atas + (jenis === 'sedan' ? 0.03 : 0.02), q = jenis === 'sedan' ? -1.0 : -0.92, w = W - 0.09; kursi(0, y, q, w, false, jenis === 'sedan' ? 0.42 : 0.46);
   }
-  { const y = Math.max(a.kap(r0), a.kap(a.kabin[0])) + 0.03, z1 = jenis === 'sedan' ? -1.27 : r0 + 0.02; r.lembar((x, q, h) => f(x, y + h, q), -W, W, a.kabin[0] + 0.03, z1, 0, tua(panelnya, 1.1), [0, 1, 0], 4, 2); r.lembar((x, q, h) => f(x, q, z1 + h), -W, W, m.sabuk - 0.14, y, 0, tua(panelnya, 0.9), [0, 0, 1], 4, 1); }
+  { const y = Math.max(a.kap(r0), a.kap(a.kabin[0])) + 0.03, z1 = jenis === 'sedan' ? -1.22 : r0 + 0.02; r.lembar((x, q, h) => f(x, y + h, q), -W, W, a.kabin[0] + 0.13, z1, 0, tua(panelnya, 1.1), [0, 1, 0], 4, 2); r.lembar((x, q, h) => f(x, q, z1 + h), -W, W, m.sabuk - 0.14, y, 0, tua(panelnya, 0.9), [0, 0, 1], 4, 1); }
   // kaca spion tengah
   { const p = a.bengkokKabin(0, m.atap - 0.19, a.kabin[1] - 0.08); r.ruas([0, p[1] + 0.05, p[2] - 0.02], p, 0.008, HITAM, 5); r.bola(1, 0, p[1] - 0.01, p[2] - 0.025, HITAM, [0.105, 0.03, 0.016], [0.1, 0, 0], 12); r.bantal((x, y, h) => [x, p[1] - 0.01 + y, p[2] - 0.037 - h], 0.09, 0.022, 0.004, 0xa9c3ca, [0, 0, -1], { n: 3.4, seg: 12 }); }
 }

@@ -177,7 +177,7 @@ const LINTASAN: Jalur = (() => {
 })();
 const LAJUR = 1.4, MULA = LINTASAN.s[0], /** s di pangkal RAYA. */ S_RAYA = dekatDi(LINTASAN, RAYA.x[0], 0).s;
 /** Tinggi permukaan jalan: aspal desa, dek jembatan (x 60,5 sampai 83,5), lalu aspal di timur kali. Peralihannya landai. */
-const tinggiJalan = (x: number) => { const m = THREE.MathUtils.smoothstep; return 0.075 + 0.005 * m(x, 59.5, 60.5) - 0.03 * m(x, 83.5, 84.5); };
+const tinggiJalan = (x: number) => { const m = THREE.MathUtils.smoothstep; return 0.075 + 0.015 * m(x, 59.5, 60.5) - 0.04 * m(x, 83.5, 84.5); };
 
 /** Dalamnya lubang aspal di lintasan, `sisi` meter di kanan garis tengah. */
 function lubangJalan(s: number, sisi: number) { return s < 0 || s > S_RAYA + ASPAL[1].sampai ? 0 : s < ASPAL[0].sampai ? dalamLubang(0, s, sisi, ASPAL[0].utuh) : dalamLubang(1, s - S_RAYA, sisi, ASPAL[1].utuh); }
