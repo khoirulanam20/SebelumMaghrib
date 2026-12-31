@@ -84,7 +84,7 @@ export class Terbang {
     const rasa = Math.max(0, w * 1.25 - this.laju * 0.085 * (this.laju > 0 ? 0.75 : 1.5)), angkat = rasa * (1.2 - 0.55 * l.berat), miring = Math.abs(this.sisi) / SAMPING;
     const mau = 1.28 * Math.sqrt(jepit(angkat * 1.25)) * (1 - 0.32 * miring ** 2); this.vNaik += ((mau - this.naik) * 1.5 - this.vNaik * 1.9) * dt; this.naik = Math.min(1.3, this.naik + this.vNaik * dt);
     // bilah yang berat sebelah menarik ke sampingnya, dan kertas yang keriput membuatnya goyang
-    const goyang = (1 - l.rapi) * (Math.sin(this.t * 2.3) + Math.sin(this.t * 3.7 + 1)) * 0.22, gaya = k.belok * (0.75 + 0.9 * rasa) + l.miring * (0.3 + 0.5 * w) + goyang - this.sisi * 0.75; this.vSisi += (gaya - this.vSisi * 1.6) * dt; this.sisi = jepit(this.sisi + this.vSisi * dt, -1.1, 1.1);
+    const goyang = (1 - l.rapi) * (Math.sin(this.t * 2.3) + Math.sin(this.t * 3.7 + 1)) * 0.22, gaya = k.belok * (0.6 + 0.7 * rasa) + l.miring * (0.3 + 0.5 * w) + goyang - this.sisi * 1.05; this.vSisi += (gaya - this.vSisi * 1.6) * dt; this.sisi = jepit(this.sisi + this.vSisi * dt, -1.1, 1.1);
     const tegang = rasa * 0.72 + Math.max(0, tarik) * 0.3 + sentak * 0.32 + Math.abs(this.sisi) * 0.08; this.tegang += (Math.max(0.03, tegang) - this.tegang) * Math.min(1, dt * 7);
     const lebih = this.tegang - batasTegang(l); this.aus = jepit(this.aus + (lebih > 0 ? (0.12 + lebih * 1.1) * dt : -0.05 * dt)); if (this.aus >= 1) this.keadaan = 'putus'; else if (this.naik < 0.05 || (Math.abs(this.sisi) > 1.02 && this.naik < 0.5)) this.keadaan = 'jatuh';
   }
@@ -107,7 +107,7 @@ export class LawanLayang {
   private t = 0; private tahap: 'atur' | 'serang' = 'atur'; private lama = 2; private arah = -1; private k: Kendali = { tarik: 0, belok: 0 };
   constructor(private lihai: number, private acak: () => number) {}
   kendali(dt: number, dia: Terbang, aku: Terbang): Kendali {
-    this.t += dt; if (this.t > this.lama) { this.t = 0; this.tahap = this.tahap === 'atur' && aku.panjang > 12 ? 'serang' : 'atur'; this.lama = this.tahap === 'serang' ? 3 + this.acak() * 3 : 2.5 + this.acak() * 2.5; const u = this.acak(), v = 0.05 + this.lihai * 0.5; this.arah = u < v ? -1 : u < v + 0.2 ? 1 : 0; }
+    this.t += dt; if (this.t > this.lama) { this.t = 0; this.tahap = this.tahap === 'atur' && aku.panjang > 12 ? 'serang' : 'atur'; this.lama = this.tahap === 'serang' ? 3 + this.acak() * 3 : 2.5 + this.acak() * 2.5; const u = this.acak(), v = 0.16 + this.lihai * 0.55; this.arah = u < v ? -1 : u < v + 0.2 ? 1 : 0; }
     const dekat = jarakBenang(dia, aku) < GESEK * 1.3, tuju = this.tahap === 'serang' ? aku.sisi : aku.sisi > 0 ? -0.35 : 0.35, belok = jepit((tuju - dia.sisi) * 3 - dia.vSisi * 1.2 - dia.l.miring * 0.3, -1); let tarik: number;
     if (dia.tegang > batasTegang(dia.l) - 0.06) tarik = -0.6; else if (dia.naik < 0.42) tarik = 1; else if (this.tahap === 'serang' && dekat) tarik = this.arah * (dia.panjang > PANJANG_MAKS - 4 ? -1 : 1); else tarik = jepit((dia.panjang - 30) * 0.12, -0.7, 0.7);
     this.k.belok = belok * (0.55 + 0.45 * this.lihai); this.k.tarik = tarik; return this.k;

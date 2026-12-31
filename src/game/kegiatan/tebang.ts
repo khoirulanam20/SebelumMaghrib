@@ -22,7 +22,7 @@ export const tebangBambu = (i: number, rizky: Orang | null, tersembunyi: (ya: bo
   const sumbu = new THREE.Vector3(-az, 0, ax), putar = new THREE.Quaternion(), V = new THREE.Vector3(), W = new THREE.Vector3(), kena: Titik = [x, y0 + 0.45, z], ujung: [number, number, number] = [x, y0 + 1.4, z]; let t = 0, pukul = 0, getar = 0, jatuh = false, hasil = false, selesai = false;
   const kepala = (q: Titik, v: THREE.Vector3) => (typeof q !== 'string' ? v.set(...q) : (q === 'Farel' ? p.char : q === 'Rizky' && rizky ? rizky.c : supri.c).kepala(v)); aku.lihat = ujung; dia.lihat = 'Farel'; if (teman) teman.lihat = ujung; h.gumam('Pak Supri', 'Berdiri di situ saja, Le. Jangan maju-maju.', 2.6); dia.main('tunjuk');
   return {
-    bebas: false, terus: true, fov: 46,
+    bebas: false, terus: true, fov: 54,
     update(dt) {
       t += dt; getar = Math.max(0, getar - dt * 3); const k = Math.floor((t - MULAI) / AYUN + 0.42); if (t > MULAI && k > pukul && pukul < KALI) { pukul++; getar = 1; mainkan('klik', { vol: 0.8, laju: 0.42 + Math.random() * 0.08 }); sfx.sapu(); }
       if (t > ROBOH && !jatuh) { jatuh = true; h.gumam('Pak Supri', 'Awas, roboh!', 1.6); mainkan('langkah_rumput_lari', { vol: 1, laju: 0.5 }); aku.main('kaget'); }
@@ -38,7 +38,7 @@ export const tebangBambu = (i: number, rizky: Orang | null, tersembunyi: (ya: bo
       dia.update(dt, -1, kepala, true, V); supri.c.genggam('R'); supri.c.telapakTangan('R', alat.position); alat.rotation.set(a ? 0.5 + 0.9 * maju : 0.2, supri.yaw, 0, 'YXZ'); if (teman) teman.update(dt, -1, kepala, true, V);
       aku.raihKe = 0; aku.update(dt, -1, kepala, true, V); bawa.visible = hasil && t > ROBOH + LAMA + 1.4; if (bawa.visible) { bawa.position.set(S.x + ax * 0.5, y0 + 0.55, S.z + az * 0.5); bawa.rotation.set(0, 0, 0.25); }
     },
-    kamera(c, lihat, dt) { const k = t < 0.1 ? 1 : Math.min(1, dt * 2.5), n = Math.min(1, Math.max(0, (t - ROBOH - LAMA) * 0.8)); c.position.lerp(V.set(aman.x + ax * 1.7 - az * (1.5 - n), y0 + 1.75, aman.z + az * 1.7 + ax * (1.5 - n)), k); lihat.lerp(W.set(x + ax * 1.4, y0 + 1.15 + (jatuh ? 0 : 0.5), z + az * 1.4), k); return true; },
+    kamera(c, lihat, dt) { const k = t < 0.1 ? 1 : Math.min(1, dt * 2.5), n = Math.min(1, Math.max(0, (t - ROBOH - LAMA) * 0.8)); c.position.lerp(V.set(aman.x + ax * 2.5 - az * (1.5 - n), y0 + 1.7, aman.z + az * 2.5 + ax * (1.5 - n)), k); lihat.lerp(W.set(x + ax * 1.4, y0 + (jatuh ? 0.8 : 1.15), z + az * 1.4), k); return true; },
     tutup() {
       tersembunyi(false); h.gumam(null); h.prompt(null); p.char.usaiEkspresi(); d.pamitkan('Pak Supri'); rizky?.c.usaiEkspresi(); bersihkan(batang, alat, bawa); p.teleport(aman.x, aman.z); p.yaw = yaw; d.input.yaw = yaw + Math.PI; d.luncur();
     },

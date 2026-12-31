@@ -1,37 +1,46 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
+import { sfx } from '../core/audio';
 import type { Hud } from '../ui/hud';
 import type { LayarDunia } from '../ui/layarChiki';
 import { LayarRakit } from '../ui/layarRakit';
 import type { Player } from '../actors/player';
-import { BUDI, diTapak, type P2 } from '../world/layout';
+import { BUDI, FIELD, diTapak, type P2 } from '../world/layout';
 import type { Npc } from './game';
 import { BATANG, KebunBambu } from './kebunBambu';
 import type { Buat } from './kegiatan/jenis';
+import { PenandaAngin, TITIK_LAYANG, terbang } from './kegiatan/layang';
 import { tebangBambu } from './kegiatan/tebang';
-import { CIRI, halanganTebang, kurangBahan, umurBatang } from './layangAturan';
+import { CIRI, CUKUP, LAWAN, angin, catatAdu, halanganTebang, kataAngin, kurangBahan, lepas, pungut, sebutan, sudahAdu, umurBatang, type Layangan } from './layangAturan';
+import { LayangJatuh } from './layangJatuh';
 import type { Peristiwa } from './senang';
-import type { GameState } from './state';
+import { BARANG } from './warungAturan';
+import { rupiah, type GameState } from './state';
+import { LETAK } from './tokoh';
 
 // Layang-layang di dunia: kebun bambu, teras tempat merakit, dan lapangan.
 
 export interface TitikMain { readonly x: number; readonly z: number; r: number; label: () => string | null; use: () => void }
 export interface TuanLayang {
   s: GameState; hud: Hud; scene: THREE.Scene; player: Player; orang(n: string): Npc | undefined; leluasa(t: 'Rizky' | 'Nabila' | 'Dafa'): boolean; /** Tokohnya mau diajak bicara untuk misi, atau harus pindah tempat. */ dicari(t: 'Rizky'): boolean;
-  /** Tidak ada misi yang memakai tempat ini. */ sepi(p: P2, r: number): boolean; titik(q: TitikMain): void;
+  /** Tidak ada misi yang memakai tempat ini. */ sepi(p: P2, r: number): boolean; /** Bola sedang dipakai di dekat titik ini. */ bola: P2; titik(q: TitikMain): void;
   layar(buat: () => LayarDunia): void; main(k: Buat, usai: (hasil?: string) => void): void; nanti(fn: () => void): void; senangkan(p: Peristiwa): void; periksa(): void;
 }
 /** Di depan bangku teras Mbah. */
 const MEJA = diTapak(BUDI, -0.7, 2.3);
 export class LayangDunia {
-  private kebun: KebunBambu; private ditebang = -1; /** Rizky yang sedang ikut ke kebun bambu. */ private guru: Npc | null = null;
+  private kebun: KebunBambu; private tiang: PenandaAngin; private ditebang = -1; /** Rizky yang sedang ikut ke kebun bambu. */ private guru: Npc | null = null; private jatuh: LayangJatuh | null = null; /** Pemilik asalnya: null = punya Farel sendiri. */ private punya: string | null = null; private hari = 0;
   constructor(private d: TuanLayang) {
-    this.kebun = new KebunBambu(d.scene); const { s } = d;
+    this.kebun = new KebunBambu(d.scene); this.tiang = new PenandaAngin(d.scene); const { s } = d;
     BATANG.forEach((q, i) => d.titik({ x: q.x, z: q.z, r: 1.7, label: () => (umurBatang(s, i) && !d.player.riding && d.sepi(q, 14) ? 'Lihat bambunya' : null), use: () => this.lihat(i) }));
     d.titik({ ...MEJA, r: 1.15, label: () => (s.bambu && !d.player.riding && d.sepi(MEJA, 4) ? 'Buat layangan' : null), use: () => this.rakit() });
+    d.titik({ ...TITIK_LAYANG, r: 2.6, label: () => (s.layangan.length && !this.jatuh && !d.player.riding && d.sepi(TITIK_LAYANG, 24) ? 'Main layangan' : null), use: () => this.mainLayang() }); const ini = this;
+    d.titik({ get x() { return ini.jatuh?.ke.x ?? 1e4; }, get z() { return ini.jatuh?.ke.z ?? 1e4; }, r: 1.8, label: () => (this.jatuh?.mendarat ? 'Ambil layangannya' : null), use: () => this.ambil() });
   }
-  update() {
-    const { s, player: p } = this.d; this.kebun.update(s, p.pos, this.ditebang); const g = this.guru;
+  /** `sibuk` = ada kegiatan atau adegan yang berjalan: perebutannya selesai, dan layangan Farel sendiri tidak hilang karenanya. */
+  update(dt: number, bebas: boolean, sibuk: boolean) {
+    const { s, player: p } = this.d; this.kebun.update(s, p.pos, this.ditebang); this.tiang.update(dt, p.pos, angin(s.day, s.hour)); const g = this.guru;
     if (g && this.ditebang < 0 && (this.d.dicari('Rizky') || Math.hypot(g.x - p.pos.x, g.z - p.pos.z) > 16)) this.lepasGuru();
+    const j = this.jatuh; if (!j) return; if (sibuk) { if (this.punya === null) pungut(s, j.l); return this.beresJatuh(); } if (s.day !== this.hari) return this.beresJatuh(); if (!bebas) return; const q = j.update(dt); if (!q) return; const siapa = this.punya ?? this.lawanKini; this.beresJatuh(); this.d.hud.toast(q === 'hilang' ? 'Layangannya sudah dibawa orang' : `Keduluan ${siapa}!`, 3);
   }
   private lepasGuru() { const g = this.guru; if (!g) return; this.guru = null; g.c.usaiEkspresi(); Object.assign(g, { dipegang: false, patuh: false, ke: undefined }); }
   // ---------- bambu ----------
@@ -43,7 +52,7 @@ export class LayangDunia {
   /** Pertama kali: Rizky menyusul dan mengajari memilih. */
   private ajari(i: number) {
     const { s, hud } = this.d; hud.fade('Rizky menyusul ke kebun bambu', () => {
-      const n = this.d.orang('Rizky')!, { aman } = BATANG[i], p = this.d.player.pos, l = Math.hypot(aman.x - p.x, aman.z - p.z) || 1, x = p.x + ((aman.x - p.x) / l) * 1.3, z = p.z + ((aman.z - p.z) / l) * 1.3; Object.assign(n, { x, z, yaw: Math.atan2(p.x - x, p.z - z), pergi: false, duduk: undefined, tempel: undefined, ke: undefined, path: undefined, dipegang: true, patuh: true }); n.c.root.rotation.y = n.yaw; this.guru = n; s.layangTahu = true;
+      const n = this.d.orang('Rizky')!, { aman } = BATANG[i], p = this.d.player.pos, l = Math.hypot(aman.x - p.x, aman.z - p.z) || 1, x = p.x + ((aman.x - p.x) / l) * 1.3, z = p.z + ((aman.z - p.z) / l) * 1.3; n.c.dudukan = null; Object.assign(n, { x, z, yaw: Math.atan2(p.x - x, p.z - z), pergi: false, duduk: undefined, tempel: undefined, ke: undefined, path: undefined, dipegang: true, patuh: true }); n.c.root.rotation.y = n.yaw; this.guru = n; s.layangTahu = true;
       this.d.nanti(() => hud.say([['Rizky', 'Bapakku yang nebang. Kita tinggal pilih batangnya.'], ['Rizky', 'Yang masih ada pelepahnya jangan. Masih muda, gampang patah.'], ['Rizky', 'Yang kuning kusam juga jangan. Kuat sih, tapi berat.'], ['Rizky', 'Cari yang hijau tua dan bersih. Itu yang pas.']], () => this.d.nanti(() => this.lihat(i))));
     }, 0.7);
   }
@@ -53,4 +62,25 @@ export class LayangDunia {
   }
   // ---------- merakit ----------
   private rakit() { const { s, hud } = this.d, k = kurangBahan(s); if (k) return hud.toast(k, 3.5); this.d.layar(() => new LayarRakit(s, (l) => { if (!l) return; this.d.senangkan('mainBareng'); this.d.periksa(); hud.toast('Layangannya masuk tas. Main di lapangan kalau ada angin.', 4); })); }
+  // ---------- menerbangkan ----------
+  private lawanKini = '';
+  /** Anak yang sedang berdiri di lapangan, bebas, dan tidak sedang main bola. */
+  private calon(): string | null {
+    const { s, bola } = this.d; return Object.keys(LAWAN).find((k) => { const n = this.d.orang(k); return !!n && !sudahAdu(s, k) && !n.pergi && !n.patuh && !n.dipegang && !n.jalan && !n.tempel && Math.abs(n.x - FIELD.x) < FIELD.hw + 3 && Math.abs(n.z - FIELD.z) < FIELD.hd + 3 && Math.hypot(n.x - bola.x, n.z - bola.z) > 3 && (k === 'Kiper kecil' || this.d.leluasa(k as 'Rizky')); }) ?? null;
+  }
+  private mainLayang() {
+    const { s, hud } = this.d, a = angin(s.day, s.hour); if (a < CUKUP) return hud.toast(`${kataAngin(a)} ${s.hour < 12 ? 'Coba agak siang.' : 'Besok lagi.'}`, 3.5); if (!s.gelasan) return hud.toast(`Benang gelasannya habis. Di warung ${rupiah(BARANG.gelasan.harga)}.`, 3.5);
+    const lanjut = (l: Layangan) => { const k = this.calon(); if (!k) return this.terbangkan(l, null); const { sebut } = LAWAN[k]; this.d.nanti(() => hud.ask(sebut, 'Adu, yuk! Yang putus boleh diambil siapa aja.', [{ text: `Adu sama ${sebut}`, run: () => this.d.nanti(() => this.terbangkan(l, k)) }, { text: 'Main sendiri dulu', run: () => this.d.nanti(() => this.terbangkan(l, null)) }])); };
+    if (s.layangan.length === 1) return lanjut(s.layangan[0]); hud.ask('', 'Mau nerbangin yang mana?', s.layangan.map((l, i) => ({ text: `Nomor ${i + 1}, yang ${sebutan(l).toLowerCase()}${l.beli ? ' dari warung' : ''}`, run: () => lanjut(l) })));
+  }
+  private terbangkan(l: Layangan, k: string | null) {
+    const { s, hud, player } = this.d, n = k ? this.d.orang(k)! : null, data = k ? LAWAN[k] : null, akhir = new THREE.Vector3(); if (!s.layangan.includes(l) || !s.gelasan || (k && this.calon() !== k)) return;
+    hud.fade(data ? `${data.sebut} mengambil layangannya` : 'Ngulur benang dulu', () => this.d.main(terbang(l, n && data ? { nama: k!, o: n, data } : null, akhir), (h) => {
+      if (data && h !== 'turun') catatAdu(s, k!); this.lawanKini = data?.sebut ?? ''; this.d.senangkan(h === 'menang' ? 'menang' : h === 'kalah' ? 'kalah' : 'mainBareng'); const pulang = k === 'Kiper kecil' ? { x: LETAK.kiperKecil.x, z: LETAK.kiperKecil.z } : null;
+      if (h === 'kalah' || h === 'putus' || h === 'menang') { const milikku = h !== 'menang'; if (milikku) lepas(s, l); this.beresJatuh(); this.hari = s.day; this.punya = milikku ? null : data!.sebut; this.jatuh = new LayangJatuh(this.d.scene, milikku ? l : { ...data!.l }, player.pos, akhir, n, pulang); hud.toast(milikku ? 'Kejar layanganmu!' : 'Kejar! Siapa cepat dia dapat', 3); }
+      else if (n) Object.assign(n, { laju: 1.6, ke: pulang ?? undefined }); this.d.periksa();
+    }), 0.6);
+  }
+  private beresJatuh() { this.jatuh?.buang(); this.jatuh = null; }
+  private ambil() { const { s, hud } = this.d, j = this.jatuh; if (!j?.mendarat) return; const punya = this.punya; if (!pungut(s, j.l)) return hud.toast('Layanganmu sudah tiga. Nggak kebawa lagi.', 3); this.beresJatuh(); sfx.coin(); if (punya) this.d.senangkan('menang'); this.d.periksa(); hud.toast(punya ? `Layangan ${punya} jadi punyamu` : 'Dapat! Layanganmu balik lagi', 3); }
 }

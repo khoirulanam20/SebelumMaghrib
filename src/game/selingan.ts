@@ -27,7 +27,7 @@ export class Selingan {
   private layang: LayangDunia;
   constructor(private d: TuanSelingan) { this.layang = new LayangDunia(d); halamanTambahan('Tazos', halamanTazos, { gambar: 'kelereng', urutan: 2 }); }
   /** Tiap frame selama Farel di luar rumah. */
-  update() { this.layang.update(); }
+  update(dt: number, bebas: boolean, sibuk: boolean) { this.layang.update(dt, bebas, sibuk); }
   /** Sesudah membayar di warung. */
   beli(k: Keranjang) { if (k.chiki) this.d.nanti(() => this.d.hud.ask('', k.chiki! > 1 ? `Ada ${k.chiki} bungkus chiki di tanganmu.` : 'Chikinya bunyi klotak waktu digoyang.', [{ text: 'Buka sekarang', run: () => this.d.nanti(() => this.chiki()) }, { text: 'Simpan dulu', run: () => {} }])); }
   chiki() { if (this.d.s.chiki) this.d.layar(() => new LayarChiki(this.d.s)); }
