@@ -2,19 +2,20 @@ import * as THREE from 'three';
 import { KANVAS } from '../core/materials';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Rakit, type Cat } from '../core/rakit';
+import { isiMobil } from './isiMobil';
 
 // Bentuk kendaraan. Ukuran dalam meter, depan = +z, kiri (sisi trotoar) = +x.
-// Tiap kendaraan jadi SATU geometri. `bagian` menandai tulang mana yang menggerakkan titik itu, jadi badan, setang, dan roda bergerak sendiri-sendiri dalam satu perintah gambar.
+// Badannya SATU geometri, dan kaca beningnya satu lagi yang hanya digambar dari dekat (lihat kacaKendaraan.ts). `bagian` menandai tulang mana yang menggerakkan titik itu, jadi badan, setang, dan roda bergerak sendiri-sendiri dalam satu perintah gambar.
 
 export type Jenis = 'angkot' | 'keluarga' | 'sedan' | 'motor';
 export type V3 = [number, number, number];
-type Sisi = [number, number][];
+export type Sisi = [number, number][];
 const halus = THREE.MathUtils.smoothstep, campur = THREE.MathUtils.lerp, jepit = THREE.MathUtils.clamp, PI = Math.PI;
-const DEBU = new THREE.Color(0xa58a66), KACA0 = new THREE.Color(0x2c434d), KACA1 = new THREE.Color(0x9cc4cf), KARAT0 = new THREE.Color(0x6b3a20), KARAT1 = new THREE.Color(0x9c5a30);
-const HITAM = 0x2a2c31, KROM = 0xccd2d7, KARET = 0x2a2b2f, BESI = 0x8d9298, GELAP = 0x1c1d20;
+const PELAPIS = new THREE.Color(0xa9a49a), DEBU = new THREE.Color(0xa58a66), KACA0 = new THREE.Color(0x2c434d), KACA1 = new THREE.Color(0x9cc4cf), KARAT0 = new THREE.Color(0x6b3a20), KARAT1 = new THREE.Color(0x9c5a30);
+export const HITAM = 0x2a2c31, KROM = 0xccd2d7, KARET = 0x2a2b2f, BESI = 0x8d9298, GELAP = 0x1c1d20;
 /** Cat bodi: sedikit lebih gelap ke bawah, dan berdebu tanah di dekat roda. */
 const cat = (warna: number, tinggi = 1.3): Cat => { const w = new THREE.Color(warna); return (x, y, z, c) => { const d = 0.36 + 0.12 * Math.sin(z * 5.3 + x * 3) * Math.sin(z * 2.1 + 1); c.copy(w).multiplyScalar(0.88 + 0.12 * Math.min(1, y / tinggi)).lerp(DEBU, d * (1 - halus(y, 0.24, 0.24 + tinggi * 0.4))); }; };
-const tua = (warna: number, k: number) => new THREE.Color(warna).multiplyScalar(k).getHex();
+export const tua = (warna: number, k: number) => new THREE.Color(warna).multiplyScalar(k).getHex();
 
 // ---------- tulisan ----------
 /** Satu tekstur kecil untuk semua kendaraan: pelat nomor, papan trayek, dan stiker. Sisanya putih, supaya warna titik yang berlaku. */
@@ -36,11 +37,13 @@ const PUTIH = uvSel('putih', 0.5, 0.5);
 
 // ---------- perakit ----------
 /** Permukaan dari kisi (n + 1) x (m + 1) titik dengan normal halus. `luar` = arah hadapnya; tanpa itu dianggap benda pejal dan mukanya menghadap keluar. */
-function kisi(n: number, m: number, titik: (i: number, k: number) => V3, luar?: V3, lewati?: (i: number, k: number) => boolean) {
+export function kisi(n: number, m: number, titik: (i: number, k: number) => V3, luar?: V3, lewati?: (i: number, k: number) => boolean, bolong?: { lubang: Lubang[]; /** Letak titiknya sebelum dibengkokkan. */ pra: (i: number, k: number) => V3 }) {
   const pos: number[] = [], idx: number[] = [];
   for (let i = 0; i <= n; i++) for (let k = 0; k <= m; k++) pos.push(...titik(i, k));
   for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { if (lewati?.(i, k)) continue; const a = i * (m + 1) + k, b = a + m + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
-  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g = mergeVertices(g, 1e-4);
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  if (bolong) { const pra: number[] = []; for (let i = 0; i <= n; i++) for (let k = 0; k <= m; k++) pra.push(...bolong.pra(i, k)); g = lubangi(pos, pra, idx, bolong.lubang); }
+  g = mergeVertices(g, 1e-4);
   const p = g.attributes.position, d = g.index!.array, isi: number[] = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Vector3(), arah = new THREE.Vector3(); let tanda = 0;
   if (luar) arah.set(...luar); else { for (let i = 0; i < p.count; i++) q.add(a.fromBufferAttribute(p, i)); q.divideScalar(p.count); }
   for (let i = 0; i < d.length; i += 3) {
@@ -50,19 +53,53 @@ function kisi(n: number, m: number, titik: (i: number, k: number) => V3, luar?: 
   }
   if (tanda < 0) isi.reverse(); g.setIndex(isi); g.computeVertexNormals(); return g;
 }
+/** Lubang di sebuah permukaan: segi banyak cembung di bidang (z, y) sisi samping atau (x, y) ujung, sebelum dibengkokkan. `batas` = sejauh apa dari tengah permukaan yang dilubangi. */
+export interface Lubang { poli: Sisi; sumbu: 'samping' | 'ujung'; s: number; batas: number }
+/** Potong segitiga yang masuk ke lubang. Titik barunya dihitung di garis lurus antara dua titik lama, jadi tidak ada celah di sebelahnya. */
+function lubangi(pos: number[], pra: number[], idx: number[], lubang: Lubang[]) {
+  type T = [number, number, number, number, number, number]; const out: number[] = [], di = (i: number): T => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], pra[i * 3], pra[i * 3 + 1], pra[i * 3 + 2]];
+  for (let i = 0; i < idx.length; i += 3) {
+    let isi: T[][] = [[di(idx[i]), di(idx[i + 1]), di(idx[i + 2])]];
+    for (const { poli, sumbu, s, batas } of lubang) {
+      const a = sumbu === 'samping' ? 5 : 3, b = sumbu === 'samping' ? 3 : 5, luas = poli.reduce((j, p, k) => { const q = poli[(k + 1) % poli.length]; return j + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1, baru: T[][] = [];
+      for (const t of isi) {
+        if (Math.min(...t.map((v) => v[b] * s)) < batas) { baru.push(t); continue; }
+        let sisa = t; const potongan: T[][] = [];
+        for (let k = 0; k < poli.length && sisa.length; k++) {
+          const p = poli[k], q = poli[(k + 1) % poli.length], jarak = (v: T) => luas * ((q[0] - p[0]) * (v[4] - p[1]) - (q[1] - p[1]) * (v[a] - p[0])), dalam: T[] = [], luar: T[] = [];
+          sisa.forEach((v, j) => { const w = sisa[(j + 1) % sisa.length], d = jarak(v), e = jarak(w); if (d >= 0) dalam.push(v); if (d <= 0) luar.push(v); if (d * e < 0) { const c = d / (d - e), m = v.map((x, h) => x + (w[h] - x) * c) as T; dalam.push(m); luar.push(m); } });
+          if (luar.length > 2) potongan.push(luar); sisa = dalam.length > 2 ? dalam : [];
+        }
+        if (sisa.length) baru.push(...potongan); else baru.push(t);
+      }
+      isi = baru;
+    }
+    for (const t of isi) for (let k = 1; k < t.length - 1; k++) out.push(...t[0].slice(0, 3), ...t[k].slice(0, 3), ...t[k + 1].slice(0, 3));
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3)); g.setIndex(Array.from({ length: out.length / 3 }, (_, i) => i)); return g;
+}
+/** Garis keliling persegi bersudut bulat di bidang (a, b). `rusuk` = jumlah potongan sisi mendatar dan tegaknya, supaya bisa ikut melengkung. */
+export function keliling(a0: number, a1: number, b0: number, b1: number, sudut: number, rusuk: [number, number] = [1, 1], nc = 4): Sisi {
+  const out: Sisi = []; [[a1 - sudut, b0 + sudut], [a1 - sudut, b1 - sudut], [a0 + sudut, b1 - sudut], [a0 + sudut, b0 + sudut]].forEach(([x, y], i, p) => {
+    const mulai = (i - 1) * (PI / 2), q = p[(i + 1) % 4], n = rusuk[i % 2 ? 0 : 1], akhir = i * (PI / 2), dari: [number, number] = [x + Math.cos(akhir) * sudut, y + Math.sin(akhir) * sudut], ke = [q[0] + Math.cos(akhir) * sudut, q[1] + Math.sin(akhir) * sudut];
+    for (let k = 0; k <= nc; k++) { const a = mulai + ((PI / 2) * k) / nc; out.push([x + Math.cos(a) * sudut, y + Math.sin(a) * sudut]); } for (let k = 1; k < n; k++) out.push([campur(dari[0], ke[0], k / n), campur(dari[1], ke[1], k / n)]);
+  }); return out;
+}
 /** Titik di tepi persegi tumpul: `n` 2 = lonjong, makin besar makin kotak. */
 const tumpul = (a: number, n: number): [number, number] => { const c = Math.cos(a), s = Math.sin(a), e = 2 / n; return [Math.sign(c) * Math.abs(c) ** e, Math.sign(s) * Math.abs(s) ** e]; };
-type Muka = (a: number, b: number, h: number) => V3;
+export type Muka = (a: number, b: number, h: number) => V3;
 
-class Bodi extends Rakit {
-  bagian = 0; private potong: THREE.BufferGeometry[] = [];
+/** Hanya dari jauh, selalu, atau hanya dari dekat. */
+export const LAPIS = { jauh: 0, tetap: 1, dekat: 2 } as const;
+export class Bodi extends Rakit {
+  bagian = 0; /** Lapisan yang sedang diisi. */ lapis: 0 | 1 | 2 = LAPIS.tetap; /** Beningnya kaca yang sedang diisi, 0 = hilang dari dekat. Kosong = bukan kaca. */ alfa: number | null = null; private potong: THREE.BufferGeometry[] = []; private per: number[] = [];
   override tambah(geo: THREE.BufferGeometry, warna: Cat, p: V3 = [0, 0, 0], r: V3 = [0, 0, 0], s: V3 = [1, 1, 1]) {
-    const g = new THREE.BufferGeometry(), n = geo.attributes.position.count, w = new Float32Array(n * 3), c = new THREE.Color(typeof warna === 'number' ? warna : 0);
+    const g = new THREE.BufferGeometry(), n = geo.attributes.position.count, e = this.alfa === null ? 3 : 4, w = new Float32Array(n * e).fill(this.alfa ?? 1), c = new THREE.Color(typeof warna === 'number' ? warna : 0);
     g.setAttribute('position', geo.attributes.position.clone()); g.setAttribute('normal', geo.attributes.normal.clone()); g.setIndex(geo.index ? geo.index.clone() : Array.from({ length: n }, (_, i) => i));
     g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(...s)));
-    const q = g.attributes.position; for (let i = 0; i < n; i++) { if (typeof warna === 'function') warna(q.getX(i), q.getY(i), q.getZ(i), c); c.toArray(w, i * 3); }
-    g.setAttribute('color', new THREE.BufferAttribute(w, 3)); g.setAttribute('uv', geo.name === 'tulisan' ? geo.attributes.uv.clone() : new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => PUTIH[i % 2]), 2));
-    g.setAttribute('bagian', new THREE.BufferAttribute(new Float32Array(n).fill(this.bagian), 1)); this.potong.push(g);
+    const q = g.attributes.position; for (let i = 0; i < n; i++) { if (typeof warna === 'function') warna(q.getX(i), q.getY(i), q.getZ(i), c); c.toArray(w, i * e); }
+    g.setAttribute('color', new THREE.BufferAttribute(w, e)); g.setAttribute('uv', geo.name === 'tulisan' ? geo.attributes.uv.clone() : new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => PUTIH[i % 2]), 2));
+    g.setAttribute('bagian', new THREE.BufferAttribute(new Float32Array(n).fill(this.bagian), 1)); this.potong.push(g); this.per.push(this.lapis);
   }
   override bola(rad: number, x: number, y: number, z: number, warna: Cat, s: V3 = [1, 1, 1], r: V3 = [0, 0, 0], halusnya = 8) { this.tambah(new THREE.SphereGeometry(rad, halusnya, Math.ceil(halusnya * 0.7)), warna, [x, y, z], r, s); }
   override ruas(a: V3, c: V3, r: number, warna: Cat, seg = 6) { const d = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]), L = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); this.tambah(new THREE.CapsuleGeometry(r, L, 1, seg), warna, [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2], [e.x, e.y, e.z]); }
@@ -74,9 +111,9 @@ class Bodi extends Rakit {
     this.tambah(kisi(cincin.length - 1, seg, (i, k) => { const [q, h] = cincin[i], [a, b] = tumpul((k / seg) * PI * 2, n); return f(a * la * q, b * lb * q, h < 0 ? h : h * t); }, luar), warna);
   }
   /** Lembaran di atas sebuah muka, dari a0 ke a1 dan dari b0(a) ke b1(a), setebal `off` dengan tepi menutup ke dalam. */
-  lembar(f: Muka, a0: number, a1: number, b0: number | ((a: number) => number), b1: number | ((a: number) => number), off: number, warna: Cat, luar: V3, n = 4, m = 2, tepi = off > 0.02) {
+  lembar(f: Muka, a0: number, a1: number, b0: number | ((a: number) => number), b1: number | ((a: number) => number), off: number, warna: Cat, luar: V3, n = 4, m = 2, tepi = off > 0.02, lubang?: Sisi) {
     const di = (b: number | ((a: number) => number), a: number) => (typeof b === 'number' ? b : b(a)), e = tepi ? 1 : 0;
-    this.tambah(kisi(n + 2 * e, m + 2 * e, (i, k) => { const u = jepit((i - e) / n, 0, 1), v = jepit((k - e) / m, 0, 1), a = campur(a0, a1, u), dalam = e && (i === 0 || k === 0 || i === n + 2 || k === m + 2); return f(a, campur(di(b0, a), di(b1, a), v), dalam ? -0.01 : off); }, luar), warna);
+    this.tambah(kisi(n + 2 * e, m + 2 * e, (i, k) => { const u = jepit((i - e) / n, 0, 1), v = jepit((k - e) / m, 0, 1), a = campur(a0, a1, u), dalam = e && (i === 0 || k === 0 || i === n + 2 || k === m + 2); return f(a, campur(di(b0, a), di(b1, a), v), dalam ? -0.01 : off); }, luar, undefined, lubang && { lubang: [{ poli: lubang, sumbu: 'samping', s: 1, batas: 0 }], pra: (i, k) => { const u = jepit((i - e) / n, 0, 1), v = jepit((k - e) / m, 0, 1), a = campur(a0, a1, u); return [0, campur(di(b0, a), di(b1, a), v), a]; } }), warna);
   }
   /** Kaca atau panel bersudut bulat. `serong` menggeser sisi atasnya. */
   panel(f: Muka, a0: number, a1: number, b0: number, b1: number, sudut: number, off: number, warna: Cat, luar: V3, { n = 6, m = 2, serong = 0 } = {}) {
@@ -89,6 +126,14 @@ class Bodi extends Rakit {
     for (let i = 0; i < n; i++) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 2, i * 2 + 3, i * 2 + 1);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); g.name = 'tulisan'; this.tambah(g, 0xffffff);
   }
+  /** Lampu depan: pelek krom, pemantul cekung, bohlam, dan kaca. `dasar` = tinggi pemantul di atas mukanya, `H` = tinggi pelek. Kacanya di `bening`; dari jauh diganti kaca susu. */
+  lampuKaca(bening: Bodi, f: Muka, la: number, lb: number, luar: V3, { dasar = 0.004, H = 0.034, n = 2.2, seg = 20 } = {}) {
+    const ring = (isi: [number, number][], w: Cat) => this.tambah(kisi(isi.length - 1, seg, (i, k) => { const [q, h] = isi[i], [a, b] = tumpul((k / seg) * PI * 2, n); return f(a * la * q, b * lb * q, h); }, luar), w), R = 0.86, [cx, cy, cz] = f(0, 0, H), pantul: Cat = (x, y, z, q) => { q.set(0x8f9aa1).lerp(new THREE.Color(0xf2f5f4), halus(Math.hypot(x - cx, y - cy, z - cz) / Math.max(la, lb), 0.15, 0.85)); };
+    ring([[1.02, dasar - 0.03], [1.02, H * 0.6], [0.97, H], [R + 0.02, H], [R, H - 0.004]], KROM); ring([[R, H - 0.004], [0.62, campur(dasar, H, 0.45)], [0.3, dasar + 0.002], [0, dasar]], pantul);
+    this.bantal((x, y, h) => f(x, y, dasar + h), la * 0.2, la * 0.2, Math.max(0.012, (H - dasar) * 0.7), 0xffedb0, luar, { n: 2, seg: 8, rata: 0.6 });
+    for (const b of [this, bening]) { b.lapis = b === this ? LAPIS.jauh : LAPIS.tetap; b.bagian = this.bagian; if (b === bening) b.alfa = 0.2; b.bantal((x, y, h) => f(x, y, H - 0.004 + h), la * (R + 0.01), lb * (R + 0.01), 0.018, 0xfbf6df, luar, { n, seg, rata: 0.45, alas: 0 }); if (b === bening) b.alfa = 0.75; b.lembar((x, y, h) => f(x, y, H + 0.017 + h), -la * 0.5, -la * 0.12, (x) => lb * (0.3 + 0.12 * (x / la)), (x) => lb * (0.42 + 0.2 * (x / la)), 0, 0xffffff, luar, 2, 1); }
+    this.lapis = LAPIS.tetap;
+  }
   /** Badan melonjong sepanjang garis [z, y, setengah lebar, setengah tinggi]; kedua ujungnya membulat. */
   lonjong(garis: [number, number, number, number][], warna: Cat, { x = 0, n = 2.6, ruas = 8, seg = 10, ujung = 0.7 } = {}) {
     const p = new THREE.CatmullRomCurve3(garis.map(([z, y]) => new THREE.Vector3(0, y, z))), q = new THREE.CatmullRomCurve3(garis.map(([, , a, b]) => new THREE.Vector3(a, b, 0))), v = new THREE.Vector3(), t = new THREE.Vector3(), w = new THREE.Vector3();
@@ -99,8 +144,21 @@ class Bodi extends Rakit {
   karat(f: Muka, a: number, b: number, jari: number, luar: V3) {
     const n = 9; this.tambah(kisi(2, n, (i, k) => { const q = ((k % n) / n) * PI * 2, r = (jari * i * (0.72 + 0.28 * Math.sin((k % n) * 2.7 + a * 31))) / 2; return f(a + Math.cos(q) * r * 1.5, b + Math.sin(q) * r, 0.006); }, luar), (x, y, z, c) => { c.lerpColors(KARAT0, KARAT1, 0.5 + 0.5 * Math.sin(x * 90 + y * 70 + z * 80)); });
   }
-  override jadi() { return mergeGeometries(this.potong); }
+  /** Bingkai karet di antara dua garis keliling, berbibir ke dalam sampai `dalam` supaya tebal dindingnya tertutup. */
+  bingkai(f: Muka, luarnya: Sisi, dalamnya: Sisi, luar: V3, { h = 0, dalam = 0.05 } = {}) {
+    const n = luarnya.length, lapis: [Sisi, number][] = [[luarnya, -0.012], [luarnya, 0.008], [dalamnya, 0.012], [dalamnya, -dalam]];
+    this.tambah(kisi(3, n, (i, k) => { const [g, t] = lapis[i], [a, b] = g[k % n]; return f(a, b, h + t); }, luar), HITAM);
+  }
+  /** Lapisan jauh ada di depan indeksnya dan lapisan dekat di belakang, jadi cukup menggeser rentang yang digambar. `rentang` = [awal, jumlah]. */
+  override jadi() {
+    const urut = this.potong.map((_, i) => i).sort((a, b) => this.per[a] - this.per[b]), g = mergeGeometries(urut.map((i) => this.potong[i])), n = [0, 0, 0]; this.potong.forEach((q, i) => (n[this.per[i]] += q.index!.count));
+    g.userData.rentang = { jauh: [0, n[0] + n[1]], dekat: [n[0], n[1] + n[2]] } satisfies Rentang; return g;
+  }
 }
+
+export interface Rentang { jauh: [number, number]; dekat: [number, number] }
+/** Badan kendaraan dan kacanya. */
+export interface Bentuk { geo: THREE.BufferGeometry; kaca: THREE.BufferGeometry }
 
 // ---------- mobil ----------
 /** Satu mobil. Badannya kotak bertepi bulat yang lalu dibengkokkan oleh bengkok(): atap meramping, kaca depan rebah, hidung melengkung. Semua tempelan ikut dibengkokkan, jadi selalu pas. */
@@ -121,59 +179,74 @@ export const MOBIL: Record<'angkot' | 'keluarga' | 'sedan', Mobil> = {
 const landai = (p: Sisi, z: number) => { let i = 1; while (i < p.length - 1 && p[i][0] < z) i++; const t = jepit((z - p[i - 1][0]) / (p[i][0] - p[i - 1][0]), 0, 1); return campur(p[i - 1][1], p[i][1], t); };
 const TEPI_RODA = 0.055;
 
-export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = true) {
-  const m = MOBIL[jenis], r = new Bodi(), c = cat(warna), angkot = jenis === 'angkot', [z0, z1] = m.z, [k0, k1] = m.kabin, tengah = (z0 + z1) / 2, L = (z1 - z0) / 2, T = m.atap - m.sabuk; r.bagian = 1;
+export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = true): Bentuk {
+  const m = MOBIL[jenis], r = new Bodi(), bening = new Bodi(), c = cat(warna), angkot = jenis === 'angkot', [z0, z1] = m.z, [k0, k1] = m.kabin, tengah = (z0 + z1) / 2, L = (z1 - z0) / 2, T = m.atap - m.sabuk; r.bagian = 1;
   const bengkok = (x: number, y: number, z: number): V3 => { const q = jepit((z - tengah) / L, -1, 1); return [x * (1 - 0.07 * Math.abs(q) ** 3) * (1 - 0.32 * Math.max(0, 0.66 - y) ** 2 - 0.12 * Math.max(0, y - 0.7) ** 2), y, z - Math.sign(q) * halus(Math.abs(q), 0.5, 1) * 0.1 * (x / m.w) ** 2]; };
   const bengkokKabin = (x: number, y: number, z: number): V3 => { const h = Math.max(0, (y - m.sabuk) / T), f = jepit((z - k0) / (k1 - k0), 0, 1), n = f * 2 - 1, q = (z - tengah) / L; return [x * (1 - m.ramping * h ** 1.25) * (1 - 0.07 * Math.abs(q) ** 3), y, z + campur(m.rebah[0] * h ** 1.2, -m.rebah[1] * h ** 1.12, f) - Math.sign(n) * halus(Math.abs(n), 0.5, 1) * 0.09 * (x / m.w) ** 2]; };
   // lubang roda
   const R = m.r + TEPI_RODA, bawah = (z: number) => Math.max(m.dasar, ...m.roda.map((q) => (Math.abs(z - q) < R ? m.r + Math.sqrt(R * R - (z - q) ** 2) : 0))), a0 = Math.asin((m.dasar - m.r) / R), busur = m.roda.flatMap((q) => Array.from({ length: 13 }, (_, i) => q + Math.cos(a0 + ((PI - 2 * a0) * i) / 12) * R));
   const PINTU = [-0.46, 0.42], kosong = (za: number, zb: number) => angkot && (za + zb) / 2 > PINTU[0] && (za + zb) / 2 < PINTU[1];
   /** Kotak bertepi bulat dari ujung ke ujung, separuh kiri dan separuh kanan. */
-  const cangkang = (w: number, za: number, zb: number, atas: (z: number) => number, alas: (z: number) => number, ujung: number, sudut: number, mahkota: number, isi: number[], f: (x: number, y: number, z: number) => V3, warnanya: Cat, lewati: (s: number, za: number, zb: number, k: number) => boolean) => {
+  const cangkang = (w: number, za: number, zb: number, atas: (z: number) => number, alas: (z: number) => number, ujung: number, sudut: number, mahkota: number, isi: number[], f: (x: number, y: number, z: number) => V3, warnanya: Cat, lewati: (s: number, za: number, zb: number, k: number) => boolean, lubang: Lubang[] = [], balik = 1) => {
     const nS = 6, nC = 4, nT = 4, cincin: [number, number, number][] = [[za, ujung, 0], [za, ujung, 0.5]];
     for (let i = 4; i >= 0; i--) { const a = (i / 4) * (PI / 2); cincin.push([za + ujung * (1 - Math.sin(a)), ujung * (1 - Math.cos(a)), 1]); }
     for (const z of [...isi].sort((a, b) => a - b)) if (z > cincin[cincin.length - 1][0] + 0.012 && z < zb - ujung - 0.012) cincin.push([z, 0, 1]);
     for (let i = 0; i <= 4; i++) { const a = (i / 4) * (PI / 2); cincin.push([zb - ujung * (1 - Math.sin(a)), ujung * (1 - Math.cos(a)), 1]); } cincin.push([zb, ujung, 0.5], [zb, ujung, 0]);
-    for (const s of [1, -1]) r.tambah(kisi(cincin.length - 1, nS + nC + nT, (i, k) => {
+    for (const s of [1, -1]) { const pra = (i: number, k: number): V3 => {
       const [z, e, kx] = cincin[i], lebar = w - e, y1 = atas(z) - e, y0 = Math.min(alas(z) + e * 0.5, y1 - 0.05), q = Math.min(sudut, (y1 - y0) * 0.45); let x = lebar, y = 0;
       if (k <= nS) y = campur(y0, y1 - mahkota - q, k / nS); else if (k <= nS + nC) { const a = ((k - nS) / nC) * (PI / 2); x = lebar - q + q * Math.cos(a); y = y1 - mahkota - q + q * Math.sin(a); } else { const t = 1 - (k - nS - nC) / nT; x = (lebar - q) * t; y = y1 - mahkota * t * t; }
-      return f(x * kx * s, y, z);
-    }, [s, 1, 0], (i, k) => lewati(s, cincin[i][0], cincin[i + 1][0], k)), warnanya);
+      return [x * kx * s, y, z];
+    }; r.tambah(kisi(cincin.length - 1, nS + nC + nT, (i, k) => f(...pra(i, k)), [s * balik, balik, 0], (i, k) => lewati(s, cincin[i][0], cincin[i + 1][0], k), lubang.length ? { lubang, pra } : undefined), warnanya); }
   };
-  const rapat = (a: number, b: number, d: number) => Array.from({ length: Math.ceil((b - a) / d) }, (_, i) => a + i * d);
-  cangkang(m.w, z0, z1, (z) => landai(m.kap, z) + 0.02, bawah, 0.2, 0.1, 0.05, [...busur, ...rapat(z0, z1, 0.34), ...PINTU], bengkok, c, (s, a, b, k) => kosong(a, b) && (k >= 10 || (s > 0 && k >= 1)));
+  /** Ujung belakang dan depan ruang di dalam kabin; di luarnya tertutup dasbor dan papan belakang. */
+  const RUANG: [number, number] = [k0 + 0.31, k1 - 0.33], rapat = (a: number, b: number, d: number) => Array.from({ length: Math.ceil((b - a) / d) }, (_, i) => a + i * d);
+  const badan = (lewati: (s: number, a: number, b: number, k: number) => boolean) => cangkang(m.w, z0, z1, (z) => landai(m.kap, z) + 0.02, bawah, 0.2, 0.1, 0.05, [...busur, ...rapat(z0, z1, 0.34), ...PINTU, ...RUANG], bengkok, c, lewati);
+  /** Tutup di bawah kabin. Dari dekat dibuka supaya ruangnya kelihatan. */ const tutup = (a: number, b: number, k: number) => k >= 10 && a > RUANG[0] - 0.01 && b < RUANG[1] + 0.01;
+  badan((s, a, b, k) => tutup(a, b, k) || (kosong(a, b) && s > 0 && k >= 1)); if (!angkot) { r.lapis = LAPIS.jauh; badan((_s, a, b, k) => !tutup(a, b, k)); r.lapis = LAPIS.tetap; }
   /** Garis atap melengkung dari kaca depan ke belakang. */
-  const puncak = (z: number) => m.atap + 0.02 - 0.075 * Math.abs((z - (k0 + k1) / 2 - 0.1) / ((k1 - k0) / 2)) ** 2.2, wk = m.w - 0.035; cangkang(wk, k0, k1, puncak, () => m.sabuk - 0.03, 0.17, 0.17, 0.06, [...rapat(k0, k1, 0.4), ...PINTU], bengkokKabin, c, (s, a, b, k) => kosong(a, b) && s > 0 && k < 5);
+  const puncak = (z: number) => m.atap + 0.02 - 0.075 * Math.abs((z - (k0 + k1) / 2 - 0.1) / ((k1 - k0) / 2)) ** 2.2, wk = m.w - 0.035, /** Tepi bawah kabin. Di depan dan belakang lebih rendah supaya masuk ke kap, tidak menyisakan celah. */ kaki = (z: number) => m.sabuk - 0.03 - 0.11 * halus(Math.max(z - k1, k0 - z), -0.17, 0);
   // muka untuk menempelkan sesuatu: samping badan, samping kabin, dan ujung-ujungnya
   const sisi = (s: number): Muka => (z, y, h) => bengkok(s * (m.w + h), y, z), sisiKabin = (s: number): Muka => (z, y, h) => bengkokKabin(s * (wk + h), y, z), ujung = (s: number): Muka => (x, y, h) => bengkok(x, y, (s > 0 ? z1 : z0) + s * h), ujungKabin = (s: number): Muka => (x, y, h) => bengkokKabin(x, y, (s > 0 ? k1 : k0) + s * h);
 
-  // kaca dengan karet hitam, dan kilau miring
-  const kaca: Cat = (_x, y, z, q) => { q.copy(KACA0).lerp(KACA1, halus(y + z * 0.05, m.sabuk - 0.1, m.atap + 0.05)); }, kilau: Cat = (_x, y, _z, q) => { q.copy(KACA1).lerp(new THREE.Color(0xe2f1f3), halus(y, m.sabuk, m.atap)); }, y0 = m.sabuk + 0.06, y1 = m.atap - 0.15;
-  const jendela = (f: Muka, a: number, b: number, bawahnya: number, atasnya: number, luar: V3, garis = true) => { r.panel(f, a, b, bawahnya, atasnya, 0.075, 0.004, HITAM, luar); r.panel(f, a + 0.022, b - 0.022, bawahnya + 0.022, atasnya - 0.022, 0.06, 0.01, kaca, luar); if (garis && b - a > 0.4) { const l = (b - a) * 0.09, g = (atasnya - bawahnya) * 0.4, u = a + (b - a) * 0.34; r.panel(f, u, u + l * 1.6, bawahnya + 0.05, atasnya - 0.05, 0.02, 0.016, kilau, luar, { n: 1, m: 3, serong: g }); r.panel(f, u + l * 2.2, u + l * 2.8, bawahnya + 0.05, atasnya - 0.05, 0.02, 0.016, kilau, luar, { n: 1, m: 3, serong: g }); } };
-  const lx = wk - 0.13; jendela(ujungKabin(1), -lx, lx, y0 - 0.02, y1 + 0.02, [0, 0.4, 1]); jendela(ujungKabin(-1), -lx + 0.03, lx - 0.03, y0 + (jenis === 'sedan' ? 0 : 0.05), y1, [0, 0.4, -1]);
-  // bayangan sopir dan sandaran kursi di balik kaca depan
-  { const f = ujungKabin(1), redup = (w: number, k: number) => new THREE.Color(w).lerp(KACA0, k).getHex(), dasar = y0 + 0.03; for (const s of [-1, 1]) { r.panel((x, y, h) => f(x + s * 0.36, y, h), -0.13, 0.13, dasar, dasar + T * 0.42, 0.05, 0.0112, redup(0x15242b, 0.4), [0, 0.4, 1], { n: 2 }); } if (sopir) { r.panel((x, y, h) => f(x - 0.36, y, h), -0.17, 0.17, dasar, dasar + T * 0.2, 0.07, 0.012, redup(0x5f83b8, 0.45), [0, 0.4, 1], { n: 2 }); r.bantal((x, y, h) => f(x - 0.36, dasar + T * 0.33 + y, 0.012 + h), 0.09, T * 0.13, 0.001, redup(0xc98d63, 0.4), [0, 0.4, 1], { n: 2.3, seg: 14, alas: 0 }); r.bantal((x, y, h) => f(x - 0.36, dasar + T * 0.415 + y, 0.0125 + h), 0.092, T * 0.055, 0.001, redup(0x2c211d, 0.3), [0, 0.4, 1], { n: 2.6, seg: 14, alas: 0 }); } }
-  for (const s of [1, -1]) for (const [a, b] of m.kaca) if (!(angkot && s > 0 && a < 0.4)) jendela(sisiKabin(s), a, b, y0, y1, [s, 0.2, 0]);
+  // jendela: badannya berlubang, dibingkai karet hitam. Kacanya dua: gelap untuk dilihat dari jauh, dan bening untuk dari dekat
+  const kaca: Cat = (_x, y, z, q) => { q.copy(KACA0).lerp(KACA1, halus(y + z * 0.05, m.sabuk - 0.1, m.atap + 0.05)); }, terang = new THREE.Color(0xe2f1f3), kilau: Cat = (_x, y, _z, q) => { q.copy(KACA1).lerp(terang, halus(y, m.sabuk, m.atap)); }, y0 = m.sabuk + 0.06, y1 = m.atap - 0.15, lubang: Lubang[] = [];
+  const keduanya = (alfa: number, buat: (b: Bodi) => void) => { r.lapis = LAPIS.jauh; buat(r); r.lapis = LAPIS.tetap; bening.bagian = 1; bening.alfa = alfa; buat(bening); };
+  /** `h` = menonjolnya bingkai dari badan, `tebal` = lebar karetnya. */
+  const jendela = (f: Muka, sumbu: Lubang['sumbu'], s: number, a: number, b: number, bawahnya: number, atasnya: number, { garis = true, h = 0, tebal = 0.024, lain }: { garis?: boolean; h?: number; tebal?: number; lain?: () => void } = {}) => {
+    const ujungnya = sumbu === 'ujung', luar: V3 = ujungnya ? [0, 0.4, s] : [s, 0.2, 0], rusuk: [number, number] = ujungnya ? [6, 2] : [2, 2], batas = ujungnya ? (s > 0 ? k1 : -k0) - 0.3 : m.w * 0.55, sudut = 0.075, t = tebal, muka: Muka = (p, q, d) => f(p, q, h + d);
+    r.bingkai(muka, keliling(a, b, bawahnya, atasnya, sudut, rusuk), keliling(a + t, b - t, bawahnya + t, atasnya - t, sudut - 0.015, rusuk), luar, { dalam: 0.06 + h });
+    lubang.push({ poli: keliling(a + t / 2, b - t / 2, bawahnya + t / 2, atasnya - t / 2, sudut - 0.008, [1, 1], 3), sumbu, s, batas });
+    keduanya(0.24, (p) => p.panel(muka, a + t - 0.006, b - t + 0.006, bawahnya + t - 0.006, atasnya - t + 0.006, sudut - 0.013, 0, kaca, luar)); lain?.();
+    if (garis && b - a > 0.4) keduanya(0.2, (p) => { const l = (b - a) * 0.09, g = (atasnya - bawahnya) * 0.4, u = a + (b - a) * 0.34; p.panel(muka, u, u + l * 1.6, bawahnya + 0.05, atasnya - 0.05, 0.02, 0.008, kilau, luar, { n: 1, m: 3, serong: g }); p.panel(muka, u + l * 2.2, u + l * 2.8, bawahnya + 0.05, atasnya - 0.05, 0.02, 0.008, kilau, luar, { n: 1, m: 3, serong: g }); });
+  };
+  // bayangan sopir dan sandaran kursi di balik kaca depan, hanya sampai yang sungguhan mulai terlihat
+  const siluet = () => { const f = ujungKabin(1), redup = (w: number, k: number) => new THREE.Color(w).lerp(KACA0, k).getHex(), dasar = y0 + 0.03; for (const s of [-1, 1]) keduanya(0, (p) => p.panel((x, y, h) => f(x + s * 0.36, y, h), -0.13, 0.13, dasar, dasar + T * 0.42, 0.05, 0.002, redup(0x15242b, 0.4), [0, 0.4, 1], { n: 2 })); if (sopir) keduanya(0, (p) => { p.panel((x, y, h) => f(x - 0.36, y, h), -0.17, 0.17, dasar, dasar + T * 0.2, 0.07, 0.0035, redup(0x5f83b8, 0.45), [0, 0.4, 1], { n: 2 }); p.bantal((x, y, h) => f(x - 0.36, dasar + T * 0.33 + y, 0.004 + h), 0.09, T * 0.13, 0.001, redup(0xc98d63, 0.4), [0, 0.4, 1], { n: 2.3, seg: 14, alas: 0 }); p.bantal((x, y, h) => f(x - 0.36, dasar + T * 0.415 + y, 0.0055 + h), 0.092, T * 0.055, 0.001, redup(0x2c211d, 0.3), [0, 0.4, 1], { n: 2.6, seg: 14, alas: 0 }); }); };
+  { const lx = wk - 0.1; jendela(ujungKabin(1), 'ujung', 1, -lx, lx, y0 - 0.02, y1 + 0.02, { tebal: 0.04, lain: siluet }); jendela(ujungKabin(-1), 'ujung', -1, -lx + 0.02, lx - 0.02, y0 + (jenis === 'sedan' ? 0 : 0.05), y1, { tebal: 0.035 }); }
+  for (const s of [1, -1]) for (const [a, b] of m.kaca) if (!(angkot && s > 0 && a < 0.4)) jendela(sisiKabin(s), 'samping', s, a, b, y0, y1);
+  // kaca di daun pintu geser yang terbuka, dan kaca kecil di belakangnya
+  const d0 = PINTU[0] - 0.86, d1 = PINTU[0] - 0.02; if (angkot) { jendela(sisiKabin(1), 'samping', 1, d0 + 0.09, d1 - 0.09, y0 + 0.01, y1 - 0.01, { garis: false, h: 0.075 }); jendela(sisiKabin(1), 'samping', 1, -1.72, d0 - 0.03, y0, y1, { garis: false }); }
+  const cincinKabin = [...rapat(k0, k1, 0.4), ...PINTU]; cangkang(wk, k0, k1, puncak, kaki, 0.17, 0.17, 0.06, cincinKabin, bengkokKabin, c, (s, a, b, k) => kosong(a, b) && s > 0 && k < 5, lubang);
 
   for (const s of [1, -1]) {
     const f = sisi(s), luar: V3 = [s, 0, 0], g = m.r + 0.02;
     // bibir spatbor yang menonjol, dan sisi dalam lubang roda
     for (const q of m.roda) {
       const n = 14; r.tambah(kisi(n, 5, (i, k) => { const a = campur(-0.12, PI + 0.12, i / n), [d, h] = ([[0, -0.02], [-0.004, 0.02], [0.016, 0.034], [0.042, 0.026], [0.058, 0.004], [0.062, -0.02]] as Sisi)[k], j = R + d; return f(q + Math.cos(a) * j, Math.max(m.dasar - 0.03, m.r + Math.sin(a) * j), h); }, [s, 0, 0]), jenis === 'sedan' ? c : cat(tua(warna, 0.94)));
-      r.tambah(kisi(n, 1, (i, k) => { const a = campur(a0, PI - a0, i / n); return bengkok(s * (m.w - k * 0.36), m.r + Math.sin(a) * R, q + Math.cos(a) * R); }, [0, -1, 0]), GELAP);
+      r.tambah(kisi(n, 1, (i, k) => { const a = campur(a0, PI - a0, i / n); return bengkok(s * (m.w - 0.03 - k * 0.33), m.r + Math.sin(a) * (R + 0.003), q + Math.cos(a) * (R + 0.003)); }, [0, -1, 0]), GELAP);
     }
     // celah pintu dan gagangnya
     for (const z of m.pintu) { if (angkot && s > 0 && z < 0.6) continue; r.lembar(f, z - 0.007, z + 0.007, (a) => Math.max(m.dasar + 0.06, bawah(a) + 0.07), m.sabuk - 0.02, 0.004, tua(warna, 0.42), luar, 1, 3); }
     for (const z of m.gagang) r.bantal((a, b, h) => f(z + 0.02 + a, m.sabuk - 0.12 + b, h), 0.075, 0.022, 0.024, jenis === 'keluarga' ? c : HITAM, luar, { seg: 10 });
     // karet atau garis di bawah kaca
-    r.lembar(sisiKabin(s), k0 + 0.17, k1 - 0.17, m.sabuk - 0.004, m.sabuk + 0.02, 0.008, HITAM, luar, 8, 1);
+    for (const [a, b] of angkot && s > 0 ? [[k0 + 0.17, PINTU[0] - 0.86], [PINTU[1], k1 - 0.17]] : [[k0 + 0.17, k1 - 0.17]]) r.lembar(sisiKabin(s), a, b, m.sabuk - 0.004, m.sabuk + 0.02, 0.008, HITAM, luar, 8, 1);
     // spion bertangkai
-    const zs = k1 - 0.2, p = bengkokKabin(s * wk, m.sabuk + 0.09, zs); r.pipa([p, [p[0] + s * 0.09, p[1] + 0.03, p[2] + 0.03]], 0.018, HITAM, 3); const pusat: V3 = [p[0] + s * 0.16, p[1] + 0.08, p[2] + 0.02]; r.bola(1, ...pusat, angkot ? HITAM : c, [0.09, 0.085, 0.05]); r.bantal((a, b, h) => [pusat[0] + a, pusat[1] + b, pusat[2] - 0.036 - h], 0.068, 0.062, 0.012, 0xa9c3ca, [0, 0, -1], { n: 3, seg: 12 });
+    const zs = k1 - 0.2, p = bengkokKabin(s * wk, m.sabuk + 0.09, zs); r.pipa([p, [p[0] + s * 0.09, p[1] + 0.03, p[2] + 0.03]], 0.018, HITAM, 3); const pusat: V3 = [p[0] + s * 0.16, p[1] + 0.08, p[2] + 0.02]; r.bola(1, ...pusat, angkot ? HITAM : c, [0.09, 0.085, 0.05]); r.bantal((a, b, h) => [pusat[0] + a, pusat[1] + b, pusat[2] - 0.043 - h], 0.068, 0.062, 0.012, 0xa9c3ca, [0, 0, -1], { n: 3, seg: 12 });
     // pijakan bawah dan karet lumpur
     r.lembar(f, m.roda[1] + R + 0.02, m.roda[0] - R - 0.02, m.dasar - 0.05, m.dasar + 0.02, 0.012, angkot ? HITAM : tua(warna, 0.5), luar, 4, 1, true); r.kotak(0.2, 0.2, 0.014, s * (m.w - 0.14), m.dasar - 0.06, m.roda[1] - g - 0.06, KARET, [0.08, 0, 0]);
   }
   // kolong gelap, gardan, dan knalpot
-  r.kotak((m.w - 0.3) * 2, 0.3, z1 - z0 - 0.5, 0, m.dasar + 0.1, tengah, GELAP); r.kotak(m.w * 2 - 0.14, 0.05, m.roda[0] - m.roda[1] - 2 * R, 0, m.dasar + 0.015, (m.roda[0] + m.roda[1]) / 2, GELAP); for (const [a, b] of [[z0 + 0.12, m.roda[1] - R], [m.roda[0] + R, z1 - 0.12]]) r.kotak(m.w * 2 - 0.22, 0.05, b - a, 0, m.dasar + 0.03, (a + b) / 2, GELAP);
+  for (const s of [1, -1]) for (const z of m.roda) r.lembar((q, y, h) => bengkok(s * (m.w - 0.085 + h), y, q), z - R, z + R, m.dasar, m.r + R + 0.02, 0, GELAP, [s, 0, 0], 3, 1); // dinding ruang roda
+  r.kotak((m.w - 0.3) * 2, 0.17, z1 - z0 - 0.5, 0, m.dasar + 0.035, tengah, GELAP); r.kotak(m.w * 2 - 0.14, 0.05, m.roda[0] - m.roda[1] - 2 * R, 0, m.dasar + 0.015, (m.roda[0] + m.roda[1]) / 2, GELAP); for (const [a, b] of [[z0 + 0.12, m.roda[1] - R], [m.roda[0] + R, z1 - 0.12]]) r.kotak(m.w * 2 - 0.22, 0.05, b - a, 0, m.dasar + 0.03, (a + b) / 2, GELAP);
   r.ruas([-m.w + 0.25, m.r, m.roda[1]], [m.w - 0.25, m.r, m.roda[1]], 0.04, 0x3b3e43); r.bola(0.11, 0, m.r, m.roda[1], 0x3b3e43); r.pipa([[-0.42, m.dasar - 0.06, z0 + 0.5], [-0.44, m.dasar - 0.08, z0 + 0.1], [-0.44, m.dasar - 0.1, z0 - 0.05]], 0.032, BESI, 5, 8); r.silinder(0.024, 0.024, 0.01, [-0.44, m.dasar - 0.103, z0 - 0.064], 0x16171a, [PI / 2 - 0.1, 0, 0], 8);
   // bemper gemuk yang melingkari ujung
   for (const s of [1, -1]) {
@@ -188,8 +261,7 @@ export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = tr
     r.bantal((x, y, h) => f(x, py + y, h), gx, t * 0.72, 0.02, GELAP, luar, { n: 6 }); for (let i = -1; i <= 1; i++) r.bantal((x, y, h) => f(x, py + i * t * 0.4 + y, 0.014 + h), gx - 0.02, 0.011, 0.014, angkot ? 0xe4e2d8 : KROM, luar, { n: 5, seg: 12 }); r.bantal((x, y, h) => f(x, py + y, 0.026 + h), 0.05, 0.036, 0.012, KROM, luar, { n: 2, seg: 12 });
     for (const s of [1, -1]) {
       const di = (dx: number): Muka => (x, y, h) => f(s * (px + dx) + x, py + y, h);
-      if (angkot) { r.bantal(di(0), t, t, 0.03, KROM, luar, { n: 2.2, seg: 20, rata: 0.9 }); r.bantal((x, y, h) => di(0)(x, y, h + 0.02), t * 0.84, t * 0.84, 0.05, 0xfbf6df, luar, { n: 2, seg: 20, rata: 0.35 }); }
-      else { r.bantal(di(0), 0.165, t * 0.92, 0.022, KROM, luar, { n: 5, seg: 20, rata: 0.9 }); r.bantal((x, y, h) => di(0)(x, y, h + 0.012), 0.145, t * 0.75, 0.042, 0xf3f4ea, luar, { n: 4.5, seg: 20, rata: 0.4 }); r.bantal((x, y, h) => di(-0.05)(x, y, h + 0.05), 0.045, t * 0.5, 0.012, 0xffffff, luar, { n: 2, seg: 12 }); }
+      if (angkot) r.lampuKaca(bening, di(0), t, t, luar); else { r.bantal(di(0), 0.17, t * 0.95, 0.006, GELAP, luar, { n: 5, seg: 20, rata: 0.95 }); r.lampuKaca(bening, di(0), 0.165, t * 0.92, luar, { dasar: 0.009, n: 4.5 }); }
       // sein di sudut, membungkus ke samping
       r.lembar(sisi(s), z1 - 0.36, z1 - 0.22, py - t * 0.32, py + t * 0.32, 0.02, 0xf0922e, [s, 0, 0.3], 2, 2, true);
     }
@@ -203,7 +275,11 @@ export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = tr
     r.lembar(f, -m.ekor[0] + 0.16, m.ekor[0] - 0.16, m.sabuk - 0.06, m.sabuk - 0.05, 0.006, tua(warna, 0.42), luar, 6, 1); r.bantal((x, y, h) => f(x, m.sabuk - (jenis === 'sedan' ? 0.09 : 0.13) + y, h), 0.11, 0.022, 0.024, HITAM, luar, { seg: 12 });
   }
 
-  if (angkot) hiasanAngkot(r, m, warna, { sisi, sisiKabin, ujungKabin, bengkok, bengkokKabin, kaca, bawah, pintu: PINTU as [number, number], y0, y1 });
+  // lapisan dalam kabin, ruangnya, dan isinya. Dalam angkot terlihat lewat pintunya, jadi selalu ada
+  r.lapis = angkot ? LAPIS.tetap : LAPIS.dekat; const D = 0.028, pelapis: Cat = (_x, y, _z, q) => { q.set(0x5c5a56).lerp(PELAPIS, halus(y, m.sabuk, m.atap)); };
+  cangkang(wk - D, k0 + D, k1 - D, (z) => puncak(z) - D, (z) => kaki(z) - 0.01, 0.17, 0.17, 0.06, [...rapat(k0, k1, 0.55), ...PINTU], bengkokKabin, pelapis, (s, a, b, k) => kosong(a, b) && s > 0 && k < 5, lubang, -1);
+  isiMobil(r, jenis, m, { bengkok, bengkokKabin, ruang: RUANG, kabin: m.kabin, kap: (z) => landai(m.kap, z), pintu: angkot ? (PINTU as [number, number]) : null }); r.lapis = LAPIS.tetap; r.bagian = 1;
+  if (angkot) hiasanAngkot(r, m, warna, { sisi, sisiKabin, ujungKabin, bengkok, bengkokKabin, bawah, pintu: PINTU as [number, number], y0, y1 });
   else if (jenis === 'keluarga') for (const s of [1, -1]) {
     // bodi bawah abu-abu, garis samping dua warna, dan rel atap
     const luar: V3 = [s, 0, 0]; for (const [a, b] of [[z0 + 0.2, m.roda[1] - R - 0.05], [m.roda[1] + R + 0.05, m.roda[0] - R - 0.05], [m.roda[0] + R + 0.05, z1 - 0.2]]) r.lembar(sisi(s), a, b, m.dasar + 0.005, 0.56, 0.01, cat(0x8e939a, 0.7), luar, 5, 1);
@@ -215,27 +291,22 @@ export function bentukMobil(jenis: keyof typeof MOBIL, warna: number, sopir = tr
 
   // roda: bagian 2 dan 3 depan kiri-kanan, 4 dan 5 belakang
   letakRoda(jenis).forEach((p, i) => { r.bagian = 2 + i; rodaMobil(r, p, m.r, p[0] > 0 ? 1 : -1, jenis); });
-  return r.jadi();
+  return { geo: r.jadi(), kaca: bening.jadi() };
 }
 /** Poros tiap roda: x, jari-jari (sekaligus tinggi), z. */
 export const letakRoda = (jenis: Jenis): V3[] => (jenis === 'motor' ? [[0, MOTOR.r, MOTOR.depan], [0, MOTOR.r, MOTOR.belakang]] : MOBIL[jenis].roda.flatMap((z) => [1, -1].map((s): V3 => [s * (MOBIL[jenis].w - 0.115), MOBIL[jenis].r, z])));
 
-interface Alat { sisi: (s: number) => Muka; sisiKabin: (s: number) => Muka; ujungKabin: (s: number) => Muka; bengkok: (x: number, y: number, z: number) => V3; bengkokKabin: (x: number, y: number, z: number) => V3; kaca: Cat; bawah: (z: number) => number; pintu: [number, number]; y0: number; y1: number }
+interface Alat { sisi: (s: number) => Muka; sisiKabin: (s: number) => Muka; ujungKabin: (s: number) => Muka; bengkok: (x: number, y: number, z: number) => V3; bengkokKabin: (x: number, y: number, z: number) => V3; bawah: (z: number) => number; pintu: [number, number]; y0: number; y1: number }
 /** Pintu geser terbuka dengan bangku penumpang di dalam, garis trayek, papan di atap, dan stiker. */
 function hiasanAngkot(r: Bodi, m: Mobil, warna: number, a: Alat) {
-  const c = cat(warna), [p0, p1] = a.pintu, dalam = -0.42, lantai = 0.46, langit = 1.7, f = (x: number, y: number, z: number): V3 => (y > m.sabuk ? a.bengkokKabin(x, y, z) : a.bengkok(x, y, z)), W = m.w - 0.02;
-  // ruang dalam: lantai, dinding seberang, langit-langit, dan kedua ujungnya
-  const muka = (t: (u: number, v: number) => V3, luar: V3, w: Cat) => r.tambah(kisi(2, 4, (i, k) => t(i / 2, k / 4), luar), w), y = (v: number) => campur(lantai, langit, v), z = (u: number) => campur(p0, p1, u), dinding: Cat = (_x, t, _z, q) => { q.set(0x3a3d42).lerp(new THREE.Color(0x6a6f74), halus(t, 0.5, 1.6)); };
-  muka((u, v) => f(dalam, y(v), z(u)), [1, 0, 0], dinding); muka((u, v) => f(campur(dalam, W, v), lantai, z(u)), [0, 1, 0], 0x55524c); muka((u, v) => f(campur(dalam, W, v), langit, z(u)), [0, -1, 0], 0x7a7d80); for (const [q, s] of [[p0, 1], [p1, -1]]) muka((u, v) => f(campur(dalam, W, u), y(v), q), [0, 0, s], dinding);
-  r.panel((q, t, h) => f(dalam + 0.005 + h, t, q), p0 + 0.1, p1 - 0.1, a.y0 + 0.02, a.y1 - 0.02, 0.06, 0.004, a.kaca, [1, 0, 0]);
-  // bangku panjang merah hati di seberang, dan sandaran bangku depan
-  const jok = 0x9c3f38; r.lonjong([[p0 + 0.06, 0.74, 0.19, 0.06], [p1 - 0.06, 0.74, 0.19, 0.06]], jok, { x: dalam + 0.22, n: 4, ruas: 2, seg: 10 }); r.kotak(0.3, 0.24, p1 - p0 - 0.12, dalam + 0.2, 0.58, (p0 + p1) / 2, 0x33353a); r.lonjong([[p1 - 0.1, 0.62, 0.36, 0.04], [p1 - 0.12, 1.2, 0.36, 0.05]], tua(jok, 0.85), { x: 0.24, n: 4, ruas: 2, seg: 10 }); r.lonjong([[p0 + 0.04, 0.72, 0.3, 0.05], [p0 + 0.2, 0.72, 0.3, 0.05]], jok, { x: 0.34, n: 4, ruas: 1, seg: 10 });
+  const c = cat(warna), [p0, p1] = a.pintu, langit = 1.7, f = (x: number, y: number, z: number): V3 => (y > m.sabuk ? a.bengkokKabin(x, y, z) : a.bengkok(x, y, z)), W = m.w - 0.02;
+  // tebal dinding di kedua tepi pintu dan di atasnya
+  for (const [q, s] of [[p0, 1], [p1, -1]]) r.tambah(kisi(1, 6, (i, k) => f(W + 0.015 - i * 0.11, campur(0.42, langit + 0.02, k / 6), q), [0, 0, s]), tua(warna, 0.6)); r.tambah(kisi(1, 3, (i, k) => f(W - i * 0.1, langit - 0.012, campur(p0, p1, k / 3)), [0, -1, 0]), tua(warna, 0.6));
   // pegangan, bibir pintu, dan pijakan
   r.pipa([f(W - 0.05, 0.86, p1 - 0.05), f(W + 0.02, 1.0, p1 - 0.06), f(W - 0.02, 1.38, p1 - 0.07), f(W - 0.07, 1.48, p1 - 0.06)], 0.013, KROM, 8, 6); r.bantal((q, t, h) => a.bengkok(m.w + h, 0.41 + t, (p0 + p1) / 2 + q), 0.42, 0.03, 0.09, 0x5a5e63, [1, 0, 0], { n: 6 });
   // daun pintu yang sudah digeser ke belakang
-  const d0 = p0 - 0.86, d1 = p0 - 0.02; r.lembar(a.sisi(1), d0, d1, (q) => Math.max(0.42, a.bawah(q) + 0.07), m.sabuk - 0.015, 0.055, c, [1, 0, 0], 12, 3, true); r.lembar(a.sisiKabin(1), d0, d1, m.sabuk + 0.0, a.y1 + 0.05, 0.075, c, [1, 0.2, 0], 4, 3, true);
-  const kp: Muka = (q, t, h) => a.sisiKabin(1)(q, t, 0.075 + h); r.panel(kp, d0 + 0.09, d1 - 0.09, a.y0 + 0.01, a.y1 - 0.01, 0.07, 0.004, HITAM, [1, 0.2, 0]); r.panel(kp, d0 + 0.11, d1 - 0.11, a.y0 + 0.03, a.y1 - 0.03, 0.06, 0.01, a.kaca, [1, 0.2, 0]); r.bantal((q, t, h) => a.sisi(1)(d1 - 0.1 + q, 0.94 + t, 0.055 + h), 0.022, 0.05, 0.024, HITAM, [1, 0, 0], { seg: 10 });
-  jendelaBelakang(r, a, d0);
+  const d0 = p0 - 0.86, d1 = p0 - 0.02; r.lembar(a.sisi(1), d0, d1, (q) => Math.max(0.42, a.bawah(q) + 0.07), m.sabuk - 0.015, 0.055, c, [1, 0, 0], 12, 3, true); r.lembar(a.sisiKabin(1), d0, d1, m.sabuk + 0.0, a.y1 + 0.05, 0.075, c, [1, 0.2, 0], 4, 3, true, keliling(d0 + 0.102, d1 - 0.102, a.y0 + 0.022, a.y1 - 0.022, 0.067, [1, 1], 3));
+  r.bantal((q, t, h) => a.sisi(1)(d1 - 0.1 + q, 0.94 + t, 0.055 + h), 0.022, 0.05, 0.024, HITAM, [1, 0, 0], { seg: 10 });
   // garis kuning trayek: bertulisan di sisi kanan, polos di sisi kiri dan di daun pintu
   const g0 = 0.79, g1 = 0.93, kuning = 0xf0c63a, kanan = a.sisi(-1), kiri = a.sisi(1); r.tulisan('lambung', (u, v) => kanan(campur(-1.05, 1.02, u), campur(g0, g1, v), 0.007), 10); r.lembar(kanan, -1.72, -1.05, g0, g1, 0.006, kuning, [-1, 0, 0], 4, 1); r.lembar(kanan, 1.02, 1.6, g0, g1, 0.006, kuning, [-1, 0, 0], 4, 1);
   r.lembar(kiri, p1 + 0.02, 1.6, g0, g1, 0.006, kuning, [1, 0, 0], 6, 1); r.lembar(kiri, d0 + 0.02, d1 - 0.02, g0, g1, 0.06, kuning, [1, 0, 0], 6, 1, false); r.lembar(kiri, -1.72, d0, g0, g1, 0.006, kuning, [1, 0, 0], 3, 1);
@@ -243,8 +314,6 @@ function hiasanAngkot(r: Bodi, m: Mobil, warna: number, a: Alat) {
   const pz = 0.62, py = m.atap + 0.13; r.lonjong([[pz - 0.05, py, 0.36, 0.115], [pz + 0.03, py, 0.36, 0.115]], 0xfbf7ea, { n: 9, ruas: 1, seg: 20, ujung: 0.3 }); for (const s of [-1, 1]) r.ruas([s * 0.22, m.atap - 0.03, pz], [s * 0.22, py - 0.08, pz], 0.014, HITAM, 5); r.tulisan('trayek', (u, v) => [(u - 0.5) * 0.66, py + (v - 0.5) * 0.18, pz + 0.066]);
   const depan = a.ujungKabin(1), belakang = a.ujungKabin(-1); r.tulisan('kaca', (u, v) => depan((u - 0.5) * 1.18, campur(a.y1 - 0.105, a.y1 - 0.005, v), 0.03), 6); r.tulisan('doa', (u, v) => belakang((0.5 - u) * 0.62, campur(a.y0 + 0.1, a.y0 + 0.25, v), 0.03), 4);
 }
-/** Kaca kecil di belakang daun pintu yang terbuka. */
-function jendelaBelakang(r: Bodi, a: Alat, d0: number) { r.panel(a.sisiKabin(1), -1.72, d0 - 0.03, a.y0, a.y1, 0.06, 0.004, HITAM, [1, 0.2, 0], { n: 2 }); r.panel(a.sisiKabin(1), -1.7, d0 - 0.05, a.y0 + 0.022, a.y1 - 0.022, 0.05, 0.01, a.kaca, [1, 0.2, 0], { n: 2 }); }
 
 /** Ban gemuk dan peleknya. `s` = sisi luar. */
 function rodaMobil(r: Bodi, [x, , z]: V3, R: number, s: number, jenis: Jenis) {
@@ -269,8 +338,8 @@ export const MOTOR = {
   miring: 0.15,
 };
 /** Motor bebek: sayap pelindung kaki, batok lampu bulat, bodi samping melancip, dan jok panjang. `standar` = standar samping diturunkan. */
-export function bentukMotor(warna: number, { standar = false, ragam = 0 } = {}) {
-  const r = new Bodi(), M = MOTOR, R = M.r, zf = M.depan, zr = M.belakang, c = cat(warna, 0.95), sayap = cat(ragam % 2 ? 0x4a4e57 : 0xf3eee0, 0.95), gelap = tua(warna, 0.62);
+export function bentukMotor(warna: number, { standar = false, ragam = 0 } = {}): Bentuk {
+  const r = new Bodi(), bening = new Bodi(), M = MOTOR, R = M.r, zf = M.depan, zr = M.belakang, c = cat(warna, 0.95), sayap = cat(ragam % 2 ? 0x4a4e57 : 0xf3eee0, 0.95), gelap = tua(warna, 0.62);
   /** Spatbor: selongsong melengkung mengikuti ban, dari sudut a0 ke a1 (0 = depan, PI/2 = atas). */
   const spatbor = (z: number, a0: number, a1: number, w: number, warnanya: Cat) => { for (const [d, k] of [[0, 0], [-0.012, 1]]) r.tambah(kisi(12, 6, (i, n) => { const a = campur(a0, a1, i / 12), q = campur(-1.25, 1.25, n / 6), e = 1 - 0.35 * Math.abs(i / 6 - 1) ** 4, j = R + 0.022 + d + 0.05 * Math.cos(q) * e; return [Math.sin(q) * w * e * (1 - k * 0.06), R + Math.sin(a) * j, z + Math.cos(a) * j]; }, k ? [0, -1, 0] : [0, 1, 0]), k ? GELAP : warnanya); };
 
@@ -280,12 +349,19 @@ export function bentukMotor(warna: number, { standar = false, ragam = 0 } = {}) 
   spatbor(zf, 0.5, 2.75, 0.078, c); r.lonjong([[0.5, 0.79, 0.1, 0.03], [0.38, 0.82, 0.1, 0.03]], HITAM, { ruas: 2, seg: 8 });
   // batok: bulat telur melebar ke setang
   r.tambah(kisi(14, 8, (i, k) => { const a = (i / 14) * PI * 2, q = (k / 8) * PI, [u, v] = [Math.sin(q), Math.cos(q)], maju = Math.cos(a) * u; return [Math.sin(a) * u * 0.165 * (1 - 0.18 * maju), 0.985 + v * (0.102 - 0.02 * Math.max(0, -maju)) - 0.03 * maju, 0.385 + maju * (maju > 0 ? 0.13 : 0.1)]; }), c);
-  { const f: Muka = (x, y, h) => [x, 0.95 + y * 0.97 + h * 0.2, 0.487 - y * 0.22 - (x / 0.1) ** 2 * 0.02 + h]; r.bantal(f, 0.098, 0.07, 0.022, KROM, [0, 0, 1], { n: 2.6, seg: 20, rata: 0.9, alas: 0.04 }); r.bantal((x, y, h) => f(x, y, h + 0.014), 0.084, 0.058, 0.034, 0xfbf6df, [0, 0, 1], { n: 2.4, seg: 20, rata: 0.4 }); }
-  r.bantal((x, y, h) => [x, 1.062 + h + y * 0.35, 0.325 - y * 0.94], 0.085, 0.045, 0.016, HITAM, [0, 1, -0.3], { n: 3 }); r.bantal((x, y, h) => [x, 1.078 + h + y * 0.35, 0.325 - y * 0.94], 0.05, 0.032, 0.004, 0xe9ece6, [0, 1, -0.3], { n: 2.4, seg: 12 });
+  r.lampuKaca(bening, (x, y, h) => [x, 0.95 + y * 0.97 + h * 0.2, 0.487 - y * 0.22 - (x / 0.1) ** 2 * 0.02 + h], 0.1, 0.072, [0, 0, 1], { dasar: 0.034, H: 0.056, n: 2.6 });
+  { // spidometer menghadap pengendara: rumahnya, piringan, angka, jarum, dan dua lampu kecil
+    const f: Muka = (x, y, h) => [x, 1.062 + h + y * 0.35, 0.325 - y * 0.94], atas: V3 = [0, 1, -0.3]; r.bantal(f, 0.09, 0.052, 0.02, HITAM, atas, { n: 2.6, seg: 18, rata: 0.85 }); r.bantal((x, y, h) => f(x, y, h + 0.02), 0.072, 0.039, 0.002, 0xf1efe4, atas, { n: 2.4, seg: 18, alas: 0 }); r.lapis = LAPIS.dekat;
+    const di = (u: number, k: number, h = 0.0245): V3 => { const q = campur(PI + 0.25, -0.25, u); return f(-Math.cos(q) * 0.06 * k, 0.012 - Math.sin(q) * 0.036 * k, h); };
+    for (let i = 0; i <= 8; i++) r.ruas(di(i / 8, i % 2 ? 0.86 : 0.76), di(i / 8, 0.97), i % 2 ? 0.0011 : 0.0017, i > 6 ? 0xd8402f : HITAM, 3); r.ruas(f(0, 0.012, 0.025), di(0.3, 0.8, 0.0255), 0.0018, 0xd8402f, 4); r.bola(0.006, ...f(0, 0.012, 0.024), HITAM, [1, 0.6, 1], [0, 0, 0], 6); for (const [x, w] of [[-0.028, 0x3fae5c], [0.028, 0xf0922e]]) r.bola(0.0045, ...f(x, 0.023, 0.0235), w, [1, 0.6, 1], [0, 0, 0], 6);
+    // kabel rem, kabel spidometer, dan kabel gas; lalu kotak sakelar di pangkal gagang
+    r.pipa([[-0.205, 1.028, 0.366], [-0.2, 0.99, 0.43], [-0.15, 0.9, 0.485], [-0.112, 0.78, 0.492], [-0.106, 0.56, 0.55], [-0.1, 0.33, 0.61]], 0.0048, HITAM, 16, 5); r.pipa([[0.06, 0.905, 0.42], [0.115, 0.84, 0.475], [0.108, 0.66, 0.51], [0.1, 0.42, 0.59], [0.085, 0.31, 0.618]], 0.0048, HITAM, 14, 5); r.pipa([[-0.235, 1.03, 0.3], [-0.2, 1.0, 0.335], [-0.14, 0.965, 0.37]], 0.0048, HITAM, 6, 5);
+    r.lapis = LAPIS.tetap; for (const s of [1, -1]) r.bola(1, s * 0.226, 1.038, 0.306, HITAM, [0.026, 0.021, 0.022], [0, s * 0.7, 0], 8);
+  }
   for (const s of [1, -1]) {
     r.pipa([[s * 0.1, 1.0, 0.37], [s * 0.19, 1.035, 0.345], [s * 0.26, 1.035, 0.275], [s * 0.345, 1.022, 0.2]], 0.016, KROM, 9, 7); r.ruas([s * 0.245, 1.036, 0.288], [s * 0.35, 1.021, 0.196], 0.025, KARET, 8); r.bola(0.028, s * 0.358, 1.02, 0.19, KARET, [1, 1, 1], [0, 0, 0], 8);
     r.pipa([[s * 0.2, 1.03, 0.365], [s * 0.28, 1.02, 0.325], [s * 0.35, 1.01, 0.255]], 0.008, KROM, 5, 5); r.bantal((x, y, h) => [s * 0.128 + x, 0.955 + y, 0.455 + h], 0.036, 0.026, 0.026, 0xf0922e, [0, 0, 1], { n: 2.6, seg: 12, alas: 0.05 });
-    r.pipa([[s * 0.2, 1.045, 0.335], [s * 0.225, 1.13, 0.345], [s * 0.28, 1.21, 0.325]], 0.0085, HITAM, 6, 5); r.bola(1, s * 0.3, 1.235, 0.322, HITAM, [0.072, 0.05, 0.026], [0, 0, 0], 12); r.bantal((x, y, h) => [s * 0.3 + x, 1.235 + y, 0.303 - h], 0.06, 0.04, 0.006, 0xb4cdd3, [0, 0, -1], { n: 2.4, seg: 12 });
+    r.pipa([[s * 0.2, 1.045, 0.335], [s * 0.225, 1.13, 0.345], [s * 0.28, 1.21, 0.325]], 0.0085, HITAM, 6, 5); r.bola(1, s * 0.3, 1.235, 0.322, HITAM, [0.072, 0.05, 0.026], [0, 0, 0], 12); r.bantal((x, y, h) => [s * 0.3 + x, 1.235 + y, 0.298 - h], 0.06, 0.04, 0.006, 0xb4cdd3, [0, 0, -1], { n: 2.4, seg: 12 });
   }
 
   // --- badan (bagian 1) ---
@@ -293,8 +369,11 @@ export function bentukMotor(warna: number, { standar = false, ragam = 0 } = {}) 
   // sayap: lebar di tengah, melengkung ke belakang di tepinya, dengan muka berwarna di tengah
   const GARIS: [number, number, number][] = [[0.87, 0.43, 0.105], [0.76, 0.455, 0.19], [0.64, 0.45, 0.235], [0.52, 0.405, 0.235], [0.41, 0.32, 0.21], [0.33, 0.25, 0.16]], kurva = new THREE.CatmullRomCurve3(GARIS.map(([y, z, w]) => new THREE.Vector3(w, y, z))), v = new THREE.Vector3();
   const pelindung = (u: number, t: number, lebar: number, maju: number): V3 => { kurva.getPoint(t, v); return [u * v.x * lebar, v.y, v.z + maju - 0.13 * Math.abs(u * lebar) ** 2.4]; };
-  for (const [d, luar] of [[0, 1], [-0.016, -1]]) r.tambah(kisi(12, 10, (i, k) => pelindung((i / 6 - 1) * (luar > 0 ? 1 : 0.985), k / 10, 1, d), [0, 0, luar]), sayap); r.pipa(Array.from({ length: 9 }, (_, i) => pelindung(1, i / 8, 1, -0.008)), 0.0105, sayap, 8, 4); r.pipa(Array.from({ length: 9 }, (_, i) => pelindung(-1, i / 8, 1, -0.008)), 0.0105, sayap, 8, 4);
-  r.tambah(kisi(8, 8, (i, k) => { const u = i / 4 - 1, e = 1 - Math.abs(u) ** 3; return pelindung(u, 0.02 + (k / 8) * 0.8, 0.62 - 0.25 * (k / 8), -0.004 + 0.03 * e * Math.sin(Math.min(1, k / 7 + 0.15) * PI) ** 0.4); }, [0, 0, 1]), c); r.bantal((x, y, h) => { const p = pelindung(0, 0.32, 1, 0.024); return [x, p[1] + y, p[2] + h]; }, 0.032, 0.022, 0.008, KROM, [0, 0, 1], { n: 2, seg: 10 });
+  const NK = 14; for (const [d, luar] of [[0, 1], [-0.016, -1]]) r.tambah(kisi(16, NK, (i, k) => pelindung(i / 8 - 1, k / NK, 1, d), [0, 0, luar]), sayap);
+  // bibir tepinya memakai baris yang sama dengan lembarannya, jadi tidak ada gerigi
+  for (const s of [1, -1]) r.tambah(kisi(NK, 6, (i, k) => { const [x, y, z] = pelindung(s, i / NK, 1, -0.008), q = (k / 6) * PI * 2; return [x + s * 0.003 + Math.cos(q) * 0.0115, y, z + Math.sin(q) * 0.0125]; }), sayap);
+  // muka berwarna di tengah: menonjol dengan tepi tegak yang masuk ke lembarannya
+  r.tambah(kisi(12, NK, (i, k) => { const u = jepit((i - 1) / 5 - 1, -1, 1), tepi = i === 0 || i === 12 || k === 0 || k === NK, t = 0.02 + (jepit(k - 1, 0, NK - 2) / (NK - 2)) * 0.8, e = 1 - Math.abs(u) ** 3; return pelindung(u, t, 0.62 - 0.25 * (t - 0.02) / 0.8, tepi ? -0.014 : 0.012 + 0.02 * e * Math.sin(Math.min(1, (t - 0.02) / 0.7 + 0.15) * PI) ** 0.4); }, [0, 0, 1]), c); r.bantal((x, y, h) => { const p = pelindung(0, 0.32, 1, 0.024); return [x, p[1] + y, p[2] + h]; }, 0.032, 0.022, 0.008, KROM, [0, 0, 1], { n: 2, seg: 10 });
   // punggung rangka yang melandai, lalu bodi samping yang melancip ke belakang
   r.lonjong([[0.38, 0.74, 0.06, 0.08], [0.28, 0.61, 0.065, 0.075], [0.12, 0.525, 0.075, 0.075], [-0.06, 0.56, 0.1, 0.09]], c, { n: 3, ruas: 8 });
   r.lonjong([[0.02, 0.56, 0.085, 0.09], [-0.16, 0.615, 0.132, 0.115], [-0.42, 0.665, 0.138, 0.1], [-0.68, 0.74, 0.105, 0.075], [-0.86, 0.8, 0.07, 0.05]], c, { n: 3, ruas: 9, seg: 12 });
@@ -332,7 +411,7 @@ export function bentukMotor(warna: number, { standar = false, ragam = 0 } = {}) 
     r.tambah(new THREE.TorusGeometry(R - 0.09, 0.013, 5, 24), KROM, [0, R, z], [0, PI / 2, 0], [1, 1, 1.9]); r.silinder(0.05, 0.05, 0.1, [0, R, z], 0xa4a9ae, [0, 0, PI / 2], 12); r.silinder(0.02, 0.02, 0.2, [0, R, z], BESI, [0, 0, PI / 2], 7);
     for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2, s = i % 2 ? 1 : -1, e = a + (i % 4 < 2 ? 0.5 : -0.5), p: V3 = [s * 0.036, R + Math.cos(e) * 0.046, z + Math.sin(e) * 0.046], q: V3 = [0, R + Math.cos(a) * 0.197, z + Math.sin(a) * 0.197], d = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), l = d.length(), w = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); r.tambah(new THREE.CylinderGeometry(0.0038, 0.0038, l, 3, 1, true), 0xd2d7db, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [w.x, w.y, w.z]); }
   }
-  return r.jadi();
+  return { geo: r.jadi(), kaca: bening.jadi() };
 }
 
 // ---------- helm ----------

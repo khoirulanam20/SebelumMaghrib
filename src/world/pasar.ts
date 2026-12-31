@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { KANVAS } from '../core/materials';
 import { Villager } from '../actors/villager';
-import { kendaraanParkir } from '../actors/vehicles';
+import { kembarParkir, kendaraanParkir } from '../actors/vehicles';
 import type { Look, Pose } from '../actors/character';
 import type { GAYA } from '../actors/sepeda';
-import { daftar } from '../render/kumpulan';
 import { barang } from './barang';
 import { Builder, rng, toon } from './builder';
 import * as L from './layout';
@@ -308,7 +307,7 @@ export function pasar(b: Builder, scene: THREE.Scene) {
   for (const [n, x, z, rot, s] of [['karung', 257.6, -17.2, 0.4, 1], ['kelapa', 266.8, -17, 0, 1.1], ['keranjang', 258.4, -21.4, 0, 1], ['keranjang', 257.9, -20.6, 0, 0.85], ['karung', 230.4, -33.2, 1.5, 1], ['beras', 257.9, -32.4, 1.2, 1], ['ember', 270.4, -29, 0.4, 1], ['keranjang', 269.4, -34.8, 0, 1.1], ['keranjang', 270.2, -34.4, 0, 0.9], ['karung', 294.6, -30.8, 0.9, 1], ['anyaman', 257.4, -44.8, 1.2, 1.1], ['sapu', 249.6, -48.3, 0, 1], ['kelapa', 288.8, -17.2, 0, 1], ['kol', 246.2, -32.3, 0.4, 1]] as const) b.at(x, 0, z, rot, () => { barang(b, n, 0, 0, 0, 0, s); if (n !== 'sapu') b.collide(0.75 * s, 0.6 * s, 0, 0, 0.6); });
 
   // --- depan pasar: angkot ngetem. Becak, motor, dan sepedanya ada di PARKIRAN ---
-  { const { geo, mat } = kendaraanParkir('angkot', 0x2f9e6b); for (const [x, z, rot] of [[235.4, -5.9, Math.PI / 2], [229.9, -6.1, Math.PI / 2 + 0.03]]) { const m = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z), p = [{ geo, mat, m }]; daftar('parkir', x, z, Infinity, p, [], { bayang: p }); b.at(x, 0, z, rot, () => b.collide(1.7, 4, 0, 0, 1.9)); } }
+  { let m: THREE.Mesh | null = null; for (const [x, z, rot] of [[235.4, -5.9, Math.PI / 2], [229.9, -6.1, Math.PI / 2 + 0.03]]) { m = m ? kembarParkir(m) : kendaraanParkir('angkot', 0x2f9e6b); const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; g.add(m); scene.add(g); b.at(x, 0, z, rot, () => b.collide(1.7, 4, 0, 0, 1.9)); } }
   b.at(228.6, 0, -11, 0, () => { papan(b, 'ANGKOT 03  KAMPUNG - PASAR', 2, 0.42, 0, 2.25, 0.04, '#ffffff', '#1d5fa8'); b.cyl(0.04, 0.04, 2.5, 0, 0, 0, 0x6f747b, 6); b.collide(0.2, 0.2, 0, 0, 2.5); });
 
   // --- ruko tua di seberang jalan dan di belakang pasar ---
