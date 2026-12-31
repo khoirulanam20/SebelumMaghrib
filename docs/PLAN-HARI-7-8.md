@@ -1,6 +1,6 @@
 # Plan hari 7 dan 8: Bu Tejo dan Rahasia Rangga
 
-**Status: plan disetujui, belum dikerjakan.** (31 Desember 2026)
+**Status: hari 7 selesai dibuat. Hari 8 belum, sesudah rilis.** (31 Desember 2026)
 
 Plan ini merinci bagian terakhir misi 6 (hari 7) dan misi 7 (hari 8) di [CERITA.md](CERITA.md). Gaya cutscene, kontrol, dan aturannya sama dengan [PLAN-HARI-5-6.md](PLAN-HARI-5-6.md). Jalan cerita, pilihan, dan bobotnya tidak berubah.
 

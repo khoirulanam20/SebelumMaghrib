@@ -151,7 +151,7 @@ export const LAKON: Record<string, Lakon> = {
       { siapa: 'Rangga', teks: 'Aku Rangga. Kalau ada yang ganggu, bilang aja namaku.', jeda: 0.3, kamera: { dari: t3(0.66, 1.18, 1.6), ke: t3(0.95, 1.35, 2.3), lihat: 'Rangga', naik: -0.2, fov: 31, fovKe: 40, lama: 4.4 },
         isyarat: [{ siapa: 'Rangga', klip: 'tunjukDada', lihat: 'Farel' }, { t: 1.6, siapa: 'Rangga', klip: 'bicaraC' }, { t: 2.3, siapa: 'Farel', klip: 'angguk' }, { t: 0.6, siapa: SEMUA, lihat: 'Rangga' }] },
       // langsung diajak main: bolanya sudah di kaki Rangga, lalu latihannya menyambung
-      { siapa: 'Rangga', teks: 'Sekarang main beneran. Kamu satu tim sama aku.', jeda: 0.15, kamera: { dari: t3(-0.75, 1.0, 1.15), ke: t3(-0.6, 1.0, 0.75), lihat: 'Rangga', naik: -0.16, fov: 34, fovKe: 32, lama: 4 }, acara: [[0.05, 'bolaDiRangga']],
+      { siapa: 'Rangga', teks: 'Sekarang main beneran. Kamu satu tim sama aku.', jeda: 0.15, kamera: { dari: t3(-0.75, 1.0, 1.15), ke: t3(-0.6, 1.0, 0.75), lihat: 'Rangga', naik: -0.16, fov: 34, fovKe: 32, lama: 4 }, acara: [[0, 'bolaDiRangga']], // sebelum gambar pertamanya, supaya bolanya tidak tampak pindah
         isyarat: [{ siapa: 'Rangga', klip: 'tunjuk', mood: 'senang' }, { t: 1.9, siapa: 'Rangga', klip: 'tunjukDada' }, { siapa: 'Farel', klip: null, lihat: 'Rangga', mood: 'senang' }] },
       { siapa: 'Farel', teks: 'Tapi tendanganku jelek.', jeda: 0.3, kamera: { dari: t3(1.0, 1.0, -1.15), ke: t3(0.85, 1.0, -0.9), lihat: 'Farel', naik: -0.14, fov: 33, fovKe: 31, lama: 2.6 },
         isyarat: [{ siapa: 'Farel', klip: 'garuk', mood: 'malu' }, { t: 1.7, siapa: 'Farel', mood: 'biasa' }] },

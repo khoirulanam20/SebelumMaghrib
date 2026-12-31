@@ -1,6 +1,6 @@
 # Plan: cara misi dimulai
 
-**Status: disetujui. Tahap 1 (kabar pagi) sudah dibuat, tahap 2 dan 3 belum.** (31 Desember 2026)
+**Status: tahap 1 (kabar pagi) dan tahap 2 (side quest ditemukan sendiri) sudah dibuat, tahap 3 belum.** (31 Desember 2026)
 
 Aturan ini berlaku untuk semua plan cerita dan side quest. Kalau ada yang berbeda di plan lain, yang dipakai adalah yang di sini.
 

@@ -1,6 +1,6 @@
 # Plan: prioritas dan yang bisa paralel
 
-Disusun ulang 31 Desember 2026 dari semua plan. **Status: disetujui. Putaran 1 sedang dikerjakan.**
+Disusun ulang 31 Desember 2026 dari semua plan. **Status: putaran 1 selesai dibuat dan diuji di PC. Putaran 2 menunggu aba-aba pemilik.**
 
 Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan tidak saling menunggu. Paling banyak empat sekaligus.
 

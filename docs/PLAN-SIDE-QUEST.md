@@ -1,6 +1,6 @@
 # Plan: sepuluh side quest
 
-**Status: disetujui. Nomor 4 dan 5 sedang dikerjakan, sisanya sesudah rilis.** (31 Desember 2026)
+**Status: nomor 4 dan 5 selesai dibuat, sisanya sesudah rilis.** (31 Desember 2026)
 
 Daftar dan bobotnya dari [CERITA.md](CERITA.md), cara menemukannya dari [PLAN-MULAI-MISI.md](PLAN-MULAI-MISI.md), uangnya dari [PLAN-EKONOMI.md](PLAN-EKONOMI.md). Semua angka usulan awal.
 

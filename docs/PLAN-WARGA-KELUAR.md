@@ -1,6 +1,6 @@
 # Plan: warga keluar rumah
 
-**Status: disetujui dan sedang dikerjakan.** (31 Desember 2026)
+**Status: tahap 1 sampai 4 selesai, 23 orang bergiliran. Tahap 5 (ukur di HP) belum.** (31 Desember 2026)
 
 Rincian tahap 4 dan 5 dari [PLAN-WARGA.md](PLAN-WARGA.md), untuk rilis pertama. Nama, rumah, dan watak mengikuti `src/game/warga.ts`.
 
