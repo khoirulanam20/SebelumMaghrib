@@ -1121,7 +1121,7 @@ Indonesian woman, about 38 years old, soft tired voice, humble, dignified, holdi
 **Teks:**
 
 ```text
-[nervous] Eh... cucunya Mbah, ya? Masuk dulu, Nak. Maaf, berantakan.
+[nervous] Eh... cucunya Mbah, ya? Duduk dulu, Nak. Maaf, berantakan.
 
 [long pause]
 
@@ -1129,7 +1129,7 @@ Indonesian woman, about 38 years old, soft tired voice, humble, dignified, holdi
 
 [long pause]
 
-[sad] Cucian lagi sepi. Hujan terus, nggak kering-kering.
+[sad] Cucian lagi sepi. Orang-orang sekarang nyuci sendiri.
 
 [long pause]
 
@@ -1656,4 +1656,148 @@ Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah.
 
 ```text
 [softly] Berarti masih dua. Besok aja, Le.
+```
+
+## Mbah: tambahan hari 7 dan side quest
+
+```text
+[hesitant] Yang terakhir... Bu Tejo. Lima belas ribu.
+
+[long pause]
+
+[gentle] Rumahnya di gang tembus. Kamu lihat dulu orangnya, baru bukunya.
+
+[long pause]
+
+[sad] Ini uang berasnya, Le.
+
+[long pause]
+
+[warm] Nanti aja di rumah, Le. Sambil makan.
+
+[long pause]
+
+[amazed, laughs] Walah, gede banget, Le! Mbah goreng, ya.
+```
+
+## Bu Tejo: tambahan hari 7 dan side quest
+
+```text
+[touched] Jemurannya... makasih ya, Nak.
+```
+
+## Dafa: tambahan hari 7 dan side quest
+
+```text
+[casually] Nggak tahu. Bantuin ibunya, kali.
+```
+
+## Farel: tambahan hari 7 dan side quest
+
+```text
+[hesitant] Kata Mbah nggak boleh ke sana.
+
+[long pause]
+
+[curious] Jorannya kok dua, Riz?
+
+[long pause]
+
+[curious] Terus separuhnya lagi?
+
+[long pause]
+
+[amazed, out of breath] Gede banget! Kayak bantal!
+
+[long pause]
+
+[warm] Iya. Lepas aja. Biar tahun depan ketemu lagi.
+
+[long pause]
+
+[happy] Aku mau bawa pulang. Mbah pasti seneng.
+
+[long pause]
+
+[friendly] Sini, Mbah. Aku bantu cari.
+
+[long pause]
+
+[curious] Terakhir dipakai buat apa, Mbah?
+
+[long pause]
+
+[amused] Mbah... itu, di kepala Mbah.
+
+[long pause]
+
+[warm] Ini, Mbah. Ketemu di meja.
+```
+
+## Rizky: tambahan hari 7 dan side quest
+
+```text
+[calling] Rel! Sini, Rel!
+
+[long pause]
+
+[excited] Satunya buat kamu. Mau mancing, nggak? Ada ikan gede.
+
+[long pause]
+
+[casually] Ya udah. Kalau berubah pikiran, aku di sini.
+
+[long pause]
+
+[warm] Aku diajarin Bapak mancing. Katanya, separuhnya itu nunggu.
+
+[long pause]
+
+[deadpan] Nunggu juga.
+
+[long pause]
+
+[excited] Yah, lepas! Tenang, dia masih di situ. Tuh, airnya goyang.
+
+[long pause]
+
+[shouting] Awas, Rel! Kupegangin bajumu!
+
+[long pause]
+
+[quietly] Ya udah. Dia kan udah tua.
+
+[long pause]
+
+[proud] Nih, jorannya buat kamu. Si Mbah aja percaya sama kamu.
+```
+
+## Mbah Karso: tambahan hari 7 dan side quest
+
+```text
+[gentle] Ya sudah, Nak. Nanti juga ketemu sendiri.
+
+[long pause]
+
+[thinking] Tadi Mbah baca koran. Terus matanya capek, kacamatanya Mbah naikkan.
+
+[long pause]
+
+[puzzled] Main catur sendiri itu pusing, Nak. Mbah garuk-garuk kepala, kok ada yang keras.
+
+[long pause]
+
+[chuckles] Kalau ngopi, kacamatanya berembun. Jadi Mbah singkirkan dulu ke atas.
+
+[long pause]
+
+[relieved] Di kursi nggak ada, kok. Sudah Mbah duduki, nggak bunyi krek.
+
+[long pause]
+
+[impressed] Di meja? Wah, matamu tajam, Nak.
+
+[long pause]
+
+[fond] Ini bel sepeda Mbah waktu masih muda. Bunyinya beda. Pasang di sepedamu, ya.
 ```

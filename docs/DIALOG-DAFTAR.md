@@ -223,6 +223,16 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_um_23` | [happy] Enak banget, Mbah! | Makan bersama Mbah |
 | `farel_um_24` | [excited] Asyik, ada sayur asem! | Makan siang sendiri |
 | `farel_um_25` | [happy] Banyak, Mbah! Sampai lupa capek. | Menjawab Mbah saat makan malam |
+| `farel_um_26` | [hesitant] Kata Mbah nggak boleh ke sana. | Batas peta |
+| `farel_sq04_01` | [curious] Jorannya kok dua, Riz? | Mancing Bareng Rizky |
+| `farel_sq04_02` | [curious] Terus separuhnya lagi? | Mancing Bareng Rizky |
+| `farel_sq04_03` | [amazed, out of breath] Gede banget! Kayak bantal! | Mancing Bareng Rizky |
+| `farel_sq04_04` | [warm] Iya. Lepas aja. Biar tahun depan ketemu lagi. | Mancing Bareng Rizky |
+| `farel_sq04_05` | [happy] Aku mau bawa pulang. Mbah pasti seneng. | Mancing Bareng Rizky |
+| `farel_sq05_04` | [friendly] Sini, Mbah. Aku bantu cari. | Barang Hilang |
+| `farel_sq05_03` | [curious] Terakhir dipakai buat apa, Mbah? | Barang Hilang |
+| `farel_sq05_01` | [amused] Mbah... itu, di kepala Mbah. | Barang Hilang |
+| `farel_sq05_02` | [warm] Ini, Mbah. Ketemu di meja. | Barang Hilang |
 
 ---
 
@@ -373,6 +383,11 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_21` | [warmly] Ambil lagi ikannya. Mbah udah kenyang lihat kamu makan. | Makan malam bersama |
 | `mbah_um_22` | [gentle] Nasinya udah Mbah angetin lagi. Ayo, makan dulu. | Makan malam, pulang telat |
 | `mbah_um_23` | [casually] Itu isinya barang lama, Le. | Farel melihat pintu gudang sebelum misinya |
+| `mbah_06_23` | [hesitant] Yang terakhir... Bu Tejo. Lima belas ribu. | Hari 7 |
+| `mbah_06_24` | [gentle] Rumahnya di gang tembus. Kamu lihat dulu orangnya, baru bukunya. | Hari 7 |
+| `mbah_06_25` | [sad] Ini uang berasnya, Le. | Hari 7 |
+| `mbah_06_26` | [warm] Nanti aja di rumah, Le. Sambil makan. | Hari 7 |
+| `mbah_sq04_01` | [amazed, laughs] Walah, gede banget, Le! Mbah goreng, ya. | Mancing Bareng Rizky |
 
 ---
 
@@ -602,6 +617,15 @@ Indonesian village boy, about 10 years old, gentle and innocent voice, a little 
 |---|---|---|
 | `rizky_um_01` | [happy] Rel! Mancing, yuk! | Memanggil |
 | `rizky_um_02` | [worried] Udah magrib. Aku pulang dulu, ya. | Menjelang malam |
+| `rizky_sq04_12` | [calling] Rel! Sini, Rel! | Mancing Bareng Rizky |
+| `rizky_sq04_04` | [excited] Satunya buat kamu. Mau mancing, nggak? Ada ikan gede. | Mancing Bareng Rizky |
+| `rizky_sq04_11` | [casually] Ya udah. Kalau berubah pikiran, aku di sini. | Mancing Bareng Rizky |
+| `rizky_sq04_05` | [warm] Aku diajarin Bapak mancing. Katanya, separuhnya itu nunggu. | Mancing Bareng Rizky |
+| `rizky_sq04_06` | [deadpan] Nunggu juga. | Mancing Bareng Rizky |
+| `rizky_sq04_07` | [excited] Yah, lepas! Tenang, dia masih di situ. Tuh, airnya goyang. | Mancing Bareng Rizky |
+| `rizky_sq04_08` | [shouting] Awas, Rel! Kupegangin bajumu! | Mancing Bareng Rizky |
+| `rizky_sq04_09` | [quietly] Ya udah. Dia kan udah tua. | Mancing Bareng Rizky |
+| `rizky_sq04_10` | [proud] Nih, jorannya buat kamu. Si Mbah aja percaya sama kamu. | Mancing Bareng Rizky |
 
 ---
 
@@ -796,6 +820,7 @@ Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, ch
 | `dafa_um_03` | [excited] Gedein! Gedein! | Radio menyala |
 | `dafa_um_04` | [laughs] Sandalnya diikat pakai karet, biar nggak terbang lagi! | Menyapa, sebelum ke markas |
 | `dafa_um_05` | [mischievously] Petasan baru. Yang ini bunyinya dua kali. Kayaknya. | Menyapa, sesudah ke markas |
+| `dafa_07_08` | [casually] Nggak tahu. Bantuin ibunya, kali. | Hari 7 |
 
 ---
 
@@ -813,9 +838,9 @@ Indonesian woman, about 38 years old, soft tired voice, humble, dignified, holdi
 
 | File | Teks | Situasi |
 |---|---|---|
-| `bu_tejo_06_01` | [nervous] Eh... cucunya Mbah, ya? Masuk dulu, Nak. Maaf, berantakan. | Membuka pintu |
+| `bu_tejo_06_01` | [nervous] Eh... cucunya Mbah, ya? Duduk dulu, Nak. Maaf, berantakan. | Membuka pintu |
 | `bu_tejo_06_02` | [ashamed] Lima belas ribu, ya. Ibu ingat, kok. Ibu nggak lupa. | Farel menagih |
-| `bu_tejo_06_03` | [sad] Cucian lagi sepi. Hujan terus, nggak kering-kering. | Menjelaskan keadaannya |
+| `bu_tejo_06_03` | [sad] Cucian lagi sepi. Orang-orang sekarang nyuci sendiri. | Menjelaskan keadaannya |
 | `bu_tejo_06_04` | [crying, relieved] Makasih, Nak. Bilang ke Mbah, pasti Ibu cicil. | Farel minta kelonggaran |
 | `bu_tejo_06_05` | [hesitant] Lunas? Jangan, Nak... nanti kamu yang kena marah. | Farel berbohong |
 | `bu_tejo_06_06` | [quietly] Ini... tinggal ini. Ambil aja. | Farel menagih paksa |
@@ -840,6 +865,7 @@ Indonesian woman, about 38 years old, soft tired voice, humble, dignified, holdi
 | File | Teks | Situasi |
 |---|---|---|
 | `bu_tejo_um_01` | Mari, Nak. | Menyapa |
+| `bu_tejo_um_02` | [touched] Jemurannya... makasih ya, Nak. | Hari 7 |
 
 ---
 
@@ -1002,6 +1028,13 @@ Elderly Indonesian man, about 78 years old, thin shaky voice, slow, forgetful, k
 | File | Teks | Situasi |
 |---|---|---|
 | `mbah_karso_um_01` | [warm] Kamu anaknya siapa, ya? Oh iya, cucunya Mbah. | Menyapa |
+| `mbah_karso_sq05_10` | [gentle] Ya sudah, Nak. Nanti juga ketemu sendiri. | Barang Hilang |
+| `mbah_karso_sq05_04` | [thinking] Tadi Mbah baca koran. Terus matanya capek, kacamatanya Mbah naikkan. | Barang Hilang |
+| `mbah_karso_sq05_05` | [puzzled] Main catur sendiri itu pusing, Nak. Mbah garuk-garuk kepala, kok ada yang keras. | Barang Hilang |
+| `mbah_karso_sq05_06` | [chuckles] Kalau ngopi, kacamatanya berembun. Jadi Mbah singkirkan dulu ke atas. | Barang Hilang |
+| `mbah_karso_sq05_07` | [relieved] Di kursi nggak ada, kok. Sudah Mbah duduki, nggak bunyi krek. | Barang Hilang |
+| `mbah_karso_sq05_08` | [impressed] Di meja? Wah, matamu tajam, Nak. | Barang Hilang |
+| `mbah_karso_sq05_09` | [fond] Ini bel sepeda Mbah waktu masih muda. Bunyinya beda. Pasang di sepedamu, ya. | Barang Hilang |
 
 ---
 
