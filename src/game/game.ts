@@ -75,6 +75,8 @@ export interface Npc extends Pejalan { /** Tempat resminya, selama ia berjalan-j
   /** Sedang berjalan ke tempat berikutnya. */ jalan?: Perjalanan;
   /** Warga biasa yang bisa disapa. */ sapa?: 'ibu' | 'bapak' | 'anak'; }
 /** Jam warga biasa keluar rumah dan pulang. */
+/** Tulisan tombol yang berarti membeli sesuatu: harus turun dari sepeda dulu. */
+const BELANJA = /^(Beli|Jajan|Lihat mainan|Main PS|Main ding dong)/;
 const WARGA_KELUAR = 5.5, WARGA_PULANG = 17.9;
 /** Lama tulisan "Turun dari..." terlihat sejak mulai naik (detik). */
 const KENDARA = 5;
@@ -228,7 +230,7 @@ export class Game implements Tuan {
     orang('Rizky', 2, menyapa('Rizky'), () => sapa('Rizky', s.hour >= SORE ? 'Udah magrib. Aku pulang dulu, ya.' : 'Rel! Mancing, yuk!'));
     orang('Nabila', 1.8, menyapa('Nabila'), () => sapa('Nabila', s.hour >= SORE ? 'Aku pulang. Kamu juga harusnya pulang.' : 'Kalau mau main kelereng lagi, gacukmu bawa sendiri.'));
     orang('Mas Yanto', 2.2, () => (this.ojek?.pergi ? null : menyapa('Mas Yanto')()), () => sapa('Mas Yanto', 'Ojek, ojek! Eh, Farel!'));
-    orang('Pak RT', 2, menyapa('Pak RT'), () => { tindakan(s, 'sapa'); sapa('Pak RT', sikap(s, 'Pak RT') === 'geng' ? 'Hm. Mau ke mana kamu?' : s.hour < 11 ? 'Pagi, Farel! Rajin sekali.' : 'Eh, Farel! Main ke mana hari ini?'); });
+    orang('Pak RT', 2, menyapa('Pak RT'), () => { tindakan(s, 'sapa'); sapa('Pak RT', s.hour >= JAM.khawatir && !berizin(s) ? 'Belum pulang juga? Mbahmu nyariin dari tadi.' : sikap(s, 'Pak RT') === 'geng' ? 'Hm. Mau ke mana kamu?' : s.hour < 11 ? 'Pagi, Farel! Rajin sekali.' : 'Eh, Farel! Main ke mana hari ini?'); });
     const adaLawan = () => (['Rizky', 'Nabila'] as const).some((t) => { const n = this.tokoh[t]; return !n.pergi && Math.hypot(n.x - PLACES.kelereng.x, n.z - PLACES.kelereng.z) < 5; });
     add(PLACES.kelereng, 2, () => ('temanPertama' in s.tamat && adaLawan() ? `Main kelereng (pasang ${TARUHAN})` : null), () => {
       if (s.kelereng >= TARUHAN) return this.mulaiGiat('', 'kelereng'); const n = this.tokoh.Nabila;
@@ -784,11 +786,12 @@ export class Game implements Tuan {
     if (!p.riding) { const m = this.mainan.cari(this.ruang.aktif, (x, z) => this.npcs.some((n) => n.duduk && !n.pergi && Math.hypot(n.x - x, n.z - z) < 0.75)); if (m && m.d < best) { best = m.d; label = m.label; use = m.use; } }
     const k = kini(this.s, 'kegiatan');
     if (k?.isi.label && k.di && !this.ruang.aktif && !p.riding && Math.hypot(k.di.x - p.pos.x, k.di.z - p.pos.z) < k.isi.r) { best = 0; label = k.isi.label; use = () => this.mulaiGiat(k.id, k.isi.nama); }
-    if (!this.ruang.aktif && !p.riding) for (const n of this.npcs) if (n.sapa && !n.pergi && !this.sapaan.punya(n)) { const d = Math.hypot(n.x - p.pos.x, n.z - p.pos.z) / 2; if (d < best) { best = d; label = 'Sapa'; use = () => this.sapa(n); } }
+    if (!this.ruang.aktif) for (const n of this.npcs) if (n.sapa && !n.pergi && !this.sapaan.punya(n)) { const d = Math.hypot(n.x - p.pos.x, n.z - p.pos.z) / (p.riding ? 2.6 : 2); if (d < best) { best = d; label = 'Sapa'; use = () => this.sapa(n); } }
     for (const q of this.spots) {
       if (q.ruang !== this.ruang.aktif) continue;
       const d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z) / q.r * (q.misi?.() ? 0.3 : 1); if (d >= best) continue; // orang yang dituju misi didahulukan
-      const l = q.label(); if (l) { best = d; label = l; use = q.use; }
+      const l = q.label(); if (!l) continue; best = d; label = l; use = q.use;
+      if (p.riding && BELANJA.test(l)) { label = `Turun, lalu ${l[0].toLowerCase()}${l.slice(1)}`; use = () => p.naikTurun(); } // menyapa boleh dari atas sepeda, membeli tidak
     }
     // bola di kaki memakai tombol yang sama; urusan misi tetap didahulukan
     const milikMisi = !!use && this.spots.some((q) => q.use === use && q.misi?.()), bola = this.ball.dikuasai && !milikMisi; this.ball.kendali(dt, input, hud, p, bola);

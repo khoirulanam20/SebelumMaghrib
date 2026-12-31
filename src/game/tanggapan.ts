@@ -5,6 +5,7 @@ import type { Npc } from './game';
 import { sikap } from './kabar';
 import { hasilMarkas } from './cerita';
 import type { Giliran, Sapaan } from './sapaan';
+import { JAM, berizin } from './hari';
 import type { GameState } from './state';
 import { sekaliSehari } from './timbangan';
 import { LETAK, type Tokoh } from './tokoh';
@@ -16,6 +17,8 @@ const di = (n: Npc, q: P2, r = 5) => Math.hypot(n.x - q.x, n.z - q.z) < r, sesud
 
 const REAKSI: Reaksi[] = [
   { nama: 'rtMenyapa', siapa: 'Pak RT', r: 5, kalau: (s) => sesudah(s, 'turunBus') && s.hour < 17.5 && sikap(s, 'Pak RT') !== 'geng', kata: (s) => [{ siapa: 'Pak RT', teks: s.hour < 11 ? 'Pagi, Farel! Rajin sekali.' : 'Eh, Farel! Main ke mana hari ini?', mood: 'senang' }] },
+  // malam: di pos atau saat ronda, ia menyuruh Farel pulang
+  { nama: 'rtMenegur', siapa: 'Pak RT', r: 7, diam: true, kalau: (s) => 'turunBus' in s.tamat && s.hour >= JAM.khawatir && !berizin(s), kata: () => [{ siapa: 'Pak RT', teks: 'Belum pulang juga? Mbahmu nyariin dari tadi.', klip: 'tunjuk' }, { siapa: 'Farel', klip: 'tunduk', mood: 'sedih' }] },
   { nama: 'rizkyMemanggil', siapa: 'Rizky', r: 5.5, kalau: (s, n) => sesudah(s, 'temanPertama') && s.hour < 15 && (di(n, LETAK.mancing) || di(n, LETAK.depanRumah)), kata: () => [{ siapa: 'Rizky', teks: 'Rel! Mancing, yuk!', mood: 'senang' }] },
   // hari-hari sesudah permen di warung
   { nama: 'mbahMelirik', siapa: 'Mbah', r: 5, diam: true, kalau: (s, n) => sesudah(s, 'markas') && hasilMarkas(s) === 'ambil' && di(n, LETAK.warung), kata: () => [{ siapa: 'Mbah', klip: 'geleng', mood: 'sedih' }] },

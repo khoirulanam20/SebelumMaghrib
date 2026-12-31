@@ -14,7 +14,9 @@ Rincian lain: barang di warung dan layang-layang di [PLAN-WARUNG.md](PLAN-WARUNG
 - Uang yang didapat kecil-kecil, supaya es lilin tetap terasa berharga.
 - Angkat galon, cuci motor, menimba air, menyapu rumah tetangga, dan mengirim barang menjadi side quest.
 - Jual beli dikerjakan bersamaan dengan mekanik tas.
+- **Beli harus turun dari sepeda.** Menyapa boleh dari atas sepeda.
 - **Konsepnya meniru ekonomi RDR2,** lihat bagian B.
+- **Jaga warung boleh menjadi rutinitas,** sekali sehari kalau Farel mau.
 - **Bantuan warga tidak berulang tiap hari,** karena tidak masuk akal orang minta tolong hal yang sama setiap hari. Yang boleh diulang sepuasnya adalah kegiatan seperti mancing dan main kelereng, dengan hasil yang kecil.
 - **Siapa yang minta tolong dan di mana tempatnya diacak.**
 - **Side quest tidak terikat hari.** Semuanya bisa dimainkan di hari mana saja, termasuk sepuluh misi sampingan di [CERITA.md](CERITA.md).
@@ -79,7 +81,7 @@ Kaleng ini tidak mengubah jalan cerita dan ending. Mbah tidak pernah meminta, da
 
 | Sumber | Hasil | Batasnya |
 |---|---|---|
-| **Uang jajan dari Mbah** | Rp500 tiap pagi | Sekali sehari. Berkurang kalau semalam dijemput, bertambah kalau Farel dipercaya |
+| **Uang jajan dari Mbah** | Rp300 sampai Rp700 | Harinya acak, rata-rata dua dari tiga hari, dan tidak pernah kosong dua hari berturut-turut. Berkurang kalau semalam dijemput |
 | **Upah bantu-bantu** (bagian F) | Rp200 sampai Rp500 | Hanya kalau warganya sedang butuh, lihat bagian F |
 | **Jual ikan di pasar** | Kecil Rp100, sedang Rp200, besar Rp400. Yang tidak segar separuhnya | Mancing dan menjualnya tidak dibatasi. Lima ekor pertama sehari dihargai penuh, sesudahnya Rp50 per ekor karena lapaknya sudah banyak ikan |
 | **Botol bekas** | Rp50 per botol, dijual ke pengepul | Sekitar 8 botol tersebar tiap hari, tempatnya berganti |
@@ -123,12 +125,22 @@ Jalan pintas selalu ada dan hasilnya lebih cepat, tetapi ada akibatnya. Semua me
 
 ## E. Tas
 
-Tas sekolah Farel mulai dengan **6 kotak**, lalu menjadi 8 dan 10 kotak lewat kaleng belanja Mbah dan satu side quest. Dibuka dari Buku Tulis atau tombol sendiri, dan dunia berhenti selama tas terbuka.
+Tas sekolah Farel mulai dengan **6 kotak**, lalu menjadi 8 dan 10 kotak lewat kaleng belanja Mbah dan satu side quest.
+
+**Cara membukanya meniru satchel RDR2**
+- Punya tombol sendiri. Farel berhenti, menarik tasnya ke depan, dan melihat ke dalamnya, sementara kamera mendekat.
+- Barangnya digeser satu per satu dalam deretan, dikelompokkan: semua, makanan, tangkapan, mainan, dan barang penting.
+- Barang yang dipilih tampil dengan gambar, jumlah, dan satu kalimat keterangan, lalu bisa dipakai atau dikeluarkan.
+- Memakai barang selalu terlihat di badan Farel: jajanan dimakan, yuyu dilepas dari tangannya.
+
+**Buku Tulis meniru jurnal RDR2**
+- Farel mengeluarkan bukunya dari tas dan memegangnya. Kamera mendekat sampai halamannya terbaca.
+- Halamannya dibalik satu per satu, dengan coretan dan tulisan tangan Farel.
 
 | Barang | Isi satu kotak | Bisa dijual |
 |---|---|---|
 | Ikan | 5 | Ya, di lapak ikan pasar |
-| Yuyu | 8 | Tidak. Bisa dilepas lagi, dimasak, atau diadu |
+| Yuyu | 8 | Tidak. Bisa dilepas lagi |
 | Kelereng | 20 | Tidak |
 | Botol bekas | 10 | Ya, ke pengepul |
 | Umpan | 10 | Tidak |
@@ -159,7 +171,7 @@ Pekerjaannya pendek, 1 sampai 3 menit, dan setiap pekerjaan punya satu gerakan k
 | **Cuci motor** | Mas Yanto | Menyiram, menyabun bagian yang kotor, lalu membilas | Rp400, atau sekali naik ojek gratis |
 | **Nyapu rumah tetangga** | Bu Tejo atau tetangga lain | Mengumpulkan daun ke satu tumpukan. Memakai kegiatan menyapu hari 2 | Rp200 |
 | **Kirim barang** | Warung, pasar, atau KUD | Mengantar ke rumah yang disebutkan dengan petunjuk mulut, bukan penanda. Barang pecah belah tidak boleh terbentur | Rp300–500 menurut jaraknya |
-| **Jaga warung** | Mbah | Kegiatan hari 2 dengan pembeli yang berganti-ganti | Rp500 |
+| **Jaga warung** | Mbah | Mengambil barang, memasukkannya ke kresek, dan menukarnya dengan uang. [Rinciannya di plan warung](PLAN-WARUNG.md) | Rp500 |
 | **Ayam hilang** | Tetangga | Mengikuti jejak bulu dan suara, lalu menangkapnya | Rp300 dan telur untuk Mbah |
 
 ### Kapan boleh terulang
@@ -179,7 +191,6 @@ Pekerjaannya pendek, 1 sampai 3 menit, dan setiap pekerjaan punya satu gerakan k
 | Cuci motor | Mas Yanto pulang lewat jalan becek | Motornya belepotan lumpur |
 | Nyapu halaman | Daun rontok sesudah angin kencang, atau orangnya sakit | Halamannya penuh daun |
 | Kirim barang | Ada kiriman baru datang di pasar atau KUD | Paket menumpuk di depan lapak |
-| Jaga warung | Mbah harus ke pasar untuk belanja stok | Rak warung mulai kosong |
 | Ayam hilang | Kandangnya lupa ditutup | Pintu kandang terbuka, bulu berceceran |
 
 - Orang yang sama baru minta tolong lagi sesudah **sekitar 4 hari**, dan kalimatnya berbeda: ia ingat Farel pernah membantunya.
@@ -198,7 +209,7 @@ Setiap bantuan muncul dengan warga, rumah, dan rincian yang berbeda. Kolom "Pemb
 | Nyapu halaman | Halaman siapa, letak daunnya | |
 | Kirim barang | Pengirim, penerima, isi paket | Tidak dikirim ke rumah sebelah |
 | Ayam hilang | Ayam siapa, tempat sembunyinya | Tetap di dalam kampung |
-| Jaga warung | Pembeli dan pesanannya | Selalu Mbah dan warungnya |
+| Jaga warung | Pembeli dan pesanannya | Selalu Mbah dan warungnya, dan bisa dipilih tiap hari |
 
 **Acaknya tetap masuk akal**
 - Hanya warga yang sudah Farel kenal, sedang di rumah, dan pekerjaannya cocok. Rumah kosong tidak ikut.
@@ -218,8 +229,30 @@ Setiap bantuan muncul dengan warga, rumah, dan rincian yang berbeda. Kolom "Pemb
 | **Koleksi tazos** | Hadiah di dalam jajan. Yang dobel ditukar atau diadu dengan teman | Kegiatan bebas | Tidak ada. Yang dicari lengkapnya |
 | **Rumah kosong** | Menyelidiki suara aneh malam-malam. Ternyata kelelawar, atau Dafa yang iseng | Sekali saja | Tidak ada |
 
+- **Tanding melawan anak lain** (balap sepeda, adu panco, dorong-dorongan) ada di bawah.
 - **Rumah kosong** mirip Uji Nyali di `CERITA.md`, yang hantunya juga Dafa. Supaya kejutannya tidak dua kali sama, di sini penyebabnya kelelawar, dan Dafa hanya di Uji Nyali.
 - **Layangan** memerlukan angin dan benang yang terlihat, jadi ini yang paling besar pengerjaannya.
+
+### Tanding melawan anak lain
+
+Game ini tidak punya mekanik memukul. Perselisihan anak-anak diselesaikan dengan tanding.
+
+**Balap sepeda.** Setiap rute bisa dibalap sekali sehari, dan terbuka bertahap.
+
+| Rute | Terbuka | Yang menantang | Lawan andalan |
+|---|---|---|---|
+| **Keliling kampung** | Sesudah Farel punya sepeda di hari 5 | Tikungan gang, ayam, dan warga yang lewat | Rizky |
+| **Pinggir sawah** | Sesudah menang keliling kampung | Jalan sempit dan licin, bisa tercebur | Dafa |
+| **Jalan raya** | Sesudah menang di sawah | Ada kendaraan. Kalau ketahuan, Mbah marah | Rangga |
+
+- Tiga sampai empat pesepeda, dua sampai tiga menit. Hasil terbaik dicatat di Buku Tulis.
+- Hadiahnya kelereng, tazos, atau hiasan sepeda, bukan uang, supaya tidak menjadi cara mencari uang.
+- Yang tertinggal jauh sedikit ditunggu lawannya, tetapi yang menang tetap yang paling rapi.
+- Spek sepeda mengikuti [PLAN-SEPEDA.md](PLAN-SEPEDA.md).
+
+**Adu panco.** Di markas atau pos ronda. Menahan jarum di tengah sambil menekan pada saat yang pas. Dafa paling mudah, Rangga paling sulit. Bebas diulang, dan boleh bertaruh kelereng.
+
+**Dorong-dorongan.** Terjadi kalau Farel dan anak lain saling ledek. Gerakannya lucu, tidak ada yang luka, dan orang dewasa terdekat langsung memisah. Kalau ada yang melihat, honor turun sedikit. Keduanya bisa berbaikan sesudahnya.
 
 **Aturan umum**
 - Pemberi kerja melambai atau memanggil. Penandanya kecil di peta, dan hanya muncul sesudah Farel pernah berkenalan dengannya.
@@ -238,9 +271,10 @@ Sepuluh misi sampingan di [CERITA.md](CERITA.md) tetap ada. Bedanya, yang di san
 | **3. Tiga pekerjaan pertama** | Kirim barang, nyapu, jaga warung, beserta sistem sebab dan jeda antarbantuan | Memakai kegiatan yang sudah ada, upahnya sesuai patokan, dan tiga kaleng baru mendapat warga serta tempat yang berbeda |
 | **4. Pekerjaan dengan gerakan baru** | Galon, nimba air, cuci motor, ayam hilang | Masing-masing terasa berbeda saat dimainkan |
 | **5. Side quest lain** | Antar rantang, kucing kabur, tazos, rumah kosong, lalu layangan | Masing-masing bisa dimainkan sampai selesai |
-| **6. Kaleng Mbah** | Mengisi kaleng, perubahan warung dan rumah, tas membesar, harga mengikuti timbangan | Orang yang rajin mengisi melihat warungnya berubah |
-| **7. Nakal dan rezeki kecil** | Bagian D, tukar-menukar dengan Dafa, botol bekas, receh, kaleng rahasia | Kenakalan yang dilihat saksi terasa akibatnya esok hari |
-| **8. Hujan dan ojek payung** | Cuaca hujan, payung, warga yang kehujanan | Menunggu optimasi HP, karena hujan menambah beban gambar |
+| **6. Tanding** | Adu panco, dorong-dorongan, lalu balap sepeda sesudah sepeda selesai | Bisa menang dan kalah di setiap tanding dengan cara yang terasa adil |
+| **7. Kaleng Mbah** | Mengisi kaleng, perubahan warung dan rumah, tas membesar, harga mengikuti timbangan | Orang yang rajin mengisi melihat warungnya berubah |
+| **8. Nakal dan rezeki kecil** | Bagian D, tukar-menukar dengan Dafa, botol bekas, receh, kaleng rahasia | Kenakalan yang dilihat saksi terasa akibatnya esok hari |
+| **9. Hujan dan ojek payung** | Cuaca hujan, payung, warga yang kehujanan | Menunggu optimasi HP, karena hujan menambah beban gambar |
 
 **Urutannya:** sesudah desa hidup selesai, karena pemberi kerja membutuhkan rumah dan jadwal.
 
@@ -253,12 +287,12 @@ Sepuluh misi sampingan di [CERITA.md](CERITA.md) tetap ada. Bedanya, yang di san
 - **Suara:** rekaman sudah 11,2 MB dari batas 12 MB. Bantuan warga memerlukan sekitar 30 sampai 40 kalimat pendek, jadi batasnya perlu dinaikkan atau ukuran rekamannya diperkecil lebih dulu.
 - **Pemeriksaan:** `npm run cek-misi` ditambah simulasi uang 14 hari untuk pemain rajin, santai, dan nakal, supaya tidak ada cara yang jauh lebih untung.
 
-## H. Yang perlu diputuskan
+## H. Keputusan pemilik
 
-1. **Kaleng belanja Mbah:** setuju isinya mengubah warung dan rumah, tanpa mengubah cerita?
-2. **Yuyu untuk apa?** Usul: dilepas, dipakai masak-masakan, atau diadu dengan teman. Kalau tidak, menangkapnya kurang ada gunanya.
-3. **Uang jajan Mbah:** Rp500 setiap pagi, atau tetap hanya saat hari cerita berganti?
-4. **Tombol tas:** tombol sendiri, atau satu halaman di Buku Tulis? Usul: tombol sendiri, karena tas akan sering dibuka.
+1. **Kaleng belanja Mbah:** dipakai. Isinya memperbaiki warung dan rumah, tanpa mengubah cerita.
+2. **Yuyu:** untuk sekarang hanya bisa ditangkap dan mengisi tas. Kegunaannya menyusul.
+3. **Uang jajan Mbah:** waktunya acak. Kadang pagi, kadang sesudah Farel membantu, kadang tidak ada.
+4. **Tas dan Buku Tulis:** cara membukanya meniru RDR2, lihat bagian E.
 
 ## I. Disimpan untuk chapter berikutnya
 

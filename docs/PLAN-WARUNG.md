@@ -85,22 +85,50 @@ Diputuskan pemilik: Farel bisa nyolong, tetapi **hanya saat warungnya tutup**. S
 - **Hasilnya** tidak bisa dijual, hanya dipakai sendiri atau ditukar ke Dafa.
 - **Misi hari 4 tidak berubah.** Mengambil permen di sana adalah bagian cerita, dan memang terjadi saat warungnya buka.
 
-## F. Tahap pengerjaan
+## F. Jaga warung
+
+Disetujui pemilik: Farel bisa membantu jaga warung sebagai rutinitas. Barangnya diambil satu per satu, dimasukkan ke kresek, kreseknya diberikan ke pembeli, lalu pembelinya membayar.
+
+**Keadaan sekarang:** hanya ada di misi hari 2, dengan tiga pembeli yang urutannya tetap. Farel memilih satu barang dari tiga tulisan, dan sisanya berjalan sebagai cutscene.
+
+**Kapan:** pukul 07.00 sampai 17.00, sekali sehari, mulai sesudah misi hari 2. Farel memilih sendiri lewat "Bantu jaga warung" saat bicara dengan Mbah. Mbah tetap di sana, duduk menata barang.
+
+| Langkah | Yang dilakukan pemain | Kalau salah |
+|---|---|---|
+| **1. Pesanan** | Pembeli menyebut satu sampai empat barang. Tidak ada daftar di layar, dan bisa minta diulang sekali | Pembelinya mengulang, sabarnya berkurang |
+| **2. Ambil barang** | Mengarahkan pandangan ke rak, toples, atau renceng, lalu mengambilnya satu per satu. Barangnya terlihat di tangan | Barang yang salah bisa dikembalikan ke rak |
+| **3. Masukkan ke kresek** | Kresek ditarik dari gantungan dan dibuka di meja. Setiap barang dimasukkan, dan kreseknya makin gembung | Telur atau kerupuk yang tertindih barang berat akan rusak |
+| **4. Berikan** | Kreseknya diulurkan, dan pembeli mengecek isinya | Yang kurang diminta, yang berlebih dikembalikan |
+| **5. Terima uang** | Pembeli menyerahkan uang, dan Farel menaruhnya di kaleng | |
+| **6. Kembalian** | Mengambil uang dari kaleng sampai jumlahnya pas | Kurang akan ditagih. Lebih tidak ada yang bilang, tetapi upahnya berkurang |
+
+- **Pembelinya** tiga sampai lima orang per giliran, diambil dari warga yang memang tinggal di desa. Kebiasaannya diingat, misalnya Pak RT selalu membeli kopi.
+- **Makin lama makin sulit:** pesanannya lebih panjang, lalu ada dua pembeli yang datang bersamaan.
+- **Sesekali ada kejadian:** uangnya kelebihan, anak kecil uangnya kurang, atau ada yang minta utang. Pilihannya memengaruhi honor.
+- **Upahnya Rp500.** Bonus satu jajanan kalau semua pesanan benar.
+- **Misi hari 2** memakai cara yang sama dengan pesanan lebih mudah, sekaligus menjadi pengenalannya. Cerita, dialog, dan pilihannya tidak berubah.
+- **Kontrol:** mouse atau geser layar untuk memilih barang, satu tombol untuk mengambil, memasukkan, dan memberikan.
+- **Suara:** kalimat pesanan disusun dari potongan pendek yang direkam per barang, supaya kombinasi baru tidak perlu direkam satu per satu.
+
+**Selesai kalau:** satu giliran bisa dimainkan tanpa cutscene, semua barangnya terlihat berpindah dari rak ke kresek lalu ke tangan pembeli, dan misi hari 2 tetap bisa ditamatkan.
+
+## G. Tahap pengerjaan
 
 | Tahap | Isi | Selesai kalau |
 |---|---|---|
 | **1. Isi warung** | Rak, meja, bagian dalam, lampu | Dari jarak beli, setiap barang bisa dikenali tanpa membaca |
 | **2. Membeli dengan menunjuk** | Kamera meja, memilih, membayar sekaligus, stok berkurang | Nyaman dengan mouse, keyboard, dan jempol di HP |
-| **3. Nyolong saat tutup** | Papan longgar, mengambil dalam gelap, saksi, stok berkurang | Pemain bisa berhasil tanpa ketahuan kalau sabar, dan tahu sebabnya kalau ketahuan |
-| **4. Chiki dan tazos** | Menyobek, hadiah, koleksi, tukar, adu | Koleksi 20 gambar bisa lengkap tanpa membeli berlebihan |
-| **5. Membuat layangan** | Bambu, meraut, merangka, menempel | Hasil yang rapi dan yang asal terlihat berbeda |
-| **6. Menerbangkan dan mengadu** | Angin, benang, lawan, mengejar yang putus | Bisa menang dan kalah dengan cara yang terasa adil |
+| **3. Jaga warung** | Bagian F: mengambil, kresek, uang, kembalian, pembeli bergantian | Lihat bagian F |
+| **4. Nyolong saat tutup** | Papan longgar, mengambil dalam gelap, saksi, stok berkurang | Pemain bisa berhasil tanpa ketahuan kalau sabar, dan tahu sebabnya kalau ketahuan |
+| **5. Chiki dan tazos** | Menyobek, hadiah, koleksi, tukar, adu | Koleksi 20 gambar bisa lengkap tanpa membeli berlebihan |
+| **6. Membuat layangan** | Bambu, meraut, merangka, menempel | Hasil yang rapi dan yang asal terlihat berbeda |
+| **7. Menerbangkan dan mengadu** | Angin, benang, lawan, mengejar yang putus | Bisa menang dan kalah dengan cara yang terasa adil |
 
-Tahap 2 menunggu tas di `PLAN-EKONOMI.md`. Tahap 1 bisa dikerjakan kapan saja.
+Tahap 2 menunggu tas di `PLAN-EKONOMI.md`. Tahap 1 dan 3 bisa dikerjakan kapan saja.
 
 **Batasnya:** warung sering terlihat bersama jalan raya, jadi barang di raknya digabung menjadi sedikit gambar supaya HP tetap ringan.
 
-## G. Yang perlu diputuskan
+## H. Yang perlu diputuskan
 
 1. **Arit untuk menebang bambu:** boleh dipakai Farel dengan didampingi Rizky, atau yang menebang orang dewasa dan Farel hanya memilih batangnya?
 2. **Tazos 20 gambar:** temanya apa? Usul: tokoh dan binatang di kampung ini.

@@ -59,7 +59,7 @@ Seperti kuda di RDR2, sepedanya makin enak dipakai kalau sering dirawat. Ban kem
 
 ## D. Misi pengenalan
 
-Usul: menjadi **pembuka misi 6, Buku Utang Mbah, di hari 5.** Mas Yanto kabur naik motor saat ditagih, jadi Farel punya alasan kuat untuk membutuhkan sepeda, dan jumlah misi utama tetap satu per hari.
+Disetujui pemilik: menjadi **pembuka misi 6, Buku Utang Mbah, di hari 5,** dengan sepeda lama bapak Farel sebagai sepeda pertamanya. Mas Yanto kabur naik motor saat ditagih, jadi Farel punya alasan kuat untuk membutuhkan sepeda, dan jumlah misi utama tetap satu per hari.
 
 | Langkah | Yang terjadi | Yang dipelajari |
 |---|---|---|
@@ -162,7 +162,5 @@ Tahap 1 dan 2 sebaiknya dikerjakan bersama hari 5. Tahap 3 memakai jadwal dari [
 
 ## H. Yang perlu diputuskan
 
-1. **Pengenalan sepeda di hari 5** sebagai pembuka misi 6, atau misi utama tersendiri di hari lain?
-2. **Sepeda bapak** sebagai sepeda pertama Farel: setuju ditambahkan ke cerita?
-3. **Becak dan motor** di pasar sekarang bisa dinaiki, dan motor terbuka mulai hari 5. Tetap boleh, atau ikut aturan mencuri?
-4. **Sepeda empat teman** tidak bisa diklaim: setuju, atau boleh juga?
+1. **Becak dan motor** di pasar sekarang bisa dinaiki, dan motor terbuka mulai hari 5. Tetap boleh, atau ikut aturan mencuri?
+2. **Sepeda empat teman** tidak bisa diklaim: setuju, atau boleh juga?

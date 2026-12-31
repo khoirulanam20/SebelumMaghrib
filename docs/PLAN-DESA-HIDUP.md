@@ -93,12 +93,12 @@ Tahap 1 didahulukan karena paling terasa dan tidak mengubah cerita.
 
 ## F. Yang diputuskan saat mengerjakan
 
-Nomor 1 dan 2 sudah disetujui pemilik. Sisanya memakai usul awal dan masih mudah diubah.
+Semuanya sudah disetujui pemilik.
 
 1. **Jam warung:** 07.00–17.00 (disetujui).
 2. **Penjaga warung:** Mbah selalu di sana selama jam buka, kecuali dibutuhkan misi (disetujui).
-3. **Pak RT:** siang di balai desa, sore di pos ronda, malam berkeliling membawa senter.
-4. **Ronda malam:** Pak RT belum menegur Farel yang masih di luar.
+3. **Pak RT:** siang di balai desa, sore di pos ronda, malam berkeliling membawa senter (disetujui).
+4. **Ronda malam:** Sejak pukul 19.00, Pak RT menegur Farel sekali semalam dan menyuruhnya pulang, kecuali Farel sudah pamit.
 
 ## G. Hasil
 
