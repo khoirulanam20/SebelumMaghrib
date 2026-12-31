@@ -842,7 +842,7 @@ export class Game implements Tuan {
   }
   /** Letak badan `n` di samping titik `p` di jalurnya, supaya tidak menembus benda di depannya. */
   private sisih(n: Npc, g: Geser, p: P2, hx: number, hz: number, dt: number, sisa: number) {
-    const f = this.player, main = n.dipegang || this.bolaWarga.punya(n), /* yang sedang bermain justru mendekati bolanya */ h = this.halangan.filter((q) => q.siapa !== n && !(main && q.siapa === this.ball) && Math.abs(q.x - p.x) < 5 && Math.abs(q.z - p.z) < 5), raya = diJalanRaya(p).di;
+    const f = this.player, main = n.dipegang || this.bolaWarga.punya(n) || (!!this.pandu?.p.bola && this.tokoh[this.pandu.p.siapa] === n), /* yang sedang bermain atau menggiring justru mendekati bolanya */ h = this.halangan.filter((q) => q.siapa !== n && !(main && q.siapa === this.ball) && Math.abs(q.x - p.x) < 5 && Math.abs(q.z - p.z) < 5), raya = diJalanRaya(p).di;
     if ((n.hadang ?? 0) >= SABAR_HADANG) h.push({ x: f.pos.x, z: f.pos.z, r: f.riding ? 0.7 : 0.35 });
     return menyisih(g, p, hx, hz, h, (q) => !basah(q) && walkHeight(q.x, q.z) > -0.4 && (raya || !diJalanRaya(q).di) && !resolveCircle({ x: q.x, z: q.z }, 0.2), dt, sisa);
   }

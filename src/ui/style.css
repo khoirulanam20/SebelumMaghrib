@@ -50,6 +50,9 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #mini kbd { margin: 0 0 0 6px; }
 #dialog.narasi { font-style: italic; }
 #fade { white-space: pre-line; }
+#fade.gagal { place-content: center; gap: 14px; z-index: 2; pointer-events: auto; } #fade.gagal b { font-size: 1.7em; color: #ff8d7d; } #fade.gagal span { font-size: .8em; } #fade.gagal div { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 16px; }
+#fade.gagal button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 20px 6px 10px; border: 2px solid #fff5; border-radius: 12px; background: #fff1; color: #fff; font: inherit; font-size: .72em; font-weight: 700; pointer-events: auto; cursor: pointer; } #fade.gagal kbd { background: var(--sun); color: #000; margin: 0; } .sentuh #fade.gagal kbd { display: none; } .sentuh #fade.gagal button { padding: 6px 20px; }
+@media (hover: hover) { #fade.gagal button:hover { background: #fff3; border-color: #fff; } }
 /* ukuran kegiatan: lingkaran berikon di atas perut dan tenaga, jadi tengah layar tetap kosong */
 #ukur { position: absolute; left: 30px; bottom: 272px; display: flex; align-items: center; gap: 10px; color: #fff; text-shadow: 0 1px 3px #000c, 0 0 2px #000a; font-size: calc(16px * var(--teks, 1)); line-height: 1.25; } #ukur[hidden] { display: none; } #ukur span { white-space: pre-line; max-width: 170px; } #ukur:not(.tipis) .bar, #ukur.tipis .lingkar { display: none; } #hud.tanpa-peta #ukur:not(.tipis) { bottom: 84px; }
 #ukur .lingkar { flex: none; display: grid; place-items: center; width: 62px; height: 62px; border: 2px solid var(--ink); border-radius: 50%; background: radial-gradient(var(--paper) 0 57%, #0000 59%), conic-gradient(var(--warna, #55b85c) var(--isi, 0%), #35231f8c 0); box-shadow: 0 2px 0 var(--ink); } #ukur .lingkar.rawan { --warna: var(--red); } #ukur svg { width: 32px; height: 32px; }

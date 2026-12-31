@@ -159,6 +159,7 @@ export class Hud {
   update(dt: number, input: Input) {
     const ok = input.hit('interaksi') || input.hitKode('Space', 'Enter') || this.clicked; this.clicked = false;
     if (this.opsiLakon && !this.choices) for (let i = 0; i < this.opsiLakon.length; i++) if (input.hitKode(`Digit${i + 1}`, `Numpad${i + 1}`)) { this.jawabLakon(i); break; }
+    if (this.opsiGagal) { const i = this.opsiGagal.findIndex((_, i) => input.hitKode(`Digit${i + 1}`, `Numpad${i + 1}`)); if (i >= 0 || ok) this.pilihGagal(this.opsiGagal[Math.max(0, i)]); }
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) $('toast').classList.remove('on');
     if (this.gumamT > 0 && (this.gumamT -= dt) <= 0) this.gumam(null);
     if (this.mini) {
@@ -196,6 +197,15 @@ export class Hud {
     this.busyFade = true; const f = $('fade'); f.textContent = text; f.classList.add('on');
     setTimeout(() => { mid(); setTimeout(() => { f.classList.remove('on'); this.busyFade = false; }, detik * 1000); }, 500);
   }
+  /** Bagian misi gagal: layar menggelap, alasannya, lalu pilihan. Sesudah dipilih, `run` dijalankan selagi masih gelap. */
+  gagal(alasan: string, opsi: Choice[]) {
+    if (this.busyFade) return; this.busyFade = true; this.gumam(null); this.prompt(null);
+    const f = $('fade'), judul = document.createElement('b'), kata = document.createElement('span'), baris = document.createElement('div'); judul.textContent = 'Gagal'; kata.textContent = alasan;
+    const pilih = (c: Choice) => { if (this.opsiGagal !== opsi) return; this.opsiGagal = null; sfx.blip(); f.classList.remove('gagal'); f.replaceChildren(); c.run?.(); setTimeout(() => { f.classList.remove('on'); this.busyFade = false; }, 450); };
+    baris.append(...opsi.map((c, i) => { const b = document.createElement('button'), k = document.createElement('kbd'); k.textContent = String(i + 1); b.append(k, c.text); b.onclick = () => pilih(c); return b; }));
+    f.replaceChildren(judul, kata, baris); f.classList.add('on', 'gagal'); setTimeout(() => { this.opsiGagal = opsi; this.pilihGagal = pilih; this.lepasMouse?.(); }, 900);
+  }
+  private opsiGagal: Choice[] | null = null; private pilihGagal: (c: Choice) => void = () => {};
   /** Penanda honor bergeser dari satu letak ke letak lain di garisnya (persen), lalu hilang. */
   honor(dari: number, ke: number) {
     const h = $('honor'), naik = ke > dari, g = h.style; h.className = naik ? 'naik' : 'turun'; h.lastElementChild!.textContent = naik ? 'Honor naik' : 'Honor turun';

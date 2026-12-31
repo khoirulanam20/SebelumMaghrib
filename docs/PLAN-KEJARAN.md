@@ -6,6 +6,8 @@ Status: **disetujui dan sudah dikerjakan.**
 
 - **Kecepatan sepeda tetap konsisten.** Sepeda tidak pernah tiba-tiba lebih pelan daripada biasanya, juga di dalam misi kejaran.
 - **Tanpa rubber band** (keputusan pemilik; sempat dicoba lalu dibatalkan). Mas Yanto punya laju sendiri, 8,1 meter per detik di jalan lurus dan lebih pelan di tikungan, tidak melihat jarak Farel. Mengejarnya harus dengan mengebut. Yang hanya mengayuh biasa bisa kehilangan dia, lalu mengulang dari babak terakhir. Kalau sudah lolos dua kali, lajunya sedikit diturunkan.
+- **Gagalnya seperti di RDR** (permintaan pemilik). Kalau Mas Yanto lolos, muncul layar "Gagal" dengan alasannya dan pilihan "Coba lagi" dari babak terakhir. Sesudah tiga kali gagal ada pilihan "Lewati bagian ini".
+- **Teman yang diikuti menyamakan langkah.** Rangga, Rizky, Nabila, dan Dafa ikut lari kalau Farel lari dan tetap 2 sampai 3 meter di depan. Orang dewasa tetap paling cepat 5,6 meter per detik.
 - **Jalan kaki tidak bisa mengejar.** Sesudah sekitar 13 detik tanpa sepeda, Mas Yanto lolos dan kejarannya diulang dari babak terakhir.
 - Penghitung jaraknya diperbaiki. Sebelumnya Farel yang lebih dekat dari 7 meter dianggap berjarak nol, jadi Mas Yanto tidak ngegas waktu dipepet.
 - Mas Yanto yang menuntun motor ke pangkalan tidak lagi tertahan kendaraan. Sebelumnya ia dan mobilnya saling menunggu.

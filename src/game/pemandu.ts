@@ -23,8 +23,9 @@ export interface Panduan {
 /** Jarak (m) Farel dianggap tertinggal, jarak ia dianggap menyusul lagi, dan jarak yang dijaga orang di depan. */
 const TERTINGGAL = 10, MENYUSUL = 5.5, DEPAN = 2.6;
 /** Paling lama menunggu di tepi jalan raya (detik). Sesudah itu ia menyeberang, dan tetap dianggap menyeberang sejauh sekian meter. */
-export const SABAR = 8; const SEBERANG = 4; /** Berhenti sekian meter sebelum aspal, jadi tidak terserempet kendaraan yang lewat. */ export const TEPI = 1.6;
-const LAJU_MAKS = 5.6, LARI = 3.4, LAMBAI = 5;
+export const SABAR = 8; const /** Kalau Farel sudah di seberang duluan. */ SABAR_SUSUL = 2, SEBERANG = 4; /** Berhenti sekian meter sebelum aspal, jadi tidak terserempet kendaraan yang lewat. */ export const TEPI = 1.6;
+/** Laju paling kencang. Teman sebaya sedikit di atas lari Farel (6,2), jadi yang diikuti tidak pernah kalah cepat. */
+const LAJU_ANAK = 7.4, LAJU_DEWASA = 5.6, SEBAYA: readonly Tokoh[] = ['Rangga', 'Rizky', 'Nabila', 'Dafa'], LARI = 3.4, LAMBAI = 5;
 const batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export type Pejalan = Orang & { gerak?: { pose: Pose; laju: number } };
 
@@ -48,11 +49,11 @@ export class Pemandu {
     const { p } = this;
     const { n, rute } = this, f = this.a.farel, akhir = rute.length - 1, d = Math.hypot(n.x - f.pos.x, n.z - f.pos.z), depan = this.s - diRute(rute, f.pos, this.s - 25, this.s + 25).s;
     if (!this.menunggu && d > TERTINGGAL && depan > 0) { this.menunggu = true; this.lambai = 0.7; } else if (this.menunggu && d < MENYUSUL) { this.menunggu = false; this.dia.main(null); }
-    const singgah = p.singgah?.[this.ke], batasnya = singgah ? this.perhentian[this.ke] : akhir, sisa = batasnya - this.s, tiba = !!singgah && sisa < 0.03, mundur = !!singgah?.mundur; let mau = 0;
+    const singgah = p.singgah?.[this.ke], batasnya = singgah ? this.perhentian[this.ke] : akhir, sisa = batasnya - this.s, tiba = !!singgah && sisa < 0.03, mundur = !!singgah?.mundur, sabar = depan < -3 ? SABAR_SUSUL : SABAR; let mau = 0;
     if (tiba) { this.diam += dt; if (this.diam >= singgah.lama && bebas) { this.ke++; this.diam = 0; } }
-    if (bebas && !this.menunggu && !this.sampai) mau = Math.min(batas(f.speed + (DEPAN - depan) * 0.9, depan < 4 ? 1.7 : 1.1, LAJU_MAKS), 0.6 + sisa * 2); if (mundur) mau = Math.min(mau, 0.9);
-    if (tiba || (mau > 0 && this.a.raya(n, titikRute(rute, Math.min(akhir, this.s + TEPI)), (this.tunggu += dt) > SABAR || this.s < this.lewat))) mau = 0; else { if (this.tunggu > SABAR) this.lewat = this.s + SEBERANG; this.tunggu = 0; }
-    if (this.henti) mau = 0; this.v += batas(mau - this.v, this.henti ? -30 * dt : -7 * dt, 4 * dt); this.s = Math.min(batasnya, this.s + this.v * dt); if (!singgah && sisa < 0.05 && !this.sampai) { this.sampai = true; this.v = 0; }
+    if (bebas && !this.menunggu && !this.sampai) mau = Math.min(batas(f.speed + (DEPAN - depan) * 0.9, depan < 4 ? 1.7 : 1.1, SEBAYA.includes(p.siapa) ? LAJU_ANAK : LAJU_DEWASA), 0.6 + sisa * 2); if (mundur) mau = Math.min(mau, 0.9);
+    if (tiba || (mau > 0 && this.a.raya(n, titikRute(rute, Math.min(akhir, this.s + TEPI)), (this.tunggu += dt) > sabar || this.s < this.lewat))) mau = 0; else { if (this.tunggu > sabar) this.lewat = this.s + SEBERANG; this.tunggu = 0; }
+    if (this.henti) mau = 0; this.v += batas(mau - this.v, this.henti ? -30 * dt : -7 * dt, (f.speed > 4 ? 9 : 4) * dt); this.s = Math.min(batasnya, this.s + this.v * dt); if (!singgah && sisa < 0.05 && !this.sampai) { this.sampai = true; this.v = 0; }
     const q = titikRute(rute, this.s), maju = titikRute(rute, Math.min(akhir, this.s + 1.2)), lalu = titikRute(rute, Math.max(0, this.s - 0.5)), hl = Math.hypot(maju.x - lalu.x, maju.z - lalu.z) || 1;
     const k = this.a.sisih(this.geser, q, (maju.x - lalu.x) / hl, (maju.z - lalu.z) / hl, dt, sisa); this.henti = k.henti; n.x = k.x; n.z = k.z;
     if (singgah && (tiba || mundur || sisa < 0.3)) n.yaw += Math.max(-1.7 * dt, Math.min(1.7 * dt, Math.atan2(Math.sin(singgah.yaw - n.yaw), Math.cos(singgah.yaw - n.yaw)))); else if (this.v > 0.2 && sisa > 0.3) n.yaw = Math.atan2(maju.x - n.x, maju.z - n.z); else if (this.menunggu || this.sampai || !bebas) n.yaw = Math.atan2(f.pos.x - n.x, f.pos.z - n.z);

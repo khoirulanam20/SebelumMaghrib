@@ -1,6 +1,6 @@
 import { sfx, suaraDialog } from '../../core/audio';
 import { PLACES } from '../../world/layout';
-import { BATAS_LOLOS, DEKAT_TAGIH, JALUR_KABUR, LAMA_LOLOS, MOGOK, SELISIH, TEMBUS, ZONA, babakUlang, kejaran } from '../pelarianAturan';
+import { BATAS_LOLOS, DEKAT_TAGIH, JALUR_KABUR, LAMA_LOLOS, MOGOK, SELISIH, SISA_BATUK, TEMBUS, ZONA, babakUlang, kejaran } from '../pelarianAturan';
 import { bacaan } from '../pemeran';
 import { LANTAI } from '../tenaga';
 import type { Buat } from './jenis';
@@ -26,8 +26,9 @@ export const kejar: Buat = (d, usai) => {
   /** Ditagih: ia menjawab sambil oleng, lalu ngegas lagi. Yang ketiga kalinya motornya batuk. */
   const tagih = () => { const k = tagihan++; ucap(['Farel', TAGIH[k]], k < 2 ? ['Mas Yanto', JAWAB[k], () => { pelarian.goyang(); gas = 3.4; }] : ['Mas Yanto', BATUK, () => { pelarian.goyang(); batuk = true; }]); };
   const bolehTagih = () => fase === 'kabur' && tagihan < 3 && gas <= 0 && !antre.length && !(kini && kini[0] === 'Farel') && p.riding && !p.aksi && pelarian.d >= ZONA[tagihan] && jauh() < DEKAT_TAGIH;
-  const ulang = () => { lolos++; tertinggal = 0; hud.fade('Mas Yanto lolos. Kejar lagi dari sini.', () => { // layar gelap dulu, baru keduanya dipindah
-    const di = babakUlang(pelarian.d), q = JALUR_KABUR.di(di - SELISIH); antre = []; gas = 0; if (kini) { kini = null; hud.gumam(null); } if (p.riding) p.toggleBike(); p.parkBike(q.x, q.z, q.yaw, b); p.toggleBike(b); p.speed = 0; input.yaw = q.yaw + Math.PI; s.tenaga = Math.max(s.tenaga, 0.6); pelarian.ulang(di); }, 1.5); };
+  /** Pindah selagi layar gelap: Farel di atas sepedanya, `SELISIH` meter di belakang motor. */
+  const letakkan = (di: number) => { tertinggal = 0; const q = JALUR_KABUR.di(di - SELISIH); antre = []; gas = 0; if (kini) { kini = null; hud.gumam(null); } if (p.riding) p.toggleBike(); p.parkBike(q.x, q.z, q.yaw, b); p.toggleBike(b); p.speed = 0; input.yaw = q.yaw + Math.PI; s.tenaga = Math.max(s.tenaga, 0.6); pelarian.ulang(di); };
+  const ulang = () => { lolos++; hud.gagal(kaki >= 5 ? 'Mas Yanto lolos. Kamu harus naik sepeda.' : 'Mas Yanto lolos.', [{ text: 'Coba lagi', run: () => letakkan(babakUlang(pelarian.d)) }, ...(lolos >= 3 ? [{ text: 'Lewati bagian ini', run: () => { tagihan = 3; letakkan(JALUR_KABUR.panjang - SISA_BATUK - 1); } }] : [])]); };
   return {
     bebas: true, sepi: true, get titik() { return pelarian.titikMotor; }, get ngebut() { return fase === 'kabur' && p.riding && !p.aksi ? Math.max(0, Math.min(1, (p.speed - 6.4) / 2.2)) : 0; },
     get ajar() { return !p.riding && fase !== 'mogok' ? 'naik' as const : fase === 'kabur' ? 'ngebut' as const : undefined; },

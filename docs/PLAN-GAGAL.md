@@ -1,6 +1,6 @@
 # Rencana: misi bisa gagal, dan timer
 
-Status: **usulan, menunggu persetujuan pemilik.** Belum ada yang dikerjakan.
+Status: **sebagian sudah jadi.** Layar gagal sudah ada dan dipakai di kejaran Mas Yanto (hari 5). Di sana belum ada "Nanti saja". Timer dan misi lain masih menunggu persetujuan pemilik.
 
 Ide pemilik (31 Desember 2026): misi yang memang bisa gagal dibuat bisa gagal seperti di RDR 2, untuk main quest dan side quest yang sejenis. Contohnya mengantar sesuatu diberi timer.
 
