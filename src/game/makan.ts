@@ -97,7 +97,7 @@ export class MejaMakan {
 }
 
 /** Adegan makannya. Yang bicara dan berapa lama mengikuti waktu makan dan siapa yang duduk di sana. */
-export function adeganMakan(m: Makan, meja: MejaMakan, bersama: boolean, telat: boolean, hari: number): Lakon {
+export function adeganMakan(m: Makan, meja: MejaMakan, bersama: boolean, telat: boolean, hari: number, /** Kabar pagi dari Mbah, diucapkan sesudah sarapannya. */ kabar?: string): Lakon {
   const suap: Isyarat[] = [{ siapa: 'Farel', raih: meja.tangan(0), raihKiri: meja.tahan(0), lihat: null }, ...(bersama ? [{ siapa: 'Mbah', raih: meja.tangan(1), raihKiri: meja.tahan(1), lihat: null } as Isyarat] : [])];
   // kameranya di sisi tangan yang menyuap, supaya sendoknya kelihatan
   const depan = (lama = 5): Babak['kamera'] => ({ dari: k3(2.3, 1.58, -2.95), ke: k3(2.22, 1.54, -2.9), lihat: k3(1.68, 1.2, -2.1), fov: 52, fovKe: 48, lama }), berdua = (lama = 5): Babak['kamera'] => ({ dari: k3(2.62, 1.88, -3.0), ke: k3(2.55, 1.84, -2.97), lihat: k3(1.93, 1.17, -2.15), fov: 60, lama });
@@ -107,7 +107,7 @@ export function adeganMakan(m: Makan, meja: MejaMakan, bersama: boolean, telat: 
   const jawab = (teks: string): Babak => ({ siapa: 'Farel', teks, jeda: 0.3, kamera: depan(3), isyarat: [{ siapa: 'Farel', mood: 'senang', lihat: 'Mbah' }, { siapa: 'Mbah', mood: 'senang', lihat: 'Farel' }] });
   const kata = (teks: string, kamera: Babak['kamera']): Babak => ({ siapa: 'Mbah', teks, jeda: 0.35, kamera, isyarat: [{ siapa: 'Mbah', mood: 'senang', lihat: 'Farel' }, { t: 0.3, siapa: 'Farel', lihat: 'Mbah' }] });
   const ganjil = hari % 2 === 1, babak: Babak[] = !bersama ? (m === 'siang' ? [buka, { siapa: 'Farel', teks: 'Asyik, ada sayur asem!', jeda: 0.2, kamera: depan(3), isyarat: [{ siapa: 'Farel', mood: 'senang' }] }, makan(5.6, depan(6))] : [buka, makan(5.6, depan(6))])
-    : m === 'sarapan' ? [{ ...kata('Sarapan dulu, Le. Perut kosong itu gampang marah.', berdua()), jeda: 0.2 }, buka, makan(4.6, berdua()), jawab('Enak banget, Mbah!'), kata('Dihabisin, ya. Habis ini Mbah buka warung.', mbah()), { lama: 2, kamera: berdua(3), isyarat: [{ siapa: ['Farel', 'Mbah'], lihat: null }] }]
+    : m === 'sarapan' ? [{ ...kata('Sarapan dulu, Le. Perut kosong itu gampang marah.', berdua()), jeda: 0.2 }, buka, makan(4.6, berdua()), jawab('Enak banget, Mbah!'), kata('Dihabisin, ya. Habis ini Mbah buka warung.', mbah()), ...(kabar ? [kata(kabar, mbah())] : []), { lama: 2, kamera: berdua(3), isyarat: [{ siapa: ['Farel', 'Mbah'], lihat: null }] }]
     : [kata(telat ? 'Nasinya udah Mbah angetin lagi. Ayo, makan dulu.' : 'Makan yang banyak, Le. Seharian lari terus.', berdua()), buka, makan(4.4, berdua()), ...(ganjil ? [kata('Tadi main ke mana aja, Le? Cerita sama Mbah.', mbah()), jawab('Banyak, Mbah! Sampai lupa capek.')] : [kata('Ambil lagi ikannya. Mbah udah kenyang lihat kamu makan.', mbah()), jawab('Enak banget, Mbah!')]), { lama: 2.4, kamera: berdua(3), isyarat: [{ siapa: ['Farel', 'Mbah'], lihat: null }] }];
   return { farel: { hadap: k2(1.65, -2.6), diam: true }, langsung: true, potong: true, pemeran: bersama ? { Mbah: { ...KURSI.mbah, yaw: YAW } } : {}, babak };
 }

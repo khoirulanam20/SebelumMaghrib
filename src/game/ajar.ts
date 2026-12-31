@@ -7,7 +7,7 @@ import { sedang } from './misi';
 import type { GameState } from './state';
 
 // Pengenalan tombol: tiap petunjuk muncul saat tombolnya memang dibutuhkan, dan hilang begitu pemain melakukannya.
-export type Pelajaran = 'jalan' | 'kamera' | 'lari' | 'lompat' | 'peta' | 'buku' | 'tas' | 'roda' | 'pakai';
+export type Pelajaran = 'jalan' | 'kamera' | 'lari' | 'lompat' | 'peta' | 'buku' | 'tas' | 'roda' | 'pakai' | 'naik' | 'kayuh' | 'ngebut' | 'rem';
 const T = tulisanTombol, ARAH: Aksi[] = ['maju', 'kiri', 'mundur', 'kanan'];
 const ISI: Record<Pelajaran, () => [tombol: string, kata: string][]> = {
   jalan: () => [[ARAH.map(T).join(' '), 'jalan']],
@@ -19,6 +19,10 @@ const ISI: Record<Pelajaran, () => [tombol: string, kata: string][]> = {
   tas: () => [[T('tas'), 'buka tas']],
   roda: () => [[T('mainan'), 'tahan, arahkan, lalu lepas untuk memilih mainan']],
   pakai: () => [['Klik kiri', 'pakai yang di tangan']],
+  naik: () => [[T('interaksi'), 'naik sepeda']],
+  kayuh: () => [[[T('maju'), T('kiri'), T('kanan')].join(' '), 'kayuh dan belok']],
+  ngebut: () => [[T('lari'), 'tahan untuk ngebut']],
+  rem: () => [[T('mundur'), 'rem']],
 };
 const ISI_SENTUH: Record<Pelajaran, [tombol: string, kata: string][]> = {
   jalan: [['Jempol kiri', 'geser untuk jalan']],
@@ -30,9 +34,13 @@ const ISI_SENTUH: Record<Pelajaran, [tombol: string, kata: string][]> = {
   tas: [['Ketuk tas', 'untuk melihat isinya']],
   roda: [['Tahan tombol mainan', 'lalu geser untuk memilih']],
   pakai: [['Ketuk tombol mainan', 'untuk memakainya']],
+  naik: [['A', 'untuk naik sepeda']],
+  kayuh: [['Jempol kiri', 'geser untuk mengayuh dan belok']],
+  ngebut: [['Dorong penuh', 'untuk ngebut']],
+  rem: [['Tarik ke bawah', 'untuk mengerem']],
 };
 /** Lama pemain harus melakukannya (detik, atau radian untuk kamera) sampai dianggap bisa. */
-const CUKUP: Record<Pelajaran, number> = { jalan: 1.2, kamera: 0.9, lari: 1, lompat: 0.01, peta: 0.01, buku: 0.01, tas: 0.01, roda: 0.01, pakai: 0.01 };
+const CUKUP: Record<Pelajaran, number> = { jalan: 1.2, kamera: 0.9, lari: 1, lompat: 0.01, peta: 0.01, buku: 0.01, tas: 0.01, roda: 0.01, pakai: 0.01, naik: 0.01, kayuh: 2, ngebut: 1, rem: 0.4 };
 /** Petunjuk yang tidak mendesak menyerah setelah selama ini (detik). */
 const SABAR = 14, TERSESAT = 25;
 /** Setelah dipakai sebanyak ini, tulisan sebuah interaksi tinggal tombolnya. */
@@ -58,6 +66,7 @@ export class Ajar {
     const k = this.kini; if (!k) return; this.t += dt;
     const jalan = !p.riding && p.speed > 0.6 && ARAH.some((q) => input.held(q));
     if (k === 'jalan' || k === 'lari') { if (jalan && (k === 'jalan' || input.held('lari'))) this.maju += dt; } else if (k === 'kamera') { if (!layar.sentuh || input.memutar) this.maju += Math.min(putar, 0.3); } else if (k === 'lompat' && input.hit('lompat')) this.maju = 1;
+    if (k === 'naik' ? p.riding : p.riding && p.speed > 0.6 && (k === 'kayuh' ? ARAH.some((q) => input.held(q)) : k === 'ngebut' ? input.held('lari') : k === 'rem' && input.held('mundur'))) this.maju += dt;
     if (this.maju >= CUKUP[k]) return this.bisa(k);
     if ((k === 'kamera' || k === 'peta' || k === 'buku' || k === 'tas' || k === 'roda' || k === 'pakai') && this.t > SABAR) s.ajar[k] = 1;
   }

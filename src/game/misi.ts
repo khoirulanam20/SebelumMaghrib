@@ -1,4 +1,5 @@
-import type { P2 } from '../world/layout';
+import type { WargaName } from '../actors/warga';
+import { PLACES, type P2 } from '../world/layout';
 import { BAB, MISI } from './cerita';
 import { newState, type GameState } from './state';
 import type { Panduan } from './pemandu';
@@ -44,7 +45,7 @@ export interface Obrolan {
   efek?: (s: GameState) => void;
 }
 /** Yang dimainkan sendiri oleh pemain, di game/kegiatan. */
-export type NamaKegiatan = 'ojek' | 'dikejar' | 'tendang' | 'latihan' | 'tanding' | 'sapu' | 'ayam' | 'jaga' | 'jagaRutin' | 'pancing' | 'kelereng' | 'permen';
+export type NamaKegiatan = 'ojek' | 'dikejar' | 'tendang' | 'latihan' | 'tanding' | 'sapu' | 'ayam' | 'jaga' | 'jagaRutin' | 'pancing' | 'kelereng' | 'permen' | 'betulkan' | 'belajar' | 'kejar' | 'jemuran' | 'cariSepi';
 export interface Langkah {
   /** Hanya bisa dikerjakan sampai jam ini, dan alasannya. Setelahnya menunggu besok pagi. */
   sampai?: [jam: number, alasan: string];
@@ -59,11 +60,13 @@ export interface Langkah {
   malam?: boolean;
   /** Tokoh yang berada di tempat lain selama langkah ini; null = tidak ada di luar. */
   letak?: Partial<Record<Tokoh, Tempat | null>>;
+  /** Warga tambahan yang berdiri di tempatnya selama langkah ini. Namanya dipakai `orang()` dan `pemeran`, dan ia datang serta pulang di luar pandangan. */
+  warga?: Record<string, { look: WargaName; di: Tempat }>;
   /** Langkah berikutnya kalau bukan yang tertulis setelahnya. */
   lanjut?: (s: GameState) => string;
   bicara?: Partial<Record<Tokoh, Obrolan>>;
   /** Obrolan yang mulai sendiri begitu pemain sedekat `r` meter dari `di`. `adegan` = diputar sebagai cutscene. `gumam` = tampil sambil pemain tetap bergerak. */
-  tiba?: Obrolan & { r: number; adegan?: string | ((s: GameState) => string); gumam?: boolean };
+  tiba?: Obrolan & { r: number; adegan?: string | ((s: GameState) => string); gumam?: boolean; /** Menunggu orang ini berhenti berjalan dulu. */ tunggu?: Tokoh };
   /** Seseorang berjalan di depan dan Farel mengikutinya. `tiba` baru mulai setelah keduanya sampai. */
   pandu?: Panduan;
   /** Kegiatan yang memajukan langkah. Tanpa `label` mulai sendiri dalam `r` meter; dengan `label` lewat tombol interaksi. Hasilnya tersimpan di `s.pilih`. */
@@ -77,8 +80,11 @@ export interface Langkah {
   /** Kembali ke langkah lain kalau syaratnya hilang, misalnya bahan masaknya dijual. */
   mundur?: { kalau: (s: GameState) => boolean; ke: string };
 }
+/** Yang memberi tahu Farel di pagi hari ke mana ia harus pergi. Tanpa `kata`, kabarnya sudah jadi bagian ceritanya, jadi tugasnya langsung tampil. */
+export interface KabarMisi { dari: string; kata?: string; /** Di mana kabarnya didapat: saat sarapan atau di dekat orangnya, dari kertas di meja makan, atau terdengar begitu bangun. */ saat?: 'sarapan' | 'catatan' | 'bangun' }
 export interface Misi {
   judul: string;
+  /** Wajib untuk misi utama. */ kabar?: KabarMisi;
   /** Misi utama membuka kartu bab; misi sampingan ditawarkan tokoh dan boleh berjalan bersamaan. */
   bab?: string;
   /** Hari cerita saat misinya terbuka. Misi utama yang punya hari menahan tanggal sampai beres. */
@@ -186,9 +192,22 @@ export function tugasKini(s: GameState, id: string): { tugas: string; di: P2 | n
   if (siapa && !q) return { tugas: `${siapa} sudah pulang. Temui lagi besok.`, di: null };
   return { tugas: l.tugas(s), di: typeof di === 'string' ? (q as Tempat).bicara ?? (q as Tempat) : di };
 }
+/** Sesudah jam ini tugasnya langsung tampil tanpa menunggu kabar. */
+const KABAR_SAMPAI = 9;
+/** Tanda di `s.hariIni`: tugasnya sudah boleh tampil, dan kalimat kabarnya sudah diucapkan. */
+export const tandaTahu = (id: string) => `tahu:${id}`, tandaDengar = (id: string) => `dengar:${id}`;
+/** Misi utama yang masih di langkah pertamanya pagi ini dan kabarnya belum diucapkan. */
+export const kabarPagi = (s: GameState) => Object.keys(s.misi).find((id) => MISI[id].bab && MISI[id].kabar?.kata && s.misi[id] === langkahKe(id, 0) && !menungguHari(s, id) && s.hour < KABAR_SAMPAI && !s.hariIni.includes(tandaDengar(id))) ?? null;
+/** Tugas dan penandanya belum tampil karena menunggu kabar. */
+const belumDikabari = (s: GameState, id: string) => kabarPagi(s) === id && !s.hariIni.includes(tandaTahu(id));
+const TANPA_WARGA: NonNullable<Langkah['warga']> = {};
+/** Warga tambahan yang diminta langkah yang sedang berjalan. */
+export function wargaMisi(s: GameState) { for (const id of aktif(s)) { const w = langkah(s, id)!.warga; if (w) return w; } return TANPA_WARGA; }
+/** Siang hari misinya masih belum didatangi: warga yang ditemui boleh mengingatkan. Kalimatnya hanya cocok kalau tujuannya warung. */
+export const perluDiingatkan = (s: GameState) => s.hour >= KABAR_SAMPAI && aktif(s).some((id) => MISI[id].kabar?.kata && s.misi[id] === langkahKe(id, 0) && tugasKini(s, id).di === PLACES.warung);
 /** Yang tampil di HUD, peta, dan kaleng. */
 export function ringkas(s: GameState): { judul: string; tugas: string; di: P2 | null } {
-  const id = berjalan(s)[0];
+  const id = berjalan(s)[0]; if (id && belumDikabari(s, id)) return { judul: 'Selamat pagi', tugas: 'Sarapan dulu, baru main.', di: null };
   return id ? { judul: MISI[id].judul, ...tugasKini(s, id) } : { judul: 'Hari Bebas', tugas: s.hour >= 17 ? 'Udah sore. Pulang dan tidur di rumah.' : (Object.keys(MISI).some((id) => MISI[id].bab && !(id in s.tamat)) ? 'Main sepuasnya. Besok ada cerita lagi.' : 'Main sepuasnya. Cerita berikutnya menyusul.'), di: null };
 }
 export const catatan = (s: GameState, id: string) => { const c = MISI[id].catatan; return typeof c === 'function' ? c(s) : c; };
