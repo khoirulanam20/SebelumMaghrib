@@ -44,7 +44,10 @@ export class Pancing {
 /** Rizky di tepi dermaga. Selama ia ditempatkan di sana, ia duduk dan memancing. */
 export class PemancingRizky {
   readonly g = new THREE.Object3D(); private d = turunDuduk(0, 0); private u = 0; private t = 0; private lagi = 9; private lempar = 9; private duduk = false; private kiri = 1; private pancing: Pancing; private aku: Pemeran | null = null; private Q = new THREE.Vector3(); private pose = new Float32Array(PANJANG);
-  /** Menengok ke Farel, misalnya waktu ia sedang menarik ikan. */ tengok = false; /** Sedang mengucapkan sesuatu. */ bicara = false; /** Diminta berdiri: jorannya diletakkan di lantai. */ berdiri = false;
+  /** Menengok ke Farel, misalnya waktu ia sedang menarik ikan. */ tengok = false; /** Sedang mengucapkan sesuatu. */ bicara = false; /** Diminta berdiri: jorannya diletakkan di lantai. */ berdiri = false; /** Pelampungnya sedang digoda ikan. */ goyang = false; /** Tertawa sambil tetap memegang jorannya. */ tawa = false; /** Yang menggantung di kailnya. */ tangkapan: THREE.Object3D | null = null; private terangkat = false;
+  /** Kailnya diangkat dari air dan ditahan di depannya, sampai diturunkan lagi. */ naikkan(ya: boolean) { if (ya && !this.terangkat) { this.lempar = -1.1; this.lagi = 99; } this.terangkat = ya; }
+  /** Umpannya dilihat sebentar, lalu dilempar lagi sekarang. */ lemparUlang() { this.lempar = -1.1; this.lagi = 30; }
+  get kail() { return this.pancing.pelampung.position; }
   /** Jorannya tergeletak di dermaga, dan sudah berapa jauh jatuhnya dari tangan. */ private geletak = false; private jatuh = 0; private dariP = new THREE.Vector3(); private dariQ = new THREE.Quaternion();
   /** Sudah duduk tenang di tepi dermaga. */ get siap() { return this.duduk && this.u >= 1; }
   get tergeletak() { return this.geletak; }
@@ -69,13 +72,14 @@ export class PemancingRizky {
   /** Sesudah semua badan digerakkan. `sibuk` = badannya dipegang adegan atau obrolan. */
   akhir(dt: number, sibuk: boolean) {
     const n = this.orang(), p = this.pancing, r = n.c.root; if (!this.duduk) return; if (!r.visible || r.position.distanceToSquared(V.setFromMatrixPosition(r.matrixWorld)) > 1) return p.tampak(r.visible, false);
-    if (!sibuk) { this.aku ??= new Pemeran('Rizky', n.c, n); this.aku.lihat = this.tengok ? 'Farel' : 'pelampung'; this.aku.mood = this.tengok ? 'senang' : 'biasa'; this.aku.update(dt, !this.bicara ? -1 : suaraDialog.sisa() === null ? 0.5 + 0.5 * Math.sin(this.t * 17) * Math.sin(this.t * 5.3) : suaraDialog.keras(), (q, v) => (q === 'Farel' ? v.set(DERMAGA.farel.x, DERMAGA.h + 0.6, DERMAGA.farel.z) : v.copy(p.pelampung.position)), true, this.Q, true); }
+    if (!sibuk) { this.aku ??= new Pemeran('Rizky', n.c, n); if (this.tawa !== (this.aku.klip === 'tertawa')) this.aku.main(this.tawa ? 'tertawa' : null); this.aku.lihat = this.tengok ? 'Farel' : 'pelampung'; this.aku.mood = this.tengok ? 'senang' : 'biasa'; this.aku.update(dt, !this.bicara ? (this.tawa ? 0.45 + 0.4 * Math.sin(this.t * 14) : -1) : suaraDialog.sisa() === null ? 0.5 + 0.5 * Math.sin(this.t * 17) * Math.sin(this.t * 5.3) : suaraDialog.keras(), (q, v) => (q === 'Farel' ? v.set(DERMAGA.farel.x, DERMAGA.h + 0.6, DERMAGA.farel.z) : v.copy(p.pelampung.position)), true, this.Q, true); }
     // sesekali jorannya diangkat, umpannya dilihat, lalu dilempar lagi
-    if (this.u >= 1) this.lempar += dt; if ((this.lagi -= dt) <= 0 && !sibuk) { this.lagi = 14 + Math.random() * 16; this.lempar = -1.1; }
+    if (this.u >= 1) this.lempar = this.terangkat ? Math.min(-0.5, this.lempar + dt) : this.lempar + dt; if ((this.lagi -= dt) <= 0 && !sibuk && !this.goyang && !this.terangkat) { this.lagi = 14 + Math.random() * 16; this.lempar = -1.1; }
     const w = this.lempar, naik = w < 0 ? 0.75 * Math.min(1, (w + 1.1) / 0.5) : Math.max(0, 0.75 * (1 - w / 0.3)), k = Math.max(0, Math.min(1, w / 0.6)), a = this.pose; this.kiri += ((sibuk ? 0 : 1) - this.kiri) * Math.min(1, dt * 6);
     a.set([-0.78 - naik * 0.6, 0, 0.02, -0.75, 0.3], N.R); a.set([-0.98 - naik * 0.6, 0, 0.02, -0.55, 0.45], N.L); a[N.bR] = 1; a[N.bL] = this.kiri; n.c.lakon(a);
     const turun = this.u >= 1; p.tampak(true, turun); if (turun && w >= 0 && w - dt < 0.6 && w >= 0.6) { p.denyut = 1; mainkan('plung', { vol: 0.12 }); }
-    n.c.telapakTangan('R', V); const q = p.pelampung.position; if (w < 0) q.lerp(V.set(V.x + 1.7, V.y + 0.9, V.z), Math.min(1, dt * 5)); else if (k < 1) { V.set(V.x + 1.7, V.y + 0.9, V.z); q.lerpVectors(V, this.Q, k); q.y += Math.sin(k * Math.PI) * 0.7; } else q.set(this.Q.x, AIR + Math.sin(this.t * 2) * 0.012, this.Q.z);
+    n.c.telapakTangan('R', V); const q = p.pelampung.position; if (w < 0) q.lerp(this.terangkat ? V.set(V.x + 1.05, V.y + 0.6, V.z) : V.set(V.x + 1.7, V.y + 0.9, V.z), Math.min(1, dt * 5)); else if (k < 1) { V.set(V.x + 1.7, V.y + 0.9, V.z); q.lerpVectors(V, this.Q, k); q.y += Math.sin(k * Math.PI) * 0.7; } else q.set(this.Q.x, AIR + Math.sin(this.t * 2) * 0.012 + (this.goyang ? Math.sin(this.t * 26) * 0.045 : 0), this.Q.z);
+    if (this.tangkapan) { this.tangkapan.position.set(q.x, q.y - 0.17, q.z); this.tangkapan.rotation.set(-1.35 + Math.sin(this.t * 22) * 0.35, 0.4, 0, 'YXZ'); }
     p.pegang(n.c, naik, w < 0 ? 0.05 : 0.3, dt);
   }
 }
