@@ -34,9 +34,10 @@ function sore(menang: boolean): Lakon {
   return {
     farel: { di: farel, hadap: TENGAH }, pemeran: { Rizky: { ...rz, yaw: Math.atan2(farel.x - rz.x, farel.z - rz.z) }, Nabila: { ...nb, yaw: Math.atan2(farel.x - nb.x, farel.z - nb.z) } }, awal: [{ siapa: ['Rizky', 'Nabila'], lihat: 'Farel' }, { siapa: 'Farel', lihat: 'Rizky' }],
     babak: [...hasil,
-      // hari sudah sore: keduanya duduk bersandar di papan benteng, dan Nabila memunguti kelerengnya
-      { lama: 2.8, acara: [[0, 'sore']], kamera: { dari: b3(3.6, 1.0, 7.4), ke: b3(2.9, 0.9, 6.7), lihat: b3(-0.6, 1.25, 1.2), fov: 44, lama: 3 },
-        isyarat: [{ t: 0.03, siapa: ['Rizky', 'Farel'], klip: 'dudukTanah', hadap: DEPAN, mood: 'biasa' }, { t: 0.04, siapa: 'Rizky', lihat: b3(-1.2, 0.15, 3.1) }, { t: 0.04, siapa: 'Farel', lihat: b3(0.8, 0.8, 6) }, { t: 0.03, siapa: 'Nabila', klip: 'pungut', hadap: TENGAH, lihat: b3(0.4, 0.1, 4.6), mood: 'biasa' }] },
+      // layarnya gelap sebentar, lalu hari sudah sore: keduanya duduk bersandar di papan benteng, dan Nabila memunguti kelerengnya
+      { lama: 1.7, gelap: true, acara: [[0.55, 'sore']],
+        isyarat: [{ t: 0.6, siapa: ['Rizky', 'Farel'], klip: 'dudukTanah', hadap: DEPAN, mood: 'biasa' }, { t: 0.61, siapa: 'Rizky', lihat: b3(-1.2, 0.15, 3.1) }, { t: 0.61, siapa: 'Farel', lihat: b3(0.8, 0.8, 6) }, { t: 0.6, siapa: 'Nabila', klip: 'pungut', hadap: TENGAH, lihat: b3(0.4, 0.1, 4.6), mood: 'biasa' }] },
+      { lama: 3.1, kamera: { dari: b3(3.6, 1.0, 7.4), ke: b3(2.9, 0.9, 6.7), lihat: b3(-0.6, 1.25, 1.2), fov: 44, lama: 3.3 } },
       { siapa: 'Rizky', teks: 'Kemarin aku mau belain. Tapi mulutku nggak mau kebuka.', jeda: 0.7, kamera: { dari: b3(-1.75, 0.75, 3.35), ke: b3(-1.55, 0.72, 3.1), lihat: b3(-0.82, 0.6, 1.66), fov: 40, fovKe: 37, lama: 5 }, isyarat: [{ siapa: 'Rizky', klip: 'dudukTunduk', mood: 'malu' }, { t: 1.4, siapa: 'Farel', lihat: 'Rizky' }] },
       { siapa: 'Farel', teks: 'Nggak apa-apa, Riz. Aku juga pasti takut.', jeda: 0.2, kamera: { dari: b3(0.55, 0.75, 3.1), ke: b3(0.42, 0.73, 2.95), lihat: b3(-0.5, 0.62, 1.66), fov: 38, lama: 4 }, isyarat: [{ t: 0.6, siapa: 'Farel', mood: 'senang' }, { t: 1.6, siapa: 'Farel', lihat: b3(0.2, 0.6, 5) }] },
       { lama: 3.4, kamera: { dari: b3(-0.62, 0.85, 3.7), ke: b3(-0.62, 1.1, 4.7), lihat: b3(-0.67, 0.62, 1.6), fov: 38, lama: 3.6 }, isyarat: [{ t: 0.2, siapa: 'Farel', klip: 'senggol', mood: 'senang' }, { t: 0.62, siapa: 'Rizky', klip: 'tersenggol', lihat: 'Farel' }, { t: 1.2, siapa: 'Rizky', mood: 'senang' }] },

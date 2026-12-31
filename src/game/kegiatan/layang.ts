@@ -10,7 +10,9 @@ import { rakit, silinder } from './benda';
 import type { Buat, Orang } from './jenis';
 
 /** Tempat berdiri di tepi sawah barat daya, dekat Dusun Kidul, dan arah anginnya: layangannya terbang di atas sawah, ke arah gunung. */
-export const TITIK_LAYANG: P2 = { x: -88, z: 68 }, ARAH_ANGIN = Math.atan2(-360 + 88, 430 - 68);
+export const TITIK_LAYANG: P2 = { x: -87.6, z: 68 }, ARAH_ANGIN = Math.atan2(-360 + 87.6, 430 - 68);
+/** Tempat berdiri lawannya, di samping Farel dan masih di tanah kering. */
+export const TITIK_LAWAN: P2 = { x: TITIK_LAYANG.x - Math.cos(ARAH_ANGIN) * 2.2, z: TITIK_LAYANG.z + Math.sin(ARAH_ANGIN) * 2.2 };
 const EKOR = 6, M = new THREE.Matrix4(), O = new THREE.Object3D(), C = new THREE.Color();
 /** Layangan di dunia: kertasnya sedikit melengkung, dan ekornya melambai. Tingginya satu satuan, gambarnya menghadap +z. */
 export class BentukLayang {
@@ -36,7 +38,7 @@ export type HasilTerbang = 'turun' | 'jatuh' | 'putus' | 'menang' | 'kalah';
 /** Menerbangkan layangan, sendiri atau mengadu. `akhir` diisi letak layangan yang putus, supaya jatuhnya bersambung. */
 export const terbang = (l: Layangan, lawan: { nama: string; o: Orang; data: (typeof LAWAN)[string] } | null, akhir: THREE.Vector3): Buat => (d, usai) => {
   const p = d.player, h = d.hud, { x, z } = TITIK_LAYANG, T = tulisanTombol, kencang = angin(d.s.day, d.s.hour), y0 = walkHeight(x, z), aku = new Terbang(l, kencang, Math.random() * 40), o = lawan?.o, dia = lawan && new Terbang(lawan.data.l, kencang, Math.random() * 40), adu = dia && new AduLayang(aku, dia), otak = lawan && new LawanLayang(lawan.data.lihai, Math.random); if (p.riding) p.toggleBike();
-  if (dia) { dia.panjang = 20; dia.naik = 0.7; dia.sisi = 0.35; } const maju = { x: Math.sin(ARAH_ANGIN), z: Math.cos(ARAH_ANGIN) }, kanan = { x: -maju.z, z: maju.x }, S = { x: x + kanan.x * 2.2, z: z + kanan.z * 2.2 }; if (o) Object.assign(o, { x: S.x, z: S.z, yaw: ARAH_ANGIN, ke: undefined, patuh: true, dipegang: true });
+  if (dia) { dia.panjang = 20; dia.naik = 0.7; dia.sisi = 0.35; } const maju = { x: Math.sin(ARAH_ANGIN), z: Math.cos(ARAH_ANGIN) }, S = TITIK_LAWAN; if (o) Object.assign(o, { x: S.x, z: S.z, yaw: ARAH_ANGIN, ke: undefined, patuh: true, dipegang: true });
   const satu = new BentukLayang(d.scene, l), dua = lawan && new BentukLayang(d.scene, lawan.data.l), tali = new Benang(d.scene, 0xffffff), tali2 = dua && new Benang(d.scene, 0xffe08a), suara = new Loop('angin'), farel = new Pemeran('Farel', p.char, null), teman = lawan && new Pemeran(lawan.nama, lawan.o.c, lawan.o);
   const A = new THREE.Vector3(), B = new THREE.Vector3(), V = new THREE.Vector3(), W = new THREE.Vector3(), K1 = new THREE.Vector3(), K2 = new THREE.Vector3(), lihat1: P3 = [0, 0, 0], lihat2: P3 = [0, 0, 0]; let t = 0, fase: 'main' | 'usai' = 'main', usaiT = 0, hasil: HasilTerbang = 'turun', ulur = 0, tarikT = 0, peringatan = 0, gesekT = 0, tunjuk = false, kaliGesek = 0, k: Kendali = { tarik: 0, belok: 0 };
   /** Letaknya di dunia. Sudutnya direndahkan supaya Farel dan layangannya muat di satu layar, dan ukurannya membesar supaya tetap terbaca dari jauh. */

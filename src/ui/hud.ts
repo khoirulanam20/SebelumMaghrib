@@ -164,6 +164,8 @@ export class Hud {
     a.replaceChildren(...isi.map(([tombol, kata]) => { const p = document.createElement('span'); p.append(...[...(tombol.split(' ').every((q) => q.length === 1) ? tombol.split(' ') : [tombol]).map((q) => { const k = document.createElement('kbd'); k.textContent = q; return k; }), kata]); return p; }));
   }
   /** Layar gelap sebentar. `detik` = lama teksnya tampil. */
+  /** Layar digelapkan sebanyak `k` (0..1) oleh cutscene, mengikuti waktu adegannya. null = diserahkan lagi ke `fade`. */
+  redup(k: number | null) { const f = $('fade'); f.style.transition = k === null ? '' : 'none'; f.style.opacity = k === null ? '' : String(k); if (k) f.textContent = ''; }
   fade(text: string, mid: () => void, detik = 1.3) {
     if (this.busyFade) return;
     this.busyFade = true; const f = $('fade'); f.textContent = text; f.classList.add('on');

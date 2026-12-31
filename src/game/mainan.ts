@@ -23,7 +23,7 @@ const SISI = [['L', 1], ['R', -1]] as const;
 const pose = (): Dudukan => ({ pinggul: new THREE.Vector3(), condong: 0, tegak: 0, goyang: 0, tengok: 0, telapak: { L: new THREE.Vector3(), R: new THREE.Vector3() }, jinjit: { L: 0, R: 0 }, datar: { L: 0, R: 0 }, pegang: { L: new THREE.Vector3(), R: new THREE.Vector3() } });
 /** Letak titik di bawah pangkal jari kalau mata kakinya di (y, z) dan tumitnya terangkat `j`. */
 function kaki(d: Dudukan, n: 'L' | 'R', x: number, y: number, z: number, j: number) { d.telapak[n].set(x, y - 0.075 * Math.cos(j) - 0.06 * Math.sin(j), z - 0.075 * Math.sin(j) + 0.06 * Math.cos(j)); d.jinjit[n] = j; }
-function berdiri(y: number, z: number) {
+export function berdiri(y: number, z: number) {
   const d = pose(); d.pinggul.set(0, y + 0.424, z); d.condong = 0.02;
   for (const [n, s] of SISI) { d.telapak[n].set(s * 0.11, y, z + 0.05); d.pegang[n].set(s * 0.225, y + 0.39, z + 0.04); }
   return d;
@@ -52,7 +52,7 @@ function putar(d: Dudukan, f: number, y: number, z: number) {
   p(d.pinggul); for (const [n] of SISI) { p(d.telapak[n]); p(d.pegang[n]); d.jinjit[n] += f; } d.condong += f; return d;
 }
 /** Dari berdiri membelakangi dudukan (u = 0) sampai duduk (u = 1): bertumpu dengan tangan, meloncat kecil, lalu duduk. `tumpuan` = tempat tangan selama itu. */
-function naikDuduk(u: number, a: Dudukan, b: Dudukan, tumpuan: (n: 'L' | 'R', s: number, z: number) => THREE.Vector3) {
+export function naikDuduk(u: number, a: Dudukan, b: Dudukan, tumpuan: (n: 'L' | 'R', s: number, z: number) => THREE.Vector3) {
   const d = campur(a, b, { y: halus(0.08, 0.42, u), z: halus(0.28, 0.85, u), badan: u, kakiY: halus(0.25, 0.75, u), kakiZ: halus(0.28, 0.92, u), tangan: 1 });
   d.pinggul.y += 0.04 * Math.sin(Math.PI * halus(0.3, 0.98, u)) - 0.05 * Math.sin(Math.PI * halus(0, 0.3, u)); d.condong += 0.2 * Math.sin(Math.PI * u);
   for (const [n, s] of SISI) { d.jinjit[n] += 0.55 * Math.sin(Math.PI * halus(0.05, 0.6, u)); d.pegang[n].lerpVectors(a.pegang[n], tumpuan(n, s, d.pinggul.z), halus(0, 0.26, u)).lerp(b.pegang[n], halus(0.8, 1, u)); }
