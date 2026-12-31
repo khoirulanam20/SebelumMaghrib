@@ -1191,3 +1191,8 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_58` | [calling] Le! Bisa bantu sebentar? | Ibu warga, minta tolong |
 | `warga_um_59` | [calling] Le, sini sebentar. Bisa minta tolong? | Bapak warga, minta tolong |
 | `warga_um_60` | Dicari Mbahmu, tuh, di warung. | Ibu warga, mengingatkan misi |
+| `warga_um_61` | [calm] Berdiri di situ saja, Le. Jangan maju-maju. | Pak Supri, sebelum menebang bambu |
+| `warga_um_62` | [shouting] Awas, roboh! | Pak Supri, bambunya mulai roboh |
+| `warga_um_63` | [gentle] Masih muda, Le. Enteng, tapi gampang patah. | Pak Supri, batangnya masih muda |
+| `warga_um_64` | [impressed] Pinter milihnya. Ini lentur, kuat, dan enteng. | Pak Supri, batangnya pas |
+| `warga_um_65` | [calm] Ini sudah tua. Kuat, tapi berat kalau dibuat layangan. | Pak Supri, batangnya terlalu tua |

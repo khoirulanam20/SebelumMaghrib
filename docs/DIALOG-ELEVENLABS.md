@@ -1801,3 +1801,27 @@ Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah.
 
 [fond] Ini bel sepeda Mbah waktu masih muda. Bunyinya beda. Pasang di sepedamu, ya.
 ```
+
+## Pak Supri: menebang bambu
+
+Suara: Asad (`jKACDjnlo4tICyLcKCqP`).
+
+```text
+[calm] Berdiri di situ saja, Le. Jangan maju-maju.
+
+[long pause]
+
+[shouting] Awas, roboh!
+
+[long pause]
+
+[gentle] Masih muda, Le. Enteng, tapi gampang patah.
+
+[long pause]
+
+[impressed] Pinter milihnya. Ini lentur, kuat, dan enteng.
+
+[long pause]
+
+[calm] Ini sudah tua. Kuat, tapi berat kalau dibuat layangan.
+```
