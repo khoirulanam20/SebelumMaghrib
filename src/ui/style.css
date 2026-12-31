@@ -62,10 +62,10 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #badan { position: absolute; left: 30px; bottom: 212px; display: flex; gap: 8px; } #hud.tanpa-peta #badan { bottom: 24px; } #hud.tanpa-peta #tersimpan { left: 198px; }
 #badan > div { --warna: #55b85c; display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid var(--ink); border-radius: 50%; background: radial-gradient(var(--paper) 0 60%, #0000 62%), conic-gradient(var(--warna) var(--isi, 100%), #35231f8c 0); box-shadow: 0 2px 0 var(--ink); transition: opacity .4s; }
 #badan svg { width: 25px; height: 25px; } #badan > .sepi { --warna: #6f8fb8; } #badan .rendah { --warna: var(--red); animation: rendah 1.1s ease-in-out infinite; } @keyframes rendah { 50% { transform: scale(1.08); } }
-#hud.minimal #badan > div { opacity: 0; } #hud.minimal #badan > :is(.baru, .rendah, .sepi) { opacity: 1; }
+/* perut, tenaga, dan senang selalu tampil, juga di HUD Minimal */
 @media (max-width: 760px) { #badan { bottom: 150px; left: 22px; } } @media (prefers-reduced-motion: reduce) { #badan .rendah { animation: none; } }
 #hud.minimal :is(#quest, #bag, #money, #clock) { opacity: 0; transition: opacity .4s; }
-#hud.minimal :is(.baru, #clock.late, .tampak), #hud.minimal.tunjuk-tugas #quest { opacity: 1; } #hud.minimal.intip :is(#quest, #bag, #money, #clock, #badan > div) { opacity: 1; }
+#hud.minimal :is(.baru, #clock.late, .tampak), #hud.minimal.tunjuk-tugas #quest { opacity: 1; } #hud.minimal.intip :is(#quest, #bag, #money, #clock) { opacity: 1; }
 
 #menu { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 20px; background: #1b1430a6; font-weight: 600; line-height: 1.3; font-size: calc(18px * var(--teks, 1)); }
 #menu:has(.judul) { align-items: flex-end; justify-content: flex-start; padding: 0 0 7vh 7vw; background: linear-gradient(75deg, #20304ecc, #20304e00 62%); }
