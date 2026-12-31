@@ -866,7 +866,7 @@ export class Game implements Tuan {
     const luwes = bebas && !hud.blocking && !hud.busyFade && !p.riding && !p.aksi && !p.kendali && !this.mainan.aktif && !this.giat && !this.sapaan.aktif && !this.sutradara.sibuk && !this.jajan.sedangMakan;
     this.letih.akhir(dt, luwes, s.lelah, kepanasan(s, !!this.ruang.aktif) && s.tenaga < 0.85); this.aturRasa(dt, bebas && hud.started && !hud.blocking && !hud.busyFade && !this.sutradara.aktif, luwes);
     this.aturPegangan(dt, bebas && !hud.blocking && !hud.busyFade && !p.riding && !p.aksi && !p.kendali && !this.mainan.aktif && !this.giat && !this.sapaan.aktif && !this.sutradara.sibuk && !this.jajan.sedangMakan && !this.meja && p.pose !== 'air');
-    if (!main) for (const n of Object.keys(this.tokoh)) if (TAMU_LAKON.has(n) && !this.terlihat(this.tokoh[n])) this.pamitkan(n);
+    if (!main && !this.sutradara.aktif) for (const n of Object.keys(this.tokoh)) if (TAMU_LAKON.has(n) && !this.terlihat(this.tokoh[n])) this.pamitkan(n);
     this.bebasMain = free && !hud.blocking && !p.aksi; this.interact(dt, free && !this.giat && !hud.blocking);
     const pandu = this.tokoh[this.pandu?.p.siapa ?? ''], target = pandu ?? this.sedangJalan(this.titikTugas); // yang diikuti baru ditandai kalau Farel tertinggal
     this.marker.visible = !!target && !(pandu && Math.hypot(pandu.x - p.pos.x, pandu.z - p.pos.z) < 8) && (!this.giat || !!this.giat.k.titik) && hud.started && !hud.adegan && !hud.pembicara;

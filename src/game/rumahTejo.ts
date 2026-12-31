@@ -56,6 +56,7 @@ export class RumahTejo {
     this.ikan = tangkapan('ikan', 1.6) as THREE.Mesh; this.ikan.scale.setScalar(0.55); this.ikan.position.set(IKAN.u, 0.355, IKAN.v); this.ikan.rotation.set(0, 0.5, Math.PI / 2); const daun = new Rakit(); daun.kotak(0.3, 0.006, 0.17, 0, 0, 0, 0x4f8a3c, [0, 0.5, 0]); daun.kotak(0.3, 0.004, 0.012, 0, 0.004, 0, 0x7fb255, [0, 0.5, 0]); this.daun = mesh(daun.jadi()); this.daun.position.set(IKAN.u, 0.312, IKAN.v); g.add(this.ikan); this.ikan.visible = this.daun.visible = false;
     g.position.set(H.x, 0, H.z); g.rotation.y = H.rot; this.a.scene.add(g);
     for (let i = 0; i < KAIN.length; i++) { const k = new Kain(i); this.a.scene.add(k.mesh); this.helai.push({ k, st: 'tali', dari: new THREE.Vector3(), ke: new THREE.Vector3(), yaw: H.rot, u: 1, lama: 1, tinggi: 0, lagi: false, urut: 0 }); }
+    for (const h of this.helai) this.taruh(h, 'tali');
     this.bangku = TEMPAT_DUDUK.find((b) => !b.ruang && Math.hypot(b.x - di(-1.8, 1.6).x, b.z - di(-1.8, 1.6).z) < 0.5) ?? null;
   }
   /** Letak tengah tiap kain di talinya. */
@@ -92,6 +93,8 @@ export class RumahTejo {
   private susul(h: Helai) { const e = halus(h.u), m = h.k.mesh; m.position.lerpVectors(h.dari, h.ke, e); m.position.y += Math.sin(Math.PI * e) * 0.16; m.rotation.x *= 1 - e; m.rotation.z *= 1 - e; m.rotation.y += wrap(h.yaw - m.rotation.y) * Math.max(e * 0.4, 0.05); if (e >= 1) m.rotation.set(0, h.yaw, 0); }
   /** Yang masih di tali terbang ke titik ini, lalu menutupi kepala Farel. */
   keKepala(h: Helai) { h.st = 'kepala'; h.dari.copy(h.k.mesh.position); h.u = 0; h.lama = 1.05; h.k.jadi('terbang'); this.tiup = 1; }
+  /** Yang terakhir di tali akhirnya lepas juga. */
+  jatuhkan(h: Helai) { this.tiup = 0.8; this.layang(h, ...KAIN[h.k.i].ke, 1.8, 0.6); }
   /** Kegiatannya ditinggal: yang masih di tangan kembali ke tempat jatuhnya. */
   kembalikan() { for (const h of this.helai) if (h.st === 'farel' || h.st === 'bu' || h.st === 'kepala' || h.st === 'ayam') this.taruh(h, 'jatuh'); if (this.ayam) this.ayam.gigit = 0; }
   private gerakKain(dt: number) {
@@ -105,7 +108,7 @@ export class RumahTejo {
       }
       if (h.st === 'jatuh' && !h.lagi && k.d.lagi && this.langkah === 'jemuran' && this.tiup < 0.6 && Math.hypot(m.position.x - p.pos.x, m.position.z - p.pos.z) < 1.75) { h.lagi = true; this.layang(h, ...k.d.lagi, 1.7, 0.75); this.tiup = 0.9; } // terangkat lagi tepat sebelum tertangkap
       if (h.st === 'ember' && (h.u < 1 || m.position.y !== h.ke.y)) { this.diEmber(h.urut, h.ke); h.yaw = H.rot + (h.urut % 2 ? 0.2 : -0.15); if (h.u >= 0) this.susul(h); }
-      if (h.st === 'kepala') { p.char.kepala(h.ke); h.ke.y += 0.15; const e = halus(h.u); m.position.lerpVectors(h.dari, h.ke, e); m.position.y += Math.sin(Math.PI * e) * 0.5; if (h.u > 0.8) k.jadi('kepala', 0.22); m.rotation.set(0, p.yaw + (1 - e) * 2, 0); }
+      if (h.st === 'kepala') { p.char.kepala(h.ke); h.ke.y += 0.405; const e = halus(h.u); m.position.lerpVectors(h.dari, h.ke, e); m.position.y += Math.sin(Math.PI * e) * 0.5; if (h.u > 0.8) k.jadi('kepala', 0.22); m.rotation.set(0, p.yaw + (1 - e) * 2, 0); }
       const gerak = h.st === 'terbang' || h.st === 'tali'; k.update(dt, this.t, gerak || h.st === 'jatuh' ? this.angin : 0);
     }
   }

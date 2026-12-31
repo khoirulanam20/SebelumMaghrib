@@ -49,7 +49,7 @@ export class Kain {
       else if (r === 'terbang') { y = Math.sin(f * 9 + a * 5 + b * 4) * 0.09 + Math.sin(f * 6.1 - a * 7) * 0.05; z *= 0.86; }
       else if (r === 'tanah') y = 0.02 + 0.03 * (1 + kr) + angin * 0.07 * Math.max(0, Math.sin(f * 6 + a * 4)) * b;
       else if (r === 'sangkut') { const j2 = Math.hypot(x, z); y = 0.03 + 0.02 * kr - Math.max(0, j2 - 0.12) * 0.95; x *= 0.82; z *= 0.82; }
-      else if (r === 'kepala' || r === 'punggung') { const [ra, tu] = r === 'kepala' ? [0.17, 1.15] : [0.09, 0.95], j2 = Math.hypot(x, z) || 1, l = Math.min(j2, ra * 1.15), s = l / j2; y = -Math.pow(l / (ra * 1.15), 3) * ra * 0.75 - Math.max(0, j2 - l) * tu; const m = 1 + Math.max(0, j2 - l) * 0.25 + 0.05 * kr; x *= s * m; z *= s * m; }
+      else if (r === 'kepala' || r === 'punggung') { const [ra, tu, besar] = r === 'kepala' ? [0.3, 1, 1.8] : [0.09, 0.95, 1]; x *= besar; z *= besar; const j2 = Math.hypot(x, z) || 1, l = Math.min(j2, ra * 1.15), s = l / j2; y = -Math.pow(l / (ra * 1.15), 3) * ra * 0.75 - Math.max(0, j2 - l) * tu; const m = 1 + Math.max(0, j2 - l) * 0.25 + 0.05 * kr; x *= s * m; z *= s * m; }
       else { const u = Math.abs(a * 2), v = Math.abs(b * 2 - 1); x = a * 0.29; z = (b - 0.5) * 0.23; y = 0.034 * (1 - u ** 5) * (1 - v ** 5) + 0.003 * kr; }
       o[q] = this.dari[q] + (x - this.dari[q]) * e; o[q + 1] = this.dari[q + 1] + (y - this.dari[q + 1]) * e; o[q + 2] = this.dari[q + 2] + (z - this.dari[q + 2]) * e;
     }
