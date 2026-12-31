@@ -6,7 +6,7 @@ import type { Look } from './character';
 import type { Dudukan } from './rig';
 import { PENGENDARA, WARGA, type Pengendara } from './warga';
 import { Rakit, type Cat } from '../core/rakit';
-import { ASPAL, DESA, RAYA, type P2 } from '../world/layout';
+import { ASPAL, DESA, JALAN_BARAT, JALAN_TIMUR, RAYA, type P2 } from '../world/layout';
 import { dalamLubang } from '../world/rusak.ts';
 import { dekatDi, titikPada, type Jalur } from '../world/jalur.ts';
 import { Loop } from '../core/audio';
@@ -154,22 +154,24 @@ export function motorParkir(warna: number, ragam = 0) {
   return { g, /** Titik di permukaan jok pengemudi. */ jok, santai, menyamping };
 }
 
-// Lintasan kendaraan: lengkung jalan desa, lalu lurus lewat jembatan sampai lewat pasar.
+// Lintasan kendaraan: lengkung jalan desa, lalu lurus lewat jembatan dan pasar. Kedua ujungnya di luar batas peta, di balik rumpun bambu.
+// s = 0 tetap di awal jalan desa, jadi bagian barat yang di luar peta bernilai negatif.
 const LINTASAN: Jalur = (() => {
-  const x = [...DESA.x], z = [...DESA.z], s = [...DESA.s], ax = [...DESA.ax], az = [...DESA.az];
-  for (let q = Math.ceil(x[x.length - 1]) + 1; q <= 345; q++) { s.push(s[s.length - 1] + q - x[x.length - 1]); x.push(q); z.push(0); ax.push(1); az.push(0); }
+  const B = JALAN_BARAT, T = JALAN_TIMUR, balik = (a: number[], k = 1) => a.slice(1).reverse().map((v) => v * k);
+  const x = [...balik(B.x), ...DESA.x], z = [...balik(B.z), ...DESA.z], s = [...balik(B.s, -1), ...DESA.s], ax = [...balik(B.ax, -1), ...DESA.ax], az = [...balik(B.az, -1), ...DESA.az];
+  for (let q = Math.ceil(x[x.length - 1]) + 1; q <= T.x[0]; q++) { s.push(s[s.length - 1] + q - x[x.length - 1]); x.push(q); z.push(0); ax.push(1); az.push(0); }
+  const s0 = s[s.length - 1]; for (let i = 1; i < T.x.length; i++) { x.push(T.x[i]); z.push(T.z[i]); s.push(s0 + T.s[i]); ax.push(T.ax[i]); az.push(T.az[i]); }
   return { nama: 'lintasan', lebar: DESA.lebar, jenis: 'aspal', x, z, s, ax, az, panjang: s[s.length - 1] };
 })();
-const LAJUR = 1.4;
+const LAJUR = 1.4, MULA = LINTASAN.s[0], /** s di pangkal RAYA. */ S_RAYA = dekatDi(LINTASAN, RAYA.x[0], 0).s;
 /** Tinggi permukaan jalan: aspal desa, dek jembatan (x 60,5 sampai 83,5), lalu aspal di timur kali. Peralihannya landai. */
 const tinggiJalan = (x: number) => { const m = THREE.MathUtils.smoothstep; return 0.075 + 0.005 * m(x, 59.5, 60.5) - 0.03 * m(x, 83.5, 84.5); };
 
 /** Dalamnya lubang aspal di lintasan, `sisi` meter di kanan garis tengah. */
-const AKHIR = LINTASAN.x[LINTASAN.x.length - 1];
-function lubangJalan(s: number, sisi: number) { return s < ASPAL[0].sampai ? dalamLubang(0, s, sisi, ASPAL[0].utuh) : dalamLubang(1, AKHIR - (LINTASAN.panjang - s) - RAYA.x[0], sisi, ASPAL[1].utuh); }
+function lubangJalan(s: number, sisi: number) { return s < 0 || s > S_RAYA + ASPAL[1].sampai ? 0 : s < ASPAL[0].sampai ? dalamLubang(0, s, sisi, ASPAL[0].utuh) : dalamLubang(1, s - S_RAYA, sisi, ASPAL[1].utuh); }
 
 /** Zebra cross dalam jarak dari awal lintasan. */
-export const ZEBRA = [...ASPAL[0].zebra, ...ASPAL[1].zebra.map((q) => LINTASAN.panjang - (AKHIR - RAYA.x[0] - q))];
+export const ZEBRA = [...ASPAL[0].zebra, ...ASPAL[1].zebra.map((q) => S_RAYA + q)];
 /** Menunggu di tepi zebra selama ini tanpa melangkah (detik): kendaraan boleh lewat lagi, tapi pelan. */
 const TUNGGU_ZEBRA = 4, KEBAL = 2.5;
 /** Letak di jalan raya, `s` meter dari awal dan `x` meter ke samping. */
@@ -221,7 +223,7 @@ export class Traffic {
     const warga = this.pejalan.map((q) => dekatDi(LINTASAN, q.x, q.z).s);
     for (const c of this.cars) {
       const { g } = c.k, S = c.sopir, asal = -c.dir * LAJUR, depan = (pp.s - c.u) * c.dir, diam = this.penabrak === c;
-      ujungJalan(c, this.cars, LINTASAN.panjang) && (c.yaw = null); if (c.antre !== null) { g.visible = false; c.mesin.atur(0, 1, g.position); continue; }
+      ujungJalan(c, this.cars, LINTASAN.panjang, Math.random, MULA) && (c.yaw = null); if (c.antre !== null) { g.visible = false; c.mesin.atur(0, 1, g.position); continue; }
       const kosong = this.sepi || this.kosong === c.dir; if (kosong) c.hilang = true;
       const f = dekat && !c.hilang && Math.abs(depan) < 24 ? { depan, samping: sisi, maju: vs * c.dir, geser: vx, naik: p!.naik, lingkar: p!.lingkar.map(([x, z, r]): [number, number, number] => [lurus(x, z) * c.dir, kanan(x, z), r]) } : null;
       const { lega, muka: dekatnya } = sekitar(c, this.cars); let muka = dekatnya;
@@ -230,12 +232,12 @@ export class Traffic {
       const r = S.maju(dt, { farel: f, lajur: asal, max: diam ? 0 : c.max, gas: c.motor ? 3.4 : 2.4, zebra: sopan && garis !== null && garis < 22 && garis > -S.v * S.v / 18 ? garis : null, pelan: !sopan && garis !== null && garis < 16 && garis > -6, muka, lega });
       if (r === 'klakson' || r === 'omel1' || r === 'omel2') j.klakson = { pos: g.position, motor: c.motor, panjang: r === 'omel2' }; if (r && r !== 'klakson') j.kata = { jenis: c.jenis, apa: r };
       c.u += S.v * c.dir * dt;
-      if (c.u > LINTASAN.panjang || c.u < 0) continue;
+      if (c.u > LINTASAN.panjang || c.u < MULA) continue;
       // motor meliuk pelan di lajurnya, jadi ikut miring dan berbelok
       const liuk = c.motor ? 0.24 : 0.05, w = c.motor ? 0.11 : 0.05, x = asal + c.dir * S.geser + liuk * Math.sin(c.u * w + c.fase), serong = liuk * w * Math.cos(c.u * w + c.fase) + S.miring;
       const t = titikPada(LINTASAN, c.u), nx = -t.az, nz = t.ax, px = t.x + nx * x, pz = t.z + nz * x, jauh = p ? Math.hypot(px - p.x, pz - p.z) : 999, yaw = Math.atan2((t.ax + nx * serong) * c.dir, (t.az + nz * serong) * c.dir);
       if (c.yaw === null) { c.k.mulai(); c.putar = 0; } else if (dt > 0) c.putar = dekati(c.putar, jepit(putaran(yaw - c.yaw) / dt, -2, 2), 8, dt); c.yaw = yaw;
-      g.position.set(px, tinggiJalan(t.x), pz); if (jauh > 80 && !kosong) c.hilang = false; g.visible = !c.hilang && (jauh < Math.min(170, hemat.pandang) || !p); g.rotation.y = yaw;
+      g.position.set(px, tinggiJalan(t.x), pz); if (jauh > 80 && !kosong) c.hilang = false; g.visible = !c.hilang && (jauh < Math.min(330, hemat.pandang) || !p); g.rotation.y = yaw;
       if (g.visible) {
         const arah = p ? putaran(Math.atan2(p.x - px, p.z - pz) - yaw) : 9; for (const v of c.k.orang) v.detail(jauh);
         c.k.maju(dt, S.v, { putar: c.putar, lubang: jauh < 60 ? (lx, lz) => lubangJalan(c.u + lz * c.dir, x - lx * c.dir) : undefined, lihat: c.motor && jauh < 11 && Math.abs(arah) < 1.6 ? jepit(arah, -0.9, 0.9) : null, jauh: jauh > 60 && dt > 0 });

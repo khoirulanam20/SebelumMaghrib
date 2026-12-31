@@ -28,7 +28,7 @@ export const PADDIES: Paddy[] = [
   // di selatan, utara, dan timur pasar
   { x0: 200, z0: 36, nx: 9, nz: 3 },
   { x0: 200, z0: -112, nx: 9, nz: 2 },
-  { x0: 312, z0: -78, nx: 2, nz: 4 },
+  { x0: 312, z0: -78, nx: 1, nz: 4 },
 ];
 /** Petak kosong berair. */
 export const isFallow = (i: number, j: number) => (i + j) % 3 === 0;
@@ -39,6 +39,10 @@ export const ROADS: Strip[] = [
   { x: 214, z: 0, w: 272, d: 5.5 },
 ];
 export const RAYA = buatJalur('raya', { lebar: 5.5, jenis: 'aspal', titik: [[78, 0], [350, 0]], lurus: [[0, 1]] });
+/** Sambungan jalan di luar batas peta, hanya untuk dilihat dan dilewati lalu lintas. Ujungnya membelok ke balik rumpun bambu. */
+export const JALAN_BARAT = buatJalur('barat', { lebar: 5.5, jenis: 'aspal', titik: [[-130, 16], [-160, 22], [-195, 34], [-226, 58], [-244, 92], [-252, 130], [-256, 170]] });
+/** Dimulai di batas ubin ke-19 RAYA, supaya tepi aspalnya bersambung. */
+export const JALAN_TIMUR = buatJalur('timur', { lebar: 5.5, jenis: 'aspal', titik: [[344, 0], [374, 1], [402, 9], [426, 30], [440, 62], [446, 100], [448, 140]] });
 
 // ---------- jalan kampung: kurva dari desa.json ----------
 export const JALUR = semuaJalur(D.jalan);
@@ -190,7 +194,8 @@ const sZebra = (x: number, z: number) => dekatDi(DESA, x, z).s;
 export const ASPAL: { jalur: Jalur; dari: number; sampai: number; y: number; zebra: number[]; /** Ubin di sini tanpa lubang: zebra cross dan mulut gang. */ utuh: number[] }[] = [
   // berhenti di jembatan; dari sana disambung RAYA
   { jalur: DESA, dari: 0, sampai: DESA.s[DESA.x.findIndex((x) => x > 65)], y: 0.075, zebra: [sZebra(PLACES.sd.x, PLACES.sd.z), sZebra(-16.5, 0)], utuh: [sZebra(PLACES.sd.x, PLACES.sd.z), sZebra(-16.5, 0), ...MULUT.map((m) => (m.dari + m.sampai) / 2)] },
-  { jalur: RAYA, dari: 0, sampai: RAYA.panjang, y: 0.05, zebra: [PASAR.x - 5 - RAYA.x[0]], utuh: [PASAR.x - 5 - RAYA.x[0]] },
+  { jalur: RAYA, dari: 0, sampai: JALAN_TIMUR.x[0] - RAYA.x[0], y: 0.05, zebra: [PASAR.x - 5 - RAYA.x[0]], utuh: [PASAR.x - 5 - RAYA.x[0]] },
+  { jalur: JALAN_BARAT, dari: 0, sampai: JALAN_BARAT.panjang, y: 0.075, zebra: [], utuh: [] }, { jalur: JALAN_TIMUR, dari: 0, sampai: JALAN_TIMUR.panjang, y: 0.05, zebra: [], utuh: [] },
 ];
 /** Dalamnya lubang aspal di titik ini, dalam meter. */
 function lubangAspal(nomor: number, x: number, z: number) {
@@ -326,6 +331,14 @@ export function keSaluran(x: number, z: number) {
 }
 export const SALURAN_DASAR = -0.55, SALURAN_AIR = -0.24;
 
+/** Saluran induk: parit lebar bertanggul yang mengelilingi desa di utara, barat, dan selatan, tepat di luar batas peta. Hanya di barat kali. */
+export const INDUK = { sisi: 117.6, timur: 57.5, air: -0.12, sudut: 9 };
+/** Jarak ke garis tengah saluran induk, 99 kalau jauh. */
+export function keInduk(x: number, z: number) {
+  if (x > INDUK.timur || (x > -104 && Math.abs(z) < 104)) return 99;
+  const k = INDUK.sisi - INDUK.sudut, a = -k - x, b = Math.abs(z) - k, d = Math.abs(Math.min(Math.max(a, b), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0)) - INDUK.sudut + 0.45 * Math.sin((x + z) * 0.09)); return d < 6 ? d : 99;
+}
+const halusi = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Letak pintu air, dalam jarak dari pangkal saluran. Di sisi kali (s lebih kecil), dasar dan airnya setinggi kali. */
 export const PINTU_AIR = 9;
 /** Dasar mulut saluran di antara kali dan pintu air. null = bukan di sana. */
@@ -335,6 +348,10 @@ function mulut(x: number, z: number, q: number) {
 }
 /** Tinggi tanah asli (tanpa jembatan). */
 export function terrainHeight(x: number, z: number) {
+  const q = keInduk(x, z); if (q > 4.2 || tepiJalan(x, z) < 1.3) return tanahDalam(x, z);
+  const tanggul = -0.8 + 1.12 * halusi(1.2, 2.5, q); return q < 3.1 ? tanggul : tanggul + (tanahDalam(x, z) - tanggul) * halusi(3.1, 4.2, q);
+}
+function tanahDalam(x: number, z: number) {
   const d = Math.abs(x - riverX(z));
   if (d < 9) {
     const t = Math.min(1, (9 - d) / 4), sungai = RIVER_BED * t * t * (3 - 2 * t), q = keSaluran(x, z);

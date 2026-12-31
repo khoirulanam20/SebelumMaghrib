@@ -40,9 +40,9 @@ export function sekitar(c: DiJalan, semua: DiJalan[]): { muka: [number, number] 
   return { muka, lega };
 }
 /** Sampai di ujung: kembali ke awal, tetapi menunggu dulu sampai jalannya kosong. Mengembalikan true saat ia baru berpindah. */
-export function ujungJalan(c: DiJalan, semua: DiJalan[], panjang: number, acak = Math.random): boolean {
-  const awal = c.dir > 0 ? 0 : panjang;
-  if (c.antre === null) { if (c.u >= 0 && c.u <= panjang) return false; c.u = awal; c.antre = 25 + acak() * 45; c.sopir.v = 0; return true; }
+export function ujungJalan(c: DiJalan, semua: DiJalan[], panjang: number, acak = Math.random, /** Letak ujung baratnya. */ mula = 0): boolean {
+  const awal = c.dir > 0 ? mula : panjang;
+  if (c.antre === null) { if (c.u >= mula && c.u <= panjang) return false; c.u = awal; c.antre = 14 + acak() * 26; c.sopir.v = 0; return true; }
   if (semua.every((o) => o === c || o.dir !== c.dir || o.antre !== null || (o.u - awal) * c.dir > c.antre!)) { c.antre = null; c.hilang = true; c.sopir.v = 6; }
   return false;
 }
