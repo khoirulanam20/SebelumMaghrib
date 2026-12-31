@@ -14,6 +14,7 @@ Plan ini merinci misi 6 di [CERITA.md](CERITA.md) untuk hari 5 (Mas Yanto) dan h
 
 ### Aturan yang dipegang
 
+- **Kabar pagi** yang mengarahkan Farel ke titik mulai mengikuti [PLAN-MULAI-MISI.md](PLAN-MULAI-MISI.md).
 - **Satu misi utama per hari.** Misi 6 dibagi menjadi tiga bagian menurut harinya, dengan judul masing-masing. Lihat keputusan nomor 5.
 - **Cutscene menyambung.** Kamera berangkat dari belakang Farel dan kembali ke sana. Ketuk E untuk maju satu kalimat, tahan E untuk melewati. Pilihan dijawab dengan 1, 2, 3.
 - **Tidak ada gagal misi.** Yang bisa terjadi hanya lebih lama atau lebih lucu.

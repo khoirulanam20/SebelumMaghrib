@@ -255,7 +255,7 @@ Game ini tidak punya mekanik memukul. Perselisihan anak-anak diselesaikan dengan
 **Dorong-dorongan.** Terjadi kalau Farel dan anak lain saling ledek. Gerakannya lucu, tidak ada yang luka, dan orang dewasa terdekat langsung memisah. Kalau ada yang melihat, honor turun sedikit. Keduanya bisa berbaikan sesudahnya.
 
 **Aturan umum**
-- Pemberi kerja melambai atau memanggil. Penandanya kecil di peta, dan hanya muncul sesudah Farel pernah berkenalan dengannya.
+- Pemberi kerja melambai atau memanggil, tanpa penanda di peta. Penandanya baru muncul sesudah Farel setuju membantu. Cara menemukannya ada di [PLAN-MULAI-MISI.md](PLAN-MULAI-MISI.md).
 - Yang sering dibantu mulai menyapa duluan dan memberi hal kecil, misalnya pisang goreng.
 - Tidak ada pekerjaan yang hangus. Yang membukanya hanya kenal orangnya, dan untuk beberapa misi, jamnya atau sikap Farel.
 - Misi hari 6: kalau Farel sering membantu Pak RT atau tetangganya, sikap mereka saat ditagih lebih lunak. Isi ceritanya tidak berubah.
