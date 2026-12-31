@@ -39,6 +39,7 @@ export const aduTazos = (teman: TemanTazos, taruhan: { farel: string[]; lawan: s
   let hasilnya = 'seri'; const kepala = (q: Titik, v: THREE.Vector3) => (typeof q !== 'string' ? v.set(...q) : (q === 'Farel' ? p.char : o.c).kepala(v)), tengah: Titik = [C.x, y0, C.z];
   return {
     bebas: false, terus: true, fov: 44,
+    get berhenti() { return beres ? null : () => { beres = true; fase = 'usai'; hasilnya = 'kalah'; h.prompt(null); petunjuk(false); terima(d.s, ...main.dapat[0]); h.toast(`Kamu menyerah. Taruhannya jadi punya ${teman}`, 2.8); sfx.fail(); aku.main('murung'); dia.main('jingkrak'); usaiT = 1.6; }; },
     update(dt) {
       t += dt; umur += dt; const g = d.input.yaw - yaw; yaw = d.input.yaw; if (fase === 'usai') { if (usaiT > 0 && (usaiT -= dt) <= 0) usai(hasilnya); return; }
       petunjuk(!siapa && fase === 'bidik' && main.ke < 2);

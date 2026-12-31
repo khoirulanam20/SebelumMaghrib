@@ -4,7 +4,9 @@ import { colliders } from './collision';
 import { material, model, partOf, type ModelName } from '../core/assets';
 import { KANVAS, cahaya, nightMat, soft, softFrom, type Cahaya } from '../core/materials';
 import { bayanganDiam } from '../render/bayangan';
-import { daftar, susun, type Potong } from '../render/kumpulan';
+import { pangkal, pangkalModel, tapakBenda, type Pangkal } from '../render/tapakBenda';
+import { walkHeight } from './layout';
+import { benda, daftar, susun, type Potong } from '../render/kumpulan';
 import { occluders } from '../render/occlusion';
 
 export const toon = soft;
@@ -29,6 +31,9 @@ export class Builder {
   private glow = new Map<string, THREE.BufferGeometry[]>();
   private textured = new Map<string, { mat: THREE.Material; list: THREE.BufferGeometry[] }>();
   private bayang: THREE.BufferGeometry[] = [];
+  /** Bagian bawah benda yang menyentuh tanah, untuk bayangan sentuhnya. */
+  private kaki: Pangkal[] = [];
+  private pijak(geo: THREE.BufferGeometry, rot: number) { const q = pangkal([{ geo }], rot, walkHeight); if (q) this.kaki.push(q); }
   private m = new THREE.Matrix4();
   private rot = 0;
   private signs: THREE.Object3D[] = [];
@@ -52,7 +57,7 @@ export class Builder {
     const key = `${glow ? glow + ',' : ''}${Math.floor(m.elements[12] / CHUNK)},${Math.floor(m.elements[14] / CHUNK)}`;
     const map = glow ? this.glow : this.solid;
     if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push(g);
+    map.get(key)!.push(g); if (!glow) this.pijak(g, this.rot + r[1]);
   }
 
   /** Potongan sebuah model di letaknya. Geometrinya tetap milik bersama. `warna` = cat menurut nama bahan. */
@@ -86,7 +91,7 @@ export class Builder {
   shape(geo: THREE.BufferGeometry, bahan: string, x: number, z: number) {
     const mat = softFrom(material(bahan), true), key = `bentuk,${mat.uuid},${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`;
     if (!this.textured.has(key)) this.textured.set(key, { mat, list: [] });
-    this.textured.get(key)!.list.push(geo);
+    this.textured.get(key)!.list.push(geo); this.pijak(geo, this.rot);
   }
   /** Balok, y = sisi bawah. */
   box(w: number, h: number, d: number, x: number, y: number, z: number, color: number, r: [number, number, number] = [0, 0, 0]) {
@@ -142,6 +147,7 @@ export class Builder {
   }
 
   finish(scene: THREE.Scene) {
+    tapakBenda(scene, [...this.kaki, ...pangkalModel(benda, walkHeight)], walkHeight); this.kaki = [];
     bayanganDiam(scene, [...this.solid.values()].flat(), this.bayang);
     const mat = toon({ vertexColors: true });
     for (const [map, shadow] of [[this.solid, true], [this.glow, false]] as const)

@@ -24,7 +24,7 @@ export class Sky {
   private dome: THREE.Mesh; private lamps: THREE.PointLight[] = []; /** Lampu di depan warung Mbah padam selama warungnya tutup. */ warungTutup = false; private lampuWarung = 1;
   private cakra: Cakrawala;
   constructor(private scene: THREE.Scene) {
-    this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.09;
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.035;
     Object.assign(this.sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 220 });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(850, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.u,

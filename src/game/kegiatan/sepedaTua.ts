@@ -97,7 +97,7 @@ function kapurJalan() {
 /** Naik, mengayuh lurus, memutar balik, lalu mengerem. Rizky berlari kecil di tepi gang. */
 export const belajar: Buat = (d, usai) => {
   const { player: p, hud, input } = d, n = d.orang('Rizky') as Pejalan & { lari?: boolean; laju?: number }, asal = { ...LETAK.rizkyLatihan, patuh: n.patuh }, dia = new Pemeran('Rizky', n.c, n), kapur = kapurJalan(), sandal = new THREE.Vector3(), simpanan = d.s.pilih[SIMPAN] as Bagian;
-  let b: Bagian = BAGIAN.includes(simpanan) ? simpanan : 'naik', jatuh = 0, terjatuh = false, pelan = 0, beres = 0, kini: [string, string] | null = null, kt = 0, lama = 0, jam = 20, ulang = 0; const terakhir = new Map<string, number>();
+  let b: Bagian = BAGIAN.includes(simpanan) ? simpanan : 'naik', jatuh = 0, terjatuh = false, pelan = 0, beres = 0, kini: [string, string] | null = null, kt = 0, lama = 0, jam = 20, ulang = 0, pernah = false; const terakhir = new Map<string, number>();
   d.scene.add(kapur); Object.assign(n, { patuh: true, dipegang: true, ke: undefined, duduk: undefined }); dia.lihat = 'Farel'; dia.mood = 'senang'; void suaraDialog.siap(KATA_BELAJAR.map((k) => k[1]));
   // sepedanya entah di mana: diantar ke gang, supaya latihannya selalu bisa dimulai
   const m = p.milik.root.position; if (!p.riding && Math.hypot(m.x - B.x, m.z - B.z) > 14) p.parkBike(TUNTUN.parkir.x, TUNTUN.parkir.z, -Math.PI / 2);
@@ -120,7 +120,7 @@ export const belajar: Buat = (d, usai) => {
       if (q === 'bisa') { beres = 0.01; d.s.pilih[SIMPAN] = 'selesai'; dia.main('sorak'); n.ke = undefined; sfx.win(); return; } if (q !== b) { b = q; ulang = 0; d.s.pilih[SIMPAN] = b; hud.toast(CARA[b], 4.5); if (b !== 'kayuh') dia.main('sorak'); }
       if ((ulang += dt) > 18) { ulang = 0; hud.toast(CARA[b], 4); }
       if (dia.klip === 'sorak' && ulang > 1.5) dia.main(null);
-      if (b === 'rem') ke(MENUNGGU); else if (naik) ke({ x: jepit(p.pos.x + (Math.sin(p.yaw) < 0 ? -2.6 : 1.6), -32.6, -23), z: TEPI }); else n.ke = undefined; if (!n.ke) n.yaw = arah(n, p.pos);
+      if (b === 'rem') ke(MENUNGGU); else if (naik) ke({ x: jepit(p.pos.x + (Math.sin(p.yaw) < 0 ? -2.6 : 1.6), -32.6, -23), z: TEPI }); else if (!pernah) ke(asal); else n.ke = undefined; pernah ||= naik; if (!n.ke) n.yaw = arah(n, p.pos);
     },
     akhir(dt) {
       const keras = !kini ? -1 : suaraDialog.sisa() === null ? jepit(0.45 + 0.75 * Math.sin(kt * 17) * Math.sin(kt * 5.3), 0, 1) : suaraDialog.keras(); if (n.c.root.visible) dia.update(dt, keras, (q: Titik, v) => (typeof q === 'string' ? p.char.kepala(v) : v.set(...q)), true, sandal, !!n.ke);

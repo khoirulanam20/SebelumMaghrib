@@ -6,7 +6,7 @@ import { hewan, sfx } from '../core/audio';
 import { soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
 import type { Hud } from '../ui/hud';
-import { resolveCircle } from '../world/collision';
+import { colliders, resolveCircle, type Collider } from '../world/collision';
 import { HOUSES, PLACES, PUSAT, RUMAH_PASAR, TEMPAT, diTapak, inGutter, tepiJalan, walkHeight, type P2 } from '../world/layout';
 import type { Chickens } from './activities';
 import { rupaGiliran } from '../actors/wargaGiliran';
@@ -51,6 +51,8 @@ const TERAS = (nama: string) => diTapak(rumahnya(nama)!, -1.1, 2.75);
 let bahan: THREE.Material | null = null; const BENTUK = new Map<string, THREE.BufferGeometry>();
 const mesh = (nama: string, buat: (r: Rakit) => void) => { let g = BENTUK.get(nama); if (!g) { const r = new Rakit(); buat(r); BENTUK.set(nama, (g = r.jadi())); } const m = new THREE.Mesh(g, (bahan ??= soft({ vertexColors: true }))); m.castShadow = m.receiveShadow = true; return m; };
 /** Semua barang: titik nolnya di alas. */
+/** Tiga galon di samping warung tidak bisa ditembus selama ada di sana. */
+const PADAT_GALON: Collider = { ...diTapak(TEMPAT.warung, 4.1, 2.41), hw: 0.15, hd: 0.5, rot: TEMPAT.warung.rot, h: 0.5, y0: 0 };
 const galon = (penuh: boolean) => mesh(`galon${penuh}`, (r) => {
   const c = penuh ? 0x5fa8d8 : 0xb9dcea; r.tambah(new THREE.CylinderGeometry(0.135, 0.135, 0.34, 18), c, [0, 0.17, 0]); for (const y of [0.09, 0.17, 0.25]) r.tambah(new THREE.TorusGeometry(0.135, 0.008, 5, 18), penuh ? 0x4a8fc0 : 0x9cc6d8, [0, y, 0], [Math.PI / 2, 0, 0]);
   r.tambah(new THREE.CylinderGeometry(0.035, 0.13, 0.08, 18), c, [0, 0.38, 0]); r.tambah(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 12), penuh ? 0xd8483a : c, [0, 0.44, 0]);
@@ -150,7 +152,7 @@ export class Bantuan {
     const { d } = this, mau = new Map(this.semua.map((t) => [t.id, t]));
     for (const [id, q] of this.tanda) if (!mau.has(id) && !(this.punyaku || this.memilih) && !d.terlihat(q.di)) { this.buang(q); this.tanda.delete(id); }
     for (const [id, t] of mau) if (!this.tanda.has(id)) { const di = tempat(t); if (!this.baru && d.terlihat(di)) continue; const q = this.buat(t, di); this.tanda.set(id, q); }
-    const perlu = [...mau.values()].some((t) => t.kerja === 'galon'); if (perlu !== this.penuh.visible && (this.baru || !d.terlihat(GALON_WARUNG))) this.penuh.visible = perlu;
+    const perlu = [...mau.values()].some((t) => t.kerja === 'galon'); if (perlu !== this.penuh.visible && (this.baru || !d.terlihat(GALON_WARUNG))) { this.penuh.visible = perlu; const i = colliders.indexOf(PADAT_GALON); if (perlu && i < 0) colliders.push(PADAT_GALON); else if (!perlu && i >= 0) colliders.splice(i, 1); }
   }
   private buat(t: Tawaran, di: P2 & { rot: number }): Tanda {
     const g = new THREE.Group(), q: Tanda = { t, di, g, lumpur: null, daun: null, ambil: null }, y = walkHeight(di.x, di.z), taruh = (m: THREE.Object3D, u: number, v: number, rot = 0, atas = 0) => { m.position.set(u, atas, v); m.rotation.y = rot; g.add(m); return m; };

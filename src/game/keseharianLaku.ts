@@ -1,3 +1,4 @@
+import { pegangBenda } from '../actors/pegangBenda';
 import * as THREE from 'three';
 import { KLIP, N, PANJANG, type Lengan, type NamaKlip } from '../actors/gerak';
 import type { Mood } from '../actors/wardrobe';
@@ -62,7 +63,7 @@ export class Aktor {
   pandang(sudut: number, naik = 0.9) { const y = this.yaw + sudut; this.arah[0] = this.n.x + Math.sin(y) * 9; this.arah[1] = walkHeight(this.n.x, this.n.z) + naik; this.arah[2] = this.n.z + Math.cos(y) * 9; this.m.lihat = this.arah; }
   lihatDi(v: THREE.Vector3) { v.toArray(this.arah); this.m.lihat = this.arah; }
   /** Benda di satu tangan, digenggam seperti di adegan. */
-  pegang(k: Alat, sisi: Sisi, rx = 0.25, rz = 0.15, ry = 0, kepal = 1) { const b = this.alat(k), r = this.n.c; r.telapakTangan(sisi, b.position); r.genggam(sisi, kepal); b.rotation.set(rx, this.yaw + ry, rz); return b; }
+  pegang(k: Alat, sisi: Sisi, rx = 0.25, rz = 0.15, ry = 0, kepal = 1) { const b = this.alat(k), r = this.n.c; if (k === 'pulpen' || k === 'uang') { pegangBenda(b, r, sisi, k, this.u, 1 / 40); return b; } r.telapakTangan(sisi, b.position); r.genggam(sisi, kepal); b.rotation.set(rx, this.yaw + ry, rz); return b; }
 }
 
 /** Satu hal yang dikerjakan. */

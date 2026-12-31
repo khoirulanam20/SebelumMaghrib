@@ -57,6 +57,8 @@ export interface Kegiatan {
   akhir?(dt: number): void;
   /** Kamera sendiri. Mengembalikan false = pakai kamera biasa. */
   kamera?(c: THREE.PerspectiveCamera, lihat: THREE.Vector3, dt: number): boolean;
+  /** Cara berhentinya sendiri, misalnya menyerah. null = sedang tidak bisa. Kosong = ditutup begitu saja, untuk kegiatan yang terdaftar di game.ts. */
+  readonly berhenti?: (() => void) | null;
   /** Sudut pandang kamera sendiri; kosong = 50. */
   readonly fov?: number;
   /** Jalan raya dikosongkan sebentar. */

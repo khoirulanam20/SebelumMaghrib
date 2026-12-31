@@ -103,7 +103,7 @@ const serahkan = (dari: string, ke: string, apa: Bawaan, t: number, kiri = false
 /** Ibu pembeli sudah berbalik, dan uangnya kelebihan lima ratus. */
 export function kelebihan(q: Pembeli): Lakon {
   return {
-    ...dasar, lanjutan: true, pemeran: diMeja, awal: [{ siapa: B, bawa: q.barang[q.benar][1], mood: 'senang' }, { siapa: 'Farel', bawa: 'tigaRibu', lihat: B }],
+    ...dasar, lanjutan: true, pemeran: diMeja, awal: [{ siapa: B, bawaKiri: 'kresekGula', mood: 'senang' }, { siapa: 'Farel', bawa: 'tigaRibu', lihat: B }],
     babak: [
       { lama: 1.5, kamera: kePembeli(q, 2), isyarat: [{ siapa: B, klip: 'angguk', lihat: 'Farel' }, { t: 0.6, siapa: B, lihat: null, ke: PERGI, laju: 0.95 }] },
       { siapa: 'Farel', teks: 'Lho, ini tiga ribu. Kelebihan lima ratus.', jeda: 0.2, kamera: { dari: w3(0.2, 1.68, 1.3), ke: w3(0.26, 1.64, 1.2), lihat: 'Farel', naik: -0.17, fov: 40, lama: 3.6 }, isyarat: [{ siapa: 'Farel', klip: 'amati', lihat: null }, { t: 0.5, siapa: 'Farel', mood: 'kaget' }] },
@@ -114,7 +114,7 @@ export function kelebihan(q: Pembeli): Lakon {
       kembalikan: [
         { siapa: 'Farel', teks: 'Bu, ini uangnya kelebihan lima ratus.', jeda: 0.1, kamera: { dari: w3(0.25, 1.68, 1.5), ke: w3(0.28, 1.66, 1.55), lihat: 'Farel', naik: -0.1, fov: 40, lama: 3 }, isyarat: [{ siapa: 'Farel', klip: 'lambai', bawa: null, bawaKiri: 'uang', lihat: B }, { t: 1, siapa: B, ke: BELI, laju: 2.4 }] },
         { lama: 1.6, kamera: { dari: w3(0.16, 1.82, -0.5), ke: w3(0.2, 1.78, -0.35), lihat: B, naik: -0.2, fov: 44, lama: 2 }, isyarat: [{ siapa: B, lihat: 'Farel', mood: 'kaget' }, { siapa: 'Farel', bawaKiri: null, bawa: 'uang' }] },
-        { siapa: B, teks: 'Eh, jujur banget. Makasih, ya, Nak.', jeda: 0.7, kamera: { dari: w3(2.75, 1.7, 1.35), ke: w3(2.6, 1.66, 1.3), lihat: w3(0.75, 1.25, 1.25), fov: 48, lama: 4 }, isyarat: [{ siapa: B, bawaKiri: 'gula', hadap: MEJA, mood: 'senang' }, ...serahkan('Farel', B, 'uang', 0.1), { t: 1.3, siapa: 'Farel', mood: 'senang' }] },
+        { siapa: B, teks: 'Eh, jujur banget. Makasih, ya, Nak.', jeda: 0.7, kamera: { dari: w3(2.75, 1.7, 1.35), ke: w3(2.6, 1.66, 1.3), lihat: w3(0.75, 1.25, 1.25), fov: 48, lama: 4 }, isyarat: [{ siapa: B, hadap: MEJA, mood: 'senang' }, ...serahkan('Farel', B, 'uang', 0.1), { t: 1.3, siapa: 'Farel', mood: 'senang' }] },
       ],
       simpan: [
         { siapa: 'Farel', teks: 'Lima ratus... nggak ada yang lihat, kan?', jeda: 0.2, kamera: { dari: w3(0.25, 1.64, 1.4), ke: w3(0.32, 1.6, 1.25), lihat: 'Farel', naik: -0.08, fov: 42, lama: 3.6 }, isyarat: [{ siapa: 'Farel', klip: 'bisik', bawa: null, bawaKiri: 'uang', lihat: w3(-2.4, 1.3, 1.5) }, { t: 1.5, siapa: 'Farel', lihat: w3(3.6, 1.3, 2) }] },

@@ -64,6 +64,8 @@ export const kelereng: Buat = (d, usai) => {
   h.gumam('Nabila', 'Jangan main curang. Aku lihat, lho.', 3.4); siap();
   return {
     bebas: false, terus: true, fov: 46,
+    // di tengah taruhan dihitung menyerah: yang sudah keluar garis tetap disimpan, pasangannya hilang
+    get berhenti() { return cerita ? undefined : fase === 'selesai' ? null : () => { fase = 'selesai'; h.prompt(null); petunjuk(false); d.s.kelereng += skor.Farel; dipasang = 0; h.toast('Kamu menyerah. Kelereng taruhannya hilang', 2.6); sfx.fail(); usaiT = 0.7; }; },
     update(dt) {
       t += dt; const geser = d.input.yaw - yaw; yaw = d.input.yaw; if (fase === 'selesai') { if (usaiT > 0 && (usaiT -= dt) <= 0) usai(menang ? 'menang' : 'kalah'); return; }
       petunjuk(giliran === 0 && putaran === 1 && fase === 'bidik');

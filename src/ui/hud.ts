@@ -5,7 +5,7 @@ import { ringkas } from '../game/misi';
 import * as L from '../world/layout';
 import type { Input } from '../core/input';
 import { sfx, suaraDialog } from '../core/audio';
-import { ikuti, layar, tulisanInteraksi } from '../core/setelan';
+import { ikuti, layar, tulisanInteraksi, tulisanTombol } from '../core/setelan';
 import { bangunanTerbuka, panah, tanda, tandaSepeda } from './peta';
 
 export interface Choice { text: string; run?: () => void }
@@ -45,12 +45,12 @@ export class Hud {
       <canvas id="map" width="180" height="180"></canvas>
       <div id="badan"><div role="img">${IKON.perut}</div><div role="img">${IKON.tenaga}</div><div role="img" hidden>${IKON.senang}</div></div>
       <div id="tersimpan">Tersimpan</div>
-      <div id="toast" role="status"></div><div id="prompt"></div><div id="ajar" role="status" hidden></div>
+      <div id="toast" role="status"></div><div id="keadaan" role="status"><i></i><span></span></div><div id="prompt"></div><div id="ajar" role="status" hidden></div>
       <div id="honor"><i></i><b></b><span role="status"></span></div>
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
       <div id="ukur" class="card" hidden><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
       <div id="kabar" role="status"><small></small><b></b><span></span></div>
-      <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="kata-lakon"><b></b><span></span></div><div id="pilih-lakon"></div><div id="lewati"><i></i><span></span></div>
+      <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="kata-lakon"><b></b><span></span></div><div id="pilih-lakon"></div><div id="lewati"><i></i><span></span></div><div id="berhenti"><i></i><kbd></kbd><span>tahan: berhenti main</span></div>
       <div id="kartu"><small></small><b></b></div>
       <div id="dialog" class="card" hidden></div>
       <div id="fade"></div>`;
@@ -153,9 +153,17 @@ export class Hud {
       if (ok) { this.lines.shift(); if (this.lines.length) this.render(); else { $('dialog').hidden = true; suaraDialog.henti(); const a = this.after; this.after = undefined; a?.(); } }
     } else if (this.choices) for (let i = 0; i < this.choices.length; i++) if (input.hitKode(`Digit${i + 1}`, `Numpad${i + 1}`)) { this.pick(i); break; }
   }
+  /** Keadaan yang terus tampil selama kegiatan, misalnya apakah Pak RT sudah sendirian. `bagus` = saatnya bertindak. */
+  keadaan(t: string | null, bagus = false) { const e = $('keadaan'); e.classList.toggle('on', !!t); e.classList.toggle('bagus', !!t && bagus); if (t && e.lastElementChild!.textContent !== t) e.lastElementChild!.textContent = t; }
   toast(t: string, s = 2.6) { $('toast').textContent = t; $('toast').classList.add('on'); this.toastT = s; }
   /** Interaksi yang bisa dipakai sekarang, untuk tombol di layar sentuh. */
   tawaran: string | null = null;
+  /** Kegiatan yang sedang berjalan bisa dihentikan dengan menahan tombolnya. */
+  bisaBerhenti = false;
+  berhenti(ya: boolean, isi = 0) {
+    const b = $('berhenti'), k = tulisanTombol('berhenti'); if (ya !== this.bisaBerhenti || (ya && b.dataset.t !== k)) { this.bisaBerhenti = ya; b.dataset.t = k; b.children[1].textContent = k; b.classList.toggle('on', ya); }
+    document.body.style.setProperty('--berhenti', String(isi)); b.classList.toggle('tahan', isi > 0);
+  }
   /** `ringkas` = pemain sudah hafal, cukup tombolnya. */
   prompt(t: string | null, ringkas = false, redup = false) { this.tawaran = t; document.body.classList.toggle('redup', redup); const p = $('prompt'), k = `${+ringkas}${t}`; p.classList.toggle('on', !!t); if (t && p.dataset.t !== k) { p.dataset.t = k; p.setAttribute('aria-label', t); p.replaceChildren(this.kbd(), ringkas ? '' : t); } }
   /** Petunjuk tombol yang sedang dibutuhkan: pasangan tombol dan gunanya. */

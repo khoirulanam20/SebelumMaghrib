@@ -89,9 +89,9 @@ export const MISI: Record<string, Misi> = {
     judul: 'Teman Pertama', kabar: { dari: 'Mbah', saat: 'sarapan', kata: 'Di kali ada anak seumuranmu, Le. Suka mancing sendirian. Sana, samperin.' }, bab: 'liburan', hari: 3, buka: (s) => 'pagiMbah' in s.tamat, gambar: 'kelereng',
     catatan: 'Dapat ikan, dapat teman. Namanya Rizky sama Nabila. Mereka punya benteng, dan ada huruf R di tiangnya. Rizky kira itu buat dia.',
     langkah: {
-      rizky: { sampai: [17, 'Rizky sudah pulang.'], tugas: () => 'Ada anak mancing di kali. Samperin', di: () => 'Rizky', letak: { Rizky: LETAK.mancing }, tiba: { r: 5, adegan: 'rizkyDiKali', kata: [] } },
-      pancing: { sampai: [17.4, 'Rizky sudah pulang.'], tugas: () => 'Mancing bareng Rizky', di: () => PLACES.mancing, letak: { Rizky: LETAK.mancing }, kegiatan: { nama: 'pancing', r: 3 } },
-      dapat: { tugas: () => 'Mancing bareng Rizky', di: () => 'Rizky', letak: { Rizky: LETAK.dermaga }, tiba: { r: Infinity, adegan: 'dapatIkan', kata: [] } },
+      rizky: { sampai: [17, 'Rizky sudah pulang.'], tugas: () => 'Ada anak mancing di kali. Samperin', di: () => 'Rizky', letak: { Rizky: LETAK.mancing, Nabila: LETAK.susunKelereng }, tiba: { r: 5, adegan: 'rizkyDiKali', kata: [] } },
+      pancing: { sampai: [17.4, 'Rizky sudah pulang.'], tugas: () => 'Mancing bareng Rizky', di: () => PLACES.mancing, letak: { Rizky: LETAK.mancing, Nabila: LETAK.susunKelereng }, kegiatan: { nama: 'pancing', r: 3 } },
+      dapat: { tugas: () => 'Mancing bareng Rizky', di: () => 'Rizky', letak: { Rizky: LETAK.dermaga, Nabila: LETAK.susunKelereng }, tiba: { r: Infinity, adegan: 'dapatIkan', kata: [] } },
       benteng: {
         sampai: [17.4, 'Rizky dan Nabila sudah pulang.'], tugas: () => 'Ikuti Rizky', di: () => PLACES.benteng, letak: { Rizky: LETAK.benteng.Rizky, Nabila: LETAK.susunKelereng },
         pandu: { siapa: 'Rizky', dari: LETAK.dermaga, ke: LETAK.benteng.Rizky, kata: [[4, 'Rizky', 'Tempatnya rahasia. Eh, nggak rahasia-rahasia banget, sih.'], [0.6, 'Farel', 'Siapa aja yang tahu?'], [0.4, 'Rizky', 'Aku sama Nabila. Sekarang kamu.']] },
@@ -159,7 +159,7 @@ export const MISI: Record<string, Misi> = {
     judul: 'Buku Utang Mbah: Pak RT', kabar: { dari: 'Mbah', saat: 'bangun', kata: 'Mbah duluan. Nanti ambil bukunya di warung, ya.' }, bab: 'liburan', hari: 6, buka: (s) => s.tamat.utangYanto < s.day, gambar: 'buku',
     catatan: 'Pak RT ternyata juga punya utang. Kata Rangga orang utang biar malu. Aku nggak yakin.',
     langkah: {
-      namaKedua: { sampai: TUTUP, tugas: () => 'Temui Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', tiba: { r: 7, adegan: 'namaKedua', tunggu: 'Mbah', kata: [] } },
+      namaKedua: { sampai: TUTUP, tugas: () => 'Temui Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', letak: { Rangga: LETAK.tiangWarung }, tiba: { r: 7, adegan: 'namaKedua', tunggu: 'Mbah', kata: [] } },
       keBalai: {
         sampai: BALAI_TUTUP, jam: 8.5, tugas: () => 'Ke balai desa bareng Rangga', di: () => PLACES.balai, letak: DI_BALAI, warga: WARGA_BALAI,
         pandu: { siapa: 'Rangga', dari: LETAK.tiangWarung, ke: LETAK.pagarBalai.Rangga, kata: [[0.8, 'Rangga', 'Hari ini siapa lagi? Bacain, dong.'], [0.5, 'Farel', 'Nggak boleh. Kata Mbah jangan bikin orang malu.'], [0.5, 'Rangga', 'Yang utang ya biar malu. Biar kapok.']],

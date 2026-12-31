@@ -1,7 +1,7 @@
 import { KUALITAS, type Tingkat } from '../render/kualitas';
 
 // Setelan pemain, disimpan terpisah dari progres supaya berlaku untuk semua kaleng.
-export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'interaksi' | 'putarKiri' | 'putarKanan' | 'peta' | 'buku' | 'tas' | 'mainan' | 'jeda';
+export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'interaksi' | 'putarKiri' | 'putarKanan' | 'peta' | 'buku' | 'tas' | 'mainan' | 'berhenti' | 'jeda';
 /** Otomatis = mulai dari sedang, lalu turun sendiri kalau game lambat. */
 export type Grafis = 'otomatis' | Tingkat;
 export interface Setelan {
@@ -13,13 +13,13 @@ export interface Setelan {
 }
 export const NAMA_AKSI: Record<Aksi, string> = {
   maju: 'Maju', mundur: 'Mundur', kiri: 'Kiri', kanan: 'Kanan', lari: 'Lari', lompat: 'Lompat',
-  interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', peta: 'Peta', buku: 'Buku Tulis', tas: 'Tas', mainan: 'Roda Mainan', jeda: 'Jeda',
+  interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', peta: 'Peta', buku: 'Buku Tulis', tas: 'Tas', mainan: 'Roda Mainan', berhenti: 'Berhenti main (tahan)', jeda: 'Jeda',
 };
 /** Pojok atas yang bersih. Setelan dari sebelum ini dipindahkan satu kali ke HUD Minimal. */
 const TAMPILAN = 2;
 export const BAWAAN: Setelan = {
   volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', sensitivitas: 1, balikY: false, teks: 1, hud: 'minimal', petaKecil: true, fps: true, tampilan: TAMPILAN, bukuPolos: false,
-  tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', buku: 'KeyB', tas: 'KeyT', mainan: 'Tab', jeda: 'KeyP' },
+  tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', buku: 'KeyB', tas: 'KeyT', mainan: 'Tab', berhenti: 'KeyX', jeda: 'KeyP' },
 };
 export const UKURAN_TEKS = [1, 1.15, 1.3];
 

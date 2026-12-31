@@ -396,8 +396,22 @@ function bahuAspal(x: number, z: number) {
   if (x > 78 && x < 350 && Math.abs(z) < BAHU_ASPAL) return naik(Math.abs(z), 0.06);
   const q = diJalan(x, z, (j) => j === DESA); return q ? naik(q.jarak, TINGGI_JALAN.aspal) : 0;
 }
+/** Tepi jalan yang menonjol (kanstin), dicatat per petak 6 cm dari bentuk yang benar-benar digambar, supaya kaki berdiri di atasnya. */
+const SEL = 0.06, TEPI = new Map<number, number>(), sel = (i: number, j: number) => i * 1e5 + j;
+export function catatTepi(titik: ArrayLike<number>) {
+  for (let i = 0; i < titik.length; i += 9) {
+    const [ax, ay, az, bx, by, bz, cx, cy, cz] = Array.from({ length: 9 }, (_, k) => titik[i + k]), D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(D) < 1e-7 || Math.max(ay, by, cy) < 0.07) continue;
+    for (let p = Math.floor(Math.min(ax, bx, cx) / SEL); p <= Math.ceil(Math.max(ax, bx, cx) / SEL); p++) for (let q = Math.floor(Math.min(az, bz, cz) / SEL); q <= Math.ceil(Math.max(az, bz, cz) / SEL); q++) {
+      const x = p * SEL, z = q * SEL, u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; if (u < -0.05 || v < -0.05 || u + v > 1.05) continue;
+      const y = u * ay + v * by + (1 - u - v) * cy, k = sel(p, q); if (y > (TEPI.get(k) ?? 0.02)) TEPI.set(k, Math.min(y, 0.16));
+    }
+  }
+}
 /** Tinggi pijakan pemain. */
 export function walkHeight(x: number, z: number) {
+  const y = dasar(x, z), t = TEPI.size ? TEPI.get(sel(Math.round(x / SEL), Math.round(z / SEL))) : undefined; return t !== undefined && t > y ? t : y;
+}
+function dasar(x: number, z: number) {
   if (onBridge(x, z)) return 0.08;
   const g = gutterHeight(x, z); if (g !== null) return g;
   const f = lantaiDi(x, z); if (f) return f.bahan === 'aspal' ? f.h - lubangAspal(1, x, z) : f.h;

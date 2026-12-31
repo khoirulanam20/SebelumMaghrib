@@ -1,3 +1,4 @@
+import { arahTangan } from '../actors/pegangBenda';
 import * as THREE from 'three';
 import { sfx } from '../core/audio';
 import { KANVAS, soft } from '../core/materials';
@@ -175,11 +176,23 @@ export class Penjaja {
     // jajanan yang masih panjang dipegang lebih rendah supaya ujungnya yang sampai di mulut
     const tinggi = wadah ? 0.7 : 0.5 + 0.35 * (Math.max(0, i) / n);
     p.char.lengan('R', ...campur(TURUN, campur(wadah ? AMBIL : DEPAN, MULUT, naik * tinggi), masuk)); if (wadah) p.char.lengan('L', ...campur(TURUN, WADAH, masuk));
-    const taruh = (g: THREE.Group, sisi: 'L' | 'R', rx: number, rz: number) => { p.char.root.worldToLocal(p.char.telapak(sisi, this.v)); g.position.copy(this.v); g.rotation.set(rx, 0, rz); };
-    p.char.root.updateWorldMatrix(true, false);
-    if (wadah) { taruh(b.kiri, 'L', 0, 0); taruh(b.kanan, 'R', 2.8 + (-0.75 - 2.8) * naik, -0.35); } else { p.char.genggam('R'); taruh(b.kanan, 'R', 0.25 - 0.75 * naik, -0.45 * naik); }
+    const k = p.char, r = k.root, taruh = (g: THREE.Group, sisi: 'L' | 'R') => { r.worldToLocal(k.telapakTangan(sisi, this.v)); g.position.copy(this.v); };
+    // ujung yang digigit sampai di bibir, dan batangnya searah genggaman
+    r.updateMatrixWorld(true); const ujung = Math.max(0.08, ...b.gigit.filter((g) => !wadah && g.visible).map(puncak), wadah ? 0.115 : 0), bibir = r.worldToLocal(k.mulut(this.v)), arah = ARAH.set(wadah ? 0.22 : 0.3, 0.62, -0.72).normalize(), w = naik * masuk;
+    if (w > 0) k.raih('R', r.localToWorld(bibir.addScaledVector(arah, -ujung * 0.94)), w, ke(r, arah));
+    if (wadah) {
+      k.genggam('L', 0.5); k.genggam('R', 0.9); taruh(b.kiri, 'L'); taruh(b.kanan, 'R'); b.kanan.rotation.set(2.8 + (-0.86 - 2.8) * w, 0, -0.35 + 0.13 * w);
+    } else {
+      k.genggam('R', 0.95); taruh(b.kanan, 'R'); arahTangan(k, 'R', Q1).premultiply(Q2.copy(r.getWorldQuaternion(Q2)).invert()); // di depan dada batangnya sedikit ditegakkan, di mulut mengarah ke bibir
+      const g = GAGANG.set(0, 1, 0).applyQuaternion(Q1), tuju = TUJU.set(0, 1, 0).lerp(g, 0.35).normalize().lerp(arah, w).normalize(); b.kanan.quaternion.copy(Q2.setFromUnitVectors(g, tuju)).multiply(Q1);
+    }
   }
 }
+
+const ARAH = new THREE.Vector3(), GAGANG = new THREE.Vector3(), TUJU = new THREE.Vector3(), DUNIA = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion();
+const ke = (r: THREE.Object3D, v: THREE.Vector3) => DUNIA.copy(v).applyQuaternion(r.getWorldQuaternion(Q2));
+/** Tinggi ujung atas satu gigitan dari genggamannya. */
+const puncak = (m: THREE.Mesh) => { m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); return m.position.y + m.geometry.boundingBox!.max.y; };
 
 /** Tekstur penjual cukup setengahnya, seperti pedagang di pasar.ts. */
 function kecilkan(v: Villager) {

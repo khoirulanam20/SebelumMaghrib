@@ -85,7 +85,7 @@ export class LayangDunia {
   }
   private mainLayang() {
     const { s, hud } = this.d, a = angin(s.day, s.hour); if (a < CUKUP) return hud.toast(`${kataAngin(a)} ${s.hour < 12 ? 'Coba agak siang.' : 'Besok lagi.'}`, 3.5); if (!s.gelasan) return hud.toast(`Benang gelasannya habis. Di warung ${rupiah(BARANG.gelasan.harga)}.`, 3.5);
-    const lanjut = (l: Layangan) => { const k = this.calon(); if (!k) return this.terbangkan(l, null); const { sebut } = LAWAN[k]; this.datangkan(k, () => hud.ask(sebut, 'Adu, yuk! Yang putus boleh diambil siapa aja.', [{ text: `Adu sama ${sebut}`, run: () => this.d.nanti(() => this.terbangkan(l, k)) }, { text: 'Main sendiri dulu', run: () => { this.lepasLawan(); this.d.nanti(() => this.terbangkan(l, null)); } }])); };
+    const lanjut = (l: Layangan) => { const k = this.calon(); if (!k) return this.terbangkan(l, null); const { sebut } = LAWAN[k]; this.datangkan(k, () => hud.ask(sebut, LAWAN[k].kata[0], [{ text: `Adu sama ${sebut}`, run: () => this.d.nanti(() => this.terbangkan(l, k)) }, { text: 'Main sendiri dulu', run: () => { this.lepasLawan(); this.d.nanti(() => this.terbangkan(l, null)); } }])); };
     if (s.layangan.length === 1) return lanjut(s.layangan[0]); hud.ask('', 'Mau nerbangin yang mana?', s.layangan.map((l, i) => ({ text: `Nomor ${i + 1}, yang ${sebutan(l).toLowerCase()}${l.beli ? ' dari warung' : ''}`, run: () => lanjut(l) })));
   }
   private terbangkan(l: Layangan, k: string | null) {

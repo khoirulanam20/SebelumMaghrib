@@ -152,8 +152,9 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
   // ---------- akhir ----------
   const tampak = (v: boolean) => { main = v; lengan.visible = kaleng.visible = v; for (const m of pecahan) m.visible = false; layarnya.hidden = !v; p.char.root.visible = !v; hud.prompt(null); isi.angkat(null); };
   /** Pembeli terakhir di misi: ceritanya diteruskan cutscene yang sama seperti dulu. */
+  let belanjaan: THREE.Object3D | null = null; // selama cutscene kreseknya dipegang adegannya, sesudah itu dibawa pulang lagi
   const kelebihanMisi = () => {
-    const o = tamu.at(-1)!; hud.gumam(null); antrean.length = 0; bicara = null; tampak(false); o.bawa?.removeFromParent(); terbang.length = 0; Object.assign(o.o, { patuh: false, dipegang: false, ke: undefined, laju: undefined }); o.o.c.usaiEkspresi(); lunas(o); o.o.ke = undefined; tamu.length = 0; p.kendali = null;
+    const o = tamu.at(-1)!; hud.gumam(null); antrean.length = 0; bicara = null; tampak(false); belanjaan = o.bawa; belanjaan?.removeFromParent(); terbang.length = 0; Object.assign(o.o, { patuh: false, dipegang: false, ke: undefined, laju: undefined }); o.o.c.usaiEkspresi(); lunas(o); o.o.ke = undefined; tamu.length = 0; p.kendali = null;
     d.lakon(kelebihan(ANTRE[2]), (j) => {
       if (j === 'simpan') { tindakan(s, 'simpanUang'); geser(s, -2); s.money += 500; } else { tindakan(s, 'kembalikanUang'); geser(s, 2); }
       usai(j === 'simpan' ? 'simpan' : 'kembalikan');
@@ -165,6 +166,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
     d.titip({ update: () => { if (d.orang(kunci) !== o || (!d.terlihat(o) && !(asli && d.terlihat(asli)))) return false; if (asli) asli.c.root.visible = false; susuri(o, sisaRute); if (bawa) { o.c.telapakTangan('L', bawa.position).y -= 0.24; bawa.rotation.y = o.c.root.rotation.y; } return true; }, buang: usaiJalan });
   };
   let berhenti = false; // Farel sendiri yang minta sudah
+  const sudahan = () => { for (const o of tamu) if (o.tahap !== 'pergi') { bilang(o, 'Ya sudah, besok saja.', false); pulang(o); } berhenti = true; ke = jadwal.length; };
   const selesai = () => {
     tamat = 0.01; hud.prompt(null); if (tangan) kembalikan();
     const h = selesaiJaga(s, catat), cepat = catat.dilayani < catat.dijadwalkan; kata('Mbah', !catat.dilayani ? 'Ya sudah, main sana. Besok lagi, ya.' : h.bonus ? 'Wah, beres semua! Ini upahmu, sama permen buat di jalan.' : cepat && h.upah ? `${berhenti ? 'Sudah capek?' : 'Ada yang nggak sabar, ya?'} Ini, upah buat yang tadi.` : catat.rugi ? `Uangnya selisih ${rupiah(catat.rugi)}, Le. Lain kali dihitung pelan-pelan.` : 'Makasih, ya, Le. Ini upahmu.', mMbah, true);
@@ -187,7 +189,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
     if (!uang && !hitung) {
       if (kresek) { const akhir = kresek.isi.at(-1); tujuan(V.kresek, 0.17, tangan ? `Masukkan ${kecil(tangan.n)}` : akhir ? `Keluarkan ${kecil(akhir.n)}` : null, tangan ? keKresek : dariKresek, { catatan: tangan || akhir ? '' : 'Ambil barangnya dulu' }); } else tujuan(V.gantung, 0.2, bayarnya ? null : 'Ambil kresek', bukaKresek);
       for (const q of BARANGNYA) { isi.titik(q.n, q.di); const ini = tangan?.n === q.n, rp = `${rupiah(BARANG[q.n].harga)}`; if (tangan && !ini) continue; const ada = sisa(q.n) > 0; tujuan(q.di, q.n === 'jagung' || q.n === 'telur' ? 0.17 : 0.14, ini ? (tangan!.rusak ? `Buang ${kecil(q.n)}` : `Kembalikan ${kecil(q.n)}`) : ada ? `Ambil ${kecil(q.n)}` : null, ini ? kembalikan : () => ambil(q.n), { catatan: ada || ini ? rp : 'Habis', barang: ini ? undefined : q.n }); }
-      if (mbah && !kresek && !tangan && !bayarnya) { const di = mbah.c.kepala(new THREE.Vector3()); di.y -= 0.12; tujuan(di, 0.26, 'Sudah dulu, Mbah', () => { for (const o of tamu) if (o.tahap !== 'pergi') { bilang(o, 'Ya sudah, besok saja.', false); pulang(o); } berhenti = true; ke = jadwal.length; }); }
+      if (mbah && !kresek && !tangan && !bayarnya) { const di = mbah.c.kepala(new THREE.Vector3()); di.y -= 0.12; tujuan(di, 0.26, 'Sudah dulu, Mbah', sudahan); }
     }
     let best = 1, hasil: Sasaran | null = null; for (const q of semua) { B.copy(q.di).sub(mata); const l = B.length(), a = B.divideScalar(l).angleTo(arah) / Math.max(0.075, q.r / l); if (a < best) { best = a; hasil = q; } } return hasil;
   };
@@ -200,7 +202,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
   hud.toast(layar.sentuh ? 'Geser layar untuk melihat ke rak di belakangmu' : `Lihat sekeliling dengan mouse. ${tulisanTombol('interaksi')} atau klik untuk mengambil`, 6);
 
   return {
-    bebas: false, terus: true, get fov() { return main ? 58 : undefined; },
+    bebas: false, terus: true, get berhenti() { return misi ? undefined : tamat || berhenti || lagiUang() ? null : sudahan; }, get fov() { return main ? 58 : undefined; },
     update(dt: number) {
       if (!main) return; t += dt; ucapkan(dt); if (!misi) s.hour = Math.min(17.4, s.hour + (dt * MENIT_PER_DETIK) / 60);
       for (const o of tamu) susuri(o.o, o.rute); if (tamat) { tamat += dt; if (tamat > 1 && !antrean.length && (!bicara || bicara.t < 0.4)) { tamat = -1e9; usai(); } return; }
@@ -240,7 +242,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
     },
     tutup() {
       tampak(false); layarnya.remove(); hud.gumam(null); suaraDialog.henti(); hud.prompt(null); buangUang(lengan); bersihkan(kaleng, ...pecahan); for (const o of terbang) o.m.removeFromParent(); if (kresek) kresek.m.removeFromParent(); if (uang) buangUang(uang.m);
-      for (const n of NAMA_BARANG) isi.diambil[n] = 0; for (const o of tamu) { buangUang(o.uang); antar(o.o, o.kunci, o.tahap === 'pergi' ? o.rute.slice(0, -1) : PULANG.slice(0, 2), o.bawa, o.asli); } const ibu = misi && !tamu.length ? d.orang(NAMA_MISI) : undefined; if (ibu) antar(ibu, NAMA_MISI, PULANG.slice(Math.hypot(ibu.x - SLOT[0].x, ibu.z - SLOT[0].z) < 1.5 ? 0 : 1, 2), null);
+      for (const n of NAMA_BARANG) isi.diambil[n] = 0; for (const o of tamu) { buangUang(o.uang); antar(o.o, o.kunci, o.tahap === 'pergi' ? o.rute.slice(0, -1) : PULANG.slice(0, 2), o.bawa, o.asli); } const ibu = misi && !tamu.length ? d.orang(NAMA_MISI) : undefined; if (ibu && belanjaan) scene.add(belanjaan); if (ibu) antar(ibu, NAMA_MISI, PULANG.slice(Math.hypot(ibu.x - SLOT[0].x, ibu.z - SLOT[0].z) < 1.5 ? 0 : 1, 2), belanjaan);
       if (duduk) { const { x, z, yaw } = LETAK.warung; Object.assign(duduk, { duduk: undefined, ke: undefined, dipegang: false, patuh: false, x, z, yaw }); duduk.c.usaiEkspresi(); }
       p.kendali = null; p.teleport(DEPAN.x, DEPAN.z); p.yaw = W.rot + Math.PI; input.yaw = W.rot + 0.35; input.pitch = 0.3; p.char.root.visible = true; if (!misi) d.luncur();
     },

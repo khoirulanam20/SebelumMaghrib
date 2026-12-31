@@ -198,6 +198,10 @@ export class Menu {
       el('h3', 'hanya-tombol', 'Tombol'), el('h3', 'hanya-sentuh', 'Kontrol'), el('ul', 'hanya-sentuh', ...['Geser jempol kiri untuk jalan. Dorong sampai tepi untuk lari.', 'Geser sisi kanan layar untuk memutar kamera.', 'Tombol A untuk yang tertulis di sampingnya, tombol B untuk lompat.', 'Ketuk layar untuk lanjut, tahan untuk melewati dialog atau adegan.', 'Ketuk peta kecil untuk membukanya, dan ketuk tugas untuk membuka Buku Tulis.'].map((t) => el('li', '', t))), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
   }
   private kredit(balik: () => void) {
-    this.tampil(this.halaman('Kredit', balik, el('p', '', 'Sebelum Magrib, prototipe kampung.'), el('p', '', 'Dibuat dengan Three.js. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.'), el('p', '', 'Efek suara dibuat dengan ElevenLabs. Rekaman adzan oleh 3bagbrew di Freesound, lisensi CC0.')), balik);
+    this.tampil(this.halaman('Kredit', balik, el('p', '', 'Sebelum Magrib. Cerita liburan Farel di kampung Mbah, awal tahun 2000-an.'),
+      el('p', '', 'Desa, tokoh, dan nama di game ini rekaan. Kalau ada yang sama, itu kebetulan.'),
+      el('h3', '', 'Suara'), el('p', '', 'Suara tokoh, efek suara, dan suara alam dibuat dengan ElevenLabs. Rekaman azan: "Call to Prayer" oleh 3bagbrew di Freesound, lisensi CC0.'),
+      el('h3', '', 'Alat'), el('p', '', 'Three.js, lisensi MIT. Model 3D dibuat dengan Blender. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.'),
+      el('h3', '', 'Terima kasih'), el('p', '', 'Untuk semua anak yang pernah dipanggil pulang sebelum magrib.')), balik);
   }
 }

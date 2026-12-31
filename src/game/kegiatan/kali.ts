@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { wrap } from '../../actors/player';
 import type { Mood } from '../../actors/wardrobe';
 import { mainkan, sfx } from '../../core/audio';
-import { layar, tulisanTombol as T } from '../../core/setelan';
 import { DERMAGA, PLACES, walkHeight, type P2 } from '../../world/layout';
 import { JAM } from '../hari';
 import { turunDuduk } from '../mainan';
@@ -44,7 +43,7 @@ export const pancing: Buat = (d, usai) => {
   let maju = 0, tegang = 0, melawan = false, ganti = 0, naik = 0, samping = 0, henti = 0;
   const pindah = (f: Fase, lama = 9) => { fase = f; t = 0; sampai = lama; }, rasa = (m: Mood, lama = 1.6) => { mood = m; moodT = lama; }, diAir = () => DI_AIR.includes(fase);
   const dekatRizky = () => { const r = d.orang('Rizky'); return !!r && !r.pergi && Math.hypot(r.x - S.x, r.z - S.z) < 5; };
-  let ditunjuk = false; const petunjuk = (ya: boolean) => { if (ya === ditunjuk) return; ditunjuk = ya; h.ajar(ya ? [layar.sentuh ? ['Jempol kiri', 'berhenti mancing'] : [`${T('maju')} ${T('kiri')} ${T('mundur')} ${T('kanan')}`, 'berhenti mancing']] : null); };
+
   /** Farel berjalan sendiri ke titik itu, lalu `lalu`. */
   const jalan = (di: P2, lalu: () => void) => { let k = 0; p.kendali = (dt) => {
     const dx = di.x - p.pos.x, dz = di.z - p.pos.z, l = Math.hypot(dx, dz), v = Math.min(1.7, 0.5 + l * 4); k += dt; if (l < 0.06 || k > 5) { p.kendali = null; p.pos.set(di.x, walkHeight(di.x, di.z), di.z); p.speed = 0; p.pose = 'diam'; p.sync(0); return lalu(); }
@@ -57,7 +56,7 @@ export const pancing: Buat = (d, usai) => {
     p.pos.set(S.x, DERMAGA.h + g.pinggul.y - 0.43, S.z); c.root.position.set(S.x, DERMAGA.h, S.z); c.root.rotation.set(0, p.yaw, 0); c.update(dt, 'duduk', 0);
   }; };
   const berdiri = () => { p.kendali = null; p.terpaku = false; p.char.dudukan = null; p.pos.set(S.x, DERMAGA.h, S.z); p.pose = 'diam'; };
-  const pulang = () => { petunjuk(false); h.prompt(null); h.ukur(null); alat.tampak(true, false); alat.lengkung(0); d.temanMancing.tengok = false; pindah('bangun', 0.95); duduki(0); };
+  const pulang = () => { h.prompt(null); h.ukur(null); alat.tampak(true, false); alat.lengkung(0); d.temanMancing.tengok = false; pindah('bangun', 0.95); duduki(0); };
   const pasang = () => { alat.tampak(true, false); alat.lengkung(0); h.ukur(null); pindah('umpan', 1.9); };
   /** Hasil lemparan ditentukan saat pelampungnya menyentuh air. Yang belum pernah berhasil di misi, atau sudah sial dua kali, pasti disambar. */
   const undi = () => {
@@ -78,7 +77,7 @@ export const pancing: Buat = (d, usai) => {
     k.lengan('R', mau ? -0.6 : -0.35, 0.05, mau ? -0.9 : -1.3, 0.1); k.genggam('R'); k.telapakTangan('R', alat.joran.position); alat.joran.rotation.set(mau ? 0.75 : 0.16, p.yaw, 0, 'YXZ');
   };
   return {
-    bebas: false,
+    bebas: false, get berhenti() { return misi ? undefined : diAir() && !simpan ? pulang : null; },
     update(dt) {
       if (!misi) d.s.hour += (dt * MENIT_PER_DETIK) / 60; if ((moodT -= dt) < 0) mood = 'biasa';
       if (simpan) return simpan.update(dt);
@@ -87,7 +86,7 @@ export const pancing: Buat = (d, usai) => {
         h.prompt(null); if (fase === 'ambil' || fase === 'taruh') { p.terpaku = true; p.yaw += wrap(Math.atan2(RAK.x - p.pos.x, RAK.z - p.pos.z) - p.yaw) * Math.min(1, dt * 10); }
         if (fase === 'ambil') { if (t > 0.5 && !pegang) { pegang = true; if (rak) rak.visible = false; mainkan('klik', { vol: 0.35 }); } if (t > sampai) { pindah('keTepi'); jalan(S, () => { pindah('duduk', 1); duduki(1); }); } }
         else if (fase === 'duduk' && t > sampai) pasang();
-        else if (fase === 'umpan' && t > sampai) { tahan = 0; pindah('bidik'); if (!misi) petunjuk(true); }
+        else if (fase === 'umpan' && t > sampai) { tahan = 0; pindah('bidik'); }
         else if (fase === 'bangun' && t > sampai) { berdiri(); pindah('pulang'); jalan(DERMAGA.ambil, () => pindah('taruh', 0.75)); }
         else if (fase === 'taruh') { if (t > 0.45 && pegang) { pegang = false; if (rak) rak.visible = true; mainkan('klik', { vol: 0.35 }); } if (t > sampai) usai(); }
         return;
@@ -127,7 +126,7 @@ export const pancing: Buat = (d, usai) => {
       if (fase === 'bekas') { if (t - dt < 0.9 && t >= 0.9) { rasa('malu', 1.8); h.toast(bekas!.kata, 2.4); } if (t > sampai) { bersihkan(bekas!.m); bekas = null; d.temanMancing.tengok = false; pasang(); } return; }
       if (t <= sampai) return;
       if (misi) { if (muat(d.s, 'ikan')) d.s.ikan += ukuranIkan(besar); sfx.coin(); return usai(); } // ikan pertama: sisanya cutscene
-      petunjuk(false); ikan.visible = false; alat.taruh(S.x - 0.35, S.z + 0.5); // jorannya diletakkan, ikannya diambil dengan tangan
+      ikan.visible = false; alat.taruh(S.x - 0.35, S.z + 0.5); // jorannya diletakkan, ikannya diambil dengan tangan
       simpan = tangkap(d, () => { // satu lagi, selama plastiknya masih muat
         simpan!.tutup(); simpan = null; d.temanMancing.tengok = false; if (muat(d.s, 'ikan')) return pasang();
         h.toast('Tasnya penuh. Ikannya bisa dijual di los ikan pasar.', 3.4); pulang();
@@ -148,7 +147,7 @@ export const pancing: Buat = (d, usai) => {
       c.position.lerp(V.set(S.x - (duduk ? 2.35 : 3.1), DERMAGA.h + (duduk ? 1.7 : 2), S.z - (duduk ? 2 : 2.5)), k); lihat.lerp(V.set((duduk ? S.x : A.x) + x, DERMAGA.h + (duduk ? 0.35 : 0.5), S.z + (duduk ? 0.6 : 0.25)), k); return true;
     },
     tutup() {
-      simpan?.tutup(); petunjuk(false); h.prompt(null); h.ukur(null); d.temanMancing.tengok = false; if (rak) rak.visible = true; if (punya) serah.dipakai = false; if (u > 0) berdiri(); else p.kendali = null; p.char.usaiEkspresi(); alat.buang(); bersihkan(ikan); if (bekas) bersihkan(bekas.m);
+      simpan?.tutup(); h.prompt(null); h.ukur(null); d.temanMancing.tengok = false; if (rak) rak.visible = true; if (punya) serah.dipakai = false; if (u > 0) berdiri(); else p.kendali = null; p.char.usaiEkspresi(); alat.buang(); bersihkan(ikan); if (bekas) bersihkan(bekas.m);
       if (misi) { p.teleport(A.x, A.z); p.yaw = HADAP_KALI; } else { p.sync(0); d.input.yaw = Math.atan2(-2.1, -2.5); d.luncur(); }
     },
   };

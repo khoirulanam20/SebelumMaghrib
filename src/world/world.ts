@@ -10,7 +10,7 @@ import { kampung } from './gang';
 import { deretTiang, listrik } from './listrik';
 import { aspal } from './aspal';
 import { gerobakJajan } from './gerobak';
-import { BAHU, airSelokan, balok, jalan, pita, simpang } from './jalan';
+import { BAHU, airSelokan, balok, jalan, pijakTepi, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
 import { pasar, tanahPasar } from './pasar';
 import { Gedung, batang, gapura, pusat } from './pusat';
@@ -365,7 +365,7 @@ export function buildWorld(scene: THREE.Scene) {
   for (const [x, z] of [[118, -30], [150, 40], [36, 50]]) { b.cyl(0.06, 0.06, 2, x, -0.3, z, 0x8a5a35, 5); b.box(1.5, 0.1, 0.1, x, 1.2, z, 0x8a5a35); b.box(0.7, 0.8, 0.25, x, 0.7, z, 0xe8534f); b.blob(0.24, x, 1.75, z, 0xf0d9a4); b.cyl(0.5, 0.02, 0.35, x, 1.85, z, 0xd9b45c, 9); }
 
   gerobakJajan(b); const luar = duniaLuar(b, scene, { ...tanah, air: water, airSawah: pw });
-  b.finish(scene);
+  pijakTepi(); b.finish(scene);
 
   return {
     update(dt: number, eye: THREE.Vector3) {

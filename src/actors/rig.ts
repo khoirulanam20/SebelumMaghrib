@@ -97,6 +97,9 @@ export class Rig {
   jatuhT = 0;
   /** Panjang paha, betis, dan tinggi mata kaki. Diukur sekali dari modelnya. */
   protected ruas: [number, number, number] | null = null;
+  /** Tinggi mata kaki di atas telapak saat berdiri (m). */
+  tulangKaki(n: 'L' | 'R') { return this.j['kaki' + n]?.bone; }
+  get mata() { return (this.ruas?.[2] ?? 0.08) * this.root.scale.x; }
   constructor() { this.root.add(this.body); }
   /** Kenali tulang tokoh. Bahu dan jari disimpan terpisah dari `j`, supaya pose lama tidak perlu mengenalnya. Panggil sekali, selagi tokohnya masih berdiri seperti di file. */
   protected kenali(bones: Iterable<THREE.Object3D>) {

@@ -9,13 +9,15 @@ import type { Input } from '../core/input';
 import type { Hud } from '../ui/hud';
 import { resolveCircle } from '../world/collision';
 import type { AcaraGudang } from '../world/gudang';
+import { bentukKresek, gembung } from '../world/isiWarung';
 import type { AcaraTejo } from './rumahTejo';
 import { walkHeight, type P2 } from '../world/layout';
 import type { Orang } from './kegiatan/jenis';
-import { DAGANGAN, LEHER_GARAM, garam, gimbot, helaiBulu, petasan, sandal } from './kegiatan/benda';
+import { DAGANGAN, garam, gimbot, helaiBulu, petasan, sandal } from './kegiatan/benda';
 import { BENDA_UTANG } from './kegiatan/bendaUtang';
 import { BENDA_SAMPINGAN } from './bendaSampingan';
 import type { AcaraSampingan } from './temuan';
+import { pegangBenda, putarHalus } from '../actors/pegangBenda';
 import { tangkapan, kantongBerisi } from './kegiatan/tangkap';
 import { Pemeran, bacaan, type P3, type Titik } from './pemeran';
 
@@ -35,7 +37,7 @@ export interface Isyarat {
   /** Tangan menuju titik ini, dihitung dari detik sejak isyaratnya. null = ditarik lagi. */ raih?: ((t: number) => P3) | null; raihKiri?: ((t: number) => P3) | null; /** Matanya terpejam. */ merem?: boolean;
   /** Tangan menyentuh orang ini: dua tangan di pipi, atau tangan kanan mengusap kepala. null = ditarik lagi. */ sentuh?: { siapa: string; di: 'pipi' | 'kepala' } | null; /** Terlihat atau tidak. */ tampak?: boolean;
 }
-const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi, ...BENDA_UTANG, ...BENDA_SAMPINGAN };
+const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi, /** Kresek belanjaan yang berisi gula. */ kresekGula: () => { const m = bentukKresek(), g = gembung(1), isi = DAGANGAN.gula(); m.scale.set(g.xz, g.y, g.xz); isi.position.y = 0.075; m.add(isi); return m; }, ...BENDA_UTANG, ...BENDA_SAMPINGAN };
 export type Bawaan = keyof typeof BARANG;
 interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** Tempatnya sebelum berpindah tangan. */ dari: THREE.Vector3 | null; t: number }
 /** Lama barang berpindah tangan dan masuk saku (detik). */
@@ -84,7 +86,7 @@ export class Benda {
   buang() { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); }
 }
 
-const ATAS = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), GX = new THREE.Vector3(), GY = new THREE.Vector3(), GZ = new THREE.Vector3(), BUKU_Q = new THREE.Quaternion();
+const ATAS = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), GX = new THREE.Vector3(), GY = new THREE.Vector3(), GZ = new THREE.Vector3(), BUKU_Q = new THREE.Quaternion(), BUKU_K = new THREE.Quaternion(), BUKU_E = new THREE.Euler(), BALIK = new THREE.Quaternion(0, 1, 0, 0);
 
 interface Alat { scene: THREE.Scene; camera: THREE.PerspectiveCamera; hud: Hud; input: Input; farel: Player; orang(n: string): Orang | undefined; tamu(n: string, look: Look, di: P2, yaw: number): Orang; /** `langsung` = adegannya dilewati. */ acara(n: Acara, langsung: boolean): void }
 
@@ -226,20 +228,19 @@ export class Sutradara {
     for (const q of this.bawaan.values()) {
       const { m: b, apa, n, sisi } = q, r = this.main.get(n)!.rig, y = r.root.rotation.y; q.t += dt; b.visible = r.root.visible; // orangnya belum terlihat, misalnya masih di dalam angkot
       if (apa === 'gimbot') { r.genggam('L', 0.6); r.genggam('R', 0.6); continue; } // letaknya sudah diatur sebelum tangannya
-      r.telapakTangan(sisi, b.position); r.genggam(sisi, apa === 'petasan' || apa === 'kerupuk' || apa === 'obatNyamuk' || apa === 'teh' || apa === 'tepung' ? 0.5 : 1); b.rotation.set(0.25, y, 0.15);
-      if (apa === 'bukuUtang' || apa === 'bukuTerbuka') this.pegangBuku(r, sisi, b);
+      if (apa === 'bukuUtang' || apa === 'bukuTerbuka') { r.telapakTangan(sisi, b.position); r.genggam(sisi, 0.85); this.pegangBuku(r, sisi, b, dt); }
+      else pegangBenda(b, r, sisi, apa, this.umur + sisi.charCodeAt(0), dt);
       if (apa === 'bulu') b.position.y += 0.035;
-      // lehernya digenggam, bungkusnya menggantung dan berayun sedikit
-      if (apa === 'garam' || apa === 'gula') { b.rotation.set(Math.sin(this.umur * 2.3) * 0.07, y, Math.sin(this.umur * 1.7) * 0.09); b.position.sub(W.set(0, LEHER_GARAM, 0).applyQuaternion(b.quaternion)); }
       if (apa === 'ikan') { const g = Math.sin(this.umur * 19) * 0.14; b.position.add(W.set(0.01, -0.03, 0.035).applyAxisAngle(ATAS, y)); b.rotation.set(-1.35 + g, y + 0.6, g, 'YXZ'); }
-      if (apa === 'kantongIkan') b.rotation.set(Math.sin(this.umur * 3.1) * 0.07, y, Math.sin(this.umur * 2.3) * 0.08, 'YXZ');
       if (q.dari && q.t < PINDAH) b.position.lerp(q.dari, 1 - halus(q.t / PINDAH));
     }
   }
   /** Buku digenggam di tepi bawahnya. Di depan badan ia berdiri menghadap ke depan; selama lengannya menggantung ia rata dengan paha dan menjulur ke depan, jadi tidak menembus lengannya. */
-  private pegangBuku(r: Rig, sisi: 'L' | 'R', b: THREE.Object3D) {
-    const maju = r.arahGenggam(sisi, V), lengan = r.arahLengan(sisi, W), w = halus((-lengan.y - 0.35) / 0.4); if (w <= 0) return;
-    const tebal = GX.crossVectors(maju, lengan).normalize(), atas = GY.copy(maju).addScaledVector(lengan, 0.25).normalize(), x = GZ.crossVectors(atas, tebal).normalize(); M4.makeBasis(x, atas, tebal); b.quaternion.slerp(BUKU_Q.setFromRotationMatrix(M4), w);
+  private pegangBuku(r: Rig, sisi: 'L' | 'R', b: THREE.Object3D, dt: number) {
+    const maju = r.arahGenggam(sisi, V), lengan = r.arahLengan(sisi, W), w = halus((-lengan.y - 0.35) / 0.4); BUKU_K.setFromEuler(BUKU_E.set(0.25, r.root.rotation.y, 0.15));
+    const tebal = GX.crossVectors(maju, lengan).normalize(), atas = GY.copy(maju).addScaledVector(lengan, 0.25).normalize(), x = GZ.crossVectors(atas, tebal).normalize(); M4.makeBasis(x, atas, tebal); BUKU_Q.setFromRotationMatrix(M4);
+    // sampulnya memilih sisi yang paling dekat, jadi tidak pernah berbalik
+    if (Math.abs(BUKU_Q.dot(BUKU_K)) < Math.SQRT1_2) BUKU_Q.multiply(BALIK); putarHalus(b, r, sisi, BUKU_K.slerp(BUKU_Q, w), dt);
   }
   private titik = (q: Titik, ke: THREE.Vector3) => (typeof q !== 'string' ? ke.set(...q) : q === 'sandal' ? ke.copy(this.benda!.pos) : this.main.get(q)?.rig.kepala(ke) ?? ke);
 

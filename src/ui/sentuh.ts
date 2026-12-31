@@ -24,7 +24,7 @@ interface Jari { peran: 'jalan' | 'kamera' | 'ketuk' | 'tombol'; x: number; y: n
 
 export class Sentuh {
   private akar = el('div'); private alas = el('div', 'alas', el('i')); private putarHP = el('div', '', el('i'), el('p', '', 'Putar HP-mu ke samping'));
-  private aksi: HTMLButtonElement; private lompat: HTMLButtonElement; private mainan: HTMLButtonElement;
+  private aksi: HTMLButtonElement; private lompat: HTMLButtonElement; private mainan: HTMLButtonElement; private henti: HTMLButtonElement;
   /** Tiap jari dicatat sendiri, jadi jalan, memutar kamera, dan menekan tombol bisa bersamaan. */
   private jari = new Map<number, Jari>(); private keadaan: Keadaan = 'mati'; private sejak = 0; private lari = false; private tegak = false;
 
@@ -35,6 +35,7 @@ export class Sentuh {
     tombol('buku', 'buku-tugas', 'Buku Tulis'); tombol('peta', 'peta-kecil', 'Buka peta'); tombol('jeda', 'jeda', 'Jeda'); tombol('tas', 'tas-kecil', 'Buka tas');
     this.mainan = tombol('mainan', 'mainan-kecil', 'Roda Mainan'); this.bawa('kosong');
     this.lompat = tombol('lompat', 'lompat', 'Lompat', 'Lompat'); this.aksi = tombol('interaksi', 'aksi', '', ' ');
+    this.henti = tombol('berhenti', 'berhenti', 'Berhenti main', 'Tahan: berhenti main'); this.henti.hidden = true;
     document.getElementById('hud')!.before(this.akar); document.body.append(this.putarHP); // di bawah HUD, supaya pilihan dialog tetap bisa diketuk
 
     const milikku = (e: Event) => e.target instanceof Node && (this.akar.contains(e.target) || (e.target as Element).id === 'game');
@@ -86,6 +87,7 @@ export class Sentuh {
     const j = kini === 'main' ? this.ada('jalan') : null; input.memutar = kini === 'main' && !!this.ada('kamera');
     this.alas.hidden = !j; if (j) this.dorong(j); else input.tongkat = { x: 0, y: 0, lari: false };
     this.aksi.hidden = kini !== 'main' || !hud.tawaran; if (hud.tawaran && this.aksi.textContent !== hud.tawaran) { this.aksi.firstElementChild!.textContent = hud.tawaran; this.aksi.setAttribute('aria-label', hud.tawaran); }
+    this.henti.hidden = !hud.bisaBerhenti;
     this.lompat.hidden = kini !== 'main' || !(bisaLompat || bel); const tulisan = bel ? 'Bel' : 'Lompat'; if (this.lompat.textContent !== tulisan) { this.lompat.firstElementChild!.textContent = tulisan; this.lompat.setAttribute('aria-label', tulisan); } // di atas sepeda tombolnya jadi bel
     if (kini === 'dialog') {
       const q = this.ada('ketuk'); if (q) q.lama += dt; const isi = q && hud.berkalimat ? Math.max(0, q.lama - KETUK) / (TAHAN - KETUK) : 0; hud.lewati(Math.min(1, isi));

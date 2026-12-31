@@ -5,7 +5,7 @@ import { PLACES, walkHeight, type P2 } from '../../world/layout';
 import { MISI } from '../misi';
 import { Pemeran, type Titik } from '../pemeran';
 import { memutari, tepi } from '../rute';
-import { ANAK, BICARA, DEKAT, HENTI, IBU, Keliling, PERGI, SABAR, SAMPING, anakJauh, sepi } from '../sepiAturan';
+import { ANAK, BICARA, DEKAT, HENTI, IBU, Keliling, PERGI, SABAR, SAMPING, SEPI, anakJauh, sepi } from '../sepiAturan';
 import { bolehNaik } from '../spekSepeda';
 import { bersihkan, rakit } from './benda';
 import type { Buat, Orang } from './jenis';
@@ -25,7 +25,7 @@ export const cariSepi: Buat = (d, usai) => {
   for (const n of punya) Object.assign(n, { patuh: true, dipegang: true, ke: undefined, mundur: false }); void suaraDialog.siap([RAMAI]);
   const bola = rakit([[new THREE.IcosahedronGeometry(JARI, 2), 0xe8743a], [new THREE.TorusGeometry(JARI * 0.985, 0.008, 5, 24), 0xf6ead0]]), arahBola = new THREE.Vector3(); d.scene.add(bola);
   /** `macet` = lama berjalan ke satu tempat, `ucap` = sisa kalimat atau gerakannya, `ajak` = lama ia mengajak ke samping balai (-1 = belum). */
-  const tutup = SAMPAI(); let umur = 0, macet = 0, ucap = 0, ajak = -1, jauh = false, sunyi = false, tamat = false, tombol: { label: string; redup?: boolean } | null = null;
+  const tutup = SAMPAI(); let umur = 0, macet = 0, ucap = 0, ajak = -1, jauh = false, sunyi = false, siapLalu = false, tamat = false, tombol: { label: string; redup?: boolean } | null = null;
 
   /** Berjalan ke `q` memutari pohon, tiang, dan bangunan. */
   const ke = (n: Berjalan, q: P2, laju = LAJU, lari = false) => {
@@ -52,10 +52,10 @@ export const cariSepi: Buat = (d, usai) => {
       }
       if (sampai) { macet = 0; rt.ke = undefined; }
       if (ajak >= 0) {
-        ajak += dt; tombol = null; if (sampai) { rt.yaw = tuju.yaw; m.lihat = 'Farel'; }
+        ajak += dt; tombol = null; hud.keadaan('Ikut Pak RT ke samping balai', true); if (sampai) { rt.yaw = tuju.yaw; m.lihat = 'Farel'; }
         if ((sampai && l < 4.5) || ajak > 30) selesai(); return;
       }
-      const jalan = K.jalan, dekat = l < DEKAT; if (K.langkah(dt, sampai, dekat)) { berangkat(); hud.toast(`Pak RT pindah ke ${K.henti.nama}`, 2.6); }
+      const jalan = K.jalan, dekat = l < DEKAT; if (K.langkah(dt, sampai, dekat)) berangkat();
       if (jalan && !K.jalan && ibu && K.h === 1) ke(ibu, IBU.temu, 1.25);
       if (!K.jalan) {
         if (ucap <= 0) rt.yaw = K.henti.di.yaw; m.lihat = l < 5 ? 'Farel' : null;
@@ -68,12 +68,16 @@ export const cariSepi: Buat = (d, usai) => {
       const j = anakJauh(K.h, !K.jalan, K.t); if (j !== jauh) { jauh = j; if (j) sfx.operBola(); anak.forEach((n, i) => n && ke(n, (j ? ANAK.jauh : ANAK.dekat)[i], j ? 3.4 + i * 0.3 : 2.6, true)); }
       anak.forEach((n, i) => { if (n && !n.ke) { n.yaw = (jauh ? ANAK.jauh : ANAK.dekat)[i].yaw; klip(n, Math.floor(umur / 1.6) % 2 === i ? 'tiruTendang' : null); } });
       // ---------- tombol ----------
-      const boleh = !K.jalan && l < BICARA && ucap <= 0; sunyi = sepi(rt, ramai()); tombol = null;
+      const boleh = !K.jalan && l < BICARA && ucap <= 0, tadi = sunyi; sunyi = sepi(rt, ramai()); tombol = null;
+      // selalu tertulis: ia ke mana, masih ramai atau tidak, dan kapan saatnya
+      const siap = sunyi && !K.jalan; let banyak = 0; if (!siap) for (const n of ramai()) if (jarak(n, rt) < SEPI) banyak++;
+      hud.keadaan(K.jalan ? `Pak RT jalan ke ${K.henti.nama}` : !sunyi ? `Masih ramai, ${banyak} orang di dekat Pak RT` : l < BICARA ? 'Sepi! Tagih sekarang' : 'Sepi! Dekati Pak RT', siap);
+      if (siap && !(tadi && siapLalu)) sfx.coin(); siapLalu = siap;
       if (boleh) {
         tombol = { label: TAGIH, redup: !sunyi };
         if (input.hit('interaksi')) {
           tombol = null; rt.yaw = Math.atan2(f.x - rt.x, f.z - rt.z);
-          if (sunyi) { if (K.h === SAMPING) return selesai(); ajak = 0; macet = 0; m.lihat = 'Farel'; m.main('telunjuk'); ucap = 1.3; hud.toast('Ikut Pak RT ke samping balai', 3); }
+          if (sunyi) { if (K.h === SAMPING) return selesai(); ajak = 0; macet = 0; m.lihat = 'Farel'; m.main('telunjuk'); ucap = 1.3; }
           else { ucap = 2.6; m.main('kecut'); m.mood = 'malu'; hud.gumam('Pak RT', RAMAI, 3.2); K.berangkat(); }
         }
       } else if (!p.aksi) { // sepedanya tetap bisa dinaiki dan dituruni
@@ -89,7 +93,7 @@ export const cariSepi: Buat = (d, usai) => {
       if (umur <= dt) y.set(x, 0, z); const k = 1 - Math.exp(-dt * 1.6), gx = (x - y.x) * k, gz = (z - y.z) * k, g = Math.hypot(gx, gz); y.set(y.x + gx, walkHeight(y.x, y.z) + JARI, y.z + gz); if (g > 1e-4) bola.rotateOnWorldAxis(arahBola.set(gz / g, 0, -gx / g), g / JARI);
     },
     tutup() {
-      hud.prompt(null); bersihkan(bola); for (const [n, q] of badan) { q.rig.usaiEkspresi(); Object.assign(n, { patuh: false, dipegang: false, ke: undefined, laju: undefined, lari: false, lewat: undefined }); }
+      hud.keadaan(null); hud.prompt(null); bersihkan(bola); for (const [n, q] of badan) { q.rig.usaiEkspresi(); Object.assign(n, { patuh: false, dipegang: false, ke: undefined, laju: undefined, lari: false, lewat: undefined }); }
     },
   };
 };

@@ -18,6 +18,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9bd6ef; fon
 kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--paper); border-radius: 7px; padding: 1px 10px; margin-right: 8px; }
 #toast { position: absolute; top: 19%; left: 50%; transform: translateX(-50%); font-size: calc(26px * var(--teks, 1)); font-weight: 800; color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-align: center; width: 90%; transition: opacity .25s; opacity: 0; }
 #toast.on { opacity: 1; }
+#keadaan { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 5px 14px; border-radius: 999px; background: #1b1430b0; color: #fff; font-weight: 700; font-size: calc(17px * var(--teks, 1)); white-space: nowrap; opacity: 0; transition: opacity .25s, background .25s; } #keadaan.on { opacity: 1; } #keadaan i { width: 11px; height: 11px; border-radius: 50%; background: #ff8d7d; } #keadaan.bagus { background: #2c8a43e6; } #keadaan.bagus i { background: #fff; animation: denyut-siap .8s ease-in-out infinite alternate; } @keyframes denyut-siap { to { transform: scale(1.5); } } @media (prefers-reduced-motion: reduce) { #keadaan i { animation: none !important; } }
 #dialog { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); width: min(600px, 92vw); padding: 20px 24px 14px; font-size: calc(20px * var(--teks, 1)); pointer-events: auto; }
 #dialog .who { position: absolute; top: -20px; left: 20px; background: var(--blue); color: #fff; font-weight: 800; padding: 2px 16px; border: 3px solid var(--ink); border-radius: 10px; }
 #dialog .next { text-align: right; font-size: calc(14px * var(--teks, 1)); margin-top: 8px; }
@@ -124,10 +125,12 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 .bar-adegan { position: absolute; left: 0; right: 0; height: 11vh; background: #000; transition: transform .5s; }
 #bar-atas { top: 0; transform: translateY(-101%); } #bar-bawah { bottom: 0; transform: translateY(101%); }
 #hud.adegan .bar-adegan { transform: none; }
-#hud.adegan :is(#quest, #status, #map, #badan, #toast, #kabar, #tersimpan, #prompt, #ajar, #honor) { visibility: hidden; }
+#hud.adegan :is(#quest, #status, #map, #badan, #toast, #keadaan, #kabar, #tersimpan, #prompt, #ajar, #honor) { visibility: hidden; }
 #hud.adegan #dialog { bottom: calc(11vh + 16px); }
 #lewati { position: absolute; right: 24px; bottom: 3.2vh; display: none; align-items: center; gap: 10px; color: #fff; font-size: calc(15px * var(--teks, 1)); }
 #hud.adegan #lewati { display: flex; } #lewati kbd { background: #fff; color: #000; margin: 0 6px 0 2px; }
+#berhenti { position: absolute; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: calc(15px * var(--teks, 1)); text-shadow: 0 1px 4px #000c; opacity: 0; transition: opacity .25s; } #berhenti.on { opacity: .9; } #berhenti kbd { background: #fff; color: #000; margin: 0; } #hud:is(.adegan, .lakon) #berhenti, .sentuh #berhenti { display: none; }
+#berhenti i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(var(--sun) calc(var(--berhenti, 0) * 1turn), #fff4 0); opacity: 0; } #berhenti.tahan i { opacity: 1; }
 #lewati i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(#fff calc(var(--isi, 0) * 1turn), #fff4 0); }
 #kata-lakon { position: absolute; left: 50%; bottom: 0; height: 11vh; width: min(980px, 74vw); transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-weight: 700; font-size: calc(clamp(15px, 2.7vh, 24px) * var(--teks, 1)); line-height: 1.25; opacity: 0; transition: opacity .15s; }
 #pilih-lakon { position: absolute; left: 50%; bottom: 0; height: 11vh; transform: translateX(-50%); display: none; align-items: center; gap: 14px; }
@@ -161,6 +164,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #sentuh .aksi.ditekan { background: #d9382ecc; }
 @keyframes aksi { from { opacity: 0; transform: scale(.8); } }
 #sentuh .lompat { right: calc(var(--sr) + var(--tepi)); bottom: calc(max(var(--sb), 8px) + 62px); width: 54px; height: 54px; border-color: #f7c93ec0; } #sentuh .lompat:not([aria-label=Bel]) span { display: none; }
+#sentuh .berhenti { top: calc(max(var(--sa), 0px) + 72px); right: calc(var(--sr) + var(--tepi)); width: var(--jempol); height: var(--jempol); border-radius: 50%; background: conic-gradient(var(--sun) calc(var(--berhenti, 0) * 1turn), #1b1430a6 0); border: 2px solid #ffffffb8; display: grid; place-items: center; } #sentuh .berhenti::before { content: '✕'; font-size: 20px; line-height: 1; } #sentuh .berhenti span { position: absolute; right: calc(100% + 8px); width: 92px; pointer-events: none; font-size: calc(13px * var(--teks, 1)); text-align: right; line-height: 1.1; text-shadow: 0 1px 2px #000d, 0 0 6px #000a; } #sentuh .berhenti[hidden], #sentuh:not([data-keadaan=main]) .berhenti { display: none; } #sentuh:has(.berhenti:not([hidden])) .tas-kecil { display: none; }
 #sentuh .jeda { top: calc(max(var(--sa), 0px) + 10px); right: calc(var(--sr) + var(--tepi)); width: var(--jempol); height: var(--jempol); border-radius: 14px; }
 #sentuh .jeda::before { content: ''; width: 18px; height: 20px; border: solid #fff; border-width: 0 6px; }
 #sentuh[data-keadaan=adegan] .jeda { top: calc(max(11%, 46px) + 10px); opacity: .55; }
@@ -186,13 +190,13 @@ body:has(#hud.tanpa-peta) #sentuh .peta-kecil { display: none; }
 /* Tombolnya bisa ditekan, tetapi belum waktunya. */
 .redup #prompt.on, .redup #sentuh .aksi { opacity: .45; }
 /* di atas deretan tombol kanan bawah, jadi tidak menutupinya */
-.sentuh #hud { --alas: calc(max(var(--sb), 8px) + max(74px, 8px + var(--tinggi-gumam, 0px))); } .sentuh #hud:has(#ukur:not([hidden], .tipis)):has(#gumam.on) { --alas: calc(30vh + 44px + 32px * var(--teks, 1)); } .sentuh #hud:has(#ukur.tipis:not([hidden])):not(:has(#gumam.on)) { --naik: 0px; }
+.sentuh #hud { --alas: calc(max(var(--sb), 8px) + max(74px, 8px + var(--tinggi-gumam, 0px))); } .sentuh #hud:has(#ukur:not([hidden], .tipis)):has(#gumam.on) { --alas: calc(max(var(--sb, 0px), 8px) + 60px + 18px * var(--teks, 1) + var(--tinggi-gumam, 34px)); } .sentuh #hud:has(#ukur.tipis:not([hidden])):not(:has(#gumam.on)) { --naik: 0px; }
 .sentuh #ajar { max-width: calc(100vw - var(--sl) - var(--sr) - 300px); font-size: calc(16px * var(--teks, 1)); }
 .sentuh #kabar { left: calc(var(--sl) + var(--tepi) + 110px); max-width: 300px; }
 .sentuh #hud #tersimpan { top: 84px; bottom: auto; left: auto; right: calc(var(--sr) + var(--tepi) + var(--jempol) + 12px); }
-.sentuh #toast { font-size: calc(22px * var(--teks, 1)); width: calc(100% - var(--sl) - var(--sr) - 260px); top: 23%; }
+.sentuh #keadaan { top: calc(max(var(--sa), 0px) + 52px); font-size: calc(15px * var(--teks, 1)); } .sentuh #hud:has(#berhenti.on) #tersimpan { top: 134px; } .sentuh #toast { font-size: calc(22px * var(--teks, 1)); width: calc(100% - var(--sl) - var(--sr) - 260px); top: 23%; }
 .sentuh #gumam { bottom: calc(max(var(--sb), 8px) + 8px); width: calc(100vw - var(--sl) - var(--sr) - 440px); min-width: 280px; font-size: calc(18px * var(--teks, 1)); line-height: 1.2; }
-.sentuh #ukur { bottom: 30%; } .sentuh #hud:has(#ajar:not([hidden])):not(:has(#gumam.on)) #ukur:not(.tipis) { bottom: calc(max(var(--sb, 0px), 8px) + 2px); } #ukur.tipis, .sentuh #ukur.tipis { bottom: calc(max(var(--sb, 0px), 8px) + 8px); width: min(230px, 40vw); padding: 0; background: none; border: 0; box-shadow: none; color: #fff; text-shadow: 0 1px 3px #000c; } #ukur.tipis i { transition: none; } .sentuh #kartu { left: calc(var(--sl) + 130px); bottom: 24%; } .sentuh #kartu b { font-size: 48px; }
+.sentuh #ukur { bottom: calc(max(var(--sb, 0px), 8px) + 6px); width: min(230px, 34vw); padding: 3px 12px 7px; font-size: calc(14px * var(--teks, 1)); line-height: 1.2; transition: bottom .2s .35s; } .sentuh #ukur .bar { height: 11px; margin-top: 2px; border-width: 2px; } .sentuh #hud:has(#gumam.on) #ukur:not(.tipis) { bottom: calc(max(var(--sb, 0px), 8px) + 18px + var(--tinggi-gumam, 34px)); transition: bottom .12s; } .sentuh #hud:has(#ajar:not([hidden])):not(:has(#gumam.on)) #ukur:not(.tipis) { bottom: calc(max(var(--sb, 0px), 8px) + 2px); } #ukur.tipis, .sentuh #ukur.tipis { bottom: calc(max(var(--sb, 0px), 8px) + 8px); width: min(230px, 40vw); padding: 0; background: none; border: 0; box-shadow: none; color: #fff; text-shadow: 0 1px 3px #000c; } #ukur.tipis i { transition: none; } .sentuh #kartu { left: calc(var(--sl) + 130px); bottom: 24%; } .sentuh #kartu b { font-size: 48px; }
 /* Bar tipis naik ke atas kalimat yang sedang diucapkan. */
 #hud:has(#gumam.on) #ukur.tipis { bottom: calc(34px + 50px * var(--teks, 1)); }
 .sentuh #dialog { bottom: calc(max(var(--sb), 8px) + 6px); width: min(620px, calc(100vw - var(--sl) - var(--sr) - 24px)); padding: 16px 20px 10px; font-size: calc(18px * var(--teks, 1)); pointer-events: none; }

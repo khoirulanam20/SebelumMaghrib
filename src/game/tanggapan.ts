@@ -12,19 +12,29 @@ import { LETAK, type Tokoh } from './tokoh';
 
 // Orang-orang menanggapi yang sudah Farel lakukan, tanpa menunggu disapa. Masing-masing paling banyak sekali sehari.
 interface DuniaTanggapan { s: GameState; farel: Player; ball: Ball; sapaan: Sapaan; orang(t: Tokoh): Npc; /** Warga perempuan yang belanja di warung hari 2. */ pembeli(): Npc | undefined; /** Boleh berhenti sebentar untuk menanggapi. */ bebas(t: Tokoh): boolean }
-interface Reaksi { nama: string; siapa: Tokoh; r: number; /** `d` = jarak ke Farel. */ kalau: (s: GameState, n: Npc, d: number) => boolean; kata: (s: GameState) => Giliran[]; /** Farel tidak melambai: ia tidak sedang disapa. */ diam?: boolean }
-const di = (n: Npc, q: P2, r = 5) => Math.hypot(n.x - q.x, n.z - q.z) < r, sesudah = (s: GameState, id: string) => (s.tamat[id] ?? Infinity) < s.day;
+interface Reaksi { nama: string; siapa: Tokoh; r: number; /** `d` = jarak ke Farel. */ kalau: (s: GameState, n: Npc, d: number) => boolean; kata: (s: GameState, n: Npc) => Giliran[]; /** Farel tidak melambai: ia tidak sedang disapa. */ diam?: boolean }
+const di = (n: P2, q: P2, r = 5) => Math.hypot(n.x - q.x, n.z - q.z) < r, sesudah = (s: GameState, id: string) => (s.tamat[id] ?? Infinity) < s.day;
 
 /** Mas Yanto sesudah dipermalukan: tangan dilipat, muka dipalingkan. */
 export const YANTO_KESAL: Giliran[] = [{ siapa: 'Mas Yanto', klip: 'lipatTangan', mood: 'kesal', paling: true }, { siapa: 'Mas Yanto', klip: 'lipatTangan', mood: 'kesal', paling: true }];
 /** Farel mempermalukan orang kemarin: anak-anak geng menyorakinya. */
 const kemarinMalu = (s: GameState) => (s.tamat.utangYanto === s.day - 1 && hasilYanto(s) === 'malu') || (s.tamat.utangPakRt === s.day - 1 && hasilPakRt(s) === 'bongkar');
 
+const RIZKY_PAGI = 'Pagi, Rel! Aku udah nungguin dari tadi.';
+/** Ucapan Rizky di luar misi, menurut tempat dan jamnya. */
+export function kataRizky(s: GameState, n: P2): string[] {
+  if (s.hour >= 17) return ['Udah magrib. Aku pulang dulu, ya.'];
+  const punya = 'utangYanto' in s.tamat ? ['Sepedamu keren. Kapan-kapan boncengin aku, ya!'] : [];
+  if (di(n, LETAK.depanRumah)) return [RIZKY_PAGI, ...punya];
+  if (di(n, LETAK.mancing)) return ['Rel! Mancing, yuk!', 'Sst, pelan-pelan. Ikannya lagi deket.', 'Ikannya lagi males. Kayak aku kalau disuruh mandi.', ...punya];
+  if (di(n, LETAK.benteng.Rizky)) return ['Bentengnya aman, Rel. Dari tadi aku yang jaga.', 'Nabila kalau main kelereng serius banget. Aku takut.', ...punya];
+  return ['Rel! Mancing, yuk!', ...punya];
+}
 const REAKSI: Reaksi[] = [
   { nama: 'rtMenyapa', siapa: 'Pak RT', r: 5, kalau: (s) => sesudah(s, 'turunBus') && s.hour < 17.5 && sikapPakRt(s) !== 'geng', kata: (s) => [{ siapa: 'Pak RT', klip: hasilPakRt(s) === 'tolak' ? 'angguk' : undefined, teks: s.hour < 11 ? 'Pagi, Farel! Rajin sekali.' : 'Eh, Farel! Main ke mana hari ini?', mood: 'senang' }] },
   // malam: di pos atau saat ronda, ia menyuruh Farel pulang
   { nama: 'rtMenegur', siapa: 'Pak RT', r: 7, diam: true, kalau: (s) => 'turunBus' in s.tamat && s.hour >= JAM.khawatir && !berizin(s), kata: () => [{ siapa: 'Pak RT', teks: 'Belum pulang juga? Mbahmu nyariin dari tadi.', klip: 'tunjuk' }, { siapa: 'Farel', klip: 'tunduk', mood: 'sedih' }] },
-  { nama: 'rizkyMemanggil', siapa: 'Rizky', r: 5.5, kalau: (s, n) => sesudah(s, 'temanPertama') && s.hour < 15 && (di(n, LETAK.mancing) || di(n, LETAK.depanRumah)), kata: () => [{ siapa: 'Rizky', teks: 'Rel! Mancing, yuk!', mood: 'senang' }] },
+  { nama: 'rizkyMemanggil', siapa: 'Rizky', r: 5.5, kalau: (s, n) => sesudah(s, 'temanPertama') && s.hour < 15 && (di(n, LETAK.mancing) || di(n, LETAK.depanRumah)), kata: (_, n) => [{ siapa: 'Rizky', teks: di(n, LETAK.depanRumah) ? RIZKY_PAGI : 'Rel! Mancing, yuk!', mood: 'senang' }] },
   // sesudah hari 5 dan 6: orangnya sendiri mengingat cara Farel menagih
   { nama: 'yantoMenyapa', siapa: 'Mas Yanto', r: 6, kalau: (s) => sesudah(s, 'utangYanto') && hasilYanto(s) === 'baik', kata: () => [{ siapa: 'Mas Yanto', teks: 'Ojek, ojek! Eh, Farel!', klip: 'lambai', mood: 'senang' }] },
   { nama: 'yantoBuangMuka', siapa: 'Mas Yanto', r: 6, diam: true, kalau: (s) => sesudah(s, 'utangYanto') && hasilYanto(s) === 'malu', kata: () => YANTO_KESAL },
@@ -47,7 +57,7 @@ export class Tanggapan {
     if ((this.jeda -= dt) > 0) return; this.jeda = 0.25; const { s, farel, sapaan } = this.d, f = farel.pos;
     for (const q of REAKSI) {
       const n = this.d.orang(q.siapa), d = Math.hypot(n.x - f.x, n.z - f.z); if (n.pergi || d > q.r || !q.kalau(s, n, d) || s.hariIni.includes(q.nama) || !this.d.bebas(q.siapa)) continue;
-      sekaliSehari(s, q.nama, 0); this.jeda = 8; return sapaan.mulai({ [q.siapa]: n }, q.kata(s), !q.diam);
+      sekaliSehari(s, q.nama, 0); this.jeda = 8; return sapaan.mulai({ [q.siapa]: n }, q.kata(s, n), !q.diam);
     }
     this.pembeli(f) || this.oper(f);
   }

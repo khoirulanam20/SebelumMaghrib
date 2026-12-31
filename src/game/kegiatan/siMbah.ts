@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { wrap } from '../../actors/player';
 import type { Mood } from '../../actors/wardrobe';
 import { mainkan, sfx, suaraDialog } from '../../core/audio';
-import { layar, tulisanTombol as T } from '../../core/setelan';
 import { DERMAGA, walkHeight, type P2 } from '../../world/layout';
 import { bayanganBesar, ikanBesar, peluk, pikulFarel, riakBesar, tongkat } from '../bendaSampingan';
 import { DARATAN, siMbahDiDermaga, type AksiSiMbah } from '../lakonSampingan';
@@ -35,7 +34,7 @@ export const siMbah: Buat = (d, usai) => {
   /** Rizky bicara tanpa menghentikan permainan. */
   const kata = (teks: string) => { bicaraT = bacaan(teks) + 0.6; h.gumam('Rizky', teks, bicaraT); };
   const selesaiBicara = () => t > 1 && (bicaraT <= 0 || t > 14);
-  let ditunjuk = false; const petunjuk = (ya: boolean) => { if (ya === ditunjuk) return; ditunjuk = ya; h.ajar(ya ? [layar.sentuh ? ['Jempol kiri', 'berhenti mancing'] : [`${T('maju')} ${T('kiri')} ${T('mundur')} ${T('kanan')}`, 'berhenti mancing']] : null); };
+
   const jalan = (di: P2, lalu: () => void) => { let k = 0; p.kendali = (dt) => {
     const dx = di.x - p.pos.x, dz = di.z - p.pos.z, l = Math.hypot(dx, dz), v = Math.min(1.7, 0.5 + l * 4); k += dt; if (l < 0.06 || k > 6) { p.kendali = null; p.pos.set(di.x, walkHeight(di.x, di.z), di.z); p.speed = 0; p.pose = 'diam'; p.sync(0); return lalu(); }
     p.pos.x += (dx / l) * Math.min(l, v * dt); p.pos.z += (dz / l) * Math.min(l, v * dt); p.pos.y += (walkHeight(p.pos.x, p.pos.z) - p.pos.y) * Math.min(1, dt * 18); if (l > 0.12) p.yaw += wrap(Math.atan2(dx, dz) - p.yaw) * Math.min(1, dt * 9); p.speed = v; p.pose = v > 0.6 ? 'jalan' : 'diam'; p.sync(dt);
@@ -51,7 +50,7 @@ export const siMbah: Buat = (d, usai) => {
   const pegangRizky = (ya: boolean) => { const r = riz(); if (!r) return; r.dipegang = ya; r.patuh = ya; if (!ya) { r.ke = undefined; r.laju = undefined; r.c.usaiEkspresi(); } };
   const pindahRiak = () => { nomor = (nomor + 1) % RIAK.length; };
   const lepas = (pesan?: string) => { rasa('sedih'); sfx.fail(); h.ukur(null); h.prompt(null); alat.lengkung(0); pindahRiak(); tahan = 0; if (pesan) h.toast(pesan, 2.4); if (!sudahLepas) { sudahLepas = true; kata('Yah, lepas! Tenang, dia masih di situ. Tuh, airnya goyang.'); } else gagal++; pindah('lepas'); };
-  const berhenti = () => { petunjuk(false); h.prompt(null); h.ukur(null); alat.lengkung(0); teman.tengok = false; tampil = false; pindah('bangun', 0.95); duduki(0); };
+  const berhenti = () => { h.prompt(null); h.ukur(null); alat.lengkung(0); teman.tengok = false; tampil = false; pindah('bangun', 0.95); duduki(0); };
   const adu = () => { rasa('kaget', 0.8); sfx.splash(); alat.denyut = 1; teman.tengok = true; dari.copy(Q); maju = 0.08; tegang = henti = 0; melawan = true; ganti = 0.8; };
 
   if (pegang) { pindah('keTepi'); jalan(S, () => { pindah('duduk', 1); duduki(1); }); } else { pindah('keRak'); jalan(DERMAGA.ambil, () => pindah('ambil', 0.8)); }
@@ -116,7 +115,7 @@ export const siMbah: Buat = (d, usai) => {
         case 'duduk': if (t > sampai) pindah('tungguRizky'); return;
         case 'tungguRizky': Q.set(S.x + 1.4, AIR, S.z); if ((teman.siap && t > 0.3) || t > 16) { if (sudahLepas || d.s.pilih['mancingRizky.tahu']) { tampil = true; pindah('tampakRiak', 1.6); } else { teman.tengok = true; kata('Sst. Yang besar itu namanya Si Mbah. Udah tiga tahun nggak ada yang bisa nangkap.'); pindah('bisik'); } } return;
         case 'bisik': if (t > 1.2) tampil = true; if (selesaiBicara()) { d.s.pilih['mancingRizky.tahu'] = 'ya'; teman.tengok = false; pindah('tampakRiak', 2); } return;
-        case 'tampakRiak': if (t > sampai) { tahan = 0; pindah('bidik'); petunjuk(true); } return;
+        case 'tampakRiak': if (t > sampai) { tahan = 0; pindah('bidik'); } return;
         case 'bidik': {
           const q = input.axis(); if (Math.hypot(q.x, q.y) > 0.4) return berhenti();
           if (tekan && (tahan || baru)) { tahan += dt; const k = (tahan * 0.6) % 2; tenaga = k > 1 ? 2 - k : k; } else if (tahan) { tahan = 0; h.ukur(null); Q.set(S.x + DEKAT + tenaga * (JAUH - DEKAT), AIR, S.z + (M.z - S.z) * jepit((tenaga * (JAUH - DEKAT) + DEKAT) / Math.max(1, M.x - S.x), 0, 1.15)); dari.copy(pelampung.position); mainkan('plung', { vol: 0.25, laju: 1.5 }); return pindah('lempar', 0.55 + tenaga * 0.35); }
@@ -129,9 +128,9 @@ export const siMbah: Buat = (d, usai) => {
         case 'tunggu': case 'goyang': {
           h.prompt('Tarik pancing'); const g = fase === 'goyang'; pelampung.position.set(Q.x, AIR + Math.sin(t * 2.2) * 0.012 + (g ? Math.sin(t * 26) * 0.05 : 0), Q.z); if (baru && t > 0.15) { h.toast(g ? 'Kecepetan! Dia baru nyium umpan' : 'Belum disambar. Lempar lagi', 2.4); rasa('sedih'); tahan = 0; return pindah('bidik'); }
           if (t < sampai) return; if (g) return pindah('tunggu', acak(0.5, 1.2)); if (cium) { cium--; alat.denyut = 1; mainkan('plung', { vol: 0.35, laju: 1.2 }); return pindah('goyang', 0.8); } alat.denyut = 1; sfx.splash(); return pindah('sambar', 2.1); }
-        case 'sambar': h.prompt('TARIK!'); pelampung.position.set(Q.x, AIR - 0.3, Q.z); if (baru) { petunjuk(false); adu(); if (!sudahLepas) return pindah('palsu', 1.5); kata('Tarik, Rel! Tarik! Jangan dilepas!'); return pindah('adu'); } if (t > sampai) { petunjuk(false); lepas(sudahLepas ? 'Yah, telat. Umpannya dimakan' : undefined); } return;
+        case 'sambar': h.prompt('TARIK!'); pelampung.position.set(Q.x, AIR - 0.3, Q.z); if (baru) { adu(); if (!sudahLepas) return pindah('palsu', 1.5); kata('Tarik, Rel! Tarik! Jangan dilepas!'); return pindah('adu'); } if (t > sampai) { lepas(sudahLepas ? 'Yah, telat. Umpannya dimakan' : undefined); } return;
         case 'palsu': h.prompt('Tahan untuk menarik'); h.ukur(0.1 + t * 0.06, 'Berat banget!'); pelampung.position.set(dari.x - t * 0.15, AIR - 0.24 + Math.sin(t * 17) * 0.02, dari.z + Math.sin(t * 5.3) * 0.5); if (t > sampai) { sfx.splash(); lepas(); } return;
-        case 'lepas': h.prompt(null); if (t > 2.2 && selesaiBicara()) { teman.tengok = false; tahan = 0; pindah('bidik'); petunjuk(true); } return;
+        case 'lepas': h.prompt(null); if (t > 2.2 && selesaiBicara()) { teman.tengok = false; tahan = 0; pindah('bidik'); } return;
         case 'adu': case 'bangkit': {
           const babak = Math.min(3, Math.floor(maju * 3 + 1e-6) + 1), berat = [1, 1.15, 1.3][babak - 1] * Math.max(0.55, 1 - gagal * 0.12); if ((ganti -= dt) <= 0) { melawan = !melawan; ganti = melawan ? acak(0.8, 1.25 + babak * 0.15) : acak(1.2, 2.2); if (melawan) { alat.denyut = 1; mainkan('plung', { vol: 0.55, laju: 0.75 }); } }
           if (fase === 'adu') { const lalu = maju; maju = Math.max(babak === 3 ? 0.67 : 0.03, maju + dt * (tekan ? (melawan ? 0.015 : 0.125 / berat) : -0.02)); tegang = jepit(tegang + dt * (tekan && melawan ? 0.8 * berat : -1.3)); henti = tekan ? 0 : henti + dt;
@@ -185,7 +184,7 @@ export const siMbah: Buat = (d, usai) => {
       if (jenis !== potong) { if (potong) k = 1; potong = jenis; } cam.position.lerp(V, k); lihat.lerp(W, k); return true;
     },
     tutup() {
-      petunjuk(false); h.prompt(null); h.ukur(null); teman.tengok = teman.bicara = teman.berdiri = false; serah.akhir = null; serah.dipakai = false; const r = riz(); if (r) { (r as { gerak?: unknown }).gerak = undefined; pegangRizky(false); } dia = null;
+      h.prompt(null); h.ukur(null); teman.tengok = teman.bicara = teman.berdiri = false; serah.akhir = null; serah.dipakai = false; const r = riz(); if (r) { (r as { gerak?: unknown }).gerak = undefined; pegangRizky(false); } dia = null;
       if (u > 0) berdiri(); else { p.kendali = null; p.terpaku = false; } c.dudukan = null; c.root.rotation.set(0, p.yaw, 0); c.usaiEkspresi(); alat.buang(); joranDia.removeFromParent(); ikan.removeFromParent(); bersihkan(bayang, ...cincin); if (!beres || fase === 'taruh') { p.sync(0); d.input.yaw = beres ? Math.atan2(-2.1, 3.1) : Math.atan2(-2.1, -2.5); d.luncur(); }
     },
   };

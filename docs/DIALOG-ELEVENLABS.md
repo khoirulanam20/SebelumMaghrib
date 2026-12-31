@@ -1825,3 +1825,119 @@ Suara: Asad (`jKACDjnlo4tICyLcKCqP`).
 
 [calm] Ini sudah tua. Kuat, tapi berat kalau dibuat layangan.
 ```
+
+---
+
+# Putaran 2: kalimat pendek
+
+Direkam satu per satu, kodenya di DIALOG-DAFTAR.md.
+
+## Farel
+
+```text
+[casually] Udahan dulu, ya!
+```
+
+## Rizky
+
+```text
+[whispers] Sst, pelan-pelan. Ikannya lagi deket.
+
+[chuckles] Ikannya lagi males. Kayak aku kalau disuruh mandi.
+
+[proud] Bentengnya aman, Rel. Dari tadi aku yang jaga.
+
+[whispers] Nabila kalau main kelereng serius banget. Aku takut.
+
+[happy] Pagi, Rel! Aku udah nungguin dari tadi.
+
+[excited] Sepedamu keren. Kapan-kapan boncengin aku, ya!
+
+[happy] Eh, tazosmu dobel? Aku juga bawa, nih.
+
+[sheepish] Tanganku tadi licin, bekas umpan.
+
+[excited] Hore! Biasanya aku yang kalah.
+
+[casually] Bapakku yang nebang. Kita tinggal pilih batangnya.
+
+[explaining] Yang masih ada pelepahnya jangan. Masih muda, gampang patah.
+
+[explaining] Yang kuning kusam juga jangan. Kuat sih, tapi berat.
+
+[happy] Cari yang hijau tua dan bersih. Itu yang pas.
+
+[excited] Adu, yuk, Rel! Yang putus boleh diambil siapa aja.
+
+[disappointed] Yah, putus! Kejar!
+
+[excited] Punyamu putus, Rel! Ayo kejar!
+```
+
+## Nabila
+
+```text
+[confident] Tazosmu mana? Aku punya yang bagus.
+
+[annoyed] Sekali lagi. Aku belum serius.
+
+[smug] Makanya, bidik dulu baru tepuk.
+
+[teasing] Berani adu? Yang putus boleh diambil siapa aja.
+
+[surprised] Hah, putus? Awas, aku yang dapat!
+
+[smug] Benar, kan? Punyamu yang putus.
+```
+
+## Dafa
+
+```text
+[proud] Punyaku langka semua. Mau lihat?
+
+[protesting] Itu angin! Anginnya bantuin kamu!
+
+[laughs] Tuh kan! Tepukan maut!
+
+[excited] Ayo adu! Yang putus jadi rebutan!
+
+[protesting] Curang! Anginnya curang!
+
+[laughs] Hahaha, putus! Aku duluan!
+```
+
+## Mbah
+
+```text
+[warm] Pas. Makasih, ya, Le.
+
+[gentle] Ya sudah, main sana. Besok lagi, ya.
+
+[delighted] Wah, beres semua! Ini upahmu, sama permen buat di jalan.
+
+[gentle] Sudah capek? Ini, upah buat yang tadi.
+
+[gentle] Ada yang nggak sabar, ya? Ini, upah buat yang tadi.
+
+[warm] Makasih, ya, Le. Ini upahmu.
+```
+
+## Anak kecil di warung dan anak lapangan
+
+```text
+[happy] Makasih, Bang!
+
+[surprised] Beneran? Makasih, Bang!
+
+[delighted] Makasih, Bang! Abang baik banget.
+
+[annoyed] Lama banget, Bang. Nggak jadi, deh.
+
+[protesting] Kurang, Bang. Hitung lagi, deh.
+
+[excited] Bang, adu layangan, yuk! Yang putus boleh diambil siapa aja.
+
+[disappointed] Yah, putus! Kejar, Bang!
+
+[excited] Putus! Siapa cepat dia dapat!
+```

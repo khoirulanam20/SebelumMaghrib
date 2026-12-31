@@ -46,12 +46,12 @@ export const terbang = (l: Layangan, lawan: { nama: string; o: Orang; data: (typ
   const pasang = (b: BentukLayang, q: Terbang, v: THREE.Vector3) => { b.g.position.copy(v); b.g.scale.setScalar(skala(q)); b.g.rotation.set(0.35, ARAH_ANGIN + Math.PI - q.sisi, 0, 'YXZ'); b.g.rotateZ(-q.vSisi * 0.7 - q.l.miring * 0.25 + Math.sin(t * 9) * 0.03 * (1 - q.l.rapi)); b.kibar(t, q.vSisi); };
   const petunjuk = (ya: boolean) => { if (ya === tunjuk) return; tunjuk = ya; h.ajar(ya ? (layar.sentuh ? [['Jempol kiri', 'atas mengulur, bawah menarik, samping membelok'], ['Tombol kanan', 'menyentak']] : [[T('maju'), 'mengulur benang'], [T('mundur'), 'menarik'], [`${T('kiri')} ${T('kanan')}`, 'membelok'], [`${T('interaksi')} / klik`, 'menyentak']]) : null); };
   const tamat = (q: HasilTerbang) => {
-    fase = 'usai'; hasil = q; usaiT = q === 'turun' ? 0.1 : 2; h.prompt(null); petunjuk(false); h.ukur(null); const siapa = lawan?.data.sebut; akhir.copy(q === 'menang' ? K2 : K1); if (q === 'turun') return; if (q === 'jatuh') { sfx.fail(); farel.main('garuk'); return h.toast('Nyungsep. Untung nggak sobek.', 2.6); }
-    mainkan('klik', { vol: 0.9, laju: 2.2 }); if (q === 'menang') { sfx.win(); farel.main('jingkrak'); teman?.main('kaget'); h.toast(`Punya ${siapa} putus!`, 2.4); if (siapa) h.gumam(siapa, 'Yah, putus! Kejar!', 2.4); } else { sfx.fail(); farel.main('kaget'); teman?.main('jingkrak'); h.toast(siapa && q === 'kalah' ? `Benangmu putus digesek ${siapa}` : 'Benangnya putus! Ketarik terlalu kencang', 2.6); if (siapa) h.gumam(siapa, 'Putus! Siapa cepat dia dapat!', 2.4); }
+    fase = 'usai'; hasil = q; usaiT = q === 'turun' ? 0.1 : 2; h.prompt(null); petunjuk(false); h.ukur(null); const siapa = lawan?.data.sebut; const ucapnya = (i: 1 | 2) => lawan!.data.kata[i]; akhir.copy(q === 'menang' ? K2 : K1); if (q === 'turun') return; if (q === 'jatuh') { sfx.fail(); farel.main('garuk'); return h.toast('Nyungsep. Untung nggak sobek.', 2.6); }
+    mainkan('klik', { vol: 0.9, laju: 2.2 }); if (q === 'menang') { sfx.win(); farel.main('jingkrak'); teman?.main('kaget'); h.toast(`Punya ${siapa} putus!`, 2.4); if (siapa) h.gumam(siapa, ucapnya(1), 2.4); } else { sfx.fail(); farel.main('kaget'); teman?.main('jingkrak'); h.toast(siapa && q === 'kalah' ? `Benangmu putus digesek ${siapa}` : 'Benangnya putus! Ketarik terlalu kencang', 2.6); if (siapa) h.gumam(siapa, ucapnya(2), 2.4); }
   };
   h.toast(kataAngin(kencang), 2.4);
   return {
-    bebas: false, terus: true, fov: 62,
+    bebas: false, terus: true, fov: 62, get berhenti() { return fase === 'usai' ? null : () => tamat('turun'); },
     update(dt) {
       t += dt; if (h.blocking && !h.busyFade) return; if (fase === 'usai') { if (usaiT > 0 && (usaiT -= dt) <= 0) usai(hasil); return; }
       const s = d.input.axis(), sentak = t > 0.6 && (d.input.hit('interaksi') || d.input.klik.baru), pendek = aku.panjang < 5 && t > 3; if (pendek && sentak) return tamat('turun'); k = { tarik: -s.y, belok: s.x, sentak }; if (sentak) sfx.sapu();
@@ -72,7 +72,7 @@ export const terbang = (l: Layangan, lawan: { nama: string; o: Orang; data: (typ
       if (o && teman && dia && tali2) { if (main) tangan(teman, o.yaw, S, dia.laju, dia); else { teman.raihKe = 0; teman.tujuKiri = null; } teman.lihat = lepas1 ? lihat1 : lihat2; teman.update(dt, -1, titik, true, V); o.c.genggam('R'); o.c.telapakTangan('R', B); tali2.m.visible = !lepas2; tali2.tarik(B, K2, Math.max(0, 1 - dia.tegang * 2.2)); }
     },
     kamera(c, lihat, dt) {
-      const u = t < 0.1 ? 1 : Math.min(1, dt * 3), a = ARAH_ANGIN - aku.sisi * 0.45, r = 3.1, e = Math.min(0.5, aku.naik * 0.36), pd = innerHeight < 480 ? 0.03 : 0; c.position.lerp(V.set(x - Math.sin(a) * r + Math.cos(a) * -0.5, y0 + 0.95, z - Math.cos(a) * r + Math.sin(a) * 0.5), u); lihat.lerp(W.set(c.position.x + Math.sin(a) * 10, c.position.y + Math.tan(e + pd) * 10, c.position.z + Math.cos(a) * 10), u); return true;
+      const u = t < 0.1 ? 1 : Math.min(1, dt * 3), a = ARAH_ANGIN - aku.sisi * 0.45, r = 3.7, e = Math.min(0.5, aku.naik * 0.36), pd = innerHeight < 480 ? 0.03 : 0; c.position.lerp((V.set(x - Math.sin(a) * r + Math.cos(a) * -0.5, 0, z - Math.cos(a) * r + Math.sin(a) * 0.5), V.y = Math.max(y0 + 0.5, walkHeight(V.x, V.z) + 0.3), V), u); lihat.lerp(W.set(c.position.x + Math.sin(a) * 10, c.position.y + Math.tan(e + pd) * 10, c.position.z + Math.cos(a) * 10), u); return true;
     },
     tutup() {
       suara.henti(); h.ukur(null); h.prompt(null); petunjuk(false); p.char.usaiEkspresi(); o?.c.usaiEkspresi(); if (o) Object.assign(o, { patuh: false, dipegang: false }); satu.buang(); dua?.buang(); tali.buang(); tali2?.buang(); p.teleport(x, z); p.yaw = ARAH_ANGIN; d.input.yaw = ARAH_ANGIN + Math.PI; d.luncur();

@@ -57,6 +57,12 @@ export const simpang = (j: Jalur, x: number, z: number, lebih = 0.3) => L.JALUR.
  * Gang tanah dan jalan setapak tidak punya pita sendiri: warnanya dilukis ke tanah (world.ts) supaya tepi dan ujungnya membaur.
  */
 export function jalan(b: Builder) { melati(b); }
+/** Bentuk kanstin, dicatat sebagai pijakan sesudah semua tumbuhan selesai diletakkan. */
+const TEPI_JALAN: THREE.BufferGeometry[] = [];
+export function pijakTepi() {
+  const { MELATI: j, LURUS: r, catatTepi } = L, h = -j.lebar / 2; TEPI_JALAN.push(pita(j, r.dari, r.sampai, 1, [[h - 0.175, 0.15], [h - 0.005, 0.15]], () => [0, 0]));
+  for (const g of TEPI_JALAN.splice(0)) catatTepi((g.index ? g.toNonIndexed() : g).attributes.position.array);
+}
 
 function melati(b: Builder) {
   const j = L.MELATI, h = j.lebar / 2, S = L.SELOKAN, LR = L.LURUS;
@@ -77,7 +83,7 @@ function melati(b: Builder) {
       // di mulut gang tanah kanstinnya membelok keluar dan merendah sampai rata dengan tanah
       const ujung = buka[i + 1] || buka[i + 2] ? di(buka[i + 1] ? i + 1 : i + 2) : buka[i - 1] || buka[i - 2] ? di(buka[i - 1] ? i : i - 1) : null;
       const profil = (s: number): Titik[] => { const e = ujung === null ? 0 : Math.max(0, 1 - Math.abs(ujung - s)), o = -h - 0.42 * e * e, y = 0.15 - 0.15 * Math.max(0, (e - 0.35) / 0.65) ** 1.6; return [[o - 0.175, -0.05], [o - 0.175, y], [o - 0.005, y], [o - 0.005, Math.min(0.03, y - 0.02)]]; };
-      b.shape(pita(j, s0 + 0.005, s1 - 0.005, ujung === null ? 1 : 0.1, profil, uvSemen, () => (i % 2 ? 1.18 : 0.42)), 'semen', p.x, p.z);
+      const g = pita(j, s0 + 0.005, s1 - 0.005, ujung === null ? 1 : 0.1, profil, uvSemen, () => (i % 2 ? 1.18 : 0.42)); TEPI_JALAN.push(g); b.shape(g, 'semen', p.x, p.z);
     }
     // tanah gangnya terbawa naik ke tepi paving, jadi batasnya tidak terpotong lurus
     for (let i = 0; i < n; i++) {
@@ -89,7 +95,7 @@ function melati(b: Builder) {
     const kanstin = (lengkung: Jalur, o: number, mulai: number) => {
       const n = Math.max(1, Math.round(lengkung.panjang / 0.5)), p = o * m.arah; // lengkungnya berjalan dari gang ke jalan raya
       const profil: Titik[] = p > 0 ? [[-0.175, -0.05], [-0.175, 0.15], [-0.005, 0.15], [-0.005, 0.03]] : [[0.005, 0.03], [0.005, 0.15], [0.175, 0.15], [0.175, -0.05]];
-      for (let i = 0; i < n; i++) { const s0 = (lengkung.panjang * i) / n, s1 = (lengkung.panjang * (i + 1)) / n, q = L.padaJalan(lengkung, s0); b.shape(pita(lengkung, s0 + 0.005, s1 - 0.005, 0.25, profil, uvSemen, () => ((i + mulai) % 2 ? 1.18 : 0.42)), 'semen', q.x, q.z); }
+      for (let i = 0; i < n; i++) { const s0 = (lengkung.panjang * i) / n, s1 = (lengkung.panjang * (i + 1)) / n, q = L.padaJalan(lengkung, s0); const g = pita(lengkung, s0 + 0.005, s1 - 0.005, 0.25, profil, uvSemen, () => ((i + mulai) % 2 ? 1.18 : 0.42)); TEPI_JALAN.push(g); b.shape(g, 'semen', q.x, q.z); }
     };
     for (const q of m.sudut) {
       const N = 14, luarnya: [number, number][] = [], dalamnya: [number, number][] = [];

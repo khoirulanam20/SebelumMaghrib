@@ -114,11 +114,11 @@ export class LawanLayang {
   }
 }
 /** Layangan tiap calon lawan, dan lihainya. Hanya anak yang memang sedang main di lapangan; ia menyusul ke tepi sawah. */
-export const LAWAN: Record<string, { sebut: string; lihai: number; l: Layangan }> = {
-  'Kiper kecil': { sebut: 'Zaki', lihai: 0.45, l: { a: 3, b: 4, motif: 2, gambar: 2, berat: 0.4, miring: 0.15, kuat: 0.65, rapi: 0.75 } },
-  Rizky: { sebut: 'Rizky', lihai: 0.7, l: { a: 1, b: 7, motif: 3, gambar: 3, berat: 0.32, miring: -0.1, kuat: 0.8, rapi: 0.7 } },
-  Nabila: { sebut: 'Nabila', lihai: 0.8, l: { a: 5, b: 6, motif: 1, gambar: 1, berat: 0.35, miring: 0.08, kuat: 0.75, rapi: 0.95 } },
-  Dafa: { sebut: 'Dafa', lihai: 0.5, l: { a: 0, b: 7, motif: 2, gambar: 4, berat: 0.3, miring: 0.22, kuat: 0.85, rapi: 0.6 } },
+export const LAWAN: Record<string, { sebut: string; /** Mengajak, waktu benangnya putus, dan waktu benang Farel putus. */ kata: [ajak: string, kalah: string, menang: string]; lihai: number; l: Layangan }> = {
+  'Kiper kecil': { sebut: 'Zaki', kata: ['Bang, adu layangan, yuk! Yang putus boleh diambil siapa aja.', 'Yah, putus! Kejar, Bang!', 'Putus! Siapa cepat dia dapat!'], lihai: 0.45, l: { a: 3, b: 4, motif: 2, gambar: 2, berat: 0.4, miring: 0.15, kuat: 0.65, rapi: 0.75 } },
+  Rizky: { sebut: 'Rizky', kata: ['Adu, yuk, Rel! Yang putus boleh diambil siapa aja.', 'Yah, putus! Kejar!', 'Punyamu putus, Rel! Ayo kejar!'], lihai: 0.7, l: { a: 1, b: 7, motif: 3, gambar: 3, berat: 0.32, miring: -0.1, kuat: 0.8, rapi: 0.7 } },
+  Nabila: { sebut: 'Nabila', kata: ['Berani adu? Yang putus boleh diambil siapa aja.', 'Hah, putus? Awas, aku yang dapat!', 'Benar, kan? Punyamu yang putus.'], lihai: 0.8, l: { a: 5, b: 6, motif: 1, gambar: 1, berat: 0.35, miring: 0.08, kuat: 0.75, rapi: 0.95 } },
+  Dafa: { sebut: 'Dafa', kata: ['Ayo adu! Yang putus jadi rebutan!', 'Curang! Anginnya curang!', 'Hahaha, putus! Aku duluan!'], lihai: 0.5, l: { a: 0, b: 7, motif: 2, gambar: 4, berat: 0.3, miring: 0.22, kuat: 0.85, rapi: 0.6 } },
 };
 /** Sekali sehari untuk tiap lawan. */
 export const sudahAdu = (s: GameState, siapa: string) => s.hariIni.includes(`${PAMER}:${siapa}`);

@@ -200,7 +200,8 @@ export function pusat(b: Builder) {
           const [z0, y0] = lintas(i / 7), [z1, y1] = lintas((i + 1) / 7), len = Math.hypot(z1 - z0, y1 - y0) + 0.03, a = Math.atan2(y0 - y1, z1 - z0), cz = (z0 + z1) / 2, cy = (y0 + y1) / 2;
           b.box(0.62, 0.04, len, x, cy - 0.02, cz, 0xf4c542, [a, 0, 0]); for (const s of [-0.33, 0.33]) b.box(0.05, 0.2, len, x + s, cy - 0.02, cz, 0xe8534f, [a, 0, 0]);
         }
-        const [zt, yt] = lintas(0.45); for (const s of [-0.3, 0.3]) batang(b, [x + s, 0, zt], [x + s, yt, zt], 0.03, 0x3f8fd9, 6);
+        for (const f of [0.45, 0.93]) { const [zt, yt] = lintas(f); for (const s of [-0.3, 0.3]) batang(b, [x + s, 0, zt], [x + s, yt, zt], 0.03, 0x3f8fd9, 6); }
+        { const [zu, yu] = lintas(1); b.box(0.71, yu + 0.06, 0.07, x, 0, zu + 0.02, 0xe8534f); b.box(0.9, 0.05, 0.55, x, 0, zu + 0.08, 0xa9a79f); } // ujungnya bertumpu di alas semen
         b.collide(0.95, 0.95, x, zp, 0.9); b.collide(0.8, 2.5, x, zp + 1.7, 0.7);
       }
     });

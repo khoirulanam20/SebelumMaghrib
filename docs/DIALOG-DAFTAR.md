@@ -224,6 +224,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_um_24` | [excited] Asyik, ada sayur asem! | Makan siang sendiri |
 | `farel_um_25` | [happy] Banyak, Mbah! Sampai lupa capek. | Menjawab Mbah saat makan malam |
 | `farel_um_26` | [hesitant] Kata Mbah nggak boleh ke sana. | Batas peta |
+| `farel_um_27` | [casually] Udahan dulu, ya! | Berhenti main |
 | `farel_sq04_01` | [curious] Jorannya kok dua, Riz? | Mancing Bareng Rizky |
 | `farel_sq04_02` | [curious] Terus separuhnya lagi? | Mancing Bareng Rizky |
 | `farel_sq04_03` | [amazed, out of breath] Gede banget! Kayak bantal! | Mancing Bareng Rizky |
@@ -383,6 +384,12 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_21` | [warmly] Ambil lagi ikannya. Mbah udah kenyang lihat kamu makan. | Makan malam bersama |
 | `mbah_um_22` | [gentle] Nasinya udah Mbah angetin lagi. Ayo, makan dulu. | Makan malam, pulang telat |
 | `mbah_um_23` | [casually] Itu isinya barang lama, Le. | Farel melihat pintu gudang sebelum misinya |
+| `mbah_um_24` | [warm] Pas. Makasih, ya, Le. | Farel membayar di warung |
+| `mbah_um_25` | [gentle] Ya sudah, main sana. Besok lagi, ya. | Jaga warung, belum ada pembeli |
+| `mbah_um_26` | [delighted] Wah, beres semua! Ini upahmu, sama permen buat di jalan. | Jaga warung, benar semua |
+| `mbah_um_27` | [gentle] Sudah capek? Ini, upah buat yang tadi. | Jaga warung, berhenti di tengah |
+| `mbah_um_28` | [gentle] Ada yang nggak sabar, ya? Ini, upah buat yang tadi. | Jaga warung, ada pembeli yang pergi |
+| `mbah_um_29` | [warm] Makasih, ya, Le. Ini upahmu. | Jaga warung, selesai |
 | `mbah_06_23` | [hesitant] Yang terakhir... Bu Tejo. Lima belas ribu. | Hari 7 |
 | `mbah_06_24` | [gentle] Rumahnya di gang tembus. Kamu lihat dulu orangnya, baru bukunya. | Hari 7 |
 | `mbah_06_25` | [sad] Ini uang berasnya, Le. | Hari 7 |
@@ -617,6 +624,22 @@ Indonesian village boy, about 10 years old, gentle and innocent voice, a little 
 |---|---|---|
 | `rizky_um_01` | [happy] Rel! Mancing, yuk! | Memanggil |
 | `rizky_um_02` | [worried] Udah magrib. Aku pulang dulu, ya. | Menjelang malam |
+| `rizky_um_03` | [whispers] Sst, pelan-pelan. Ikannya lagi deket. | Menyapa, di tempat mancing |
+| `rizky_um_04` | [chuckles] Ikannya lagi males. Kayak aku kalau disuruh mandi. | Menyapa, di tempat mancing |
+| `rizky_um_05` | [proud] Bentengnya aman, Rel. Dari tadi aku yang jaga. | Menyapa, di benteng |
+| `rizky_um_06` | [whispers] Nabila kalau main kelereng serius banget. Aku takut. | Menyapa, di benteng |
+| `rizky_um_07` | [happy] Pagi, Rel! Aku udah nungguin dari tadi. | Pagi, di depan rumah Mbah |
+| `rizky_um_08` | [excited] Sepedamu keren. Kapan-kapan boncengin aku, ya! | Menyapa, Farel punya sepeda |
+| `rizky_um_09` | [happy] Eh, tazosmu dobel? Aku juga bawa, nih. | Tukar dan adu tazos |
+| `rizky_um_10` | [sheepish] Tanganku tadi licin, bekas umpan. | Kalah adu tazos |
+| `rizky_um_11` | [excited] Hore! Biasanya aku yang kalah. | Menang adu tazos |
+| `rizky_um_12` | [casually] Bapakku yang nebang. Kita tinggal pilih batangnya. | Memilih bambu |
+| `rizky_um_13` | [explaining] Yang masih ada pelepahnya jangan. Masih muda, gampang patah. | Memilih bambu |
+| `rizky_um_14` | [explaining] Yang kuning kusam juga jangan. Kuat sih, tapi berat. | Memilih bambu |
+| `rizky_um_15` | [happy] Cari yang hijau tua dan bersih. Itu yang pas. | Memilih bambu |
+| `rizky_um_16` | [excited] Adu, yuk, Rel! Yang putus boleh diambil siapa aja. | Mengajak adu layangan |
+| `rizky_um_17` | [disappointed] Yah, putus! Kejar! | Benangnya putus |
+| `rizky_um_18` | [excited] Punyamu putus, Rel! Ayo kejar! | Benang Farel putus |
 | `rizky_sq04_12` | [calling] Rel! Sini, Rel! | Mancing Bareng Rizky |
 | `rizky_sq04_04` | [excited] Satunya buat kamu. Mau mancing, nggak? Ada ikan gede. | Mancing Bareng Rizky |
 | `rizky_sq04_11` | [casually] Ya udah. Kalau berubah pikiran, aku di sini. | Mancing Bareng Rizky |
@@ -715,6 +738,12 @@ Indonesian girl, about 11 years old, clear and sharp voice, smart, assertive, fa
 | `nabila_um_02` | [firm] Aku pulang. Kamu juga harusnya pulang. | Menjelang malam |
 | `nabila_um_03` | [matter-of-fact] Kalau mau main kelereng lagi, gacukmu bawa sendiri. | Menyapa |
 | `nabila_um_04` | [teasing] Kelerengmu habis? Beli dulu, baru boleh nantang aku. | Farel mau main tanpa kelereng |
+| `nabila_um_05` | [confident] Tazosmu mana? Aku punya yang bagus. | Tukar dan adu tazos |
+| `nabila_um_06` | [annoyed] Sekali lagi. Aku belum serius. | Kalah adu tazos |
+| `nabila_um_07` | [smug] Makanya, bidik dulu baru tepuk. | Menang adu tazos |
+| `nabila_um_08` | [teasing] Berani adu? Yang putus boleh diambil siapa aja. | Mengajak adu layangan |
+| `nabila_um_09` | [surprised] Hah, putus? Awas, aku yang dapat! | Benangnya putus |
+| `nabila_um_10` | [smug] Benar, kan? Punyamu yang putus. | Benang Farel putus |
 
 ---
 
@@ -820,6 +849,12 @@ Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, ch
 | `dafa_um_03` | [excited] Gedein! Gedein! | Radio menyala |
 | `dafa_um_04` | [laughs] Sandalnya diikat pakai karet, biar nggak terbang lagi! | Menyapa, sebelum ke markas |
 | `dafa_um_05` | [mischievously] Petasan baru. Yang ini bunyinya dua kali. Kayaknya. | Menyapa, sesudah ke markas |
+| `dafa_um_06` | [proud] Punyaku langka semua. Mau lihat? | Tukar dan adu tazos |
+| `dafa_um_07` | [protesting] Itu angin! Anginnya bantuin kamu! | Kalah adu tazos |
+| `dafa_um_08` | [laughs] Tuh kan! Tepukan maut! | Menang adu tazos |
+| `dafa_um_09` | [excited] Ayo adu! Yang putus jadi rebutan! | Mengajak adu layangan |
+| `dafa_um_10` | [protesting] Curang! Anginnya curang! | Benangnya putus |
+| `dafa_um_11` | [laughs] Hahaha, putus! Aku duluan! | Benang Farel putus |
 | `dafa_07_08` | [casually] Nggak tahu. Bantuin ibunya, kali. | Hari 7 |
 
 ---
@@ -1196,3 +1231,11 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_63` | [gentle] Masih muda, Le. Enteng, tapi gampang patah. | Pak Supri, batangnya masih muda |
 | `warga_um_64` | [impressed] Pinter milihnya. Ini lentur, kuat, dan enteng. | Pak Supri, batangnya pas |
 | `warga_um_65` | [calm] Ini sudah tua. Kuat, tapi berat kalau dibuat layangan. | Pak Supri, batangnya terlalu tua |
+| `warga_um_66` | [happy] Makasih, Bang! | Anak kecil, selesai belanja |
+| `warga_um_67` | [surprised] Beneran? Makasih, Bang! | Anak kecil, uangnya kurang |
+| `warga_um_68` | [delighted] Makasih, Bang! Abang baik banget. | Anak kecil, uangnya ditambahi |
+| `warga_um_69` | [annoyed] Lama banget, Bang. Nggak jadi, deh. | Anak kecil, menunggu terlalu lama |
+| `warga_um_70` | [protesting] Kurang, Bang. Hitung lagi, deh. | Anak kecil, kembaliannya kurang |
+| `warga_um_71` | [excited] Bang, adu layangan, yuk! Yang putus boleh diambil siapa aja. | Anak lapangan, mengajak adu layangan |
+| `warga_um_72` | [disappointed] Yah, putus! Kejar, Bang! | Anak lapangan, benangnya putus |
+| `warga_um_73` | [excited] Putus! Siapa cepat dia dapat! | Anak lapangan, benang Farel putus |
