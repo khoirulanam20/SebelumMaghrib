@@ -1,6 +1,6 @@
 # Plan: Warga dan Keluarganya
 
-**Status: baru plan, belum dikerjakan.**
+**Status: tahap 1 dan 2 (daftar warga dan nama) sudah dibuat.** Sisanya baru plan.
 
 Permintaan (31 Desember 2026): semua orang di kampung punya nama dan benar-benar hidup. Setiap rumah berisi keluarga, jelas rumah siapa dan siapa bapaknya, dan malam hari semua pulang ke rumah masing-masing. Penjaga tempat dan pedagang juga punya nama, rumah, dan watak.
 
@@ -210,6 +210,35 @@ Utang di sini hanya utang antartetangga. Yang ditagih di misi 6 tetap tiga orang
 | Kucing kabur | Alya dan Azka |
 | Undangan kerja bakti | Slamet, Narti, dan Wati, karena rumah dan jadwalnya sudah ada |
 
+### Watak
+
+Permintaan pemilik (31 Desember 2026): setiap orang punya watak yang berbeda, dan bedanya terasa, bukan hanya tertulis. Sifat di tabel keluarga tetap menjadi ciri khasnya. Watak di bawah ini menentukan **tingkahnya**.
+
+| Watak | Kalau disapa | Kalau ditabrak, kena bola, atau diganggu | Gerak dan jalannya | Contoh |
+|---|---|---|---|---|
+| **Pemarah** | Jawabannya pendek, alisnya turun | Langsung menegur dan menunjuk. Baru mau disapa lagi sesudah beberapa jam | Jalan cepat, berkacak pinggang | Tukiman, Agus, Rangga |
+| **Tenang** | Mengangguk, bicaranya pelan | Mengelus lengannya lalu memaafkan | Jalan santai, jarang menoleh | Bu Bidan Herlina, Gino, Rohmat |
+| **Ramah** | Menyapa lebih dulu dan melambai | Tertawa, menanyakan Farel sakit atau tidak | Sering menoleh ke orang lewat | Narti, Mang Ujang, Maria |
+| **Cerewet** | Obrolannya panjang, tangannya ikut bergerak | Mengomel sampai Farel menjauh, lalu menceritakannya ke tetangga | Berhenti di setiap orang yang ditemui | Wati, Lastri, Minah |
+| **Pendiam** | Hanya mengangguk atau bergumam | Diam, lalu pergi | Menghindari kerumunan, menunduk | Supri, Warno, Edi |
+| **Jahil** | Menggoda Farel dulu | Pura-pura kesakitan, lalu tertawa | Mengendap, melirik, tertawa sendiri | Kang Asep, Mbah Sarmi, Dafa |
+| **Tegas** | Menanyakan mau ke mana | Menasihati, tidak marah | Tegak, langkahnya teratur | Slamet, Ratna, Pak RT, Mbah |
+| **Penakut** | Kaget dulu, baru menjawab | Mundur dan melindungi muka | Cepat pulang menjelang malam | Vino, Nuraini, Hindun |
+
+**Pengaruhnya di permainan**
+
+- **Memaafkan:** ramah dan tenang melupakan kesalahan esok harinya. Tegas sesudah Farel minta maaf. Pemarah sampai tiga hari.
+- **Kabar:** cerewet menyebarkannya ke dua orang lebih banyak. Pendiam tidak pernah bercerita.
+- **Upah bantuan:** pemarah lebih rewel soal hasilnya, tetapi membayar penuh kalau rapi. Ramah kadang memberi tambahan makanan.
+- **Antarwarga:** pemarah bertemu pemarah berakhir adu mulut, misalnya Tukiman dan Sugeng. Jahil mengganggu penakut.
+
+**Aturannya**
+
+- **Satu keluarga tidak boleh berwatak sama semua,** dan paling banyak seperlima warga boleh pemarah, supaya kampungnya tetap terasa hangat.
+- **Watak bisa berubah menurut keadaan.** Orang tenang tetap marah kalau warungnya dicuri, dan Tukiman yang pemarah melunak sesudah ayamnya ditemukan.
+- **Watak tokoh cerita mengikuti [CERITA.md](CERITA.md).** Watak Rangga dan Bu Tejo tidak boleh memberi petunjuk bahwa mereka ibu dan anak.
+- **Bagian pertama tanpa suara baru:** gerak, wajah, cara jalan, dan lama marahnya. Kalimat khusus tiap watak memerlukan sekitar 24 rekaman pendek, dan menyusul di tahap 6.
+
 ## E. Keseharian dan pulang malam
 
 | Jenis | Pagi | Siang | Sore | Cara pulang |
@@ -231,6 +260,63 @@ Utang di sini hanya utang antartetangga. Yang ditagih di misi 6 tetap tiga orang
 - Lampu rumah menyala waktu orang pertama pulang, dan padam sesudah orang terakhir tidur.
 - Orang tidak boleh muncul atau hilang di depan mata pemain.
 - Pukul 23.00 sampai 04.45 tidak ada warga di luar, kecuali Mas Yanto yang menjemput Farel.
+
+### Anak-anak di lapangan main bola
+
+Anak yang datang ke lapangan **bermain bola**, bukan berdiri menunggu.
+
+| Yang datang | Yang mereka lakukan |
+|---|---|
+| Satu anak | Menendang bola ke tembok atau gawang, lalu mengejarnya |
+| Dua atau tiga anak | Saling mengoper, bergantian menendang ke gawang yang dijaga satu anak |
+| Empat anak atau lebih | Main dua tim kecil: mengejar bola, mengoper, menendang ke gawang, bersorak saat gol |
+
+- **Berdiri hanya sebentar,** misalnya saat bola keluar, mengikat tali sandal, atau menarik napas.
+- **Watak ikut terlihat:** yang jahil suka merebut, yang pemarah protes kalau kebobolan, yang pendiam lebih sering jaga gawang.
+- **Farel boleh ikut.** Kalau ia mendekat dan menendang bolanya, permainannya menyesuaikan.
+- **Bubar menjelang magrib,** saat orang tuanya memanggil.
+- **Kalau lapangan dipakai misi,** anak-anak ini menonton dari pinggir dulu.
+
+### Duduk dan berdiri bergantian
+
+Pak RT dan warga lain yang lama berada di satu tempat **tidak berdiri terus**. Mereka lebih sering duduk, dan sesekali berdiri.
+
+| Keadaan | Yang mereka lakukan |
+|---|---|
+| Santai di teras, pos ronda, atau warung | Duduk di kursi, bangku, atau lincak yang ada, lalu sesekali berdiri meregangkan badan |
+| Sedang bekerja, misalnya menyapu atau melayani | Berdiri selama bekerja, lalu duduk istirahat |
+| Farel datang mengajak bicara | Yang duduk boleh tetap duduk sambil menengok |
+| Tidak ada tempat duduk di dekatnya | Jongkok sebentar, atau pindah ke tempat yang ada kursinya |
+
+- **Pergantiannya terlihat:** mereka menekuk lutut lalu duduk, bukan tiba-tiba berganti posisi.
+- **Lamanya berbeda-beda,** supaya tidak semua orang duduk dan berdiri bersamaan. Yang tua lebih sering duduk.
+- **Saat misi,** posisi mengikuti adegannya.
+
+### Berbagi jajan
+
+Permintaan pemilik (31 Desember 2026): Farel bisa memberi jajan ke temannya.
+
+| Langkah | Yang terjadi |
+|---|---|
+| **1. Menawari** | Farel di dekat temannya dan punya jajan di tangan atau di tas. Muncul pilihan "Bagi cilok" |
+| **2. Memberi** | Farel menyodorkan jajannya, dan temannya mengambil dengan tangannya sendiri |
+| **3. Makan bareng** | Keduanya makan sambil berdiri atau duduk, dan mengobrol sebentar |
+
+| Teman | Paling suka | Tingkahnya |
+|---|---|---|
+| **Rangga** | Bakso | Bilang tidak lapar, lalu mengambil yang paling besar |
+| **Dafa** | Telur gulung | Langsung habis, lalu melirik punya Farel |
+| **Rizky** | Siomay | Menyisihkan sedikit untuk umpan ikan |
+| **Nabila** | Gulali | Membagi dua sama rata, dan besoknya gantian memberi |
+| **Anak kampung** | Apa saja | Mengikuti wataknya: yang jahil minta lagi, yang pendiam cuma tersenyum |
+
+- **Hasilnya keakraban, bukan nama baik.** Teman yang akrab menyapa duluan, lebih sering mengajak main, dan kadang gantian mentraktir. Nama baik Farel tetap, supaya jajan tidak menjadi cara membeli honor.
+- **Sekali sehari untuk setiap teman.** Memberi terus-menerus tidak menambah apa-apa, dan temannya menolak dengan bercanda.
+- **Tidak mengubah cerita.** Pilihan di misi dan ending tidak terpengaruh.
+- **Perut:** separuh isinya untuk Farel dan separuh untuk temannya.
+- Bakso dan es tidak bisa disimpan di tas, jadi hanya bisa dibagi saat masih di tangan.
+- Orang dewasa bisa ditawari juga, tetapi biasanya menolak dengan ramah: "Kamu habiskan saja, Le."
+- **Bagian pertama tanpa suara baru.** Kalimat khusus tiap teman menyusul, sekitar delapan rekaman.
 
 ### Berapa yang terlihat sekaligus
 
@@ -306,9 +392,11 @@ Patokannya langkah misi, bukan tanggal, karena hari cerita hanya maju kalau misi
 |---|---|---|
 | **1. Daftar warga** | Semua nama, rumah, dan keluarga di satu berkas data, beserta pemeriksaannya di `npm run cek-misi` | Setiap rumah punya pemilik atau ditandai kosong, tidak ada nama ganda, dan setiap penjaga punya rumah |
 | **2. Nama untuk yang sudah ada** | Tujuh warga lama, penjual gerobak, Mas Yanto, orang pasar, halaman Warga di Buku Tulis | Sesudah berkenalan, namanya tampil. Kaleng lama tetap bisa dibuka |
+| **2B. Watak** | Gerak, wajah, cara jalan, reaksi, dan lama marah menurut watak, mulai dari tujuh warga lama dan para penjual | Tanpa membaca namanya, pemain bisa membedakan yang pemarah dari yang ramah |
+| **2C. Berbagi jajan** | Menawari, memberi, makan bareng, dan keakraban untuk empat teman dan anak kampung | Setiap teman menerimanya dengan tingkah yang berbeda |
 | **3. Penjaga tempat** | Puskesmas, rental PS, KUD, balai, musala, warnet | Setiap tempat punya orang di jam buka, dan penjaganya bisa diikuti sampai masuk rumah |
 | **4. Pedagang pulang** | Empat pedagang kampung berjalan pulang, pekerja pasar turun di halte | Tidak ada pedagang yang hilang di depan mata |
-| **5. Keluarga bergiliran** | Warga lain muncul menurut jam, dengan batas di bagian E | Tiga hari berturut-turut terlihat orang yang berbeda, dan HP tetap lancar |
+| **5. Keluarga bergiliran** | Warga lain muncul menurut jam, anak-anak di lapangan main bola, warga bergantian duduk dan berdiri, dengan batas di bagian E | Tiga hari berturut-turut terlihat orang yang berbeda, anak di lapangan selalu terlihat bermain, dan HP tetap lancar |
 | **6. Rahasia dan hubungan** | Bu Tejo, Mbah Karso, obrolan antartetangga, orang tua memanggil anak | Dimainkan sampai hari 6 tanpa petunjuk siapa ibu Rangga selain yang ada di cerita |
 
 Tahap 1 dan 2 sebaiknya selesai sebelum hari 6, dan aturan rumah 15 sudah harus berlaku saat Bu Tejo pertama kali muncul.

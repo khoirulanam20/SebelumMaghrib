@@ -4,7 +4,7 @@ Permintaan (31 Desember 2026): cara Farel mendapat dan menghabiskan uang, mekani
 
 Rincian lain: barang di warung dan layang-layang di [PLAN-WARUNG.md](PLAN-WARUNG.md), sepeda dan bengkel di [PLAN-SEPEDA.md](PLAN-SEPEDA.md).
 
-**Status: baru plan, belum dikerjakan.** Semua angka di sini usulan awal dan perlu diuji saat dimainkan.
+**Status: tahap 1 (tas dan jual ikan) sudah dibuat, sisanya baru plan.** Semua angka di sini usulan awal dan perlu diuji saat dimainkan.
 
 ## Yang sudah diputuskan pemilik
 
@@ -102,9 +102,9 @@ Kaleng ini tidak mengubah jalan cerita dan ending. Mbah tidak pernah meminta, da
 | Jagung | Rp100 segenggam | Memberi makan dan memancing ayam |
 | Rental PS, ding dong, angkot, ojek | Rp500 | Hiburan dan perjalanan |
 | Chiki berhadiah, kertas dan benang layangan | Rp100–300 | Koleksi tazos dan membuat layang-layang |
-| Part dan hiasan sepeda | Rp200–2.000 | Sepeda lebih enak dipakai |
+| Part, tempelan, dan hiasan sepeda | Rp100–5.000 | Sepeda lebih enak dipakai |
 | Mobil balap | Rp5.000 | Tujuan menabung, side quest nomor 7 |
-| Sepeda bekas | Rp6.000–10.000 | Tujuan menabung yang paling besar |
+| Sepeda bekas atau sepeda jadi | Rp6.000–20.000 | Tujuan menabung yang paling besar |
 
 ## D. Unsur nakal
 
@@ -148,7 +148,7 @@ Tas sekolah Farel mulai dengan **6 kotak**, lalu menjadi 8 dan 10 kotak lewat ka
 | Jajanan yang belum dimakan | 1 | Tidak |
 
 - **Barang misi** seperti garam dan undangan punya tempat sendiri, jadi misi tidak pernah macet karena tas penuh.
-- **Barang besar tidak masuk tas:** galon, ember, paket besar, dan ayam. Farel membawanya dengan dua tangan, jalannya lebih pelan, dan tidak bisa naik sepeda.
+- **Barang besar tidak masuk tas:** galon, ember, paket besar, dan ayam. Farel membawanya dengan dua tangan, jalannya lebih pelan, dan tidak bisa naik sepeda. Galon, ember, dan paket besar bisa ditaruh di keranjang sepeda ([PLAN-SEPEDA.md](PLAN-SEPEDA.md)).
 - **Kalau penuh:** muncul pilihan untuk mengeluarkan sesuatu, bukan hanya pesan gagal.
 - **Bisa ditaruh di rumah:** kotak di kamar Farel menyimpan kelebihannya.
 - **Di HP:** kotaknya cukup besar untuk jempol, ketuk sekali untuk memilih lalu pakai atau keluarkan.
@@ -278,9 +278,9 @@ Sepuluh misi sampingan di [CERITA.md](CERITA.md) tetap ada. Bedanya, yang di san
 
 **Urutannya:** sesudah desa hidup selesai, karena pemberi kerja membutuhkan rumah dan jadwal.
 
-**Yang harus ikut diubah di tahap 1**
-- Rekaman `warga_sq07_03` berbunyi "Ikan sama yuyu laku dijual di warung, lho." Kalimat ini jadi salah dan perlu direkam ulang.
-- Pesan "Jual dulu ke Mbah di warung" saat plastik penuh.
+**Yang ikut diubah di tahap 1**
+- Rekaman `warga_sq07_03` sudah direkam ulang, sekarang menyebut los ikan.
+- Pesan "Jual dulu ke Mbah di warung" sudah diganti tawaran membuka tas.
 - Mobil balap: jarak menabungnya dihitung ulang dengan harga ikan yang baru.
 
 **Batasnya**

@@ -53,14 +53,14 @@ Ada dua jalan: membuat sendiri dari menebang bambu, atau membeli yang sudah jadi
 
 | Langkah | Yang dilakukan | Yang menentukan hasilnya |
 |---|---|---|
-| **1. Menebang bambu** | Di kebun bambu dekat pintu air. Memilih batang yang pas, lalu menebangnya dengan arit pinjaman | Batang terlalu tua membuat layangannya berat, terlalu muda membuatnya mudah patah |
+| **1. Menebang bambu** | Di kebun bambu dekat pintu air. Memilih batang yang pas, lalu orang dewasa yang menebangnya | Batang terlalu tua membuat layangannya berat, terlalu muda membuatnya mudah patah |
 | **2. Meraut** | Membelah dan meraut bilah dengan irama yang pas | Raut seimbang membuatnya tidak oleng |
 | **3. Merangka** | Mengikat bilah dengan benang | |
 | **4. Menempel kertas** | Kertas dan lem dari warung Mbah. Warna dan gambarnya dipilih sendiri | Tampilannya |
 | **5. Menerbangkan** | Di lapangan atau pematang, saat ada angin. Mengulur, menarik, dan membelok | Angin dan benangnya |
 | **6. Mengadu** | Menggesek benang lawan sampai putus. Yang putus dikejar anak-anak sekampung | Benang gelasan dan keterampilan |
 
-- **Bambu pertama ditebang bersama Rizky,** yang mengajari cara memilih batangnya. Aritnya milik bapak Rizky dan hanya dipakai di kebun bambu.
+- **Bambu pertama ditebang bersama Rizky,** yang mengajari cara memilih batangnya. **Yang memegang arit selalu orang dewasa:** Supri, bapak Rizky. Farel menunjuk batangnya, menunggu di jarak aman, lalu membawanya pulang.
 - **Layangan beli** selalu sedang-sedang saja. Layangan buatan sendiri bisa lebih buruk atau jauh lebih bagus, jadi membuatnya tetap berharga.
 - **Layangan putus** jatuh di tempat acak, bisa tersangkut di pohon atau atap. Siapa yang mendapatkannya boleh memilikinya.
 - **Kebun bambu** tidak pernah habis. Batang yang ditebang tumbuh lagi sesudah beberapa hari.
@@ -128,7 +128,9 @@ Tahap 2 menunggu tas di `PLAN-EKONOMI.md`. Tahap 1 dan 3 bisa dikerjakan kapan s
 
 **Batasnya:** warung sering terlihat bersama jalan raya, jadi barang di raknya digabung menjadi sedikit gambar supaya HP tetap ringan.
 
-## H. Yang perlu diputuskan
+## H. Keputusan pemilik
 
-1. **Arit untuk menebang bambu:** boleh dipakai Farel dengan didampingi Rizky, atau yang menebang orang dewasa dan Farel hanya memilih batangnya?
-2. **Tazos 20 gambar:** temanya apa? Usul: tokoh dan binatang di kampung ini.
+Disetujui 31 Desember 2026:
+
+1. **Bambu ditebang orang dewasa.** Farel hanya memilih batangnya.
+2. **Tazos 20 gambar** bertema tokoh dan binatang di kampung ini.

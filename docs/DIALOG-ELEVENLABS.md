@@ -22,6 +22,22 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 [long pause]
 
 [happy] Kelerengnya lima, Mas!
+
+[long pause]
+
+[happy] Pak, aku mau jual ikan!
+
+[long pause]
+
+[happy] Enak banget, Mbah!
+
+[long pause]
+
+[excited] Asyik, ada sayur asem!
+
+[long pause]
+
+[happy] Banyak, Mbah! Sampai lupa capek.
 ```
 
 **Teks:**
@@ -304,6 +320,30 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 [long pause]
 
 [gentle] Nih, lima butir. Jangan sampai hilang, ya, Le.
+
+[long pause]
+
+[warm] Sarapan dulu, Le. Perut kosong itu gampang marah.
+
+[long pause]
+
+[gentle] Dihabisin, ya. Habis ini Mbah buka warung.
+
+[long pause]
+
+[chuckles] Makan yang banyak, Le. Seharian lari terus.
+
+[long pause]
+
+[curious] Tadi main ke mana aja, Le? Cerita sama Mbah.
+
+[long pause]
+
+[warmly] Ambil lagi ikannya. Mbah udah kenyang lihat kamu makan.
+
+[long pause]
+
+[gentle] Nasinya udah Mbah angetin lagi. Ayo, makan dulu.
 ```
 
 **Teks:**
@@ -1360,6 +1400,30 @@ Beli gula setengah kilo, Dek. Ini uangnya.
 
 ```text
 [cheerful] Siap, lima butir! Awas, jangan sampai menggelinding.
+```
+
+## Penjual ikan: `tambahan_penjual_ikan.mp3`
+
+**Teks:**
+
+```text
+[friendly] Kalau dapat ikan, bawa ke sini, ya. Yang besar Bapak bayar paling mahal.
+
+[long pause]
+
+[cheerful] Wah, ikannya segar-segar! Sini, Bapak timbang dulu.
+
+[long pause]
+
+[amused] Lho, ini ikan dari kemarin, ya? Bapak bayar separuh, ya, Dek.
+
+[long pause]
+
+[friendly] Ikannya sudah banyak hari ini, Dek. Sisanya murah, nggak apa-apa?
+
+[long pause]
+
+[warm] Nih, uangnya. Hitung dulu, jangan sampai kurang.
 ```
 
 ## Penjual mainan di mall: `tambahan_penjual_mainan_di_mall.mp3`

@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 450 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 465 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,8 +10,8 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 99 | 3.975 |
-| Mbah | 58 | 3.308 |
+| Farel | 103 | 4.104 |
+| Mbah | 64 | 3.644 |
 | Rangga | 65 | 3.279 |
 | Rizky | 33 | 1.559 |
 | Nabila | 32 | 1.664 |
@@ -20,8 +20,8 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Pak RT | 21 | 1.033 |
 | Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
-| Pemeran tambahan | 75 | 3.748 |
-| **Total** | **450** | **22.213** |
+| Pemeran tambahan | 80 | 4.094 |
+| **Total** | **465** | **23.024** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -200,6 +200,10 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_um_19` | [apologetic] Maaf, Mbah. Nanti aku lihat kanan kiri dulu. | Dijemput Mbah di puskesmas |
 | `farel_um_20` | [happy] Beli kelereng lima, Mbah! | Beli kelereng di warung |
 | `farel_um_21` | [happy] Kelerengnya lima, Mas! | Beli kelereng di toko mainan |
+| `farel_um_22` | [happy] Pak, aku mau jual ikan! | Jual ikan di los ikan |
+| `farel_um_23` | [happy] Enak banget, Mbah! | Makan bersama Mbah |
+| `farel_um_24` | [excited] Asyik, ada sayur asem! | Makan siang sendiri |
+| `farel_um_25` | [happy] Banyak, Mbah! Sampai lupa capek. | Menjawab Mbah saat makan malam |
 
 ---
 
@@ -320,6 +324,12 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_14` | [sighs] Mbah sampai hafal jalan ke sini, saking seringnya. | Puskesmas, seterusnya |
 | `mbah_um_15` | [warmly] Yang penting kamu nggak apa-apa, Le. | Puskesmas, sebelum pulang |
 | `mbah_um_16` | [gentle] Nih, lima butir. Jangan sampai hilang, ya, Le. | Menjual kelereng |
+| `mbah_um_17` | [warm] Sarapan dulu, Le. Perut kosong itu gampang marah. | Sarapan bersama |
+| `mbah_um_18` | [gentle] Dihabisin, ya. Habis ini Mbah buka warung. | Sarapan bersama |
+| `mbah_um_19` | [chuckles] Makan yang banyak, Le. Seharian lari terus. | Makan malam bersama |
+| `mbah_um_20` | [curious] Tadi main ke mana aja, Le? Cerita sama Mbah. | Makan malam bersama |
+| `mbah_um_21` | [warmly] Ambil lagi ikannya. Mbah udah kenyang lihat kamu makan. | Makan malam bersama |
+| `mbah_um_22` | [gentle] Nasinya udah Mbah angetin lagi. Ayo, makan dulu. | Makan malam, pulang telat |
 
 ---
 
@@ -981,7 +991,7 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 |---|---|---|
 | `warga_sq07_01` | [cheerful] Mobil balap, tinggal satu! Lima ribu aja, Dek. | Penjual mainan di mall |
 | `warga_sq07_02` | [friendly] Mobil balapnya dirawat, ya. Baterainya jangan lupa dicopot. | Penjual mainan, sudah dibeli |
-| `warga_sq07_03` | [friendly] Uangnya belum cukup, Dek. Ikan sama yuyu laku dijual di warung, lho. | Penjual mainan, uang kurang |
+| `warga_sq07_03` | [friendly] Uangnya belum cukup, Dek. Ikan laku dijual di los ikan, lho. | Penjual mainan, uang kurang |
 
 ### Sampingan 6: Biji Karet
 
@@ -1051,3 +1061,8 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_50` | [warmly] Nah, sudah. Lecet aja. Tapi nyebrangnya lihat kanan kiri, ya. | Bu Bidan, selesai memplester |
 | `warga_um_51` | [teasing] Kamu lagi, kamu lagi. Sini, plesternya Ibu ganti. | Bu Bidan, kedua kalinya hari itu |
 | `warga_um_52` | [cheerful] Siap, lima butir! Awas, jangan sampai menggelinding. | Mas Penjual, menjual kelereng |
+| `warga_um_53` | [friendly] Kalau dapat ikan, bawa ke sini, ya. Yang besar Bapak bayar paling mahal. | Penjual ikan, Farel belum punya ikan |
+| `warga_um_54` | [cheerful] Wah, ikannya segar-segar! Sini, Bapak timbang dulu. | Penjual ikan, ikannya segar |
+| `warga_um_55` | [amused] Lho, ini ikan dari kemarin, ya? Bapak bayar separuh, ya, Dek. | Penjual ikan, ikannya sudah bermalam |
+| `warga_um_56` | [friendly] Ikannya sudah banyak hari ini, Dek. Sisanya murah, nggak apa-apa? | Penjual ikan, sudah membeli lima ekor hari itu |
+| `warga_um_57` | [warm] Nih, uangnya. Hitung dulu, jangan sampai kurang. | Penjual ikan, membayar |

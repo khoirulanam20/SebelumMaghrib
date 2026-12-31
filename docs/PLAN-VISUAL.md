@@ -31,6 +31,8 @@ Status: **tahap 1 (nomor 1, 2, 3, 6) selesai 30 Desember 2026, sisanya belum.** 
 | 14 | Kali dan sawah saat pagi dan sore | Airnya abu-abu rata, tidak memantulkan langit jingga | Sudah ada di tahap 5 [PLAN-GRAFIS.md](PLAN-GRAFIS.md) |
 | 15 | Gunung di kejauhan | Segitiga besar dengan dua warna dan tepi tajam | Lereng lebih halus dan memudar ke kabut di kaki gunung |
 | 16 | Pipi saat disorot dekat | Rona merahnya terlalu pekat | Buat lebih tipis |
+| 17 | Mulut saat makan | Mulutnya terbuka terus selama menyuap di meja makan | Terbuka saat sendok sampai, menutup, lalu pipinya bergerak mengunyah. Berlaku juga untuk Mbah dan saat jajan |
+| 18 | Mbah dan Farel duduk berdua di bangku | **Sudah diperbaiki 31 Desember 2026:** Mbah memilih sisi bangku yang kosong. Dari gambar pemilik: kepala Mbah menempel dan menembus rambut Farel, dan tangannya masuk ke badan Farel | Beri jarak antara dua kepala, dan tangan Mbah berhenti di bahu atau lutut Farel. Berlaku untuk semua adegan duduk berdekatan |
 
 ## Urutan yang disarankan
 
@@ -39,6 +41,7 @@ Status: **tahap 1 (nomor 1, 2, 3, 6) selesai 30 Desember 2026, sisanya belum.** 
 3. **Mobil dan motor** (7, 8).
 4. **Kamera** (11, 12).
 5. **Suasana** (9, 10, 13, 15, 16), lalu air (14) bersama tahap 5 grafis.
+6. **Mulut saat makan** (17). Diminta pemilik 31 Desember 2026 untuk dikerjakan bersama perbaikan visual.
 
 Tahap 1 sebaiknya dikerjakan sebelum cutscene hari 2, karena hari 2 banyak adegan uang, barang warung, dan sapu.
 

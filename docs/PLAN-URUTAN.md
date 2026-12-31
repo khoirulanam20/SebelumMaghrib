@@ -1,0 +1,61 @@
+# Plan: urutan dan yang bisa paralel
+
+Disusun 31 Desember 2026 dari semua plan yang belum dikerjakan. **Baru usul, menunggu persetujuan pemilik.**
+
+Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan tidak saling menunggu. Berkas yang paling sering berebut adalah `game.ts` dan `cerita.ts`, jadi perubahan di sana digabung oleh satu orang.
+
+## Gelombang 1: bisa mulai sekarang, empat sekaligus
+
+| Pekerjaan | Plan | Berkas utamanya |
+|---|---|---|
+| **A. Sisa HUD:** pojok atas, senang, honor | [HUD](PLAN-HUD.md) tahap 5 sampai 7 | `ui/hud.ts`, `style.css`, `tenaga.ts`, `buku.ts` |
+| **B. Warung:** isi rak, membeli dengan menunjuk, jaga warung | [Warung](PLAN-WARUNG.md) tahap 1 sampai 3 | Bangunan warung dan kegiatan jaga |
+| **C. Warga:** watak dan penjaga tempat | [Warga](PLAN-WARGA.md) tahap 2B dan 3 | `villager.ts`, `warga.ts`, `sapaan.ts` |
+| **D. Sepeda:** lima sifat, ukuran, pemilik, menabrak orang | [Sepeda](PLAN-SEPEDA.md) tahap 1 | `player.ts`, `sepeda.ts`, `tunggangan.ts` |
+
+- Menabrak orang memerlukan gerak jatuh warga, yang bersinggungan dengan C. Bagian itu dipasang terakhir, sesudah C dan D digabung.
+
+## Gelombang 2: cerita hari 5 dan 6
+
+Menunggu D, karena misinya memakai sepeda.
+
+| Urutan | Pekerjaan |
+|---|---|
+| **1. Sendirian** | Fondasi misi hari 5 dan 6 |
+| **2. Empat sekaligus** | Gudang dan belajar sepeda, Mas Yanto, Pak RT, dan rekaman suara |
+| **3. Sendirian** | Digabung, lalu dimainkan dari hari 1 sampai 6 |
+
+Rinciannya di [PLAN-HARI-5-6.md](PLAN-HARI-5-6.md).
+
+## Gelombang 3: isi kampung
+
+| Pekerjaan | Menunggu |
+|---|---|
+| **E. Warga:** pedagang pulang, keluarga bergiliran, berbagi jajan, rahasia | C |
+| **F. Sepeda:** keranjang, boncengan, dan bengkel | D |
+| **G. Ayam dan pekerjaan:** menangkap ayam, kirim barang, nyapu, galon, cuci motor | C |
+| **H. Chiki, tazos, dan layangan** | B |
+| **I. Tutorial di hari 1 dan 2** | A, dan gelombang 2 karena sama-sama mengubah `cerita.ts` |
+
+Paling banyak empat berjalan bersamaan. Yang kelima mulai begitu ada yang selesai.
+
+## Gelombang 4: sesudah warga selesai
+
+| Pekerjaan | Menunggu |
+|---|---|
+| **J. Batas peta dan gunung** | E |
+| **K. Tokoh bersepeda, lalu mengambil sepeda orang** | E dan F |
+| **L. Nakal, nyolong saat tutup, dan Kaleng Mbah** | B, E, dan G |
+| **M. Adu panco dan balap sepeda** | F |
+
+## Paling akhir
+
+- Cerita hari 7 sampai 14, direncanakan per dua hari. Plannya bisa ditulis selagi gelombang lain berjalan.
+- Bug grafis di [PLAN-VISUAL.md](PLAN-VISUAL.md), hujan, dan optimasi HP.
+- Wudu dan salat, sesudah Chapter 1 selesai.
+
+## Aturannya
+
+- **Semua yang sudah jadi di-commit dulu** sebelum gelombang 1. Setiap pekerja bekerja di salinannya sendiri, dan salinan itu hanya berisi yang sudah di-commit.
+- **Uji di browser bergantian,** karena memori komputernya hanya cukup untuk satu game tambahan.
+- **Satu gelombang digabung dan diuji** sebelum gelombang berikutnya dimulai.
