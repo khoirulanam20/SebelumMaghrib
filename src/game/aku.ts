@@ -1,24 +1,26 @@
 // Tokoh pemain: penampilannya bisa diganti, namanya tetap. Murni data, ikut tersimpan di kaleng. Gambarnya ada di actors/wardrobe.ts.
-interface Opsi { nama: string; /** Warna contoh di layar cermin. */ warna?: string }
+interface Opsi { nama: string; /** Warna contoh di layar cermin. */ warna?: string; /** Belum ditawarkan di layar cermin. Kaleng lama yang memakainya tetap terbuka. */ nanti?: true }
 /** Nama pilihan tersimpan di kaleng: jangan diganti. Pilihan yang tidak dikenal kembali ke bawaan. */
 export const PILIHAN = {
   kulit: { k1: { nama: 'Kuning langsat', warna: '#ffd0a6' }, k2: { nama: 'Hangat', warna: '#fab583' }, k3: { nama: 'Sawo matang', warna: '#e9a470' }, k4: { nama: 'Cokelat', warna: '#cf8a5a' }, k5: { nama: 'Cokelat tua', warna: '#a5673f' }, k6: { nama: 'Gelap', warna: '#77492f' } },
-  rambut: { jabrik: { nama: 'Jabrik' }, pendek: { nama: 'Pendek' }, cepak: { nama: 'Cepak' }, kribo: { nama: 'Kribo' }, bob: { nama: 'Sebahu' }, kuncir: { nama: 'Kuncir kuda' }, cepol: { nama: 'Cepol' }, kerudung: { nama: 'Kerudung' } },
+  rambut: { jabrik: { nama: 'Jabrik' }, pendek: { nama: 'Pendek' }, cepak: { nama: 'Cepak' }, kribo: { nama: 'Kribo' }, bob: { nama: 'Sebahu' }, kuncir: { nama: 'Kuncir kuda', nanti: true }, cepol: { nama: 'Cepol', nanti: true }, kerudung: { nama: 'Kerudung', nanti: true } },
   warnaRambut: { cokelat: { nama: 'Hitam kecokelatan', warna: '#4a3734' }, hitam: { nama: 'Hitam', warna: '#2e2528' }, terang: { nama: 'Cokelat', warna: '#6b4531' }, matahari: { nama: 'Kemerahan kena matahari', warna: '#8f5530' } },
   mata: { biasa: { nama: 'Biasa' }, besar: { nama: 'Bulat besar' }, lentik: { nama: 'Lentik' }, sayu: { nama: 'Mengantuk' }, tajam: { nama: 'Tajam' } },
   alis: { biasa: { nama: 'Biasa' }, tebal: { nama: 'Tebal' }, tipis: { nama: 'Tipis' }, datar: { nama: 'Datar' }, tinggi: { nama: 'Melengkung' } },
   mulut: { terbuka: { nama: 'Senyum lebar' }, tipis: { nama: 'Senyum tipis' }, miring: { nama: 'Senyum miring' }, datar: { nama: 'Datar' }, ompong: { nama: 'Ompong satu' } },
   baju: { mobil: { nama: 'Raglan mobil' }, bintang: { nama: 'Kaus bintang' }, nomor: { nama: 'Kaus bola nomor 10' }, garis: { nama: 'Kaus garis' }, saku: { nama: 'Kaus saku' }, dino: { nama: 'Kaus dinosaurus' }, bunga: { nama: 'Kaus bunga' }, hijau: { nama: 'Raglan hijau' } },
-  bawahan: { hijau: { nama: 'Celana hijau' }, jin: { nama: 'Celana jin' }, krem: { nama: 'Celana krem' }, merah: { nama: 'Celana merah' }, hitam: { nama: 'Celana hitam' }, rokMerahMuda: { nama: 'Rok merah muda' }, rokJin: { nama: 'Rok jin' }, rokMerah: { nama: 'Rok merah' } },
+  bawahan: { hijau: { nama: 'Celana hijau' }, jin: { nama: 'Celana jin' }, krem: { nama: 'Celana krem' }, merah: { nama: 'Celana merah' }, hitam: { nama: 'Celana hitam' }, rokMerahMuda: { nama: 'Rok merah muda', nanti: true }, rokJin: { nama: 'Rok jin', nanti: true }, rokMerah: { nama: 'Rok merah', nanti: true } },
   alas: { sandalBiru: { nama: 'Sandal jepit biru' }, sandalCokelat: { nama: 'Sandal cokelat' }, sandalMerah: { nama: 'Sandal jepit merah' }, sepatuHitam: { nama: 'Sepatu hitam' }, sepatuMerah: { nama: 'Sepatu merah' }, sepatuCokelat: { nama: 'Sepatu cokelat' } },
-  aksesori: { tanpa: { nama: 'Tidak pakai' }, kacamata: { nama: 'Kacamata' }, topi: { nama: 'Topi' }, topiBalik: { nama: 'Topi dibalik' }, peci: { nama: 'Peci' }, bando: { nama: 'Bando' } },
+  aksesori: { tanpa: { nama: 'Tidak pakai' }, kacamata: { nama: 'Kacamata' }, topi: { nama: 'Topi' }, topiBalik: { nama: 'Topi dibalik' }, peci: { nama: 'Peci' }, bando: { nama: 'Bando', nanti: true } },
   tas: { biru: { nama: 'Tas biru' }, merah: { nama: 'Tas merah' }, cokelat: { nama: 'Tas cokelat' }, tanpa: { nama: 'Tidak pakai' } },
 } satisfies Record<string, Record<string, Opsi>>;
 export type Bagian = keyof typeof PILIHAN;
 export type Gender = 'laki' | 'perempuan';
 export type Aku = { nama: string; gender: Gender } & { [K in Bagian]: keyof (typeof PILIHAN)[K] };
 export const BAGIAN = Object.keys(PILIHAN) as Bagian[];
-export const opsi = (b: Bagian) => Object.entries(PILIHAN[b]) as [string, Opsi][];
+/** Yang ditawarkan di layar cermin. */
+export const opsi = (b: Bagian) => (Object.entries(PILIHAN[b]) as [string, Opsi][]).filter(([, o]) => !o.nanti);
+export const namaOpsi = (b: Bagian, id: string) => (PILIHAN[b] as Record<string, Opsi>)[id].nama;
 
 /** Nama tokohnya tetap, karena dialognya direkam dengan nama ini. */
 export const NAMA = 'Farel';

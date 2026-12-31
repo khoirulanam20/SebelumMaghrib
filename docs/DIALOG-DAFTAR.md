@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 435 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 438 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -12,16 +12,16 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 |---|---|---|
 | Farel | 97 | 3.912 |
 | Mbah | 57 | 3.253 |
-| Rangga | 57 | 2.868 |
+| Rangga | 58 | 2.914 |
 | Rizky | 33 | 1.559 |
 | Nabila | 31 | 1.602 |
-| Dafa | 34 | 1.729 |
+| Dafa | 36 | 1.836 |
 | Bu Tejo | 12 | 615 |
 | Pak RT | 21 | 1.033 |
 | Mas Yanto | 14 | 845 |
 | Mbah Karso | 5 | 351 |
 | Pemeran tambahan | 74 | 3.685 |
-| **Total** | **435** | **21.452** |
+| **Total** | **438** | **21.605** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -344,6 +344,7 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 | `rangga_02_08` | [shouting] Tuh, gawangnya kosong. Tendang yang kencang! | Latihan menendang |
 | `rangga_02_09` | [laughing, shouting] Pegangin sandalmu! | Farel bersiap menendang |
 | `rangga_02_10` | [friendly] Besok main lagi. Pakai sepatu, ya. | Selesai main bola |
+| `rangga_02_11` | [shouting] Rebut, Rel! Jangan dilihatin doang! | Lawan membawa bola |
 
 ### Misi 5: Markas Pos Ronda
 
@@ -635,6 +636,8 @@ Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, ch
 | `dafa_02_02` | [out of breath, happy] Bolaku! Makasih, ya! | Mengambil bola di depan balai desa |
 | `dafa_02_03` | [curious] Lho, kamu ngikutin aku, ya? | Berjalan ke lapangan |
 | `dafa_02_04` | [cheerful] Ada. Tapi kalau mau ikut, tanya Rangga dulu. | Berjalan ke lapangan |
+| `dafa_02_05` | [excited, shouting] Dua gol, ya! Yang kalah beliin es! | Mulai main 2 lawan 2 |
+| `dafa_02_06` | [out of breath, proud] Aku ngalah. Dia kan anak baru. | Kalah main 2 lawan 2 |
 
 ### Misi 5: Markas Pos Ronda
 

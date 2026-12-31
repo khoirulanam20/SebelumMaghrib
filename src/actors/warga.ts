@@ -22,6 +22,8 @@ export const WARGA = {
   anakRental: { skin: SK[1], hair: COKELAT, shirt: 0x5fae74, pants: 0x4a5a86, style: 'pendek', print: 'garis', printColor: 0xe9f0d2, feet: 0x3d63a6 },
   bapak: { skin: SK[0], hair: HITAM, shirt: 0x8fb0d8, pants: 0x55525c, style: 'pendek', adult: true, print: 'kotak', printColor: 0x5a7fb4, feet: 0x4a3a32, face: { moustache: true } },
   ibuPasar: { skin: SK[1], hair: COKELAT, shirt: 0x5fb3a2, pants: 0x35707a, style: 'kerudung', skirt: true, adult: true, veil: 0xf1e3c2, skirtPrint: 'bunga', skirtColor: 0x8fcabb, feet: 0x8a5a3c, size: 0.96, face: wanita },
+  /** Anak kecil di pinggir lapangan, kiper tim Farel. */
+  kiperKecil: { skin: SK[1], hair: COKELAT, shirt: 0xd0503f, pants: 0x35508c, style: 'pendek', print: 'nomor', printColor: 0xf7f0dc, feet: 0x3a3a44, size: 0.86, face: { mood: 'senang' } },
   anakBola: { skin: SK[2], hair: HITAM, shirt: 0xf0bd45, pants: 0xb5402f, style: 'topi', extras: [{ part: 'topi', color: 0xc8402f, second: 0x9c2f22 }], feet: 0x35508c },
   orangKota: { skin: SK[0], hair: HITAM, shirt: 0xf4efe6, pants: 0x414862, style: 'pendek', adult: true, feet: 0x3a2f2c },
   ibuKota: { skin: SK[1], hair: 0x5b3a2a, shirt: 0xe88aa8, pants: 0x55629a, style: 'bob', skirt: true, adult: true, feet: 0xb5533c, size: 0.97, face: wanita },

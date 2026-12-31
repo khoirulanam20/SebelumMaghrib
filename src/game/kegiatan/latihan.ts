@@ -17,15 +17,15 @@ const LEWATI = 1.1, MACET = 22;
 /** Kalimat selama latihan, supaya rekamannya dimuat lebih dulu. */
 export const KATA_LATIHAN: [string, string][] = [
   ['Rangga', 'Makanya latihan. Bawa bolanya ke sini!'], ['Rangga', 'Pelan aja. Kalau lari, bolanya gampang lepas.'], ['Rangga', 'Oper! Oper sini!'], ['Rangga', 'Nah, gitu. Sekali lagi!'],
-  ['Rangga', 'Tuh, gawangnya kosong. Tendang yang kencang!'], ['Rangga', 'Pegangin sandalmu!'], ['Farel', 'Gol! Gol!'], ['Rangga', 'Besok main lagi. Pakai sepatu, ya.'],
+  ['Rangga', 'Tuh, gawangnya kosong. Tendang yang kencang!'], ['Rangga', 'Pegangin sandalmu!'], ['Farel', 'Gol! Gol!'],
 ];
-const [SINI, PELAN, MINTA, LAGI, KENCANG, SANDAL, GOL, BESOK] = KATA_LATIHAN;
+const [SINI, PELAN, MINTA, LAGI, KENCANG, SANDAL, GOL] = KATA_LATIHAN;
 
 export const latihan: Buat = (d, usai) => {
   const { ball, player: p, hud, input } = d, n = d.orang('Rangga') as Pejalan & { lari?: boolean; laju?: number }, asal = { x: n.x, z: n.z, patuh: n.patuh, laju: n.laju };
   let b = Math.max(0, BAGIAN.indexOf(d.s.pilih[SIMPAN] as (typeof BAGIAN)[number])), t = 0, tamat = false;
   const dia = new Pemeran('Rangga', n.c, n), farel = new Pemeran('Farel', p.char, null), titik = (q: Titik, v: Parameters<Pemeran['rig']['kepala']>[0]) => (q === 'Farel' ? p.char : n.c).kepala(v);
-  Object.assign(n, { patuh: true, dipegang: true, ke: undefined, duduk: undefined }); dia.mood = 'senang'; void suaraDialog.siap(KATA_LATIHAN.map((k) => k[1]));
+  Object.assign(n, { patuh: true, dipegang: true, ke: undefined, duduk: undefined }); dia.mood = 'senang'; void suaraDialog.siap(KATA_LATIHAN.map((k) => k[1])); ball.teman = () => [n];
 
   // ---------- kalimat ----------
   const antre: [string, string][] = [], sudah = new Set<string>(); let kini: [string, string] | null = null, kt = 0, lama = 0, farelAktif = false;
@@ -89,7 +89,7 @@ export const latihan: Buat = (d, usai) => {
       } else if (b === 2) { ke(SAMPING); if (ball.dikuasai && input.held('interaksi')) kata(SANDAL); }
       else {
         const q = { x: p.pos.x + Math.sin(p.yaw + 0.5) * 1.5, z: p.pos.z + Math.cos(p.yaw + 0.5) * 1.5 }; if (t < 3 && jarak(n, p.pos) > 2) ke(q); else n.ke = undefined;
-        if (dia.klip === 'sorak' && t > 2.6) { dia.main(null); farel.main(null); } if (t > 2.8) kata(BESOK); if (t > 3.2 && !kini && !antre.length && !tamat) { tamat = true; d.s.pilih[SIMPAN] = 'selesai'; usai(); }
+        if (dia.klip === 'sorak' && t > 2.6) { dia.main(null); farel.main(null); } if (t > 3.2 && !kini && !antre.length && !tamat) { tamat = true; d.s.pilih[SIMPAN] = 'selesai'; usai(); }
       }
     },
     akhir(dt) {
@@ -100,7 +100,7 @@ export const latihan: Buat = (d, usai) => {
       if (aktif) { farel.lihat = 'Rangga'; farel.update(dt, kini?.[0] === 'Farel' ? keras : -1, titik, true, ball.pos, p.speed > 0.2); }
     },
     tutup() {
-      if (kini) hud.gumam(null); hud.ukur(null); hud.prompt(null); n.c.usaiEkspresi(); p.char.usaiEkspresi(); Object.assign(n, { patuh: asal.patuh, laju: 1.8, lari: false, dipegang: false, ke: { x: asal.x, z: asal.z } });
+      if (kini) hud.gumam(null); hud.ukur(null); hud.prompt(null); ball.teman = () => []; n.c.usaiEkspresi(); p.char.usaiEkspresi(); Object.assign(n, { patuh: asal.patuh, laju: 1.8, lari: false, dipegang: false, ke: { x: asal.x, z: asal.z } });
     },
   };
 };

@@ -85,7 +85,7 @@ Simpan progres di tiga kaleng, menu utama, menu jeda, dan setelan (suara, grafis
 
 ## Paket 3 (berjalan)
 
-- **Kustomisasi karakter, selesai:** layar cermin saat Main Baru dan di menu jeda. Nama, laki-laki atau perempuan, wajah, rambut, pakaian, aksesori. Pilihannya ada di `src/game/aku.ts`, gambarnya di `src/actors/wardrobe.ts`. Budi tetap bawaan, dan kaleng lama terbuka sebagai Budi. Bentuk hidung dan badan di lembar desain belum ada.
+- **Kustomisasi karakter, selesai:** layar cermin saat Main Baru dan di menu jeda. Wajah, rambut, pakaian, aksesori. Pilihan perempuan dan kerudung disembunyikan dulu (31 Desember 2026), bersama rok, bando, kuncir kuda, dan cepol: tandanya `nanti` di `aku.ts`. Pilihannya ada di `src/game/aku.ts`, gambarnya di `src/actors/wardrobe.ts`. Budi tetap bawaan, dan kaleng lama terbuka sebagai Budi. Bentuk hidung dan badan di lembar desain belum ada.
 - **Belum:** prolog 2026, Bab 1, akhir bab.
 
 ## Paket berikutnya

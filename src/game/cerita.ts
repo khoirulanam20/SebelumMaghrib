@@ -42,6 +42,7 @@ export const MISI: Record<string, Misi> = {
       tendang: { tugas: () => 'Lari dan tendang bolanya', di: () => PLACES.bola, letak: LETAK.mainBola, kegiatan: { nama: 'tendang', r: Infinity } },
       dibela: { tugas: () => 'Kenalan sama Rangga', di: () => PLACES.lapangan, letak: LETAK.mainBola, tiba: { r: Infinity, adegan: 'sandalTerbang', kata: [] } },
       latihan: { tugas: (s) => ({ oper: 'Oper bolanya ke Rangga', tembak: 'Tendang bolanya ke gawang', rayakan: 'Gol!' })[s.pilih['anakKota.latihan']] ?? 'Bawa bolanya ke Rangga', di: () => PLACES.latihan, letak: { ...LETAK.mainBola, Rangga: LETAK.ajakMain }, kegiatan: { nama: 'latihan', r: 24 } },
+      tanding: { tugas: (s) => `Main bola 2 lawan 2. Skor ${(s.pilih['anakKota.skor'] ?? '0-0').replace('-', ' - ')}`, di: () => PLACES.tanding, letak: { ...LETAK.mainBola, ...LETAK.nonton }, kegiatan: { nama: 'tanding', r: 29 } },
     },
   },
   pagiMbah: {

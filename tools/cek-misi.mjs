@@ -116,6 +116,7 @@ uji('tokoh yang ganti tempat bisa berjalan ke sana', () => {
     }
   }
   assert.ok(n > 20);
+  for (const l of [0, 0.1, 0.3, 0.9, 1.2, 1.6, 2.4]) { const a = { x: -17.8 + l, z: 31 }, r = M.rutePindah(a, { x: -17.8, z: 31 }, () => {}); assert.ok(r.length >= 2, `rute sependek ${l} m cuma satu titik`); }
 });
 
 console.log('Misi contoh bercabang:');

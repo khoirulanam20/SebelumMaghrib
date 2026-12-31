@@ -170,7 +170,7 @@ export const PLACES = {
   warung: diTapak(TEMPAT.warung, 0, 4.4), rental: diTapak(TEMPAT.rental, 0, 4.6), pakRt: diTapak(TEMPAT.pos, 0.4, 2.7),
   halteKampung: diTapak(HALTE, 0, 0.8), markas: diTapak(TEMPAT.markas, 0, 3), benteng: diTapak(TEMPAT.benteng, 0, 2.3), kelereng: diTapak(TEMPAT.benteng, 0.4, 4.6),
   balai: diTapak(PUSAT.balai, 0, PUSAT.balai.d / 2 + 1.5), sd: diTapak(PUSAT.sd, 0, PUSAT.sd.d / 2 + 2), engkong: diTapak(PUSAT.engkong, 0, PUSAT.engkong.d / 2 + 1.5), warnet: diTapak(PUSAT.warnet, 0, PUSAT.warnet.d / 2 + 1.2),
-  mancing: t('mancing'), lapangan: { x: -34, z: 38 }, bola: { x: -34, z: 41 }, /** Separuh barat lapangan, tempat belajar main bola. */ latihan: { x: -42, z: 45 }, /** Tempat Rangga memanggil dari gang. */ panggil: { x: -24.6, z: -33.4 }, sapu: { x: -22, z: -38.3 }, ayam: { x: -30, z: -34.3 },
+  mancing: t('mancing'), lapangan: { x: -34, z: 38 }, bola: { x: -34, z: 41 }, /** Separuh barat lapangan, tempat belajar main bola. */ latihan: { x: -42, z: 45 }, /** Tengah lapangan, untuk main 2 lawan 2. */ tanding: { x: -30, z: 49 }, /** Tempat Rangga memanggil dari gang. */ panggil: { x: -24.6, z: -33.4 }, sapu: { x: -22, z: -38.3 }, ayam: { x: -30, z: -34.3 },
   halteKota: { x: 244, z: -6 },
   pasar: { x: 262, z: -10 },
   tokoMainan: { x: 244, z: -46.6 }, penjualMainan: { x: 244, z: -51 },

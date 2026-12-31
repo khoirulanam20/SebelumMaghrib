@@ -32,6 +32,7 @@ function lewatJembatan(r: P2[]): P2[] {
 }
 /** Rute berjarak 1 m. `geser` mendorong satu titik keluar dari benda padat. */
 export function rutePindah(a: P2, b: P2, geser: (p: P2) => unknown): P2[] {
+  if (jarak(a, b) < 1.5) return [{ x: a.x, z: a.z }, { x: b.x, z: b.z }]; // cuma selangkah: rutenya tetap harus punya dua titik
   const da = diWarung(a), db = diWarung(b); if (da && db) return sama([a, b]);
   const p = da ? CELAH[1] : a, q = db ? CELAH[1] : b, l = jarak(p, q), garis = sama([p, q]).map((t) => ({ ...t }));
   const lega = l < 30 && garis.every((t, i) => { if (!i || i === garis.length - 1) return true; const g = { ...t }; geser(g); return jarak(g, t) < 0.05 && !inGutter(t.x, t.z); });

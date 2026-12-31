@@ -39,6 +39,10 @@ export const LETAK = {
   mancing: { ...di(PLACES.mancing, 0.4, 1.6), yaw: 1.4 },
   /** Setengah lingkaran di lapangan, menghadap pemain. */
   mainBola: { Rangga: hadap(di(L, 0.2, -2.6), L), Dafa: hadap(di(L, 1.9, -2.2), L), Rizky: hadap(di(L, -1.9, -2.1), L), Nabila: hadap(di(L, -2.7, -1.1), L) },
+  /** Yang menonton dari pinggir lapangan. */
+  nonton: { Rizky: { x: -19, z: 31.2, yaw: 0 }, Nabila: { x: -17.8, z: 31, yaw: 0 } },
+  /** Anak kecil di pinggir lapangan yang jadi kiper tim Farel. */
+  kiperKecil: { x: -27.4, z: 31, yaw: 0 },
   /** Tempat Rangga berdiri sesudah mengembalikan sandal Farel. */
   ajakMain: hadap(di(L, 0.78, -1.64), di(L, 0, 0.5)),
   /** Di depan balai, tempat Dafa mengambil bola, dan ujung larinya di lapangan. */

@@ -68,6 +68,9 @@ export class Ball {
   private putar(dx: number, dz: number) { this.mesh.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), -dx / R); this.mesh.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), dz / R); }
   /** Tendangan yang meleset: bolanya cuma menggelinding. */
   lemah() { this.vel.multiplyScalar(0.18); this.vel.y = 0; }
+  /** Farel merebutnya dari kaki orang: langsung bisa digiring. */
+  rebut() { this.digiring = false; this.cool = 0; this.dikuasai = true; sfx.operBola(); }
+  /** Pengali kelincahan kiper menggeser badannya. */ gesit = 1;
   /** Bolanya diam atau menggelinding, tidak sedang dipegang atau diatur adegan. */
   get lepas() { return !this.dikuasai && !this.digiring && !this.gulirKe && !this.tangan; }
 
@@ -169,7 +172,7 @@ export class Ball {
   private jagaGawang(dt: number, p: Player) {
     const kx = FIELD.x + FIELD.hw - 0.9, diam = this.jala > 0 || this.tangan, tz = diam ? FIELD.z : batas(this.pos.z, FIELD.z - 2.1, FIELD.z + 2.1), n = this.kiper, r = this.keeper.root, z0 = n.z; let pose: 'diam' | 'jalan' | 'lari' = 'diam', laju = 1.7;
     const ke = n.patuh ? n.ke : { x: kx, z: tz };
-    if (ke && !n.patuh && Math.abs(n.x - kx) < 0.02) { n.x = kx; n.z += batas(tz - n.z, -1.3 * dt, 1.3 * dt); n.yaw = -Math.PI / 2; if (Math.abs(n.z - z0) > 0.004) pose = 'jalan'; } // bergeser menyamping di depan gawang
+    if (ke && !n.patuh && Math.abs(n.x - kx) < 0.02) { n.x = kx; n.z += batas(tz - n.z, -1.3 * this.gesit * dt, 1.3 * this.gesit * dt); n.yaw = -Math.PI / 2; if (Math.abs(n.z - z0) > 0.004) pose = 'jalan'; } // bergeser menyamping di depan gawang
     else if (ke) { const q = hindari(n, ke), dx = q.x - n.x, dz = q.z - n.z, l = Math.hypot(dx, dz); laju = n.patuh ? (n.laju ?? 3.6) : 2; if (l > 0.01) { const k = Math.min(l, laju * dt) / l; n.x += dx * k; n.z += dz * k; n.yaw = Math.atan2(dx, dz); pose = laju > 3 ? 'lari' : 'jalan'; } }
     r.position.set(n.x, walkHeight(n.x, n.z), n.z); r.rotation.y += wrap(n.yaw - r.rotation.y) * Math.min(1, dt * 9); this.keeper.detail(Math.hypot(n.x - p.pos.x, n.z - p.pos.z)); if (r.visible) this.keeper.update(dt, pose, laju);
   }

@@ -1,6 +1,6 @@
 # Plan main bola di lapangan (hari 1)
 
-**Status:** tahap 1 selesai dibuat dan diuji (31 Desember 2026), dan rasanya sudah disetujui. Tahap 2 selesai dibuat dan diuji (31 Desember 2026), menunggu penilaian. Tahap 3 dan 4 belum dikerjakan. Dimainkan langsung setelah adegan "sandal terbang", sekaligus mengenalkan cara main bola.
+**Status:** tahap 1 selesai dibuat dan diuji (31 Desember 2026), dan rasanya sudah disetujui. Tahap 2 dan 3 selesai dibuat dan diuji di browser (31 Desember 2026), menunggu penilaian. Tahap 4 tinggal uji dengan tombol sentuh di HP asli. Dimainkan langsung setelah adegan "sandal terbang", sekaligus mengenalkan cara main bola.
 
 ## Hasil yang dituju
 
@@ -53,7 +53,7 @@ Setelah hari 1, bolanya tetap ada di lapangan dan bisa ditendang bebas. Main lag
 
 Sudah ada rekamannya: Rangga, "Oper! Oper sini!"
 
-Kalimat baru, memakai suara tokoh yang sama. Semuanya sudah direkam, kecuali tiga kalimat untuk tahap 3: "Dua gol, ya!", "Rebut, Rel!", dan "Aku ngalah."
+Kalimat baru, memakai suara tokoh yang sama. Semuanya sudah direkam.
 
 | Bagian | Kalimat |
 |---|---|
@@ -73,10 +73,15 @@ Kalimat baru, memakai suara tokoh yang sama. Semuanya sudah direkam, kecuali tig
 ## Urutan kerja
 
 1. **Bola dan gawang:** giring, oper, tendang, jaring, dan bola keluar. Bisa dicoba sendirian di lapangan. *Kamu nilai rasanya dulu di sini.*
-2. **Belajar bersama Rangga:** bagian 1 sampai 4, menyambung dari adegan sandal terbang. *Selesai dibuat.* Kodenya di `src/game/kegiatan/latihan.ts`. Sampai tahap 3 jadi, latihannya ditutup gol pertama Farel dan kalimat "Besok main lagi. Pakai sepatu, ya."
+2. **Belajar bersama Rangga:** bagian 1 sampai 4, menyambung dari adegan sandal terbang. *Selesai dibuat.* Kodenya di `src/game/kegiatan/latihan.ts`. Gol pertama Farel menutup latihannya, lalu langsung menyambung ke 2 lawan 2.
    - Kiper gawang timur mengambil bola yang keluar di belakang gawangnya: lari memutari jaring, memungut, membawa balik ke depan gawang, lalu melempar ke Farel. Kalau tidak ada anak lain yang dekat, dia juga mengambil bola yang keluar di sisi lain.
    - Jaring gawang sekarang padat untuk orang, bukan hanya untuk bola.
-3. **2 lawan 2:** lawan, kiper, perayaan gol, dan bagian 6.
+3. **2 lawan 2:** lawan, kiper, perayaan gol, dan bagian 6. *Selesai dibuat.* Kodenya di `src/game/kegiatan/tanding.ts`.
+   - Farel dan Rangga menyerang gawang timur yang ada kipernya. Gawang mereka sendiri dua pasang sandal di garis tengah, dijaga anak kecil dari pinggir lapangan, jadi kedua tim sama-sama punya kiper.
+   - Lawan paling banyak mencetak satu gol. Sesudah itu tendangannya selalu melebar, jadi tidak ada kalah.
+   - Bola lebih gampang direbut kalau Farel sedang lari. Lawan dan kiper melambat setelah 15 detik tanpa gol.
+   - Setelah 75 detik tanpa gol, pertandingannya bisa dilewati dengan menahan tombol aksi.
+   - Skornya tersimpan, jadi yang pergi di tengah main melanjutkan dari skor terakhir.
 4. **Suara dan HP:** rekam kalimatnya, lalu uji dengan tombol sentuh.
 
 ## Selesai kalau
