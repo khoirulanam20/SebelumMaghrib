@@ -49,11 +49,13 @@ function bentuk(n: Gambar): THREE.Object3D {
   else if (n === 'mobil') { isi(new THREE.BoxGeometry(0.06, 0.022, 0.13), 0xd9382e, [0, 0.016, 0]); isi(new THREE.BoxGeometry(0.042, 0.02, 0.05), 0xcfe6f2, [0, 0.036, -0.005]); isi(new THREE.BoxGeometry(0.066, 0.006, 0.018), 0xf7c93e, [0, 0.05, -0.058]); for (const x of [-0.034, 0.034]) for (const z of [-0.04, 0.042]) isi(new THREE.CylinderGeometry(0.018, 0.018, 0.016, 14).rotateZ(Math.PI / 2), 0x29242a, [x, 0.012, z]); }
   else if (n === 'jagung') { const m = kantongJagung(); m.castShadow = true; m.position.y = 0.05; g.add(m); } else if (n === 'senter') { const m = DAGANGAN.senter(); m.castShadow = true; m.rotation.x = -1.1; g.add(m); }
   else if (n === 'permen') g.add(DAGANGAN.permen()); else if (n === 'umpan') { isi(new THREE.CylinderGeometry(0.034, 0.034, 0.04, 18), 0x3f8f5a, [0, 0, 0]); isi(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 18), 0x6b4a32, [0, 0.021, 0]); }
+  else if (n === 'chiki') { isi(new THREE.SphereGeometry(0.055, 14, 10).scale(1, 1.15, 0.42), 0xe2362c, [0, 0, 0]); for (const y of [-0.058, 0.058]) isi(new THREE.BoxGeometry(0.095, 0.014, 0.006), 0xb8261e, [0, y, 0]); isi(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 16).rotateX(Math.PI / 2), 0xf7c93e, [0, 0, 0.023]); }
+  else if (n === 'tazos') [0x2f6fb0, 0xd8322c, 0xf7c93e, 0x3f8a4a].forEach((c, i) => isi(new THREE.CylinderGeometry(0.026, 0.026, 0.005, 20), c, [(i % 2) * 0.004, i * 0.0065, 0]));
   else g.add(bentukJajan(n));
   return g;
 }
 
-export interface DuniaTas { scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; player: Player; jajan: Penjaja; /** Arah kali dari Farel kalau airnya dekat. */ air: { x: number; z: number } | null; periksa(): void }
+export interface DuniaTas { scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; player: Player; jajan: Penjaja; /** Arah kali dari Farel kalau airnya dekat. */ air: { x: number; z: number } | null; periksa(): void; /** Sobek sebungkus chiki sesudah tasnya tertutup. */ chiki(): void }
 export class BukaTas {
   private t = 0; private menutup = false; private aku: Pemeran; private tas: THREE.Group; private layarnya: LayarTas; private barang: THREE.Object3D | null = null; private pilihan: Barang | null = null; private angkat = 0;
   /** Barang yang sedang dikeluarkan: turun ke tanah, lalu yuyu berjalan pergi dan ikan berenang. */
@@ -81,6 +83,7 @@ export class BukaTas {
     const { s, jajan, player: p, air } = this.d;
     if (a === 'simpan') { if (jajan.simpan()) sfx.coin(); this.pilihan = null; return this.layarnya.segarkan(); }
     if (a === 'makan' && b.id === 'permen') { keluarkan(s, b); mainkan('klik', { menu: true, vol: 0.3, laju: 1.5 }); return this.layarnya.segarkan(); }
+    if (a === 'buka') { this.nanti = () => this.d.chiki(); return this.tutup(); }
     if (a === 'makan') { const q = s.bekal[b.ke!]; keluarkan(s, b); this.nanti = () => jajan.makan(q.n, q.sisa); this.d.periksa(); return this.tutup(); }
     if (this.ringkas && this.pilihan) { this.barang = bentuk(this.pilihan.gambar); this.d.scene.add(this.barang); this.badan(this.barang.position, [-0.3, 1, 0.1]); }
     const m = this.barang; if (!m || this.keluar) return; this.barang = null; this.pilihan = null; keluarkan(s, b); this.layarnya.sibuk = true;

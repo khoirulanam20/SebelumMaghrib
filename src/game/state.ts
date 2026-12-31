@@ -16,6 +16,7 @@ export interface GameState {
   /** Kelereng yang dibawa Farel: didapat dari menang, dipertaruhkan, atau dibeli. */ kelereng: number;
   /** Genggam jagung untuk ayam. */ jagung: number; /** Senter pemberian Mbah. */ senter: boolean;
   /** Dari warung Mbah: permen dan umpan pelet, per butir. */ permen: number; umpan: number; /** Berapa kali sudah membantu jaga warung, di luar misi. */ jaga: number;
+  /** Chiki yang belum dibuka, kepingan tazos (id ke jumlahnya), dan berapa kali berturut-turut dapat yang dobel (tazosAturan.ts). */ chiki: number; tazos: Record<string, number>; tazosSial: number;
   goals: number;
   /** Misi yang sedang berjalan: id misi ke nama langkahnya. Awal tiap langkah adalah checkpoint. */
   misi: Record<string, string>;
@@ -55,7 +56,7 @@ export interface GameState {
   /** Waktu makan yang sudah lewat hari ini: dua huruf depan tiap waktu makan. */ makan: string;
 }
 /** State kosong. Untuk permainan baru pakai `awalCerita` di misi.ts, yang sekalian memulai misi pertama. */
-export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 8, day: 1, money: 500, ikan: '', kepiting: 0, bekal: [], garam: false, mainan: false, kelereng: 0, jagung: 0, senter: false, permen: 0, umpan: 0, jaga: 0, perut: 1, tenaga: 1, senang: 0.5, lelah: false, minum: false, makan: '', goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, hariIni: [], izin: false, terlambat: 0, celaka: 0, buku: {}, kabar: [], ajar: {}, kenal: [], marah: {} });
+export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 8, day: 1, money: 500, ikan: '', kepiting: 0, bekal: [], garam: false, mainan: false, kelereng: 0, jagung: 0, senter: false, permen: 0, umpan: 0, jaga: 0, chiki: 0, tazos: {}, tazosSial: 0, perut: 1, tenaga: 1, senang: 0.5, lelah: false, minum: false, makan: '', goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, hariIni: [], izin: false, terlambat: 0, celaka: 0, buku: {}, kabar: [], ajar: {}, kenal: [], marah: {} });
 
 /** Menit di dalam game tiap satu detik bermain. */
 export const MENIT_PER_DETIK = 24 / 48;
