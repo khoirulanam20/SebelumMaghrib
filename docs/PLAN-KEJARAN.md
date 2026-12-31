@@ -5,6 +5,9 @@ Status: **disetujui dan sudah dikerjakan.**
 ## Keputusan tambahan (31 Desember 2026)
 
 - **Kecepatan sepeda tetap konsisten.** Sepeda tidak pernah tiba-tiba lebih pelan daripada biasanya, juga di dalam misi kejaran.
+- **Kejarannya memakai rubber band** (permintaan pemilik). Mas Yanto ngegas kalau hampir terkejar dan mengendur kalau kamu tertinggal, berubah halus. Ia tetap sedikit lebih cepat dari kayuhan biasa, jadi memepetnya harus dengan mengebut.
+- **Jalan kaki tidak bisa mengejar.** Sesudah sekitar 13 detik tanpa sepeda, Mas Yanto lolos dan kejarannya diulang dari babak terakhir.
+- Penghitung jaraknya diperbaiki. Sebelumnya Farel yang lebih dekat dari 7 meter dianggap berjarak nol, jadi Mas Yanto tidak ngegas waktu dipepet.
 - Mas Yanto yang menuntun motor ke pangkalan tidak lagi tertahan kendaraan. Sebelumnya ia dan mobilnya saling menunggu.
 
 ## Aturan untuk semua cutscene

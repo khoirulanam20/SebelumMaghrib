@@ -49,7 +49,7 @@ export const D_DESA = JALUR_KABUR.dekat(padaJalan(DESA, 68, LAJUR)).s;
 export const D_BELAJAR = JALUR_KABUR.dekat(PLACES.belajar).s;
 /** Sejauh apa Farel di belakang motor yang sudah di meter `d` (m, lewat jalan). Negatif = Farel di depan. Yang memotong lewat jalan lain dihitung lurus. */
 export function selisihKabur(q: P2, d: number) {
-  let a = Infinity; JALUR_KABUR.p.forEach((p, i) => { const k = d - i * LANGKAH; if (Math.abs(k) < Math.abs(a) && Math.hypot(p.x - q.x, p.z - q.z) < 7) a = k; });
+  let a = Infinity, m0 = Infinity; JALUR_KABUR.p.forEach((p, i) => { const k = d - i * LANGKAH, l = Math.hypot(p.x - q.x, p.z - q.z), n = l + Math.abs(k) * 0.05; if (l < 7 && n < m0) { m0 = n; a = k; } }); // titik jalur yang paling dekat dengan Farel, bukan yang paling dekat dengan motornya
   if (a !== Infinity) return a; const m = JALUR_KABUR.di(d); return Math.hypot(m.x - q.x, m.z - q.z) * 1.25;
 }
 /** Panjang jalan pintasnya, dari mulut gang tembus sampai pos ronda. Yang kedua lewat jalan motornya. */
@@ -65,11 +65,20 @@ export const DEKAT_TAGIH = 4.2, BATAS_LOLOS = 45, LAMA_LOLOS = 8;
 export const babakUlang = (d: number) => [...ZONA].reverse().find((z) => z <= d + 0.01) ?? ZONA[0];
 /** Sisa jalan (m) saat bensinnya habis dan motornya mulai batuk. */
 export const SISA_BATUK = 26;
-export interface Perintah { /** Farel sedang jatuh atau belum naik lagi. */ jatuh?: boolean; /** Sudah boleh ditagih lagi. */ boleh?: boolean; /** Baru ditagih: tancap gas. */ gas?: boolean; batuk?: boolean; /** Pengali laju sesudah berkali-kali lolos. */ lambat?: number; /** Laju tetap (m/detik), dipakai sebelum ia kabur. */ laju?: number }
-/** Laju motor yang dituju (m/detik). Farel mengayuh 6,7 dan mengebut 9: mengayuh biasa cukup supaya tidak kehilangan, mengebut perlu untuk memepet. Tidak pernah nol, jadi motornya selalu sampai. */
+export interface Perintah { /** Farel mengejar tanpa sepeda: tidak ditunggu. */ kaki?: boolean; /** Farel sedang jatuh atau belum naik lagi. */ jatuh?: boolean; /** Sudah boleh ditagih lagi. */ boleh?: boolean; /** Baru ditagih: tancap gas. */ gas?: boolean; batuk?: boolean; /** Pengali laju sesudah berkali-kali lolos. */ lambat?: number; /** Laju tetap (m/detik), dipakai sebelum ia kabur. */ laju?: number }
+/** Karet: laju motor (m/detik) menurut jarak Farel di belakangnya (m), disambung halus supaya tidak terasa diatur. Farel mengayuh 6,7 dan mengebut 9.
+ * Dekat = ia ngegas. Jauh = ia mengendur, tetapi tetap lebih cepat dari kayuhan biasa, jadi jaraknya hanya bisa dikejar dengan mengebut. */
+export const KARET: readonly [jarak: number, laju: number][] = [[3, 9.5], [9, 8.9], [16, 7.8], [26, 7.2], [38, 6.9]];
+/** Selama boleh ditagih gasnya ditahan segini, supaya yang mengebut bisa memepet. */
+export const TAHAN_GAS = 7.9;
+/** Laju kalau Farel mengejar tanpa sepeda, lebih cepat dari larinya. */
+export const TANPA_SEPEDA = 8.6;
+const karet = (l: number) => { const K = KARET; if (l <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (l < K[i][0]) return K[i - 1][1] + ((K[i][1] - K[i - 1][1]) * (l - K[i - 1][0])) / (K[i][0] - K[i - 1][0]); return K[K.length - 1][1]; };
+/** Laju motor yang dituju (m/detik). Tidak pernah nol, jadi motornya selalu sampai. */
 export function lajuKabur(q: Perintah & { selisih: number; tajam: number; sisa: number }) {
-  const { selisih: l } = q, v = q.laju ?? (q.batuk ? 5 : q.jatuh ? 4.4 : q.gas ? 10 : l > 34 ? 5 : l > 24 ? 5.8 : l > 0 && l < 11 && !q.boleh ? 8.9 : 7.2) * (q.lambat ?? 1);
-  return Math.max(0.5, Math.min(v, Math.sqrt(5.4 / Math.max(q.tajam, 0.03)), Math.sqrt(2 * 1.8 * Math.max(0, q.sisa)) + 0.5));
+  const { selisih: l } = q, v = q.laju ?? (q.batuk ? 5 : q.jatuh ? 4.4 : q.kaki ? TANPA_SEPEDA : q.gas ? 10 : l <= 0 ? 7.2 : q.boleh ? Math.min(TAHAN_GAS, karet(l)) : karet(l)) * (q.lambat ?? 1);
+  const berani = q.kaki ? 9 : q.gas || (l > 0 && !q.boleh && !q.batuk && !q.jatuh && !q.laju) ? 5.4 + 4.6 * Math.max(q.gas ? 0.6 : 0, Math.min(1, (10 - l) / 6)) : 5.4; // yang hampir terkejar lebih berani menikung
+  return Math.max(0.5, Math.min(v, Math.sqrt(berani / Math.max(q.tajam, 0.03)), Math.sqrt(2 * 1.8 * Math.max(0, q.sisa)) + 0.5));
 }
 /** Menggeser motor ke samping kalau Farel ada di depannya: ke kiri dan ke kanan (m), di gang lalu di jalan desa. */
 export const MENYISIH = { gang: [-1.3, 0.5], desa: [-0.7, 2.2], dusun: [-0.75, 0.75] } as const;
