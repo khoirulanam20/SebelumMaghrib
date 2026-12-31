@@ -3,6 +3,8 @@ import { model } from '../core/assets';
 import { KANVAS, kacaRuang, soft, softFrom } from '../core/materials';
 import { pakaiCollider, type Collider } from './collision';
 import { TEMPAT_DUDUK } from './benda';
+import { KamarMbah } from './kamarMbah';
+import { dindingKamar } from './kamarMbahLetak';
 import { RANJANG, UKURAN, rakitPuskesmas } from './puskesmas';
 import { BUDI, PUSAT, TEMPAT, diTapak, keTapak, type NamaRuang, type P2 } from './layout';
 
@@ -51,6 +53,7 @@ export const KASUR = titikRuang('rumah', [-2.05, -1.75]);
 function colliderRuang(n: NamaRuang): Collider[] {
   const { tapak, X, B, D, perabot } = DENAH[n], tebal = 1, m = (B + D) / 2, d = D - B;
   const dinding: Balok[] = [[2 * X + 2, tebal, 0, B - tebal / 2, 6], [2 * X + 2, tebal, 0, D + tebal / 2, 6], [tebal, d + 2, -X - tebal / 2, m, 6], [tebal, d + 2, X + tebal / 2, m, 6]];
+  if (n === 'rumah') dinding.splice(0, 1, ...dindingKamar(X)); // dinding belakangnya berpintu ke kamar Mbah
   return [...dinding, ...perabot].map(([w, q, u, v, h, atas]) => ({ ...diTapak(tapak, u, v), hw: w / 2, hd: q / 2, rot: tapak.rot, h, y0: 0, atas }));
 }
 
@@ -73,6 +76,7 @@ const LATAR = new THREE.Color(0x2a1c14), SIANG = new THREE.Color(0xfff4de), LANG
 export class Ruang {
   aktif: NamaRuang | null = null; /** Perabot tidak disembunyikan walau kameranya dekat, untuk adegan di meja makan. */ utuh = false;
   /** Tudung saji di meja makan rumah Mbah, dengan titik nol di tengah alasnya. */ tudung: THREE.Mesh | null = null;
+  /** Kamar di belakang ruang tengah rumah Mbah. */ kamarMbah: KamarMbah;
   private akar = new THREE.Group(); private hemi = new THREE.HemisphereLight(0xffffff, 0xc9ab84, 1.6); private lampu = new THREE.DirectionalLight(0xffffff, 1.5);
   private bagian: Record<NamaRuang, Bagian[]>; private collider: Record<NamaRuang, Collider[]>; private latar: THREE.Scene['background'] = null; private sandal: THREE.Object3D | undefined;
 
@@ -80,7 +84,7 @@ export class Ruang {
     this.collider = { rumah: colliderRuang('rumah'), musala: colliderRuang('musala'), puskesmas: colliderRuang('puskesmas') };
     for (const n of ['rumah', 'musala'] as const) for (const { atas, ...c } of this.collider[n]) if (atas !== undefined) TEMPAT_DUDUK.push({ x: c.x, z: c.z, rot: c.rot, hw: c.hw, hd: c.hd, atas, depan: c.hd, sandar: false, ruang: n });
     this.bagian = { rumah: this.susun('rumah', ['inti', 'utara', 'selatan', 'barat', 'timur', 'sekat', 'langit']), musala: this.susun('musala', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']), puskesmas: this.susun('puskesmas', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']) };
-    this.tudung = this.pisah('rumah', 'utara', TUDUNG); const l = this.lampu, k = l.shadow; l.castShadow = true; k.mapSize.set(1024, 1024); k.bias = -0.0008; k.normalBias = 0.03; k.radius = 3;
+    this.kamarMbah = new KamarMbah(this.akar, this.bagian.rumah.find((b) => b.sisi === 'utara' && !b.isi)!.root); this.tudung = this.pisah('rumah', 'utara', TUDUNG); const l = this.lampu, k = l.shadow; l.castShadow = true; k.mapSize.set(1024, 1024); k.bias = -0.0008; k.normalBias = 0.03; k.radius = 3;
     Object.assign(k.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 0.5, far: 20 }); k.camera.layers.set(LAYER_BAYANGAN_RUANG);
     for (const o of [this.akar, this.hemi, l, l.target]) o.layers.set(LAYER_RUANG);
     this.akar.add(this.hemi, l, l.target); this.akar.visible = false; scene.add(this.akar);
@@ -123,7 +127,7 @@ export class Ruang {
   masuk(n: NamaRuang) {
     if (!this.aktif) this.latar = this.scene.background;
     this.aktif = n; pakaiCollider(this.collider[n]); this.camera.layers.set(LAYER_RUANG); this.scene.background = LATAR; this.akar.visible = true; if (this.sandal) this.sandal.visible = false; // sandal dilepas di depan pintu
-    for (const k of Object.keys(this.bagian) as NamaRuang[]) for (const b of this.bagian[k]) b.root.visible = k === n;
+    for (const k of Object.keys(this.bagian) as NamaRuang[]) { for (const b of this.bagian[k]) b.root.visible = k === n; } this.kamarMbah.akar.visible = n === 'rumah';
     // cahaya masuk miring dari jendela depan
     const { tapak, B, D } = DENAH[n], m = (B + D) / 2, a = diTapak(tapak, 2.6, m + 4.2), t = diTapak(tapak, 0, m);
     this.lampu.position.set(a.x, 8, a.z); this.lampu.target.position.set(t.x, 0, t.z);
@@ -142,7 +146,8 @@ export class Ruang {
     this.hemi.color.copy(LANGIT_SIANG).lerp(LANGIT_MALAM, malam); this.hemi.groundColor.copy(LANTAI).lerp(LANTAI_MALAM, malam); this.hemi.intensity = 1.6 - malam * 0.45;
     kacaRuang.color.copy(langit).lerp(new THREE.Color(0xffffff), 0.35 * (1 - malam));
     /** Seberapa jauh kamera di dalam sisi itu; negatif berarti di baliknya. */
-    const jarak: Record<Sisi, number> = { inti: 9, utara: k.v - q.B, selatan: q.D - k.v, barat: k.u + q.X, timur: q.X - k.u, langit: q.atas - y, sekat: q.sekat === undefined ? 9 : (k.u - q.sekat) * Math.sign(p.u - q.sekat || 1) };
+    const jarak: Record<Sisi, number> = { inti: 9, utara: n === 'rumah' && p.v < q.B ? -1 : k.v - q.B, selatan: q.D - k.v, barat: k.u + q.X, timur: q.X - k.u, langit: q.atas - y, sekat: q.sekat === undefined ? 9 : (k.u - q.sekat) * Math.sign(p.u - q.sekat || 1) };
+    if (n === 'rumah') this.kamarMbah.tampil(k, p, y);
     // perabot menonjol dari dindingnya, jadi disembunyikan sebelum kamera masuk ke dalamnya
     for (const b of this.bagian[n]) b.root.visible = jarak[b.sisi] > (b.isi && !this.utuh ? 0.65 : this.utuh ? 0.02 : 0.15);
   }

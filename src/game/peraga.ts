@@ -70,6 +70,7 @@ export class BukuUtang {
   selip(langsung = false) { this.tutup(); this.t = langsung ? BUKU.lama : 0; this.taruh(this.t); }
   /** Sudah diambil dari meja. */
   hilang() { this.g.visible = false; }
+  /** Sudah di tangan orang. */ ambil() { this.t = -1; this.g.visible = false; }
   /** `terselip` = di luar adegan, bukunya sudah ada di bawah kaleng. */
   update(dt: number, adegan: boolean, terselip: boolean) {
     if (!adegan) { if (terselip && !(this.g.visible && this.t >= BUKU.lama)) this.selip(true); this.g.visible = terselip; }

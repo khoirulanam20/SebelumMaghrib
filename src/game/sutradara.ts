@@ -8,6 +8,7 @@ import { radio, sfx, suaraDialog } from '../core/audio';
 import type { Input } from '../core/input';
 import type { Hud } from '../ui/hud';
 import { resolveCircle } from '../world/collision';
+import type { AcaraGudang } from '../world/gudang';
 import { walkHeight, type P2 } from '../world/layout';
 import type { Orang } from './kegiatan/jenis';
 import { DAGANGAN, LEHER_GARAM, garam, gimbot, helaiBulu, petasan, sandal } from './kegiatan/benda';
@@ -27,7 +28,7 @@ export interface Isyarat {
   /** null = berhenti dan berdiri biasa. */ klip?: NamaKlip | null; mood?: Mood; /** null = lihat ke depan. */ lihat?: Titik | null;
   ke?: P2; laju?: number; /** Melangkah mundur, tetap menghadap ke depan. */ mundur?: boolean; hadap?: P2;
   /** Tangan kanan menuju sandal, lalu memegangnya, lalu melepasnya. */ tangan?: 'raih' | 'pegang' | 'lepas';
-  /** Tangan kanan menepuk bahu orang ini; null = ditarik lagi. */ tepuk?: string | null; /** Tangan ini menyambut barang yang masih dipegang orang lain, sampai barangnya diterima. */ sambut?: { dari: string; sisi: 'L' | 'R' }; /** Barang di tangan kanan dan kiri; null = disimpan. */ bawa?: Bawaan | null; bawaKiri?: Bawaan | null; bunyi?: 'siul' | 'jago' | 'tabur' | 'coin' | 'fail';
+  /** Tangan kanan menepuk bahu orang ini; null = ditarik lagi. */ tepuk?: string | null; /** Tangan ini menyambut barang yang masih dipegang orang lain, sampai barangnya diterima. */ sambut?: { dari: string; sisi: 'L' | 'R' }; /** Barang di tangan kanan dan kiri; null = disimpan. */ bawa?: Bawaan | null; bawaKiri?: Bawaan | null; bunyi?: 'siul' | 'jago' | 'tabur' | 'coin' | 'fail' | 'terengah';
   /** Tangan menuju titik ini, dihitung dari detik sejak isyaratnya. null = ditarik lagi. */ raih?: ((t: number) => P3) | null; raihKiri?: ((t: number) => P3) | null; /** Matanya terpejam. */ merem?: boolean;
   /** Tangan menyentuh orang ini: dua tangan di pipi, atau tangan kanan mengusap kepala. null = ditarik lagi. */ sentuh?: { siapa: string; di: 'pipi' | 'kepala' } | null; /** Terlihat atau tidak. */ tampak?: boolean;
 }
@@ -37,7 +38,7 @@ interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** T
 /** Lama barang berpindah tangan dan masuk saku (detik). */
 const PINDAH = 0.32, SAKU = 0.45;
 /** Kejadian di dunia yang diatur game.ts selama adegan. */
-export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoLewat' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'sepedaSiap';
+export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoLewat' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'sepedaSiap' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | AcaraGudang;
 export interface Babak {
   siapa?: string; teks?: string; /** Yang mulutnya ikut bergerak kalau `siapa` bukan satu tokoh. */ mulut?: string[];
   /** Paling sebentar (detik). */ lama?: number; /** Jeda sesudah kalimatnya selesai. Negatif = babak berikutnya menyela. */ jeda?: number;

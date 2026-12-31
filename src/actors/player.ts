@@ -14,7 +14,7 @@ import { BunyiSepeda, sfx, LAJU_JALAN, LAJU_LARI } from '../core/audio';
 
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-const rakitSepeda = (d: DataSepeda) => new Sepeda(GAYA[d.gaya], d);
+export const rakitSepeda = (d: DataSepeda) => new Sepeda(GAYA[d.gaya], d);
 interface Asal { x: number; z: number; yaw: number; pemilik: string; data?: DataSepeda; buat: () => Tunggangan }
 /** Semua kendaraan orang, dengan pemilik dan tempat asalnya. Urutannya tersimpan di kaleng: tambahkan hanya di belakang. Dipanggil setelah kampung dibangun, karena SEPEDA_WARGA baru terisi saat itu. */
 const milikOrang = (): Asal[] => {

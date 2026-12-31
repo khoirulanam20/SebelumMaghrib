@@ -69,7 +69,7 @@
   {"nama": "KUD", "jenis": "fas", "x": 38.5, "z": -7, "rot": 11, "w": 8, "d": 6.5},
   {"nama": "Warnet", "jenis": "fas", "x": 5, "z": 12.5, "rot": 173, "w": 7, "d": 6},
   {"nama": "Rumah Engkong", "jenis": "fas", "x": 41, "z": 101.5, "rot": -133, "w": 8, "d": 7},
-  {"nama": "Gudang Mbah", "jenis": "fas", "x": -21.5, "z": -50, "rot": -90, "w": 3.2, "d": 2.6}
+  {"nama": "Gudang Mbah", "jenis": "fas", "x": -21.5, "z": -52, "rot": -90, "w": 3.2, "d": 2.6}
  ],
  "lapangan": {"x": -30, "z": 49, "hw": 27, "hd": 19},
  "makam": [[-99, -59], [-91, -56], [-84, -60], [-84, -69], [-92, -68], [-99, -63]],

@@ -5,6 +5,7 @@ import type { Look } from '../../actors/character';
 import type { Player } from '../../actors/player';
 import type { Villager } from '../../actors/villager';
 import type { Dudukan } from '../../actors/rig';
+import type { IsiGudang } from '../../world/gudang';
 import type { IsiWarung } from '../../world/isiWarung';
 import type { P2 } from '../../world/layout';
 import type { Hud } from '../../ui/hud';
@@ -31,7 +32,7 @@ export interface Dunia {
   pamitkan(nama: string): void;
   /** Rizky yang ikut memancing di dermaga. */
   temanMancing: { tengok: boolean };
-  /** Mas Yanto yang kabur naik motor. */ pelarian: Pelarian;
+  /** Mas Yanto yang kabur naik motor. */ pelarian: Pelarian; /** Gudang Mbah dan sepeda Bapak. */ gudang: IsiGudang;
   titip(t: Titipan): void;
   /** Putar satu cutscene di tengah kegiatan. `opsi` = [nama, tulisan] untuk pilihannya. */
   lakon(l: Lakon, usai: (jawab?: string) => void, opsi?: [string, string][]): void;
@@ -60,6 +61,8 @@ export interface Kegiatan {
   readonly arah?: 1 | -1;
   /** Tombol yang perlu dikenalkan sekarang, kalau pemain belum pernah memakainya. */
   readonly ajar?: Pelajaran;
+  /** Tulisan tombol selama pemain bebas bergerak. Diisi (juga null) = tombolnya diurus kegiatan ini. */
+  readonly label?: string | null;
   /** Bola sedang dipakai kegiatan ini: `boleh` = tombol oper dan tendang berlaku, `label` = tulisannya. */
   readonly bola?: { boleh: boolean; label: string | null };
   /** Tombol interaksi selama kegiatan `bebas`: tulisannya (`label` null = tidak ada), `redup` = belum waktunya, `use` = yang terjadi saat ditekan. Tanpa `use`, tombolnya dibaca kegiatan ini sendiri. */

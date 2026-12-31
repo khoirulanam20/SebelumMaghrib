@@ -276,6 +276,21 @@ export class Sepeda implements Tunggangan {
     this.setang.rotation.y = k.setir; this.root.rotation.z = k.miring - this.turun * this.ukur.miring;
     this.gambar(); this.duduk(k);
   }
+  /** Rantai yang lepas menggantung di luar gir: 1 = lepas, 0 = terpasang. */ private rantaiLepas = 0;
+  /** Dibetulkan sambil berdiri di standarnya: engkol maju `d` radian, dan roda belakang ikut kalau rantainya terpasang. `roda` = putaran roda tambahan. */
+  bengkel(d: number, lepas: number, roda = 0) { this.rinci(true); this.rantaiLepas = lepas; this.putar += d; this.jarak += d * GIR; this.belakang.rotation.x += roda + (lepas < 0.5 ? (d * GIR) / GIR_B : 0); this.gambar(); }
+  /** Didorong atau dituntun sejauh `d` meter tanpa dikayuh: kedua rodanya berputar. */
+  gulir(d: number) { this.depan.rotation.x += d / this.ukur.roda; this.belakang.rotation.x += d / this.ukur.roda; }
+  /** Pedal kanan, letaknya di koordinat sepeda. */
+  get pedalKanan() { return this.pedal.R; }
+  /** Ban belakang penyok di bagian yang menapak: 0 = keras, 1 = kempis. Bentuknya dibuat sekali, lalu diubah di tempat. */
+  kempiskan(k: number) {
+    const m = this.belakang; this.rinci(true); if (k <= 0) { if (this.banAsli) { m.geometry.dispose(); m.geometry = this.banAsli; this.banAsli = null; } return; }
+    if (!this.banAsli) { this.banAsli = m.geometry; m.geometry = m.geometry.clone(); } const a = this.banAsli.attributes.position, b = m.geometry.attributes.position, r = this.ukur.roda, s = Math.sin(m.rotation.x), c = Math.cos(m.rotation.x), lantai = -r + 0.026 * k;
+    for (let i = 0; i < a.count; i++) { const x = a.getX(i), y0 = a.getY(i), z0 = a.getZ(i), y = y0 * c - z0 * s, z = y0 * s + z0 * c, t = Math.max(0, lantai - y), yb = y + t, gembung = 1 + (Math.max(0, lantai + 0.03 - y) / 0.03) * 0.55 * k; b.setXYZ(i, x * gembung, yb * c + z * s, z * c - yb * s); }
+    b.needsUpdate = true;
+  }
+  private banAsli: THREE.BufferGeometry | null = null;
   /** Naik (u dari 0 ke 1) atau turun (1 ke 0) dari sisi `s`: 1 = kiri, -1 = kanan. Kaki yang dekat sepeda diayun lewat belakang sadel. `tanah` = tinggi tanah di titik sekitar sepeda. */
   lompat(u: number, s: 1 | -1, setir: number, tanah: (x: number, z: number) => number) {
     const h = (a: number, b: number) => { const t = Math.max(0, Math.min(1, (u - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -294,10 +309,10 @@ export class Sepeda implements Tunggangan {
     const tengah = P(s * 0.02, 0.68, 0.275).applyMatrix4(this.ukur.balik).applyMatrix4(this.setang.matrix).applyMatrix4(this.setang.parent!.matrix); d.pegang[dalam].lerpVectors(tengah, d.pegang[dalam].clone(), h(0.35, 0.7));
   }
   private gambar() {
-    const { engkol: E, rantai: R, mata: n } = this.ukur;
+    const { engkol: E, rantai: R, mata: n, porosB: B } = this.ukur, L = this.rantaiLepas;
     this.engkol.rotation.x = this.putar; this.standar.rotation.set((1 - this.pakaiStandar) * 1.5, 0, this.pakaiStandar * 0.32);
     for (const s of [1, -1]) { const p = this.pedal[s > 0 ? 'L' : 'R']; p.position.set(s * 0.11, E.y + s * LENGAN * Math.cos(this.putar), E.z + s * LENGAN * Math.sin(this.putar)); }
-    for (let i = 0; i < n; i++) { R.titik(this.jarak + (i / n) * R.panjang, o3); m4.makeRotationX(-o3.a).setPosition(XR, o3.y, o3.z); this.rantai.setMatrixAt(i, m4); }
+    for (let i = 0; i < n; i++) { R.titik(this.jarak + (i / n) * R.panjang, o3); const t = L && Math.max(0, (o3.z - B.z) / (E.z + GIR - B.z)) * L; m4.makeRotationX(-o3.a).setPosition(XR - 0.014 * t, o3.y - 0.05 * t * t - 0.02 * Math.sin(Math.PI * Math.min(1, t)), o3.z - 0.03 * t * t); this.rantai.setMatrixAt(i, m4); }
     this.rantai.instanceMatrix.needsUpdate = true;
   }
   private duduk(k: Gowes) {
