@@ -2,6 +2,11 @@
 
 Status: **disetujui dan sudah dikerjakan.**
 
+## Keputusan tambahan (31 Desember 2026)
+
+- **Kecepatan sepeda tetap konsisten.** Sepeda tidak pernah tiba-tiba lebih pelan daripada biasanya, juga di dalam misi kejaran.
+- Mas Yanto yang menuntun motor ke pangkalan tidak lagi tertahan kendaraan. Sebelumnya ia dan mobilnya saling menunggu.
+
 ## Aturan untuk semua cutscene
 
 1. Tidak ada yang muncul, hilang, atau pindah tempat di depan kamera.

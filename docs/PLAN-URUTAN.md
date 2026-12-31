@@ -1,6 +1,8 @@
 # Plan: prioritas dan yang bisa paralel
 
-Disusun ulang 31 Desember 2026 dari semua plan. **Status: putaran 1 selesai dibuat dan diuji di PC. Putaran 2 berjalan: F dan G sudah jadi, E sedang dikerjakan, H sesudahnya.**
+Disusun ulang 31 Desember 2026 dari semua plan. **Status: putaran 1 selesai dibuat dan diuji di PC. Putaran 2 (E, F, G, H) juga selesai dibuat dan diuji di PC. Grafis Irit dan Rendah masih perlu dicoba di Itel.**
+
+**Menunggu persetujuan pemilik:** [misi gagal dan timer](PLAN-GAGAL.md), dan [quest serta durasi main](PLAN-DURASI.md).
 
 Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan tidak saling menunggu. Paling banyak empat sekaligus.
 
@@ -43,6 +45,8 @@ Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan 
 | **H. Empat tingkat grafis yang benar-benar beda** di Setelan, sekaligus meringankan pemandangan luar | [Grafis](PLAN-GRAFIS.md) | Sesudah G, karena detail mobil ikut diatur per tingkat. Selesai sebelum diuji di Itel |
 
 **F dan tiga usul di bawah sudah dibuat (31 Desember 2026):** semua temuan, 43 rekaman baru, tombol berhenti main, petunjuk keadaan di dekat Pak RT, cara memegang benda, serta kaki dan benda yang menapak tanah. **G sudah dibuat:** kaca, sopir, setir, jok, dan lampu.
+
+**Perbaikan tambahan (31 Desember 2026):** Mas Yanto dan kendaraan tidak lagi saling menunggu di jalan menuju pangkalan, dan ukuran kegiatan berupa lingkaran berikon di semua kegiatan.
 
 Temuan yang masuk F (31 Desember 2026):
 

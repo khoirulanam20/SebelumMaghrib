@@ -2,7 +2,7 @@
 
 Tujuan: game terlihat lebih hidup dan sinematik lewat enam teknik, **tanpa mengubah gaya kartun yang sudah disetujui** dan tanpa membuat game berat.
 
-Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Berikutnya tahap 4. Mode Ultimate untuk PC dicatat 31 Desember 2026 dan belum dikerjakan. Empat tingkat yang benar-benar beda masuk putaran 2 di `PLAN-URUTAN.md`.
+Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Berikutnya tahap 4. Mode Ultimate untuk PC dicatat 31 Desember 2026 dan belum dikerjakan. **Empat tingkat yang benar-benar beda sudah dibuat dan diukur di PC (31 Desember 2026):** di depan rumah, segitiga yang digambar 835 ribu di Tinggi, 662 di Sedang, 453 di Rendah, dan 284 di Irit. Turunnya sekitar sepertiga dari Sedang ke Rendah dan dari Rendah ke Irit. Dari Tinggi ke Sedang hanya seperlima, sisanya dari ketajaman gambar dan bayangan. Irit dan Rendah belum dinilai di Itel, Sedang belum di iPhone.
 
 **Optimasi menunggu chapter 1 selesai** (diputuskan 31 Desember 2026). PC sudah aman. HP Android kelas bawah sudah lumayan, tetapi grafisnya perlu disesuaikan. Yang dikerjakan nanti:
 

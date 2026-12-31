@@ -11,8 +11,8 @@ export interface Kualitas {
 }
 
 export const KUALITAS: Record<Tingkat, Kualitas> = {
-  irit: { efek: false, pendar: 0, bayangan: 0, luas: 0, rasioPiksel: 0.75, pandang: 90, dekat: 0.35, luar: 0, jauh: 14, jeda: 1 / 12 },
-  rendah: { efek: false, pendar: 0, bayangan: 1024, luas: 18, rasioPiksel: 1, pandang: 150, dekat: 0.55, luar: 1, jauh: 18, jeda: 1 / 20 },
+  irit: { efek: false, pendar: 0, bayangan: 0, luas: 0, rasioPiksel: 0.75, pandang: 90, dekat: 0.62, luar: 0, jauh: 14, jeda: 1 / 12 },
+  rendah: { efek: false, pendar: 0, bayangan: 1024, luas: 18, rasioPiksel: 1, pandang: 150, dekat: 0.75, luar: 1, jauh: 18, jeda: 1 / 20 },
   sedang: { efek: true, pendar: 270, bayangan: 2048, luas: 36, rasioPiksel: 1.5, pandang: 0, dekat: 1, luar: 2, jauh: 28, jeda: 1 / 30 },
   tinggi: { efek: true, pendar: 540, bayangan: 4096, luas: 60, rasioPiksel: 2, pandang: 0, dekat: 1.6, luar: 2, jauh: Infinity, jeda: 0 },
 };
