@@ -2,6 +2,7 @@ import './bukuTulis.css';
 import { sfx } from '../core/audio';
 import { setelan, ubah } from '../core/setelan';
 import { MISI, TOKOH, berjalan, catatan, ringkas, tawaran, tugasKini } from '../game/misi';
+import { terdengar } from '../game/sampingan';
 import { LACAK, tugasBantuan } from '../game/bantuanAturan';
 import type { GameState } from '../game/state';
 import { coretan } from './coretan';
@@ -107,6 +108,7 @@ export class BukuTulis {
       kanan.push(el('div', 'tugas', el('div', '', el('h3', '', bantu.judul), el('small', '', 'Bantu warga'), el('p', 'tangan', bantu.tugas)), b));
     }
     if (!semua.length && !bantu) kanan.push(el('p', 'tangan', `${ringkas(s).tugas} Kalau sudah puas, pulang dan tidur di rumah.`));
+    for (const k of terdengar(s)) kanan.push(el('p', 'bisik', k)); // side quest yang pernah dilihat, belum dibantu
     const minta = TOKOH.filter((t) => tawaran(s, t)); if (minta.length) kanan.push(el('p', 'bisik', `${minta.join(' dan ')} sepertinya butuh bantuan. Coba disapa.`));
     return { bab: 'Tugas', judul: 'Tugas sekarang', kiri: [el('h2', 'tangan', `Hari ${s.day}`), coretan(dilacak ? MISI[dilacak].gambar : 'rumah')], kanan };
   }

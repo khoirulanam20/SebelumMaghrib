@@ -11,6 +11,8 @@ import { sedang } from '../misi';
 import { Pemeran } from '../pemeran';
 import { MENIT_PER_DETIK } from '../state';
 import { besarIkan } from '../warungAturan';
+import { RAK_JORAN, bertanda } from '../sampingan';
+import { serah } from './siMbah';
 import { SEKOTAK, muat, ukuranIkan } from '../tas';
 import { bersihkan, rakit, silinder } from './benda';
 import type { Buat, Kegiatan } from './jenis';
@@ -34,9 +36,9 @@ const DI_AIR: Fase[] = ['bidik', 'lempar', 'tunggu', 'goyang', 'sambar', 'adu', 
  * Umpannya bisa cuma digoyang, disambar, atau habis tanpa hasil. Yang tersambar masih harus ditarik: ditahan saat ikannya lemah, dilepas saat ia melawan.
  * Di misi selesai setelah ikan pertama. Di luar misi berlanjut sampai pemain berjalan pergi, plastiknya penuh, atau harinya sudah sore. */
 export const pancing: Buat = (d, usai) => {
-  const p = d.player, h = d.hud, S = DERMAGA.farel, A = PLACES.mancing, misi = sedang(d.s, 'temanPertama', 'pancing'), rak = d.scene.getObjectByName('joran pinjaman'), aku = new Pemeran('Farel', p.char, null);
-  const UMPAN = new THREE.Vector3(DERMAGA.umpan.x, DERMAGA.h + 0.15, DERMAGA.umpan.z), KAIL = new THREE.Vector3(S.x + 0.27, DERMAGA.h + 0.42, S.z - 0.04), RAK = new THREE.Vector3(DERMAGA.rak.x + 0.08, DERMAGA.h + 0.78, DERMAGA.rak.z);
-  const alat = new Pancing(d.scene, 0x5a3b2c), pelampung = alat.pelampung, ikan = tangkapan('ikan', 1.6); ikan.visible = false; d.scene.add(ikan); alat.tampak(false);
+  const p = d.player, h = d.hud, S = DERMAGA.farel, A = PLACES.mancing, misi = sedang(d.s, 'temanPertama', 'pancing'), /** Joran pemberian Rizky: ikan besar lebih sering menyambar. */ punya = !misi && bertanda(d.s, 'joranRizky'), rak = d.scene.getObjectByName(punya ? 'joran Rizky' : 'joran pinjaman'), aku = new Pemeran('Farel', p.char, null);
+  const UMPAN = new THREE.Vector3(DERMAGA.umpan.x, DERMAGA.h + 0.15, DERMAGA.umpan.z), KAIL = new THREE.Vector3(S.x + 0.27, DERMAGA.h + 0.42, S.z - 0.04), RAK = new THREE.Vector3(punya ? RAK_JORAN.x : DERMAGA.rak.x + 0.08, DERMAGA.h + 0.78, punya ? RAK_JORAN.z : DERMAGA.rak.z); if (punya) serah.dipakai = true;
+  const alat = new Pancing(d.scene, punya ? 0x3f7f5a : 0x5a3b2c), pelampung = alat.pelampung, ikan = tangkapan('ikan', 1.6); ikan.visible = false; d.scene.add(ikan); alat.tampak(false);
   let fase: Fase = 'keRak', t = 0, sampai = 9, simpan: Kegiatan | null = null, bekas: { kata: string; m: THREE.Mesh } | null = null, pegang = false, mood: Mood = 'biasa', moodT = 0; const jamAwal = d.s.hour, Q = new THREE.Vector3(S.x + 3, AIR, S.z), dari = new THREE.Vector3(), V = new THREE.Vector3();
   let hasil: 'ikan' | 'bekas' | 'kosong' = 'ikan', besar = 0.55, cium = 0, coba = 0, sial = 0, tenaga = 0, tahan = 0; // yang akan terjadi pada lemparan ini
   let maju = 0, tegang = 0, melawan = false, ganti = 0, naik = 0, samping = 0, henti = 0;
@@ -60,7 +62,7 @@ export const pancing: Buat = (d, usai) => {
   /** Hasil lemparan ditentukan saat pelampungnya menyentuh air. Yang belum pernah berhasil di misi, atau sudah sial dua kali, pasti disambar. */
   const undi = () => {
     const pelet = !misi && d.s.umpan > 0; if (pelet) d.s.umpan--; // satu lemparan, satu butir
-    const r = Math.random(), i = IKAN + TAMBAH_JAUH * tenaga; hasil = misi || sial >= 2 || r < i ? 'ikan' : r < i + BEKAS ? 'bekas' : 'kosong'; besar = misi ? 0.5 : besarIkan(tenaga, Math.random(), pelet); cium = hasil === 'bekas' ? 0 : hasil === 'kosong' ? 1 + Math.floor(acak(0, 2)) : misi ? 1 + Math.floor(acak(0, 2)) : Math.floor(acak(0, 4));
+    const r = Math.random(), i = IKAN + TAMBAH_JAUH * tenaga; hasil = misi || sial >= 2 || r < i ? 'ikan' : r < i + BEKAS ? 'bekas' : 'kosong'; besar = misi ? 0.5 : besarIkan(tenaga, punya ? Math.max(Math.random(), Math.random()) : Math.random(), pelet); cium = hasil === 'bekas' ? 0 : hasil === 'kosong' ? 1 + Math.floor(acak(0, 2)) : misi ? 1 + Math.floor(acak(0, 2)) : Math.floor(acak(0, 4));
     // kadang sebentar, kadang lama; pagi dan sore ikannya lebih lapar
     const lapar = d.s.hour < 9 || d.s.hour > 15.5 ? 0.7 : 1; pindah('tunggu', misi ? acak(2, 4.5) : jepit(1.8 - Math.log(1 - Math.random()) * 4.2, 1.8, 15) * lapar);
   };
@@ -146,7 +148,7 @@ export const pancing: Buat = (d, usai) => {
       c.position.lerp(V.set(S.x - (duduk ? 2.35 : 3.1), DERMAGA.h + (duduk ? 1.7 : 2), S.z - (duduk ? 2 : 2.5)), k); lihat.lerp(V.set((duduk ? S.x : A.x) + x, DERMAGA.h + (duduk ? 0.35 : 0.5), S.z + (duduk ? 0.6 : 0.25)), k); return true;
     },
     tutup() {
-      simpan?.tutup(); petunjuk(false); h.prompt(null); h.ukur(null); d.temanMancing.tengok = false; if (rak) rak.visible = true; if (u > 0) berdiri(); else p.kendali = null; p.char.usaiEkspresi(); alat.buang(); bersihkan(ikan); if (bekas) bersihkan(bekas.m);
+      simpan?.tutup(); petunjuk(false); h.prompt(null); h.ukur(null); d.temanMancing.tengok = false; if (rak) rak.visible = true; if (punya) serah.dipakai = false; if (u > 0) berdiri(); else p.kendali = null; p.char.usaiEkspresi(); alat.buang(); bersihkan(ikan); if (bekas) bersihkan(bekas.m);
       if (misi) { p.teleport(A.x, A.z); p.yaw = HADAP_KALI; } else { p.sync(0); d.input.yaw = Math.atan2(-2.1, -2.5); d.luncur(); }
     },
   };

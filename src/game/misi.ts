@@ -1,9 +1,10 @@
 import type { WargaName } from '../actors/warga';
 import { PLACES, type P2 } from '../world/layout';
 import { LACAK, tugasBantuan } from './bantuanAturan';
-import { BAB, MISI } from './cerita';
+import { BAB, MISI as CERITA } from './cerita';
 import { newState, type GameState } from './state';
 import type { Panduan } from './pemandu';
+import { SAMPINGAN, letakTemuan } from './sampingan';
 import { geser } from './timbangan';
 import { SEHARI_HARI, type Tempat, type Tokoh } from './tokoh';
 
@@ -46,7 +47,7 @@ export interface Obrolan {
   efek?: (s: GameState) => void;
 }
 /** Yang dimainkan sendiri oleh pemain, di game/kegiatan. */
-export type NamaKegiatan = 'ojek' | 'dikejar' | 'tendang' | 'latihan' | 'tanding' | 'sapu' | 'ayam' | 'jaga' | 'jagaRutin' | 'pancing' | 'kelereng' | 'permen' | 'betulkan' | 'belajar' | 'kejar' | 'jemuran' | 'cariSepi';
+export type NamaKegiatan = 'ojek' | 'dikejar' | 'tendang' | 'latihan' | 'tanding' | 'sapu' | 'ayam' | 'jaga' | 'jagaRutin' | 'pancing' | 'kelereng' | 'permen' | 'betulkan' | 'belajar' | 'kejar' | 'jemuran' | 'cariSepi' | 'siMbah';
 export interface Langkah {
   /** Hanya bisa dikerjakan sampai jam ini, dan alasannya. Setelahnya menunggu besok pagi. */
   sampai?: [jam: number, alasan: string];
@@ -93,12 +94,15 @@ export interface Misi {
   /** Hari cerita saat misinya terbuka. Misi utama yang punya hari menahan tanggal sampai beres. */
   hari?: number;
   buka: (s: GameState) => boolean;
+  /** Side quest: menunggu selama tokoh ini dibutuhkan misi utama. */ butuh?: Tokoh[];
   tawaran?: { dari: Tokoh; kata: string; terima: string };
   langkah: Record<string, Langkah>;
   /** Tulisan tangan di Buku Tulis setelah tamat, dan nama coretannya. */
   catatan: string | ((s: GameState) => string); gambar: string;
 }
 export interface Bab { nomor: string; judul: string; adegan?: string }
+/** Misi cerita dan side quest yang ditemukan sendiri. */
+const MISI: Record<string, Misi> = { ...CERITA, ...SAMPINGAN };
 export { BAB, MISI };
 
 export type Kabar = { jenis: 'mulai' | 'maju' | 'mundur' | 'tamat'; id: string };
@@ -117,7 +121,13 @@ const hariLangkah = (s: GameState, id: string) => langkah(s, id)?.hari ?? MISI[i
 /** Langkahnya baru untuk hari berikutnya. */
 export const menungguHari = (s: GameState, id: string) => hariLangkah(s, id) > s.day;
 const lewat = (s: GameState, l?: Langkah) => !!l?.sampai && (s.hour >= l.sampai[0] || s.hour < 5);
-const menunggu = (s: GameState, id: string) => { const l = langkah(s, id); return menungguHari(s, id) || (l?.jam ?? 0) > s.hour || lewat(s, l ?? undefined); };
+/** Misi utama hari ini masih membutuhkan tokoh ini, sekarang atau di langkah berikutnya. */
+export function dibutuhkan(s: GameState, t: Tokoh): boolean {
+  for (const id in s.misi) if (MISI[id].bab && !menungguHari(s, id)) { const n = Object.keys(MISI[id].langkah); for (const k of n.slice(n.indexOf(s.misi[id]))) { const l = MISI[id].langkah[k]; if (l.perlu === t || l.letak?.[t] || l.pandu?.siapa === t || l.bicara?.[t]) return true; } }
+  return false;
+}
+const dipinjam = (s: GameState, id: string) => MISI[id].butuh?.find((t) => dibutuhkan(s, t));
+const menunggu = (s: GameState, id: string) => { const l = langkah(s, id); return !!dipinjam(s, id) || menungguHari(s, id) || (l?.jam ?? 0) > s.hour || lewat(s, l ?? undefined); };
 const terbuka = (s: GameState, id: string) => !(id in s.misi) && !(id in s.tamat) && (MISI[id].hari ?? 0) <= s.day && MISI[id].buka(s);
 /** Misi utama yang menahan tanggal cerita: jatuh hari ini atau sebelumnya, dan belum selesai. */
 export const belumBeres = (s: GameState) => Object.keys(s.misi).filter((id) => MISI[id].bab && MISI[id].hari !== undefined && !menungguHari(s, id));
@@ -182,13 +192,14 @@ export const tawaran = (s: GameState, t: Tokoh) => Object.keys(MISI).find((id) =
 /** Tempat tokoh sekarang; null = sudah pulang atau tidak ada di luar. Misi yang berjalan menang atas kebiasaan sehari-hari. */
 export function letakTokoh(s: GameState, t: Tokoh): Tempat | null {
   for (const id of aktif(s)) { const l = langkah(s, id)!.letak; if (l && t in l) return l[t]!; }
-  return SEHARI_HARI[t](s);
+  return (!dibutuhkan(s, t) && letakTemuan(s, t)) || SEHARI_HARI[t](s);
 }
 export const jamTeks = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}.${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 /** Tulisan tugas dan tempatnya untuk satu misi, termasuk saat harus menunggu. */
 export function tugasKini(s: GameState, id: string): { tugas: string; di: P2 | null } {
   const l = langkah(s, id)!, di = l.di(s), siapa = typeof di === 'string' ? di : l.perlu;
   if (menungguHari(s, id)) return { tugas: 'Lanjut besok. Tidur dulu di rumah.', di: null };
+  const lain = dipinjam(s, id); if (lain) return { tugas: `${lain} lagi ada perlu. Dilanjutkan nanti.`, di: null };
   if (lewat(s, l)) return { tugas: `${l.sampai![1]} Lanjut besok.`, di: null };
   if ((l.jam ?? 0) > s.hour) return { tugas: `${l.tugas(s)} (mulai jam ${jamTeks(l.jam!)})`, di: null };
   const q = siapa && letakTokoh(s, siapa);

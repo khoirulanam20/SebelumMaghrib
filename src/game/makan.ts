@@ -31,14 +31,16 @@ function isiPiring(r: Rakit, m: Makan) {
   if (m === 'siang') r.kotak(0.04, 0.012, 0.026, 0.035, 0.018, -0.03, 0xb97a3a, [0, 0.5, 0]); else r.bola(0.036, 0.03, 0.02, -0.03, 0x9a6b3c, [1.3, 0.28, 0.5], [0, 0.6, 0]);
 }
 /** Lauk di bawah tudung saji, dengan titik nol di tengahnya. */
-function lauk(m: Makan) {
+function lauk(m: Makan, simbah = false) {
   const r = new Rakit(), wadah = (x: number, z: number, R: number, h: number, cat: number) => { r.tambah(new THREE.CylinderGeometry(R, R * 0.68, h, 20), cat, [x, h / 2, z]); };
   if (m === 'sarapan') { wadah(-0.02, -0.06, 0.12, 0.045, 0x8fb7c9); r.bola(0.104, -0.02, 0.045, -0.06, 0xc98a4b, [1, 0.42, 1]); for (let i = 0; i < 9; i++) r.bola(0.009, -0.02 + Math.cos(i * 2.4) * 0.07, 0.076 + (i % 3) * 0.004, -0.06 + Math.sin(i * 2.4) * 0.06, i % 2 ? 0x5f9c3c : 0xc8382e); for (let i = 0; i < 5; i++) r.tambah(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 14), 0x7fb255, [0.15, 0.008 + i * 0.006, -0.02 + i * 0.008], [0.12 * i, 0, 0.1]); }
   else {
     wadah(-0.09, -0.12, 0.095, 0.075, 0xb9834a); r.bola(0.086, -0.09, 0.075, -0.12, NASI, [1, 0.5, 1]); // bakul nasi
     wadah(0.1, -0.12, 0.085, 0.06, PUTIH); r.tambah(new THREE.CylinderGeometry(0.076, 0.076, 0.006, 20), m === 'siang' ? 0xc9a03c : 0x7fa348, [0.1, 0.058, -0.12]); // sayur
     for (let i = 0; i < 6; i++) r.bola(0.013, 0.1 + Math.cos(i * 1.9) * 0.045, 0.064, -0.12 + Math.sin(i * 1.9) * 0.045, [0x5f9c3c, 0xe2c65a, 0xc8382e][i % 3], [1.5, 0.7, 1], [0, i, 0]);
-    wadah(0.13, 0.05, 0.062, 0.016, PUTIH); for (let i = 0; i < 4; i++) m === 'siang' ? r.kotak(0.042, 0.016, 0.03, 0.11 + (i % 2) * 0.042, 0.024 + (i > 1 ? 0.014 : 0), 0.035 + (i % 2) * 0.026, i % 2 ? 0xb97a3a : 0xc78a48, [0, i * 0.5, 0]) : (r.bola(0.036, 0.13, 0.024 + i * 0.008, 0.035 + i * 0.011, i % 2 ? 0x9a6b3c : 0xb07c48, [1.35, 0.24, 0.42], [0, 0.25 * i, 0]));
+    if (simbah) { // Si Mbah digoreng: satu piring besar penuh
+      r.tambah(new THREE.CylinderGeometry(0.1, 0.075, 0.016, 26), PUTIH, [0.1, 0.008, 0.055], [0, 0, 0], [1.25, 1, 0.8]); r.bola(0.1, 0.095, 0.034, 0.055, 0xb06a24, [1.02, 0.26, 0.5], [0, 0.12, 0]); r.papan([[-0.03, -0.045], [0.012, 0], [-0.03, 0.045]], 0.012, 0x8f4f1a, { x: 0, ubah: (v) => { const y = v.y; v.set(0.215 - v.z, 0.034 + v.x, 0.04 + y); } }); r.bola(0.007, 0.03, 0.05, 0.075, 0xf4ead2); for (let i = 0; i < 3; i++) r.kotak(0.006, 0.004, 0.055, 0.075 + i * 0.03, 0.0605 - Math.abs(i - 1) * 0.002, 0.055, 0x6f3a12, [0, 0.35, 0]); r.bola(0.02, 0.175, 0.02, 0.1, 0x8fc24a, [1, 0.6, 1]);
+    } else wadah(0.13, 0.05, 0.062, 0.016, PUTIH); if (!simbah) for (let i = 0; i < 4; i++) m === 'siang' ? r.kotak(0.042, 0.016, 0.03, 0.11 + (i % 2) * 0.042, 0.024 + (i > 1 ? 0.014 : 0), 0.035 + (i % 2) * 0.026, i % 2 ? 0xb97a3a : 0xc78a48, [0, i * 0.5, 0]) : (r.bola(0.036, 0.13, 0.024 + i * 0.008, 0.035 + i * 0.011, i % 2 ? 0x9a6b3c : 0xb07c48, [1.35, 0.24, 0.42], [0, 0.25 * i, 0]));
     wadah(-0.15, 0.03, 0.036, 0.022, 0x5a5550); r.bola(0.028, -0.15, 0.022, 0.03, 0xb8301f, [1, 0.35, 1]); // sambal
   }
   return r.jadi();
@@ -47,9 +49,9 @@ interface Penyuap { rig: Badan; piring: THREE.Vector3; nasi: THREE.Mesh; sendok:
 
 export class MejaMakan {
   private akar = new THREE.Group(); private orang: Penyuap[] = []; private buka = -1; private t = 0; private asal = new THREE.Vector3();
-  constructor(private scene: THREE.Scene, private ruang: Ruang, private p: Player, mbah: { rig: Badan } | null, waktu: Makan) {
+  constructor(private scene: THREE.Scene, private ruang: Ruang, private p: Player, mbah: { rig: Badan } | null, waktu: Makan, simbah = false) {
     const bahan = soft({ vertexColors: true }), mesh = (g: THREE.BufferGeometry) => { const m = new THREE.Mesh(g, bahan); m.castShadow = m.receiveShadow = true; return m; }, taruh = (o: THREE.Object3D, u: number, v: number) => { const q = k2(u, v); o.position.set(q.x, MEJA, q.z); o.rotation.y = BUDI.rot; this.akar.add(o); return o; };
-    taruh(mesh(lauk(waktu)), 1.65, -2.66); if (ruang.tudung) this.asal.copy(ruang.tudung.position); ruang.utuh = true;
+    taruh(mesh(lauk(waktu, simbah)), 1.65, -2.66); if (ruang.tudung) this.asal.copy(ruang.tudung.position); ruang.utuh = true;
     for (const [rig, tempat, jeda] of [[p.char, 'farel', 0], ...(mbah ? [[mbah.rig, 'mbah', 0.9]] : [])] as [Badan, 'farel' | 'mbah', number][]) {
       const [u, v] = PIRING[tempat], alas = new Rakit(), isi = new Rakit(), s = new Rakit(), butir = new Rakit(); isiPiring(isi, waktu);
       alas.tambah(new THREE.CylinderGeometry(0.095, 0.055, 0.016, 26), PUTIH, [0, 0.008, 0]); alas.tambah(new THREE.TorusGeometry(0.092, 0.0035, 6, 28).rotateX(Math.PI / 2), 0x4a86b8, [0, 0.0165, 0]);

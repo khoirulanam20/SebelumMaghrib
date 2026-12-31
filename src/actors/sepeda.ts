@@ -207,7 +207,7 @@ export class Sepeda implements Tunggangan {
     this.root.rotation.order = 'YXZ'; this.root.add(isi); this.rangka = buat(b?.rangka ?? HAMPA, isi);
     const sumbu = new THREE.Group(); sumbu.position.set(0, ...ukur.sumbu); sumbu.rotation.x = SUDUT; sumbu.add(this.setang); isi.add(sumbu);
     this.kemudi = buat(b?.setang ?? HAMPA, this.setang);
-    const garpu = new THREE.Group(); garpu.applyMatrix4(ukur.balik); this.setang.add(garpu);
+    const garpu = (this.garpu = new THREE.Group()); garpu.applyMatrix4(ukur.balik); this.setang.add(garpu);
     this.belakang = buat(b?.roda ?? HAMPA, isi, 0, ukur.porosB.y, ukur.porosB.z); this.depan = buat(b?.roda ?? HAMPA, garpu, 0, ukur.porosD.y, ukur.porosD.z);
     this.engkol = buat(u.engkol, isi, 0, ukur.engkol.y, ukur.engkol.z); this.pedal = { L: buat(u.pedal, isi), R: buat(u.pedal, isi) };
     const kaki = ukur.titik(0.225, -0.19); this.standar = buat(u.standar, isi, 0.045, ...kaki); this.standar.scale.setScalar(kaki[0] / 0.225);
@@ -230,7 +230,13 @@ export class Sepeda implements Tunggangan {
     });
     return mergeGeometries(semua);
   }
-  private rinci(ya: boolean) { if (ya && this.rangka.geometry === HAMPA) this.pasang((bagian.get(this.kunci)!.rinci ??= rakit(this.gaya, this.ukur))); this.isi.visible = ya; this.diam.visible = !ya; }
+  private rinci(ya: boolean) { if (ya && this.rangka.geometry === HAMPA) this.pasang((bagian.get(this.kunci)!.rinci ??= rakit(this.gaya, this.ukur))); this.isi.visible = ya; this.diam.visible = !ya; if (this.belDiam) this.belDiam.visible = !ya; }
+  private garpu!: THREE.Group; private belDiam: THREE.Object3D | null = null;
+  /** Bel di setang, di samping pegangan kanan. Dipasang juga di bentuk diamnya. */
+  pasangBel(bel: THREE.Object3D) {
+    if (this.belDiam) return; bel.position.set(-0.115, 0.735, 0.262); this.garpu.add(bel); const lalu = this.setang.rotation.y; this.setang.rotation.y = 0.35; for (const o of [this.setang.parent!, this.setang, this.garpu, bel]) o.updateMatrix();
+    const d = (this.belDiam = bel.clone()); d.matrixAutoUpdate = false; d.matrix.copy(this.setang.parent!.matrix).multiply(this.setang.matrix).multiply(this.garpu.matrix).multiply(bel.matrix); this.root.add(d); d.visible = !this.isi.visible; this.setang.rotation.y = lalu;
+  }
   /** Diparkir miring ke kiri pada standar samping. */
   parkir() { this.pakaiStandar = 1; this.roboh = 0; this.rebah = -MIRING_PARKIR; this.putarJatuh = this.goyah = 0; this.cemplung = null; this.geser.set(0, 0, 0); this.root.rotation.x = 0; this.root.rotation.z = -MIRING_PARKIR; this.rinci(false); }
   /** Roboh ke kiri (1) atau ke kanan (-1); 0 = berdiri. `batas` = sudut sampai menyentuh tanah atau tembok. */
