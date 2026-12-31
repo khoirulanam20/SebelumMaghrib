@@ -64,7 +64,7 @@ export const aduTazos = (teman: TemanTazos, taruhan: { farel: string[]; lawan: s
       };
       gaya(aku, siapa === 0, true); aku.update(dt, -1, kepala, true, A); gaya(dia, siapa === 1, !o.ke); dia.update(dt, -1, kepala, true, A, !!o.ke);
     },
-    kamera(c, lihat, dt) { const u = Math.min(1, dt * 5); c.position.lerp(KAM.set(C.x - ux * 0.95 + sisi.x * 0.62, y0 + 1.12, C.z - uz * 0.95 + sisi.z * 0.62), u); lihat.lerp(KAM.set(C.x + ux * 0.1 + sisi.x * 0.08, y0 + (innerHeight < 480 ? 0.02 : 0.1), C.z + uz * 0.1 + sisi.z * 0.08), u); return true; },
+    kamera(c, lihat, dt) { const u = Math.min(1, dt * 5); c.position.lerp(KAM.set(C.x - ux * 0.7 + sisi.x * 0.92, y0 + 1.16, C.z - uz * 0.7 + sisi.z * 0.92), u); lihat.lerp(KAM.set(C.x + ux * 0.1 + sisi.x * 0.08, y0 + (innerHeight < 480 ? 0.02 : 0.1), C.z + uz * 0.1 + sisi.z * 0.08), u); return true; },
     tutup() {
       if (!beres) terima(d.s, ...taruhan.farel); // berhenti di tengah: taruhannya kembali
       h.ukur(null); h.prompt(null); petunjuk(false); p.char.usaiEkspresi(); o.c.usaiEkspresi(); Object.assign(o, { patuh: false, ke: undefined, laju: undefined }); p.teleport(semula.x, semula.z); p.yaw = yaw0; d.input.yaw = yaw0 + Math.PI; d.luncur();

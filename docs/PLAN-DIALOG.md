@@ -2,7 +2,7 @@
 
 Didata 31 Desember 2026 dari kode sesudah gelombang 1. **Daftar saja.** Dikerjakan sesudah semua putaran selesai, atau saat Chapter 1 ditinjau ulang.
 
-Sekarang ada 519 rekaman. Daftar ini dicari otomatis dari teks di kode, jadi kalimat yang disusun dari beberapa potongan bisa terlewat. Isi putaran 1 belum termasuk, dan perlu didata ulang sesudah digabung.
+Sekarang ada 519 rekaman. Daftar ini dicari otomatis dari teks di kode, jadi kalimat yang disusun dari beberapa potongan bisa terlewat. Isi putaran 1 sudah termasuk.
 
 ## Obrolan yang masih berupa kartu
 
@@ -25,8 +25,12 @@ Bentuk barunya sama dengan obrolan lain: tokoh saling menghadap, kalimat di bawa
 | Ditabrak sepeda | 23 | Warga menurut wataknya |
 | Jaga warung | sekitar 19 | Pembeli dan Mbah |
 | Tambahan di warung dan kepada Mbah | sekitar 5 | Mbah |
+| Tazos: ajakan, menang, dan kalah | 9 | Rizky, Nabila, Dafa |
+| Memilih dan menebang bambu | 9 | Rizky (4) dan Pak Supri (5) |
+| Mengadu layangan | 3 | Zaki, Rizky, Nabila, Dafa, masing-masing merekam ketiganya |
 
 - **Satu kalimat dipakai banyak warga.** Jadi jumlah rekamannya lebih banyak dari jumlah kalimatnya: paling sedikit satu suara laki-laki dan satu perempuan untuk tiap kalimat, atau sekitar 200 rekaman.
+- **Pak Supri belum punya suara.** Ia bapaknya Rizky, dan suaranya perlu dipilih dulu.
 - **Sebagian kalimat menyebut panggilan** seperti "Le" atau "Dek" yang berganti-ganti. Panggilannya dibuat tetap dulu sebelum direkam.
 - **Ukuran suara** sekarang 9,9 MB dari batas 12 MB. Sekitar 200 rekaman pendek menambah kira-kira 3 MB, jadi batasnya perlu dinaikkan ke 15 MB, atau suaranya dimuat menurut tempat.
 

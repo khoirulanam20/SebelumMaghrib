@@ -189,7 +189,7 @@ body:has(#hud.tanpa-peta) #sentuh .peta-kecil { display: none; }
 .sentuh #hud #tersimpan { top: 84px; bottom: auto; left: auto; right: calc(var(--sr) + var(--tepi) + var(--jempol) + 12px); }
 .sentuh #toast { font-size: calc(22px * var(--teks, 1)); width: calc(100% - var(--sl) - var(--sr) - 260px); top: 23%; }
 .sentuh #gumam { bottom: calc(max(var(--sb), 8px) + 8px); width: calc(100vw - var(--sl) - var(--sr) - 440px); min-width: 280px; font-size: calc(18px * var(--teks, 1)); line-height: 1.2; }
-.sentuh #ukur { bottom: 30%; } #ukur.tipis, .sentuh #ukur.tipis { bottom: calc(max(var(--sb, 0px), 8px) + 8px); width: min(230px, 40vw); padding: 0; background: none; border: 0; box-shadow: none; color: #fff; text-shadow: 0 1px 3px #000c; } #ukur.tipis i { transition: none; } .sentuh #kartu { left: calc(var(--sl) + 130px); bottom: 24%; } .sentuh #kartu b { font-size: 48px; }
+.sentuh #ukur { bottom: 30%; } .sentuh #hud:has(#ajar:not([hidden])):not(:has(#gumam.on)) #ukur:not(.tipis) { bottom: calc(max(var(--sb, 0px), 8px) + 2px); } #ukur.tipis, .sentuh #ukur.tipis { bottom: calc(max(var(--sb, 0px), 8px) + 8px); width: min(230px, 40vw); padding: 0; background: none; border: 0; box-shadow: none; color: #fff; text-shadow: 0 1px 3px #000c; } #ukur.tipis i { transition: none; } .sentuh #kartu { left: calc(var(--sl) + 130px); bottom: 24%; } .sentuh #kartu b { font-size: 48px; }
 /* Bar tipis naik ke atas kalimat yang sedang diucapkan. */
 #hud:has(#gumam.on) #ukur.tipis { bottom: calc(34px + 50px * var(--teks, 1)); }
 .sentuh #dialog { bottom: calc(max(var(--sb), 8px) + 6px); width: min(620px, calc(100vw - var(--sl) - var(--sr) - 24px)); padding: 16px 20px 10px; font-size: calc(18px * var(--teks, 1)); pointer-events: none; }

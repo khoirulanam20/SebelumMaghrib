@@ -1,6 +1,6 @@
 # Plan hari 5 dan 6: Buku Utang Mbah
 
-**Status: baru plan, belum dikerjakan.** (31 Desember 2026)
+**Status: tahap 1 (fondasi) dan tahap 3 (suara) selesai, tahap 2 sedang dikerjakan.** (31 Desember 2026) Selama itu, cutscene hari 5 dan 6 masih kerangka dengan kamera diam, dan kegiatannya langsung selesai.
 
 Plan ini merinci misi 6 di [CERITA.md](CERITA.md) untuk hari 5 (Mas Yanto) dan hari 6 (Pak RT). Hari 7 (Bu Tejo) dibuat di plan berikutnya. Gaya cutscene dan aturannya sama dengan [PLAN-CUTSCENE-TAHAP2.md](PLAN-CUTSCENE-TAHAP2.md). Jalan cerita, pilihan, dan bobotnya tidak berubah.
 
