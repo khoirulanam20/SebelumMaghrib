@@ -62,6 +62,8 @@ import { halamanWarga } from '../ui/halamanWarga';
 import { PengambilTas } from './dariTas';
 import type { Buat, Titipan } from './kegiatan/jenis';
 import { tangkap, type JenisTangkapan } from './kegiatan/tangkap';
+import { gendongAyam, sambarAyam } from './kegiatan/gendongAyam';
+import { TEMPAT_AYAM } from './ayamAturan';
 import { AngkotPembuka, BukuUtang, BuluNempel, Senter, Toples } from './peraga';
 import { Kamar } from './kamar';
 import { DEKAT_MEJA, MejaMakan, adeganMakan } from './makan';
@@ -145,7 +147,7 @@ export class Game implements Tuan {
     Kawanan.mata = this.camera.position; this.world = buildWorld(this.scene); this.sky = new Sky(this.scene, this.world);
     this.player = new Player(this.scene); this.ruang = new Ruang(this.scene, this.camera, this.player.char.root);
     this.traffic = new Traffic(this.scene); this.crabs = new Crabs(this.scene); this.fishes = new Fishes(this.scene);
-    this.chickens = new Chickens(this.scene, [[-30, -34.5], [2, -56], [20, -38], [-71, -42]]);
+    this.chickens = new Chickens(this.scene, TEMPAT_AYAM); this.chickens.terlihat = (q) => !this.ruang.aktif && !this.hud.busyFade && this.terlihat(q);
     this.cats = new Cats(this.scene, [[-24.6, -38.2], [-3.4, -28.6]]);
     this.ball = new Ball(this.scene, () => this.goal()); this.ball.hadang = () => this.dekatBola(); this.ball.sesudah = () => this.ajar.pakai(TENDANG);
     this.hud = new Hud(); suaraDialog.lapor = (t) => this.hud.toast(t, 6); this.sentuh = new Sentuh(this.input, this.hud, (tegak) => jedaDunia(tegak || this.dijeda)); this.hud.lepasMouse = () => this.input.lepas(); this.hud.isi = (t) => sebut(t, this.s.aku);
@@ -454,6 +456,7 @@ export class Game implements Tuan {
   private tangkap(jenis: JenisTangkapan, di: THREE.Vector3, besar: number, dapat: () => void) {
     if (this.giat) return; this.hud.prompt(null); this.mainan.berhenti(); this.giat = { id: '', k: tangkap(this.dunia, () => this.tutupGiat(), { jenis, di, besar, isi: jenis === 'yuyu' ? this.s.kepiting % SEKOTAK.yuyu : this.s.ikan.length % SEKOTAK.ikan, dapat: () => { sfx.coin(); dapat(); this.periksa(); } }) };
   }
+  private tangkapAyam(i: number) { this.mainkan(sambarAyam(i), (h) => { if (h === 'dapat') return this.mainkan(gendongAyam(i), () => {}); this.hud.toast('Kabur! Tunggu sampai ia mematuk, baru sambar.', 3); }); }
   private tutupGiat() { this.giat?.k.tutup(); this.giat = null; this.camDist = Math.min(this.camDist, 3); }
   private get dunia(): Dunia {
     const { scene, camera, s, hud, input, player, ball, chickens } = this;
@@ -948,6 +951,7 @@ export class Game implements Tuan {
     else if (!this.ruang.aktif) {
       const crab = this.crabs.near(p.pos);
       if (crab) { label = 'Tangkap yuyu'; best = 0; use = () => { if (this.penuh('yuyu')) return; const o = crab.g; this.crabs.take(crab); this.tangkap('yuyu', o.position.clone(), o.scale.x, () => { this.s.kepiting++; hud.toast('Dapat yuyu!'); }); }; }
+      const ayam = p.grounded ? this.chickens.calon(p.pos) : -1; if (ayam >= 0 && best > 0.2) { best = 0.2; label = 'Tangkap ayam'; use = () => this.tangkapAyam(ayam); }
       const { b, d } = p.sepedaDekat((q) => bolehNaik(this.s, q === p.milik));
       if (d / 1.4 < best) { best = d / 1.4; label = 'Naik sepeda'; use = () => p.naikTurun(b); }
     }

@@ -605,4 +605,13 @@ uji('layangan putus: jatuh di tempat yang bisa didatangi, tidak selalu sama, dan
   const a = undian(9), bisa = (q) => q.x > 0 && q.z > -10, titik = Array.from({ length: 200 }, () => Y.tempatJatuh({ x: 2, z: 0 }, -1.57, bisa, a)); assert.ok(titik.every(bisa)); assert.ok(new Set(titik.map((q) => Math.round(q.x))).size > 8); assert.deepEqual(Y.tempatJatuh({ x: 1, z: 2 }, 0, () => false, a), { x: 1, z: 2 });
   const l = Y.layanganWarung(0), s = { ...M.newState(), gelasan: 1, layangan: [l] }; Y.lepas(s, l); assert.deepEqual([s.gelasan, s.layangan.length], [0, 0]); assert.ok(Y.pungut(s, l) && Y.pungut(s, Y.layanganWarung(1)) && Y.pungut(s, Y.layanganWarung(2))); assert.ok(!Y.pungut(s, l)); assert.equal(s.layangan.length, 3); Y.catatAdu(s, 'Rizky'); assert.ok(Y.sudahAdu(s, 'Rizky') && !Y.sudahAdu(s, 'Dafa'));
 });
+// ---------- ayam ----------
+const A = await muat('game/ayamAturan');
+uji('ayam: tetap delapan, dua di tiap tempat', () => { assert.equal(A.JUMLAH_AYAM, 8); assert.equal(new Set(A.TEMPAT_AYAM.map(String)).size, 4); });
+uji('ayam: dari belakang bisa didekati, dari depan sulit, dan lari selalu membuatnya kabur', () => {
+  /** Mendekat dari 3,5 m dengan pola mematuk dan menengok. Mengembalikan jarak saat kabur, atau 0 kalau sampai. */
+  const dekati = (depan, laju, lapar = false, sabar = false) => { let w = 0, jarak = 3.5, t = 0; while (jarak > 1 && t < 30) { const menunduk = t % (A.PATUK + A.TENGOK) < A.PATUK, v = sabar && !menunduk ? 0 : laju; w = A.curiga(w, 0.05, { jarak, laju: v, depan, menunduk, lapar }); if (w >= 1) return jarak; jarak -= v * 0.05; t += 0.05; } return 0; };
+  assert.equal(dekati(-1, 2.4), 0); assert.equal(dekati(-1, 1.2, false, true), 0); assert.ok(dekati(1, 1.2) > 1.1, 'dari depan'); assert.ok(dekati(-1, 4.6) > 2.5); assert.ok(dekati(-1, 6.2) > 2.5); assert.equal(dekati(1, 2.4, true), 0, 'jagung');
+});
+uji('ayam: hanya tertangkap saat mematuk atau makan jagung', () => { const q = { jarak: 1, menunduk: true, lapar: false }; assert.ok(A.kenaTangkap(q)); assert.ok(!A.kenaTangkap({ ...q, menunduk: false })); assert.ok(A.kenaTangkap({ ...q, menunduk: false, lapar: true })); assert.ok(!A.kenaTangkap({ ...q, jarak: 2 })); });
 console.log(process.exitCode ? '\nAda yang gagal.' : '\nMisi dan simpanan lolos pemeriksaan.');
