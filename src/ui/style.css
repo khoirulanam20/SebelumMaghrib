@@ -159,7 +159,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #sentuh :is(.aksi, .lompat) span { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); padding: 8px 9px 8px 14px; width: max-content; max-width: 190px; text-align: right; font-size: calc(15px * var(--teks, 1)); line-height: 1.1; text-shadow: 0 1px 2px #000d, 0 0 6px #000a; }
 #sentuh .aksi.ditekan { background: #d9382ecc; }
 @keyframes aksi { from { opacity: 0; transform: scale(.8); } }
-#sentuh .lompat { right: calc(var(--sr) + var(--tepi)); bottom: calc(max(var(--sb), 8px) + 62px); width: 54px; height: 54px; border-color: #f7c93ec0; } #sentuh .lompat span { display: none; }
+#sentuh .lompat { right: calc(var(--sr) + var(--tepi)); bottom: calc(max(var(--sb), 8px) + 62px); width: 54px; height: 54px; border-color: #f7c93ec0; } #sentuh .lompat:not([aria-label=Bel]) span { display: none; }
 #sentuh .jeda { top: calc(max(var(--sa), 0px) + 10px); right: calc(var(--sr) + var(--tepi)); width: var(--jempol); height: var(--jempol); border-radius: 14px; }
 #sentuh .jeda::before { content: ''; width: 18px; height: 20px; border: solid #fff; border-width: 0 6px; }
 #sentuh[data-keadaan=adegan] .jeda { top: calc(max(11%, 46px) + 10px); opacity: .55; }

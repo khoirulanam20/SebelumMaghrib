@@ -1,6 +1,6 @@
 # Plan: Warga dan Keluarganya
 
-**Status: tahap 1 dan 2 (daftar warga dan nama) sudah dibuat.** Sisanya baru plan.
+**Status: tahap 1, 2, 2B, dan 3 (daftar warga, nama, watak, dan penjaga tempat) sudah dibuat.** Sisanya baru plan.
 
 Permintaan (31 Desember 2026): semua orang di kampung punya nama dan benar-benar hidup. Setiap rumah berisi keluarga, jelas rumah siapa dan siapa bapaknya, dan malam hari semua pulang ke rumah masing-masing. Penjaga tempat dan pedagang juga punya nama, rumah, dan watak.
 

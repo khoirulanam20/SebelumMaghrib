@@ -1,6 +1,6 @@
 # Plan: urutan dan yang bisa paralel
 
-Disusun 31 Desember 2026 dari semua plan yang belum dikerjakan. **Disetujui, dan gelombang 1 sedang dikerjakan.**
+Disusun 31 Desember 2026 dari semua plan yang belum dikerjakan. **Disetujui. Gelombang 1 selesai, dan gelombang 2 sedang dikerjakan.**
 
 Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan tidak saling menunggu. Berkas yang paling sering berebut adalah `game.ts` dan `cerita.ts`, jadi perubahan di sana digabung oleh satu orang.
 

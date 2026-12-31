@@ -2,7 +2,7 @@
 
 Permintaan (31 Desember 2026): ikon perut dan tenaga, Roda Mainan, tas, dan Buku Tulis dibuka dengan rasa RDR2. Keempatnya dirinci bersama karena berbagi layar dan tombol yang sama.
 
-**Status: keempat tahap sudah dibuat:** tas, Buku Tulis, perut dan tenaga (termasuk makan di rumah Mbah), dan Roda Mainan. **Yang belum dibuat: tampilan honor, ikon senang, dan pojok atas yang bersih** (tahap 5 sampai 7). Angka di sini usulan awal dan perlu diuji saat dimainkan.
+**Status: ketujuh tahap sudah dibuat:** tas, Buku Tulis, perut dan tenaga (termasuk makan di rumah Mbah), dan Roda Mainan. Tampilan honor, ikon senang, dan pojok atas yang bersih juga sudah (tahap 5 sampai 7). Angka di sini usulan awal dan perlu diuji saat dimainkan.
 
 Isi tas, jumlah kotak, dan harga barang ada di [PLAN-EKONOMI.md](PLAN-EKONOMI.md) bagian E. Plan ini mengatur cara menampilkan dan memakainya.
 

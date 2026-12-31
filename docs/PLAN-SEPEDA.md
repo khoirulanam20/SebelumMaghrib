@@ -2,7 +2,7 @@
 
 Permintaan (31 Desember 2026): sepeda diperlakukan seperti kuda di RDR2. Farel punya sepeda sendiri yang biasa saja, orang lain punya sepeda dengan sifat berbeda, dan sepeda Farel bisa ditingkatkan di bengkel dekat pasar.
 
-**Status: baru plan, belum dikerjakan.** Angkanya usulan awal. Harga mengikuti patokan uang di [PLAN-EKONOMI.md](PLAN-EKONOMI.md).
+**Status: tahap 1 (sifat, ukuran, pemilik, menabrak orang, bel) sudah dibuat, sisanya baru plan.** Angkanya usulan awal. Harga mengikuti patokan uang di [PLAN-EKONOMI.md](PLAN-EKONOMI.md).
 
 ## Yang sudah diputuskan pemilik
 

@@ -2,7 +2,7 @@
 
 Permintaan (31 Desember 2026): detail warung Mbah dibuat lebih bagus, dan barang yang dibeli di sana dipakai untuk kegiatan lain, seperti chiki berhadiah, kelereng, tazos, dan kertas layang-layang.
 
-**Status: baru plan, belum dikerjakan.** Harga mengikuti patokan uang di [PLAN-EKONOMI.md](PLAN-EKONOMI.md).
+**Status: tahap 1 sampai 3 (isi rak, membeli dengan menunjuk, jaga warung) sudah dibuat, sisanya baru plan.** Harga mengikuti patokan uang di [PLAN-EKONOMI.md](PLAN-EKONOMI.md).
 
 ## A. Keadaan sekarang
 
