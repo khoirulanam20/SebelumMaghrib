@@ -1,5 +1,6 @@
 import { sfx } from '../core/audio';
 import { ditunjuk, isiRoda, jamDanUang, type IsiRoda, type Keadaan, type Pegang } from '../game/roda';
+import { adaSenang } from '../game/senang';
 import type { GameState } from '../game/state';
 import { el } from './elemen';
 import { IKON } from './hud';
@@ -21,7 +22,7 @@ export class LayarRoda {
     const svg = `<svg viewBox="-200 -200 400 400" aria-hidden="true">${this.isi.map((q, i) => `<path d="${potong(i, n)}" class="${q ? (q.alasan ? 'redup' : 'ada') : 'kosong'}${q?.id === kini ? ' kini' : ''}"/>`).join('')}</svg>`;
     const piring = el('div', 'piring'); piring.innerHTML = svg;
     this.isi.forEach((q, i) => { if (!q) return; const a = (i / n) * 2 * Math.PI, b = el('div', `isi${q.alasan ? ' redup' : ''}`, gambarPegang(q.id), ...(q.jumlah ? [el('b', '', String(q.jumlah))] : [])); b.style.left = `${50 + Math.sin(a) * 34.5}%`; b.style.top = `${50 - Math.cos(a) * 34.5}%`; piring.append(b); });
-    const badan = el('div', 'badan-roda', ...(['perut', 'tenaga'] as const).map((b) => { const q = el('i'); q.innerHTML = IKON[b]; q.style.setProperty('--isi', `${Math.round(s[b] * 100)}%`); return q; }));
+    const badan = el('div', 'badan-roda', ...(['perut', 'tenaga', 'senang'] as const).filter((b) => b !== 'senang' || adaSenang(s)).map((b) => { const q = el('i'); q.innerHTML = IKON[b]; q.style.setProperty('--isi', `${Math.round(s[b] * 100)}%`); return q; }));
     const tengah = el('div', 'tengah', el('strong'), el('span'), badan, el('small', '', jamDanUang(s))); tengah.setAttribute('role', 'status'); piring.append(tengah);
     this.akar.replaceChildren(piring); this.akar.hidden = false; this.tulis(); sfx.blip();
   }

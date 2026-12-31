@@ -1,5 +1,6 @@
 import './style.css';
 import { rupiah, type GameState } from '../game/state';
+import { adaSenang, suasana } from '../game/senang';
 import { ringkas } from '../game/misi';
 import * as L from '../world/layout';
 import type { Input } from '../core/input';
@@ -14,12 +15,17 @@ const SKALA = 2;
 /** Pembicara untuk kalimat tanpa nama. */
 export const NARATOR = 'Narator';
 
-/** Ikon perut (nasi bungkus) dan tenaga (sandal). */
+/** Ikon perut (nasi bungkus), tenaga (sandal), dan senang (layang-layang). */
 export const IKON = {
   perut: '<svg viewBox="0 0 32 32"><path d="M5 25 14 7q2-3 4 0l9 18q0 2-2 2H7q-2 0-2-2z" fill="#c98f4e" stroke="#35231f" stroke-width="2" stroke-linejoin="round"/><path d="M16 6v21M9.5 17q6.500 3 13 0" fill="none" stroke="#35231f" stroke-width="1.600"/><path d="M8 21q8 4 16 0" fill="none" stroke="#d9382e" stroke-width="2.400"/></svg>',
   tenaga: '<svg viewBox="0 0 32 32"><path d="M11 4q8-3 10 5c1 5-2 7-1 12 1 6-3 8-6 8s-6-3-5-9c1-5-3-13 2-16z" fill="#2f8fc4" stroke="#35231f" stroke-width="2"/><path d="M16 8q-5 2-6 8M16 8q4 3 4 8" fill="none" stroke="#f7c93e" stroke-width="2.800" stroke-linecap="round"/></svg>',
+  senang: '<svg viewBox="0 0 32 32"><path d="M13 21q-7 1-6 5t-4 4" fill="none" stroke="#35231f" stroke-width="1.600" stroke-linecap="round"/><path d="M27 4 25 18 13 21 11 9z" fill="#e2574c" stroke="#35231f" stroke-width="2" stroke-linejoin="round"/><path d="M27 4 11 9 13 21z" fill="#f7c93e"/><path d="M27 4 25 18 13 21 11 9zM27 4 13 21M11 9 25 18" fill="none" stroke="#35231f" stroke-width="1.600" stroke-linejoin="round"/></svg>',
 };
-const RENDAH = 0.25;
+const RENDAH = 0.25, NAMA_BADAN = ['Perut', 'Tenaga', 'Senang'];
+/** Tulisan tombol yang berarti Farel di depan penjual, jadi uangnya tampil. */
+const PENJUAL = /Rp|\b([Bb]eli|[Jj]ual|[Jj]ajan)\b|[Ll]ihat mainan/;
+/** Lama tugas dan uang terlihat sesudah berubah, dan lama tanda honor (md). */
+const LAMA_TUGAS = 6000, LAMA_UANG = 3000, LAMA_HONOR = 3200;
 
 export class Hud {
   private lines: Line[] = []; private choices: Choice[] | null = null; private after?: () => void;
@@ -34,12 +40,13 @@ export class Hud {
 
   constructor() {
     $('hud').innerHTML = `
-      <div id="quest" class="card"><b></b><span></span></div>
-      <div id="status"><div id="bag" class="card"></div><div id="clock" class="card"></div><div id="money" class="card"></div></div>
+      <div id="quest"><b></b><span></span></div>
+      <div id="status"><div id="bag"></div><div id="clock"></div><div id="money"><b></b><small></small></div></div>
       <canvas id="map" width="180" height="180"></canvas>
-      <div id="badan"><div role="img">${IKON.perut}</div><div role="img">${IKON.tenaga}</div></div>
+      <div id="badan"><div role="img">${IKON.perut}</div><div role="img">${IKON.tenaga}</div><div role="img" hidden>${IKON.senang}</div></div>
       <div id="tersimpan">Tersimpan</div>
       <div id="toast" role="status"></div><div id="prompt"></div><div id="ajar" role="status" hidden></div>
+      <div id="honor"><i></i><b></b><span role="status"></span></div>
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
       <div id="ukur" class="card" hidden><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
       <div id="kabar" role="status"><small></small><b></b><span></span></div>
@@ -54,11 +61,11 @@ export class Hud {
       // tulisan tombol yang sedang tampil ikut berganti
       delete $('prompt').dataset.t; document.querySelectorAll('#hud kbd.aksi').forEach((e) => (e.textContent = tulisanInteraksi())); this.tulisLewati();
     });
-    // di layar sentuh, peta kecil dan petunjuk diletakkan di bawah tugas yang tingginya berubah-ubah
-    new ResizeObserver(() => { const q = $('quest'); $('hud').parentElement!.style.setProperty('--bawah-tugas', `${q.offsetTop + q.offsetHeight}px`); }).observe($('quest'));
+    // di layar sentuh, tulisan tugas bisa diketuk, dan ukurannya berubah-ubah
+    new ResizeObserver(() => { const q = $('quest'), g = $('hud').parentElement!.style; g.setProperty('--bawah-tugas', `${q.offsetTop + q.offsetHeight}px`); g.setProperty('--lebar-tugas', `${q.offsetWidth}px`); }).observe($('quest'));
     this.drawBase();
   }
-  mulai() { this.started = true; this.setVisible(true); }
+  mulai() { this.started = true; this.uangLalu = -1; this.tertunda.clear(); for (const e of $('quest').children) e.textContent = ''; this.setVisible(true); }
   private setVisible(v: boolean) { for (const i of ['quest', 'status', 'map', 'badan']) $(i).hidden = !v; }
   get blocking() { return !!this.lines.length || !!this.choices || !!this.mini || this.busyFade || this.adegan || !this.started; }
   /** Nama yang sedang berbicara, untuk kamera dialog. */
@@ -119,8 +126,8 @@ export class Hud {
   lewatiKalimat() { if (this.lines.length) { this.lines.length = 1; this.clicked = true; } }
   /** Ucapan yang lewat begitu saja: tampil di bawah layar tanpa menghentikan permainan. */
   gumam(siapa: string | null, teks = '', detik = 3.5) {
-    const g = $('gumam'); if (siapa === null) { g.classList.remove('on'); this.gumamT = 0; return; }
-    g.children[0].textContent = siapa; g.children[1].textContent = this.isi(teks); g.classList.add('on'); this.gumamT = detik; suaraDialog.ucap(teks);
+    const g = $('gumam'); if (siapa === null) { g.classList.remove('on'); this.gumamT = 0; $('hud').style.removeProperty('--tinggi-gumam'); return; }
+    g.children[0].textContent = siapa; g.children[1].textContent = this.isi(teks); g.classList.add('on'); this.gumamT = detik; $('hud').style.setProperty('--tinggi-gumam', `${g.offsetHeight + 10}px`); suaraDialog.ucap(teks); // petunjuk dan tanda honor naik ke atasnya
   }
   private gumamT = 0;
   /** Batang kemajuan kegiatan, 0..1. null = sembunyikan. */
@@ -153,14 +160,20 @@ export class Hud {
   prompt(t: string | null, ringkas = false) { this.tawaran = t; const p = $('prompt'), k = `${+ringkas}${t}`; p.classList.toggle('on', !!t); if (t && p.dataset.t !== k) { p.dataset.t = k; p.setAttribute('aria-label', t); p.replaceChildren(this.kbd(), ringkas ? '' : t); } }
   /** Petunjuk tombol yang sedang dibutuhkan: pasangan tombol dan gunanya. */
   ajar(isi: [tombol: string, kata: string][] | null) {
-    const a = $('ajar'); a.hidden = !isi; if (!isi) return;
-    a.replaceChildren(...isi.flatMap(([tombol, kata]) => [...(tombol.split(' ').every((q) => q.length === 1) ? tombol.split(' ') : [tombol]).map((q) => { const k = document.createElement('kbd'); k.textContent = q; return k; }), kata]));
+    const a = $('ajar'); a.hidden = !isi; $('hud').classList.toggle('tunjuk-tugas', !!isi?.some(([t]) => t === 'Ketuk tugas')); if (!isi) return; // yang harus diketuk ikut tampil
+    a.replaceChildren(...isi.map(([tombol, kata]) => { const p = document.createElement('span'); p.append(...[...(tombol.split(' ').every((q) => q.length === 1) ? tombol.split(' ') : [tombol]).map((q) => { const k = document.createElement('kbd'); k.textContent = q; return k; }), kata]); return p; }));
   }
   /** Layar gelap sebentar. `detik` = lama teksnya tampil. */
   fade(text: string, mid: () => void, detik = 1.3) {
     if (this.busyFade) return;
     this.busyFade = true; const f = $('fade'); f.textContent = text; f.classList.add('on');
     setTimeout(() => { mid(); setTimeout(() => { f.classList.remove('on'); this.busyFade = false; }, detik * 1000); }, 500);
+  }
+  /** Penanda honor bergeser dari satu letak ke letak lain di garisnya (persen), lalu hilang. */
+  honor(dari: number, ke: number) {
+    const h = $('honor'), naik = ke > dari, g = h.style; h.className = naik ? 'naik' : 'turun'; h.lastElementChild!.textContent = naik ? 'Honor naik' : 'Honor turun';
+    g.setProperty('--dari', `${dari}%`); g.setProperty('--ke', `${ke}%`); g.setProperty('--kiri', `${Math.min(dari, ke)}%`); g.setProperty('--panjang', `${Math.abs(ke - dari)}%`); void h.offsetWidth; // gerakannya diulang dari awal
+    this.kilas(h, 'on', LAMA_HONOR); sfx.honor(naik);
   }
   private kilas(e: HTMLElement, kelas: string, ms: number) {
     e.classList.add(kelas); clearTimeout(this.jam.get(e)); this.jam.set(e, setTimeout(() => e.classList.remove(kelas), ms));
@@ -170,22 +183,33 @@ export class Hud {
   intip(detik = 4) { this.kilas($('hud'), 'intip', detik * 1000); }
   tersimpan() { this.kilas($('tersimpan'), 'on', 1600); }
   status(s: GameState) {
-    const q = ringkas(s), set = (e: Element, t: string) => { if (e.textContent === t) return; e.textContent = t; const k = e.closest<HTMLElement>('.card')!; if (k.id !== 'clock') this.kilas(k, 'baru', 6000); };
-    set($('quest').children[0], q.judul); set($('quest').children[1], q.tugas);
+    const set = (e: Element, t: string) => { if (e.textContent === t) return false; e.textContent = t; return true; };
+    // selama adegan dan layar gelap perubahannya ditahan, supaya munculnya tidak terlewat
+    const pojok = [[$('quest'), LAMA_TUGAS], [$('money'), LAMA_UANG]] as const;
+    if (this.adegan || this.busyFade) { for (const [e] of pojok) if (e.classList.contains('baru')) { e.classList.remove('baru'); this.tertunda.add(e); } } // yang sedang tampil saat adegannya mulai diulang sesudahnya
+    else { for (const [e, ms] of pojok) if (this.tertunda.delete(e)) this.kilas(e, 'baru', ms); const q = ringkas(s), a = set($('quest').children[0], q.judul), b = set($('quest').children[1], q.tugas); if (a || b) this.kilas($('quest'), 'baru', LAMA_TUGAS); this.uang(s.money); }
     const h = Math.floor(s.hour), m = Math.floor((s.hour % 1) * 6) * 10;
-    set($('clock'), `Hari ${s.day} · ${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`); $('clock').className = 'card' + (s.hour >= 17.5 ? ' late' : this.jamMakan ? ' tampak' : ''); this.badan(s);
+    set($('clock'), `${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`); $('clock').className = s.hour >= 17.5 ? 'late' : this.jamMakan ? 'tampak' : ''; this.badan(s);
     // uangnya tampil selama ada yang bisa dibeli atau dijual
-    $('money').classList.toggle('tampak', !!this.tawaran?.includes('Rp') || !!this.choices?.some((c) => c.text.includes('Rp')));
-    set($('money'), rupiah(s.money));
+    $('money').classList.toggle('tampak', (!!this.tawaran && PENJUAL.test(this.tawaran)) || !!this.choices?.some((c) => c.text.includes('Rp')));
     const bag = [s.garam && 'Garam', s.ikan && `Ikan ${s.ikan.length}`, s.kepiting && `Yuyu ${s.kepiting}`, s.kelereng && `Kelereng ${s.kelereng}`, s.jagung && `Jagung ${s.jagung}`, s.bekal.length && `Jajan ${s.bekal.length}`, s.mainan && 'Mobil balap'].filter(Boolean).join(' · ');
     set($('bag'), bag); $('bag').hidden = !bag;
   }
 
-  private isiBadan = [-1, -1]; /** Jam makan dan sedang di rumah: jamnya ikut tampil. */ jamMakan = false;
+  private tertunda = new Set<HTMLElement>(); private uangLalu = -1; private beda = 0;
+  /** Uang sekarang, dan di bawahnya perubahan yang baru terjadi. */
+  private uang(n: number) {
+    if (n === this.uangLalu) return; const m = $('money'), awal = this.uangLalu < 0; this.beda = awal ? 0 : (m.classList.contains('baru') ? this.beda : 0) + n - this.uangLalu; this.uangLalu = n;
+    m.children[0].textContent = rupiah(n); m.children[1].textContent = this.beda ? `${this.beda > 0 ? '+' : '-'}${rupiah(Math.abs(this.beda))}` : ''; m.classList.toggle('kurang', this.beda < 0); if (!awal) this.kilas(m, 'baru', LAMA_UANG);
+  }
+  private isiBadan = [-1, -1, -1]; /** Jam makan dan sedang di rumah: jamnya ikut tampil. */ jamMakan = false;
   private badan(s: GameState) {
-    [s.perut, s.tenaga].forEach((v, i) => {
+    const ada = adaSenang(s); ($('badan').children[2] as HTMLElement).hidden = !ada; if (!ada) this.isiBadan[2] = -2;
+    [s.perut, s.tenaga, ...(ada ? [s.senang] : [])].forEach((v, i) => {
       const e = $('badan').children[i] as HTMLElement, n = Math.round(v * 100), lama = this.isiBadan[i]; if (n === lama) return; this.isiBadan[i] = n;
-      e.style.setProperty('--isi', `${n}%`); e.classList.toggle('rendah', v <= RENDAH); e.setAttribute('aria-label', `${i ? 'Tenaga' : 'Perut'} ${n} persen`);
+      e.style.setProperty('--isi', `${n}%`); e.classList.toggle('rendah', i < 2 && v <= RENDAH); e.classList.toggle('sepi', i === 2 && suasana(s) === 'habis'); e.setAttribute('aria-label', `${NAMA_BADAN[i]} ${n} persen`);
+      // senang berubah pelan, jadi hanya tampil saat pertama kali ada, saat melonjak, dan saat melewati seperempatnya
+      if (i === 2) { if (lama === -2 || (lama >= 0 && (Math.abs(n - lama) >= 4 || Math.floor(n / 25) !== Math.floor(lama / 25)))) this.kilas(e, 'baru', 6000); return; }
       // tenaga tampil selama berubah; perut berkurang terus, jadi hanya tampil saat terisi atau saat turun melewati seperempat, setengah, dan tiga perempat
       if (lama >= 0 && (i || n > lama || Math.floor(n / 25) !== Math.floor(lama / 25))) this.kilas(e, 'baru', i ? 2500 : 6000);
     });

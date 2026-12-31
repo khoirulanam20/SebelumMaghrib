@@ -1,5 +1,6 @@
 import type { NamaJajan } from '../world/gerobak';
 import type { GameState } from './state';
+import { pulihSenang } from './senang';
 
 // Perut dan tenaga Farel, dan jam makan di rumah Mbah. Tanpa Three.js.
 
@@ -26,7 +27,7 @@ export function pakaiTenaga(s: GameState, dt: number, g: Gerak): boolean {
   if (kerja && !g.aman) {
     s.tenaga = Math.max(g.misi ? Math.min(s.tenaga, LANTAI) : 0, s.tenaga - (dt / TAHAN_LARI) * kerja * (kepanasan(s, g.teduh) ? 1.25 : 1));
     if (s.tenaga <= 0 && !s.lelah) return (s.lelah = true);
-  } else s.tenaga = jepit(s.tenaga + (dt / PULIH) * (g.duduk ? 2 : 1) * (s.perut <= 0 ? 0.5 : 1));
+  } else s.tenaga = jepit(s.tenaga + (dt / PULIH) * (g.duduk ? 2 : 1) * (s.perut <= 0 ? 0.5 : 1) * pulihSenang(s));
   if (g.misi) { s.lelah = false; s.tenaga = Math.max(s.tenaga, LANTAI); } else if (s.tenaga >= BOLEH_LARI) s.lelah = false;
   return false;
 }
@@ -41,8 +42,8 @@ export const GIZI: Record<NamaJajan, [perut: number, tenaga: number]> = {
 export function telan(s: GameState, n: NamaJajan, bagian: number) {
   const [p, t] = GIZI[n]; s.perut = jepit(s.perut + p * bagian); s.tenaga = jepit(s.tenaga + t * bagian); if (n === 'esLilin' || n === 'esKrim') s.minum = true;
 }
-/** Bangun pagi: semuanya penuh lagi. */
-export function segarkanBadan(s: GameState) { s.perut = s.tenaga = 1; s.lelah = s.minum = false; s.makan = ''; }
+/** Bangun pagi: badannya penuh lagi, dan rasa senangnya kembali paling sedikit separuh. */
+export function segarkanBadan(s: GameState) { s.perut = s.tenaga = 1; s.lelah = s.minum = false; s.makan = ''; s.senang = Math.max(s.senang, 0.5); }
 
 // ---------- makan di rumah Mbah ----------
 export type Makan = 'sarapan' | 'siang' | 'malam';

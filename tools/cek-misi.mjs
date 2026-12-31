@@ -232,6 +232,42 @@ uji('perut dan tenaga ikut tersimpan, dan simpanan lama mulai penuh', () => {
   const s = { ...M.newState(), perut: 0.4, tenaga: 0.3, lelah: true, minum: true, makan: 'sa' }; M.simpan(1, kaleng(s)); const b = M.buka(1).data.s; assert.deepEqual([b.perut, b.tenaga, b.lelah, b.minum, b.makan], [0.4, 0.3, true, true, 'sa']);
   const { perut, tenaga, lelah, minum, makan, ...lama } = M.newState(); M.simpan(1, kaleng(lama)); const c = M.buka(1).data.s; assert.deepEqual([c.perut, c.tenaga, c.lelah], [1, 1, false]);
 });
+// ---------- honor, senang, dan pindah ke HUD bersih ----------
+const muat = async (...berkas) => { const { output: [q] } = await build({ write: false, logLevel: 'silent', input: 'uji', platform: 'node', plugins: [{ name: 'uji', resolveId: (i) => (i === 'uji' ? '\0uji' : null), load: (i) => (i === '\0uji' ? berkas.map((b) => `export * from ${JSON.stringify(`${process.cwd()}/src/${b}.ts`)};`).join('') : null) }] }); return import('data:text/javascript;base64,' + Buffer.from(q.code).toString('base64')); };
+const H = await muat('game/honor', 'game/senang', 'core/setelan');
+uji('tanda honor: arahnya benar, selalu terlihat, dan tidak keluar garis', () => {
+  assert.deepEqual([-100, -25, 0, 25, 100].map(H.letakHonor), [0, 25, 50, 75, 100]);
+  for (let a = -100; a <= 100; a++) for (const n of [-16, -8, -2, -1, 1, 2, 8, 16]) { const b = Math.max(-100, Math.min(100, a + n)); if (a === b) continue; const [x, y] = H.geseran(a, b); assert.equal(Math.sign(y - x), Math.sign(n)); assert.ok(Math.abs(y - x) > 6.9 && Math.min(x, y) >= 0 && Math.max(x, y) <= 100, `${a} ke ${b}`); }
+  const lebar = (a, b) => Math.abs(H.geseran(a, b)[1] - H.geseran(a, b)[0]); assert.ok(lebar(0, 8) > lebar(0, 2)); assert.ok(lebar(0, 2) > lebar(0, 1));
+});
+uji('tanda honor: menunggu adegan, digabung, dan tidak muncul saat dimuat', () => {
+  const j = new H.JejakHonor(), jalan = (n, detik, boleh = true) => { const k = []; for (let t = 0; t < detik; t += 0.05) { const q = j.periksa(0.05, n, boleh); if (q) k.push(q); } return k; };
+  assert.equal(jalan(-30, 2).length, 0); assert.equal(jalan(-22, 9, false).length, 0); const [q, ...lagi] = jalan(-22, 3); assert.deepEqual(q, H.geseran(-30, -22)); assert.equal(lagi.length, 0);
+  assert.equal(jalan(-21, 0.3).length, 0); assert.equal(jalan(-19, 2).length, 1); assert.equal(jalan(-20, 0.3).length + jalan(-19, 2).length, 0, 'naik lalu turun lagi'); j.lupakan(); assert.equal(jalan(60, 2).length, 0);
+});
+uji('kalimat honor tidak memuat angka atau ending', () => { const k = new Set([-90, -40, 0, 40, 90].map((timbangan) => H.kataHonor({ timbangan }))); assert.equal(k.size, 5); for (const t of k) assert.doesNotMatch(t, /\d|ending|tamat|honor/i); });
+const riang = (o = {}) => ({ ...M.newState(), tamat: { anakKota: 1 }, ...o }), saat = (o = {}) => ({ dt: 0.05, jam: 0, orang: true, berayun: false, jatuh: false, ...o });
+uji('senang mulai sesudah Anak Kota, dan tidak pernah keluar batas', () => {
+  const r = new H.Perasaan(), s = M.newState(); assert.equal(r.catat(s, 'menang'), false); assert.equal(s.senang, 0.5); assert.equal(H.suasana({ ...s, senang: 0 }), null); const t = riang(); for (let i = 0; i < 9; i++) r.catat(t, 'menang'); assert.equal(t.senang, 1); for (let i = 0; i < 20; i++) r.catat(t, 'dimarahi'); assert.equal(t.senang, 0);
+  for (const [p, n] of Object.entries(H.NILAI)) assert.equal(n < 0, ['kalah', 'dimarahi', 'jatuh'].includes(p), p);
+});
+uji('senang: kejadian, jeda, dan catatan hari ini', () => {
+  const r = new H.Perasaan(), s = riang({ hour: 9, hariIni: ['disambut'] }), dekat2 = (n) => assert.ok(Math.abs(s.senang - n) < 1e-9, `${s.senang} bukan ${n}`); r.langkah(s, saat()); dekat2(0.5); s.hariIni.push('sapa', 'rtMenegur'); r.langkah(s, saat()); r.langkah(s, saat()); dekat2(0.35);
+  for (let i = 0; i < 30; i++) r.langkah(s, saat({ jatuh: true })); dekat2(0.29); for (let i = 0; i < 400; i++) r.langkah(s, saat({ berayun: true })); dekat2(0.41); assert.ok(r.catat(s, 'beriAyam')); assert.ok(!r.catat(s, 'beriAyam')); s.hour = 10.1; assert.ok(r.catat(s, 'beriAyam')); dekat2(0.61);
+  assert.deepEqual([['kelereng', 'menang', false], ['kelereng', 'kalah', false], ['kelereng', 'kalah', true], ['pancing', undefined, false], ['jaga', 'simpan', true], ['tanding', undefined, true]].map(([n, h, c]) => H.sesudahGiat(n, h, c, false)), ['menang', 'kalah', 'mainBareng', null, null, 'mainBareng']);
+});
+uji('senang habis dalam dua hari sendirian, dan tidur mengembalikannya sampai separuh', () => {
+  const r = new H.Perasaan(), s = riang({ senang: 1 }); let jam = 0; while (s.senang > 0 && jam < 99) { r.langkah(s, saat({ jam: 0.05, orang: false })); jam += 0.05; } assert.ok(jam > 31 && jam < 35, `${jam} jam`); s.senang = 0.9; r.langkah(s, saat({ jam: 5 })); assert.equal(s.senang, 0.9);
+  s.senang = 0; M.akhiriHari(s); assert.equal(s.senang, 0.5); s.senang = 0.8; M.akhiriHari(s); assert.equal(s.senang, 0.8);
+  const pulih = (senang) => { const q = riang({ senang, tenaga: 0 }); return detik(q, gerak(), (z) => z.tenaga >= 1); }; dekatDgn(pulih(1), 9.6); dekatDgn(pulih(0.5), 12); dekatDgn(pulih(0), 14.1);
+});
+uji('senang ikut tersimpan, dan simpanan lama mulai separuh', () => { M.simpan(1, kaleng(riang({ senang: 0.7 }))); assert.equal(M.buka(1).data.s.senang, 0.7); const { senang, ...lama } = M.newState(); M.simpan(1, kaleng(lama)); assert.equal(M.buka(1).data.s.senang, 0.5); });
+uji('pemain lama pindah ke HUD bersih satu kali, dan bisa mengembalikannya', () => {
+  const K = 'bocil.setelan', semula = new Map(isi), baca = () => { const s = H.bacaSetelan(); return [s.hud, s.petaKecil, H.dipindahkan.ya]; };
+  isi.clear(); assert.deepEqual(baca(), ['minimal', true, false]); isi.clear(); isi.set('bocil.kaleng.2', '{}'); assert.deepEqual(baca(), ['minimal', true, true]);
+  isi.set(K, JSON.stringify({ hud: 'lengkap', teks: 1.3, petaKecil: false })); assert.deepEqual(baca(), ['minimal', false, true]); assert.equal(JSON.parse(isi.get(K)).teks, 1.3); assert.deepEqual(baca(), ['minimal', false, false]);
+  isi.set(K, JSON.stringify({ ...JSON.parse(isi.get(K)), hud: 'lengkap' })); assert.deepEqual(baca(), ['lengkap', false, false]); isi.set(K, JSON.stringify({ hud: 'minimal' })); assert.deepEqual(baca(), ['minimal', false, false]); isi.clear(); for (const [k, v] of semula) isi.set(k, v);
+});
 console.log('Warga:');
 uji('setiap rumah di peta punya pemilik atau ditandai kosong', () => {
   assert.deepEqual(M.HUNIAN.map((h) => h.no), [...M.HOUSES.keys(), ...M.RUMAH_PASAR.map((_, i) => `K${i + 1}`)]); assert.deepEqual(M.HUNIAN.filter((h) => h.kosong).map((h) => h.no), [21]);

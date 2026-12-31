@@ -231,6 +231,12 @@ export const radio = {
     halus(this.g!.gain, v * (suaraDialog.jalan ? 0.09 : 0.2), 0.25);
   },
 };
+/** Nada pendek berurutan, dibuat langsung tanpa rekaman. */
+function nada(daftar: number[], tipe: OscillatorType, vol: number, jarak: number) {
+  if (!ctx || dijeda || ctx.state !== 'running') return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), akhir = t + daftar.length * jarak; o.type = tipe; g.gain.setValueAtTime(0, t);
+  daftar.forEach((f, i) => { const a = t + i * jarak; o.frequency.setValueAtTime(f, a); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(vol, a + 0.02); g.gain.linearRampToValueAtTime(0, a + jarak * 0.95); });
+  o.connect(g).connect(gerbang.efek); o.start(t); o.stop(akhir + 0.05); o.onended = () => g.disconnect();
+}
 export const sfx = {
   blip: () => { mainkan('klik', { menu: true, vol: 0.3 }); },
   /** Selembar kertas dibalik. Terdengar juga selama dunia dijeda. */
@@ -257,6 +263,10 @@ export const sfx = {
     v.setValueAtTime(0, t); v.linearRampToValueAtTime(0.13, t + 0.05); v.linearRampToValueAtTime(0.11, t + 0.2); v.linearRampToValueAtTime(0, t + 0.27); v.setValueAtTime(0, t + 0.34); v.linearRampToValueAtTime(0.14, t + 0.42); v.linearRampToValueAtTime(0, t + 0.97);
     o.connect(g).connect(gerbang.efek); o.start(t); o.stop(t + 1); o.onended = () => g.disconnect();
   },
+  /** Tanda honor: dua nada naik, atau dua nada turun. */
+  honor: (naik: boolean) => nada(naik ? [523, 784] : [330, 247], 'triangle', 0.16, 0.17),
+  /** Farel bersiul pelan sambil berjalan. */
+  siulan: () => nada([1319, 1568, 1760, 1568, 2093, 1760], 'sine', 0.035, 0.2),
   splash: () => { mainkan('cebur', { vol: 0.6 }); },
   /** Farel kehabisan napas, dan perutnya yang kosong. */
   terengah: () => { mainkan('terengah', { vol: 0.4 }); }, perut: () => { mainkan('perut', { vol: 0.5 }); }, sendok: () => { mainkan('sendok', { vol: 0.3 }); },

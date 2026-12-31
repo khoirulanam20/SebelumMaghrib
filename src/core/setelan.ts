@@ -8,15 +8,17 @@ export interface Setelan {
   volume: number; efek: number; suasana: number; dialog: number;
   grafis: Grafis;
   sensitivitas: number; balikY: boolean;
-  teks: number; hud: 'lengkap' | 'minimal'; /** Peta kecil tampil. */ petaKecil: boolean; fps: boolean; /** Buku Tulis memakai huruf biasa, bukan tulisan tangan. */ bukuPolos: boolean;
+  teks: number; hud: 'lengkap' | 'minimal'; /** Peta kecil tampil. */ petaKecil: boolean; fps: boolean; /** Tampilan HUD terakhir yang sudah dikenal pemain. */ tampilan: number; /** Buku Tulis memakai huruf biasa, bukan tulisan tangan. */ bukuPolos: boolean;
   tombol: Record<Aksi, string>;
 }
 export const NAMA_AKSI: Record<Aksi, string> = {
   maju: 'Maju', mundur: 'Mundur', kiri: 'Kiri', kanan: 'Kanan', lari: 'Lari', lompat: 'Lompat',
   interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', peta: 'Peta', buku: 'Buku Tulis', tas: 'Tas', mainan: 'Roda Mainan', jeda: 'Jeda',
 };
+/** Pojok atas yang bersih. Setelan dari sebelum ini dipindahkan satu kali ke HUD Minimal. */
+const TAMPILAN = 2;
 export const BAWAAN: Setelan = {
-  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', sensitivitas: 1, balikY: false, teks: 1, hud: 'minimal', petaKecil: true, fps: true, bukuPolos: false,
+  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', sensitivitas: 1, balikY: false, teks: 1, hud: 'minimal', petaKecil: true, fps: true, tampilan: TAMPILAN, bukuPolos: false,
   tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', buku: 'KeyB', tas: 'KeyT', mainan: 'Tab', jeda: 'KeyP' },
 };
 export const UKURAN_TEKS = [1, 1.15, 1.3];
@@ -26,13 +28,15 @@ const AKSI = Object.keys(NAMA_AKSI) as Aksi[];
 /** Tombol yang boleh dipasang. Panah, Enter, Esc, dan angka punya fungsi tetap; Ctrl, Alt, dan F1-F12 milik browser. */
 export const bolehDipakai = (kode: string) => /^(Key[A-Z]|Space|Tab|ShiftLeft|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Backslash|Minus|Equal|Backquote|CapsLock)$/.test(kode);
 
-function baca(): Setelan {
+/** `ya` = pemain lama baru saja dipindahkan ke HUD Minimal, jadi perlu diberi tahu. */
+export const dipindahkan = { ya: false };
+export function bacaSetelan(): Setelan {
+  dipindahkan.ya = false;
   const s: Setelan = { ...BAWAAN, tombol: { ...BAWAAN.tombol } };
   let d: Partial<Setelan> | null = null;
   try { d = JSON.parse(localStorage.getItem(KUNCI) ?? 'null'); } catch { /* pakai bawaan */ }
   if (!d || typeof d !== 'object') {
-    // HUD Minimal hanya bawaan untuk yang baru pertama main. Dicatat sekarang, supaya tidak berubah sesudah ia punya simpanan.
-    try { if ([1, 2, 3].some((k) => localStorage.getItem(`bocil.kaleng.${k}`) !== null)) s.hud = 'lengkap'; localStorage.setItem(KUNCI, JSON.stringify(s)); } catch { /* pakai bawaan */ }
+    try { dipindahkan.ya = [1, 2, 3].some((k) => localStorage.getItem(`bocil.kaleng.${k}`) !== null); localStorage.setItem(KUNCI, JSON.stringify(s)); } catch { /* pakai bawaan */ }
     return s;
   }
   const angka = (v: unknown, lama: number, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : lama);
@@ -40,16 +44,18 @@ function baca(): Setelan {
   if (typeof d.grafis === 'string' && (d.grafis === 'otomatis' || Object.hasOwn(KUALITAS, d.grafis))) s.grafis = d.grafis;
   if (UKURAN_TEKS.includes(d.teks!)) s.teks = d.teks!;
   s.hud = d.hud === 'minimal' ? d.hud : 'lengkap'; s.petaKecil = typeof d.petaKecil === 'boolean' ? d.petaKecil : s.hud === 'lengkap'; // HUD minimal yang lama memang tanpa peta
+  const lama = d.tampilan !== TAMPILAN; if (lama) { dipindahkan.ya = s.hud === 'lengkap'; s.hud = 'minimal'; }
   s.balikY = d.balikY === true; s.bukuPolos = d.bukuPolos === true; if (typeof d.fps === 'boolean') s.fps = d.fps;
   const t = { ...s.tombol }, baru: Aksi[] = [];
   for (const a of AKSI) { const k = d.tombol?.[a]; if (typeof k === 'string' && bolehDipakai(k)) t[a] = k; else baru.push(a); }
   // aksi yang belum ada di setelan lama tidak boleh merebut tombol pilihan pemain: cari huruf yang masih kosong
   for (const a of baru) if (AKSI.some((b) => b !== a && t[b] === t[a])) t[a] = [...'NBGHJKLTYUIOZXCV'].map((h) => `Key${h}`).find((k) => !Object.values(t).includes(k)) ?? t[a];
   if (new Set(Object.values(t)).size === AKSI.length) s.tombol = t; // satu tombol untuk dua aksi: kembali ke bawaan
+  if (lama) try { localStorage.setItem(KUNCI, JSON.stringify(s)); } catch { /* dipindahkan lagi lain kali */ }
   return s;
 }
 
-export const setelan = baca();
+export const setelan = bacaSetelan();
 const pendengar: ((s: Setelan) => void)[] = [];
 /** Cara main sekarang: `sentuh` menyala saat layar disentuh, dan mati saat keyboard atau mouse dipakai (input.ts). */
 export const layar = { sentuh: false };

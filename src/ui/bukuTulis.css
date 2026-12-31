@@ -20,6 +20,7 @@
 #menu .buku-tulis.polos .tangan { font-family: 'Baloo 2', sans-serif; font-size: 1em; color: var(--ink); } #menu .buku-tulis.polos .hal { background: var(--paper); } #menu .buku-tulis.polos .hal.kanan { border-left: 2px solid #6b4a2a55; }
 #menu .hal article { margin-bottom: var(--baris); } #menu .hal .gulung > :last-child { margin-bottom: 0; } #menu .hal .bisik { color: #5b4a44; }
 #menu .tugas { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: var(--baris); } #menu .tugas button { flex: none; padding: 2px 14px; border-width: 2px; }
+#menu .garis-honor { display: block; width: min(320px, 100%); height: var(--baris); fill: none; stroke: #24408e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } #menu .garis-honor .penanda-honor { fill: #24408e; }
 /* daun kertas yang sedang dibalik */
 #menu .daun { position: absolute; top: 8px; bottom: 10px; width: calc(50% - 10px); transform-style: preserve-3d; } #menu .daun.kanan { left: 50%; transform-origin: 0 50%; } #menu .daun.kiri { left: 10px; transform-origin: 100% 50%; }
 #menu .daun > .muka { position: absolute; inset: 0; backface-visibility: hidden; } #menu .daun > .belakang { transform: rotateY(180deg); }
