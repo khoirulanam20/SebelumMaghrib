@@ -18,9 +18,10 @@ import { benteng, markas, dermaga } from './tempat';
 import { gudang } from './gudang';
 import { pangkalan } from './pangkalan';
 import * as V from './tumbuhan';
+import { duniaLuar } from './luar';
 
 const wind = { value: 0 };
-const noise = (x: number, z: number) => Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11 + Math.sin(x * 0.07));
+export const noise = (x: number, z: number) => Math.sin(x * 0.13 + Math.sin(z * 0.09) * 2) * Math.cos(z * 0.11 + Math.sin(x * 0.07));
 
 /** Tekstur butiran untuk tanah: saluran merah berisi helai rumput halus, saluran hijau berisi butir tanah dan kerikil. Nilainya di sekitar abu-abu tengah. */
 function sapuan() {
@@ -48,7 +49,7 @@ function sapuan() {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace;
   return t;
 }
-const halus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const halus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 function terrain() {
   const { minX, maxX, minZ, maxZ } = L.TERRAIN, w = maxX - minX, d = maxZ - minZ;
@@ -58,7 +59,7 @@ function terrain() {
   const grassA = new THREE.Color(0x7fa64e), grassB = new THREE.Color(0x678f43), grassC = new THREE.Color(0x9ab25c), sand = new THREE.Color(0xd0b98c), mud = new THREE.Color(0x7a5c3d),
     dike = new THREE.Color(0x86a84c), becek = new THREE.Color(0x7d6549), yard = new THREE.Color(0xc8a87a), yardB = new THREE.Color(0xb39068), tapak = new THREE.Color(0xd9c096);
   const warna = (x: number, z: number, y: number) => {
-    const pc = L.paddyCell(x, z);
+    const pc = L.keInduk(x, z) < 4 ? null : L.paddyCell(x, z);
     // rumput: tiga rona yang berbaur dalam bercak besar
     const n1 = noise(x, z), n2 = noise(x * 0.37 + 40, z * 0.41 - 17);
     c.copy(grassA).lerp(grassB, halus(-0.15, 0.45, n1)).lerp(grassC, halus(0.25, 0.8, n2) * 0.7);
@@ -117,7 +118,7 @@ function terrain() {
     q.setAttribute('color', new THREE.BufferAttribute(cc, 3)); q.deleteAttribute('uv');
     const m = new THREE.Mesh(q, mat); m.receiveShadow = true; return m;
   });
-  return out;
+  return { out, warna, kuas };
 }
 let tambalan: () => THREE.Mesh[] = () => [];
 
@@ -177,14 +178,9 @@ function pilihRumput(p: THREE.Vector3) {
 
 export function buildWorld(scene: THREE.Scene) {
   const b = new Builder(), r = rng(7);
-  scene.add(terrain());
+  const tanah = terrain(); scene.add(tanah.out);
 
-  // tanah luar + air
-  const outer = toon({ color: 0x86ae55 });
-  const T = L.TERRAIN;
-  for (const [x, z, w, d] of [[110, T.minZ - 200, 1400, 400], [110, T.maxZ + 200, 1400, 400], [T.minX - 230, 0, 460, 260], [T.maxX + 230, 0, 460, 260]]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), outer); m.position.set(x, -0.02, z); scene.add(m);
-  }
+  // air
   const water = new THREE.MeshToonMaterial({ color: 0x2f7f8c, transparent: true, opacity: 0.72 });
   water.onBeforeCompile = (s) => {
     s.uniforms.uWind = wind;
@@ -221,8 +217,6 @@ export function buildWorld(scene: THREE.Scene) {
     const q = L.padaJalan(S, s, o), t = Math.max(0, Math.min(1, (9 - Math.abs(q.x - L.riverX(q.z))) / 4)), atas = L.RIVER_BED * t * t * (3 - 2 * t) + 0.1;
     if (atas > -0.72) balok(b, q, 0.72, atas + 1.35, 1.06, -1.35, 0.95);
   }
-  // tebing penutup di kedua ujung kali
-  for (const z of [T.minZ, T.maxZ]) b.box(24, 1.5, 0.6, L.riverX(z), -1.5, z, 0x8f7a55);
   const pa = L.padaJalan(S, L.PINTU_AIR);
   b.at(pa.x, 0, pa.z, pa.rot, () => {
     for (const s of [-1, 1]) { b.box(0.45, 3.5, 0.6, s * 1.45, -1.2, 0, 0xb9b6ad); b.collide(0.45, 0.6, s * 1.45, 0, 2.3); }
@@ -354,7 +348,7 @@ export function buildWorld(scene: THREE.Scene) {
   for (const h of L.HAMPARAN) {
     const xs = h.map((q) => q[0]), zs = h.map((q) => q[1]);
     for (let x = Math.max(L.TERRAIN.minX, Math.min(...xs)); x <= Math.max(...xs); x += 1.1) for (let z = Math.max(L.TERRAIN.minZ, Math.min(...zs)); z <= Math.min(L.TERRAIN.maxZ, Math.max(...zs)); z += 1.1) {
-      const px = x + r() * 0.3, pz = z + r() * 0.3, c = L.paddyCell(px, pz); if (!c || c.k > 99 || c.kosong || c.depth < 0.9) continue;
+      const px = x + r() * 0.3, pz = z + r() * 0.3, c = L.paddyCell(px, pz); if (!c || c.k > 99 || c.kosong || c.depth < 0.9 || L.keInduk(px, pz) < 4.4) continue;
       ((c.i * 2 + c.j + c.k) % 5 === 0 ? gold : rice).push([px, L.PADDY_FLOOR, pz, 1 + r() * 0.35]);
     }
   }
@@ -370,26 +364,12 @@ export function buildWorld(scene: THREE.Scene) {
   b.at(121, 0, 22, 0, () => P.gubuk(b));
   for (const [x, z] of [[118, -30], [150, 40], [36, 50]]) { b.cyl(0.06, 0.06, 2, x, -0.3, z, 0x8a5a35, 5); b.box(1.5, 0.1, 0.1, x, 1.2, z, 0x8a5a35); b.box(0.7, 0.8, 0.25, x, 0.7, z, 0xe8534f); b.blob(0.24, x, 1.75, z, 0xf0d9a4); b.cyl(0.5, 0.02, 0.35, x, 1.85, z, 0xd9b45c, 9); }
 
-  // gunung dan awan; di barat-barat daya ada celah tempat matahari terbenam
-  const mt = new THREE.MeshBasicMaterial({ color: 0x8fb7d6, fog: false }), mt2 = new THREE.MeshBasicMaterial({ color: 0xa9cbe2, fog: false });
-  for (const [x, z, rad, h, m] of [[-420, -260, 210, 190, mt], [-250, -470, 230, 150, mt2], [-60, -520, 260, 210, mt], [180, -540, 200, 110, mt2], [-520, 40, 200, 120, mt2], [-360, 430, 230, 150, mt]] as const) {
-    const g = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 9, 1), m); g.position.set(x, h / 2 - 4, z); g.rotation.y = x; scene.add(g);
-  }
-  const clouds = new THREE.Group(), cm = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), cg = new THREE.IcosahedronGeometry(1, 2);
-  for (let i = 0; i < 16; i++) {
-    const g = new THREE.Group();
-    for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(cg, cm); const s = 9 + r() * 9; m.scale.set(s * 1.4, s * 0.55, s); m.position.set((k - 2) * 12, r() * 4, r() * 8); g.add(m); }
-    g.position.set(-400 + r() * 900, 95 + r() * 60, -420 + r() * 840); clouds.add(g);
-  }
-  scene.add(clouds);
-  gerobakJajan(b);
+  gerobakJajan(b); const luar = duniaLuar(b, scene, { ...tanah, air: water, airSawah: pw });
   b.finish(scene);
 
   return {
-    cloudMat: cm, mountainMats: [mt, mt2],
     update(dt: number, eye: THREE.Vector3) {
-      wind.value += dt; lap.update(wind.value); ps.update(dt, eye); V.angin.value = wind.value; pilihVersi(eye); pilihRumput(eye);
-      for (const c of clouds.children) { c.position.x += dt * 1.5; if (c.position.x > 560) c.position.x = -460; }
+      wind.value += dt; lap.update(wind.value); ps.update(dt, eye); V.angin.value = wind.value; pilihVersi(eye); pilihRumput(eye); luar.update(eye);
     },
   };
 }
