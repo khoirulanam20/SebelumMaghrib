@@ -1457,3 +1457,159 @@ Beli gula setengah kilo, Dek. Ini uangnya.
 ```text
 [quietly] Bang Farel lewat, minggir...
 ```
+
+## Mbah: tambahan hari 5 dan 6
+
+**Teks:**
+
+```text
+[wry] Mulai dari Mas Yanto. Empat ribu. Kemarin penumpangnya ramai, orang pulang Natalan.
+
+[laughs] Kakimu nggak bakal menang lawan motor, Le. Sini, ikut Mbah.
+
+[warm] Ke gudang. Ada yang udah lama nunggu dipakai.
+
+[softly] Ini sepeda bapakmu, waktu dia seumur kamu.
+
+[chuckles] Di selokan depan itu. Tiga kali.
+
+[gentle] Bannya kempis, rantainya lepas. Kamu pompa, Mbah yang pegangin.
+
+[warm] Nah. Sekarang punya kamu. Dirawat, ya.
+
+[warm] Pas. Orangnya masih ketawa, kan?
+
+[quietly] Suaramu kedengaran sampai sini, Le.
+
+Hari ini Pak RT, Le. Sepuluh ribu. Pelan-pelan aja ngomongnya.
+
+[warm] Ngomongnya berdua aja, ya? Pinter.
+
+[short pause] Pergi? Oh... ya sudah.
+
+[sad] Uangnya pas. Tapi Pak RT tadi lewat, nggak mau mampir.
+
+[softly] Tinggal satu. Besok aja, Le.
+
+[casually] Itu isinya barang lama, Le.
+
+[warm] Di kali ada anak seumuranmu, Le. Suka mancing sendirian. Sana, samperin.
+
+[casual] Mbah duluan. Nanti ambil bukunya di warung, ya.
+
+[worried] Itu ramai-ramai apa, Le? Coba lihat.
+```
+
+## Farel: tambahan hari 5 dan 6
+
+**Teks:**
+
+```text
+[shy] Mas Yanto, aku disuruh Mbah...
+
+[out of breath] Yah... kabur. Cepat banget lagi.
+
+[out of breath] Mas Yanto kabur, Mbah. Naik motor.
+
+[curious] Mau ke mana, Mbah?
+
+[curious] Bapak pernah jatuh juga, Mbah?
+
+[shouting] Mas Yanto! Tunggu!
+
+Ini, Mbah. Empat ribu.
+
+[firm] Nggak boleh. Kata Mbah jangan bikin orang malu.
+
+[quietly] Pak, soal utang di warung Mbah.
+
+[relieved] Pak RT mau nyicil, Mbah. Mulai besok.
+
+[hesitant] Pak RT... lagi pergi, Mbah.
+
+[quietly] Lunas, Mbah. Sepuluh ribu.
+
+[happy] Selamat Natal, Bu!
+```
+
+## Rizky: tambahan hari 5 dan 6
+
+**Teks:**
+
+```text
+[excited] Wih, sepeda! Ayo, Rel, aku lihatin dari sini!
+
+[shouting] Kayuh terus! Kalau pelan malah jatuh!
+
+[shouting] Awas selokan!
+
+[shouting] Lewat gang kecil, Rel! Lebih dekat!
+```
+
+## Mas Yanto: tambahan hari 5 dan 6
+
+**Teks:**
+
+```text
+[surprised] Lho, kok kamu punya sepeda?!
+
+[shouting, playful] Nggak dengar! Anginnya kencang!
+
+[dismayed] Yah... bensinnya habis.
+
+[sighs] Uangnya di kaleng, di bawah bangku pangkalan. Ayo, ke sana.
+
+[sheepish] Aku tuh mau bayar dari kemarin. Cuma kakiku jalan sendiri.
+```
+
+## Rangga: tambahan hari 5 dan 6
+
+**Teks:**
+
+```text
+[curious] Hari ini siapa lagi? Bacain, dong.
+
+[scoffs] Yang utang ya biar malu. Biar kapok.
+```
+
+## Pak RT: tambahan hari 5 dan 6
+
+**Teks:**
+
+```text
+[flustered] Nanti dulu, Dek. Bapak lagi ada urusan.
+```
+
+## Dafa: tambahan hari 5 dan 6
+
+**Teks:**
+
+```text
+[laughs] Wih, Pak RT aja dilawan!
+
+[out of breath] Rel! Mereka ribut lagi. Kamu dicari.
+```
+
+## Pemeran tambahan: tambahan hari 5 dan 6
+
+**Teks:**
+
+```text
+[laughs] Mas Yanto sampai ngumpet di jemuran, ya? Kocak!
+
+[cold] Nagih itu nggak perlu teriak-teriak, Le.
+
+[happy] Pak RT muji-muji kamu, lho. Katanya sopan.
+
+[disappointed] Kasihan Pak RT. Nggak usah begitu, Le.
+
+[happy] Makasih, Le! Nih, kuenya bawa buat Mbah juga.
+
+[shouting] Udah mau mulai! Cepetan!
+
+[calling] Le! Bisa bantu sebentar?
+
+[calling] Le, sini sebentar. Bisa minta tolong?
+
+Dicari Mbahmu, tuh, di warung.
+```

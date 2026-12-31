@@ -107,7 +107,7 @@ Syarat terbukanya tetap mengikuti [CERITA.md](CERITA.md). Bantuan kecil untuk wa
 | `mbah_06_27` | Mbah | [casual] Mbah duluan. Nanti ambil bukunya di warung, ya. |
 | `mbah_09_03` | Mbah | [worried] Itu ramai-ramai apa, Le? Coba lihat. |
 | `dafa_10_04` | Dafa | [out of breath] Rel! Mereka ribut lagi. Kamu dicari. |
-| `anak_10_01` | Anak lapangan | [shouting] Udah mau mulai! Cepetan! |
+| `warga_10_01` | Anak lapangan | [shouting] Udah mau mulai! Cepetan! |
 | `warga_um_58` | Ibu warga | [calling] Le! Bisa bantu sebentar? |
 | `warga_um_59` | Bapak warga | [calling] Le, sini sebentar. Bisa minta tolong? |
 | `warga_um_60` | Ibu warga | Dicari Mbahmu, tuh, di warung. |

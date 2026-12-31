@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 465 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 519 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -10,18 +10,18 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 
 | Tokoh | Kalimat | Karakter teks |
 |---|---|---|
-| Farel | 103 | 4.104 |
-| Mbah | 64 | 3.644 |
-| Rangga | 65 | 3.279 |
-| Rizky | 33 | 1.559 |
+| Farel | 116 | 4.600 |
+| Mbah | 82 | 4.603 |
+| Rangga | 67 | 3.368 |
+| Rizky | 37 | 1.732 |
 | Nabila | 32 | 1.664 |
-| Dafa | 36 | 1.836 |
+| Dafa | 38 | 1.921 |
 | Bu Tejo | 12 | 615 |
-| Pak RT | 21 | 1.033 |
-| Mas Yanto | 14 | 845 |
+| Pak RT | 22 | 1.084 |
+| Mas Yanto | 19 | 1.106 |
 | Mbah Karso | 5 | 351 |
-| Pemeran tambahan | 80 | 4.094 |
-| **Total** | **465** | **23.024** |
+| Pemeran tambahan | 89 | 4.499 |
+| **Total** | **519** | **25.543** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -117,6 +117,19 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_06_11` | [whispers] Tunggu... itu kan sandalnya Rangga. | Melihat sandal beda warna |
 | `farel_06_12` | [sad] Mbah... ada yang belum aku ceritain. | Mengaku malam itu |
 | `farel_06_13` | [quietly] Udah semua kok, Mbah. | Diam, tidak mengaku |
+| `farel_06_14` | [shy] Mas Yanto, aku disuruh Mbah... | Menghampiri Mas Yanto |
+| `farel_06_15` | [out of breath] Yah... kabur. Cepat banget lagi. | Mas Yanto kabur naik motor |
+| `farel_06_16` | [out of breath] Mas Yanto kabur, Mbah. Naik motor. | Melapor kepada Mbah |
+| `farel_06_17` | [curious] Mau ke mana, Mbah? | Diajak ke gudang |
+| `farel_06_18` | [curious] Bapak pernah jatuh juga, Mbah? | Melihat sepeda Bapak |
+| `farel_06_19` | [shouting] Mas Yanto! Tunggu! | Mengejar Mas Yanto |
+| `farel_06_20` | Ini, Mbah. Empat ribu. | Menyerahkan uang Mas Yanto |
+| `farel_06_21` | [firm] Nggak boleh. Kata Mbah jangan bikin orang malu. | Rangga minta dibacakan bukunya |
+| `farel_06_22` | [quietly] Pak, soal utang di warung Mbah. | Menghampiri Pak RT |
+| `farel_06_23` | [relieved] Pak RT mau nyicil, Mbah. Mulai besok. | Melapor, menolak suap |
+| `farel_06_24` | [hesitant] Pak RT... lagi pergi, Mbah. | Melapor, menerima suap |
+| `farel_06_25` | [quietly] Lunas, Mbah. Sepuluh ribu. | Melapor, membongkar Pak RT |
+| `farel_06_26` | [happy] Selamat Natal, Bu! | Mampir ke rumah keluarga Yohanes |
 
 ### Misi 7: Rahasia Rangga
 
@@ -246,6 +259,12 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_03_14` | [warm] Ibu yang beli gula tadi cerita ke Mbah. Uangnya kamu balikin, ya. | Kalau uang dikembalikan |
 | `mbah_03_15` | [thoughtful] Ibu yang beli gula bilang uangnya kurang lima ratus. Ya sudah... mungkin dia salah hitung. | Kalau uang disimpan |
 
+### Misi 4: Teman Pertama
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_04_08` | [warm] Di kali ada anak seumuranmu, Le. Suka mancing sendirian. Sana, samperin. | Kabar pagi |
+
 ### Misi 5: Markas Kebun Bambu
 
 | File | Teks | Situasi |
@@ -265,6 +284,21 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_06_06` | [short pause] Ada lagi yang mau kamu ceritakan? | Memberi kesempatan mengaku |
 | `mbah_06_07` | [warm] Berani ngaku itu lebih mahal dari sepuluh ribu. | Farel mengaku |
 | `mbah_06_08` | [quietly] Ya sudah. Tidur, sudah malam. | Farel diam |
+| `mbah_06_09` | [wry] Mulai dari Mas Yanto. Empat ribu. Kemarin penumpangnya ramai, orang pulang Natalan. | Menunjuk nama pertama |
+| `mbah_06_10` | [laughs] Kakimu nggak bakal menang lawan motor, Le. Sini, ikut Mbah. | Farel kembali tanpa uang |
+| `mbah_06_11` | [warm] Ke gudang. Ada yang udah lama nunggu dipakai. | Mengajak ke gudang |
+| `mbah_06_12` | [softly] Ini sepeda bapakmu, waktu dia seumur kamu. | Membuka kain sepeda |
+| `mbah_06_13` | [chuckles] Di selokan depan itu. Tiga kali. | Bapak dulu juga jatuh |
+| `mbah_06_14` | [gentle] Bannya kempis, rantainya lepas. Kamu pompa, Mbah yang pegangin. | Memperbaiki sepeda |
+| `mbah_06_15` | [warm] Nah. Sekarang punya kamu. Dirawat, ya. | Memberikan sepeda |
+| `mbah_06_16` | [warm] Pas. Orangnya masih ketawa, kan? | Melapor, Mas Yanto ditagih baik-baik |
+| `mbah_06_17` | [quietly] Suaramu kedengaran sampai sini, Le. | Melapor, Mas Yanto dipermalukan |
+| `mbah_06_18` | Hari ini Pak RT, Le. Sepuluh ribu. Pelan-pelan aja ngomongnya. | Membuka hari kedua menagih |
+| `mbah_06_19` | [warm] Ngomongnya berdua aja, ya? Pinter. | Pak RT mau mencicil |
+| `mbah_06_20` | [short pause] Pergi? Oh... ya sudah. | Farel menerima suap |
+| `mbah_06_21` | [sad] Uangnya pas. Tapi Pak RT tadi lewat, nggak mau mampir. | Pak RT dibongkar di depan warga |
+| `mbah_06_22` | [softly] Tinggal satu. Besok aja, Le. | Menutup hari kedua menagih |
+| `mbah_06_27` | [casual] Mbah duluan. Nanti ambil bukunya di warung, ya. | Kabar pagi |
 
 ### Misi 7: Rahasia Rangga
 
@@ -279,6 +313,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 |---|---|---|
 | `mbah_09_01` | Le, tolong antar rantang ini. Mbah kasih izin, tapi langsung pulang, ya. | Malam hari 9 |
 | `mbah_09_02` | [worried] Kamu kenapa? Kok makannya nggak habis? | Setelah Farel pulang |
+| `mbah_09_03` | [worried] Itu ramai-ramai apa, Le? Coba lihat. | Kabar pagi |
 
 ### Misi 10: Hari Penentuan
 
@@ -330,6 +365,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_20` | [curious] Tadi main ke mana aja, Le? Cerita sama Mbah. | Makan malam bersama |
 | `mbah_um_21` | [warmly] Ambil lagi ikannya. Mbah udah kenyang lihat kamu makan. | Makan malam bersama |
 | `mbah_um_22` | [gentle] Nasinya udah Mbah angetin lagi. Ayo, makan dulu. | Makan malam, pulang telat |
+| `mbah_um_23` | [casually] Itu isinya barang lama, Le. | Farel melihat pintu gudang sebelum misinya |
 
 ---
 
@@ -378,6 +414,8 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 |---|---|---|
 | `rangga_06_01` | [mischievously] Baca aja keras-keras di depan orang. Pasti langsung bayar! | Memanasi Farel di jalan |
 | `rangga_06_02` | [laughs harder] Mukanya Mas Yanto! Kamu lihat, nggak? | Mas Yanto dipermalukan |
+| `rangga_06_03` | [curious] Hari ini siapa lagi? Bacain, dong. | Mencegat Farel di jalan |
+| `rangga_06_04` | [scoffs] Yang utang ya biar malu. Biar kapok. | Farel menolak membacakan |
 
 ### Misi 7: Rahasia Rangga
 
@@ -489,6 +527,15 @@ Indonesian village boy, about 10 years old, gentle and innocent voice, a little 
 | `rizky_04_07` | [excited] Ayo ikut. Ada yang harus kamu lihat. | Mengajak ke benteng |
 | `rizky_04_08` | [shyly] Tempatnya rahasia. [chuckles] Eh, nggak rahasia-rahasia banget, sih. | Berjalan ke benteng |
 | `rizky_04_09` | [happy] Aku sama Nabila. Sekarang kamu. | Berjalan ke benteng |
+
+### Misi 6: Buku Utang Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_06_01` | [excited] Wih, sepeda! Ayo, Rel, aku lihatin dari sini! | Farel belajar bersepeda |
+| `rizky_06_02` | [shouting] Kayuh terus! Kalau pelan malah jatuh! | Farel belajar bersepeda |
+| `rizky_06_03` | [shouting] Awas selokan! | Farel mendekati selokan |
+| `rizky_06_04` | [shouting] Lewat gang kecil, Rel! Lebih dekat! | Mengejar Mas Yanto |
 
 ### Misi 8: Beringin Direbut
 
@@ -668,6 +715,12 @@ Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, ch
 | `dafa_05_02` | [sarcastic] Cieee, cucu kesayangan Mbah! | Farel menolak |
 | `dafa_05_03` | [excited] Wah, permen susu! Bagi dua, bagi dua! | Permen diserahkan |
 
+### Misi 6: Buku Utang Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_06_01` | [laughs] Wih, Pak RT aja dilawan! | Pak RT dibongkar |
+
 ### Misi 7: Rahasia Rangga
 
 | File | Teks | Situasi |
@@ -702,6 +755,7 @@ Indonesian boy, about 11 years old, high and slightly nasal voice, talkative, ch
 | `dafa_10_01` | [disgusted] Hiii, lumpurnya ada lintahnya! | Lomba lumpur |
 | `dafa_10_02` | [nervous] Aku bek aja. Bek nggak usah ngapa-ngapain, kan? | Lomba bola |
 | `dafa_10_03` | [nervous laugh] Jadi... aku boleh ikut bangun bentengnya? | Jalan damai |
+| `dafa_10_04` | [out of breath] Rel! Mereka ribut lagi. Kamu dicari. | Kabar pagi |
 
 ### Misi 12: Halte
 
@@ -808,6 +862,7 @@ Indonesian man, about 55 years old, deep authoritative voice, formal and slightl
 | `pak_rt_06_03` | [ashamed] Kamu benar. Bapak yang salah. Bapak cicil mulai besok. | Farel menolak suap |
 | `pak_rt_06_04` | [relieved] Nah, anak pintar. | Farel menerima suap |
 | `pak_rt_06_05` | [shocked] Astaga! Jangan keras-keras! | Farel membongkar utangnya |
+| `pak_rt_06_06` | [flustered] Nanti dulu, Dek. Bapak lagi ada urusan. | Menghindar di balai desa |
 
 ### Misi 9: Siapa yang Merusak?
 
@@ -883,6 +938,11 @@ Indonesian man, about 28 years old, cheerful and laid-back voice, playful, fast 
 | `mas_yanto_06_03` | [whispers] Nggak ada orang di sini. Cuma jemuran. | Bersembunyi |
 | `mas_yanto_06_04` | [laughs] Iya, iya, nyerah! Nih, empat ribu. Gigih banget kamu. | Farel menagih baik-baik |
 | `mas_yanto_06_05` | [embarrassed] Aduh, Dek... nggak usah teriak juga. | Farel mempermalukannya |
+| `mas_yanto_06_06` | [surprised] Lho, kok kamu punya sepeda?! | Melihat Farel mengejar |
+| `mas_yanto_06_07` | [shouting, playful] Nggak dengar! Anginnya kencang! | Dipanggil saat dikejar |
+| `mas_yanto_06_08` | [dismayed] Yah... bensinnya habis. | Motornya mogok |
+| `mas_yanto_06_09` | [sighs] Uangnya di kaleng, di bawah bangku pangkalan. Ayo, ke sana. | Keluar dari jemuran |
+| `mas_yanto_06_10` | [sheepish] Aku tuh mau bayar dari kemarin. Cuma kakiku jalan sendiri. | Berjalan ke pangkalan |
 
 ### Misi 11: Keliling Sekali Lagi
 
@@ -972,11 +1032,27 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_03_12` | [amused] Eh, kebanyakan ini. Hitung lagi coba. | Bapak pembeli, kembaliannya kelebihan |
 | `warga_03_13` | [friendly] Kayaknya kurang, deh. Coba hitung lagi. | Bapak pembeli, kembaliannya kurang |
 
+### Misi 6: Buku Utang Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_06_01` | [laughs] Mas Yanto sampai ngumpet di jemuran, ya? Kocak! | Ibu warga, sesudah hari Mas Yanto |
+| `warga_06_02` | [cold] Nagih itu nggak perlu teriak-teriak, Le. | Bapak warga, Mas Yanto dipermalukan |
+| `warga_06_03` | [happy] Pak RT muji-muji kamu, lho. Katanya sopan. | Ibu warga, suap ditolak |
+| `warga_06_04` | [disappointed] Kasihan Pak RT. Nggak usah begitu, Le. | Bapak warga, Pak RT dibongkar |
+| `warga_06_05` | [happy] Makasih, Le! Nih, kuenya bawa buat Mbah juga. | Ibu warga, ucapan Natal |
+
 ### Misi 9: Siapa yang Merusak?
 
 | File | Teks | Situasi |
 |---|---|---|
 | `warga_09_01` | [worried] Ada apa ini ramai-ramai? | Ibu warga |
+
+### Misi 10: Hari Penentuan
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_10_01` | [shouting] Udah mau mulai! Cepetan! | Anak lapangan, kabar pagi |
 
 ### Misi 12: Halte
 
@@ -1066,3 +1142,6 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_55` | [amused] Lho, ini ikan dari kemarin, ya? Bapak bayar separuh, ya, Dek. | Penjual ikan, ikannya sudah bermalam |
 | `warga_um_56` | [friendly] Ikannya sudah banyak hari ini, Dek. Sisanya murah, nggak apa-apa? | Penjual ikan, sudah membeli lima ekor hari itu |
 | `warga_um_57` | [warm] Nih, uangnya. Hitung dulu, jangan sampai kurang. | Penjual ikan, membayar |
+| `warga_um_58` | [calling] Le! Bisa bantu sebentar? | Ibu warga, minta tolong |
+| `warga_um_59` | [calling] Le, sini sebentar. Bisa minta tolong? | Bapak warga, minta tolong |
+| `warga_um_60` | Dicari Mbahmu, tuh, di warung. | Ibu warga, mengingatkan misi |

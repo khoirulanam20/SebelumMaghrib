@@ -410,7 +410,7 @@ Memakai sistem kabar yang sudah ada: yang melihat langsung tahu, dan yang lain m
 | Balai desa, beringin, SD | Ada | Titik berhenti Pak RT dan warga |
 | Rumah 36, keluarga Yohanes | Rumahnya ada. Keluarganya **baru**, dari [PLAN-WARGA.md](PLAN-WARGA.md) | Bintang kertas dan lampu Natal, hanya di hari 5 dan 6 |
 
-Di hari 1 sampai 4 gudangnya sudah terlihat dan terkunci. Kalau didekati, Mbah atau tulisan kecil menjawab: "Itu isinya barang lama, Le." (baru `mbah_um_17`).
+Di hari 1 sampai 4 gudangnya sudah terlihat dan terkunci. Kalau didekati, Mbah atau tulisan kecil menjawab: "Itu isinya barang lama, Le." (baru `mbah_um_23`).
 
 ### Benda
 
@@ -500,7 +500,7 @@ Suaranya sama dengan rekaman lama, dengan model dan pengaturan yang sama (Eleven
 | `farel_06_25` | Farel | [quietly] Lunas, Mbah. Sepuluh ribu. | 1 |
 | `mbah_06_21` | Mbah | [sad] Uangnya pas. Tapi Pak RT tadi lewat, nggak mau mampir. | 1 |
 | `mbah_06_22` | Mbah | [softly] Tinggal satu. Besok aja, Le. | 1 |
-| `mbah_um_17` | Mbah | [casually] Itu isinya barang lama, Le. | 2 |
+| `mbah_um_23` | Mbah | [casually] Itu isinya barang lama, Le. | 2 |
 | `warga_06_01` | Ibu warga | [laughs] Mas Yanto sampai ngumpet di jemuran, ya? Kocak! | 2 |
 | `warga_06_02` | Bapak warga | [cold] Nagih itu nggak perlu teriak-teriak, Le. | 2 |
 | `warga_06_03` | Ibu warga | [happy] Pak RT muji-muji kamu, lho. Katanya sopan. | 2 |
