@@ -87,7 +87,7 @@ export class Pelarian {
     }
     if (m === 'habis') { this.v = 0; this.w = dekati(this.w, 0.65, 3, dt); this.tengok = Math.sin(this.t * 0.9) * 0.8; return this.letak(this.titik(this.d0), dt, 0); }
     // dikejar
-    const L = JALUR_KABUR.panjang, sisa = L - this.d0, { batuk } = this.mau; this.selisih = this.farel ? selisihKabur(this.farel, this.d0) : 0; let ke = lajuKabur({ ...this.mau, selisih: this.selisih, tajam: JALUR_KABUR.tajam(this.d0, 3 + this.v * 0.6), sisa });
+    const L = JALUR_KABUR.panjang, sisa = L - this.d0, { batuk } = this.mau; this.selisih = this.farel ? selisihKabur(this.farel, this.d0) : 0; let ke = lajuKabur({ ...this.mau, tajam: JALUR_KABUR.tajam(this.d0, 3 + this.v * 0.6), sisa });
     const sendat = batuk ? 0.5 + 0.5 * Math.sin(this.t * 7) : 1; if (batuk) ke *= 0.72 + 0.28 * sendat; this.oleng = Math.max(0, this.oleng - dt / 1.5);
     this.menyisih(dt); const diDepan = this.terhalang(1.6 + (this.v * this.v) / (2 * REM)); if (diDepan) { ke = 0; if (this.halang === 0) sfx.honk({ x: this.q.x, y: 1, z: this.q.z }, true); if (this.v < 0.3) this.halang += dt; } else this.halang = Math.max(0, this.halang - dt * 2);
     this.mendesak = this.halang > SABAR; this.gas(dt, ke); this.d0 = Math.min(L, this.d0 + this.v * dt); this.tengok = this.mau.laju ? 1 : this.selisih > 22 || this.oleng > 0 ? 1 : this.t % 6 < 1 ? 0.9 : 0; this.letak(this.titik(this.d0), dt, batuk ? 0.3 + 0.7 * sendat : 1); d.pejalan(this.q);

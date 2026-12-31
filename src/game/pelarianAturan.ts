@@ -65,20 +65,13 @@ export const DEKAT_TAGIH = 4.2, BATAS_LOLOS = 45, LAMA_LOLOS = 8;
 export const babakUlang = (d: number) => [...ZONA].reverse().find((z) => z <= d + 0.01) ?? ZONA[0];
 /** Sisa jalan (m) saat bensinnya habis dan motornya mulai batuk. */
 export const SISA_BATUK = 26;
-export interface Perintah { /** Farel mengejar tanpa sepeda: tidak ditunggu. */ kaki?: boolean; /** Farel sedang jatuh atau belum naik lagi. */ jatuh?: boolean; /** Sudah boleh ditagih lagi. */ boleh?: boolean; /** Baru ditagih: tancap gas. */ gas?: boolean; batuk?: boolean; /** Pengali laju sesudah berkali-kali lolos. */ lambat?: number; /** Laju tetap (m/detik), dipakai sebelum ia kabur. */ laju?: number }
-/** Karet: laju motor (m/detik) menurut jarak Farel di belakangnya (m), disambung halus supaya tidak terasa diatur. Farel mengayuh 6,7 dan mengebut 9.
- * Dekat = ia ngegas. Jauh = ia mengendur, tetapi tetap lebih cepat dari kayuhan biasa, jadi jaraknya hanya bisa dikejar dengan mengebut. */
-export const KARET: readonly [jarak: number, laju: number][] = [[3, 9.5], [9, 8.9], [16, 7.8], [26, 7.2], [38, 6.9]];
-/** Selama boleh ditagih gasnya ditahan segini, supaya yang mengebut bisa memepet. */
-export const TAHAN_GAS = 7.9;
-/** Laju kalau Farel mengejar tanpa sepeda, lebih cepat dari larinya. */
-export const TANPA_SEPEDA = 8.6;
-const karet = (l: number) => { const K = KARET; if (l <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (l < K[i][0]) return K[i - 1][1] + ((K[i][1] - K[i - 1][1]) * (l - K[i - 1][0])) / (K[i][0] - K[i - 1][0]); return K[K.length - 1][1]; };
+export interface Perintah { /** Baru ditagih: tancap gas. */ gas?: boolean; batuk?: boolean; /** Pengali laju sesudah berkali-kali lolos. */ lambat?: number; /** Laju tetap (m/detik), dipakai sebelum ia kabur. */ laju?: number }
+/** Laju motor waktu kabur (m/detik), sesudah baru ditagih, dan waktu batuk. Tidak melihat jarak Farel: yang mengejar menang karena mengebut dan karena tikungan, bukan karena ditunggu. Farel mengayuh 6,7 dan mengebut 9. */
+export const LAJU_KABUR = 8.1, LAJU_GAS = 10, LAJU_BATUK = 5;
 /** Laju motor yang dituju (m/detik). Tidak pernah nol, jadi motornya selalu sampai. */
-export function lajuKabur(q: Perintah & { selisih: number; tajam: number; sisa: number }) {
-  const { selisih: l } = q, v = q.laju ?? (q.batuk ? 5 : q.jatuh ? 4.4 : q.kaki ? TANPA_SEPEDA : q.gas ? 10 : l <= 0 ? 7.2 : q.boleh ? Math.min(TAHAN_GAS, karet(l)) : karet(l)) * (q.lambat ?? 1);
-  const berani = q.kaki ? 9 : q.gas || (l > 0 && !q.boleh && !q.batuk && !q.jatuh && !q.laju) ? 5.4 + 4.6 * Math.max(q.gas ? 0.6 : 0, Math.min(1, (10 - l) / 6)) : 5.4; // yang hampir terkejar lebih berani menikung
-  return Math.max(0.5, Math.min(v, Math.sqrt(berani / Math.max(q.tajam, 0.03)), Math.sqrt(2 * 1.8 * Math.max(0, q.sisa)) + 0.5));
+export function lajuKabur(q: Perintah & { tajam: number; sisa: number }) {
+  const v = q.laju ?? (q.batuk ? LAJU_BATUK : q.gas ? LAJU_GAS : LAJU_KABUR) * (q.lambat ?? 1);
+  return Math.max(0.5, Math.min(v, Math.sqrt(6.8 / Math.max(q.tajam, 0.03)), Math.sqrt(2 * 1.8 * Math.max(0, q.sisa)) + 0.5));
 }
 /** Menggeser motor ke samping kalau Farel ada di depannya: ke kiri dan ke kanan (m), di gang lalu di jalan desa. */
 export const MENYISIH = { gang: [-1.3, 0.5], desa: [-0.7, 2.2], dusun: [-0.75, 0.75] } as const;

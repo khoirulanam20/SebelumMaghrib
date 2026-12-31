@@ -40,7 +40,7 @@ export const kejar: Buat = (d, usai) => {
         pelarian.kejar(p.pos, { laju: sampai || kini || antre.length ? (l < 5 || pelarian.tertinggal < 2 ? 3 : 1.3) : l < 16 ? 4.2 : 6.6 });
       } else if (fase === 'kabur') {
         if (pelarian.hampirMogok && !batuk) { batuk = true; ucap(['Mas Yanto', BATUK]); }
-        pelarian.kejar(p.pos, { jatuh: jatuh || (kaki > 0 && kaki < 5), kaki: kaki >= 5, boleh: tagihan < 3 && pelarian.d >= ZONA[tagihan], gas: gas > 0, batuk, lambat: 1 - 0.09 * Math.min(2, Math.max(0, lolos - 1)) });
+        pelarian.kejar(p.pos, { gas: gas > 0, batuk, lambat: 1 - 0.09 * Math.min(2, Math.max(0, lolos - 1)) });
         if (!bisik && p.pos.x < mulut.x + 15 && p.pos.x > mulut.x - 2 && Math.abs(p.pos.z - mulut.z) < 5) { bisik = true; if (!kini) ucap(['Rizky', 'Lewat gang kecil, Rel! Lebih dekat!']); }
         // mengebut memakai tenaga sungguhan: sesudah habis ia harus mengayuh biasa dulu
         if (s.tenaga <= LANTAI + 0.004) lesu = true; else if (s.tenaga > 0.34) lesu = false; if (lesu) s.lelah = true;
