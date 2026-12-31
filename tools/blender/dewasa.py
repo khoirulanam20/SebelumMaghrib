@@ -3,7 +3,9 @@ from anak import *  # noqa: F401,F403
 
 BAHU2, SIKU2, TANGAN2 = (0.156, 0.01, 1.165), (0.224, 0.018, 0.93), (0.252, -0.012, 0.742)
 PAHA2, LUTUT2, KAKI2 = (0.09, 0, 0.74), (0.1, 0, 0.41), (0.106, 0.014, 0.09)
-SENDI2 = dict(pinggul=(0, 0, .77), dada=(0, 0, .9), leher=(0, .02, 1.275), lengan=BAHU2, siku=SIKU2, paha=PAHA2, lutut=LUTUT2, kaki=KAKI2)
+BESAR_TANGAN = 1.14
+ke_tangan2 = lambda p: (p - V(*TANGAN)) * BESAR_TANGAN + V(*TANGAN2)
+SENDI2 = dict(bahu=(.045, .012, 1.172), **{n: tuple(ke_tangan2(V(*v)).tolist()) for n, v in POROS_JARI.items()}, pinggul=(0, 0, .77), dada=(0, 0, .9), leher=(0, .02, 1.275), lengan=BAHU2, siku=SIKU2, paha=PAHA2, lutut=LUTUT2, kaki=KAKI2)
 SKALA_KEPALA = 0.88  # kepala anak dikecilkan terhadap leher; dipakai juga di villager.ts lewat posisi tulang
 ARAH2 = (V(*SIKU2) - V(*BAHU2)) / np.linalg.norm(V(*SIKU2) - V(*BAHU2))
 ARAH_BAWAH = (V(*TANGAN2) - V(*SIKU2)) / np.linalg.norm(V(*TANGAN2) - V(*SIKU2))
@@ -31,7 +33,7 @@ def lengan2(p, panjang, r=0.0):
     return iris(d, (q - ujung) @ ARAH2, 0.006)
 
 
-def atasan(jenis, bawah, panjang, kerah):
+def atasan(jenis, bawah, panjang, kerah, rongga_lengan=True):
     def f(p):
         q, z = cermin(p), p[..., Z]
         d = iris(iris(badan2(p, jenis) - 0.003 * smoothstep(bawah + 0.024, bawah + 0.02, z), bawah - z, 0.006), z - 1.225, 0.006)
@@ -48,9 +50,17 @@ def atasan(jenis, bawah, panjang, kerah):
             d = gabung(d, np.sqrt((np.hypot(p[..., X], y - 0.012) - 0.071) ** 2 + ((z - 1.213 - 0.1 * y) / 1.25) ** 2) - 0.0115, 0.009)
         d = potong(d, kerucut(p, (0, 0.012, 1.19), (0, 0.012, 1.4), 0.058, 0.058), 0.003)
         d = potong(d, np.maximum(badan2(p, jenis, -0.013), z - bawah - 0.06), 0.004)
+        if not rongga_lengan:
+            return d
         s = (q - V(*BAHU2)) @ ARAH2
         return potong(d, np.maximum(lengan2(p, panjang + 0.1, -0.012), panjang - 0.035 - s), 0.004)
     return f
+
+
+def atasan_belah(jenis, bawah, panjang, kerah):
+    badan = lambda p: gabung(badan2(p, jenis), kerucut(cermin(p), (0.1, 0.006, 1.17), BAHU2, 0.06, 0.055), 0.03)
+    lengan = lambda p: iris(kerucut(cermin(p), BAHU2, V(*BAHU2) + ARAH2 * (panjang + 0.04), 0.063, 0.074), (cermin(p) - V(*BAHU2)) @ ARAH2 - panjang - 0.003, 0.006)
+    return (*bagi(atasan(jenis, bawah, panjang, kerah), atasan(jenis, bawah, panjang, kerah, False), badan, lengan, (1.0, 1.1)), badan, lengan)
 
 
 def lengan_panjang(p):
@@ -66,7 +76,7 @@ def lengan_panjang(p):
 def lengan_kulit(p):
     q = cermin(p)
     d = gabung(kerucut(q, V(*BAHU2) + ARAH2 * 0.135, SIKU2, 0.045, 0.043), kerucut(q, SIKU2, TANGAN2, 0.043, 0.034), 0.012)
-    d = gabung(d, telapak_tangan(ke_anak(q, TANGAN2, TANGAN, 1.14)) * 1.14, 0.014)
+    d = gabung(d, telapak_dasar(ke_anak(q, TANGAN2, TANGAN, BESAR_TANGAN)) * BESAR_TANGAN, 0.014)
     return np.minimum(d, kerucut(p, (0, 0.012, 1.17), (0, 0.022, 1.3), 0.056, 0.05))
 
 
@@ -117,15 +127,7 @@ def rok(atas, bawah, a, b, lipit, dalam):
 
 
 # ---------- bobot tulang ----------
-def bobot_atasan(jenis, panjang):
-    def f(p):
-        lengan = smoothstep(-.03, .015, badan2(p, jenis) - lengan2(p, panjang))
-        perut = smoothstep(1.0, .82, p[:, 2]) * (1 - lengan)
-        w = {'dada': (1 - lengan) * (1 - perut), 'pinggul': perut}
-        for s, k in sisi(p).items():
-            w['lengan' + s] = lengan * k
-        return w
-    return f
+bobot_atasan = lambda p, bagian: bobot_kain(p, bagian, (.085, .148), (.99, 1.12), (1.0, .82))
 
 
 def bobot_lengan(p):
@@ -157,11 +159,11 @@ def bobot_celana_panjang(p):
     return w
 
 
-def bobot_rok(atas, bawah, ikut, lebar, lutut=0.0):
-    """Kain mengikuti paha makin ke bawah; di tengah badan kiri dan kanan bercampur."""
+def bobot_rok(atas, bawah, ikut, lebar, lutut=None):
+    """Kain mengikuti paha makin ke bawah; di tengah badan kiri dan kanan bercampur. `ikut` = (depan, belakang). Sisi depan ikut penuh, supaya lutut yang terangkat tidak menembusnya."""
     def f(p):
-        turun = smoothstep(atas, bawah, p[:, 2]) * ikut
-        b = turun * lutut * smoothstep((atas + bawah) / 2 + .05, bawah, p[:, 2])
+        turun = smoothstep(atas, bawah, p[:, 2]) * (ikut[1] + (ikut[0] - ikut[1]) * smoothstep(.05, -.05, p[:, 1]))
+        b = turun * .85 * smoothstep(lutut + .06, lutut - .08, p[:, 2]) if lutut else 0 * turun
         w = {'pinggul': 1 - turun}
         for s, k in sisi(p, lebar).items():
             w['paha' + s] = (turun - b) * k

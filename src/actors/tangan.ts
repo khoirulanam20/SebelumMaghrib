@@ -1,44 +1,43 @@
-import * as THREE from 'three';
+import { hemat } from '../render/kualitas';
+import type { Joint } from './rig';
 
 type V3 = [number, number, number];
+type Sisi = 'L' | 'R';
 /** Dari siku ke tengah genggaman saat lengan menggantung (sisi kiri), menurut ukuran di tools/blender/anak.py dan dewasa.py. */
-export const GENGGAMAN: Record<'anak' | 'dewasa', V3> = { anak: [0.03, -0.175, 0.026], dewasa: [0.019, -0.254, 0.032] };
-/** Pergelangan orang dewasa dan anak, dan besar tangan dewasa terhadap tangan anak. */
-const PERGELANGAN: Record<'anak' | 'dewasa', V3> = { anak: [0.25, 0.448, 0.012], dewasa: [0.252, 0.742, 0.012] }, BESAR = 1.14;
-/** Buku jari dan ruas tengah di ukuran tangan anak: [x, y]. */
-const BUKU = [0.25, 0.388], RUAS = [0.253, 0.365], TEKUK = [1.25, 1.5];
-const halus = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const GENGGAMAN: Record<'anak' | 'dewasa', V3> = { anak: [0.02, -0.173, 0.026], dewasa: [0.0075, -0.252, 0.032] };
 
-/** Jari yang bisa menekuk. Modelnya tidak punya tulang jari, jadi titik jarinya sendiri yang dipindahkan, dan hanya saat genggamannya berubah. */
+export type BentukTangan = 'santai' | 'genggam' | 'tunjuk' | 'jepit' | 'lambai' | 'kepal';
+/** Putaran tulang jempol, telunjuk, dan tiga jari lainnya dari tangan santai (radian, sisi kiri). z negatif = menekuk ke telapak. Diukur dengan tools/cek-badan.mjs. */
+export const BENTUK: Record<BentukTangan, [jempol: V3, telunjuk: V3, jari: V3]> = {
+  santai: [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
+  genggam: [[-0.63, -1.05, -0.02], [0, 0, -0.55], [0, 0, -0.55]],
+  tunjuk: [[0.16, 0, 0.11], [0, 0, 0.7], [0, 0, -1.15]],
+  jepit: [[0.18, -0.01, 0.04], [0, 0, -0.4], [0, 0, 0]],
+  lambai: [[-0.35, 0, 0.2], [0, 0, 0.75], [0, 0, 0.75]],
+  kepal: [[0.16, 0, 0.11], [0, 0, -1.15], [0, 0, -1.15]],
+};
+const TULANG = ['jempol', 'telunjuk', 'jari'] as const;
+/** Nama tulang jari di file model. */
+export const tulangJari = (nama: string) => /^(jempol|telunjuk|jari)[LR]$/.test(nama);
+
+/** Tiga tulang jari di tiap tangan. Sudutnya hanya dihitung selagi bentuk tangannya berubah. */
 export class Jari {
-  private sisi: Record<'L' | 'R', { i: number[]; pos: Float32Array; nor: Float32Array; k: number }>;
-  private p: THREE.BufferAttribute; private n: THREE.BufferAttribute; private skala: number; private asal: V3;
-  constructor(mesh: THREE.SkinnedMesh, dewasa: boolean) {
-    const a = mesh.geometry.attributes, bones = mesh.skeleton.bones; this.p = a.position as THREE.BufferAttribute; this.n = a.normal as THREE.BufferAttribute;
-    this.skala = dewasa ? BESAR : 1; this.asal = PERGELANGAN[dewasa ? 'dewasa' : 'anak'];
-    const cari = (s: 'L' | 'R') => {
-      const siku = bones.findIndex((b) => b.name === 'siku' + s), i: number[] = [];
-      for (let v = 0; v < this.p.count; v++) {
-        let w = 0; for (let q = 0; q < 4; q++) if (a.skinIndex.getComponent(v, q) === siku) w += a.skinWeight.getComponent(v, q);
-        if (w < 0.5) continue; const [x, y, z] = this.anak(this.p.getX(v), this.p.getY(v), this.p.getZ(v));
-        if (y < 0.4 && z < 0.057 && !(z > 0.047 && x < 0.238)) i.push(v); // selain jempol
-      }
-      return { i, pos: new Float32Array(i.flatMap((v) => [this.p.getX(v), this.p.getY(v), this.p.getZ(v)])), nor: new Float32Array(i.flatMap((v) => [this.n.getX(v), this.n.getY(v), this.n.getZ(v)])), k: 0 };
-    };
-    this.sisi = { L: cari('L'), R: cari('R') };
-  }
-  /** Titik di ukuran tangan kiri anak. */
-  private anak(x: number, y: number, z: number): V3 { const o = this.asal, w = PERGELANGAN.anak, s = this.skala; return [(Math.abs(x) - o[0]) / s + w[0], (y - o[1]) / s + w[1], (z - o[2]) / s + w[2]]; }
-  /** 0 = tangan terbuka, 1 = mengepal. */
-  atur(n: 'L' | 'R', k: number) {
-    const q = this.sisi[n]; if (Math.abs(k - q.k) < 1e-3 || !q.i.length) return; q.k = k; const s = n === 'L' ? 1 : -1, o = this.asal, w = PERGELANGAN.anak;
-    q.i.forEach((v, i) => {
-      let [x, y] = this.anak(q.pos[i * 3], q.pos[i * 3 + 1], 0); const asli = y;
-      const putar = (c: number[], a: number) => { const C = Math.cos(a), S = Math.sin(a), dx = x - c[0], dy = y - c[1]; x = c[0] + dx * C + dy * S; y = c[1] - dx * S + dy * C; };
-      const a1 = TEKUK[0] * k * halus(0.4, 0.378, asli), a2 = TEKUK[1] * k * halus(0.374, 0.354, asli); putar(RUAS, a2); putar(BUKU, a1);
-      this.p.setXYZ(v, s * ((x - w[0]) * this.skala + o[0]), (y - w[1]) * this.skala + o[1], q.pos[i * 3 + 2]);
-      const C = Math.cos(a1 + a2), S = Math.sin(a1 + a2), nx = q.nor[i * 3] * s, ny = q.nor[i * 3 + 1]; this.n.setXYZ(v, s * (nx * C + ny * S), -nx * S + ny * C, q.nor[i * 3 + 2]);
-    });
-    this.p.needsUpdate = this.n.needsUpdate = true;
+  private kini: Record<Sisi, number[]> = { L: Array(9).fill(0), R: Array(9).fill(0) }; private diam: Record<Sisi, string> = { L: 'santai1', R: 'santai1' };
+  constructor(private j: Record<string, Joint>) { for (const k of Object.values(j)) { k.bone.matrixAutoUpdate = false; k.bone.updateMatrix(); } }
+  /** Gerakkan ke bentuk `b` sebanyak `k` (0 = santai, 1 = penuh). `kasar` = semua jari bersama dan langsung, untuk tokoh jauh dan grafis Irit. */
+  atur(n: Sisi, b: BentukTangan, k: number, dt: number, kasar: boolean) {
+    if (kasar) { k = BENTUK[b][2][2] * k < -0.25 ? 1 : 0; b = k ? 'genggam' : 'santai'; }
+    const tanda = b + (k || b === 'santai' ? k : 0) + kasar; if (this.diam[n] === tanda) return;
+    const a = this.kini[n], s = n === 'L' ? 1 : -1, w = kasar ? 1 : 1 - Math.exp(-dt * 14); let sisa = 0;
+    for (let i = 0; i < 9; i++) { const ke = BENTUK[b][(i / 3) | 0][i % 3] * k; a[i] += (ke - a[i]) * w; if (Math.abs(ke - a[i]) < 0.02) a[i] = ke; else sisa++; }
+    TULANG.forEach((t, i) => { const q = this.j[t + n]; q.set(a[i * 3], a[i * 3 + 1] * s, a[i * 3 + 2] * s); q.bone.updateMatrix(); });
+    this.diam[n] = sisa ? '' : tanda;
   }
 }
+/** Jari tokoh ini digerakkan bersama saja. */
+export const jariKasar = (jauh: boolean) => jauh || hemat.pandang < 100;
+/** Bentuk tangan selama sebuah klip diputar; yang tidak disebut tetap santai. Benda yang digenggam selalu menang. */
+export const TANGAN_KLIP: Record<string, { L?: BentukTangan; R?: BentukTangan }> = {
+  tunjuk: { R: 'tunjuk' }, telunjuk: { R: 'tunjuk' }, tunjukDada: { R: 'tunjuk' }, tunjukBelakang: { R: 'kepal' }, lambai: { R: 'lambai' }, rentang: { L: 'lambai', R: 'lambai' }, sorak: { L: 'kepal', R: 'kepal' },
+  hitungUang: { L: 'jepit', R: 'jepit' }, menulis: { R: 'jepit' }, siul: { R: 'jepit' }, salaman: { R: 'santai' }, memompa: { L: 'genggam', R: 'genggam' }, taliTas: { L: 'genggam', R: 'genggam' }, pinggang: { L: 'kepal', R: 'kepal' }, kecut: { L: 'lambai', R: 'lambai' },
+};

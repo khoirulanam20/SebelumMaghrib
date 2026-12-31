@@ -7,6 +7,43 @@ JENIS = {5126: np.float32, 5123: np.uint16, 5121: np.uint8, 5125: np.uint32}
 JUMLAH = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4, MAT4=16)
 
 
+TULANG_BARU = ('bahu', 'jempol', 'telunjuk', 'jari')
+
+
+def urut_tulang(berkas):
+    """Blender mengurutkan tulang menurut abjad. Di sini yang baru dipindah ke belakang, supaya nomor 13 tulang lama tidak berubah."""
+    raw = bytearray(open(berkas, 'rb').read())
+    n = struct.unpack('<I', raw[12:16])[0]
+    j = json.loads(raw[20:20 + n])
+
+    def larik(i):
+        a = j['accessors'][i]
+        v = j['bufferViews'][a['bufferView']]
+        assert 'byteStride' not in v
+        m = JUMLAH[a['type']]
+        return np.frombuffer(raw, JENIS[a['componentType']], a['count'] * m, 28 + n + v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, m)
+
+    pindah = {}
+    for k, s in enumerate(j['skins']):
+        urut = sorted(range(len(s['joints'])), key=lambda i: j['nodes'][s['joints'][i]]['name'].startswith(TULANG_BARU))
+        s['joints'] = [s['joints'][i] for i in urut]
+        d = larik(s['inverseBindMatrices'])
+        d[:] = d[urut].copy()
+        pindah[k] = np.argsort(urut)
+    sudah = set()
+    for o in j['nodes']:
+        if 'skin' in o:
+            for p in j['meshes'][o['mesh']]['primitives']:
+                i = p['attributes']['JOINTS_0']
+                assert i not in sudah
+                sudah.add(i)
+                d = larik(i)
+                d[:] = pindah[o['skin']][d]
+    t = json.dumps(j, separators=(',', ':')).encode()
+    raw[20:20 + n] = t + b' ' * (n - len(t))
+    open(berkas, 'wb').write(raw)
+
+
 def hemat(berkas):
     raw = open(berkas, 'rb').read()
     n = struct.unpack('<I', raw[12:16])[0]

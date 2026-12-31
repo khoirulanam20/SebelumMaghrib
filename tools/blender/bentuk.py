@@ -2,6 +2,7 @@
 
 Sumbu Blender: +x kiri tokoh, -y depan, +z atas. Satuan meter.
 """
+import bmesh
 import bpy
 import numpy as np
 import openvdb
@@ -101,7 +102,8 @@ def _gradien(f, p, e=0.0015):
     return g / np.maximum(np.linalg.norm(g, axis=-1, keepdims=True), 1e-9)
 
 
-def mesh(nama, f, lo, hi, res, segitiga):
+def mesh(nama, f, lo, hi, res, segitiga, lingkar=()):
+    """`lingkar` = tinggi-tinggi yang diberi cincin titik tambahan, supaya kainnya menekuk halus di sana."""
     lo, hi = V(*lo), V(*hi)
     n = np.ceil((hi - lo) / res).astype(int) + 1
     ax = [lo[i] + np.arange(n[i], dtype=np.float32) * res for i in range(3)]
@@ -127,6 +129,14 @@ def mesh(nama, f, lo, hi, res, segitiga):
         o.modifiers.clear()
         o.data = baru
         me = baru
+    if lingkar:
+        b = bmesh.new()
+        b.from_mesh(me)
+        for z in lingkar:
+            bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], dist=0.004, plane_co=(0, 0, z), plane_no=(0, 0, 1))
+        bmesh.ops.triangulate(b, faces=b.faces[:])
+        b.to_mesh(me)
+        b.free()
     p = np.empty(len(me.vertices) * 3, np.float32)
     me.vertices.foreach_get('co', p)
     p = p.reshape(-1, 3)
@@ -145,6 +155,31 @@ def mesh(nama, f, lo, hi, res, segitiga):
     me.normals_split_custom_set_from_vertices(nrm.tolist())
     print(f'BENTUK {nama}: {sum(len(q.vertices) - 2 for q in me.polygons)} segitiga')
     return o
+
+
+def satukan(nama, *isi):
+    """Beberapa objek, atau (titik, muka, normal), jadi satu mesh tanpa disambung. Hasil: objek dan nomor bagian tiap titik."""
+    P, F, N, B = [], [], [], []
+    for k, q in enumerate(isi):
+        if isinstance(q, tuple):
+            p, f, n = q
+        else:
+            p, f, n = titik(q), [list(m.vertices) for m in q.data.polygons], normal_titik(q)
+            bpy.data.objects.remove(q)
+        mulai = sum(map(len, P))
+        P.append(p)
+        N.append(n)
+        F += [[mulai + i for i in m] for m in f]
+        B += [k] * len(p)
+    me = bpy.data.meshes.new(nama)
+    me.from_pydata(np.concatenate(P).tolist(), [], F)
+    me.update()
+    me.polygons.foreach_set('use_smooth', [True] * len(F))
+    me.normals_split_custom_set_from_vertices(np.concatenate(N).tolist())
+    o = bpy.data.objects.new(nama, me)
+    bpy.context.collection.objects.link(o)
+    print(f'BENTUK {nama}: {sum(len(f) - 2 for f in F)} segitiga')
+    return o, np.array(B)
 
 
 def helaian(nama, daftar, baris=15, keliling=12):
@@ -223,7 +258,7 @@ def normal_titik(o):
     return n
 
 
-def teduh(objek, penutup, jarak=0.16, sinar=72, gelap=(0.42, 0.4, 0.48), warna=None, rata=6):
+def teduh(objek, penutup, jarak=0.16, sinar=72, gelap=(0.42, 0.4, 0.48), warna=None, rata=6, lantai=None):
     """Simpan bayangan lekuk (AO) dikali warna ke warna titik."""
     vs, fs = [], []
     for q in penutup:
@@ -249,6 +284,8 @@ def teduh(objek, penutup, jarak=0.16, sinar=72, gelap=(0.42, 0.4, 0.48), warna=N
             if h[0] is not None:
                 kena += 1 - h[3] / jarak * 0.8
         ao[k] = 1 - kena / sinar
+    if lantai is not None:  # kain yang baru terlihat saat bergerak tidak ikut gelap
+        ao = np.maximum(ao, lantai)
     # ratakan ke tetangga supaya tidak bergaris
     e = np.empty(len(objek.data.edges) * 2, np.int32)
     objek.data.edges.foreach_get('vertices', e)

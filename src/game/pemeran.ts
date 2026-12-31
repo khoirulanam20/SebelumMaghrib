@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Rig } from '../actors/rig';
+import { TANGAN_KLIP } from '../actors/tangan';
 import { KLIP, N, PANJANG, Pegas, ambil, type NamaKlip } from '../actors/gerak';
 import type { Bibir, Mood } from '../actors/wardrobe';
 import type { Orang } from './kegiatan/jenis';
@@ -37,6 +38,7 @@ export class Pemeran {
         const sisa = d - (this.pegas.v[N.leher + 1] + this.pegas.v[N.dada + 1]); lirik = sisa > 0.24 ? 1 : sisa < -0.24 ? -1 : 0; // mata sampai lebih dulu daripada kepala
       }
     }
+    const tangan = this.klip && TANGAN_KLIP[this.klip]; if (tangan) for (const n of ['L', 'R'] as const) if (tangan[n]) rig.bentuk(n, tangan[n]);
     this.pegas.update(dt, ke); rig.lakon(this.pegas.v);
     this.raih += (this.raihKe - this.raih) * Math.min(1, dt * 7); if (this.raih > 0.01) rig.raih('R', this.tuju ? this.tuju(U) : sandal, this.raih, this.tuju && this.gagang);
     this.raihKiri += ((this.tujuKiri && aktif ? 1 : 0) - this.raihKiri) * Math.min(1, dt * 7); if (this.raihKiri > 0.01) { if (this.tujuKiri) this.tujuKiri(this.akhirKiri); rig.raih('L', this.akhirKiri, this.raihKiri, this.gagang); }

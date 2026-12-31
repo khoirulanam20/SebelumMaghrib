@@ -157,21 +157,34 @@ nada = {}
 for n, daftar in (('bob', BOB), ('pendek', PENDEK)):
     o[n], nada[n] = helaian(n, daftar, baris=9, keliling=8)
 # badan anak
-bagian('anak_kulit', kulit, (-.32, -.17, 0.0), (.32, .1, .76), .004, 4200)
-bagian('anak_kaus', kaus, (-.3, -.15, .43), (.3, .15, .83), .006, 1900)
+nomor, tulang_jari, gelap_kain = {}, {}, {}
+
+
+def berjari(n, f, lo, hi, res, segitiga, *jari):
+    *j, tulang_jari[n] = jari_tangan(7, 4, *jari)
+    o[n], nomor[n] = satukan(n, mesh(n, f, lo, hi, res, segitiga), tuple(j))
+
+
+def berlengan(n, belah, lo, hi, res, badan, lengan):
+    o[n], nomor[n] = satukan(n, mesh(n, belah[0], lo, hi, res, badan), mesh(n + '_lengan', belah[1], lo, hi, res, lengan))
+    gelap_kain[n] = tersembunyi(titik(o[n]), nomor[n], *belah[2:])
+
+
+berjari('anak_kulit', kulit, (-.32, -.17, 0.0), (.32, .1, .76), .004, 3260)
+berlengan('anak_kaus', (kaus_badan, kaus_lengan, badan_bahu, lengan_bulat), (-.3, -.15, .43), (.3, .15, .83), .006, 1240, 720)
 bagian('anak_celana', celana, (-.23, -.14, .21), (.23, .14, .53), .006, 1500)
 ROK1, ROK2 = rok(.5, .262, (.146, .225), (.106, .185), .035, .1), rok(.82, .15, (.15, .232), (.112, .205), .03, .12)
 bagian('anak_rok', ROK1, (-.27, -.23, .23), (.27, .23, .53), .006, 1500)
 bagian('anak_sandal', sandal, (-.24, -.17, -.02), (.24, .11, .11), .0035, 1500)
 bagian('anak_sepatu', sepatu, (-.24, -.2, -.02), (.24, .11, .17), .004, 1700)
 # badan dewasa
-bagian('dewasa_lengan', lengan_kulit, (-.34, -.13, .6), (.34, .1, 1.38), .0045, 2600)
+berjari('dewasa_lengan', lengan_kulit, (-.34, -.13, .6), (.34, .1, 1.38), .0045, 1660, ke_tangan2)
 bagian('dewasa_kaki', kaki_kulit, (-.24, -.19, 0.0), (.24, .12, .46), .0045, 1500)
-bagian('kemeja', atasan('pria', .68, .17, True), (-.34, -.17, .64), (.34, .17, 1.3), .007, 2400)
-bagian('blus', atasan('wanita', .7, .15, False), (-.34, -.17, .66), (.34, .17, 1.3), .007, 1900)
+berlengan('kemeja', atasan_belah('pria', .68, .17, True), (-.34, -.17, .64), (.34, .17, 1.3), .007, 1660, 780)
+berlengan('blus', atasan_belah('wanita', .7, .15, False), (-.34, -.17, .66), (.34, .17, 1.3), .007, 1240, 720)
 bagian('lengan_panjang', lengan_panjang, (-.34, -.1, .7), (.34, .12, 1.2), .006, 900)
-bagian('celana_panjang', celana_panjang, (-.23, -.16, .05), (.23, .16, .86), .007, 1900)
-bagian('rok_panjang', ROK2, (-.27, -.25, .11), (.27, .25, .86), .008, 1500)
+bagian('celana_panjang', celana_panjang, (-.23, -.16, .05), (.23, .16, .86), .007, 1200, (.36, .395, .43, .47, .65))
+bagian('rok_panjang', ROK2, (-.27, -.25, .11), (.27, .25, .86), .008, 850, (.36, .41, .46, .54, .65))
 bagian('dewasa_sandal', sandal2, (-.27, -.21, -.02), (.27, .13, .14), .0042, 1500)
 
 # ---------- UV (0 sampai 1 di dalam kotak masing-masing; villager.ts menaruhnya di atlas) ----------
@@ -220,15 +233,15 @@ for n in ('bob', 'pendek'):
     teduh(o[n], [o[n], o['kepala']], gelap=RAMBUT_GELAP, jarak=.05, rata=3, warna=lambda p, n=n: nada[n], **opsi)
 for n in ('kerudung', 'topi', 'topi_balik', 'peci', 'bando'):
     teduh(o[n], [o[n], o['kepala']], gelap=KAIN_GELAP, jarak=.09, rata=2, **opsi)
-teduh(o['anak_kaus'], K, gelap=KAIN_GELAP, rata=3, **opsi)
+teduh(o['anak_kaus'], K, gelap=KAIN_GELAP, rata=3, lantai=gelap_kain['anak_kaus'], **opsi)
 teduh(o['anak_celana'], K, gelap=KAIN_GELAP, rata=3, **opsi)
 teduh(o['anak_rok'], [o['anak_rok'], o['anak_kaus']], gelap=KAIN_GELAP, rata=2, **opsi)
 teduh(o['anak_sandal'], [o['anak_sandal'], o['anak_kulit']], rata=2, warna=lambda p: np.where(p[:, 2:3] > .0285, 1.25, 1.0), **opsi)
 teduh(o['anak_sepatu'], [o['anak_sepatu']], gelap=KAIN_GELAP, jarak=.05, rata=2, **opsi)
 teduh(o['dewasa_lengan'], D, gelap=KULIT_GELAP, jarak=.09, rata=3, **opsi)
 teduh(o['dewasa_kaki'], [o['dewasa_kaki'], o['celana_panjang']], gelap=KULIT_GELAP, jarak=.07, rata=3, **opsi)
-teduh(o['kemeja'], D, gelap=KAIN_GELAP, rata=2, **opsi)
-teduh(o['blus'], W, gelap=KAIN_GELAP, rata=2, **opsi)
+teduh(o['kemeja'], D, gelap=KAIN_GELAP, rata=2, lantai=gelap_kain['kemeja'], **opsi)
+teduh(o['blus'], W, gelap=KAIN_GELAP, rata=2, lantai=gelap_kain['blus'], **opsi)
 teduh(o['lengan_panjang'], [o['lengan_panjang'], o['blus']], gelap=KAIN_GELAP, rata=2, **opsi)
 teduh(o['celana_panjang'], D, gelap=KAIN_GELAP, rata=2, **opsi)
 teduh(o['rok_panjang'], [o['rok_panjang'], o['blus']], gelap=KAIN_GELAP, rata=2, **opsi)
@@ -257,7 +270,8 @@ ikut_kepala = lambda p: {'leher': 1.0}
 
 def ikut_kerudung(p):
     naik = smoothstep(.72, .86, p[:, 2])
-    return {'leher': naik, 'dada': 1 - naik}
+    bahu = smoothstep(.06, .16, np.abs(p[:, 0])) * smoothstep(.82, .74, p[:, 2])  # terangkat saat bahunya naik
+    return {'leher': naik * (1 - bahu), 'dada': (1 - naik) * (1 - bahu), **{'bahu' + s: bahu * k for s, k in sisi(p).items()}}
 
 
 def kaki_saja(p):
@@ -269,10 +283,10 @@ def bobot_sepatu(p):
     return {**{'kaki' + s: k * tumit for s, k in sisi(p).items()}, **{'lutut' + s: k * (1 - tumit) for s, k in sisi(p).items()}}
 
 
-ANAK = dict(kepala=bobot_kepala, kerudung=ikut_kerudung, anak_kulit=bobot_kulit, anak_kaus=bobot_kaus, anak_celana=bobot_celana,
-            anak_rok=bobot_rok(.47, .27, .75, .13), anak_sandal=kaki_saja, anak_sepatu=bobot_sepatu)
-DEWASA = dict(dewasa_lengan=bobot_lengan, dewasa_kaki=bobot_kaki, kemeja=bobot_atasan('pria', .17), blus=bobot_atasan('wanita', .15),
-              lengan_panjang=bobot_lengan, celana_panjang=bobot_celana_panjang, rok_panjang=bobot_rok(.77, .2, .9, .19, .4), dewasa_sandal=kaki_saja)
+ANAK = dict(kepala=bobot_kepala, kerudung=ikut_kerudung, anak_kulit=lambda p: bobot_jari(bobot_kulit(p), nomor['anak_kulit'], tulang_jari['anak_kulit']), anak_kaus=lambda p: bobot_kain(p, nomor['anak_kaus']), anak_celana=bobot_celana,
+            anak_rok=bobot_rok(.47, .3, (.9, .75), .13), anak_sandal=kaki_saja, anak_sepatu=bobot_sepatu)
+DEWASA = dict(dewasa_lengan=lambda p: bobot_jari(bobot_lengan(p), nomor['dewasa_lengan'], tulang_jari['dewasa_lengan']), dewasa_kaki=bobot_kaki, kemeja=lambda p: bobot_atasan(p, nomor['kemeja']), blus=lambda p: bobot_atasan(p, nomor['blus']),
+              lengan_panjang=bobot_lengan, celana_panjang=bobot_celana_panjang, rok_panjang=bobot_rok(.8, .48, (1, 1), .13, LUTUT2[2]), dewasa_sandal=kaki_saja)
 for n, v in o.items():
     if n in DEWASA:
         bobot(v, dewasa, DEWASA[n](titik(v)), '2')
@@ -284,5 +298,6 @@ for v in o.values():
     v.data.materials.append(polos)
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format='GLB', export_animations=False, export_yup=True,
                           export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True)
-from hemat import hemat  # noqa: E402
+from hemat import hemat, urut_tulang  # noqa: E402
+urut_tulang(sys.argv[-1])
 hemat(sys.argv[-1])
