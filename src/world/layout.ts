@@ -254,8 +254,11 @@ export const BERINGIN: P2 = { x: -92, z: 16 };
 /** Halaman dan jalan: tanah bersih, tanpa rumput dan pohon acak. */
 export const inYard = (x: number, z: number) => (x > -29.4 && x < -14.8 && z > -53 && z < -31)
   || HOUSES.some((h) => dalam(h, x, z, 1.5, 1.8)) || halamanUmum(x, z) || tepiJalan(x, z) < 0.5 || tepiMelati(x, z) < 2.4;
+/** Kamar Mbah di belakang ruang tengah rumah Budi, dalam koordinat rumahnya. */
+export const KAMAR_MBAH = { u0: -1.45, u1: 1.35, v0: -5.6, v1: -3.05 };
+const tapakKamar = (x: number, z: number, m: number) => { const { u, v } = keTapak(BUDI, x, z), k = KAMAR_MBAH; return u > k.u0 - m && u < k.u1 + m && v > k.v0 - 0.15 - m && v < k.v1; };
 /** Titik ini di dalam tapak bangunan, dengan jarak bebas `m`. */
-export const tertutup = (x: number, z: number, m = 0, kecuali?: Tapak) => [...HOUSES, ...Object.values(TEMPAT), ...Object.values(PUSAT)].some((q) => q !== kecuali && dalam(q, x, z, m, m));
+export const tertutup = (x: number, z: number, m = 0, kecuali?: Tapak) => [...HOUSES, ...Object.values(TEMPAT), ...Object.values(PUSAT)].some((q) => q !== kecuali && dalam(q, x, z, m, m)) || (kecuali !== BUDI && tapakKamar(x, z, m));
 
 // ---------- sawah ----------
 /** Hamparan sawah di barat kali: poligon dari desa.json, dibagi jadi petak tak beraturan oleh pematang yang berkelok. */
@@ -353,6 +356,7 @@ export type Permukaan = 'aspal' | 'paving' | 'beton' | 'keramik' | 'tanah' | 'ru
 interface Floor { x: number; z: number; rot: number; hw: number; hd: number; h: number; bahan: Permukaan }
 const lantai = (t: { x: number; z: number; rot: number }, u: number, v: number, hw: number, hd: number, h: number, bahan: Permukaan): Floor => ({ ...diTapak(t, u, v), rot: t.rot, hw, hd, h, bahan });
 const FLOORS: Floor[] = [
+  lantai(BUDI, (KAMAR_MBAH.u0 + KAMAR_MBAH.u1) / 2, -4.4, 1.45, 1.35, 0.3, 'keramik'),
   ...[...HOUSES, ...RUMAH_PASAR].flatMap((q) => [lantai(q, 0, 0, 3.6, 3.25, 0.3, 'keramik'), lantai(q, 0, 3.5, 0.85, 0.27, 0.15, 'beton')]),
   lantai(TEMPAT.warung, DINGKLIK.u, DINGKLIK.v, DINGKLIK.w / 2, DINGKLIK.d / 2, 0.18 + DINGKLIK.h, 'beton'), lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18, 'beton'), lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2, 'beton'),
   lantai(TEMPAT.musala, 0, 0, 4.45, 4.45, 0.4, 'keramik'), lantai(TEMPAT.musala, 0, 4.65, 1.5, 0.2, 0.26, 'beton'), lantai(TEMPAT.musala, 0, 5, 1.5, 0.18, 0.13, 'beton'),

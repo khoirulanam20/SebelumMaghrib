@@ -8,6 +8,7 @@ import { catRumah } from './ragam';
 import { simpang } from './jalan';
 import { TIANG, kabel } from './listrik';
 import { bush, rumpun, tree } from './tumbuhan';
+import { tambahanMbah } from './kamarMbah';
 
 /** Tempat parkir sepeda milik warga. Diisi saat kampung dibangun; sepedanya sendiri dibuat di actors/player.ts. */
 export const SEPEDA_WARGA: { x: number; z: number; yaw: number; /** Kunci di SEPEDA_RUMAH (game/spekSepeda.ts). */ rumah: string }[] = [];
@@ -92,6 +93,7 @@ function kaveling(b: Builder) {
 }
 
 function yardBudi(b: Builder) {
+  tambahanMbah(b);
   fence(b, BAMBU, -28.6, -37.3, -23.8, -37.3); fence(b, BAMBU, -20.2, -37.3, -15.4, -37.3);
   fence(b, BAMBU, -28.7, -44.5, -28.7, -37.3); fence(b, BAMBU, -15.3, -37.3, -15.3, -44.5);
   // tembok seberang gang, terbuka di depan pintu dua rumah di sana

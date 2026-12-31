@@ -99,8 +99,8 @@ export class IsiGudang {
     const a = this.kain!.geometry.attributes.position, kolom = KAIN.nu + 1; this.kain!.position.set(0.02, 0.05, -0.42);
     for (let i = 0; i < a.count; i++) {
       const u = ((i % kolom) / KAIN.nu - 0.5) * KAIN.w, d = (Math.floor(i / kolom) / KAIN.nv - 0.5) * KAIN.d, e = halus(t * 1.7 - 0.7 * (0.5 - u / KAIN.w)); // ujung yang dipegang bergerak lebih dulu
-      const punggung = 0.56 + 0.22 * halus((u - 0.02) / 0.25) - 0.2 * halus((-u - 0.42) / 0.3) - 0.3 * halus((u - 0.46) / 0.25), tepi = Math.abs(d), kerut = Math.sin(u * 17 + d * 6) * 0.012 + Math.sin(d * 21 - u * 9) * 0.01;
-      const y = tepi < 0.1 ? punggung : Math.max(0.02, punggung - (tepi - 0.1) * 1.75), x = u, z = Math.sign(d) * Math.min(tepi, 0.1 + (tepi - 0.1) * 0.45);
+      const punggung = 0.64 + 0.24 * halus((u + 0.2) / 0.22) - 0.22 * halus((-u - 0.66) / 0.2) - 0.16 * halus((u - 0.34) / 0.2) - 0.24 * halus((u - 0.7) / 0.15), tepi = Math.abs(d), kerut = Math.sin(u * 17 + d * 6) * 0.012 + Math.sin(d * 21 - u * 9) * 0.01;
+      const y = tepi < 0.2 ? punggung - tepi * 0.1 : Math.max(0.02, punggung - 0.02 - (tepi - 0.2) * 1.95), x = u, z = Math.sign(d) * Math.min(tepi, 0.2 + (tepi - 0.2) * 0.3);
       const gx = 1.02 + u * 0.24, gz = 0.12 + d * 0.32, gy = 0.05 + 0.13 * Math.max(0, 1 - (u / 0.8) ** 2 - (d / 0.75) ** 2) + kerut * 2.4 + 0.03; a.setXYZ(i, x + (gx - x) * e, y + (gy - y) * e + kerut + Math.sin(e * Math.PI) * 0.26, z + (gz - z) * e);
     }
     a.needsUpdate = true; this.kain!.geometry.computeVertexNormals();
