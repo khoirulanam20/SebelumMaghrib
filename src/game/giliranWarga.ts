@@ -44,7 +44,7 @@ export const GILIRAN: DataGiliran[] = [
   orang('Wartini', [[6, 9.6, 2]], [pakai('sayur', muka(3), 26), pakai('sayur', muka(1), 26), pakai('sayur', muka(5), 26), pakai('sayur', muka(16), 26)], 'sayur'),
   orang('Heru', [[5.8, 9.5, 2.7]], [pakai('sekolah', di(SD, -4, 6.4, -4, 12), 50, ['siul']), pakai('sekolah', di(SD, 0.5, 6.8, 0.5, 12), 50, ['siul']), pakai('sekolah', di(SD, 4.5, 6.4, 4.5, 12), 50, ['siul'])], 'sapu'),
   orang('Marto', [[5.9, 9.4, 1.8]], [pakai('makam', tepi('makam', makam - 1.2, 0.3, -2), 50), pakai('makam', hadap({ x: MAKAM[1][0] - 3, z: MAKAM[1][1] - 4 }, { x: -92, z: -66 }), 50), pakai('makam', tepi('makam', makam - 4, -0.4, -3), 40)], 'sapu'),
-  orang('Lastri', [[9.5, 15, 1.5]], [pakai('teras', teras(1, 1.9), 999)], 'jahit'),
+  orang('Lastri', [[9.5, 15, 1.5]], [pakai('teras', teras(1, -1.8), 999)], 'jahit') /* sisi kanannya punya Mbah Karso */,
   orang('Bambang', [[9.5, 15, 1.4]], [pakai('teras', teras(5, -1.9), 999)], 'papan'),
   orang('Endang', [[9.3, 14.6, 1.5]], [pakai('jemur', JEMUR, 999, [], { lewat: depan(5) })], 'tampah'),
   orang('Rohmat', [[9.2, 15, 1.7]], [{ ...singgah('bambu', tepi('bambu', 22, 1.5, 3), 14, ['pinggang', 'silau']), pakai: 'ambil' }, { ...singgah('bambu', di(H[28], -2.6, 4.75, -2.6, 9), 16, ['pinggang', 'lipatTangan'], { lewat: depan(28) }), pakai: 'taruh' }], 'bambu'),
@@ -82,7 +82,7 @@ export function rencana(hari: number, libur: ReadonlySet<string> = KOSONG): Sesi
   // lapangan dulu: datang satu per satu, pulangnya bersama-sama menjelang magrib
   const pagi = cari(mainPagi(hari)), sore = mainSore(hari).map(cari); if (pagi) pasang(pagi.kunci, 7.6 + u(pagi.kunci) * 0.3, 10.4, lapangan(pagi), true); sore.forEach((d, i) => d && pasang(d.kunci, 14.9 + i * 0.16 + u(d.kunci) * 0.1, 17.3 + i * 0.03, lapangan(d), true));
   const main = (n: string) => a.some((q) => q.kunci === n), hariIni = (d: DataGiliran, i: number) => (hari + i) % 2 === 0;
-  const urut = GILIRAN.map((d, i) => ({ d, i })).filter(({ d }) => !libur.has(d.kunci) && !main(d.kunci)).sort((x, y) => +hariIni(y.d, y.i) - +hariIni(x.d, x.i) || +(x.d.sapa === 'anak') - +(y.d.sapa === 'anak') || u(x.d.kunci) - u(y.d.kunci));
+  const urut = GILIRAN.map((d, i) => ({ d, i })).filter(({ d }) => !libur.has(d.kunci) && !main(d.kunci) && (d.kunci !== 'Warsinah' || PENDENGAR.some((n) => !main(n) && !libur.has(n)))).sort((x, y) => +hariIni(y.d, y.i) - +hariIni(x.d, x.i) || +(x.d.sapa === 'anak') - +(y.d.sapa === 'anak') || u(x.d.kunci) - u(y.d.kunci));
   let banyak = 0; for (const { d, i } of urut) {
     if (banyak >= 11 || (!hariIni(d, i) && banyak >= 9) || (d.sapa === 'anak' && !hariIni(d, i))) continue; let dapat = false;
     for (const [dari, ke, lama] of d.waktu) for (let t = dari + u(d.kunci) * 0.25; t + lama <= ke + 0.26; t += 0.2) if (pasang(d.kunci, t, Math.min(ke, t + lama), d.sapa === 'anak' ? d.tujuan.slice(1) : d.tujuan)) { dapat = true; break; }

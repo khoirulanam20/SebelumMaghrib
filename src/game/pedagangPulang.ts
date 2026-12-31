@@ -125,7 +125,7 @@ class SepedaEs {
       case 'dekati': { const q = this.sisi(), l = Math.sqrt(kuadrat(n, q)); if (l > 0.17 && this.t < 14) { n.ke ??= q; n.laju = 1.1; return false; } n.ke = undefined; n.laju = undefined; n.tekun = true; if (!rapat(n, q, dt) || Math.abs(beda(g.rotation.y, n.c.root.rotation.y)) > 0.12) { n.yaw = g.rotation.y; return false; } this.fase = 'pegang'; this.t = 0; this.catatPegang(); b.parkir(); return false; }
       case 'pegang': if (this.t < 0.7) return false; this.padat(false); this.fase = this.ke === 'jual' ? 'tuntun' : 'putar'; this.t = 0; this.maju01 = 1; return false;
       case 'tuntun': { // masuk halaman dengan maju, dan keluarnya ditarik mundur lewat jalan yang sama
-        const masuk = this.ke === 'rumah', l = 0.62 * dt * Math.min(1, this.t * 2); this.maju01 = Math.max(0, Math.min(1, this.maju01 + ((masuk ? 1 : -1) * l) / PANJANG_MASUK)); const q = tuntunan(this.maju01); g.position.set(q.x, walkHeight(q.x, q.z), q.z); g.rotation.y = q.yaw; b.dituntun(dt, ((masuk ? 1 : -1) * l) / BESAR); const k = this.sisi(); Object.assign(n, k, { yaw: q.yaw, gerak: { pose: 'jalan', laju: masuk ? 0.62 : -0.62 } }); n.c.root.rotation.y = q.yaw;
+        const masuk = this.ke === 'rumah'; if (this.terhalang(tuntunan(Math.max(0, Math.min(1, this.maju01 + (masuk ? 0.1 : -0.1)))), dt)) { n.gerak = undefined; b.dituntun(dt, 0); return false; } const l = 0.62 * dt * Math.min(1, this.t * 2); this.maju01 = Math.max(0, Math.min(1, this.maju01 + ((masuk ? 1 : -1) * l) / PANJANG_MASUK)); const q = tuntunan(this.maju01); g.position.set(q.x, walkHeight(q.x, q.z), q.z); g.rotation.y = q.yaw; b.dituntun(dt, ((masuk ? 1 : -1) * l) / BESAR); const k = this.sisi(); Object.assign(n, k, { yaw: q.yaw, gerak: { pose: 'jalan', laju: masuk ? 0.62 : -0.62 } }); n.c.root.rotation.y = q.yaw;
         if (this.maju01 > 0 && this.maju01 < 1) return false; n.gerak = undefined; this.fase = masuk ? 'standar' : 'putar'; this.t = 0; return false; }
       case 'putar': if (!this.putar(this.yawKe, dt, n)) return false; n.gerak = undefined; if (this.t < 0.6) return false; b.naik(); this.siapNaik(); n.c.lamaSambung = 0.35; n.c.sambungkan = true; this.fase = 'naik'; this.u = 0; n.tempel = { g, di: new THREE.Vector3(), yaw: 0, dudukan: this.dud }; n.c.dudukan = this.dud; this.lompat(0); return false;
       case 'naik': this.u = Math.min(1, this.u + dt / 1.25); this.lompat(this.u); if (this.u >= 1) { this.fase = 'kayuh'; this.v = 0; this.setir = this.miring = 0; mainkan('bel', { pos: g.position, vol: 0.4, ref: 4 }); } return false;
@@ -136,6 +136,12 @@ class SepedaEs {
       case 'standar': b.dituntun(dt, 0, 1); if (this.t < 0.7) return false; b.parkir(); this.padat(true); n.tekun = false; this.di = this.ke; this.fase = 'parkir'; return true;
     }
   }
+  /** Farel berdiri di jalur menuntunnya: ditunggu sebentar, lalu Farel tergeser pelan ke arah teras. */
+  private terhalang(q: P2, dt: number) {
+    const f = this.d.farel.pos, p = this.g.position, l = Math.sqrt(kuadrat(f, q)); if (l > 1.05 || l > Math.sqrt(kuadrat(f, p))) { this.sabar = Math.max(0, this.sabar - dt * 0.3); return false; }
+    if ((this.sabar += dt) > 3) { const y = RUMAH_ASEP.rot; f.x -= Math.sin(y) * dt * 0.9; f.z -= Math.cos(y) * dt * 0.9; resolveCircle(f, 0.3); if (this.sabar > 9) return false; } return true;
+  }
+  private sabar = 0;
   private ke: 'jual' | 'rumah' = 'jual'; private maju01 = 0;
   /** Tempat ia turun dari sepedanya. */
   private get akhirnya() { return this.ke === 'jual' ? JUAL : GERBANG_ASEP; }

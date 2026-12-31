@@ -4,7 +4,7 @@ import type { Player } from '../actors/player';
 import { rupaGiliran } from '../actors/wargaGiliran';
 import { KLIP, type NamaKlip } from '../actors/gerak';
 import { WARGA, type WargaName } from '../actors/warga';
-import { resolveCircle } from '../world/collision'; import { walkHeight, HOUSES, diTapak, type P2 } from '../world/layout';
+import { walkHeight, HOUSES, diTapak, type P2 } from '../world/layout';
 import type { NamaJajan } from '../world/gerobak';
 import { AlatWarga, paraPara, tumpukanBambu } from './alatWarga';
 import type { Npc } from './game';
@@ -91,10 +91,9 @@ export class Tetangga {
     for (const [k, q] of PENJAGA_TEMPAT.entries()) if (this.boleh.has(q.kunci) && !this.w.some((w) => w.jaga === q)) { const w = this.buat(q, TETANGGA.length + k); w.n.pergi = true; this.w.push(w); if (!semua) return; }
     for (const [k, q] of GILIRAN.entries()) if (this.boleh.has(q.kunci) && !this.w.some((w) => w.gilir === q)) { const w = this.buat(q, TETANGGA.length + PENJAGA_TEMPAT.length + k); w.n.pergi = true; this.w.push(w); if (!semua) return; }
   }
-  /** Titik itu di teras rumahnya sendiri, dan jalan lurus ke pintunya kosong: tidak perlu turun ke halaman dulu. */
+  /** Titik itu di teras rumahnya sendiri: tidak perlu turun ke halaman dulu. */
   private diTeras(w: Warga, q: P2) {
-    const h = HOUSES[w.data.rumah], o = diTapak(h, 0, 0), a = diTapak(h, 1, 0), b = diTapak(h, 0, 1), x = q.x - o.x, z = q.z - o.z, u = x * (a.x - o.x) + z * (a.z - o.z), v = x * (b.x - o.x) + z * (b.z - o.z); if (!w.gilir || v < 1.5 || v > 3.15 || Math.abs(u) > h.w / 2) return false;
-    for (let t = 0.25; t <= 0.75; t += 0.1) { const p = { x: w.ambang.x + (q.x - w.ambang.x) * t, z: w.ambang.z + (q.z - w.ambang.z) * t }; if (resolveCircle(p, 0.25)) return false; } return true;
+    const h = HOUSES[w.data.rumah], o = diTapak(h, 0, 0), a = diTapak(h, 1, 0), b = diTapak(h, 0, 1), x = q.x - o.x, z = q.z - o.z, u = x * (a.x - o.x) + z * (a.z - o.z), v = x * (b.x - o.x) + z * (b.z - o.z); return !!w.gilir && v > 1.5 && v < 3.15 && Math.abs(u) < h.w / 2;
   }
   private lepas(w: Warga) { this.diam(w); w.n.c.usaiEkspresi(); w.sapu.buang(); w.alat?.buang(); this.w = this.w.filter((q) => q !== w); this.d.lepas(w.n); }
   /** Orangnya akan dimainkan misi atau pekerjaan kecil: badannya yang di sini dilepas, selama tidak terlihat. */
@@ -137,7 +136,7 @@ export class Tetangga {
     if (!n.pergi && w.tahap === 'rumah') { w.tahap = 'pilih'; w.t = 0; }
     w.t -= dt; const pulang = this.waktuRumah(w);
     switch (w.tahap) {
-      case 'rumah': if (!pulang && !this.berebut(w) && this.diLuar < (w.jaga && peranHari(d.s.day, w.kunci) === 'jaga' ? PALING_BANYAK : w.gilir ? BATAS_LUAR + 1 : BATAS_LUAR)) { d.pintu(w.data.rumah); w.tahap = 'buka'; w.t = 0.7; } return false;
+      case 'rumah': if (!pulang && !this.berebut(w) && this.diLuar < (w.jaga && peranHari(d.s.day, w.kunci) === 'jaga' ? PALING_BANYAK : BATAS_LUAR)) { d.pintu(w.data.rumah); w.tahap = 'buka'; w.t = 0.7; } return false;
       case 'buka':
         if (w.t > 0) return false; Object.assign(n, { x: w.ambang.x, z: w.ambang.z, yaw: HOUSES[w.data.rumah].rot, pergi: false, geser: undefined, ke: { x: w.depan.x, z: w.depan.z }, laju: LAJU_PINTU }); n.c.root.rotation.y = n.yaw; w.tahap = 'keluar'; w.t = 9; if (w.gilir) { w.kini = null; const q = this.pilih(w); if (q && this.diTeras(w, q.di)) { w.kini = q; n.ke = { x: q.di.x, z: q.di.z }; } } return false;
       case 'keluar': if (n.ke && w.t > 0) return false; n.ke = undefined; n.laju = undefined; if (w.kini && kuadrat(n, w.kini.di) < 0.3) { n.yaw = w.kini.di.yaw; n.duduk = w.kini.di.duduk; this.tiba(w, w.kini); return false; } w.kini = null; w.tahap = 'pilih'; w.t = 0.2; return false;
@@ -152,7 +151,7 @@ export class Tetangga {
         if (!w.kini && w.henti.length === 1) {
           const l = kuadrat(n, w.depan); if (l < 6.25 && !w.ketuk) { w.ketuk = true; d.pintu(w.data.rumah); }
           if (l < 0.25 && this.berebut(w)) { d.berhenti(n); return false; }
-          if (l < 0.25) { d.berhenti(n); n.ke = { x: w.ambang.x, z: w.ambang.z }; n.laju = LAJU_PINTU; w.tahap = 'masuk'; w.t = 7; return false; }
+          if (l < 0.25) { d.berhenti(n); d.pintu(w.data.rumah); n.ke = { x: w.ambang.x, z: w.ambang.z }; n.laju = LAJU_PINTU; w.tahap = 'masuk'; w.t = 7; return false; }
         }
         if (n.jalan) return false; if (!w.ujung || kuadrat(n, w.ujung) > 0.4) { w.tahap = 'pilih'; w.t = 1; return false; } // rutenya terputus
         if (w.ujung === w.henti[0]) w.henti.shift(); if (!w.henti.length) { if (w.kini) this.tiba(w, w.kini); else { w.tahap = 'pilih'; w.t = 0; } return false; }
