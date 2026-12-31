@@ -16,7 +16,7 @@ import { catatMarah } from './watak';
 /** Satu tabrakan. `arah` = arah dorongannya di dunia (panjang 1), `laju` = laju mendekat (m/detik). */
 export interface Tabrakan { /** Kunci orangnya (`Warga 3`, `Rangga`), atau null kalau tidak punya nama. */ siapa: string | null; n: Npc; akibat: Exclude<Benturan, 'luput'>; arah: P2; laju: number }
 interface Minggir { n: Npc; asal: P2; rantau?: P2; ke: P2; tahap: 'lari' | 'tunggu' | 'pulang'; t: number }
-interface Bahan { s: GameState; player: Player; hud: Hud; sapaan: Sapaan; orang: () => Npc[]; /** Kunci orang ini, atau null. */ kunci: (n: Npc) => string | null; /** Namanya di obrolan, supaya kamera dan suaranya cocok. */ panggil: (n: Npc) => string; /** Tokoh yang misinya sedang berjalan, atau sedang dipakai kegiatan dan adegan. */ bermisi: (n: Npc) => boolean }
+interface Bahan { s: GameState; player: Player; hud: Hud; sapaan: Sapaan; orang: () => Npc[]; /** Kunci orang ini, atau null. */ kunci: (n: Npc) => string | null; /** Namanya di obrolan, supaya kamera dan suaranya cocok. */ panggil: (n: Npc) => string; /** Tokoh yang misinya sedang berjalan, atau sedang dipakai kegiatan dan adegan. */ bermisi: (n: Npc) => boolean; /** Kegiatan yang tidak menunggu sedang berjalan, misalnya mengejar motor: Farel minta maaf sambil jalan, tanpa kartu pilihan. */ sibuk: () => boolean }
 const LEBAR = 0.44, LARI = 3, ISTIRAHAT = 2.5;
 
 export class Penabrak {
@@ -56,6 +56,7 @@ export class Penabrak {
   private tanya(dt: number, bebas: boolean) {
     const { player: p, hud, s, sapaan } = this.a, j = this.jatuh!; j.t -= dt; if (j.t < -12 || j.n.pergi) { this.jatuh = null; return; } if (j.t > 0 || p.aksi || !bebas) return;
     this.jatuh = null; const siapa = this.a.panggil(j.n), kata = kataTabrak(j.kunci ? orangDari(j.kunci)?.watak : null);
+    if (this.a.sibuk()) { sesudahJatuh(s, 'maaf'); sapaan.mulai({ [siapa]: j.n }, [{ siapa: 'Farel', teks: 'Maaf, ya! Aku nggak sengaja.' }], false); return; }
     hud.ask(j.kunci ? sebutan(s, j.kunci) : 'Orang', kata.tegur, [
       { text: 'Minta maaf', run: () => { sesudahJatuh(s, 'maaf'); sapaan.mulai({ [siapa]: j.n }, [{ siapa: 'Farel', teks: 'Maaf, ya! Aku nggak sengaja.' }, { siapa, teks: kata.maaf }], false); } },
       { text: 'Pergi', run: () => { sesudahJatuh(s, 'pergi'); if (j.kunci && j.n.sapa) catatMarah(s, j.kunci); sapaan.mulai({ [siapa]: j.n }, [{ siapa, teks: kata.pergi }], false); } },

@@ -38,7 +38,7 @@ export function lewatKering(r: P2[], padat: (p: P2) => boolean = () => false): P
 const jarak = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Titik-titik berjarak sekitar 1 m dari `a` ke `b`. `rapikan` menggeser titik yang mengenai benda padat. */
-export function cariRute(a: P2, b: P2, rapikan?: (p: P2) => void): P2[] {
+export function cariRute(a: P2, b: P2, rapikan?: (p: P2) => void, bahu = DESA.lebar / 2 - 0.2): P2[] {
   const S = bangun(), dekat = (p: P2) => S.reduce((m, n) => (jarak(n, p) < jarak(m, p) ? n : m)), dari = dekat(a), ke = dekat(b);
   const biaya = new Map<Simpul, number>([[dari, 0]]), asal = new Map<Simpul, Simpul>(), antre = new Set([dari]), selesai = new Set<Simpul>();
   while (antre.size) {
@@ -49,7 +49,7 @@ export function cariRute(a: P2, b: P2, rapikan?: (p: P2) => void): P2[] {
   const lewat: Simpul[] = []; for (let n: Simpul | undefined = ke; n; n = asal.get(n)) lewat.unshift(n);
   // di jalan raya desa berjalan di tepi, di sisi tujuannya; di Gang Melati menjauhi selokan
   const sisiDesa = (() => { const k = [...lewat].reverse().find((n) => n.j === DESA); if (!k) return 1; const p = padaJalan(DESA, DESA.s[k.i], 1); return jarak(p, b) < jarak(k, b) ? 1 : -1; })();
-  const titik: P2[] = [a, ...lewat.map((n) => { const p = padaJalan(n.j, n.j.s[n.i], n.j === DESA ? sisiDesa * (DESA.lebar / 2 - 0.2) : n.j === MELATI ? -0.5 : 0); return { x: p.x, z: p.z }; }), b];
+  const titik: P2[] = [a, ...lewat.map((n) => { const p = padaJalan(n.j, n.j.s[n.i], n.j === DESA ? sisiDesa * bahu : n.j === MELATI ? -0.5 : 0); return { x: p.x, z: p.z }; }), b];
   // jarak sama, lalu dihaluskan supaya tidak berbelok patah
   let r = sama(titik); for (let k = 0; k < 3; k++) r = r.map((p, i) => (i < 1 || i > r.length - 2 ? p : rata(r.slice(Math.max(0, i - 2), i + 3))));
   r = sama(r).map((p) => ({ ...p })); for (const p of r.slice(3, -3)) keluarSelokan(p); if (rapikan) for (const p of r.slice(1, -1)) rapikan(p); return r;

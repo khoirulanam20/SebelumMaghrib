@@ -38,7 +38,7 @@ interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** T
 /** Lama barang berpindah tangan dan masuk saku (detik). */
 const PINDAH = 0.32, SAKU = 0.45;
 /** Kejadian di dunia yang diatur game.ts selama adegan. */
-export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoLewat' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'sepedaSiap' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | 'pulas' | AcaraGudang;
+export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | 'pulas' | AcaraGudang;
 export interface Babak {
   siapa?: string; teks?: string; /** Yang mulutnya ikut bergerak kalau `siapa` bukan satu tokoh. */ mulut?: string[];
   /** Paling sebentar (detik). */ lama?: number; /** Jeda sesudah kalimatnya selesai. Negatif = babak berikutnya menyela. */ jeda?: number;
@@ -79,7 +79,7 @@ export class Benda {
   buang() { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); }
 }
 
-const ATAS = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4();
+const ATAS = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), GX = new THREE.Vector3(), GY = new THREE.Vector3(), GZ = new THREE.Vector3(), BUKU_Q = new THREE.Quaternion();
 
 interface Alat { scene: THREE.Scene; camera: THREE.PerspectiveCamera; hud: Hud; input: Input; farel: Player; orang(n: string): Orang | undefined; tamu(n: string, look: Look, di: P2, yaw: number): Orang; /** `langsung` = adegannya dilewati. */ acara(n: Acara, langsung: boolean): void }
 
@@ -100,7 +100,7 @@ export class Sutradara {
 
   /** `opsi` = [nama, tulisan] untuk babak `pilih`. */
   mulai(l: Lakon, usai: (jawab?: string) => void, opsi: [string, string][] = []) {
-    this.bersihkan(); const { farel: p, hud, camera } = this.a; Object.assign(this, { l, usai, opsi, jawab: undefined, gelisah: false, farelKe: null, farelHadap: null, aktif: true, i: -1, tahan: 0, tertahan: true, kam: null, umur: 0, lepas: 1 });
+    l = { ...l }; /* yang mengikuti keadaan dibaca sekali saja */ this.bersihkan(); const { farel: p, hud, camera } = this.a; Object.assign(this, { l, usai, opsi, jawab: undefined, gelisah: false, farelKe: null, farelHadap: null, aktif: true, i: -1, tahan: 0, tertahan: true, kam: null, umur: 0, lepas: 1 });
     hud.lakon(true, !l.lanjutan); if (p.riding) p.toggleBike(); const tetap = !!(l.sandal || l.langsung), F = { di: l.farel.di ?? { x: p.pos.x, z: p.pos.z }, hadap: l.farel.hadap }, jauh = Math.hypot(F.di.x - p.pos.x, F.di.z - p.pos.z); this.farelHadap = Math.atan2(F.hadap.x - F.di.x, F.hadap.z - F.di.z);
     if (l.farel.diam) this.farelHadap = null;
     else if (!tetap && jauh < BERJALAN) { if (jauh > 0.15) this.jalanFarel(F.di, batas(jauh / 1.7, 1.4, 3.1)); }
@@ -221,6 +221,7 @@ export class Sutradara {
       const { m: b, apa, n, sisi } = q, r = this.main.get(n)!.rig, y = r.root.rotation.y; q.t += dt; b.visible = r.root.visible; // orangnya belum terlihat, misalnya masih di dalam angkot
       if (apa === 'gimbot') { r.genggam('L', 0.6); r.genggam('R', 0.6); continue; } // letaknya sudah diatur sebelum tangannya
       r.telapakTangan(sisi, b.position); r.genggam(sisi, apa === 'petasan' || apa === 'kerupuk' || apa === 'obatNyamuk' || apa === 'teh' || apa === 'tepung' ? 0.5 : 1); b.rotation.set(0.25, y, 0.15);
+      if (apa === 'bukuUtang' || apa === 'bukuTerbuka') this.pegangBuku(r, sisi, b);
       if (apa === 'bulu') b.position.y += 0.035;
       // lehernya digenggam, bungkusnya menggantung dan berayun sedikit
       if (apa === 'garam' || apa === 'gula') { b.rotation.set(Math.sin(this.umur * 2.3) * 0.07, y, Math.sin(this.umur * 1.7) * 0.09); b.position.sub(W.set(0, LEHER_GARAM, 0).applyQuaternion(b.quaternion)); }
@@ -228,6 +229,11 @@ export class Sutradara {
       if (apa === 'kantongIkan') b.rotation.set(Math.sin(this.umur * 3.1) * 0.07, y, Math.sin(this.umur * 2.3) * 0.08, 'YXZ');
       if (q.dari && q.t < PINDAH) b.position.lerp(q.dari, 1 - halus(q.t / PINDAH));
     }
+  }
+  /** Buku digenggam di tepi bawahnya. Di depan badan ia berdiri menghadap ke depan; selama lengannya menggantung ia rata dengan paha dan menjulur ke depan, jadi tidak menembus lengannya. */
+  private pegangBuku(r: Rig, sisi: 'L' | 'R', b: THREE.Object3D) {
+    const maju = r.arahGenggam(sisi, V), lengan = r.arahLengan(sisi, W), w = halus((-lengan.y - 0.35) / 0.4); if (w <= 0) return;
+    const tebal = GX.crossVectors(maju, lengan).normalize(), atas = GY.copy(maju).addScaledVector(lengan, 0.25).normalize(), x = GZ.crossVectors(atas, tebal).normalize(); M4.makeBasis(x, atas, tebal); b.quaternion.slerp(BUKU_Q.setFromRotationMatrix(M4), w);
   }
   private titik = (q: Titik, ke: THREE.Vector3) => (typeof q !== 'string' ? ke.set(...q) : q === 'sandal' ? ke.copy(this.benda!.pos) : this.main.get(q)?.rig.kepala(ke) ?? ke);
 

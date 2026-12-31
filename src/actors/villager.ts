@@ -202,13 +202,15 @@ export class Villager extends Rig {
   /** Hemat gambar menurut jarak ke pemain. */
   detail(d: number) { this.far = d > FAR * hemat.dekat; this.mesh.castShadow = d < 40; }
   duduk(bonceng = false) { dudukMotor(this.j, bonceng); }
-  /** Duduk di bangku; dipanggil tiap frame sebagai ganti `update`. */
-  santai(dt: number) {
-    const b = this.body.position, r = this.root, s = r.scale.x;
+  /** Tinggi pantatnya di atas titik kaki badannya selama duduk (m). Letak badannya = tinggi bangku dikurangi ini. */
+  get pangku() { const [l1, l2, t] = (this.ruas ??= this.ukur()); return (l1 + l2 + t - (this.dewasa ? 0.122 : 0.07)) * this.root.scale.x; }
+  /** Duduk di bangku; dipanggil tiap frame sebagai ganti `update`. `naik` = letak badannya di atas lantai (negatif = di bawahnya); lututnya diturunkan sampai telapaknya menyentuh lantai. */
+  santai(dt: number, naik = 0) {
+    const [l1] = (this.ruas ??= this.ukur()), b = this.body.position, r = this.root, s = r.scale.x;
     if (!this.terduduk) { // baru datang: lututnya menekuk pelan-pelan, tidak langsung berganti pose
-      this.terduduk = true; const naik = (this.tinggiLalu - r.position.y) / s; this.turun = Math.abs(naik) < 0.7 ? { w: 1, y: naik, q: Object.values(this.j).map((k) => k.bone.quaternion.clone()) } : null;
+      this.terduduk = true; const lalu = (this.tinggiLalu - r.position.y) / s; this.turun = Math.abs(lalu) < 0.7 ? { w: 1, y: lalu, q: Object.values(this.j).map((k) => k.bone.quaternion.clone()) } : null;
     }
-    b.set(0, 0, 0); this.body.quaternion.identity(); this.kedip(dt); dudukBangku(this.j, this.t); if (this.sikap && this.dewasa) for (const n of ['L', 'R']) { this.j['paha' + n].tambah(0.14); this.j['lutut' + n].tambah(-0.14); } /* telapaknya menyentuh lantai */ this.pasangSikap(); const a = this.turun;
+    b.set(0, 0, 0); this.body.quaternion.identity(); this.kedip(dt); dudukBangku(this.j, this.t); const sela = l1 * (1 - Math.cos(1.42)) + naik / s, paha = Math.acos(Math.max(0.15, Math.min(0.42, sela / l1 + Math.cos(1.42)))), ujung = Math.max(0, Math.min(0.5, (sela - l1 * (Math.cos(paha) - Math.cos(1.42))) / 0.14)); for (const n of ['L', 'R']) { this.j['paha' + n].tambah(1.42 - paha); this.j['lutut' + n].tambah(paha - 1.42); this.j['kaki' + n].tambah(ujung); } this.pasangSikap(); const a = this.turun;
     if (a) { const w = (a.w = Math.max(0, a.w - dt / LAMA_DUDUK)), k = w * w * (3 - 2 * w); Object.values(this.j).forEach((o, i) => { o.bone.quaternion.slerp(a.q[i], k); o.segar(); }); b.y = a.y * k; b.z = 0.1 * Math.sin(Math.PI * k); if (!w) this.turun = null; }
     this.tinggiLalu = r.position.y + b.y * s;
   }

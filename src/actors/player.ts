@@ -84,6 +84,8 @@ export class Player {
     b.root.position.set(x, walkHeight(x, z), z); b.root.rotation.y = yaw; b.parkir();
     const { y, miring } = this.tapakParkir(b); b.root.position.y = y; b.root.rotation.x = miring;
   }
+  /** Sepeda yang dituntun berpindah ke sini sesudah bergulir `d` meter. `standar` 1 = standarnya diturunkan. */
+  tuntunBike(dt: number, x: number, z: number, yaw: number, d: number, standar = 0) { const b = this.milik as Sepeda; b.root.position.set(x, walkHeight(x, z), z); b.root.rotation.y = yaw; const { y, miring } = this.tapakParkir(b); b.root.position.y = y; b.root.rotation.x = miring; b.dituntun(dt, d, standar); }
   /** Tinggi dan miring kendaraan yang diam, supaya kedua rodanya menapak di tanah yang tidak rata. */
   private tapakParkir(b: Tunggangan) {
     const { depan, belakang, jari: r = 0.2 } = b.fisik;

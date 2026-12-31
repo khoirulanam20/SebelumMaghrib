@@ -262,6 +262,11 @@ export class Sepeda implements Tunggangan {
     d.pinggul.set(s * x, tanah(s * x, -0.05) + 0.405 - 0.15 * bungkuk, -0.05 - 0.06 * bungkuk + this.jangkau * 0.9); d.condong = 0.1 + 0.75 * bungkuk + this.jangkau * 1.8 + (s < 0 ? 0.32 * h(0.5, 0.75) * (1 - h(0.88, 1) * 0.9) : 0); d.goyang = 0; d.tegak = s * 0.45 * bungkuk; d.tengok = -s * 0.35 * bungkuk;
     return x;
   }
+  /** Dituntun sejauh `d` meter: rodanya berputar, standarnya terlipat, dan badannya hampir tegak. `standar` 1 = standarnya diturunkan lagi sebelum `parkir`. */
+  dituntun(dt: number, d: number, standar = 0) {
+    if (!this.isi.visible) { this.rinci(true); this.pakaiStandar = 1; this.setang.rotation.y = 0.35; } const e = 1 - Math.exp(-dt * 8);
+    this.pakaiStandar += (standar - this.pakaiStandar) * e; this.setang.rotation.y += (0.35 * standar - this.setang.rotation.y) * e; this.roboh = 0; this.rebah = -MIRING_PARKIR * this.pakaiStandar; this.miringkan(); this.gulir(d); this.gambar();
+  }
   naik() { this.rinci(true); this.turun = 1; this.laju = 0; }
 
   update(dt: number, k: Gowes) {

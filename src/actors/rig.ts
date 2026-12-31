@@ -96,7 +96,7 @@ export class Rig {
   /** Kemajuan adegan jatuh (0..1) saat pose 'jatuh': terlempar, terduduk, lalu bangun. */
   jatuhT = 0;
   /** Panjang paha, betis, dan tinggi mata kaki. Diukur sekali dari modelnya. */
-  private ruas: [number, number, number] | null = null;
+  protected ruas: [number, number, number] | null = null;
   constructor() { this.root.add(this.body); }
   /** Kenali tulang tokoh. Bahu dan jari disimpan terpisah dari `j`, supaya pose lama tidak perlu mengenalnya. Panggil sekali, selagi tokohnya masih berdiri seperti di file. */
   protected kenali(bones: Iterable<THREE.Object3D>) {
@@ -106,7 +106,7 @@ export class Rig {
     this.jari = new Jari(jari);
   }
 
-  private ukur(): [number, number, number] {
+  protected ukur(): [number, number, number] {
     const { pahaL: p, lututL: l, kakiL: k } = this.j, a = new THREE.Vector3(), b = new THREE.Vector3(), jarak = (x: Joint, y: Joint) => x.bone.getWorldPosition(a).distanceTo(y.bone.getWorldPosition(b)) / this.root.scale.x;
     this.root.updateMatrixWorld(true); return [jarak(p, l), jarak(l, k), this.root.worldToLocal(k.bone.getWorldPosition(a)).y];
   }
@@ -208,6 +208,8 @@ export class Rig {
   telapakTangan(n: 'L' | 'R', v: THREE.Vector3) { const b = this.j['siku' + n].bone; b.updateWorldMatrix(true, false); return v.copy(this.genggaman(n)).applyMatrix4(b.matrixWorld); }
   /** Arah benda yang digenggam, dari kelingking ke jempol, di dunia. */
   arahGenggam(n: 'L' | 'R', v: THREE.Vector3) { const b = this.j['siku' + n].bone; b.updateWorldMatrix(true, false); return v.set(0, 0, 1).transformDirection(b.matrixWorld); }
+  /** Arah lengan bawah, dari siku ke telapak, di dunia. */
+  arahLengan(n: 'L' | 'R', v: THREE.Vector3) { const b = this.j['siku' + n].bone; b.updateWorldMatrix(true, false); return v.set(0, -1, 0).transformDirection(b.matrixWorld); }
   /** Letak pangkal lengan di dunia. */
   bahu(n: 'L' | 'R', v: THREE.Vector3) { return this.j['lengan' + n].bone.getWorldPosition(v); }
   /** Letak kepala di dunia. */

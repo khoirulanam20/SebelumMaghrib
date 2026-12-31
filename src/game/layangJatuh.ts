@@ -13,7 +13,7 @@ const bisa = (p: P2) => (q: P2) => q.x > BOUNDS.minX + 4 && q.x < BOUNDS.maxX - 
 /** Layangan putus: melayang turun ke tempat acak, lalu diperebutkan. */
 export class LayangJatuh {
   readonly ke: P2; private bentuk: BentukLayang; private t = 0; private pos = new THREE.Vector3(); private panah: THREE.Mesh; private y: number; private asal: { laju?: number };
-  constructor(scene: THREE.Scene, readonly l: Layangan, p: P2, private dari: THREE.Vector3, /** Anak yang ikut mengejar. */ private pengejar: Npc | null, private pulang: P2 | null) {
+  constructor(scene: THREE.Scene, readonly l: Layangan, p: P2, private dari: THREE.Vector3, /** Anak yang ikut mengejar. */ private pengejar: Npc | null) {
     this.ke = tempatJatuh(p, ARAH_ANGIN, bisa(p), Math.random); this.y = walkHeight(this.ke.x, this.ke.z); this.bentuk = new BentukLayang(scene, l); this.bentuk.g.scale.setScalar(1.15); this.asal = { laju: pengejar?.laju };
     this.panah = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xffd23a })); scene.add(this.panah); if (pengejar) Object.assign(pengejar, { patuh: true, dipegang: true, ke: undefined }); this.update(0);
   }
@@ -26,5 +26,5 @@ export class LayangJatuh {
     if (n && this.t > SADAR) { if (!n.ke) Object.assign(n, { ke: { x: this.ke.x, z: this.ke.z }, lari: true, laju: LARI }); if (this.mendarat && Math.hypot(n.x - this.ke.x, n.z - this.ke.z) < 0.7) return 'keduluan'; }
     return this.t > TURUN + TERGELETAK ? 'hilang' : null;
   }
-  buang() { this.bentuk.buang(); this.panah.removeFromParent(); this.panah.geometry.dispose(); (this.panah.material as THREE.Material).dispose(); const n = this.pengejar; this.pengejar = null; if (n) Object.assign(n, { patuh: false, dipegang: false, lari: false, laju: this.asal.laju ?? 1.6, ke: this.pulang ? { ...this.pulang } : undefined }); }
+  buang() { this.bentuk.buang(); this.panah.removeFromParent(); this.panah.geometry.dispose(); (this.panah.material as THREE.Material).dispose(); const n = this.pengejar; this.pengejar = null; if (n) Object.assign(n, { patuh: false, dipegang: false, lari: false, laju: this.asal.laju ?? 1.6, ke: undefined }); }
 }

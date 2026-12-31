@@ -9,8 +9,8 @@ import { Pemeran, type P3, type Titik } from '../pemeran';
 import { rakit, silinder } from './benda';
 import type { Buat, Orang } from './jenis';
 
-/** Tempat berdiri di pinggir lapangan, dan arah anginnya: layangannya terbang di atas lapangan. */
-export const TITIK_LAYANG: P2 = { x: -47, z: 33 }, ARAH_ANGIN = Math.atan2(17, 16);
+/** Tempat berdiri di tepi sawah barat daya, dekat Dusun Kidul, dan arah anginnya: layangannya terbang di atas sawah, ke arah gunung. */
+export const TITIK_LAYANG: P2 = { x: -88, z: 68 }, ARAH_ANGIN = Math.atan2(-360 + 88, 430 - 68);
 const EKOR = 6, M = new THREE.Matrix4(), O = new THREE.Object3D(), C = new THREE.Color();
 /** Layangan di dunia: kertasnya sedikit melengkung, dan ekornya melambai. Tingginya satu satuan, gambarnya menghadap +z. */
 export class BentukLayang {
@@ -77,7 +77,7 @@ export const terbang = (l: Layangan, lawan: { nama: string; o: Orang; data: (typ
     },
   };
 };
-/** Tiang bambu berkain di pinggir lapangan: penanda tempatnya, dan kainnya menunjukkan kencangnya angin. */
+/** Tiang bambu berkain di tepi sawah: penanda tempatnya, dan kainnya menunjukkan kencangnya angin. */
 export class PenandaAngin {
   private g = new THREE.Group(); private kain: THREE.Mesh; private t = 0;
   constructor(scene: THREE.Scene) {

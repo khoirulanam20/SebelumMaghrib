@@ -164,10 +164,11 @@ export class Ball {
     }
     if (gol) { this.dikuasai = false; this.cool = 0.6; this.onGoal(); } return gol;
   }
+  private kiperGeser = false;
   private jagaGawang(dt: number, p: Player) {
     const kx = FIELD.x + FIELD.hw - 0.9, diam = this.jala > 0 || this.tangan, tz = diam ? FIELD.z : batas(this.pos.z, FIELD.z - 2.1, FIELD.z + 2.1), n = this.kiper, r = this.keeper.root, z0 = n.z; let pose: 'diam' | 'jalan' | 'lari' = 'diam', laju = 1.7;
     const ke = n.patuh ? n.ke : { x: kx, z: tz };
-    if (ke && !n.patuh && Math.abs(n.x - kx) < 0.02) { n.x = kx; n.z += batas(tz - n.z, -1.3 * this.gesit * dt, 1.3 * this.gesit * dt); n.yaw = -Math.PI / 2; if (Math.abs(n.z - z0) > 0.004) pose = 'jalan'; } // bergeser menyamping di depan gawang
+    if (ke && !n.patuh && Math.abs(n.x - kx) < 0.02) { n.x = kx; const e = tz - n.z; this.kiperGeser = Math.abs(e) > (this.kiperGeser ? 0.03 : 0.14); /* bola yang bergoyang sedikit tidak membuatnya ikut bergetar */ if (this.kiperGeser) n.z += batas(e, -1.3 * this.gesit * dt, 1.3 * this.gesit * dt); n.yaw = -Math.PI / 2; if (Math.abs(n.z - z0) > 0.12 * dt) pose = 'jalan'; } // bergeser menyamping di depan gawang
     else if (ke) { const q = hindari(n, ke), dx = q.x - n.x, dz = q.z - n.z, l = Math.hypot(dx, dz); laju = n.patuh ? (n.laju ?? 3.6) : 2; if (l > 0.01) { const k = Math.min(l, laju * dt) / l; n.x += dx * k; n.z += dz * k; n.yaw = Math.atan2(dx, dz); pose = laju > 3 ? 'lari' : 'jalan'; } }
     r.position.set(n.x, walkHeight(n.x, n.z), n.z); r.rotation.y += wrap(n.yaw - r.rotation.y) * Math.min(1, dt * 9); this.keeper.detail(Math.hypot(n.x - p.pos.x, n.z - p.pos.z)); if (r.visible) this.keeper.update(dt, pose, laju);
   }

@@ -612,22 +612,29 @@ uji('jalur kabur Mas Yanto bersambung, di luar selokan dan bangunan, dan berakhi
   const akhir = j.di(j.panjang); assert.ok(Math.hypot(akhir.x - MOGOK.x, akhir.z - MOGOK.z) < 1); assert.ok(D_BELAJAR > 20, 'harus datang dari ujung gang dulu'); assert.ok(PINTAS[0] < PINTAS[1] * 0.6, 'gang tembus harus lebih dekat');
   LARI.p.forEach((q, i) => { aman(q, 0.15, 'lari'); if (i) assert.ok(Math.hypot(q.x - LARI.p[i - 1].x, q.z - LARI.p[i - 1].z) < 0.6); }); const S = M.LETAK.yantoJemuran, l = LARI.p.at(-1); assert.ok(Math.hypot(l.x - S.x, l.z - S.z) < 1.2, 'larinya harus berakhir di balik jemuran');
 });
-uji('motor yang dikejar menjaga jarak, melambat kalau Farel jauh atau jatuh, dan selalu sampai', () => {
-  const { JALUR_KABUR: j, D_BELAJAR, lajuKabur, TERTINGGAL } = M.Kejar, lurus = { tajam: 0, sisa: 90, jatuh: false };
-  assert.ok(lajuKabur({ ...lurus, selisih: 5 }) > lajuKabur({ ...lurus, selisih: 14 })); assert.ok(lajuKabur({ ...lurus, selisih: TERTINGGAL + 1 }) < 4); assert.ok(lajuKabur({ ...lurus, selisih: 8, jatuh: true }) < 3); assert.ok(lajuKabur({ ...lurus, selisih: 8, tajam: 0.4 }) < 5);
-  for (const farel of [0, 1.5, 4, 6, 8]) {
-    let d = D_BELAJAR + 9, f = D_BELAJAR, t = 0, v = 3, kecil = 99; while (d < j.panjang - 0.3 && t < 120) { const ke = lajuKabur({ selisih: d - f, jatuh: false, tajam: j.tajam(d, 3 + v * 0.6), sisa: j.panjang - d }); v += Math.max(-6 * 0.05, Math.min(3.4 * 0.05, ke - v)); d += v * 0.05; f += farel * 0.05; t += 0.05; if (j.panjang - d > 25) kecil = Math.min(kecil, d - f); }
-    assert.ok(t < 60, `Farel ${farel} m/detik: motornya tidak sampai`); if (farel <= 6) assert.ok(kecil > 4, `Farel ${farel} m/detik: jaraknya tinggal ${kecil.toFixed(1)} m`);
-  }
+uji('motor yang dikejar: bisa dipepet dengan mengebut, tidak bisa disalip begitu saja, dan selalu sampai', () => {
+  const { JALUR_KABUR: j, D_BELAJAR, ZONA, DEKAT_TAGIH, BATAS_LOLOS, SISA_BATUK, babakUlang, lajuKabur } = M.Kejar, lurus = { tajam: 0, sisa: 90, boleh: true };
+  assert.ok(lajuKabur({ ...lurus, selisih: 5, boleh: false }) > 8, 'belum waktunya ditagih'); assert.ok(lajuKabur({ ...lurus, selisih: 5 }) < 9); assert.ok(lajuKabur({ ...lurus, selisih: 40 }) < 6); assert.ok(lajuKabur({ ...lurus, selisih: 8, jatuh: true }) < 5); assert.ok(lajuKabur({ ...lurus, selisih: 8, tajam: 0.4 }) < 5);
+  assert.ok(D_BELAJAR < ZONA[0] && ZONA[0] < ZONA[1] - 60 && ZONA[1] < ZONA[2] - 60 && ZONA[2] < j.panjang - SISA_BATUK); assert.deepEqual([ZONA[0], ZONA[1] + 5, ZONA[2] - 1].map(babakUlang), [ZONA[0], ZONA[1], ZONA[1]]);
+  /** Mengejar dengan laju `biasa`, mengebut `ngebut` detik dari tiap 12 detik. */
+  const kejar = (biasa, ngebut) => { let d = ZONA[0], f = d - 10, t = 0, v = 3, n = 0, gas = 0, jauh = 0; while (d < j.panjang - 0.3 && t < 400) { const l = d - f, batuk = j.panjang - d < SISA_BATUK; if (n < 3 && d >= ZONA[n] && l < DEKAT_TAGIH && !gas) { n++; gas = 3.4; } const ke = lajuKabur({ selisih: l, boleh: n < 3 && d >= ZONA[n], gas: gas > 0, batuk, tajam: j.tajam(d, 3 + v * 0.6), sisa: j.panjang - d }); v += Math.max(-6 * 0.05, Math.min(3.4 * 0.05, ke - v)); d += v * 0.05; f = Math.min(d - 1.2, f + (t % 12 < ngebut ? 9 : biasa) * 0.05); gas = Math.max(0, gas - 0.05); jauh = Math.max(jauh, l); t += 0.05; } return { n, t, jauh }; };
+  const cepat = kejar(6.7, 8), santai = kejar(6.7, 0), diam = kejar(0, 0); if (process.env.RINCI) console.log(cepat, santai, diam);
+  assert.equal(cepat.n, 3, 'yang mengebut harus bisa menagih tiga kali'); assert.ok(santai.jauh < BATAS_LOLOS, `mengayuh biasa tidak boleh kehilangan: ${santai.jauh.toFixed(0)} m`); assert.ok(diam.jauh > BATAS_LOLOS, 'yang diam harus kehilangan'); assert.ok(diam.t < 400, 'motornya tidak sampai');
+});
+uji('rintangan kejaran tidak di selokan, tidak menembus bangunan, dan tidak menghalangi motornya', () => {
+  for (const q of [...M.Kejar.RINTANGAN, ...M.Kejar.AYAM_LEWAT.flatMap((a) => [a.dari, a.ke])]) { assert.ok(!M.diSelokan(q.x, q.z)); assert.ok(!M.tertutup(q.x, q.z, 0.15)); } for (const q of M.Kejar.RINTANGAN) assert.ok(M.Kejar.JALUR_KABUR.dekat(q).jarak > 0.95, `${q.apa} di jalur motornya`);
+});
+uji('Mas Yanto mengambil motornya di pos ronda dan memundurkannya persis ke tempat mangkal', () => {
+  const p = M.MISI.utangYanto.langkah.pangkalan.pandu, [a, b, c] = p.singgah, di = (q) => ({ x: q.di.x - Math.cos(q.yaw) * 0.6, z: q.di.z + Math.sin(q.yaw) * 0.6 }), jauh = (q, r) => Math.hypot(q.x - r.x, q.z - r.z); assert.ok(jauh(di(a), M.Kejar.MOGOK) < 0.01); assert.ok(jauh(di(c), M.LETAK.mangkal) < 0.01); assert.ok(c.mundur && Math.abs(b.yaw - c.yaw) < 0.01); for (const q of [a, b, c]) { assert.ok(!M.tertutup(q.di.x, q.di.z, 0.2)); assert.ok(!M.tertutup(di(q).x, di(q).z, 0.2)); }
 });
 uji('tempat mengintip di jemuran bisa didatangi, berjauhan, dan bersinnya makin keras', () => {
   const { INTIP, intipan, bersin, JAUH_INTIP, SPREI } = M.Kejar, n = Object.keys(INTIP); for (const k of n) { const q = INTIP[k]; assert.ok(M.tepiJalan(q.x, q.z) > 0.8, `${k} di jalan`); assert.ok(!M.diSelokan(q.x, q.z), k); assert.equal(intipan(q, new Set()), k); assert.equal(intipan(q, new Set([k])), null); }
   for (const a of n) for (const b of n) if (a < b) assert.ok(Math.hypot(INTIP[a].x - INTIP[b].x, INTIP[a].z - INTIP[b].z) > JAUH_INTIP * 1.8, `${a} dan ${b} terlalu dekat`);
   assert.ok(bersin(41).keras > bersin(10).keras && bersin(41).jeda < bersin(10).jeda); const Y = M.LETAK.yantoJemuran; assert.ok(!M.tertutup(Y.x, Y.z, 0.2)); assert.ok(Math.hypot(Y.x - SPREI.x, Y.z - SPREI.z) < 1, 'ia harus tepat di balik spreinya');
 });
-uji('di adegan Mas Yanto tidak ada yang berdiri di titik yang sama, juga saat Farel mencegat', () => {
-  const jauh = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); for (const cegat of [false, true]) { M.Kejar.kejaran.dicegat = cegat;
-    for (const nama of ['punyaSepeda', 'lagiTidur', 'cumaJemuran', 'empatRibu', 'setorYanto', 'setorYantoMalu']) { const l = M.LAKON[nama], q = [l.farel.di, ...Object.values(l.pemeran)]; for (const a of q) for (const b of q) if (a !== b) assert.ok(jauh(a, b) >= 0.6, `${nama}: ${jauh(a, b).toFixed(2)} m`); } } M.Kejar.kejaran.dicegat = false;
+uji('di adegan Mas Yanto tidak ada yang berdiri di titik yang sama, dari mana pun Farel mendekat', () => {
+  const jauh = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); { const O = M.Kejar.MOGOK; for (let a = 0; a < 6.28; a += 0.5) { M.Kejar.kejaran.farel = { x: O.x + Math.sin(a) * 3, z: O.z + Math.cos(a) * 3 }; M.Kejar.kejaran.sepeda = { x: O.x + Math.sin(a) * 3.6, z: O.z + Math.cos(a) * 3.6, yaw: O.yaw }; const l = { ...M.LAKON.lagiTidur }; assert.ok(l.babak.every((b) => b.kamera)); for (const q of l.babak.flatMap((b) => b.isyarat ?? [])) if (q.siapa === 'Farel' && q.ke) assert.ok(jauh(q.ke, O) > 0.9, 'Farel menembus motornya'); } M.Kejar.kejaran.farel = M.Kejar.kejaran.sepeda = null;
+    for (const nama of ['lagiTidur', 'cumaJemuran', 'empatRibu', 'setorYanto', 'setorYantoMalu']) { const l = M.LAKON[nama], q = [l.farel.di, ...Object.values(l.pemeran)]; for (const a of q) for (const b of q) if (a !== b) assert.ok(jauh(a, b) >= 0.6, `${nama}: ${jauh(a, b).toFixed(2)} m`); } }
   assert.ok(jauh(M.LAKON.lagiTidur.farel.di, M.PLACES.pakRt) > 1); for (const k of ['kejar', 'lagiTidur', 'jemuran', 'ketahuan']) assert.equal(M.MISI.utangYanto.langkah[k].letak['Pak RT'], null, `Pak RT masih di pos pada langkah ${k}`);
   assert.ok(M.LAKON.lagiTidur.babak.some((b) => b.acara?.some(([, n]) => n === 'yantoHilang')));
 });

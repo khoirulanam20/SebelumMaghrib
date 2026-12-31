@@ -1,5 +1,4 @@
 import { DESA, JALUR, MELATI, PLACES, TEMPAT, diTapak, padaJalan, type P2 } from '../world/layout';
-import { dekatDi } from '../world/jalur';
 
 // Aturan kejar-kejaran dengan motor Mas Yanto: jalurnya, lajunya, dan tempat sembunyinya. Tanpa Three.js, supaya bisa diuji.
 export interface Titik extends P2 { yaw: number }
@@ -26,47 +25,64 @@ function rata(q: P2[]): P2[] {
 }
 const deret = (dari: number, sampai: number, tiap: number) => Array.from({ length: Math.floor((sampai - dari) / tiap) + 1 }, (_, i) => dari + i * tiap);
 
+/** Rumput antara ujung jalan lapangan dan Dusun Kidul, dan meter ke berapa di jalan dusun ia masuk. */
+const RUMPUT: P2[] = [{ x: -13.5, z: 33 }, { x: -11.5, z: 40 }, { x: -11.5, z: 58 }, { x: -13.5, z: 68 }, { x: -18, z: 74 }], KIDUL_MASUK = 106;
 export const TEMBUS = JALUR.find((j) => j.nama === 'tembus')!;
 /** Selokan ada di sisi kanan gang, dan orang berjalan di sisi kiri: motornya di antaranya. */
 const SISI_GANG = 0.6, LAJUR = -1.4, S_MOGOK = 104.5;
 /** Tempat motornya mogok: bahu jalan di depan pos ronda. */
 export const MOGOK: Titik = (() => { const q = padaJalan(DESA, S_MOGOK, 2.9); return { x: q.x, z: q.z, yaw: Math.atan2(q.ax, q.az) }; })();
-/** Dari timur Gang Melati, memutar lewat jalan desa, sampai pos ronda. */
+const jalan = (n: string) => JALUR.find((j) => j.nama === n)!, KIDUL = jalan('kidul'), LAPANGAN = jalan('lapangan');
+/** Dari timur Gang Melati ke jalan desa, masuk jalan lapangan, lewat rumput di timur lapangan, memutari Dusun Kidul, lalu balik ke jalan desa sampai pos ronda. */
 export const JALUR_KABUR = new Lintasan([
-  ...deret(30, 154, 2).map((s) => padaJalan(MELATI, s, SISI_GANG * (1 - halus((s - 146) / 6) * 1.6))),
-  ...deret(63.5, 95, 1.5).map((s) => padaJalan(DESA, s, LAJUR)),
+  ...deret(6, 154, 2).map((s) => padaJalan(MELATI, s, SISI_GANG * (1 - halus((s - 146) / 6) * 1.6))),
+  ...deret(63.5, 106.5, 1.5).map((s) => padaJalan(DESA, s, LAJUR)),
+  ...deret(3, LAPANGAN.panjang - 1, 2).map((s) => padaJalan(LAPANGAN, s, 0)),
+  ...RUMPUT,
+  ...deret(5, KIDUL_MASUK, 2).reverse().map((s) => padaJalan(KIDUL, s, 0)),
+  ...deret(71, 95, 1.5).map((s) => padaJalan(DESA, s, LAJUR)),
   ...deret(96, S_MOGOK - 0.8, 0.8).map((s) => padaJalan(DESA, s, LAJUR + (2.9 - LAJUR) * halus((s - 95) / 8))), MOGOK,
 ], 9);
 /** Mulai dari meter ini ia sudah di jalan desa. */
 export const D_DESA = JALUR_KABUR.dekat(padaJalan(DESA, 68, LAJUR)).s;
 /** Meter ke berapa motornya melewati tempat Farel belajar. */
 export const D_BELAJAR = JALUR_KABUR.dekat(PLACES.belajar).s;
-/** Sepeda Farel di tepi gang saat Mas Yanto lewat, dan tempat Farel berdiri di sampingnya. */
-export const SIAP: Titik = { x: PLACES.belajar.x, z: PLACES.belajar.z + 1.05, yaw: -Math.PI / 2 }, DI_SAMPING: P2 = { x: SIAP.x + 0.05, z: SIAP.z - 0.5 };
-/** Sisa jalan Farel sampai pos ronda: lewat jalan panjang, atau lewat gang tembus kalau ia sudah di sana. */
-export function sisaFarel(q: P2) {
-  const j = JALUR_KABUR, a = j.dekat(q), t = dekatDi(TEMBUS, q.x, q.z); if (a.jarak < 3 || t.jarak > 6) return j.panjang - a.s + Math.max(0, a.jarak - 3);
-  const keluar = padaJalan(TEMBUS, TEMBUS.panjang); return TEMBUS.panjang - t.s + t.jarak + j.panjang - j.dekat(keluar).s;
+/** Sejauh apa Farel di belakang motor yang sudah di meter `d` (m, lewat jalan). Negatif = Farel di depan. Yang memotong lewat jalan lain dihitung lurus. */
+export function selisihKabur(q: P2, d: number) {
+  let a = Infinity; JALUR_KABUR.p.forEach((p, i) => { const k = d - i * LANGKAH; if (Math.abs(k) < Math.abs(a) && Math.hypot(p.x - q.x, p.z - q.z) < 7) a = k; });
+  if (a !== Infinity) return a; const m = JALUR_KABUR.di(d); return Math.hypot(m.x - q.x, m.z - q.z) * 1.25;
 }
 /** Panjang jalan pintasnya, dari mulut gang tembus sampai pos ronda. Yang kedua lewat jalan motornya. */
 export const PINTAS = (() => { const m = padaJalan(TEMBUS, 0), k = padaJalan(TEMBUS, TEMBUS.panjang); return [TEMBUS.panjang + JALUR_KABUR.panjang - JALUR_KABUR.dekat(k).s, JALUR_KABUR.panjang - JALUR_KABUR.dekat(m).s]; })();
 
-/** Selisih yang dijaga (m), dan selisih yang membuat Mas Yanto melambat sambil mengejek. */
-export const SELISIH = 11, TERTINGGAL = 35;
-const PELAN = 3.4, KENCANG = 10.5;
-/** Laju motor yang dituju (m/detik). `selisih` = seberapa jauh Farel di belakang (m, lewat jalan); `jatuh` = Farel sedang jatuh. Tidak pernah nol, jadi motornya selalu sampai. */
-export function lajuKabur(q: { selisih: number; jatuh: boolean; tajam: number; sisa: number }) {
-  const v = q.jatuh ? 2.6 : q.selisih > TERTINGGAL ? PELAN : batas(6.9 + (SELISIH - q.selisih) * 0.6, PELAN, KENCANG);
-  return Math.max(0.5, Math.min(v, Math.sqrt(4.6 / Math.max(q.tajam, 0.03)), Math.sqrt(2 * 1.8 * Math.max(0, q.sisa)) + 0.5));
+/** Jarak Farel di belakang motornya saat sebuah babak diulang (m). */
+export const SELISIH = 10;
+/** Mulai dari meter ini tagihan pertama, kedua, dan ketiga bisa dilakukan. */
+export const ZONA = [D_BELAJAR + 24, JALUR_KABUR.dekat(padaJalan(LAPANGAN, 14)).s, JALUR_KABUR.dekat(padaJalan(KIDUL, 9)).s];
+/** Sedekat ini (m) Farel bisa menagih. Lebih jauh dari `BATAS_LOLOS` selama `LAMA_LOLOS` detik berarti Mas Yanto lolos. */
+export const DEKAT_TAGIH = 4.2, BATAS_LOLOS = 45, LAMA_LOLOS = 8;
+/** Kejaran yang lolos di meter `d` diulang dari sini, yaitu awal babaknya. */
+export const babakUlang = (d: number) => [...ZONA].reverse().find((z) => z <= d + 0.01) ?? ZONA[0];
+/** Sisa jalan (m) saat bensinnya habis dan motornya mulai batuk. */
+export const SISA_BATUK = 26;
+export interface Perintah { /** Farel sedang jatuh atau belum naik lagi. */ jatuh?: boolean; /** Sudah boleh ditagih lagi. */ boleh?: boolean; /** Baru ditagih: tancap gas. */ gas?: boolean; batuk?: boolean; /** Pengali laju sesudah berkali-kali lolos. */ lambat?: number; /** Laju tetap (m/detik), dipakai sebelum ia kabur. */ laju?: number }
+/** Laju motor yang dituju (m/detik). Farel mengayuh 6,7 dan mengebut 9: mengayuh biasa cukup supaya tidak kehilangan, mengebut perlu untuk memepet. Tidak pernah nol, jadi motornya selalu sampai. */
+export function lajuKabur(q: Perintah & { selisih: number; tajam: number; sisa: number }) {
+  const { selisih: l } = q, v = q.laju ?? (q.batuk ? 5 : q.jatuh ? 4.4 : q.gas ? 10 : l > 34 ? 5 : l > 24 ? 5.8 : l > 0 && l < 11 && !q.boleh ? 8.9 : 7.2) * (q.lambat ?? 1);
+  return Math.max(0.5, Math.min(v, Math.sqrt(5.4 / Math.max(q.tajam, 0.03)), Math.sqrt(2 * 1.8 * Math.max(0, q.sisa)) + 0.5));
 }
-/** Farel dihitung sampai di pos ronda, dan paling lama Mas Yanto menunggunya di sana (detik). */
-export const SAMPAI = 15, TUNGGU = 40;
 /** Menggeser motor ke samping kalau Farel ada di depannya: ke kiri dan ke kanan (m), di gang lalu di jalan desa. */
-export const MENYISIH = { gang: [-1.3, 0.5], desa: [-0.7, 2.2] } as const;
+export const MENYISIH = { gang: [-1.3, 0.5], desa: [-0.7, 2.2], dusun: [-0.75, 0.75] } as const;
+export const sisiMenyisih = (d: number) => MENYISIH[d < D_DESA ? 'gang' : Math.abs(JALUR_KABUR.di(d).z) < 6 ? 'desa' : 'dusun'];
 /** Farel tetap berdiri di depan motornya selama ini: ia didesak minggir (detik). */
 export const SABAR = 3.5;
-/** Farel lebih dulu di pos ronda dan mencegat. Adegan `lagiTidur` memakai pembuka yang lain. */
-export const kejaran = { dicegat: false };
+/** Tempat Farel turun dan mendekati motor yang mogok. Adegan `lagiTidur` dimulai dari situ. */
+export const kejaran: { farel: P2 | null; sepeda: Titik | null } = { farel: null, sepeda: null };
+const diJalur = (d: number, kiri: number): Titik => { const q = JALUR_KABUR.di(d); return { x: q.x + Math.cos(q.yaw) * kiri, z: q.z - Math.sin(q.yaw) * kiri, yaw: q.yaw }; };
+/** Benda di pinggir jalur kejaran, dan ayam yang menyeberang sesudah dikagetkan motornya. */
+export const RINTANGAN: (Titik & { apa: 'ember' | 'bangku' })[] = ([['ember', 27, 1.85], ['bangku', 41, 1.8], ['ember', 62, 1.9], ['ember', 63.2, 1.7]] as const).map(([apa, m, kiri]) => ({ apa, ...diJalur(D_BELAJAR + m, kiri) }))
+  .concat(([['bangku', 24, 1.15], ['ember', 47, -1.1], ['bangku', 70, 1.15], ['ember', 88, 1.1]] as const).map(([apa, m, kiri]) => ({ apa, ...diJalur(JALUR_KABUR.dekat(RUMPUT[4]).s + m, kiri) })));
+export const AYAM_LEWAT: { dari: P2; ke: P2 }[] = [[D_BELAJAR + 50, 1.5, -0.9], [D_BELAJAR + 51.4, 1.4, -0.8], [JALUR_KABUR.dekat(RUMPUT[4]).s + 34, 1.4, -1.4], [JALUR_KABUR.dekat(RUMPUT[4]).s + 35.2, 1.3, -1.3], [JALUR_KABUR.dekat(RUMPUT[4]).s + 58, -1.4, 1.4]].map(([m, a, b]) => ({ dari: diJalur(m, a), ke: diJalur(m + 0.6, b) }));
 
 /** Tinggi lantai pos ronda, dan kepala Mas Yanto saat berbaring di sana. */
 export const LANTAI = 0.68, KEPALA_TIDUR = { ...diTapak(TEMPAT.pos, 0.62, 0.4), y: LANTAI + 0.14 };

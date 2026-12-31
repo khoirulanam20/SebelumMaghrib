@@ -130,6 +130,9 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_06_24` | [hesitant] Pak RT... lagi pergi, Mbah. | Melapor, menerima suap |
 | `farel_06_25` | [quietly] Lunas, Mbah. Sepuluh ribu. | Melapor, membongkar Pak RT |
 | `farel_06_26` | [happy] Selamat Natal, Bu! | Mampir ke rumah keluarga Yohanes |
+| `farel_06_27` | [shouting] Mas Yanto! Utang di warung Mbah, empat ribu! | Mas Yanto lewat saat Farel naik sepeda |
+| `farel_06_28` | [shouting, out of breath] Cuma empat ribu, Mas! | Menagih kedua kali sambil mengejar |
+| `farel_06_29` | [shouting] Kata Mbah, hari ini! | Menagih ketiga kali sambil mengejar |
 
 ### Misi 7: Rahasia Rangga
 
@@ -495,6 +498,7 @@ Indonesian boy, about 12 years old, confident and slightly husky voice, charisma
 | `rangga_um_10` | [relaxed] Tamu boleh duduk. Asal jangan bengong. | Di markas, sesudah Farel menolak |
 | `rangga_um_11` | [laughs] Sandalmu masih utuh, nggak? | Menyapa, sebelum ke markas |
 | `rangga_um_12` | [excited] Nah, ini dia anak markas! | Menyapa anak markas |
+| `rangga_um_13` | [cheerful] Aku ke markas dulu, ya! | Pergi dari lapangan ke markas |
 
 ---
 
@@ -943,6 +947,9 @@ Indonesian man, about 28 years old, cheerful and laid-back voice, playful, fast 
 | `mas_yanto_06_08` | [dismayed] Yah... bensinnya habis. | Motornya mogok |
 | `mas_yanto_06_09` | [sighs] Uangnya di kaleng, di bawah bangku pangkalan. Ayo, ke sana. | Keluar dari jemuran |
 | `mas_yanto_06_10` | [sheepish] Aku tuh mau bayar dari kemarin. Cuma kakiku jalan sendiri. | Berjalan ke pangkalan |
+| `mas_yanto_06_11` | [nervous, hurried] Waduh! Kapan-kapan, ya! | Ditagih, lalu tancap gas |
+| `mas_yanto_06_12` | [shouting, playful] Besok! Sumpah, besok! | Ditagih kedua kali |
+| `mas_yanto_06_13` | [panicked] Lho, lho... kok motornya batuk-batuk? | Ditagih ketiga kali, motornya hampir mogok |
 
 ### Misi 11: Keliling Sekali Lagi
 

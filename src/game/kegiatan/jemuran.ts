@@ -18,7 +18,7 @@ export const jemuran: Buat = (d, usai) => {
     p.vel.x += Math.sin(arah - 0.7) * 3.2; p.vel.z += Math.cos(arah - 0.7) * 3.2; hud.toast('Ternyata cuma ayam!', 2.4); // kaget, mundur selangkah
   };
   return {
-    bebas: true,
+    bebas: true, titik: null, // dicari sendiri lewat kaki, kain, dan bersinnya
     tombol: { get label() { return !p.riding && dilihat ? 'Intip' : p.riding ? (p.speed < 1.2 ? `Turun dari ${p.bike.jenis}` : null) : null; }, use() { if (p.riding) return p.naikTurun(); if (!dilihat || habis) return; if (dilihat !== 'sprei') return lepas(dilihat); habis = true; usai(); } },
     update(dt) {
       if (habis) return; t += dt; dilihat = d.pelarian.aktif ? null : intipan(p.pos, sudah); /* selama ia masih berlari ke sana, belum ada yang bisa diintip */

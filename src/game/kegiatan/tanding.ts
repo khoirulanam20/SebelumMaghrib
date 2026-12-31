@@ -183,7 +183,7 @@ export function bertanding(d: Dunia, usai: (hasil?: string) => void, r?: Tim<Pem
   };
   const mulaiBubar = () => { ganti('bubar'); if (kaki) lepas(); ball.teman = () => []; if (r) return bubarBebas(); if (skor.kita >= 2) kata(NGALAH); kata(BESOK); for (const a of anak) a.m.main(null); };
   if (Math.max(Math.abs(ball.pos.x - FIELD.x) - FIELD.hw, Math.abs(ball.pos.z - CZ) - FIELD.hd) > 6 || (ball.diluar > 0 && jarak(ball.pos, p.pos) > 30)) ball.taruh(TENGAH.x, TENGAH.z);
-  if (skor.kita >= 2 || d.s.hour >= BUBAR_BOLA) mulaiBubar(); else { kata(DUA); if (r) hud.toast('2 lawan 2. Dua gol duluan menang!', 3.2); pandang = { ke: { x: GX, z: CZ }, t: 0, yaw: input.yaw }; }
+  if (skor.kita >= 2 || d.s.hour >= BUBAR_BOLA) mulaiBubar(); else { kata(DUA); if (r) hud.toast('2 lawan 2. Dua gol duluan menang! Mau berhenti? Keluar lapangan saja', 4.5); pandang = { ke: { x: GX, z: CZ }, t: 0, yaw: input.yaw }; }
 
   return {
     bebas: true,

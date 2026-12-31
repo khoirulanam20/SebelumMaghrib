@@ -63,7 +63,7 @@ export const LETAK = {
   yantoPos: { ...diTapak(TEMPAT.pos, -1.9, 2.75), yaw: TEMPAT.pos.rot }, yantoJemuran: hadap(diTapak(HOUSES[16], -4.45, -1), diTapak(HOUSES[16], -6.4, -1)),
   /** Yang hadir di pangkalan saat Mas Yanto ditagih. */
   pangkalan: { 'Mas Yanto': hadap({ x: -7.2, z: 6 }, { x: -9.2, z: 4.8 }), Rangga: hadap({ x: -9.6, z: 6.4 }, { x: -7.2, z: 6 }), Dafa: hadap({ x: -10.5, z: 5.9 }, { x: -7.2, z: 6 }) },
-  bapakPangkalan: [{ ...hadap({ x: -4.3, z: 8.24 }, { x: -5.1, z: 6 }), duduk: 0.46 }, { ...hadap({ x: -5.35, z: 8.24 }, { x: -5.1, z: 6 }), duduk: 0.46 }],
+  bapakPangkalan: [{ ...hadap({ x: -4.3, z: 8.18 }, { x: -5.1, z: 6 }), duduk: 0.46 }, { ...hadap({ x: -5.35, z: 8.18 }, { x: -5.1, z: 6 }), duduk: 0.46 }],
   /** Rangga menunggu di tiang warung, lalu menonton dari pagar balai bersama Dafa. */
   tiangWarung: hadap(diTapak(TEMPAT.warung, 2.9, 3.9), PLACES.warung),
   pagarBalai: { Rangga: hadap(diTapak(PUSAT.balai, -4.6, 7), PLACES.balai), Dafa: hadap(diTapak(PUSAT.balai, -5.7, 6.6), PLACES.balai) },

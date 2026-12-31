@@ -34,6 +34,8 @@ export interface Dunia {
   temanMancing: { tengok: boolean };
   /** Mas Yanto yang kabur naik motor. */ pelarian: Pelarian; /** Gudang Mbah dan sepeda Bapak. */ gudang: IsiGudang;
   titip(t: Titipan): void;
+  /** Titik ini mungkin sedang tampak di layar. */
+  terlihat(q: P2): boolean;
   /** Putar satu cutscene di tengah kegiatan. `opsi` = [nama, tulisan] untuk pilihannya. */
   lakon(l: Lakon, usai: (jawab?: string) => void, opsi?: [string, string][]): void;
   /** Warga yang sedang melihat Farel. */
@@ -59,6 +61,10 @@ export interface Kegiatan {
   readonly sepi?: boolean;
   /** Pemain sedang naik kendaraan di jalan raya ke arah ini (1 = timur): lajurnya dikosongkan, dan yang berlawanan mengerem kalau dipotong. */
   readonly arah?: 1 | -1;
+  /** Titik kuning selama kegiatan ini: ikut titik ini, atau null = disembunyikan. Tidak diisi = tujuan misinya. */
+  readonly titik?: P2 | null;
+  /** Rasa kencang, 0 sampai 1: kameranya merendah, menjauh, dan melebar. */
+  readonly ngebut?: number;
   /** Tombol yang perlu dikenalkan sekarang, kalau pemain belum pernah memakainya. */
   readonly ajar?: Pelajaran;
   /** Tulisan tombol selama pemain bebas bergerak. Diisi (juga null) = tombolnya diurus kegiatan ini. */

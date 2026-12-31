@@ -53,6 +53,8 @@ export interface Langkah {
   tugas: (s: GameState) => string;
   /** Tempat yang ditunjuk penanda. Nama tokoh = ikuti tokohnya. */
   di: (s: GameState) => P2 | Tokoh | null;
+  /** Yang dicari harus ditemukan sendiri: titik kuningnya baru muncul di `di` kalau Farel lebih jauh dari `r` meter. */
+  samar?: { di: P2; r: number };
   /** Tokoh yang harus ada walaupun penandanya menunjuk tempat lain. */
   perlu?: Tokoh;
   /** Baru bisa dikerjakan mulai hari cerita dan jam ini. */
@@ -212,6 +214,8 @@ export function ringkas(s: GameState): { judul: string; tugas: string; di: P2 | 
   const b = s.lacak === LACAK || !id ? tugasBantuan(s) : null; if (b) return b;
   return id ? { judul: MISI[id].judul, ...tugasKini(s, id) } : { judul: 'Hari Bebas', tugas: s.hour >= 17 ? 'Udah sore. Pulang dan tidur di rumah.' : (Object.keys(MISI).some((id) => MISI[id].bab && !(id in s.tamat)) ? 'Main sepuasnya. Besok ada cerita lagi.' : 'Main sepuasnya. Cerita berikutnya menyusul.'), di: null };
 }
+/** Titik kuning untuk Farel yang berdiri di `p`: tujuannya, kecuali yang harus dicari sendiri. */
+export function titikKuning(s: GameState, p: P2): P2 | null { const di = ringkas(s).di, id = berjalan(s).find((q) => tugasKini(s, q).di === di), m = di && id ? langkah(s, id)?.samar : undefined; return m ? (Math.hypot(m.di.x - p.x, m.di.z - p.z) > m.r ? m.di : null) : di; }
 export const catatan = (s: GameState, id: string) => { const c = MISI[id].catatan; return typeof c === 'function' ? c(s) : c; };
 /** Bab dari misi utama yang sedang berjalan. */
 export const babKini = (s: GameState) => { const id = Object.keys(s.misi).find((q) => MISI[q].bab); return id ? MISI[id].bab! : null; };

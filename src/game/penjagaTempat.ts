@@ -14,7 +14,7 @@ export type Peran = 'jaga' | 'bantu' | 'lama';
 export interface DataPenjaga extends DataWarga { kunci: string; tempat: string; sesi: [number, number][] }
 type Letak = { x: number; z: number; rot: number };
 /** Dudukan bangku 47 cm dari lantai, untuk badan orang dewasa. */
-const BANGKU = 0.22;
+const BANGKU = 0.42;
 const kerja = (nama: string, d: Tempat, klip: NamaKlip[], q: Partial<Tujuan> = {}): Tujuan => ({ nama, di: d, klip, pasti: true, kerja: true, ...q });
 const duduk = (t: Letak, u: number, v: number, klip: NamaKlip[], q: Partial<Tujuan> = {}): Tujuan => kerja('duduk', { ...di(t, u, v, u, v + 3), duduk: BANGKU }, klip, { bobot: 3, ...q });
 const berdiri = (t: Letak, u: number, v: number, ku: number, kv: number, klip: NamaKlip[], q: Partial<Tujuan> = {}) => kerja('jaga', di(t, u, v, ku, kv), klip, q);

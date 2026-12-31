@@ -1530,6 +1530,12 @@ Ini, Mbah. Empat ribu.
 [quietly] Lunas, Mbah. Sepuluh ribu.
 
 [happy] Selamat Natal, Bu!
+
+[shouting] Mas Yanto! Utang di warung Mbah, empat ribu!
+
+[shouting, out of breath] Cuma empat ribu, Mas!
+
+[shouting] Kata Mbah, hari ini!
 ```
 
 ## Rizky: tambahan hari 5 dan 6

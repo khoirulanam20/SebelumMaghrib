@@ -15,9 +15,8 @@ import { LayangJatuh } from './layangJatuh';
 import type { Peristiwa } from './senang';
 import { BARANG } from './warungAturan';
 import { rupiah, type GameState } from './state';
-import { LETAK } from './tokoh';
 
-// Layang-layang di dunia: kebun bambu, teras tempat merakit, dan lapangan.
+// Layang-layang di dunia: kebun bambu, teras tempat merakit, dan tepi sawah tempat menerbangkannya.
 
 export interface TitikMain { readonly x: number; readonly z: number; r: number; label: () => string | null; use: () => void }
 export interface TuanLayang {
@@ -64,7 +63,7 @@ export class LayangDunia {
     hud.fade('Pak Supri datang bawa arit', () => { this.ditebang = i; this.d.main(tebangBambu(i, guru, (ya) => (this.ditebang = ya ? i : -1)), () => { this.lepasGuru(); this.d.periksa(); hud.toast('Bambunya diikat di tas. Raut di teras Mbah.', 4); }); }, 0.7);
   }
   // ---------- merakit ----------
-  private rakit() { const { s, hud } = this.d, k = kurangBahan(s); if (k) return hud.toast(k, 3.5); this.d.layar(() => new LayarRakit(s, (l) => { if (!l) return; this.d.senangkan('mainBareng'); this.d.periksa(); hud.toast('Layangannya masuk tas. Main di lapangan kalau ada angin.', 4); })); }
+  private rakit() { const { s, hud } = this.d, k = kurangBahan(s); if (k) return hud.toast(k, 3.5); this.d.layar(() => new LayarRakit(s, (l) => { if (!l) return; this.d.senangkan('mainBareng'); this.d.periksa(); hud.toast('Layangannya masuk tas. Main di tepi sawah dekat Dusun Kidul kalau ada angin.', 4); })); }
   // ---------- menerbangkan ----------
   private lawanKini = '';
   /** Anak yang sedang berdiri di lapangan, bebas, dan tidak sedang main bola. */
@@ -78,10 +77,10 @@ export class LayangDunia {
   }
   private terbangkan(l: Layangan, k: string | null) {
     const { s, hud, player } = this.d, n = k ? this.d.orang(k)! : null, data = k ? LAWAN[k] : null, akhir = new THREE.Vector3(); if (!s.layangan.includes(l) || !s.gelasan || (k && this.calon() !== k)) return;
-    hud.fade(data ? `${data.sebut} mengambil layangannya` : 'Ngulur benang dulu', () => this.d.main(terbang(l, n && data ? { nama: k!, o: n, data } : null, akhir), (h) => {
-      if (data && h !== 'turun') catatAdu(s, k!); this.lawanKini = data?.sebut ?? ''; this.d.senangkan(h === 'menang' ? 'menang' : h === 'kalah' ? 'kalah' : 'mainBareng'); const pulang = k === 'Kiper kecil' ? { x: LETAK.kiperKecil.x, z: LETAK.kiperKecil.z } : null;
-      if (h === 'kalah' || h === 'putus' || h === 'menang') { const milikku = h !== 'menang'; if (milikku) lepas(s, l); this.beresJatuh(); this.hari = s.day; this.punya = milikku ? null : data!.sebut; this.jatuh = new LayangJatuh(this.d.scene, milikku ? l : { ...data!.l }, player.pos, akhir, n, pulang); hud.toast(milikku ? 'Kejar layanganmu!' : 'Kejar! Siapa cepat dia dapat', 3); }
-      else if (n) Object.assign(n, { laju: 1.6, ke: pulang ?? undefined }); this.d.periksa();
+    hud.fade(data ? `${data.sebut} datang bawa layangannya` : 'Ngulur benang dulu', () => this.d.main(terbang(l, n && data ? { nama: k!, o: n, data } : null, akhir), (h) => {
+      if (data && h !== 'turun') catatAdu(s, k!); this.lawanKini = data?.sebut ?? ''; this.d.senangkan(h === 'menang' ? 'menang' : h === 'kalah' ? 'kalah' : 'mainBareng'); 
+      if (h === 'kalah' || h === 'putus' || h === 'menang') { const milikku = h !== 'menang'; if (milikku) lepas(s, l); this.beresJatuh(); this.hari = s.day; this.punya = milikku ? null : data!.sebut; this.jatuh = new LayangJatuh(this.d.scene, milikku ? l : { ...data!.l }, player.pos, akhir, n); hud.toast(milikku ? 'Kejar layanganmu!' : 'Kejar! Siapa cepat dia dapat', 3); }
+      else if (n) Object.assign(n, { laju: 1.6, ke: undefined }); this.d.periksa();
     }), 0.6);
   }
   private beresJatuh() { this.jatuh?.buang(); this.jatuh = null; }

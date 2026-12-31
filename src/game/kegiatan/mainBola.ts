@@ -57,7 +57,7 @@ function adu(d: Dunia, usai: Usai): Kegiatan {
     kali[giliran]++; if (masuk) giliran ? skor.mereka++ : skor.kita++; const senang = giliran ? masuk : !masuk; m.main(senang ? 'sorak' : null); if (senang === false) D.farel.main('sorak');
     hud.toast(`${giliran ? (masuk ? 'Kebobolan!' : ball.dikuasai ? 'Ketangkap!' : 'Nggak masuk!') : masuk ? 'GOOOL!' : 'Nggak masuk!'} ${papan()}`); ganti('hasil');
   };
-  hud.toast('Adu tendang! Tiga kali bergantian, kamu duluan', 3.4);
+  hud.toast('Adu tendang! Tiga kali bergantian. Mau berhenti? Keluar lapangan saja', 4.5);
   return {
     bebas: true,
     get bola() { return { boleh: !D.bubar && giliran === 0 && fase === 'siap', label: giliran === 0 && fase === 'siap' ? D.tulisan : null }; },
@@ -117,7 +117,7 @@ function rebutan(d: Dunia, usai: Usai, lawan: Pemain): Kegiatan {
     rebutDia = lama > 1.4 && jeda <= 0 && jarak(n, b) < 0.85 ? rebutDia + dt : Math.max(0, rebutDia - dt); if (rebutDia > (p.speed > 4.5 ? 0.22 : 0.9) / L ** 2) ambil(); // sambil lari bolanya lebih gampang direbut
   };
   if (jarak(ball.pos, AWAL) > 25 || ball.jala) ball.taruh(AWAL.x, AWAL.z); else ball.gulir(ball.pos, AWAL, jepit(jarak(ball.pos, AWAL) / 6, 0.4, 2.6));
-  hud.toast('Rebutan bola, satu gawang. Dua gol duluan menang!', 3.4);
+  hud.toast('Rebutan bola. Dua gol duluan menang! Mau berhenti? Keluar lapangan saja', 4.5);
   return {
     bebas: true,
     get bola() { return { boleh: !D.bubar && babak === 'main', label: babak === 'main' ? D.tulisan : null }; },

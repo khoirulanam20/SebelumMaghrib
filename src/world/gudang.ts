@@ -66,11 +66,11 @@ const KAIN = { w: 1.62, d: 1.5, nu: 26, nv: 20, lama: 1.1 };
 /** Debu di sepeda sesudah dilap, dan lama mengelapnya (detik). */
 const BERSIH = 0.1, LAP = 3;
 /** Urut: gembok, pintu, kain, sepeda dituntun keluar, dilap, lalu ditepuk, diserahkan ke Farel, dituntun di depan rumah, dan sampai di gang. */
-export type AcaraGudang = 'gudangKunci' | 'gudangBuka' | 'gudangKain' | 'gudangKeluar' | 'gudangLap' | 'gudangTepuk' | 'gudangSerah' | 'gudangTuntun' | 'gudangTiba';
+export type AcaraGudang = 'gudangKunci' | 'gudangBuka' | 'gudangKain' | 'gudangKeluar' | 'gudangLap' | 'gudangTepuk' | 'gudangSerah' | 'gudangTuntun' | 'gudangStandar' | 'gudangTiba';
 /** Yang berubah menurut cerita: pintu, isi gudang, kain penutup, dan sepeda Bapak sebelum jadi milik Farel. `update` dipanggil tiap frame. */
 export class IsiGudang {
   private g = new THREE.Group(); private pintu = new THREE.Group(); private gembok: THREE.Mesh; private dalam = new THREE.Group(); private kain: THREE.Mesh | null = null; private debu: Debu; private sinar: THREE.Mesh;
-  private buka = 0; private bukaKe = 0; private seret = 0; private tarik = -1; private langkah = ''; private putaran = 0; private tuntun = false; /** Detik sejak sepedanya mulai dituntun keluar dan mulai dilap; -1 = tidak. */ private keluar = -1; private lap = -1; private mbah: Orang | null = null; private bahan: THREE.MeshToonMaterial[] = [];
+  private buka = 0; private bukaKe = 0; private seret = 0; private tarik = -1; private langkah = ''; private putaran = 0; private tuntun = false; /** 1 = standarnya sedang diturunkan. */ private standar = 0; /** Detik sejak sepedanya mulai dituntun keluar dan mulai dilap; -1 = tidak. */ private keluar = -1; private lap = -1; private mbah: Orang | null = null; private bahan: THREE.MeshToonMaterial[] = [];
   /** Dirakit saat pertama kali pintunya dibuka. */ private _sepeda: Sepeda | null = null;
   constructor(readonly scene: THREE.Scene, private farel: Player) {
     this.g.position.set(G.x, 0, G.z); this.g.rotation.y = G.rot; scene.add(this.g); const mat = soft({ vertexColors: true }), r = new Rakit(), q = new Rakit();
@@ -116,7 +116,8 @@ export class IsiGudang {
     if (n === 'gudangLap') { this.sampaiLuar(); if (langsung) this.berdebu(BERSIH); else this.lap = 0; }
     if (n === 'gudangTepuk' && !langsung) { this.angkat(0); mainkan('tendang', { vol: 0.25, laju: 1.5 }); }
     // mulai di sini sepedanya milik Farel. Ia berdiri di sisi kanannya, jadi letaknya tidak berubah
-    if (n === 'gudangSerah') { this.taruhSepeda(null); this.tuntun = !langsung; }
+    if (n === 'gudangStandar') this.standar = 1; if (n === 'gudangSerah' || n === 'gudangTuntun') this.standar = 0;
+    if (n === 'gudangSerah') { this.taruhSepeda(null); if (!langsung) p.parkBike(SEPEDA_LUAR.x, SEPEDA_LUAR.z, YAW); this.tuntun = !langsung; }
     if (n === 'gudangTuntun') { this.taruhSepeda(null); this.tuntun = !langsung; if (!langsung) pindah(TUNTUN.dari, TUNTUN.lewat[0]); }
     if (n === 'gudangTiba') { const di = p.milik.root.position; if (this.tuntun) p.parkBike(di.x, di.z, p.yaw); else p.parkBike(TUNTUN.parkir.x, TUNTUN.parkir.z, -Math.PI / 2); this.tuntun = false; }
   }
@@ -146,6 +147,6 @@ export class IsiGudang {
     if (this.lap >= 0) { const lalu = this.lap; this.lap = Math.min(LAP, this.lap + dt); this.berdebu(1 - (1 - BERSIH) * (this.lap / LAP)); if (Math.floor(lalu / 0.6) !== Math.floor(this.lap / 0.6)) { this.kepul(this.sepeda.root.localToWorld(new THREE.Vector3(-0.05, 0.6, -0.3 + this.lap * 0.18)), 16); mainkan('langkah_rumput_jalan', { vol: 0.35, laju: 1.3 }); } if (this.lap >= LAP) this.lap = -1; }
     if (this.putaran && this._sepeda) { this._sepeda.bengkel(0, 0, this.putaran * dt); this.putaran *= Math.exp(-dt * 0.35); if (this.putaran < 0.2) this.putaran = 0; }
     if (this.naik !== this.naikKe && this._sepeda) { const q = dt * 3; this.naik += Math.max(-q, Math.min(q, this.naikKe - this.naik)); const a = 0.075 * halus(this.naik), r = this._sepeda.root; r.rotation.x = a; r.position.y = walkHeight(r.position.x, r.position.z) + 0.46 * Math.sin(a); }
-    const p = this.farel; if (this.tuntun) { const c = Math.cos(p.yaw), n = Math.sin(p.yaw), x = p.pos.x + c * 0.33 + n * 0.02, z = p.pos.z - n * 0.33 + c * 0.02; p.parkBike(x, z, p.yaw); p.milik.root.rotation.z = 0; }
+    const p = this.farel; if (this.tuntun) { const c = Math.cos(p.yaw), n = Math.sin(p.yaw), x = p.pos.x + c * 0.33 + n * 0.02, z = p.pos.z - n * 0.33 + c * 0.02, r = p.milik.root, d = Math.hypot(x - r.position.x, z - r.position.z); p.tuntunBike(dt, x, z, p.yaw, d < 1 ? d : 0, this.standar); }
   }
 }
