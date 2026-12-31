@@ -107,6 +107,7 @@ export class Chickens {
   /** Ayam yang bisa disambar dari tempat Farel berdiri, atau -1. */
   calon(p: P2) { let n = -1, d = JANGKAU_AYAM; this.list.forEach((c, i) => { const l = Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z); if (c.k !== 'digendong' && c.kabur <= 0 && l < d) { d = l; n = i; } }); return n; }
   di(i: number) { return this.list[i].g.position; }
+  digendong(i: number) { return this.list[i].k === 'digendong'; }
   jago(i: number) { return this.list[i].jago; }
   kena(i: number, p: P2) { const c = this.list[i]; return kenaTangkap({ jarak: Math.hypot(c.g.position.x - p.x, c.g.position.z - p.z), menunduk: this.menunduk(c), lapar: this.lapar(c) }); }
   kagetkan(i: number) { const c = this.list[i]; c.w = 0.5; c.kabur = LAMA_KABUR; hewan('ayam_ribut', c.g.position, 0.9, 3, c.jago ? 0.85 : 1.05); }

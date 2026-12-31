@@ -328,9 +328,9 @@ export class Mainan {
     };
     const awal = () => (1 - Math.cos(fase)) / 2; // fase 0 = tuas di bawah
     this.mulai({
-      aman: henti, label: () => (tahap !== 'pompa' ? null : irama ? (q.tuang > 0 ? 'Ganti ember' : diAtas() ? 'Tekan sekarang!' : 'Tunggu tuasnya naik') : 'Berhenti memompa'), tekan: () => { if (irama) mau = true; else if (tahap === 'pompa') tahap = 'lepas'; }, lepas: () => { q.dipakai = false; irama?.usai(penuh()); },
+      aman: henti, label: () => (tahap !== 'pompa' ? null : irama ? (q.tuang > 0 ? 'Menuang ke bak' : diAtas() ? 'Tekan sekarang!' : 'Tunggu tuasnya naik') : 'Berhenti memompa'), tekan: () => { if (irama) mau = true; else if (tahap === 'pompa') tahap = 'lepas'; }, lepas: () => { q.dipakai = false; irama?.usai(penuh()); },
       gerak: (dt, i) => {
-        if (tahap === 'dekat') { const s = tuju(dt); if (s === null || this.gerakBaru(i)) return this.selesai(); if (s) { tahap = 'pompa'; this.p.char.sambungkan = true; if (!irama) this.sekali('pompa', `Tahan ${tulisanTombol('maju')} untuk memompa`); } return; }
+        if (tahap === 'dekat') { const s = tuju(dt); if (s === null || this.gerakBaru(i)) return this.selesai(); if (s) { tahap = 'pompa'; this.p.char.sambungkan = true; if (irama && q.isi >= 1) q.tuang = 1; if (irama) this.sekali('iramaMulai', 'Tekan tombolnya tiap tuasnya sampai di atas'); else this.sekali('pompa', `Tahan ${tulisanTombol('maju')} untuk memompa`); } return; }
         u = jepit(u + (tahap === 'pompa' ? dt : -dt) / 0.35, 0, 1);
         if (irama && tahap === 'pompa' && u >= 1) berirama(dt, i);
         else if (tahap === 'pompa' && u >= 1) {
