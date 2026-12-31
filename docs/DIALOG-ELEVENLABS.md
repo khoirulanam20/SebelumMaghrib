@@ -1947,3 +1947,47 @@ Direkam satu per satu, kodenya di DIALOG-DAFTAR.md.
 
 [excited] Putus! Siapa cepat dia dapat!
 ```
+
+## Farel: mancing pertama hari 3
+
+```text
+[matter-of-fact] Ada. Tapi airnya item, nggak ada ikannya.
+
+[flatly] Di kolam. Bayar.
+
+[shouting, straining] Berat banget! Ini ikan apa kebo?
+
+[curious] Dia siapa?
+```
+
+## Rizky: mancing pertama hari 3
+
+```text
+[gentle, explaining] Cacingnya dililit di kail. Pelan-pelan, nanti jarimu kecantol.
+
+[whispers] Tuh, goyang. Diam dulu. Dia baru nyium.
+
+[shouting, excited] Sekarang, Rel! Tarik!
+
+[calm, coaching] Kalau dia narik, kendorin. Kalau dia capek, gulung lagi.
+
+[playful] Sekarang sendiri, ya. Aku diam aja.
+
+[curious] Eh, di kota ada kali juga?
+
+[curious] Terus mancingnya di mana?
+
+[baffled, chuckles] Mancing kok bayar?
+
+[excited] Lomba, yuk! Siapa duluan dapat, dia menang.
+
+[whispers, uneasy] Rel... kok tiba-tiba sepi, ya?
+
+[laughing hard] Baru kali ini aku lihat orang dipancing ikan!
+
+[excited, then disappointed] Eh, aku dapat! Aku menang! Yah, kecil banget.
+
+[quietly, thoughtful] Yang tadi itu... jangan-jangan dia.
+
+[softly, mysterious] Kapan-kapan kuceritain.
+```

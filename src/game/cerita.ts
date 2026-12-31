@@ -4,6 +4,7 @@ import type { GameState } from './state';
 import { ANAK, IBU } from './sepiAturan';
 import { DALAM, DEPAN_TEJO, TERAS, dt } from './tejoAturan';
 import { MOGOK } from './pelarianAturan';
+import { TUGAS_MANCING, bagianMancing } from './mancingAturan';
 import { BUBAR_BOLA, LETAK } from './tokoh';
 import { DEKAT_MEJA_MBAH, TEBARAN, kurangJagung, pernahJagung, sarapanBeres, terimaJagung, tertebar } from './mengajar';
 
@@ -93,7 +94,7 @@ export const MISI: Record<string, Misi> = {
     catatan: 'Dapat ikan, dapat teman. Namanya Rizky sama Nabila. Mereka punya benteng, dan ada huruf R di tiangnya. Rizky kira itu buat dia.',
     langkah: {
       rizky: { sampai: [17, 'Rizky sudah pulang.'], tugas: () => 'Ada anak mancing di kali. Samperin', di: () => 'Rizky', letak: { Rizky: LETAK.mancing, Nabila: LETAK.susunKelereng }, tiba: { r: 5, adegan: 'rizkyDiKali', kata: [] } },
-      pancing: { sampai: [17.4, 'Rizky sudah pulang.'], tugas: () => 'Mancing bareng Rizky', di: () => PLACES.mancing, letak: { Rizky: LETAK.mancing, Nabila: LETAK.susunKelereng }, kegiatan: { nama: 'pancing', r: 3 } },
+      pancing: { sampai: [17.4, 'Rizky sudah pulang.'], tugas: (s) => TUGAS_MANCING[bagianMancing(s)], di: () => PLACES.mancing, letak: { Rizky: LETAK.mancing, Nabila: LETAK.susunKelereng }, kegiatan: { nama: 'pancing', r: 3 } },
       dapat: { tugas: () => 'Mancing bareng Rizky', di: () => 'Rizky', letak: { Rizky: LETAK.dermaga, Nabila: LETAK.susunKelereng }, tiba: { r: Infinity, adegan: 'dapatIkan', kata: [] } },
       benteng: {
         sampai: [17.4, 'Rizky dan Nabila sudah pulang.'], tugas: () => 'Ikuti Rizky', di: () => PLACES.benteng, letak: { Rizky: LETAK.benteng.Rizky, Nabila: LETAK.susunKelereng },

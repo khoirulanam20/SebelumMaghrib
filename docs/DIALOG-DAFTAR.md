@@ -87,6 +87,10 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_04_02` | [impressed] Wah... ini benteng siapa yang bikin? | Melihat benteng beringin |
 | `farel_04_03` | Nggak apa-apa, Riz. Aku juga pasti takut. | Rizky minta maaf |
 | `farel_04_04` | [curious] Siapa aja yang tahu? | Berjalan ke benteng |
+| `farel_04_05` | [matter-of-fact] Ada. Tapi airnya item, nggak ada ikannya. | Mengobrol sambil menunggu ikan |
+| `farel_04_06` | [flatly] Di kolam. Bayar. | Mengobrol sambil menunggu ikan |
+| `farel_04_07` | [shouting, straining] Berat banget! Ini ikan apa kebo? | Menahan ikan besar |
+| `farel_04_08` | [curious] Dia siapa? | Bertanya sesudah lomba |
 
 ### Misi 5: Markas Kebun Bambu
 
@@ -560,6 +564,20 @@ Indonesian village boy, about 10 years old, gentle and innocent voice, a little 
 | `rizky_04_07` | [excited] Ayo ikut. Ada yang harus kamu lihat. | Mengajak ke benteng |
 | `rizky_04_08` | [shyly] Tempatnya rahasia. [chuckles] Eh, nggak rahasia-rahasia banget, sih. | Berjalan ke benteng |
 | `rizky_04_09` | [happy] Aku sama Nabila. Sekarang kamu. | Berjalan ke benteng |
+| `rizky_04_10` | [gentle, explaining] Cacingnya dililit di kail. Pelan-pelan, nanti jarimu kecantol. | Mengajari memasang cacing |
+| `rizky_04_11` | [whispers] Tuh, goyang. Diam dulu. Dia baru nyium. | Umpan pertama goyang |
+| `rizky_04_12` | [shouting, excited] Sekarang, Rel! Tarik! | Umpan pertama disambar |
+| `rizky_04_13` | [calm, coaching] Kalau dia narik, kendorin. Kalau dia capek, gulung lagi. | Mengajari tarik ulur |
+| `rizky_04_14` | [playful] Sekarang sendiri, ya. Aku diam aja. | Ikan kedua, Farel mencoba sendiri |
+| `rizky_04_15` | [curious] Eh, di kota ada kali juga? | Mengobrol sambil menunggu ikan |
+| `rizky_04_16` | [curious] Terus mancingnya di mana? | Mengobrol sambil menunggu ikan |
+| `rizky_04_17` | [baffled, chuckles] Mancing kok bayar? | Mengobrol sambil menunggu ikan |
+| `rizky_04_18` | [excited] Lomba, yuk! Siapa duluan dapat, dia menang. | Mengajak lomba |
+| `rizky_04_19` | [whispers, uneasy] Rel... kok tiba-tiba sepi, ya? | Sebelum ikan besar menyambar |
+| `rizky_04_20` | [laughing hard] Baru kali ini aku lihat orang dipancing ikan! | Ikan besarnya lepas |
+| `rizky_04_21` | [excited, then disappointed] Eh, aku dapat! Aku menang! Yah, kecil banget. | Rizky menang lomba |
+| `rizky_04_22` | [quietly, thoughtful] Yang tadi itu... jangan-jangan dia. | Memandang kali sesudah lomba |
+| `rizky_04_23` | [softly, mysterious] Kapan-kapan kuceritain. | Menjawab Farel sesudah lomba |
 
 ### Misi 6: Buku Utang Mbah
 
