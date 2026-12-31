@@ -1,73 +1,87 @@
-# Plan: urutan dan yang bisa paralel
+# Plan: prioritas dan yang bisa paralel
 
-Disusun 31 Desember 2026 dari semua plan yang belum dikerjakan. **Disetujui. Gelombang 1 selesai, dan sisanya dikerjakan dalam tiga putaran di bawah.**
+Disusun ulang 31 Desember 2026 dari semua plan. **Status: disetujui. Putaran 1 sedang dikerjakan.**
 
-Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan tidak saling menunggu. Berkas yang paling sering berebut adalah `game.ts` dan `cerita.ts`, jadi perubahan di sana digabung oleh satu orang.
+Dua pekerjaan bisa berjalan bersamaan kalau tidak mengubah berkas yang sama dan tidak saling menunggu. Paling banyak empat sekaligus.
 
-## Gelombang 1: bisa mulai sekarang, empat sekaligus
+## Prioritas
+
+| Prioritas | Isi | Alasannya |
+|---|---|---|
+| **1. Wajib sebelum rilis** | Hari 7, uji di Itel, batas wilayah, pengenalan mekanik, perbaikan kecil | Tanpa ini ceritanya terpotong, pemain bingung, atau gamenya tidak jalan di HP |
+| **2. Membuat desa hidup, sebelum rilis** | Warga keluar rumah, dua side quest, pemandangan gunung dan awan | Membuat pemain betah sesudah misi. Kalau waktunya mepet, bagian inilah yang boleh menyusul |
+| **3. Sesudah rilis** | Hari 8 sampai 14, side quest lainnya, bengkel, hubungan antarwarga, unsur nakal | Menambah isi ke game yang sudah jalan |
+| **4. Paling akhir** | Efek grafis, mode Ultimate, wudu dan salat | Dipoles sekali saja sesudah isinya lengkap |
+
+## Sebelum rilis pertama
+
+### Putaran 1: empat sekaligus
 
 | Pekerjaan | Plan | Berkas utamanya |
 |---|---|---|
-| **A. Sisa HUD:** pojok atas, senang, honor | [HUD](PLAN-HUD.md) tahap 5 sampai 7 | `ui/hud.ts`, `style.css`, `tenaga.ts`, `buku.ts` |
-| **B. Warung:** isi rak, membeli dengan menunjuk, jaga warung | [Warung](PLAN-WARUNG.md) tahap 1 sampai 3 | Bangunan warung dan kegiatan jaga |
-| **C. Warga:** watak dan penjaga tempat | [Warga](PLAN-WARGA.md) tahap 2B dan 3 | `villager.ts`, `warga.ts`, `sapaan.ts` |
-| **D. Sepeda:** lima sifat, ukuran, pemilik, menabrak orang | [Sepeda](PLAN-SEPEDA.md) tahap 1 | `player.ts`, `sepeda.ts`, `tunggangan.ts` |
+| **A. Hari 7.** Sesudahnya langsung main bebas, tanpa layar "bersambung" | [Hari 7 dan 8](PLAN-HARI-7-8.md), bagian hari 7 | `cerita.ts`, lakon hari 7, jemuran |
+| **B. Side quest:** cara menemukannya, Mancing Bareng Rizky, Barang Hilang | [Mulai misi](PLAN-MULAI-MISI.md) tahap 2, [Side quest](PLAN-SIDE-QUEST.md) | `misi.ts`, `kali.ts`, berkas side quest sendiri |
+| **C. Warga:** keluarga bergiliran, anak di lapangan, pedagang pulang | [Warga keluar](PLAN-WARGA-KELUAR.md) | `tetangga.ts`, `penjagaTempat.ts`, `bolaWarga.ts`, `jajan.ts` |
+| **D. Batas wilayah dan pemandangan** | [Batas peta](PLAN-BATAS-PETA.md) | Langit, gunung, dan ujung peta di `src/world`, `player.ts` |
 
-- Menabrak orang memerlukan gerak jatuh warga, yang bersinggungan dengan C. Bagian itu dipasang terakhir, sesudah C dan D digabung.
+**Supaya tidak bertabrakan**
 
-## Tiga putaran (disetujui 31 Desember 2026)
+- Side quest ditulis di berkasnya sendiri, bukan di `cerita.ts`, karena berkas itu dipakai hari 7.
+- Mbah Karso di teras diurus pekerja B. Pekerja C tidak memindahkannya.
+- Selama hari 7, warga lain tidak lewat di depan rumah Bu Tejo.
+- Perubahan di `game.ts` dan daftar rekaman suara digabung oleh satu orang.
 
-Isi gelombang 2 dan 3 dibagi ulang supaya tidak ada yang menunggu. Setiap putaran digabung, diuji, lalu berhenti sampai pemilik bilang lanjut. **Putaran 1 dan 2 selesai. Putaran 3 menunggu aba-aba.**
+**Bersamaan, oleh pemilik:** mencoba versi terbaru di Itel. Versi itu perlu di-push dulu. Kalau masih hitam, bisu, atau berat, perbaikannya didahulukan, dan C menunggu.
 
-| Putaran | Dikerjakan bersamaan |
-|---|---|
-| **1 (selesai)** | Fondasi hari 5 dan 6, rekaman suaranya, main bola kapan saja, serta chiki, tazos, dan layangan |
-| **2 (selesai)** | Gudang, belajar sepeda, dan kamar Mbah; Mas Yanto; Pak RT; ayam dan kerja kecil; badan, ketiak, baju, dan tangan berjari ([PLAN-POLES.md](PLAN-POLES.md) tahap 1) |
-| **3** | Keranjang, boncengan, dan bengkel; sisa warga; cara menemukan side quest; tutorial hari 1 dan 2 |
+### Putaran 2: dua sekaligus, sesudah putaran 1 digabung
 
-## Gelombang 2: cerita hari 5 dan 6
+| Pekerjaan | Plan | Kenapa menunggu |
+|---|---|---|
+| **E. Pengenalan mekanik** hari 1 dan 2 | [Tutorial](PLAN-TUTORIAL.md) tahap 1 dan 2 | Mengubah `cerita.ts` dan Buku Tulis, sama dengan A dan B |
+| **F. Perbaikan kecil:** kamera layangan, halaman Kredit, sekitar 26 kalimat tanpa suara | [Dialog](PLAN-DIALOG.md) | Tidak menunggu siapa pun. Boleh mulai lebih awal begitu ada tempat kosong |
 
-Menunggu D, karena misinya memakai sepeda.
+### Putaran 3: berurutan, tidak bisa paralel
 
-| Urutan | Pekerjaan |
-|---|---|
-| **1. Sendirian** | Fondasi misi hari 5 dan 6, termasuk kabar pagi dari [PLAN-MULAI-MISI.md](PLAN-MULAI-MISI.md) |
-| **2. Empat sekaligus** | Gudang dan belajar sepeda, Mas Yanto, Pak RT, dan rekaman suara |
-| **Bersamaan dengan nomor 2** | Kamar Mbah dan jam tidurnya ([rincian](PLAN-WARGA.md)), oleh pekerja gudang, karena letaknya berdekatan |
-| **3. Sendirian** | Digabung, lalu dimainkan dari hari 1 sampai 6 |
+1. Semuanya digabung, lalu dimainkan dari hari 1 sampai 7.
+2. Diuji di iPhone dan Itel. Kalau aman, warga di luar rumah naik dari 10 ke 12.
+3. Rilis, sesudah pemilik menyetujui.
 
-Rinciannya di [PLAN-HARI-5-6.md](PLAN-HARI-5-6.md).
+## Sesudah rilis
 
-## Gelombang 3: isi kampung
+Setiap putaran satu paket cerita, ditemani isi kampung yang tidak memakai berkas yang sama.
 
-| Pekerjaan | Menunggu |
-|---|---|
-| **E. Warga:** pedagang pulang, keluarga bergiliran, [main bola kapan saja](PLAN-BOLA.md), berbagi jajan, rahasia | C |
-| **F. Sepeda:** keranjang, boncengan, dan bengkel | D |
-| **G. Cara menemukan side quest** ([rincian](PLAN-MULAI-MISI.md)), **ayam, dan pekerjaan:** menangkap ayam, kirim barang, nyapu, galon, cuci motor | C |
-| **H. Chiki, tazos, dan layangan** | B |
-| **I. Tutorial di hari 1 dan 2** | A, dan gelombang 2 karena sama-sama mengubah `cerita.ts` |
+| Putaran | Cerita | Isi kampung | Kendaraan dan lainnya |
+|---|---|---|---|
+| **4** | [Hari 8](PLAN-HARI-7-8.md) | Side quest ringan: Undangan Kerja Bakti, Kurang Satu Pemain, Mobil Balap | Keranjang, boncengan, dan bengkel ([Sepeda](PLAN-SEPEDA.md)) |
+| **5** | [Hari 9 dan 10](PLAN-HARI-9-10.md) | Side quest sedang: Masak-masakan, Biji Karet, Uji Nyali | Tokoh bersepeda, lalu mengambil sepeda orang |
+| **6** | [Hari 11 dan 12](PLAN-HARI-11-12.md) | Berbagi jajan dan hubungan antarwarga ([Warga](PLAN-WARGA.md) tahap 2C dan 6) | Adu panco dan balap sepeda ([Ekonomi](PLAN-EKONOMI.md)) |
+| **7** | [Hari 13 dan 14](PLAN-HARI-13-14.md) | Side quest berat: Mangga Pak RT, Lampu Petromaks | Nakal, nyolong saat tutup, dan Kaleng Mbah ([Warung](PLAN-WARUNG.md) tahap 4) |
 
-Paling banyak empat berjalan bersamaan. Yang kelima mulai begitu ada yang selesai.
-
-## Gelombang 4: sesudah warga selesai
-
-| Pekerjaan | Menunggu |
-|---|---|
-| **J. Batas peta dan gunung** | E |
-| **K. Tokoh bersepeda, lalu mengambil sepeda orang** | E dan F |
-| **L. Nakal, nyolong saat tutup, dan Kaleng Mbah** | B, E, dan G |
-| **M. Adu panco dan balap sepeda** | F |
+**Rilis kecil boleh sesudah setiap putaran,** jadi pemain mendapat hari baru sedikit demi sedikit.
 
 ## Paling akhir
 
-- Cerita hari 7 sampai 14, direncanakan per dua hari. Hari 7 dan 8 sudah disetujui di [PLAN-HARI-7-8.md](PLAN-HARI-7-8.md), hari 9 sampai 12 di [PLAN-HARI-9-10.md](PLAN-HARI-9-10.md) dan [PLAN-HARI-11-12.md](PLAN-HARI-11-12.md). Hari 13 dan 14 sudah ditulis di [PLAN-HARI-13-14.md](PLAN-HARI-13-14.md).
-- **Melengkapi dialog:** obrolan yang masih berupa kartu, dan kalimat yang belum punya suara. Dikerjakan sesudah semua putaran selesai, atau saat Chapter 1 ditinjau ulang. Daftarnya di [PLAN-DIALOG.md](PLAN-DIALOG.md).
-- Bug grafis, hujan, dan optimasi HP. Urutannya diusulkan di [PLAN-POLES.md](PLAN-POLES.md), menunggu persetujuan.
-- Wudu dan salat, sesudah Chapter 1 selesai.
+1. Gerak berbobot dan tampilan seragam ([Poles](PLAN-POLES.md) tahap 2 dan 3).
+2. Meringankan game (tahap 4). Ini dimajukan kalau hasil uji di Itel jelek.
+3. Efek grafis, hujan, dan mode Ultimate untuk PC (tahap 5 dan [Grafis](PLAN-GRAFIS.md)).
+4. Wudu dan salat ([Salat](PLAN-SALAT.md)), sesudah Chapter 1 selesai.
+
+## Yang sudah selesai
+
+- **Cerita** hari 1 sampai 6, cutscene, dan kejaran Mas Yanto.
+- **HUD, tas, Buku Tulis,** warung, chiki, tazos, layangan, dan main bola kapan saja.
+- **Warga:** nama, rumah, watak, penjaga tempat, dan kamar Mbah.
+- **Ayam dan kerja kecil,** belajar sepeda, serta badan, baju, dan tangan berjari.
 
 ## Aturannya
 
-- **Semua yang sudah jadi di-commit dulu** sebelum gelombang 1. Setiap pekerja bekerja di salinannya sendiri, dan salinan itu hanya berisi yang sudah di-commit.
+- **Semua yang sudah jadi di-commit dulu.** Setiap pekerja bekerja di salinannya sendiri, dan salinan itu hanya berisi yang sudah di-commit.
 - **Uji di browser bergantian,** karena memori komputernya hanya cukup untuk satu game tambahan.
-- **Satu gelombang digabung dan diuji** sebelum gelombang berikutnya dimulai.
+- **Satu putaran digabung dan diuji** sebelum putaran berikutnya dimulai, lalu berhenti sampai pemilik bilang lanjut.
+
+## Keputusan pemilik (31 Desember 2026)
+
+- Prioritas dan pembagian di atas disetujui, dan putaran 1 dimulai.
+- Warga: 24 orang dulu. Gerobak ditinggal dengan terpal, kecuali sepeda es yang dibawa pulang.
+- Hari 7, tiga kalimat diganti: alasan cucian sepi bukan karena hujan, "uang berasnya", dan "Duduk dulu, Nak".
+- **Masih menunggu:** pilihan suara Pak Supri.

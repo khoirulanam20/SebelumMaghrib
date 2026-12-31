@@ -2,7 +2,7 @@
 
 Permintaan (31 Desember 2026): gunung dan awan di kejauhan masih kaku. Latarnya diminta mirip Kabupaten Temanggung, dengan Gunung Sumbing dan Gunung Sindoro. Batas petanya dibuat alami, dan Farel berbalik sendiri kalau mendekatinya.
 
-**Status: baru plan, belum dikerjakan.** Dikerjakan sesudah [PLAN-WARGA.md](PLAN-WARGA.md) selesai.
+**Status: disetujui dan sedang dikerjakan.** (31 Desember 2026)
 
 ## A. Keadaan sekarang
 

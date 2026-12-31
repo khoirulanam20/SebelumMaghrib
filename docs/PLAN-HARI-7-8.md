@@ -95,7 +95,7 @@ Makan malam memakai adegan makan di rumah Mbah yang sudah ada. Buku utangnya ada
 |---|---|---|
 | **Minta kelonggaran** | Farel bercerita sebelum ditanya. Mbah menulis "cicil" | **Mbah:** `mbah_06_04` |
 | **Bohong lunas** | Mbah menghitung uang di kaleng dua kali | **Mbah:** `mbah_06_05` |
-| **Tagih paksa** | Farel menaruh Rp7.000. Mbah melihat lipatannya yang kecil-kecil | **Mbah:** "Ini uang belanjanya, Le." (baru `mbah_06_25`) |
+| **Tagih paksa** | Farel menaruh Rp7.000. Mbah melihat lipatannya yang kecil-kecil | **Mbah:** "Ini uang berasnya, Le." (baru `mbah_06_25`) |
 
 **Kalau ada yang disembunyikan,** yaitu suap Pak RT di hari 6 atau kebohongan soal lunas, Mbah berkata `mbah_06_06`, lalu muncul pilihan:
 
@@ -274,7 +274,7 @@ Petunjuk dari side quest Barang Hilang tetap cocok: Mbah Karso boleh bercerita l
 |---|---|---|---|
 | `mbah_06_23` | Mbah | [hesitant] Yang terakhir... Bu Tejo. Lima belas ribu. | 1 |
 | `mbah_06_24` | Mbah | [gentle] Rumahnya di gang tembus. Kamu lihat dulu orangnya, baru bukunya. | 1 |
-| `mbah_06_25` | Mbah | [sad] Ini uang belanjanya, Le. | 1 |
+| `mbah_06_25` | Mbah | [sad] Ini uang berasnya, Le. | 1 |
 | `mbah_06_26` | Mbah | [warm] Nanti aja di rumah, Le. Sambil makan. | 2 |
 | `rangga_07_09` | Rangga | [flat] Ikut aku. Mancing. Berdua aja. | 1 |
 | `farel_07_07` | Farel | [curious] Kok nggak ajak Dafa? | 2 |
