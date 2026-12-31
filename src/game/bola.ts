@@ -53,18 +53,19 @@ export class Ball {
   }
   /** Dipanggil saat pemain menyentuh bola. Selama terisi, bolanya langsung tertendang dan tidak bisa digiring. */
   saatTendang?: () => void;
+  /** Kena orang sesudah ditendang Farel. `laju` = kerasnya (m/detik). */ kena?: (q: P2, laju: number) => void; private dariFarel = false;
   taruh(x: number, z: number) { this.bebaskan(); this.pos.set(x, walkHeight(x, z) + R, z); this.vel.set(0, 0, 0); this.gulirKe = null; }
-  private bebaskan() { this.dikuasai = false; this.jala = this.diJala = this.diluar = 0; this.siap = null; }
+  private bebaskan() { this.dikuasai = this.dariFarel = false; this.jala = this.diJala = this.diluar = 0; this.siap = null; }
   private gulirKe: { a: THREE.Vector3; b: THREE.Vector3; t: number; lama: number } | null = null; private digiring = false; private tangan: THREE.Vector3 | null = null;
   /** Menggelinding sendiri ke satu titik selama adegan. */
   gulir(dari: P2, ke: P2, lama: number) { const p = (q: P2) => new THREE.Vector3(q.x, walkHeight(q.x, q.z) + R, q.z); this.bebaskan(); this.gulirKe = { a: p(dari), b: p(ke), t: 0, lama }; this.vel.set(0, 0, 0); }
   /** Digiring orang: dipanggil tiap frame selama digiring. */
   giring(x: number, z: number) { this.bebaskan(); this.digiring = true; this.gulirKe = null; this.vel.set(0, 0, 0); this.pos.x = x; this.pos.z = z; }
   /** Dioper orang ke `ke`. */
-  sodor(ke: P2, v: number) { const dx = ke.x - this.pos.x, dz = ke.z - this.pos.z, l = Math.hypot(dx, dz) || 1; this.digiring = false; this.vel.set((dx / l) * v, 0.5, (dz / l) * v); this.cool = 0.15; sfx.operBola(); }
+  sodor(ke: P2, v: number) { const dx = ke.x - this.pos.x, dz = ke.z - this.pos.z, l = Math.hypot(dx, dz) || 1; this.digiring = false; this.vel.set((dx / l) * v, 0.5, (dz / l) * v); this.cool = 0.15; this.dariFarel = false; sfx.operBola(); }
   /** Dipegang tangan orang; null = tidak lagi. */
   pegang(di: THREE.Vector3 | null) { if (di && !this.tangan) this.bebaskan(); this.tangan = di; }
-  lempar(v: THREE.Vector3) { this.tangan = null; this.vel.copy(v); this.cool = 0.4; }
+  lempar(v: THREE.Vector3) { this.tangan = null; this.dariFarel = false; this.vel.copy(v); this.cool = 0.4; }
   private putar(dx: number, dz: number) { this.mesh.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), -dx / R); this.mesh.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), dz / R); }
   /** Tendangan yang meleset: bolanya cuma menggelinding. */
   lemah() { this.vel.multiplyScalar(0.18); this.vel.y = 0; }
@@ -84,7 +85,7 @@ export class Ball {
     if (ditahan) { this.tahan += dt; if (this.tahan > KETUK) hud.ukur(Math.min(1, (this.tahan - KETUK) / (PENUH - KETUK)), this.tahan > LEBIH ? 'Kelamaan, bolanya melambung' : '', true); return; }
     const t = this.tahan; this.tahan = -1; hud.ukur(null); this.klip = 0; this.siap = { t: AYUN, aksi: () => (t < KETUK ? this.oper(p) : this.tendang(p, Math.min(1, (t - KETUK) / (PENUH - KETUK)), t > LEBIH)) }; this.sesudah?.();
   }
-  private luncur(p: Player, a: number, v: number, naik: number) { this.dikuasai = false; this.cool = 0.5; this.vel.set(Math.sin(a) * v, naik, Math.cos(a) * v); }
+  private luncur(p: Player, a: number, v: number, naik: number) { this.dikuasai = false; this.dariFarel = true; this.cool = 0.5; this.vel.set(Math.sin(a) * v, naik, Math.cos(a) * v); }
   /** Ke teman yang paling searah dengan hadapan Farel; kalau tidak ada, bolanya didorong ke depan. */
   private oper(p: Player) {
     let a = p.yaw, jarak = 5, best = 0.9;
@@ -143,7 +144,7 @@ export class Ball {
     v.y -= G * dt; o.addScaledVector(v, dt); const g = walkHeight(o.x, o.z) + R;
     if (o.y < g) { o.y = g; v.y = Math.abs(v.y) > 1 ? -v.y * 0.55 : 0; if (!this.dikuasai) { const l = Math.hypot(v.x, v.z), k = l > 0 ? Math.max(0, l * Math.exp(-0.95 * dt) - 0.45 * dt) / l : 0; v.x *= k; v.z *= k; } }
     const bx = o.x, bz = o.z; if (resolveCircle(o, R, -Infinity, Infinity, o.y - R)) { const l = Math.hypot(o.x - bx, o.z - bz); if (l > 1e-4 && this.pantul((o.x - bx) / l, 0, (o.z - bz) / l, 0.55) > 3) sfx.operBola(); }
-    for (const q of this.hadang()) { if (q === this.kiperLain) continue; const dx = o.x - q.x, dz = o.z - q.z, l = Math.hypot(dx, dz); if (l < 0.42 && l > 1e-3 && o.y - g < 1.2) { o.x = q.x + (dx / l) * 0.42; o.z = q.z + (dz / l) * 0.42; this.pantul(dx / l, 0, dz / l, 0.25); } }
+    for (const q of this.hadang()) { if (q === this.kiperLain) continue; const dx = o.x - q.x, dz = o.z - q.z, l = Math.hypot(dx, dz); if (l < 0.42 && l > 1e-3 && o.y - g < 1.2) { o.x = q.x + (dx / l) * 0.42; o.z = q.z + (dz / l) * 0.42; const k = this.pantul(dx / l, 0, dz / l, 0.25); if (this.dariFarel && k > 3) this.kena?.(q, k); } }
     for (const k of [this.keeper.root.visible && !this.kiper.patuh && !this.jala ? this.kiper : null, this.kiperLain]) { if (!k) continue; const ex = o.x - k.x, ez = o.z - k.z, el = Math.hypot(ex, ez); if (el < 0.44 && el > 1e-3 && o.y < 1.1 && this.pantul(ex / el, 0, ez / el, 0.5) > 1) { v.z += (Math.random() - 0.5) * 3; this.dikuasai = false; this.cool = 0.4; sfx.kick(); } }
     for (const s of [-1, 1]) {
       const gx = FIELD.x + s * FIELD.hw, w = o.z - FIELD.z, H = GAWANG.tinggi, u = (o.x - gx) * s, lama = (px - gx) * s; if (Math.abs(o.x - gx) > 3 || Math.abs(w) > 3.5) continue;

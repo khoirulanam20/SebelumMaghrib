@@ -36,6 +36,18 @@ export const WARGA = {
   penjualEs: { skin: SK[2], hair: HITAM, shirt: 0xf2d25a, pants: 0x55629a, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0x2fa88f, second: 0x1f7f6c }], feet: 0xb5402f, size: 0.98, face: { mood: 'senang' } },
   penjualSiomay: { skin: SK[0], hair: HITAM, shirt: 0x6fae7f, pants: 0x46506e, style: 'pendek', adult: true, print: 'kotak', printColor: 0xe4f0d8, feet: 0x3a3030, face: { smirk: true } },
   penjualEsKrim: { skin: SK[1], hair: HITAM, shirt: 0xf4efe6, pants: 0x3a5a8c, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0xf4efe6, second: 0xe5678c }], feet: 0x3a3030, face: { mood: 'senang' } },
+  // penjaga tempat di kampung (game/penjagaTempat.ts)
+  bidan: { skin: SK[1], hair: COKELAT, shirt: 0xf7f8f4, pants: 0xf0f2ee, style: 'kerudung', skirt: true, adult: true, veil: 0xf7f8f4, skirtColor: 0xf0f2ee, feet: 0x3a3a44, size: 0.97, face: wanita },
+  buRatna: { skin: SK[1], hair: HITAM, shirt: 0x3f8f6a, pants: 0x2f4f4a, style: 'bob', skirt: true, adult: true, sleeves: true, print: 'garis', printColor: 0xd9efdc, feet: 0x4a3a32, size: 0.97, face: { lash: true, lines: true } },
+  fajar: { skin: SK[0], hair: HITAM, shirt: 0x4a4f5e, pants: 0x8a7a5c, style: 'pendek', adult: true, print: 'garis', printColor: 0xe08a2c, feet: 0x2f6fc4, size: 0.98 },
+  hadi: { skin: SK[1], hair: 0x6f6a6c, shirt: 0xc9b27a, pants: 0x3c4260, style: 'cepak', adult: true, print: 'kotak', printColor: 0x8a6a3c, feet: 0x3a3030, size: 1.03, face: bapak },
+  edi: { skin: SK[2], hair: HITAM, shirt: 0x7d8f5a, pants: 0x4a4438, style: 'topi', adult: true, extras: [{ part: 'topi', color: 0x58763a, second: 0x3d5226 }], feet: 0x3a3030, face: { moustache: true } },
+  arif: { skin: SK[1], hair: HITAM, shirt: 0xdfe6ee, pants: 0x414862, style: 'pendek', adult: true, sleeves: true, feet: 0x3a2f2c, face: { lines: true } },
+  eko: { skin: SK[2], hair: 0x2b2124, shirt: 0xd9573f, pants: 0x46506e, style: 'pendek', adult: true, feet: 0x4a8a5c, size: 1.06, face: { smirk: true, mood: 'senang' } },
+  wagiman: { skin: SK[0], hair: 0x8d8a8c, shirt: 0xb5a068, pants: 0x6b5a3c, style: 'pendek', adult: true, sleeves: true, feet: 0x3a2f2c, size: 1.01, face: bapak },
+  hasan: { skin: SK[1], hair: HITAM, shirt: 0xf4f1e6, pants: 0x3f6f58, style: 'cepak', adult: true, sleeves: true, extras: [{ part: 'peci', color: 0xf4f1e6 }], feet: 0x5a3b2c, face: { lines: true, mood: 'senang' } },
+  kosim: { skin: SK[2], hair: 0xcfcac6, shirt: 0x8fae9a, pants: 0x55525c, style: 'cepak', adult: true, extras: [{ part: 'peci', color: 0x2c2a30 }], print: 'garis', printColor: 0xe6efe2, feet: 0x5a3b2c, size: 0.95, face: bapak },
+  wahyu: { skin: SK[1], hair: HITAM, shirt: 0x5a6fb0, pants: 0x33363c, style: 'pendek', adult: true, print: 'bintang', printColor: 0xf0d25a, feet: 0x3a3a44, size: 0.96, face: { smirk: true } },
 } satisfies Record<string, Look>;
 export type WargaName = keyof typeof WARGA;
 

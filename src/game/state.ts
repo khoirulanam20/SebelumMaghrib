@@ -1,5 +1,6 @@
 import { BAWAAN_AKU, type Aku } from './aku';
 import type { Berita } from './kabar';
+import type { Marah } from './watak';
 import type { Bekal } from './tas';
 import { type P2 } from '../world/layout';
 
@@ -45,12 +46,14 @@ export interface GameState {
   ajar: Record<string, number>;
   /** Nama warga yang sudah disapa Farel (kenalan.ts). Yang dikenal lewat cerita tidak dicatat di sini. */
   kenal: string[];
+  /** Warga yang sedang marah ke Farel, menurut namanya (watak.ts). */
+  marah: Record<string, Marah>;
   /** Isi perut dan tenaga, 0 sampai 1 (tenaga.ts). `lelah` = tenaganya habis dan belum boleh lari. `minum` = sudah minum hari ini. */
   perut: number; tenaga: number; lelah: boolean; minum: boolean;
   /** Waktu makan yang sudah lewat hari ini: dua huruf depan tiap waktu makan. */ makan: string;
 }
 /** State kosong. Untuk permainan baru pakai `awalCerita` di misi.ts, yang sekalian memulai misi pertama. */
-export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 8, day: 1, money: 500, ikan: '', kepiting: 0, bekal: [], garam: false, mainan: false, kelereng: 0, jagung: 0, senter: false, perut: 1, tenaga: 1, lelah: false, minum: false, makan: '', goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, hariIni: [], izin: false, terlambat: 0, celaka: 0, buku: {}, kabar: [], ajar: {}, kenal: [] });
+export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 8, day: 1, money: 500, ikan: '', kepiting: 0, bekal: [], garam: false, mainan: false, kelereng: 0, jagung: 0, senter: false, perut: 1, tenaga: 1, lelah: false, minum: false, makan: '', goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, hariIni: [], izin: false, terlambat: 0, celaka: 0, buku: {}, kabar: [], ajar: {}, kenal: [], marah: {} });
 
 /** Menit di dalam game tiap satu detik bermain. */
 export const MENIT_PER_DETIK = 24 / 48;

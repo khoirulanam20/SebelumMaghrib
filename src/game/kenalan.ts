@@ -18,7 +18,7 @@ export function kenalan(s: GameState, kunci: string) { const o = cariWarga(s, ku
 /** Nama di tombol dan dialog. Sebelum kenal: `Warga`, atau sebutan yang dipakai naskah. */
 export function sebutan(s: GameState, kunci: string): string {
   const o = orangDari(kunci); if (o && kenal(s, kunci)) return o.panggilan;
-  return o && tersembunyi(s, o) ? o.samaran ?? 'Warga' : /^Warga \d+$/.test(kunci) ? 'Warga' : kunci;
+  return o && tersembunyi(s, o) ? o.samaran ?? 'Warga' : /^Warga \d+$/.test(kunci) || (o?.nama === kunci && !(kunci in KENAL_TOKOH)) ? 'Warga' : kunci;
 }
 export const labelSapa = (s: GameState, kunci: string) => (kenal(s, kunci) ? `Sapa ${sebutan(s, kunci)}` : 'Sapa');
 

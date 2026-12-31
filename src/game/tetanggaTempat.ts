@@ -8,12 +8,12 @@ import { LETAK, hadap, type Tempat } from './tokoh';
 // Rumah, jam keluar, dan tujuan tiap warga biasa.
 export interface Tujuan {
   nama: string; di: Tempat; klip: NamaKlip[]; /** Hanya di antara jam ini. */ jam?: [number, number]; /** Selama jamnya, ia selalu ke sini. */ pasti?: boolean;
-  /** Makin besar makin sering dipilih; yang lebih dari 1 boleh dipilih lagi tanpa pergi dulu. */ bobot?: number; warung?: boolean; /** Menyapu dengan sapu lidi. */ sapu?: boolean; /** Masuk dan keluarnya lewat titik ini: celah pagar di depan rumah. */ lewat?: P2;
+  /** Makin besar makin sering dipilih; yang lebih dari 1 boleh dipilih lagi tanpa pergi dulu. */ bobot?: number; warung?: boolean; /** Menyapu dengan sapu lidi. */ sapu?: boolean; /** Tempat jaganya: selama bertugas ia berpindah-pindah di antara yang bertanda ini. */ kerja?: boolean; /** Masuk dan keluarnya lewat titik ini: celah pagar di depan rumah. */ lewat?: P2;
 }
-export interface DataWarga { nama: keyof typeof WARGA; sapa: 'ibu' | 'bapak' | 'anak'; /** Nomor di HOUSES. */ rumah: number; keluar: number; pulang: number; tujuan: Tujuan[] }
+export interface DataWarga { nama: keyof typeof WARGA; sapa: 'ibu' | 'bapak' | 'anak'; /** Nomor di HOUSES. */ rumah: number; keluar: number; pulang: number; tujuan: Tujuan[]; /** Nama orangnya, untuk yang di luar tujuh warga lama. */ kunci?: string }
 type Letak = { x: number; z: number; rot: number };
 /** Berdiri di (u, v) sebuah bangunan, menghadap (ku, kv). */
-const di = (t: Letak, u: number, v: number, ku: number, kv: number): Tempat => hadap(diTapak(t, u, v), diTapak(t, ku, kv));
+export const di = (t: Letak, u: number, v: number, ku: number, kv: number): Tempat => hadap(diTapak(t, u, v), diTapak(t, ku, kv));
 const { warung: W, rental: R, musala: M, pos: P } = TEMPAT, H = HOUSES, L = PLACES.lapangan, dagang: [number, number] = [JAM.bangun + 0.1, JAM.magrib - 0.3];
 /** Titik di depan pintu rumah, dan ambang pintunya di teras. */
 export const depan = (i: number) => diTapak(H[i], 0, H[i].d / 2 + 0.9), ambang = (i: number) => diTapak(H[i], 0, 1.65);
