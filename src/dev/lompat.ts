@@ -1,8 +1,9 @@
-import { MISI, awalCerita, belumBeres, kabarPagi, langkah, maju, menungguHari, opsiTerbuka, putuskan, segarkan, tandaTahu, tugasKini, usai } from '../game/misi';
+import { MISI, awalCerita, belumBeres, kabarPagi, langkah, maju, menungguHari, mulai, opsiTerbuka, putuskan, segarkan, tandaTahu, tugasKini, usai } from '../game/misi';
 import type { Game } from '../game/game';
 import type { HasilPakRt, HasilYanto } from '../game/cerita';
 import { JAM as WAKTU, akhiriHari } from '../game/hari';
 import type { GameState } from '../game/state';
+import { TEMUAN, tandai, tempatTemuan } from '../game/sampingan';
 import { geser } from '../game/timbangan';
 import { LETAK } from '../game/tokoh';
 import { PLACES, type P2 } from '../world/layout';
@@ -27,6 +28,7 @@ const NAMA: Record<string, string> = {
   'utangYanto.rakKosong': 'Mbah menyerahkan buku utang', 'utangYanto.dadah': 'Mas Yanto kabur', 'utangYanto.kalah': 'Lapor ke Mbah, kalah sama motor', 'utangYanto.keGudang': 'Ikuti Mbah ke gudang', 'utangYanto.betulkan': 'Membetulkan sepeda', 'utangYanto.punyaKamu': 'Sepedanya jadi milik Farel', 'utangYanto.belajar': 'Belajar naik sepeda',
   'utangYanto.kejar': 'Kejar-kejaran', 'utangYanto.lagiTidur': 'Mas Yanto pura-pura tidur', 'utangYanto.jemuran': 'Mencari di jemuran', 'utangYanto.ketahuan': 'Ketahuan di balik jemuran', 'utangYanto.pangkalan': 'Ikuti Mas Yanto ke pangkalan',
   'utangPakRt.namaKedua': 'Nama kedua di buku utang', 'utangPakRt.keBalai': 'Ke balai bareng Rangga', 'utangPakRt.cariSepi': 'Menunggu Pak RT sendirian', 'utangPakRt.sst': 'Pak RT menyodorkan uang',
+  'mancingRizky.jalan': 'Ikut Rizky dari rumahnya', 'mancingRizky.jalanDua': 'Ikut Rizky dari depan rumah Mbah', 'mancingRizky.mancing': 'Mencari riak besar', 'mancingRizky.pulang': 'Membawa ikannya ke Mbah', 'barangHilang.cari': 'Mencari kacamata',
 };
 /** Bagian yang ceritanya berbeda menurut hasil sebelumnya: satu baris untuk tiap hasil. */
 const CABANG: Record<string, [string, Hasil][]> = {
@@ -68,6 +70,17 @@ export function sampaiKe(id: string, ke: string, h: Hasil = {}): GameState {
   if (id !== 'turunBus' || ke !== 'ojek') s.bab = MISI[id].bab ?? '';
   s.hour = JAM[id] ?? s.hour; s.lacak = id; const k = kabarPagi(s); if (k) s.hariIni.push(tandaTahu(k)); return s; // tugasnya langsung terlihat
 }
+/** Side quest: ceritanya dimainkan sampai ia bisa ditemukan, dan misi hari itu sudah beres. `ke` kosong = belum ditemukan. */
+export function sampaiSampingan(id: string, ke = '', h: Hasil & { siMbah?: 'lepas' | 'bawa' } = {}): GameState {
+  const s = awalCerita(); for (let i = 0; i < 200 && !MISI[id].buka(s); i++) { const kini = belumBeres(s)[0]; kini ? lewati(s, kini, h) : akhiriHari(s); } tamatkan(s); segarkan(s);
+  const m = Object.keys(s.misi)[0]; s.bab = (m && MISI[m].bab) || Object.keys(s.tamat).map((t) => MISI[t]?.bab).filter(Boolean).at(-1) || ''; s.hour = 9; if (!ke) return s;
+  mulai(s, id); s.lacak = id; if (ke === 'mancing') tandai(s, 'joranTitip'); if (ke === 'pulang') s.pilih['mancingRizky.mancing'] = 'bawa'; if (s.misi[id] !== ke) maju(s, id, ke); return s;
+}
+/** Lompat ke side quest. Sebelum ditemukan, Farel berdiri agak jauh dari orangnya. */
+export function lompatSampingan(g: Game, id: string, ke = '') {
+  const s = sampaiSampingan(id, ke), t = TEMUAN.find((q) => q.id === id)!, q = tempatTemuan(s, t), l = ke ? MISI[id].langkah[ke] : null, { aku, ajar } = g.s;
+  g.keMisi(MISI[id].judul, { ...s, aku, ajar }, l ? l.pandu?.dari ?? tugasKini(s, id).di : id === 'barangHilang' ? PLACES.rumah : { x: q.x + Math.sin(q.yaw + 0.9) * 9, z: q.z + Math.cos(q.yaw + 0.9) * 9 }, false);
+}
 /** Misi dari paling awal: pagi harinya, sebelum ada yang memberi kabar. Misi kedua di hari pertama mulai sesudah Farel dari rumah Pak RT. */
 export function awalMisi(id: string): GameState {
   const s = sampaiKe(id, Object.keys(MISI[id].langkah)[0]); if (s.day > 1) { s.hour = WAKTU.bangun; s.hariIni = []; } return s;
@@ -92,10 +105,11 @@ export function pasangLompat(g: Game) {
   const batal = { text: 'Batal' };
   const misi = (run: (id: string) => void) => Object.entries(MISI).filter(([, m]) => m.bab).map(([id, m]) => ({ text: `Hari ${m.hari}: ${m.judul}`, run: () => run(id) }));
   const isi = (id: string) => g.hud.ask('Developer', `${MISI[id].judul}: mulai dari bagian mana? Cerita yang tersimpan ikut berpindah.`, [...bagian(id).map(([text, l, h]) => ({ text, run: () => lompatKe(g, id, l, h) })), { text: 'Kembali', run: () => pilihBagian() }]);
+  const sampingan = () => g.hud.ask('Developer', 'Side quest yang mana? Cerita yang tersimpan ikut berpindah.', [...TEMUAN.flatMap((t) => [{ text: `${MISI[t.id].judul}: belum ditemukan`, run: () => lompatSampingan(g, t.id) }, ...Object.entries(MISI[t.id].langkah).map(([l, q]) => ({ text: `${MISI[t.id].judul}: ${NAMA[`${t.id}.${l}`] ?? q.tugas(g.s)}`, run: () => lompatSampingan(g, t.id, l) }))]), { text: 'Kembali', run: () => daftar() }]);
   const pilihBagian = () => g.hud.ask('Developer', 'Lompat ke bagian dari misi yang mana?', [...misi((id) => isi(id)), { text: 'Kembali', run: () => daftar() }]);
   const malam = () => g.hud.ask('Developer', 'Tonton kejadian malam yang mana? Ceritanya tidak berubah.', [...Object.entries(MALAM).map(([n, text]) => ({ text, run: () => g.malam(n as keyof typeof MALAM, () => {}) })), { text: 'Kembali', run: () => daftar() }]);
   const daftar = () => g.hud.ask('Developer', 'Main misi yang mana? Mulai dari paling awal sampai selesai. Cerita yang tersimpan ikut berpindah.', [
-    ...misi((id) => mainkan(g, id)), { text: 'Lompat ke bagian tertentu', run: pilihBagian }, ...(g.ruang.aktif || !g.aman ? [] : [{ text: 'Kejadian malam', run: malam }]), batal]);
+    ...misi((id) => mainkan(g, id)), { text: 'Lompat ke bagian tertentu', run: pilihBagian }, { text: 'Side quest', run: sampingan }, ...(g.ruang.aktif || !g.aman ? [] : [{ text: 'Kejadian malam', run: malam }]), batal]);
   addEventListener('keydown', (e) => {
     if (e.code === 'KeyJ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && g.bolehLompat) return daftar();
     if (e.code !== 'KeyN' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !g.hud.started || g.dijeda || g.cermin) return;

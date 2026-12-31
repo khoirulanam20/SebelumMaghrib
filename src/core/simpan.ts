@@ -6,6 +6,7 @@ import { rapikanBantuan } from '../game/bantuanAturan';
 import { BATANG_AWAL, MAKS_BAMBU, MAKS_LAYANGAN, rapikanLayangan } from '../game/layangAturan';
 import { cariTazos } from '../game/tazosAturan';
 import { MISI, segarkan } from '../game/misi';
+import { rapikanSampingan } from '../game/sampingan';
 import { NAMA_RUANG, type NamaRuang } from '../world/layout';
 
 // Tiga "kaleng biskuit" tempat progres disimpan. Tanpa Three.js.
@@ -62,7 +63,7 @@ function angka(v: unknown): number { if (typeof v !== 'number' || !Number.isFini
 const letak = (v: Letak): Letak => ({ x: angka(v.x), z: angka(v.z), yaw: angka(v.yaw) });
 const letakSepeda = (v: LetakSepeda): LetakSepeda => (v.roboh === 1 || v.roboh === -1 ? { ...letak(v), roboh: v.roboh } : letak(v));
 /** Isian yang bentuknya bukan angka, tulisan, atau ya/tidak: dibaca satu per satu. */
-const KHUSUS = new Set(['aku', 'misi', 'tamat', 'pilih', 'hariIni', 'penentuan', 'buku', 'kabar', 'ajar', 'kenal', 'marah', 'ikan', 'bekal', 'tazos', 'bambu', 'bambuTebang', 'layangan', 'bantuan']);
+const KHUSUS = new Set(['aku', 'misi', 'tamat', 'pilih', 'hariIni', 'penentuan', 'buku', 'kabar', 'ajar', 'kenal', 'marah', 'ikan', 'bekal', 'tazos', 'bambu', 'bambuTebang', 'layangan', 'bantuan', 'sampingan']);
 const PENENTUAN = ['', 'bela', 'ikut', 'netral', 'damai'] as const;
 /** Isian yang belum ada di simpanan lama memakai nilai awal; isian yang salah jenis dianggap rusak. */
 function bacaState(d: Record<string, unknown>): GameState {
@@ -92,7 +93,7 @@ function bacaState(d: Record<string, unknown>): GameState {
   if (Array.isArray(d.bekal)) for (const b of d.bekal) if (b && bisaDisimpan(b.n)) awal.bekal.push({ n: b.n, sisa: Math.max(0.05, Math.min(1, angka(b.sisa))) });
   if (Array.isArray(d.kabar)) for (const k of d.kabar) if (k && typeof k.apa === 'string' && (k.arah === 'jujur' || k.arah === 'geng') && Array.isArray(k.tahu)) awal.kabar.push({ apa: k.apa, arah: k.arah, hari: angka(k.hari), jam: angka(k.jam), saksi: k.saksi === true, tahu: k.tahu.filter((q: unknown) => typeof q === 'string') });
   if (!('kelereng' in d) && awal.pilih['temanPertama.kelereng'] === 'menang') awal.kelereng = 3; // simpanan dari sebelum kelereng dihitung
-  awal.bantuan = rapikanBantuan(d.bantuan);
+  awal.bantuan = rapikanBantuan(d.bantuan); awal.sampingan = rapikanSampingan(d.sampingan);
   awal.perut = Math.min(1, awal.perut); awal.tenaga = Math.min(1, awal.tenaga); awal.senang = Math.min(1, awal.senang);
   awal.penentuan = PENENTUAN.find((q) => q === d.penentuan) ?? '';
   if ((d.misi as Record<string, unknown> | undefined)?.utangYanto === 'yantoLewat') d.misi = { ...(d.misi as object), utangYanto: 'kejar' }; // adegan itu sudah menjadi awal kejarannya

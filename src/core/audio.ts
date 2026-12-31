@@ -237,6 +237,11 @@ function nada(daftar: number[], tipe: OscillatorType, vol: number, jarak: number
   daftar.forEach((f, i) => { const a = t + i * jarak; o.frequency.setValueAtTime(f, a); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(vol, a + 0.02); g.gain.linearRampToValueAtTime(0, a + jarak * 0.95); });
   o.connect(g).connect(gerbang.efek); o.start(t); o.stop(akhir + 0.05); o.onended = () => g.disconnect();
 }
+/** Satu dentang logam: nada dasar dan dua nada atas yang tidak selaras, lalu meluruh. */
+function dentang(f: number, vol: number, mulai: number) {
+  if (!ctx || dijeda || ctx.state !== 'running') return; const t = ctx.currentTime + mulai;
+  for (const [k, v, lama] of [[1, 1, 1.3], [2.76, 0.5, 0.7], [5.4, 0.22, 0.28]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0004, t + lama); o.connect(g).connect(gerbang.efek); o.start(t); o.stop(t + lama + 0.02); o.onended = () => g.disconnect(); }
+}
 export const sfx = {
   blip: () => { mainkan('klik', { menu: true, vol: 0.3 }); },
   /** Selembar kertas dibalik. Terdengar juga selama dunia dijeda. */
@@ -277,6 +282,8 @@ export const sfx = {
   /** Farel kehabisan napas, dan perutnya yang kosong. */
   terengah: () => { mainkan('terengah', { vol: 0.4 }); }, perut: () => { mainkan('perut', { vol: 0.5 }); }, sendok: () => { mainkan('sendok', { vol: 0.3 }); },
   bell: () => { mainkan('bel', { vol: 0.45 }); },
+  /** Bel kuno Mbah Karso: dua dentang kuningan yang bergantian dan lama berdengung. */
+  belKuno: () => { dentang(1108, 0.1, 0); dentang(831, 0.12, 0.17); dentang(1108, 0.07, 0.34); },
   /** Sepeda jatuh ke tanah: gedebuk, lalu belnya ikut berdenting. */
   roboh: (pos: Titik, keras: number) => { mainkan('tendang', { pos, vol: 0.9 * keras, laju: 0.6 }); mainkan('bel', { pos, vol: 0.22 * keras, laju: 1.35 }); },
   /** Roda menghantam gundukan atau mendarat. */

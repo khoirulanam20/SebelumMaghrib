@@ -13,6 +13,8 @@ import { walkHeight, type P2 } from '../world/layout';
 import type { Orang } from './kegiatan/jenis';
 import { DAGANGAN, LEHER_GARAM, garam, gimbot, helaiBulu, petasan, sandal } from './kegiatan/benda';
 import { BENDA_UTANG } from './kegiatan/bendaUtang';
+import { BENDA_SAMPINGAN } from './bendaSampingan';
+import type { AcaraSampingan } from './temuan';
 import { tangkapan, kantongBerisi } from './kegiatan/tangkap';
 import { Pemeran, bacaan, type P3, type Titik } from './pemeran';
 
@@ -32,13 +34,13 @@ export interface Isyarat {
   /** Tangan menuju titik ini, dihitung dari detik sejak isyaratnya. null = ditarik lagi. */ raih?: ((t: number) => P3) | null; raihKiri?: ((t: number) => P3) | null; /** Matanya terpejam. */ merem?: boolean;
   /** Tangan menyentuh orang ini: dua tangan di pipi, atau tangan kanan mengusap kepala. null = ditarik lagi. */ sentuh?: { siapa: string; di: 'pipi' | 'kepala' } | null; /** Terlihat atau tidak. */ tampak?: boolean;
 }
-const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi, ...BENDA_UTANG };
+const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi, ...BENDA_UTANG, ...BENDA_SAMPINGAN };
 export type Bawaan = keyof typeof BARANG;
 interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** Tempatnya sebelum berpindah tangan. */ dari: THREE.Vector3 | null; t: number }
 /** Lama barang berpindah tangan dan masuk saku (detik). */
 const PINDAH = 0.32, SAKU = 0.45;
 /** Kejadian di dunia yang diatur game.ts selama adegan. */
-export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'turunKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | 'pulas' | AcaraGudang;
+export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'turunKasur' | 'bangun' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | 'pulas' | AcaraGudang | AcaraSampingan;
 export interface Babak {
   siapa?: string; teks?: string; /** Yang mulutnya ikut bergerak kalau `siapa` bukan satu tokoh. */ mulut?: string[];
   /** Paling sebentar (detik). */ lama?: number; /** Jeda sesudah kalimatnya selesai. Negatif = babak berikutnya menyela. */ jeda?: number;

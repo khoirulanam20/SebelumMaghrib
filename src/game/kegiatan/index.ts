@@ -13,6 +13,7 @@ import { dikejar, ojek, tendang } from './perjalanan';
 import { tanding } from './tanding';
 import { jaga, jagaRutin } from './jagaWarung';
 import { permen } from './warung';
+import { siMbah } from './siMbah';
 
-export const KEGIATAN: Record<NamaKegiatan | 'mainBola', Buat> = { mainBola, ojek, dikejar, tendang, latihan, tanding, sapu, ayam, jaga, jagaRutin, pancing, kelereng, permen, betulkan, belajar, kejar, jemuran, cariSepi };
+export const KEGIATAN: Record<NamaKegiatan | 'mainBola', Buat> = { mainBola, ojek, dikejar, tendang, latihan, tanding, sapu, ayam, jaga, jagaRutin, pancing, kelereng, permen, betulkan, belajar, kejar, jemuran, cariSepi, siMbah };
 export type { Dunia, Kegiatan, Orang } from './jenis';
