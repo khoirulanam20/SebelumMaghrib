@@ -16,6 +16,8 @@ export const hasilYanto = (s: GameState) => (s.pilih['utangYanto.pangkalan'] ?? 
 export const suasanaNatal = (s: GameState) => 'utangYanto' in s.misi || ('utangYanto' in s.tamat && (s.tamat.utangPakRt ?? Infinity) >= s.day);
 /** Sampai uangnya dibayar, Mas Yanto tidak menarik ojek. */
 export const ojekLibur = (s: GameState) => 'utangYanto' in s.misi && s.misi.utangYanto !== 'setor';
+/** Bukunya sedang dibawa Farel untuk menagih. */
+export const bukuDibawa = (s: GameState) => 'utangYanto' in s.misi && s.misi.utangYanto !== 'rakKosong';
 /** Mbah sedang di gudang, jadi warungnya ditutup papan. */
 export const mbahDiGudang = (s: GameState) => ['keGudang', 'betulkan', 'punyaKamu'].includes(s.misi.utangYanto);
 /** Gudangnya masih terkunci: baru dibuka Mbah di hari Mas Yanto kabur. */

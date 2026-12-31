@@ -68,6 +68,7 @@ export class BukuUtang {
   buka() { this.t = -1; this.terbuka.visible = this.g.visible = true; this.tertutup.visible = false; this.taruh(0); }
   tutup() { this.terbuka.visible = false; this.tertutup.visible = this.g.visible = true; }
   selip(langsung = false) { this.tutup(); this.t = langsung ? BUKU.lama : 0; this.taruh(this.t); }
+  /** Sudah di tangan orang. */ ambil() { this.t = -1; this.g.visible = false; }
   /** `terselip` = di luar adegan, bukunya sudah ada di bawah kaleng. */
   update(dt: number, adegan: boolean, terselip: boolean) {
     if (!adegan) { if (terselip && !(this.g.visible && this.t >= BUKU.lama)) this.selip(true); this.g.visible = terselip; }
