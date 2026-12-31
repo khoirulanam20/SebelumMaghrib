@@ -63,6 +63,8 @@ export class Ball {
   giring(x: number, z: number) { this.bebaskan(); this.digiring = true; this.gulirKe = null; this.vel.set(0, 0, 0); this.pos.x = x; this.pos.z = z; }
   /** Dioper orang ke `ke`. */
   sodor(ke: P2, v: number) { const dx = ke.x - this.pos.x, dz = ke.z - this.pos.z, l = Math.hypot(dx, dz) || 1; this.digiring = false; this.vel.set((dx / l) * v, 0.5, (dz / l) * v); this.cool = 0.15; this.dariFarel = false; sfx.operBola(); }
+  /** Ditendang anak yang bermain sendiri. `olehAnak` padam begitu Farel menyentuhnya. */
+  sepak(x: number, y: number, z: number) { this.vel.set(x, y, z); this.dariFarel = false; this.olehAnak = true; } olehAnak = false;
   /** Dipegang tangan orang; null = tidak lagi. */
   pegang(di: THREE.Vector3 | null) { if (di && !this.tangan) this.bebaskan(); this.tangan = di; }
   lempar(v: THREE.Vector3) { this.tangan = null; this.dariFarel = false; this.vel.copy(v); this.cool = 0.4; }
@@ -122,6 +124,7 @@ export class Ball {
     l.copy(this.pos); this.putar(l.x - ax, l.z - az); this.kembali(dt, p);
   }
   private sentuh(p: Player, nx: number, nz: number) {
+    this.olehAnak = false;
     if (this.saatTendang || p.riding) { // tersenggol sepeda, atau tendangan pertama di cerita
       if (p.speed <= 0.5) return; const f = 4.5 + p.speed * 2; this.vel.set((Math.sin(p.yaw) * 0.8 + nx * 0.2) * f, p.speed > 4 ? 3.2 : 1.2, (Math.cos(p.yaw) * 0.8 + nz * 0.2) * f); this.cool = 0.35; sfx.kick(); this.saatTendang?.(); return;
     }
@@ -197,8 +200,8 @@ export class PelemparBola {
     const { ball } = this, k = this.k;
     if (!k) {
       if (!boleh || ball.diluar < 1.2 || !ball.lepas || Math.hypot(ball.vel.x, ball.vel.z) > 5 || Math.abs(ball.pos.x - FIELD.x) > FIELD.hw + 13 || Math.abs(ball.pos.z - FIELD.z) > FIELD.hd + 13) return;
-      const K = ball.kiper; // yang keluar di belakang gawang timur selalu urusan kiper
-      let n: Anak | null = null, best = 45; if (ball.keeper.root.visible && ball.pos.x > FIELD.x + FIELD.hw) n = K; else for (const q of ball.keeper.root.visible ? [...this.calon(), K] : this.calon()) { const d = Math.hypot(q.x - ball.pos.x, q.z - ball.pos.z); if (d < best) { best = d; n = q; } } if (!n) return;
+      const K = ball.kiper, ada = ball.keeper.root.visible && !K.patuh; // yang keluar di belakang gawang timur selalu urusan kiper
+      let n: Anak | null = null, best = 45; if (ada && ball.pos.x > FIELD.x + FIELD.hw) n = K; else for (const q of ada ? [...this.calon(), K] : this.calon()) { const d = Math.hypot(q.x - ball.pos.x, q.z - ball.pos.z); if (d < best) { best = d; n = q; } } if (!n) return;
       this.k = { n, asal: { x: n.x, z: n.z, yaw: n.yaw }, path: n.path, m: new Pemeran('Pelempar', n.c, n), tahap: 'lari', t: 0 }; n.path = undefined; n.patuh = true; n.lari = true; n.laju = 4.2; return;
     }
     const { n } = k; k.t += dt; if (n.pergi || !boleh) return this.selesai(true);

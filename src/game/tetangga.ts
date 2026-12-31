@@ -51,6 +51,9 @@ export class Tetangga {
     const w: Warga = { i, kunci, watak, jaga: PENJAGA_TEMPAT.find((q) => q === data) ?? null, toleh: 0, tegur: 0, jeda: 0, n, data, depan: depan(data.rumah), ambang: ambang(data.rumah), hari: -1, keluar: 0, pulang: 0, tahap: 'rumah', t: 0, urut: 0, kini: null, henti: [], ujung: null, lawan: null, simpan: null, sx: 0, sz: 0, dipakai: false, ketuk: false, m: new Pemeran(data.nama, n.c, n), kt: 0, k: i, pudar: 0, sapu: new SapuWarga(), titik: (q, ke) => (q === 'Farel' ? d.farel.char : (w.lawan ?? w).n.c).kepala(ke) };
     n.c.sikap = TINGKAH[watak]; return w;
   }
+  /** Anak yang sedang main bola: jadwalnya tetap di sini, badannya digerakkan bolaWarga.ts. */ readonly bermain = new Set<Npc>();
+  /** Sudah sampai di lapangan menurut jadwalnya, dan tidak sedang dipakai yang lain. */
+  diLapangan(n: Npc) { const w = this.w.find((q) => q.n === n); return !!w && w.tahap === 'di' && !!w.kini?.nama.endsWith('lapangan') && !this.d.sibuk(n); }
   orang(nama: DataWarga['nama']) { return this.w.find((w) => w.data.nama === nama)!.n; }
   private acak(w: Warga, apa = '') { return giliran(`${this.d.s.day}.${w.data.nama}.${w.urut}${apa}`); }
   private waktuRumah(w: Warga) { const j = this.d.s.hour; if (w.jaga) return !this.boleh.has(w.kunci) || !bertugas(w.jaga, j); if (w.hari !== this.d.s.day) { w.hari = this.d.s.day; const u = giliran(`${w.hari}.${w.data.nama}.jam`); w.keluar = w.data.keluar + u * 0.3; w.pulang = w.data.pulang - u * 0.15 - TINGKAH[w.watak].cepat; } return j < w.keluar || j >= w.pulang || !this.boleh.has(w.data.nama) || !this.nantinya.has(w.data.nama); }
@@ -61,7 +64,7 @@ export class Tetangga {
     let boleh = ada.filter((q) => q !== w.kini || (q.bobot ?? 1) > 1); if (!boleh.length) boleh = ada; if (w.watak === 'pendiam') { const sepi = boleh.filter((q) => this.w.filter((l) => l !== w && !l.n.pergi && kuadrat(l.n, q.di) < 9).length < 2); if (sepi.length) boleh = sepi; } let u = this.acak(w) * boleh.reduce((a, q) => a + (q.bobot ?? 1), 0);
     return boleh.find((q) => (u -= q.bobot ?? 1) <= 0) ?? boleh[0] ?? null;
   }
-  private lama(w: Warga) { const u = this.acak(w, 'lama'); if (w.kini?.kerja) return w.kini.di.duduk || w.kini.klip[0] === 'dudukTanah' ? 45 + u * 60 : 16 + u * 26; return (w.kini?.bobot ?? 1) > 1 ? 35 + u * 25 : 22 + u * 36; }
+  private lama(w: Warga) { const u = this.acak(w, 'lama'); if (w.kini?.nama.endsWith('lapangan')) return 80 + u * 80; if (w.kini?.kerja) return w.kini.di.duduk || w.kini.klip[0] === 'dudukTanah' ? 45 + u * 60 : 16 + u * 26; return (w.kini?.bobot ?? 1) > 1 ? 35 + u * 25 : 22 + u * 36; }
 
   /** Semua langsung di tempatnya menurut jam: sesudah memuat, bangun tidur, atau layar gelap. */
   langsung() {
@@ -155,7 +158,7 @@ export class Tetangga {
   }
 
   // ---------- berpapasan ----------
-  private bebas(w: Warga) { return !w.n.pergi && !w.n.ke && (w.tahap === 'jalan' ? !!w.n.jalan : w.tahap === 'di'); }
+  private bebas(w: Warga) { return !w.n.pergi && !this.bermain.has(w.n) && !w.n.ke && (w.tahap === 'jalan' ? !!w.n.jalan : w.tahap === 'di'); }
   /** Dua orang yang berdekatan berhenti, berhadapan, dan mengobrol sebentar. */
   private bertemu() {
     const { w, d } = this, n = w.length;
@@ -174,6 +177,7 @@ export class Tetangga {
   akhir(dt: number) {
     for (const w of this.w) {
       const { n, m } = w; if (!n.c.root.visible || n.pergi) { if (w.pudar > 0 || w.sapu.dipegang) this.diam(w); continue; }
+      if (this.bermain.has(n)) { if (w.pudar > 0) { w.pudar = 0; m.main(null); } continue; }
       if (!this.d.sibuk(n)) this.lirik(w, dt); const badan = w.tahap === 'di' || w.tahap === 'obrol', kerja = badan || w.tegur > 0; if (!kerja && w.pudar <= 0 && !w.sapu.dipegang) continue;
       if (this.d.sibuk(n)) { if (w.pudar > 0) { w.pudar = 0; n.c.sambungkan = true; m.main(null); n.c.usaiEkspresi(); } if (w.sapu.dipegang) { if (n.dipegang || n.patuh) w.sapu.simpan(); else w.sapu.update(dt, n, false, true); } continue; }
       if (!this.d.terlihat(n)) continue; // jauh atau di belakang kamera: cukup posisinya
