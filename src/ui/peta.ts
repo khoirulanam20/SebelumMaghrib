@@ -9,7 +9,7 @@ export interface DataPeta {
   /** Misi yang sudah tamat, untuk tempat yang baru muncul sesudahnya. */ tamat: Record<string, unknown>;
 }
 type G = CanvasRenderingContext2D;
-const TINTA = '#35231f', KUNING = '#f7c93e', BIRU = '#2466ab', MERAH = '#d9382e';
+const TINTA = '#35231f', KUNING = '#f7c93e', BIRU = '#2466ab', MERAH = '#d9382e', HIJAU = '#1f7a4a';
 
 /** Nama tempat, yang penting lebih dulu: kalau tulisannya bertabrakan, yang belakangan disembunyikan. */
 const NAMA: [string, P2, misi?: string][] = [
@@ -35,6 +35,12 @@ export function tanda(g: G, x: number, y: number, jenis: 'tujuan' | 'penanda', s
   g.save(); g.translate(x, y); g.scale(s, s); g.beginPath();
   if (jenis === 'tujuan') g.arc(0, 0, 7, 0, 7); else { g.moveTo(0, -9); g.lineTo(8, 0); g.lineTo(0, 9); g.lineTo(-8, 0); g.closePath(); }
   g.fillStyle = jenis === 'tujuan' ? KUNING : BIRU; g.fill(); g.lineWidth = 3; g.strokeStyle = jenis === 'tujuan' ? TINTA : '#fff'; g.stroke(); g.restore();
+}
+/** Letak terakhir sepeda Farel: bulatan hijau bergambar sepeda. */
+export function tandaSepeda(g: G, x: number, y: number, s = 1) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); g.arc(0, 0, 9.5, 0, 7); g.fillStyle = HIJAU; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+  g.lineWidth = 1.4; g.lineCap = g.lineJoin = 'round'; g.beginPath(); for (const x of [-4.2, 4.2]) { g.moveTo(x + 2.6, 2); g.arc(x, 2, 2.6, 0, 7); }
+  g.moveTo(-4.2, 2); g.lineTo(-1.8, -2.4); g.lineTo(2.6, -2.4); g.lineTo(0, 2); g.closePath(); g.moveTo(0, 2); g.lineTo(-2.3, -4); g.moveTo(-3.6, -4); g.lineTo(-1, -4); g.moveTo(4.2, 2); g.lineTo(2.2, -4.6); g.lineTo(4, -4.8); g.stroke(); g.restore();
 }
 
 const ZOOM_MAKS = 9, W = TERRAIN.maxX - TERRAIN.minX, H = TERRAIN.maxZ - TERRAIN.minZ;
@@ -99,8 +105,8 @@ export class Peta {
     const muat = (x: number, y: number, l: number, t: number) => { const b = [x - l / 2, y - t / 2, x + l / 2, y + t / 2]; if (isi.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return false; isi.push(b); return true; };
     const tulis = (t: string, x: number, y: number, warna: string, tepi: string) => { g.lineWidth = 4; g.strokeStyle = tepi; g.strokeText(t, x, y); g.fillStyle = warna; g.fillText(t, x, y); };
     const u = 15 * teks; g.font = `800 ${u}px "Baloo 2"`;
-    for (const p of [d.pemain, d.tujuan, d.penanda]) if (p) isi.push([this.px(p) - 9, this.py(p) - 9, this.px(p) + 9, this.py(p) + 9]);
-    const nama: [string, P2][] = NAMA.filter(([, , misi]) => !misi || misi in d.tamat).map(([t, p]) => [t, p]); if (d.sepeda) nama.push(['Sepeda', d.sepeda]);
+    for (const p of [d.pemain, d.tujuan, d.penanda, d.sepeda]) if (p) isi.push([this.px(p) - 9, this.py(p) - 9, this.px(p) + 9, this.py(p) + 9]);
+    const nama: [string, P2][] = NAMA.filter(([, , misi]) => !misi || misi in d.tamat).map(([t, p]) => [t, p]);
     for (const [, p] of nama) isi.push([this.px(p) - 5, this.py(p) - 5, this.px(p) + 5, this.py(p) + 5]);
     for (const [t, p] of nama) {
       const x = this.px(p), y = this.py(p), l = g.measureText(t).width + 8;
@@ -112,6 +118,7 @@ export class Peta {
       const x = this.px(p), y = this.py(p), l = g.measureText(t).width; if (!muat(x, y, Math.abs(Math.cos(a)) * l + 16, Math.abs(Math.sin(a)) * l + 16)) continue;
       g.save(); g.translate(x, y); g.rotate(a); tulis(t, 0, 0, '#fff', '#3b4350'); g.restore();
     }
+    if (d.sepeda) tandaSepeda(g, this.px(d.sepeda), this.py(d.sepeda), 1.35);
     if (d.tujuan) tanda(g, this.px(d.tujuan), this.py(d.tujuan), 'tujuan', 1.25);
     if (d.penanda) tanda(g, this.px(d.penanda), this.py(d.penanda), 'penanda', 1.25);
     panah(g, this.px(d.pemain), this.py(d.pemain), d.pemain.yaw, 1.3);

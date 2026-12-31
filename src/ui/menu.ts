@@ -101,7 +101,7 @@ export class Menu {
     const hapus = tombol('Hapus penanda', () => { p.pasang(null); p.kanvas.focus(); }); hapus.disabled = !d.penanda;
     const ikon = (t: string, nama: string, klik: () => void) => { const b = tombol(t, klik); b.setAttribute('aria-label', nama); return b; };
     const h = el('section', 'peta', el('header', '', el('h2', '', 'Peta'), el('span', '', d.tugas)), p.kanvas,
-      el('p', 'kunci-peta', el('i', 'tujuan'), 'Tujuan', el('i', 'penanda'), 'Penandamu', el('span', 'hanya-tombol', 'Klik untuk menandai, geser untuk melihat, scroll untuk zoom.'), el('span', 'hanya-sentuh', 'Ketuk untuk menandai, geser untuk melihat, cubit untuk zoom.')),
+      el('p', 'kunci-peta', el('i', 'tujuan'), 'Tujuan', el('i', 'penanda'), 'Penandamu', ...(d.sepeda ? [el('i', 'sepeda'), 'Sepedamu'] : []), el('span', 'hanya-tombol', 'Klik untuk menandai, geser untuk melihat, scroll untuk zoom.'), el('span', 'hanya-sentuh', 'Ketuk untuk menandai, geser untuk melihat, cubit untuk zoom.')),
       el('div', 'kaki', kabar, ikon('−', 'Perkecil', () => p.zoom(1 / 1.4)), ikon('+', 'Perbesar', () => p.zoom(1.4)), tombol('Posisiku', () => p.keSaya()), hapus, tombol('Tutup', balik, 'pokok')));
     h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Peta'); this.tampil(h, balik, p.kanvas);
     this.khusus = (e) => {

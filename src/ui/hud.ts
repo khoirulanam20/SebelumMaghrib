@@ -6,7 +6,7 @@ import * as L from '../world/layout';
 import type { Input } from '../core/input';
 import { sfx, suaraDialog } from '../core/audio';
 import { ikuti, layar, tulisanInteraksi } from '../core/setelan';
-import { bangunanTerbuka, panah, tanda } from './peta';
+import { bangunanTerbuka, panah, tanda, tandaSepeda } from './peta';
 
 export interface Choice { text: string; run?: () => void }
 type Line = [who: string, text: string];
@@ -241,15 +241,15 @@ export class Hud {
     for (const h of L.HOUSES) kotak(h, h.kind === 'rumah' ? '#d9382e' : '#c4552f');
     kotak(L.TEMPAT.rental, '#4a55b8'); /* warung, pos, markas, benteng, dan dermaga menyusul sesudah misinya: bangunanTerbuka */ for (const q of Object.values(L.PUSAT)) kotak(q, q === L.SEKOLAH ? '#b8443a' : '#e9e2d2'); kotak(L.TEMPAT.musala, '#2f9e6b'); for (const [x, z] of [[244, -25], [244, -36.4], [281, -24], [282, -40], [244, -52], [280, -58]]) r(x, z, 24, 5, '#d9762e');
   }
-  map(x: number, z: number, yaw: number, target: L.P2 | null, penanda: L.P2 | null, tamat: Record<string, unknown>) {
+  map(x: number, z: number, yaw: number, target: L.P2 | null, penanda: L.P2 | null, sepeda: L.P2 | null, tamat: Record<string, unknown>) {
     const g = $<HTMLCanvasElement>('map').getContext('2d')!, k = 1.35, T = L.TERRAIN;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#86c653'; g.fillRect(0, 0, 180, 180);
     g.drawImage(this.base, 90 - (x - T.minX) * k, 90 - (z - T.minZ) * k, (this.base.width * k) / SKALA, (this.base.height * k) / SKALA);
     g.setTransform(k, 0, 0, k, 90 - x * k, 90 - z * k); bangunanTerbuka(g, tamat); g.setTransform(1, 0, 0, 1, 0, 0);
-    for (const [p, jenis] of [[penanda, 'penanda'], [target, 'tujuan']] as const) if (p) {
+    for (const [p, jenis] of [[sepeda, 'sepeda'], [penanda, 'penanda'], [target, 'tujuan']] as const) if (p) {
       let dx = (p.x - x) * k, dz = (p.z - z) * k; const d = Math.hypot(dx, dz);
       if (d > 76) { dx *= 76 / d; dz *= 76 / d; }
-      tanda(g, 90 + dx, 90 + dz, jenis);
+      if (jenis === 'sepeda') tandaSepeda(g, 90 + dx, 90 + dz); else tanda(g, 90 + dx, 90 + dz, jenis);
     }
     panah(g, 90, 90, yaw);
   }
