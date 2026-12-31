@@ -1,6 +1,7 @@
-import { BUDI, DERMAGA, DESA, FIELD, HALTE, MELATI, PASAR, PLACES, PUSAT, TEMPAT, TERRAIN, padaJalan, riverX, type P2, type Tapak } from '../world/layout';
+import { DERMAGA, DESA, MELATI, TEMPAT, TERRAIN, padaJalan, riverX, type P2, type Tapak } from '../world/layout';
 import type { Jalur } from '../world/jalur';
 import { setelan } from '../core/setelan';
+import { TEMPAT_PETA } from '../game/tempatPeta';
 
 /** Yang ditampilkan peta besar. Dunia berhenti selama peta terbuka, jadi cukup dibaca sekali. */
 export interface DataPeta {
@@ -11,11 +12,6 @@ export interface DataPeta {
 type G = CanvasRenderingContext2D;
 const TINTA = '#35231f', KUNING = '#f7c93e', BIRU = '#2466ab', MERAH = '#d9382e', HIJAU = '#1f7a4a';
 
-/** Nama tempat, yang penting lebih dulu: kalau tulisannya bertabrakan, yang belakangan disembunyikan. */
-const NAMA: [string, P2, misi?: string][] = [
-  ['Rumah Mbah', BUDI], ['Warung Mbah', TEMPAT.warung, 'pagiMbah'], ['Lapangan', FIELD, 'anakKota'], ['Pasar Sukamaju', PASAR], ['Balai desa', PUSAT.balai, 'turunBus'], ['Markas', TEMPAT.markas, 'markas'], ['Benteng', TEMPAT.benteng, 'temanPertama'], ['Tempat mancing', DERMAGA.lantai, 'temanPertama'], ['Musala', TEMPAT.musala], ['SD Negeri', PUSAT.sd], ['Warnet', PUSAT.warnet],
-  ['Rental PS', TEMPAT.rental], ['Pos ronda', TEMPAT.pos, 'turunBus'], ['Halte', HALTE], ['Puskesmas', PUSAT.puskesmas], ['TK Melati', PUSAT.tk], ['KUD', PUSAT.kud], ['Rumah Engkong', PUSAT.engkong], ['Halte pasar', PLACES.halteKota],
-];
 /** Bangunan yang baru tergambar di peta sesudah misinya tamat: [tapak, warna, misi]. Sebelum itu tempatnya sudah ada di dunia, hanya belum ada di peta. */
 const BANGUNAN: [Pick<Tapak, 'x' | 'z' | 'w' | 'd' | 'rot'>, string, string][] = [[TEMPAT.warung, '#f7c93e', 'pagiMbah'], [TEMPAT.pos, '#8a6a4a', 'turunBus'], [TEMPAT.markas, '#8a6a4a', 'markas'], [TEMPAT.benteng, '#b5762f', 'temanPertama'], [{ ...DERMAGA.lantai, rot: 0 }, '#b5762f', 'temanPertama'], [{ ...DERMAGA.jalan, rot: 0 }, '#b5762f', 'temanPertama']];
 /** Menggambar bangunan yang sudah terbuka. `g` memakai satuan meter dunia. */
@@ -106,7 +102,7 @@ export class Peta {
     const tulis = (t: string, x: number, y: number, warna: string, tepi: string) => { g.lineWidth = 4; g.strokeStyle = tepi; g.strokeText(t, x, y); g.fillStyle = warna; g.fillText(t, x, y); };
     const u = 15 * teks; g.font = `800 ${u}px "Baloo 2"`;
     for (const p of [d.pemain, d.tujuan, d.penanda, d.sepeda]) if (p) isi.push([this.px(p) - 9, this.py(p) - 9, this.px(p) + 9, this.py(p) + 9]);
-    const nama: [string, P2][] = NAMA.filter(([, , misi]) => !misi || misi in d.tamat).map(([t, p]) => [t, p]);
+    const nama: [string, P2][] = TEMPAT_PETA.filter(([, , misi]) => !misi || misi in d.tamat).map(([t, p]) => [t, p]);
     for (const [, p] of nama) isi.push([this.px(p) - 5, this.py(p) - 5, this.px(p) + 5, this.py(p) + 5]);
     for (const [t, p] of nama) {
       const x = this.px(p), y = this.py(p), l = g.measureText(t).width + 8;

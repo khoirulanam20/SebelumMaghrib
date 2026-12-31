@@ -5,6 +5,7 @@ import { ANAK, IBU } from './sepiAturan';
 import { DALAM, DEPAN_TEJO, TERAS, dt } from './tejoAturan';
 import { MOGOK } from './pelarianAturan';
 import { BUBAR_BOLA, LETAK } from './tokoh';
+import { DEKAT_MEJA_MBAH, TEBARAN, kurangJagung, pernahJagung, sarapanBeres, terimaJagung, tertebar } from './mengajar';
 
 // Naskah cerita utama. Kalimat yang direkam ditulis persis seperti di docs/DIALOG-DAFTAR.md: rekamannya dicari menurut teksnya (tools/dialog.mjs).
 // Nama misi, langkah, dan opsi tersimpan di kaleng pemain: jangan diganti.
@@ -74,8 +75,10 @@ export const MISI: Record<string, Misi> = {
     catatan: (s) => (jujurDiWarung(s) ? 'Jaga warung. Ada ibu-ibu uangnya kelebihan, terus kubalikin. Kata Mbah, orang jujur tidurnya nyenyak.' : 'Jaga warung. Lima ratusnya masih di sakuku. Mbah bilang mungkin dia yang salah hitung.'),
     langkah: {
       bangun: { tugas: () => 'Keluar ke halaman', di: () => 'Mbah', letak: { Mbah: LETAK.halaman }, tiba: { r: Infinity, adegan: 'bangunPagi', kata: [] } },
+      sarapan: { tugas: () => 'Sarapan dulu di meja makan', di: () => DEKAT_MEJA_MBAH, letak: { Mbah: LETAK.halaman }, masuk: (s) => { s.perut = Math.min(s.perut, 0.35); }, selesai: sarapanBeres, ingat: { Mbah: [['Mbah', 'Sarapan dulu, Le. Perut kosong itu gampang marah.']] } },
       sapu: { tugas: () => 'Sapu halaman depan', di: () => PLACES.sapu, letak: { Mbah: LETAK.teras }, kegiatan: { nama: 'sapu', label: 'Ambil sapu lidi', r: 2.4 } },
-      ayam: { tugas: () => 'Kasih makan ayam di seberang gang', di: () => PLACES.ayam, letak: { Mbah: LETAK.halaman }, kegiatan: { nama: 'ayam', label: 'Tebar jagung', r: 3.4 } },
+      jagung: { tugas: () => 'Minta jagung ke Mbah', di: () => 'Mbah', letak: { Mbah: LETAK.halaman }, tiba: { r: 4, tunggu: 'Mbah', adegan: (s) => (pernahJagung(s) ? 'jagungLagi' : 'kasihJagung'), kata: [], efek: terimaJagung } },
+      ayam: { tugas: (s) => `Kasih makan ayam di seberang gang${tertebar(s) && tertebar(s) < TEBARAN ? ` (${TEBARAN - tertebar(s)} genggam lagi)` : ''}`, di: () => PLACES.ayam, letak: { Mbah: LETAK.halaman }, kegiatan: { nama: 'ayam', r: 5.5 }, mundur: { kalau: kurangJagung, ke: 'jagung' } },
       keWarung: { sampai: [16.5, 'Warungnya sebentar lagi tutup.'], tugas: () => 'Ikut Mbah ke warung', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung }, pandu: { siapa: 'Mbah', dari: LETAK.halaman, ke: LETAK.depanWarung,
         kata: [[0.8, 'Mbah', 'Ayo, ikut Mbah ke warung.'], [1.4, 'Farel', 'Mbah jualannya udah lama?'], [0.4, 'Mbah', 'Dari sebelum kamu lahir, Le.'], [0.9, 'Farel', 'Rame nggak, Mbah?'], [0.4, 'Mbah', 'Warungnya kecil, Le. Tapi yang datang tetangga semua.'], [0.5, 'Mbah', 'Ada yang bayar sekarang, ada yang bayar nanti. Namanya juga tetangga.']] }, tiba: { r: 9, adegan: 'bukuWarung', kata: [] } },
       jaga: { tugas: () => 'Jaga warung', di: () => PLACES.warung, letak: { Mbah: null }, kegiatan: { nama: 'jaga', r: Infinity } },

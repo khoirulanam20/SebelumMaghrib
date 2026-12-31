@@ -11,6 +11,7 @@ import { Taburan, bersihkan, sandal } from './benda';
 import type { Buat } from './jenis';
 import { Pemeran, bacaan, type Titik } from '../pemeran';
 import { LETAK } from '../tokoh';
+import { LANTAI } from '../tenaga';
 
 const jepit = THREE.MathUtils.clamp;
 /** Obrolan di boncengan: [siapa, kalimat]. */
@@ -99,6 +100,8 @@ export const ojek: Buat = (d, usai) => {
   };
 };
 
+/** Tambahan tenaga yang terpakai karena panik (per detik), dan batas Farel harus mengatur napas sesudahnya. */
+const TAKUT = 0.06, CAPEK = 0.35;
 /** Dikejar ayam jago galak di jalan menuju balai desa. */
 export const dikejar: Buat = (d, usai) => {
   const c = new Critter('jago'), q = c.root.position, p = d.player, bulu = new Taburan(d.scene, new THREE.PlaneGeometry(0.05, 0.1), 0xf3e6d0, 40, 2.4), rumah = { x: 0, z: 0 };
@@ -120,7 +123,7 @@ export const dikejar: Buat = (d, usai) => {
         if (babak === 1 && u > 3) { babak = 2; hewan('jago', q, 1, 9); aku.main('kaget'); aku.mood = 'kaget'; aku.lihat = 'ayam'; } if (babak === 2) p.yaw += wrap(arah - p.yaw) * Math.min(1, dt * 7);
         if (u > 4.3 || (u > 0.4 && d.input.hit('interaksi'))) lepas(); return;
       }
-      t += dt; jeda -= dt; bulu.update(dt);
+      t += dt; jeda -= dt; bulu.update(dt); if (!pulang && p.berlari) d.s.tenaga = Math.max(LANTAI, d.s.tenaga - dt * TAKUT); // panik lebih cepat bikin capek, jadi ikon tenaganya kelihatan turun
       const ke = pulang ? rumah : p.pos, dx = ke.x - q.x, dz = ke.z - q.z, l = Math.hypot(dx, dz) || 1, laju = pulang ? 2.4 : jeda > 0 ? 0.6 : Math.min(5.2, 3.9 + t * 0.12);
       if (l > 0.45) { q.x += (dx / l) * laju * dt; q.z += (dz / l) * laju * dt; } resolveCircle(q, 0.2); q.y = walkHeight(q.x, q.z) + Math.abs(Math.sin(t * 17)) * 0.12;
       yaw += wrap(Math.atan2(dx, dz) - yaw) * Math.min(1, dt * 9); c.root.rotation.y = yaw; c.near(4);
@@ -130,7 +133,7 @@ export const dikejar: Buat = (d, usai) => {
         d.hud.toast(['Aduh! Dipatuk!', 'Lagi?!', 'Betismu merah semua!'][Math.min(patuk - 1, 2)], 1.4);
       }
       if (!pulang && (t > 11 || l > 15)) { pulang = t; d.hud.toast(patuk ? 'Ayamnya bosan sendiri. Bajumu penuh bulu.' : 'Ayamnya nyerah! Tapi bulunya nempel semua.', 3.2); }
-      if (pulang && t > pulang + 2.4) usai();
+      if (pulang && t > pulang + 2.4) { if (d.s.tenaga < CAPEK) { d.s.tenaga = Math.min(d.s.tenaga, 0.06); d.s.lelah = true; } usai(); } // berhenti sebentar mengatur napas
     },
     akhir(dt) { if (babak < 3) aku.update(dt, -1, titik, true, q); else if (t < 1) { aku.update(dt, -1, titik, false, q); p.char.usaiEkspresi(); } },
     kamera(c, lihat) {

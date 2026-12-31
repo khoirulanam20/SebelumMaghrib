@@ -6,6 +6,7 @@ import type { Player } from '../actors/player';
 import { BUDI, diTapak, walkHeight, type P2 } from '../world/layout';
 import { LAYER_BAYANGAN_RUANG, LAYER_RUANG, type Ruang } from '../world/ruang';
 import { duduk } from './mainan';
+import { DEKAT_MEJA_MBAH as DEKAT_MEJA } from './mengajar';
 import type { Badan } from './pemeran';
 import type { Babak, Isyarat, Lakon, P3 } from './sutradara';
 import type { Makan } from './tenaga';
@@ -14,7 +15,7 @@ import type { Makan } from './tenaga';
 const k2 = (u: number, v: number): P2 => diTapak(BUDI, u, v), k3 = (u: number, y: number, v: number): P3 => { const p = k2(u, v); return [p.x, y, p.z]; };
 const YAW = BUDI.rot + Math.PI, MEJA = 1.027, BANGKU = 0.74, KURSI = { farel: k2(1.65, -1.98), mbah: k2(2.2, -1.98) };
 /** Tempat berdiri di belakang bangku. */
-export const DEKAT_MEJA = k2(1.75, -1.5);
+export { DEKAT_MEJA_MBAH as DEKAT_MEJA } from './mengajar';
 const PIRING = { farel: [1.65, -2.42], mbah: [2.2, -2.42] } as const;
 const ATAS = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), halus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Lama satu suapan, dan berapa suapan sampai piringnya hampir bersih. */

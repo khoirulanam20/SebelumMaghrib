@@ -4,6 +4,7 @@ import type { HasilBuTejo } from '../game/bukuTejo';
 import { disembunyikan, tutupBuku } from '../game/bukuTejo';
 import type { HasilPakRt, HasilYanto } from '../game/cerita';
 import { JAM as WAKTU, akhiriHari } from '../game/hari';
+import { TEBARAN } from '../game/mengajar';
 import type { GameState } from '../game/state';
 import { TEMUAN, tandai, tempatTemuan } from '../game/sampingan';
 import { geser } from '../game/timbangan';
@@ -24,7 +25,7 @@ const MALAM = { telat: 'Pulang telat', toplesAmbil: 'Mbah bertanya, permen diamb
 const NAMA: Record<string, string> = {
   'turunBus.ojek': 'Turun dari bus', 'turunBus.dibonceng': 'Dibonceng Mas Yanto', 'turunBus.sampai': 'Bertemu Mbah', 'turunBus.nyasar': 'Mengantar garam', 'turunBus.ayam': 'Dikejar ayam', 'turunBus.antarGaram': 'Garam sampai ke Pak RT',
   'anakKota.keLapangan': 'Ikuti Dafa ke lapangan', 'anakKota.tendang': 'Menendang bola', 'anakKota.dibela': 'Sandal terbang', 'anakKota.latihan': 'Latihan bola bersama Rangga', 'anakKota.tanding': 'Main 2 lawan 2',
-  'pagiMbah.bangun': 'Bangun pagi', 'pagiMbah.sapu': 'Menyapu halaman', 'pagiMbah.ayam': 'Memberi makan ayam', 'pagiMbah.keWarung': 'Ikut Mbah ke warung', 'pagiMbah.jaga': 'Jaga warung',
+  'pagiMbah.bangun': 'Bangun pagi', 'pagiMbah.sarapan': 'Sarapan pertama', 'pagiMbah.sapu': 'Menyapu halaman', 'pagiMbah.jagung': 'Mbah memberi jagung', 'pagiMbah.ayam': 'Memberi makan ayam', 'pagiMbah.keWarung': 'Ikut Mbah ke warung', 'pagiMbah.jaga': 'Jaga warung',
   'temanPertama.rizky': 'Bertemu Rizky di kali', 'temanPertama.pancing': 'Mancing', 'temanPertama.dapat': 'Dapat ikan', 'temanPertama.benteng': 'Ikuti Rizky ke benteng', 'temanPertama.kelereng': 'Main kelereng',
   'markas.dipanggil': 'Dipanggil Rangga', 'markas.tantangan': 'Ikuti Rangga ke markas', 'markas.permen': 'Permen di warung Mbah',
   'utangYanto.rakKosong': 'Mbah menyerahkan buku utang', 'utangYanto.dadah': 'Mas Yanto kabur', 'utangYanto.kalah': 'Lapor ke Mbah, kalah sama motor', 'utangYanto.keGudang': 'Ikuti Mbah ke gudang', 'utangYanto.betulkan': 'Membetulkan sepeda', 'utangYanto.punyaKamu': 'Sepedanya jadi milik Farel', 'utangYanto.belajar': 'Belajar naik sepeda',
@@ -56,7 +57,7 @@ function lewati(s: GameState, id: string, h: Hasil) {
     o.efek?.(s); uang((o.hadiah ?? 0) + (x.hadiah ?? 0)); putuskan(s, id, nama, x);
   } else if (l.kegiatan) {
     const n = l.kegiatan.nama, simpan = n === 'jaga' && h.uang === 'simpan'; geser(s, n === 'permen' ? BOBOT[permen] : simpan ? -2 : n === 'jaga' ? 2 : 0); if (simpan) uang(500);
-    usai(s, id, n === 'jaga' ? h.uang ?? 'kembalikan' : n === 'permen' ? permen : n === 'kelereng' ? h.kelereng ?? 'menang' : undefined);
+    if (n === 'ayam') s.jagung = Math.max(0, s.jagung - TEBARAN); usai(s, id, n === 'jaga' ? h.uang ?? 'kembalikan' : n === 'permen' ? permen : n === 'kelereng' ? h.kelereng ?? 'menang' : undefined);
   } else if (s.misi[id] === 'bukuDitutup') { const d = disembunyikan(s); tutupBuku(s, d.suap || d.bohong ? h.malam ?? 'ngaku' : undefined); }
   else { o?.efek?.(s); uang(o?.hadiah); maju(s, id); }
   segarkan(s);

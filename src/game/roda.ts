@@ -9,7 +9,6 @@ export type Pegang = 'kosong' | 'kelereng' | 'jagung' | 'senter' | 'bukuUtang';
 export const LETAK_RODA: (Pegang | null)[] = ['kosong', 'kelereng', 'jagung', 'senter', 'bukuUtang', null, null, null];
 /** Senter mulai berguna sejak jam ini sampai pagi. */
 const GELAP = 17.25, TERANG = 5.75;
-export const SENTER_HARI = 2, SENTER_JAM = 17.5;
 
 export interface Keadaan { /** Di dalam ruangan. */ dalam: boolean; sepeda: boolean; /** Tangannya memegang jajanan. */ makan: boolean }
 export interface IsiRoda { id: Pegang; nama: string; jumlah: number; /** Kenapa belum bisa dipilih. */ alasan: string | null }
