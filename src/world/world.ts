@@ -6,6 +6,7 @@ import { pilihVersi } from '../render/kumpulan';
 import { buatVersi, jarakKotak, pasangVersi } from '../render/versi';
 import { pilihTapak } from '../render/tapakBenda';
 import { pasangSorot } from '../render/sorotLampu';
+import { jejakTanah, pilihJejak, rumputTepi } from './jejakTanah';
 import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
@@ -191,7 +192,7 @@ function acakRumput() {
 }
 /** Rumput lengkap hanya di petak yang berjarak kurang dari RUMPUT_JAUH dari kamera. Lebih jauh dari `hilang`, helainya lebih kecil dari satu piksel dan tidak digambar. */
 function pilihRumput(p: THREE.Vector3) {
-  if (hemat.rumput < 1 && !teracak) acakRumput();
+  if (hemat.rumput < 1 && !teracak) acakRumput(); pilihJejak();
   for (const h of hamparan) { const d = Math.hypot(Math.max(0, Math.abs(p.x - h.x) - PETAK / 2), Math.max(0, Math.abs(p.z - h.z) - PETAK / 2)); h.dekat.visible = d < RUMPUT_JAUH * hemat.benda; h.jauh.visible = !h.dekat.visible && d < Math.min(h.hilang * hemat.benda, hemat.pandang); if (h.rumput) h.dekat.count = h.jauh.count = Math.ceil(h.rumput * hemat.rumput); }
 }
 
@@ -344,7 +345,7 @@ export function buildWorld(scene: THREE.Scene) {
     if (Math.abs(x - L.riverX(z)) < 15 || dekatSawah(x, z, 2.5) || L.keSaluran(x, z) < 4.5 || noise(x * 0.6, z * 0.6 + 30) > 0.72) n++, grass.push([x, 0, z, 2.1 + r() * 1.1]);
   }
   for (let i = 0, n = 0; i < 6000 && n < 260; i++) { const x = -112 + r() * 302, z = -110 + r() * 220; if (noise(x * 0.9 - 20, z * 0.8) > 0.35 && bebas(x, z, 0.6) && L.tepiJalan(x, z) > 1.6) { V.bunga(b, x, z, i); n++; } }
-  grass.push(...ps.rumput);
+  grass.push(...ps.rumput, ...rumputTepi(rng(53)));
   scatter(scene, [7, 0.3, 0.022, 0.13], grass, [0x7a9f48, 0x93ad58, 0x66893f, 0xa3a85c], 0.22);
 
   const rice: typeof grass = [], gold: typeof grass = [];
@@ -369,7 +370,7 @@ export function buildWorld(scene: THREE.Scene) {
   for (const [x, z] of [[118, -30], [150, 40], [36, 50]]) { b.cyl(0.06, 0.06, 2, x, -0.3, z, 0x8a5a35, 5); b.box(1.5, 0.1, 0.1, x, 1.2, z, 0x8a5a35); b.box(0.7, 0.8, 0.25, x, 0.7, z, 0xe8534f); b.blob(0.24, x, 1.75, z, 0xf0d9a4); b.cyl(0.5, 0.02, 0.35, x, 1.85, z, 0xd9b45c, 9); b.at(x, 0, z, 0, () => b.collide(0.7, 0.25, 0, 0, 2)); }
 
   gerobakJajan(b); const luar = duniaLuar(b, scene, { ...tanah, air: water, airSawah: pw });
-  pijakTepi(); pasangSorot(scene); b.finish(scene);
+  pijakTepi(); pasangSorot(scene); jejakTanah(scene); b.finish(scene);
 
   return {
     update(dt: number, eye: THREE.Vector3) {

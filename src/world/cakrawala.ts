@@ -20,11 +20,11 @@ const GUNUNG: Gunung[] = [
 function lereng(g: Gunung, r: number, f: number) {
   const b = g.benih, bibir = g.kawah * (1 + 0.18 * Math.sin(f * 3 + b) + 0.1 * Math.sin(f * 7 + b * 2)), q = Math.max(r, bibir), u = Math.min(1, q / g.kaki);
   let h = g.tinggi * Math.pow(1 - u, g.curam) / Math.pow(1 - g.kawah / g.kaki, g.curam);
-  h += g.tinggi * g.miring * Math.cos(f - b) * Math.exp(-((r / (g.kawah * 2.2)) ** 2)) + g.tinggi * 0.016 * Math.sin(f * 11 + b * 3) * Math.exp(-(((r - bibir) / (g.kawah * 0.7)) ** 2));
+  h += g.tinggi * g.miring * Math.cos(f - b) * Math.min(1, r / bibir) /* rata di tengah kawah, kalau tidak ada tebing tegak di sana */ * Math.exp(-((r / (g.kawah * 2.2)) ** 2)) + g.tinggi * 0.016 * Math.sin(f * 11 + b * 3) * Math.exp(-(((r - bibir) / (g.kawah * 0.7)) ** 2));
   if (r < bibir) h -= g.tinggi * 0.07 * (1 - (r / bibir) ** 2);
   // alur air dari puncak ke kaki, makin ke bawah makin lebar dan berbelok
   const k = Math.sin(Math.PI * Math.min(1, u * 1.15) ** 0.6), belok = f + 0.12 * Math.sin(r * 1.7 + b);
-  return Math.max(0, h + g.tinggi * k * (0.034 * Math.sin(belok * g.alur + b) + 0.02 * Math.sin(belok * g.alur * 2.3 + b * 1.7 + r) + 0.03 * Math.sin(belok * 4 + b * 0.7)) * (1 - u * 0.6));
+  return Math.max(0, h + g.tinggi * k * (0.034 * Math.sin(belok * g.alur + b) + 0.02 * Math.sin(belok * Math.round(g.alur * 2.3) + b * 1.7 + r) + 0.03 * Math.sin(belok * 4 + b * 0.7)) * (1 - u * 0.6));
 }
 /** Titik di gunung dilihat dari kampung: arah, jarak semu, dan tan sudut tingginya. Kedalamannya dimampatkan ke 600 sampai 790 m, urutannya tetap. */
 const DEKAT = 600;
@@ -44,7 +44,7 @@ function gunung(u: Record<string, THREE.IUniform>) {
     const cx = Math.sin(g.arah * der) * g.jauh, cz = -Math.cos(g.arah * der) * g.jauh, hadap = Math.atan2(-cz, -cx), R = Math.round(g.ruas / 4), awal = pos.length / 3, redup = Math.min(1, (g.jauh - 9) / 12);
     // hanya sisi yang menghadap kampung, ditambah sedikit punggungnya
     for (let i = 0; i <= R; i++) for (let j = 0; j <= g.ruas; j++) {
-      const r = g.kaki * (0.004 + 0.996 * (i / R) ** 1.55), f = hadap + (j / g.ruas - 0.5) * 4.2, h = lereng(g, r, f), e = 0.05, dr = (lereng(g, r + e, f) - lereng(g, Math.max(0.01, r - e), f)) / (2 * e), df = (lereng(g, r, f + 0.02) - lereng(g, r, f - 0.02)) / (0.04 * Math.max(r, 0.15)), c = Math.cos(f), s = Math.sin(f);
+      const r = g.kaki * (0.004 + 0.996 * (i / R) ** 1.55), f = hadap + (j / g.ruas - 0.5) * (g.kawah > 0.8 ? 6.2832 : 4.2) /* puncak yang lebar punggungnya ikut terlihat */, h = lereng(g, r, f), e = 0.05, dr = (lereng(g, r + e, f) - lereng(g, Math.max(0.01, r - e), f)) / (2 * e), df = (lereng(g, r, f + 0.02) - lereng(g, r, f - 0.02)) / (0.04 * Math.max(r, 0.15)), c = Math.cos(f), s = Math.sin(f);
       N.set(-(dr * c - df * s) * 1.5, 1, -(dr * s + df * c) * 1.5).normalize(); titik(semu(cx + c * r, h, cz + s * r), N, h / g.tinggi, redup, 0);
       if (i && j) { const q = awal + i * (g.ruas + 1) + j, p = q - g.ruas - 1; idx.push(p - 1, p, q - 1, p, q, q - 1); }
     }
@@ -72,12 +72,12 @@ function gunung(u: Record<string, THREE.IUniform>) {
         else {
           float a = atan(d.x, d.z), goyah = .035 * sin(a * 37.) + .025 * sin(a * 83. + vIsi.x * 9.), z = vIsi.x + goyah;
           // tiga lapis: ladang berteras, hutan, lalu batu di puncak
-          vec3 c = mix(ladang * (.97 + .05 * smoothstep(-.3, .5, sin(vIsi.x * 170. + .9 * sin(a * 9.)))), hutan, smoothstep(.2, .3, z)); c = mix(c, batu, smoothstep(.62, .78, z));
+          vec3 c = mix(ladang * (.985 + .025 * sin(vIsi.x * 170. + .9 * sin(a * 9.))), hutan, smoothstep(.14, .4, z)); c = mix(c, batu, smoothstep(.55, .86, z));
           if (vIsi.z > .5) c = bukit;
-          vec3 n = normalize(vN); float s = smoothstep(-.12, .75, dot(n, normalize(vec3(arah.x, max(arah.y, .25), arah.z)))), b = smoothstep(0., .8, dot(n, bulan));
+          vec3 n = normalize(vN); float s = smoothstep(-.3, .95, dot(n, normalize(vec3(arah.x, max(arah.y, .25), arah.z)))), b = smoothstep(0., .8, dot(n, bulan));
           c *= mix(vec3(.5, .6, .78), vec3(1.02) + (surya - vec3(.6)) * .25, s) * mix(1., .24, gelap); c += vec3(.03, .045, .1) * b * malam;
           // udara: makin jauh makin menyatu dengan langit, dan kaki gunung tenggelam dalam kabut
-          float udara = vIsi.z > .5 ? .5 : .4 + .3 * vIsi.y; udara = max(udara, 1. - smoothstep(.0, vIsi.z > .5 ? .03 : mix(.075, .17, kabut), t - .004)); 
+          float udara = vIsi.z > .5 ? .5 : .4 + .3 * vIsi.y; float kaki = smoothstep(-.004, vIsi.z > .5 ? .034 : mix(.13, .2, kabut), t); udara = 1. - (1. - udara) * kaki * (2. - kaki); 
           c = mix(c, l, clamp(udara + kabut * .12, 0., 1.)); gl_FragColor = vec4(c, 1.);
         }
         #include <colorspace_fragment>

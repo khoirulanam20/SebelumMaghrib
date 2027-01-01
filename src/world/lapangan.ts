@@ -22,7 +22,7 @@ export function gundul(x: number, z: number) {
 export const diLapangan = (x: number, z: number) => Math.abs(x - F.x) < F.hw + 7 && z > F.z - F.hd - 9 && z < F.z + F.hd + 5;
 
 /** Lembar tipis di atas tanah yang digambar di kanvas. `px` = piksel per meter. */
-function lembar(w: number, d: number, px: number, x: number, z: number, gambar: (g: CanvasRenderingContext2D) => void) {
+export function lembar(w: number, d: number, px: number, x: number, z: number, gambar: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas'); c.width = w * px; c.height = d * px; const g = c.getContext('2d', KANVAS)!; g.scale(px, px); g.translate(w / 2, d / 2); gambar(g);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), soft({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
