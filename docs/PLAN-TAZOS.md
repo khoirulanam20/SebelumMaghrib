@@ -1,13 +1,13 @@
-# Plan: misi "Tazos yang Hilang" dan buku koleksi
+# Plan: misi "Keping gambar yang Hilang" dan buku koleksi
 
-Permintaan pemilik (1 Januari 2027): koleksi stiker diganti koleksi Tazos, dan buku koleksinya didapat lewat misi utama di hari ke-2.
+Permintaan pemilik (1 Januari 2027): koleksi stiker diganti koleksi keping gambar, dan buku koleksinya didapat lewat misi utama di hari ke-2.
 
 **Status: baru plan, menunggu persetujuan.**
 
 ## Keputusan yang diusulkan
 
-- Farel **belum punya Tazos** di awal. Buku koleksi, tukar, dan adu Tazos terbuka sesudah misi ini.
-- Chiki tetap bisa dibeli sejak hari 1. Tazos yang didapat masuk saku dulu, lalu ditempel sendiri ke buku begitu bukunya ada.
+- Farel **belum punya keping gambar** di awal. Buku koleksi, tukar, dan adu keping gambar terbuka sesudah misi ini.
+- Chiki tetap bisa dibeli sejak hari 1. Keping gambar yang didapat masuk saku dulu, lalu ditempel sendiri ke buku begitu bukunya ada.
 - Simpanan lama yang sudah melewati hari 2 langsung mendapat bukunya.
 - Gimnya tidak pernah punya koleksi stiker. Yang diganti hanya sebutan di rencana.
 
@@ -17,33 +17,33 @@ Dimulai sesudah upah jaga warung diterima dari Mbah. Panjangnya sekitar 6 sampai
 
 | Langkah | Yang terjadi | Yang dimainkan |
 |---|---|---|
-| 1. Dafa panik | Dafa berlari ke warung. Ritsleting tasnya terbuka dan buku Tazos-nya jatuh entah di mana | Cutscene. Farel menawarkan bantuan |
-| 2. Jejak pertama | Satu Tazos tergeletak di pinggir jalan | Berjalan dan memungut. Kilau kecil menandai tempatnya |
-| 3. Tepi selokan | Satu Tazos terselip di penutup selokan | Jongkok dan menahan tombol pelan-pelan |
-| 4. Dibawa ayam | Ayam mematuk satu Tazos lalu lari | Mengejar ayamnya sampai Tazos-nya dilepas |
-| 5. Bukunya | Buku tergeletak terbuka di dekat lapangan. Di dalamnya ada satu Tazos emas | Cutscene dan pilihan |
+| 1. Dafa panik | Dafa berlari ke warung. Ritsleting tasnya terbuka dan buku keping gambarnya jatuh entah di mana | Cutscene. Farel menawarkan bantuan |
+| 2. Jejak pertama | Satu keping gambar tergeletak di pinggir jalan | Berjalan dan memungut. Kilau kecil menandai tempatnya |
+| 3. Tepi selokan | Satu keping gambar terselip di penutup selokan | Jongkok dan menahan tombol pelan-pelan |
+| 4. Dibawa ayam | Ayam mematuk satu keping gambar lalu lari | Mengejar ayamnya sampai keping gambarnya dilepas |
+| 5. Bukunya | Buku tergeletak terbuka di dekat lapangan. Di dalamnya ada satu keping emas | Cutscene dan pilihan |
 | 6. Mengembalikan | Dafa memeriksa bukunya halaman demi halaman | Cutscene menurut pilihannya |
-| 7. Ronde pertama | Dafa mengajari adu Tazos di lantai teras warung | Satu ronde, kalah pun tetap lanjut |
+| 7. Ronde pertama | Dafa mengajari adu keping gambar di lantai teras warung | Satu ronde, kalah pun tetap lanjut |
 
 ## Pilihannya
 
 | Pilihan | Honor | Akibat |
 |---|---|---|
-| **Kembalikan semuanya** | +3 | Dafa memberi satu Tazos langka sebagai tambahan |
-| **Simpan yang emas** | -3 | Farel punya Tazos emas. Besoknya Dafa bertanya soal halaman yang kosong, dan Farel bisa mengaku (honor kembali +2) atau diam |
+| **Kembalikan semuanya** | +3 | Dafa memberi satu keping gambar langka sebagai tambahan |
+| **Simpan yang emas** | -3 | Farel punya keping emas. Besoknya Dafa bertanya soal halaman yang kosong, dan Farel bisa mengaku (honor kembali +2) atau diam |
 
 ## Hadiah
 
-- Buku koleksi Tazos: benda di tas dan di wheel, dan halamannya di Buku Tulis.
-- Tiga Tazos pertama.
+- Buku koleksi keping gambar: benda di tas dan di wheel, dan halamannya di Buku Tulis.
+- Tiga keping gambar pertama.
 - Terbuka: koleksi 20 gambar dan 1 emas, tukar, dan adu.
-- **Kalau 20 gambarnya lengkap** (sekarang tidak ada hadiahnya): Dafa memberi gaco Tazos besi yang lebih berat untuk adu, dan warga anak-anak menyapa Farel sebagai juara Tazos.
+- **Kalau 20 gambarnya lengkap** (sekarang tidak ada hadiahnya): Dafa memberi gaco keping gambar besi yang lebih berat untuk adu, dan warga anak-anak menyapa Farel sebagai juara keping gambar.
 
 ## Dialog yang perlu direkam
 
 | Tokoh | Kalimat |
 |---|---|
-| Dafa | Rel! Kamu lihat buku Tazos-ku nggak? |
+| Dafa | Rel! Kamu lihat buku keping gambarku nggak? |
 | Dafa | Tasku kebuka. Pasti jatuh di jalan. |
 | Farel | Tenang. Kita cari bareng. |
 | Farel | Nah, ini satu! |
@@ -57,13 +57,13 @@ Dimulai sesudah upah jaga warung diterima dari Mbah. Panjangnya sekitar 6 sampai
 
 ## Yang harus dijaga
 
-- "Teman Pertama" (hari 3) sekarang terbuka begitu hari 2 tamat. Sesudah ini, terbukanya menunggu misi Tazos.
+- "Teman Pertama" (hari 3) sekarang terbuka begitu hari 2 tamat. Sesudah ini, terbukanya menunggu misi keping gambar.
 - Kalau sudah lewat jam 17.00, Dafa menunda: "Besok aja, udah mau Magrib." Misinya dilanjutkan pagi berikutnya.
 - Dafa berjalan ikut mencari, tidak menghilang di antara langkah.
-- Saat magrib tiba di tengah pencarian, Tazos yang sudah ditemukan tetap tersimpan.
+- Saat magrib tiba di tengah pencarian, keping gambar yang sudah ditemukan tetap tersimpan.
 
 ## Yang perlu diputuskan pemilik
 
 1. Alurnya setuju?
-2. Pilihan menyimpan Tazos emas dipakai, atau misinya dibuat ringan tanpa pilihan?
+2. Pilihan menyimpan keping emas dipakai, atau misinya dibuat ringan tanpa pilihan?
 3. Hadiah koleksi lengkap berupa gaco besi, setuju?

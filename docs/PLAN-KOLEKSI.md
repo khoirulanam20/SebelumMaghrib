@@ -8,7 +8,7 @@ Tujuannya: pemain punya alasan kembali setiap hari, juga sesudah ceritanya habis
 
 - Farel anak kota yang lebih berada. Ia mengenalkan mainan kota ke anak desa: Game Boy dan mobil balap seperti Tamiya.
 - Sebaliknya, anak desa mengenalkan mainan mereka, misalnya ketapel.
-- Koleksinya khas bocil awal 2000-an: tazos, kartu gambar (di tempat pemilik namanya "gabur"), kelereng, dan ikan.
+- Koleksinya khas bocil awal 2000-an: keping gambar, kartu gambar (di tempat pemilik namanya "gabur"), kelereng, dan ikan.
 - Sepeda yang bisa ditingkatkan.
 
 ## 1. Tukar dunia
@@ -33,13 +33,13 @@ Lima saja, dan semuanya punya halaman di Buku Tulis. Koleksi yang hanya dipajang
 
 | Koleksi | Jumlah | Didapat dari | Gunanya | Keadaan |
 |---|---|---|---|---|
-| **Tazos** | 20 | Chiki, tukar, adu | Diadu dan ditukar | Sudah ada |
+| **Keping gambar** | 20 | Chiki, tukar, adu | Diadu dan ditukar | Sudah ada |
 | **Kartu gambar (gabur)** | 24, empat seri | Dibeli per lembar, diadu dengan ditepuk, disembunyikan di kampung | Seri lengkap ditukar dengan hadiah | Baru |
 | **Kelereng jagoan** | 8 | Menang dari lawan tertentu, side quest | Masing-masing beda berat dan lajunya | Kelereng biasa sudah ada |
 | **Ikan dan hewan kecil** | 12, di luar enam Hewan Omongan Warga | Mancing, menangkap di sawah dan selokan | Dijual, dimasak Mbah, digambar Farel | Mancing sudah ada |
 | **Bagian sepeda** | Mengikuti [plan sepeda](PLAN-SEPEDA.md) | Bengkel, balapan, side quest | Sepeda makin cepat dan khas | Sebagian di plan |
 
-**Koleksi stiker tidak dibuat** (diputuskan pemilik 1 Januari 2027): diganti Tazos, yang bukunya didapat di [misi hari 2](PLAN-TAZOS.md). **Disimpan untuk nanti:** tutup botol dan perangko. Terlalu banyak koleksi membuat semuanya terasa sama.
+**Koleksi stiker tidak dibuat** (diputuskan pemilik 1 Januari 2027): diganti keping gambar, yang bukunya didapat di [misi hari 2](PLAN-TAZOS.md). **Disimpan untuk nanti:** tutup botol dan perangko. Terlalu banyak koleksi membuat semuanya terasa sama.
 
 ## 3. Sesudah tamat: isi RDR2 versi kampung
 
@@ -129,6 +129,6 @@ Berburu dengan membunuh, buronan, perampokan, dan judi uang. Tidak cocok dengan 
 - **Tidak ada gagal dan tidak ada timer.** Kemajuannya tersimpan.
 - **Dimulai** sesudah kegiatannya dikenalkan di cerita, jadi tidak ada yang bocor lebih awal.
 - **Raja Jalanan** (sepeda) menyusul bersama balapan.
-- **Koleksi yang ikut tampil:** tazos dan ikan yang sudah ada. Kartu gambar, layangan nyangkut, dan harta pendaman menyusul di tahapnya.
+- **Koleksi yang ikut tampil:** keping gambar dan ikan yang sudah ada. Kartu gambar, layangan nyangkut, dan harta pendaman menyusul di tahapnya.
 
 **Yang perlu diputuskan:** tiga tantangan ini dulu, atau mau kartu gambar yang didahulukan?

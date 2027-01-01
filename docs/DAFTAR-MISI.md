@@ -13,7 +13,7 @@ Dibaca dari isi game pada 1 Januari 2027. Yang ditulis "baru rencana" belum bisa
 | Uang di awal permainan | Rp500 |
 | Uang dari misi utama | Rp2.000 pasti, paling banyak Rp4.500 kalau memilih jalan yang kurang jujur |
 | Uang jajan dari Mbah | Rp500 tiap pagi ganti hari. Jadi Rp1.000 mulai pagi hari 5 kalau Farel menolak tantangan permen |
-| Gambar Tazos | 20, ditambah 1 Tazos emas |
+| Jenis keping gambar | 20, ditambah 1 keping emas |
 | Pencapaian (achievement) | Belum ada |
 
 Uang jajan hanya turun kalau misi utama hari itu sudah selesai.
@@ -108,9 +108,9 @@ Sekali sehari sesudah misi hari 2, jam 07.00 sampai 16.30.
 | Kelereng | Sesudah misi Teman Pertama | Kelereng lawan. Modalnya 2 butir, dan bisa hilang |
 | Mancing | Sesudah misi Teman Pertama | Ikan. Dijual di pasar: Rp100 kecil, Rp200 sedang, Rp400 besar |
 | Adu layangan | Sesudah misi Teman Pertama | Layangan lawan, kalau Farel yang cepat mengambilnya. Sekali sehari tiap lawan |
-| Buka chiki | Begitu warung buka | Tazos, kadang kelereng atau sebungkus lagi |
-| Tukar Tazos | Sesudah kenal temannya dan punya Tazos dobel | Satu Tazos. Sekali sehari tiap teman |
-| Adu tepuk Tazos | Sama dengan tukar | Tazos lawan. Tiga kali sehari tiap teman |
+| Buka chiki | Begitu warung buka | Keping gambar, kadang kelereng atau sebungkus lagi |
+| Tukar keping gambar | Sesudah kenal temannya dan punya keping gambar dobel | Satu keping gambar. Sekali sehari tiap teman |
+| Adu tepuk keping gambar | Sama dengan tukar | Keping gambar lawan. Tiga kali sehari tiap teman |
 | Menangkap yuyu | Kapan saja | Yuyu, tetapi tidak bisa dijual |
 | Rental PS dan ding dong | Kapan saja selama buka | Tidak ada. Bayar Rp500 |
 
@@ -123,39 +123,39 @@ Lima ikan pertama tiap hari dibayar penuh, sesudahnya paling banyak Rp50 per eko
 | Honor | **Sudah ada** | Tampil sebagai garis tanpa angka. Warga bersikap berbeda kalau honornya jelas condong. Menyapa warga, pulang sebelum magrib, dan makan malam bersama Mbah juga menambah sedikit |
 | Rasa senang | **Sudah ada** | Naik karena main bersama, menang, dan makan bersama. Kalau penuh, tenaga pulih lebih cepat |
 | Kabar warga | **Sudah ada** | Perbuatan Farel menyebar dalam kira-kira dua hari, lalu warga menanggapinya |
-| Buku Tulis | **Sudah ada** | Berisi tugas, catatan harian, warga yang dikenal, Tazos, dan "Yang belum lengkap" |
-| Koleksi | **Sebagian** | Hanya Tazos yang punya halaman koleksi |
+| Buku Tulis | **Sudah ada** | Berisi tugas, catatan harian, warga yang dikenal, keping gambar, dan "Yang belum lengkap" |
+| Koleksi | **Sebagian** | Hanya keping gambar yang punya halaman koleksi |
 | Rekor | **Sebagian** | Hanya nilai gimbot |
 | Halaman "Yang belum lengkap" | **Sudah ada** | Hanya hitungan. Tidak ada hadiah kalau lengkap |
 | Tantangan Bocil | **Baru rencana** | Jago Bidik, Raja Kali, dan Bintang Lapangan, masing-masing 5 jenjang dengan hadiah barang |
 | Pencapaian (achievement), lencana, piala | **Belum ada sama sekali** | Rencana yang paling dekat adalah Tantangan Bocil |
 | Tiga ending | **Aturannya sudah ada, adegannya baru rencana** | Ditentukan di hari 12 |
 
-## 5. Koleksi Tazos sekarang
+## 5. Koleksi keping gambar sekarang
 
-- **Jumlah:** 20 gambar tokoh dan binatang kampung, ditambah Tazos emas bergambar layangan.
+- **Jumlah:** 20 gambar tokoh dan binatang kampung, ditambah keping emas bergambar layangan.
 - **Mulai kapan:** sejak hari 1, begitu warung Mbah buka. Tidak perlu misi.
-- **Buku koleksi:** tidak perlu didapat. Halamannya muncul sendiri di Buku Tulis sesudah Tazos pertama.
+- **Buku koleksi:** tidak perlu didapat. Halamannya muncul sendiri di Buku Tulis sesudah keping gambar pertama.
 - **Pemberian pertama di cerita:** belum ada.
 - **Kalau lengkap:** hanya ada tulisan selamat. Tidak ada hadiah.
 
 | Cara mendapat | Rincian |
 |---|---|
-| Chiki berhadiah, Rp200 di warung Mbah | Bungkus pertama pasti berisi Tazos. Sesudah dua kali dobel berturut-turut, Tazos berikutnya pasti gambar baru |
-| Tukar | Satu yang dobel dengan satu dari tiga Tazos yang dibawa teman hari itu |
+| Chiki berhadiah, Rp200 di warung Mbah | Bungkus pertama pasti berisi keping gambar. Sesudah dua kali dobel berturut-turut, keping gambar berikutnya pasti gambar baru |
+| Tukar | Satu yang dobel dengan satu dari tiga keping gambar yang dibawa teman hari itu |
 | Adu tepuk | Pasang satu atau dua yang dobel |
 
-Isi bungkus lainnya: 3% Tazos emas, 5% sebungkus lagi, 7% dua kelereng.
+Isi bungkus lainnya: 3% Keping emas, 5% sebungkus lagi, 7% dua kelereng.
 
-Teman tukar dan adu: **Dafa** sejak misi Anak Kota, **Rizky dan Nabila** sejak misi Teman Pertama. Rangga tidak ikut. Tio, anak di dekat pasar, disebut kolektor Tazos tetapi belum bisa diajak tukar.
+Teman tukar dan adu: **Dafa** sejak misi Anak Kota, **Rizky dan Nabila** sejak misi Teman Pertama. Rangga tidak ikut. Tio, anak di dekat pasar, disebut kolektor keping gambar tetapi belum bisa diajak tukar.
 
 ## 6. Yang terasa kosong atau tidak seimbang
 
 1. **Hari 6 dan 7 tidak punya hadiah untuk jalan jujur.** Uang di hari 6 hanya untuk yang menerima uang Pak RT.
 2. **Hari 4 memberi hadiah tertunda.** Uang jajan naik baru terasa besok paginya, jadi hubungannya mudah terlewat.
 3. **Hari 1 dan 2 tidak punya side quest.** Bantuan warga baru mulai hari 3.
-4. **Tazos tidak dikenalkan cerita.** Pemain bisa melewatkannya sama sekali.
-5. **Melengkapi 20 Tazos tidak memberi apa-apa.** Halaman "Yang belum lengkap" juga begitu.
-6. **Main bola tidak punya hadiah atau catatan menang.** Kelereng, layangan, dan Tazos memberi barang.
+4. **Keping gambar tidak dikenalkan cerita.** Pemain bisa melewatkannya sama sekali.
+5. **Melengkapi 20 keping gambar tidak memberi apa-apa.** Halaman "Yang belum lengkap" juga begitu.
+6. **Main bola tidak punya hadiah atau catatan menang.** Kelereng, layangan, dan keping gambar memberi barang.
 7. **Menolong warga tidak menambah honor.** Menyapa warga malah menambah.
 8. **Yuyu bisa ditangkap tetapi belum ada gunanya.** Rencana Masak-masakan akan memakainya.

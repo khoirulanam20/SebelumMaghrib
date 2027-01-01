@@ -22,7 +22,7 @@ export interface TuanSelingan extends TuanLayang {
   /** Kerjakan sesudah dialognya tertutup. */ nanti(fn: () => void): void;
   senangkan(p: Peristiwa): void; periksa(): void;
 }
-const AJAK: Record<TemanTazos, string> = { Rizky: 'Eh, tazosmu dobel? Aku juga bawa, nih.', Nabila: 'Tazosmu mana? Aku punya yang bagus.', Dafa: 'Punyaku langka semua. Mau lihat?' };
+const AJAK: Record<TemanTazos, string> = { Rizky: 'Eh, kepingmu dobel? Aku juga bawa, nih.', Nabila: 'Kepingmu mana? Aku punya yang bagus.', Dafa: 'Punyaku langka semua. Mau lihat?' };
 export class Selingan {
   private layang: LayangDunia;
   constructor(private d: TuanSelingan) { this.layang = new LayangDunia(d); halamanTambahan('Tazos', halamanTazos, { gambar: 'kelereng', urutan: 2 }); }

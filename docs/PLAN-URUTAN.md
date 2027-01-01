@@ -65,9 +65,9 @@ Temuan yang masuk F (31 Desember 2026):
 | Main bola, latihan, tanding | Keluar jauh dari lapangan |
 | Jaga warung di luar misi | Bilang "Sudah dulu, Mbah" ke Mbah |
 | Layangan | Gulung benangnya sampai pendek, lalu sentak |
-| Kelereng dan adu tazos | Tidak bisa, harus sampai selesai |
+| Kelereng dan adu keping gambar | Tidak bisa, harus sampai selesai |
 
-Usulnya satu cara untuk semua: tahan satu tombol "Berhenti main" sekitar satu detik, dan tombolnya selalu tertulis di layar. Farel berdiri dan pamit dulu, tidak langsung hilang. Berhenti di tengah taruhan kelereng atau tazos dihitung menyerah. Di dalam misi, langkahnya diulang dari awal kegiatan itu.
+Usulnya satu cara untuk semua: tahan satu tombol "Berhenti main" sekitar satu detik, dan tombolnya selalu tertulis di layar. Farel berdiri dan pamit dulu, tidak langsung hilang. Berhenti di tengah taruhan kelereng atau keping gambar dihitung menyerah. Di dalam misi, langkahnya diulang dari awal kegiatan itu.
 
 **Cara memegang benda (disetujui dan sudah dibuat):** sebelumnya, letak bendanya mengikuti telapak tangan, tetapi kemiringannya mengikuti badan. Jadi waktu tangannya berputar, bendanya tidak ikut.
 
@@ -107,7 +107,7 @@ Setiap putaran satu paket cerita, ditemani isi kampung yang tidak memakai berkas
 ## Yang sudah selesai
 
 - **Cerita** hari 1 sampai 6, cutscene, dan kejaran Mas Yanto.
-- **HUD, tas, Buku Tulis,** warung, chiki, tazos, layangan, dan main bola kapan saja.
+- **HUD, tas, Buku Tulis,** warung, chiki, keping gambar, layangan, dan main bola kapan saja.
 - **Warga:** nama, rumah, watak, penjaga tempat, dan kamar Mbah.
 - **Ayam dan kerja kecil,** belajar sepeda, serta badan, baju, dan tangan berjari.
 

@@ -1905,7 +1905,7 @@ Direkam satu per satu, kodenya di DIALOG-DAFTAR.md.
 
 [excited] Sepedamu keren. Kapan-kapan boncengin aku, ya!
 
-[happy] Eh, tazosmu dobel? Aku juga bawa, nih.
+[happy] Eh, kepingmu dobel? Aku juga bawa, nih.
 
 [sheepish] Tanganku tadi licin, bekas umpan.
 
@@ -1929,7 +1929,7 @@ Direkam satu per satu, kodenya di DIALOG-DAFTAR.md.
 ## Nabila
 
 ```text
-[confident] Tazosmu mana? Aku punya yang bagus.
+[confident] Kepingmu mana? Aku punya yang bagus.
 
 [annoyed] Sekali lagi. Aku belum serius.
 
