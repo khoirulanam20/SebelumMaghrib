@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bendaHalus } from './bendaHalus';
+import { bendaHalus, bentuk as halus, type BendaHalus } from './bendaHalus';
 import { KANVAS, cahaya, soft } from '../core/materials';
 import { NAMA_BARANG, type NamaBarang } from '../game/warungAturan';
 import { TEMPAT, diTapak } from './layout';
@@ -68,6 +68,8 @@ class Tukang {
   private pos: number[] = []; private nor: number[] = []; private uv: number[] = []; private col: number[] = []; readonly idx: number[] = []; private m = new THREE.Matrix4();
   /** Rakit `fn` di letak dan arah ini. */
   di(x: number, y: number, z: number, ry: number, fn: () => void, skala = 1) { const lama = this.m.clone(); this.m.multiply(new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(skala, skala, skala)).setPosition(x, y, z)); fn(); this.m = lama; }
+  /** Miringkan `fn` ke depan sebesar `a`. */
+  condong(a: number, fn: () => void) { const lama = this.m.clone(); this.m.multiply(new THREE.Matrix4().makeRotationX(a)); fn(); this.m = lama; }
   /** `label` menempel di sisi yang menghadap +z, sisanya memakai `warna`. `semua` = seluruh bentuknya memakai uv sendiri. */
   bentuk(geo: THREE.BufferGeometry, warna: number, label?: Label, semua = false) {
     const p = geo.attributes.position, n = geo.attributes.normal, u = geo.attributes.uv, awal = this.pos.length / 3, putar = new THREE.Matrix3().getNormalMatrix(this.m); C.set(warna);
@@ -76,6 +78,12 @@ class Tukang {
       this.uv.push(...(depan ? uvLabel(label, u.getX(i), u.getY(i)) : uvLabel('polos', 0, 0))); depan ? this.col.push(1, 1, 1) : this.col.push(C.r, C.g, C.b);
     }
     for (let i = 0, j = geo.index?.count ?? p.count; i < j; i++) this.idx.push(awal + (geo.index ? geo.index.getX(i) : i)); geo.dispose();
+  }
+  /** Bentuk halus dari benda.glb di titik nol `di`, warna titiknya dikali `warna`. */
+  benda(n: BendaHalus, warna = 0xffffff) {
+    const g = halus(n), p = g.attributes.position, k = g.attributes.color, q = g.attributes.normal, awal = this.pos.length / 3, putar = new THREE.Matrix3().getNormalMatrix(this.m), polos = uvLabel('polos', 0, 0); C.set(warna);
+    for (let i = 0; i < p.count; i++) { P.fromBufferAttribute(p, i).applyMatrix4(this.m); NOR.fromBufferAttribute(q, i).applyMatrix3(putar).normalize(); this.pos.push(P.x, P.y, P.z); this.nor.push(NOR.x, NOR.y, NOR.z); this.uv.push(...polos); this.col.push(k.getX(i) * C.r, k.getY(i) * C.g, k.getZ(i) * C.b); }
+    for (let i = 0; i < g.index!.count; i++) this.idx.push(awal + g.index!.getX(i));
   }
   kotak(w: number, h: number, d: number, x: number, y: number, z: number, warna: number, label?: Label) { this.bentuk(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), warna, label); }
   tabung(r0: number, r1: number, h: number, x: number, y: number, z: number, warna: number, seg = 14) { this.bentuk(new THREE.CylinderGeometry(r1, r0, h, seg).translate(x, y + h / 2, z), warna); }
@@ -117,16 +125,16 @@ const BENTUK: Record<NamaBarang, (t: Tukang, i: number) => void> = {
   chiki: (t, i) => { const [l, w] = CHIKI[(RENCENG[i][0] * 2) % 3]; t.bantal(0.155, 0.176, 0.05, w, l, [3, 1]); },
   esLilin: (t, i) => { t.tabung(0.02, 0.02, 0.13, 0, 0, 0, ES[i % 3], 10); t.bola(0.02, 0, 0.13, 0, ES[i % 3], [1, 1, 1], 8); t.tabung(0.007, 0.016, 0.035, 0, 0.145, 0, 0xf6dfe8, 6); },
   permen: (t) => [[-0.028, 0.02], [0.026, 0.024], [0, 0.055]].forEach(([x, y], i) => { t.bola(0.021, x, y, 0, PERMEN[i], [1.25, 1, 1], 8); for (const s of [-1, 1]) t.bentuk(new THREE.ConeGeometry(0.015, 0.02, 6).rotateZ(s * 1.57).translate(x + s * 0.034, y, 0), PERMEN[i]); }),
-  kelereng: (t, i) => [[-0.03, 0, 0.02], [0.03, 0, 0.022], [0, 0, -0.03], [0.004, 0.036, 0.002]].forEach(([x, y, z], k) => t.bola(0.022, x, y + 0.022, z, KELERENG[(i + k) % 5], [1, 1, 1], 7)),
-  umpan: (t) => { t.tabung(0.05, 0.05, 0.075, 0, 0, 0, 0x3f8f5a, 16); t.lengkung(0.0515, 0.066, 0, 0.004, 0, 'umpan', 2.2); t.tabung(0.052, 0.052, 0.012, 0, 0.072, 0, 0xcfd6d8, 16); },
+  kelereng: (t, i) => [[-0.03, 0, 0.02], [0.03, 0, 0.022], [0, 0, -0.03], [0.004, 0.036, 0.002]].forEach(([x, y, z], k) => t.bola(0.022, x, y + 0.022, z, KELERENG[(i + k) % 5], [1, 1, 1], 9)),
+  umpan: (t) => { t.benda('kaleng_umpan'); t.lengkung(0.0501, 0.062, 0, 0.0075, 0, 'umpan', 2.2); },
   jagung: (t, i) => { for (let k = 0; k < 6; k++) { const a = k * 2.4 + i, r = 0.018 * k ** 0.5; t.bola(0.017, Math.cos(a) * r * 1.6, 0.012 + (k ? 0 : 0.012), Math.sin(a) * r * 1.6, (i + k) % 4 ? 0xf0c33a : 0xf9dc74, [1, 0.8, 1.2], 5); } },
   kopi: (t) => t.bantal(0.11, 0.17, 0.035, 0x4a2818, 'kopi'), teh: (t) => t.kotak(0.14, 0.17, 0.08, 0, 0, 0, 0x2f7a46, 'teh'), mi: (t, i) => t.bantal(0.18, 0.16, 0.07, i % 6 < 3 ? 0xd8322c : 0x2f8a54, i % 6 < 3 ? 'mi' : 'miSoto'),
   gula: (t) => plastik(t, 0xf3e2b4, 0x2f7fc0, 0.09), garam: (t) => t.bantal(0.15, 0.18, 0.08, 0xf4f6f6, 'garam'), tepung: (t) => t.kotak(0.15, 0.21, 0.09, 0, 0, 0, 0xf7f4ea, 'tepung'),
-  kecap: (t) => { t.tabung(0.045, 0.045, 0.17, 0, 0, 0, 0x3a1c12, 14); t.tabung(0.045, 0.018, 0.05, 0, 0.17, 0, 0x3a1c12, 14); t.tabung(0.018, 0.018, 0.045, 0, 0.215, 0, 0x3a1c12, 10); t.tabung(0.022, 0.022, 0.025, 0, 0.25, 0, 0xd8322c, 10); t.lengkung(0.0465, 0.12, 0, 0.025, 0, 'kecap', 2.4); },
+  kecap: (t) => { t.benda('botol_kecap'); t.lengkung(0.0449, 0.118, 0, 0.026, 0, 'kecap', 2.4); },
   sabun: (t, i) => t.kotak(0.17, 0.1, 0.09, 0, 0, 0, i % 2 ? 0x7cc08a : 0xe98aa8, i % 2 ? 'sabunHijau' : 'sabun'), obatNyamuk: (t) => t.kotak(0.18, 0.18, 0.045, 0, 0, 0, 0x1f6a45, 'obatNyamuk'),
   telur: (t, i) => t.bola(0.027, 0, 0.032, 0, i % 5 === 2 ? 0xf0cfa8 : 0xd9a273, [0.86, 1.15, 0.86], 8), beras: (t) => t.bantal(0.22, 0.27, 0.12, 0xf3ead0, 'beras'),
-  minyak: (t) => { t.tabung(0.052, 0.052, 0.18, 0, 0, 0, 0xf0b428, 14); t.tabung(0.052, 0.02, 0.05, 0, 0.18, 0, 0xf6d06a, 14); t.tabung(0.02, 0.02, 0.03, 0, 0.23, 0, 0xf6e6b0, 10); t.tabung(0.024, 0.024, 0.022, 0, 0.255, 0, 0xf4f4ee, 10); },
-  kerupuk: (t) => { for (const [x, y, z] of [[-0.03, 0.055, 0], [0.034, 0.075, 0.02], [0, 0.125, 0.006]]) { t.bentuk(new THREE.TorusGeometry(0.036, 0.015, 4, 9).translate(x, y, z), 0xf6ead0); t.bola(0.02, x, y, z, 0xfaf1dc, [1, 1, 0.6], 6); } t.tabung(0.04, 0.012, 0.045, 0, 0.165, 0, 0xeef3f4, 8); t.tabung(0.012, 0.036, 0.045, 0, 0.205, 0, 0xf4f7f8, 8); t.tabung(0.015, 0.015, 0.01, 0, 0.2, 0, 0xd8322c, 8); },
+  minyak: (t) => t.benda('botol_minyak'),
+  kerupuk: (t) => t.benda('kerupuk'),
 };
 /** Tinggi barangnya, untuk titik tengahnya. */
 const TINGGI: Record<NamaBarang, number> = { chiki: 0.18, kertas: 0.33, gelasan: 0.12, lem: 0.1, layangan: 0.5, esLilin: 0.16, permen: 0.07, kelereng: 0.08, umpan: 0.08, jagung: 0.05, kopi: 0.17, teh: 0.17, mi: 0.16, gula: 0.2, garam: 0.18, tepung: 0.21, kecap: 0.27, sabun: 0.1, obatNyamuk: 0.18, telur: 0.06, beras: 0.27, minyak: 0.27, kerupuk: 0.24 };
@@ -163,11 +171,12 @@ function pajangan(t: Tukang) {
   t.di(-2.2, PAPAN[1], -1.98, 0, () => { t.tabung(0.1, 0.125, 0.16, 0, 0, 0, 0xe8893c, 14); });
   for (let i = 0; i < 6; i++) t.di(1.5 + (i % 3) * 0.3, PAPAN[0], i < 3 ? -2.1 : -1.93, 0.04, () => { t.tabung(0.075, 0.09, 0.16 + (i % 2) * 0.05, 0, 0, 0, [0x3f8fd0, 0xd8483a, 0x5fae74][i % 3], 14); t.tabung(0.094, 0.094, 0.014, 0, 0.16 + (i % 2) * 0.05, 0, 0xf4f4ee, 14); });
   // meja: toples kue, laci lem dan karet, rak telur, tutup toples kelereng, dan radio
-  for (const [u, w, i] of [[-2.05, 0xd8a25c, 0], [-1.79, 0xa86a3a, 1]] as const) { for (let k = 0; k < 14; k++) { const a = k * 2.4, r = k % 5 ? 0.058 : 0; i ? t.bola(0.024, u + Math.cos(a) * r, MEJA + 0.03 + Math.floor(k / 5) * 0.05, 1.12 + Math.sin(a) * r, w, [1, 1, 1], 7) : t.bentuk(new THREE.CylinderGeometry(0.036, 0.036, 0.014, 10).rotateX(a).translate(u + Math.cos(a) * r, MEJA + 0.04 + Math.floor(k / 5) * 0.05, 1.12 + Math.sin(a) * r), w); } t.tabung(0.1, 0.1, 0.03, u, MEJA + 0.22, 1.12, i ? 0x3f86c9 : 0xd8463c, 18); t.tabung(0.098, 0.098, 0.01, u, MEJA, 1.12, 0xbfd9dc, 18); }
-  { const [u, y, v] = TOPLES_KELERENG; t.tabung(0.115, 0.115, 0.03, u, y + 0.25, v, 0xe3b13e, 18); t.tabung(0.112, 0.112, 0.01, u, y, v, 0xbfd9dc, 18); }
+  const stoples = (r: number, u: number, h: number, v: number, warna: number) => { t.di(u, MEJA + h - 0.002, v, 0.3, () => t.benda('stoples_tutup', warna), r / 0.1); t.bentuk(new THREE.LatheGeometry([[0, 0.009], [r * 0.9, 0.009], [r * 0.93, 0.006], [r * 0.93, 0], [r * 0.97, 0.002], [r * 0.985, 0.007]].map(([x, y]) => new THREE.Vector2(x, y)), 26).translate(u, MEJA, v), 0xc9dfe2); };
+  for (const [u, i] of [[-2.05, 0], [-1.79, 1]] as const) { for (let k = 0; k < 14; k++) { const a = k * 2.4, r = k % 5 ? 0.058 : 0; t.di(u + Math.cos(a) * r, MEJA + (i ? 0.03 : 0.036) + Math.floor(k / 5) * 0.05, 1.12 + Math.sin(a) * r, a, () => (i ? t.benda('nastar') : t.condong(0.25 + (k % 4) * 0.35, () => t.benda('kue')))); } stoples(0.1, u, 0.22, 1.12, i ? 0x3f86c9 : 0xd8463c); }
+  stoples(0.115, TOPLES_KELERENG[0], 0.25, TOPLES_KELERENG[2], 0xe3b13e);
   t.di(TELUR[0], TELUR[1], TELUR[2], 0, () => { t.kotak(0.4, 0.03, 0.34, 0, 0, 0, 0x9a8f80); for (const s of [-1, 1]) t.kotak(0.4, 0.05, 0.012, 0, 0, s * 0.166, 0x857a6c); });
   t.di(-0.84, MEJA, 1.08, 0.04, () => { t.kotak(0.27, 0.012, 0.24, 0, 0, 0, 0x8a6240); for (const s of [-1, 1]) { t.kotak(0.27, 0.06, 0.012, 0, 0, s * 0.114, 0xa87b4e); t.kotak(0.012, 0.06, 0.24, s * 0.129, 0, 0, 0xa87b4e); } t.bola(0.013, 0, 0.032, 0.124, 0xd9b45c, [1, 1, 1], 6); for (let i = 0; i < 6; i++) t.bentuk(new THREE.TorusGeometry(0.018, 0.0035, 4, 12).rotateX(1.5).translate(0.09 + (i % 2) * 0.014, 0.018 + i * 0.006, -0.05 + (i % 3) * 0.05), [0xd8483a, 0xf2c23c, 0x3f8fd0][i % 3]); });
-  t.di(-1.52, MEJA, 0.93, 0.12, () => { t.kotak(0.26, 0.17, 0.09, 0, 0, 0, 0x5a3a26, 'radio'); t.bentuk(new THREE.TorusGeometry(0.09, 0.007, 5, 12, Math.PI).translate(0, 0.165, 0), 0x2a211c); t.bentuk(new THREE.CylinderGeometry(0.003, 0.004, 0.34, 5).translate(0, 0.17, 0).rotateZ(-0.5).translate(0.11, 0.16, -0.03), 0xc9cfd0); });
+  t.di(-1.52, MEJA, 0.93, 0.12, () => t.benda('radio'));
   // termos es di atas bangku kecil dengan tutup bersandar di kakinya, dan karung jagung di samping meja
   t.di(TERMOS[0], TERMOS[1], TERMOS[2], 0, () => { t.kotak(0.4, 0.035, 0.3, 0, 0.32, 0, 0xa87b4e); for (const x of [-0.16, 0.16]) for (const z of [-0.11, 0.11]) t.kotak(0.035, 0.32, 0.035, x, 0, z, 0x7d5a3a); t.kotak(0.36, 0.3, 0.26, 0, 0.355, 0, 0xf4f6f6, 'esLilin'); t.kotak(0.375, 0.05, 0.275, 0, 0.64, 0, 0x2f7fc0); t.kotak(0.32, 0.004, 0.22, 0, 0.6905, 0, 0xcfe6f0); t.bentuk(new THREE.BoxGeometry(0.035, 0.3, 0.27).rotateZ(0.2).translate(0.245, 0.15, 0.02), 0x2f7fc0); });
   const karung = (r: number, h: number, isi: number, label?: Label) => { t.bentuk(new THREE.LatheGeometry([[0, 0], [r * 0.9, 0], [r * 1.06, h * 0.2], [r, h * 0.7], [r * 0.9, h * 0.93], [r * 1.02, h], [r * 0.98, h * 1.05], [r * 0.84, h * 0.97]].map(([x, y]) => new THREE.Vector2(x, y)), 16), 0xd9c49a); t.bentuk(new THREE.CircleGeometry(r * 0.9, 16).rotateX(-Math.PI / 2).translate(0, h * 0.92, 0), isi); if (label) t.lengkung(r * 1.045, h * 0.42, 0, h * 0.24, 0, label, 1.3); };
@@ -199,7 +208,7 @@ export class IsiWarung {
     for (const n of NAMA_BARANG) { this.rentang[n] = []; if (n === 'permen') continue; LETAK[n].forEach(([u, y, v], i) => { const awal = t.idx.length; t.di(u, y, v, miring(n, i), () => BENTUK[n](t, i)); this.rentang[n].push([awal, t.idx.length]); }); }
     const geo = t.jadi(); this.asli = geo.index!.array.slice(); this.g.position.set(W.x, 0, W.z); this.g.rotation.y = W.rot; scene.add(this.g);
     this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.receiveShadow = true; this.g.add(this.mesh);
-    const k = new Tukang(), gelas = (r: number, h: number, u: number, v: number) => k.bentuk(new THREE.CylinderGeometry(r, r, h, 18, 1, true).translate(u, MEJA + h / 2, v), 0xdff2f4); gelas(0.105, 0.25, TOPLES_KELERENG[0], TOPLES_KELERENG[2]); gelas(0.095, 0.22, -2.05, 1.12); gelas(0.095, 0.22, -1.79, 1.12);
+    const k = new Tukang(), gelas = (r: number, h: number, u: number, v: number) => k.bentuk(new THREE.LatheGeometry([[r * 0.9, 0.004], [r * 0.985, 0.012], [r, 0.024], [r, h - 0.034], [r * 0.975, h - 0.018], [r * 0.9, h - 0.006], [r * 0.89, h]].map(([x, y]) => new THREE.Vector2(x, y)), 28).translate(u, MEJA, v), 0xdff2f4); gelas(0.105, 0.25, TOPLES_KELERENG[0], TOPLES_KELERENG[2]); gelas(0.095, 0.22, -2.05, 1.12); gelas(0.095, 0.22, -1.79, 1.12);
     this.kaca = new THREE.Mesh(k.jadi(), soft({ vertexColors: true, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false })); this.g.add(this.kaca);
     const b = new Tukang(); for (let i = 0; i < 3; i++) b.bentuk(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 0.6, 0.12).translate(0.075, 0, 0).rotateX(0.35).rotateZ((i * Math.PI * 2) / 3), 0x7cc0b0); b.bola(0.024, 0, 0, 0.01, 0xf4f4ee, [1, 1, 1], 8); this.baling = new THREE.Mesh(b.jadi(), this.mat); this.baling.position.set(KIPAS[0] - 0.035, KIPAS[1], KIPAS[2]); this.baling.rotation.y = -Math.PI / 2; this.g.add(this.baling);
     const bohlam = new THREE.SphereGeometry(0.052, 12, 9), w = new Float32Array(bohlam.attributes.position.count * 3); C.set(0xffe2a0); for (let i = 0; i < w.length; i += 3) C.toArray(w, i); bohlam.setAttribute('color', new THREE.BufferAttribute(w, 3)); const l = new THREE.Mesh(bohlam, cahaya.lampu); l.position.set(0.6, 2.42, 0.2); this.g.add(l);

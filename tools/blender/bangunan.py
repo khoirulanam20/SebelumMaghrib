@@ -314,9 +314,9 @@ class Rakit:
         z = unit(np.cross(x, atas))
         self.kotak((a + b) / 2, (np.linalg.norm(b - a), tebal, lebar), mat, w, tumpul, np.stack([x, np.cross(z, x), z], 1))
 
-    def putaran(self, a, b, profil, n=10, mat='polos', w=1.0, ujung=True, uv=1.0, dalam=False):
-        """Benda putar sepanjang a ke b. profil: (jarak 0..1, jari-jari[, warna]). dalam = yang terlihat sisi dalamnya."""
-        if self.jauh:
+    def putaran(self, a, b, profil, n=10, mat='polos', w=1.0, ujung=True, uv=1.0, dalam=False, paksa=False):
+        """Benda putar sepanjang a ke b. profil: (jarak 0..1, jari-jari[, warna]). dalam = yang terlihat sisi dalamnya. paksa = tetap dibuat walau kecil dan dari jauh."""
+        if self.jauh and not paksa:
             if max(p[1] for p in profil) < .3:
                 return
             n, ujung = 8, False
@@ -682,31 +682,42 @@ def dinding(r, a, b, atas, y0, mat='tembok', geser=0.0, lapis=9, w=1.0, skala=5.
 HIJAU = ['#4f9a45', '#63ad4b', '#3e8740', '#7bbb55']
 
 
-def pot(r, jenis=0, cat='#d4574a', s=1.0):
-    """Kaleng bekas berisi tanaman. jenis 0 = lidah mertua, 1 = rimbun, 2 = daun lebar."""
+def pot(r, jenis=0, cat='#d4574a', s=1.0, kasar=False):
+    """Kaleng bekas berisi tanaman. jenis 0 = lidah mertua, 1 = rimbun, 2 = daun lebar. kasar = untuk jarak jauh: daunnya dua ruas dan tidak semuanya."""
     R, H = .125 * s, .27 * s
     c, logam = W(cat), W('#c9c6b8')
-    r.putaran((0, 0, 0), (0, H, 0), [(0, R * .97, c * .6), (.06, R, logam * .8), (.12, R * .97, c), (.32, R * .97, c), (.33, R * .985, W('#f0e6cc')), (.72, R * .985, W('#f0e6cc')), (.73, R * .97, c), (.92, R * .97, c), (.95, R * 1.05, logam), (.985, R * 1.06, logam), (1, R * 1.02, logam)], 22, ujung=False)
-    r.putaran((0, H, 0), (0, H * .8, 0), [(0, R * 1.02, logam), (.1, R * .95, logam * .8), (1, R * .93, logam * .45)], 22, ujung=False)
-    r.putaran((0, H * .84, 0), (0, H * .88, 0), [(0, R * .94, W('#4a3322')), (.6, R * .94, W('#5a402c')), (1, R * .5, W('#6a4c34'))], 22)
-    a = acak
+    krem = W('#f0e6cc')
+    if kasar:
+        r.putaran((0, 0, 0), (0, H, 0), [(0, R, c * .8), (.32, R * .98, c), (.33, R * .98, krem), (.72, R * .98, krem), (.73, R * .98, c), (.93, R * .98, c), (.96, R * 1.05, logam), (1, R * 1.03, logam)], 10, ujung=False)
+        r.putaran((0, H * .9, 0), (0, H * .95, 0), [(0, R, W('#4a3322')), (1, .004, W('#5a402c'))], 10, ujung=False)
+    else:
+        # bibir bawah dan atas digulung, catnya dua warna, tanahnya membukit
+        r.putaran((0, 0, 0), (0, H, 0), [(0, R * .96, logam * .55), (.012, R * 1.0, logam * .7), (.035, R * 1.015, logam * .85), (.058, R * 1.0, logam * .75), (.072, R * .97, c * .75), (.12, R * .97, c), (.325, R * .97, c), (.33, R * .976, krem), (.72, R * .976, krem), (.725, R * .97, c), (.9, R * .97, c * .92), (.925, R * .985, logam * .75), (.94, R * 1.03, logam * .9), (.962, R * 1.052, logam), (.985, R * 1.045, logam), (1, R * 1.015, logam)], 26, ujung=False)
+        r.putaran((0, H, 0), (0, H * .8, 0), [(0, R * 1.015, logam), (.07, R * .965, logam * .85), (.2, R * .945, logam * .65), (1, R * .93, logam * .45)], 26, ujung=False, dalam=True)
+        r.putaran((0, H * .85, 0), (0, H * .95, 0), [(0, R * .935, W('#3f2b1c')), (.35, R * .8, W('#553b28')), (.75, R * .45, W('#644732')), (1, .004, W('#6a4c34'))], 22, ujung=False)
+    a, ruas = acak, lambda n: 2 if kasar else n
     if jenis == 0:
         for i in range(13):
             t = i * 2.4
             k = .25 + .5 * (i % 3) / 2
-            r.daun((np.cos(t) * R * .4, H * .9, np.sin(t) * R * .4), (np.cos(t) * k * .5, 1, np.sin(t) * k * .5), a.uniform(.3, .46) * s, .026 * s, .06, HIJAU[i % 3], 4)
+            r.daun((np.cos(t) * R * .4, H * .9, np.sin(t) * R * .4), (np.cos(t) * k * .5, 1, np.sin(t) * k * .5), a.uniform(.3, .46) * s, .026 * s, .06, HIJAU[i % 3], ruas(6))
     elif jenis == 1:
         for i in range(34):
             t, k = i * 2.4, a.uniform(.2, 1)
             q = (np.cos(t) * R * .7 * k, H * .95 + (1 - k) * .22 * s + a.uniform(0, .08), np.sin(t) * R * .7 * k)
-            r.daun(q, (np.cos(t) * .8, .75, np.sin(t) * .8), a.uniform(.12, .2) * s, .036 * s, .5, HIJAU[i % 4], 3)
-        r.silinder((0, H * .8, 0), (0, H + .2 * s, 0), .012, .008, 5, w='#6b7a3a')
+            l = a.uniform(.12, .2) * s
+            if not kasar or i % 2 == 0:
+                r.daun(q, (np.cos(t) * .8, .75, np.sin(t) * .8), l, (.05 if kasar else .036) * s, .5, HIJAU[i % 4], ruas(5))
+        r.silinder((0, H * .8, 0), (0, H + .2 * s, 0), .012, .008, 3 if kasar else 8, w='#6b7a3a')
     else:
         for i in range(13):
             t = i * 2.4
             tinggi = H + (.1 + .3 * i / 13) * s
-            r.pipa([(0, H * .85, 0), (np.cos(t) * .04, tinggi - .04, np.sin(t) * .04), (np.cos(t) * .08 * s, tinggi, np.sin(t) * .08 * s)], .008, 4, w='#6f9a45', ao=False)
-            r.daun((np.cos(t) * .07 * s, tinggi - .01, np.sin(t) * .07 * s), (np.cos(t) * .85, .75 - .4 * (1 - i / 13), np.sin(t) * .85), a.uniform(.26, .38) * s, .055 * s, .5, HIJAU[i % 4], 5)
+            if kasar:
+                r.silinder((0, H * .9, 0), (np.cos(t) * .08 * s, tinggi, np.sin(t) * .08 * s), .01, n=3, w='#6f9a45')
+            else:
+                r.pipa(mulus([(0, H * .85, 0), (np.cos(t) * .04, tinggi - .04, np.sin(t) * .04), (np.cos(t) * .08 * s, tinggi, np.sin(t) * .08 * s)], 2), .008, 6, w='#6f9a45', ao=False)
+            r.daun((np.cos(t) * .07 * s, tinggi - .01, np.sin(t) * .07 * s), (np.cos(t) * .85, .75 - .4 * (1 - i / 13), np.sin(t) * .85), a.uniform(.26, .38) * s, .055 * s, .5, HIJAU[i % 4], ruas(8))
 
 
 def bangku(r, w=1.35):
