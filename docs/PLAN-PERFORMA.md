@@ -133,6 +133,7 @@ Empat tingkat yang sekarang tetap ada sebagai **paket cepat**. Di bawahnya ada t
 | Detail tokoh | Rendah, sedang, tinggi |
 | Rumput dan tanaman kecil | Sedikit, sedang, penuh |
 | Pemandangan luar batas | Gunung saja, sebagian, penuh |
+| Permukaan benda | Rata, timbul |
 
 ### Cahaya dan efek
 
@@ -143,6 +144,7 @@ Empat tingkat yang sekarang tetap ada sebagai **paket cepat**. Di bawahnya ada t
 | Pantulan air | Langit saja, rendah, tinggi |
 | Pendar cahaya | Nyala, mati |
 | Olah warna | Nyala, mati |
+| Kabut dan berkas cahaya | Mati, kabut dan lampu, dengan sinar matahari |
 | Tepi gelap layar | Nyala, mati |
 
 Hampir semua tombol ini sudah ada di kode sebagai isi empat tingkat. Pekerjaannya sebagian besar di layar Setelan, ditambah ketajaman otomatis dan target fps.
@@ -309,6 +311,23 @@ Kamu bilang grafisnya belum begitu bagus. Sesudah tahap 1 sampai 3 ada tenaga si
 
 Tahap ini menyambung ke [PLAN-GAYA-VISUAL.md](PLAN-GAYA-VISUAL.md).
 
+**Keempatnya dibuat 1 Januari 2027, menunggu penilaianmu.**
+- **Nomor 1.** Gelap lembut di kaki benda dilebarkan keluar. Dulu sebagian besar tertutup bendanya sendiri. Benda di atas teras juga kebagian: pot, bangku, dan kaki tembok depan.
+- **Nomor 2.** Tokoh mendapat cahaya tepi dari langit, yang menguat saat senja dan malam. Garis tepinya gelap dan tipis, sekitar 1 sampai 2 piksel. Dihitung di shader tokoh, jadi tidak menambah draw call. Garisnya hilang pelan antara 9 dan 22 meter.
+- **Nomor 3 dan 4.** Lihat tahap 6 dan 4 di PLAN-GRAFIS. Di Setelan Lanjutan ada dua baris baru: "Kabut dan berkas cahaya" dan "Permukaan benda".
+- **Tambahan.** Kaki gunung larut ke kabut dan warnanya lebih halus. Tebing tegak di kawah gunung kecil hilang. Lampu jalan menyala di jalan raya dekat pasar dan di halte. Tanah pasar dan lapangan punya jejak roda, tapak kaki, dan kerikil (Sedang dan Tinggi). Tepi pasar ditumbuhi sedikit rumput di semua tingkat.
+
+Hasil ukur di PC, 1920 x 1080, rata-rata enam tempat dan empat jam. Angkanya dari dua kali ukur bergantian, diambil yang paling cepat:
+
+| Tingkat | Sebelum | Sesudah | Draw call | Segitiga (ribu) |
+|---|---|---|---|---|
+| Irit | 5,0 ms | 4,5 ms | 118 jadi 119 | 301 jadi 302 |
+| Rendah | 6,0 ms | 5,3 ms | 173 jadi 174 | 481 jadi 479 |
+| Sedang | 6,9 ms | 6,9 ms | 283 jadi 287 | 829 jadi 832 |
+| Tinggi | 7,4 ms | 8,9 ms | 315 jadi 318 | 1016 jadi 1002 |
+
+Angka ini goyang sekitar 2 ms karena program lain ikut jalan, jadi turunnya Irit dan Rendah bukan penghematan sungguhan. Saat efeknya dinyalakan dan dimatikan bergantian di tempat yang sama, tambahannya di Tinggi 0,3 ms di gang sore dan 1,1 ms di sawah pagi. Fps saat bermain dan beban di HP belum diukur lagi.
+
 ## Urutan dan paralel
 
 | Urutan | Tahap | Bisa paralel dengan |
@@ -340,4 +359,4 @@ Sudah diputuskan:
 - Tokoh jauh tetap 3D yang disederhanakan. Pohon jauh boleh 2D.
 - Tahap 0 dan 1 dikerjakan sekarang.
 
-Belum diputuskan: kapan tahap 4 dan 5 dimulai.
+Belum diputuskan: kapan tahap 4 dimulai.
