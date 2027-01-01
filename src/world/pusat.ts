@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { AYUN, AYUNAN, LUNCUR, PEROSOTAN, lintasan, tanggaZ, tempatDuduk } from './benda';
+import { kainBendera } from './bendera';
 import { Builder, rng } from './builder';
 import { TEBAL_KARUNG, karung } from './karung';
 import * as L from './layout';
 import { bamboo, beringin, kamboja, tree } from './tumbuhan';
 
 /**
- * Pusat desa dan tempat cerita (tahap F): balai desa, SD, TK, puskesmas, KUD, warnet, rumah Engkong, beringin, makam, kebun bambu.
+ * Pusat desa dan tempat cerita (tahap F): balai desa, SD, TK, puskesmas, KUD, warnet, rumah Mbah Kakung, beringin, makam, kebun bambu.
  * Dinding, lantai, dan atapnya memakai bahan bertekstur yang sama dengan rumah warga supaya tidak terlihat asing.
  */
 type V3 = [number, number, number];
@@ -105,16 +106,8 @@ const tiangBendera = (G: Gedung, x: number, z: number, h = 7) => {
   const b = G.b; G.kotak('semen', 0.7, 0.18, 0.7, x, 0, z); G.kotak('semen', 0.46, 0.2, 0.46, x, 0.18, z, [1.1, 1.08, 1.04]); b.collide(0.45, 0.45, x, z, 3);
   b.cyl(0.055, 0.04, h, x, 0.3, z, 0xe5e8eb, 8); b.blob(0.09, x, h + 0.37, z, 0xe3b13e);
   batang(b, [x + 0.075, 1.25, z], [x + 0.075, h + 0.2, z], 0.008, 0xd8d2c4, 4); b.box(0.13, 0.04, 0.04, x + 0.07, 1.22, z, 0x6b6f75);
-  for (const [k, warna] of [[0, 0xd9322d], [1, 0xf7f4ee]] as const) {
-    const g = new THREE.BoxGeometry(1.5, 0.5, 0.016, 14, 3, 1), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      // kain melambai makin lebar ke ujung dan sedikit terkulai
-      const u = (p.getX(i) + 0.75) / 1.5, v = p.getY(i) - k * 0.5;
-      p.setXYZ(i, p.getX(i) - u * u * 0.09, p.getY(i) - u * u * 0.17 + Math.sin(u * 5) * 0.02, p.getZ(i) + Math.sin(u * 7.5 + v * 1.3) * 0.1 * u);
-    }
-    g.computeVertexNormals();
-    b.add(g, warna, x + 0.81, h - k * 0.5, z);
-  }
+  // satu kain, bukan dua: merah dan putihnya melambai bersama
+  kainBendera(b, { x: x + 0.08, y: h + 0.24, z, w: 1.5, h: 1, warna: (_, v) => (v < 0.5 ? 0xd9322d : 0xf7f4ee), kibar: 0.13 });
 };
 /** Gapura kampung: dua pilar bercat merah putih dengan umpak dan kemuncak, balok berpapan nama, dan atap genteng kecil. */
 export function gapura(b: Builder, x: number, z: number, rot: number) {
@@ -168,12 +161,12 @@ export function pusat(b: Builder) {
   {
     const t = P.sd, k = gedung(b, t, { dinding: 'tembok', cat: [1, 0.97, 0.84], lis: 0xb8443a, pintu: 0xb8443a, papan: 'SD NEGERI 01 SUKAMAJU', bg: '#b8443a', fg: '#ffffff', teras: 2, jendelaKayu: true, pintuDi: [-6.6, -1.1, 4.4], jendelaDi: [-4.3, 1.2, 6.7], atap: 0xc4552f });
     k.G.di(() => {
-      for (const [x, n] of [[-5.5, 'I-II'], [0, 'III-IV'], [5.5, 'V-VI']] as const) b.sign('KELAS ' + n, 1.5, 0.3, x, k.y0 + 2.62, k.z1 + 0.08, '#fdf3d0', '#7a2c24');
+      for (const [x, n] of [[-6.6, 'I-II'], [-1.1, 'III-IV'], [4.4, 'V-VI']] as const) b.sign('KELAS ' + n, 1.5, 0.3, x, k.y0 + 2.62, k.z1 + 0.08, '#fdf3d0', '#7a2c24');
       bangku(b, -2.8, k.y0, k.z1 + 0.35, 1.8); bangku(b, 2.9, k.y0, k.z1 + 0.35, 1.8);
       // lonceng dari pelek
-      b.box(0.06, 0.5, 0.06, t.w / 2 - 0.6, k.y0 + 2.1, k.zt - 0.3, 0x33373c); b.cyl(0.2, 0.2, 0.08, t.w / 2 - 0.6, k.y0 + 1.75, k.zt - 0.3, 0x8d9299, 10, [Math.PI / 2, 0, 0]);
+      const ruas = (t.w - 0.44) / Math.max(2, Math.round(t.w / 2.8)); b.prop('lonceng_sd', t.w / 2 - 0.22 - ruas * 0.5, k.y0 + k.H - 0.22, k.zt); // tergantung di balok teras, di tengah dua tiang
       if (bebas(t, 0, t.d / 2 + 4)) tiangBendera(k.G, 0, t.d / 2 + 4, 8);
-      for (const x of [-6, 6]) if (bebas(t, x, t.d / 2 + 1.6, 0.3)) { b.cyl(0.4, 0.5, 0.45, x, 0, t.d / 2 + 1.6, 0xb8553a, 8); b.blob(0.5, x, 0.75, t.d / 2 + 1.6, 0x4fa64a, 0.8); b.collide(0.84, 0.84, x, t.d / 2 + 1.6, 1.2); }
+      for (const x of [-6, 6]) if (bebas(t, x, t.d / 2 + 1.6, 0.3)) { b.prop('pot_sd', x, 0, t.d / 2 + 1.6, x); b.collide(0.84, 0.84, x, t.d / 2 + 1.6, 1.2); }
     });
   }
 
@@ -254,7 +247,7 @@ export function pusat(b: Builder) {
     });
   }
 
-  // --- rumah Engkong: rumah tua berdinding papan di tengah sawah ---
+  // --- rumah Mbah Kakung: rumah tua berdinding papan di tengah sawah ---
   {
     const t = P.engkong, k = gedung(b, t, { dinding: 'kayu', cat: [0.72, 0.62, 0.52], lis: 0x4a3324, pintu: 0x3d2a1c, papan: 'MAHMUD', bg: '#4a3324', fg: '#d9c9a0', teras: 2.3, atap: 0x8a5a42, atapTinggi: 2.5 });
     k.G.di(() => {
@@ -282,31 +275,36 @@ export function pusat(b: Builder) {
   // --- beringin, dengan bibir batu ---
   const ber = L.BERINGIN;
   beringin(b, ber.x, ber.z, 3);
-  b.at(ber.x, 0, ber.z, 0, () => { for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832; b.box(1.5, 0.42, 0.34, Math.cos(a) * 2.35, 0, Math.sin(a) * 2.35, 0xcfc8ba, [0, -a + Math.PI / 2, 0]); } b.cyl(2.3, 2.3, 0.3, 0, 0, 0, 0x8a6844, 10); });
+  b.at(ber.x, 0, ber.z, 0, () => {
+    b.prop('bak_beringin', 0, 0, 0);
+    // bibirnya bisa diduduki dari luar; tanah di dalamnya lebih rendah sedikit dari bibir
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.2832; b.at(Math.sin(a) * 2.3, 0, Math.cos(a) * 2.3, a, () => tempatDuduk(b, 1.24, 0.5, 0, 0, 0.45)); }
+    for (let i = 0; i < 6; i++) b.at(0, 0, 0, (i * Math.PI) / 6, () => b.collide(4.14, 1.12, 0, 0, 0.4, 0, 0.37));
+    b.collide(1.7, 1.7, 0, 0, 4);
+    for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.3; b.prop('rumput', Math.sin(a) * 2.72, 0, Math.cos(a) * 2.72, a, 0.7 + (i % 3) * 0.15); }
+  });
 
   // --- makam: tembok rendah, nisan berjajar menghadap utara, kamboja ---
   {
     const M = L.MAKAM, cx = M.reduce((s, q) => s + q[0], 0) / M.length, cz = M.reduce((s, q) => s + q[1], 0) / M.length, masuk = L.jalur('makam'), ujung = { x: masuk.x[masuk.x.length - 1], z: masuk.z[masuk.z.length - 1] };
+    b.prop('makam_tembok', cx, 0, cz); const GERBANG = 2.45; // bentuk dan gapuranya di tools/blender/desa.py
     M.forEach((p, i) => {
-      const q = M[(i + 1) % M.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), rot = Math.atan2(q[0] - p[0], q[1] - p[1]);
-      for (let s = 0.6; s < len; s += 1.2) {
-        const x = p[0] + ((q[0] - p[0]) * s) / len, z = p[1] + ((q[1] - p[1]) * s) / len;
-        if (Math.hypot(x - ujung.x, z - ujung.z) < 1.7) continue; // pintu masuk di ujung jalan setapak
-        b.at(x, 0, z, rot, () => { b.box(0.22, 0.6, 1.22, 0, 0, 0, 0xe9e5da); b.box(0.28, 0.08, 1.24, 0, 0.6, 0, 0xcfcabb); b.collide(0.22, 1.22, 0, 0, 0.9); });
-      }
-      b.at(p[0], 0, p[1], 0, () => { b.box(0.34, 0.85, 0.34, 0, 0, 0, 0xe9e5da); b.collide(0.34, 0.34, 0, 0, 0.9); });
-    });
-    const r = rng(11);
-    for (let x = cx - 8; x <= cx + 8; x += 1.9) for (let z = cz - 7; z <= cz + 7; z += 2.7) {
-      if (!L.dalamPoligon(M, x - 1.1, z - 1.5) || !L.dalamPoligon(M, x + 1.1, z + 1.5) || !L.dalamPoligon(M, x + 1.1, z - 1.5) || !L.dalamPoligon(M, x - 1.1, z + 1.5) || Math.hypot(x - ujung.x, z - ujung.z) < 2.6) continue;
-      const tua = r() < 0.4, c = tua ? 0x9a978c : 0xe4e1d6;
-      b.at(x, 0, z, r() * 0.12 - 0.06, () => {
-        b.box(0.75, 0.16, 1.8, 0, 0, 0, tua ? 0x86705a : 0x9a7c58); b.box(0.9, 0.07, 1.95, 0, 0, 0, c);
-        for (const s of [-1, 1]) { b.box(0.3, 0.5 + (s < 0 ? 0.12 : 0), 0.09, 0, 0.14, s * 0.75, c); b.cyl(0.15, 0.15, 0.09, 0, 0.6 + (s < 0 ? 0.12 : 0), s * 0.75, c, 8, [Math.PI / 2, 0, 0]); b.collide(0.3, 0.12, 0, s * 0.75, 0.8); }
-        if (!tua) b.blob(0.14, 0.2, 0.2, 0.2, [0xf08fb0, 0xffffff, 0xf6c83c][Math.floor(r() * 3)], 0.5);
+      const q = M[(i + 1) % M.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), rot = Math.atan2(p[1] - q[1], q[0] - p[0]), dari = i ? 0 : GERBANG;
+      b.at(p[0], 0, p[1], rot, () => {
+        b.collide(len - dari, 0.26, (len + dari) / 2, 0, 0.9); for (const x of i ? [0] : [0, GERBANG]) b.collide(0.42, 0.42, x, 0, i ? 1.1 : 2.2);
+        // dua daun pintu yang terbuka ke dalam
+        if (!i) { const dalam = Math.sin(rot) * (cx - p[0]) + Math.cos(rot) * (cz - p[1]) > 0 ? 1 : -1; for (const x of [0.33, GERBANG - 0.33]) b.collide(0.2, 0.95, x, dalam * 0.67, 1.1); }
       });
+    });
+    const r = rng(11), KAMBOJA = [[-5.5, -1, 1], [4.5, -4.5, 2], [1, 3.6, 3]];
+    for (let x = cx - 8; x <= cx + 8; x += 1.9) for (let z = cz - 7; z <= cz + 7; z += 2.7) {
+      if (!L.dalamPoligon(M, x - 1.1, z - 1.5) || !L.dalamPoligon(M, x + 1.1, z + 1.5) || !L.dalamPoligon(M, x + 1.1, z - 1.5) || !L.dalamPoligon(M, x - 1.1, z + 1.5) || Math.hypot(x - ujung.x, z - ujung.z) < 4) continue; // lega di belakang gapura
+      if (Math.abs(x - M[1][0] + 3) < 0.95 && Math.abs(z - M[1][1] + 4) < 1.45) continue; // tempat Pak Marto menyapu (game/giliranWarga.ts)
+      if (KAMBOJA.some(([dx, dz]) => Math.abs(x - cx - dx) < 0.9 && Math.abs(z - cz - dz) < 1.4)) continue;
+      const jenis = r(), nama = jenis < 0.4 ? 'nisan_b' : jenis < 0.78 ? 'nisan_a' : 'nisan_c';
+      b.at(x, 0, z, r() * 0.12 - 0.06, () => { b.prop(nama, 0, 0, 0, 0, 0.94 + r() * 0.1); b.collide(0.9, 1.9, 0, 0, 0.36); if (jenis < 0.55) b.prop('rumput', r() < 0.5 ? -0.62 : 0.62, 0, r() * 1.4 - 0.7, r() * 6, 0.6 + r() * 0.3); });
     }
-    for (const [dx, dz, s] of [[-5.5, -1, 1], [4.5, -4.5, 2], [1, 3.6, 3]]) if (L.dalamPoligon(M, cx + dx, cz + dz)) kamboja(b, cx + dx, cz + dz, s);
+    for (const [dx, dz, s] of KAMBOJA) if (L.dalamPoligon(M, cx + dx, cz + dz)) kamboja(b, cx + dx, cz + dz, s);
   }
 
   // --- kebun bambu: rumpun rapat dengan lapangan kecil di tengahnya untuk markas (world/tempat.ts) ---

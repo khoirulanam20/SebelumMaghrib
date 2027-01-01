@@ -43,6 +43,8 @@ export class Builder {
   private rot = 0;
   private signs: THREE.Object3D[] = [];
 
+  /** Letak dan putaran yang sedang berlaku. */
+  get letakKini() { return this.m; }
   at(x: number, y: number, z: number, rotY: number, fn: () => void) {
     const pm = this.m.clone(), pr = this.rot;
     this.m.multiply(new THREE.Matrix4().makeRotationY(rotY).setPosition(x, y, z));

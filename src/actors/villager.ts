@@ -68,7 +68,7 @@ function assemble(parts: Part[], skeleton: THREE.Skeleton, adult: boolean) {
       const k = v + i, q = [P.getX(i), P.getY(i), P.getZ(i)];
       if (from && neck) { q[0] = (q[0] - from.x) * HEAD_SCALE + neck.x; q[1] = (q[1] - from.y) * HEAD_SCALE + neck.y; q[2] = (q[2] - from.z) * HEAD_SCALE + neck.z; }
       pos.set(q, k * 3); nor.set([N.getX(i) * 127, N.getY(i) * 127, N.getZ(i) * 127], k * 4);
-      let s = 0.5, t = 0.5; if (p.box && T) { s = T.getX(i) * 2.5 - 0.5; t = T.getY(i) * 2.5 - 0.5; if (p.wrap) s /= WRAP; } // lihat hemat.py
+      let s = 0.5, t = 0.5; if (p.box && T) { s = T.getX(i) * 2.5 - 0.5; t = T.getY(i) * 2.5 - 0.5; if (p.wrap) s /= WRAP; if (p.skin) { s = Math.max(0.012, Math.min(0.988, s)); t = Math.max(0.012, Math.min(0.988, t)); } } // lihat hemat.py. Leher ikut kepala: tanpa batas ini ia mengambil warna baju dan celana saat gambar wajahnya berganti
       uv.set([((x + s * w) / SIZE) * 65535, ((y + t * h) / SIZE) * 65535].map((u) => Math.max(0, Math.min(65535, u))), k * 2);
       const mix = C.getW(i), kanan = p.kanan !== undefined && q[0] < 0, utama = kanan ? a2 : a, kedua = kanan ? a2 : b, c = (u: number, base: 'r' | 'g' | 'b') => Math.min(65535, u * (kedua[base] + (utama[base] - kedua[base]) * mix) * 65535);
       col.set([c(C.getX(i), 'r'), c(C.getY(i), 'g'), c(C.getZ(i), 'b'), p.skin ? 65535 : p.pudar ? (1 - mix) * 65535 : 0], k * 4);

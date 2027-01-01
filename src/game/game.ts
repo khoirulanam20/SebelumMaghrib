@@ -23,7 +23,7 @@ import { dekatDi } from '../world/jalur.ts';
 import { Hud, NARATOR } from '../ui/hud';
 import { Menu, type Tuan } from '../ui/menu';
 import { Sentuh } from '../ui/sentuh';
-import { dipindahkan, layar, tulisanTombol } from '../core/setelan';
+import { dipindahkan, layar, setelan, tulisanTombol } from '../core/setelan';
 import { simpan, type Kaleng, type Letak, type Simpanan, type LetakSepeda } from '../core/simpan';
 import type { Tunggangan } from '../actors/tunggangan';
 import { bolehNaik, letakMuat, sepedaFarelAda } from './spekSepeda';
@@ -231,7 +231,7 @@ export class Game implements Tuan {
     p.char.pakai(this.s.aku); this.menu.tutup(); this.hud.mulai(); this.input.aktif = true;
     this.simpanOtomatis();
     if (d && (babKini(this.s) === this.s.bab || !babKini(this.s))) this.hud.toast(ringkas(this.s).tugas, 3.5);
-    if (d && dipindahkan.ya) { dipindahkan.ya = false; this.nanti.push({ t: 5, fn: () => this.hud.toast(`Layarnya sekarang lebih bersih. ${layar.sentuh ? 'Ketuk tombol mainan' : `Ketuk ${tulisanTombol('mainan')}`} untuk melihat semuanya, atau pilih HUD Lengkap di Setelan.`, 7) }); }
+    if (d && dipindahkan.ya) { dipindahkan.ya = false; this.nanti.push({ t: 5, fn: () => this.hud.toast(`Layarnya sekarang lebih bersih. ${layar.sentuh ? 'Ketuk tombol mainan' : `Ketuk ${tulisanTombol('mainan')}`} untuk melihat semuanya, atau pilih HUD Selalu lengkap di Setelan.`, 7) }); }
   }
   simpan() {
     if (!this.kaleng || !this.aman) return false;
@@ -784,7 +784,7 @@ export class Game implements Tuan {
       const penuh = maju ? (hasilMarkas(s) === 'tolak' && 'markas' in s.tamat ? 1000 : 500) : 0, potong = potongSaku(s, penuh), saku = penuh - potong; s.money += saku;
       if (this.player.riding) this.player.toggleBike(); this.player.kembalikan(true); // becak dan motor diambil lagi pemiliknya
       this.ruang.masuk('rumah'); this.player.teleport(KASUR.x, KASUR.z); this.player.yaw = Math.PI / 2; this.input.yaw = 0.6; this.aturTokoh(true); this.wargaLangsung();
-      const beri = () => { this.hud.toast(fine ? `Ongkos ojek ${rupiah(fine)} dipotong dari uang jajan` : potong ? `Uang jajan ${rupiah(penuh)}, dipotong ${rupiah(potong)} buat uang Pak RT.` : saku > 500 ? `Uang jajan ${rupiah(saku)}. "Buat cucu Mbah yang jujur."` : maju ? `Selamat pagi! Uang jajan ${rupiah(saku)}` : 'Selamat pagi! Urusan kemarin belum selesai.', 3.8); this.periksa(...kabar); };
+      const beri = () => { this.hud.toast(fine ? `Ongkos ojek ${rupiah(fine)} dipotong dari uang jajan` : potong ? `Uang jajan ${rupiah(penuh)}, dipotong ${rupiah(potong)} buat uang Pak RT.` : saku > 500 ? `Uang jajan ${rupiah(saku)}. "Buat cucu Mbah yang jujur."` : maju ? `Selamat pagi! Uang jajan ${rupiah(saku)}` : 'Selamat pagi! Urusan kemarin belum selesai.', 3.8); this.periksa(...kabar); if (maju && s.day === 2 && setelan.hud === 'bertahap') this.nanti.push({ t: 6, fn: () => this.hud.toast(`Layarnya sekarang lebih bersih. ${layar.sentuh ? 'Ketuk tombol mainan' : `Ketuk ${tulisanTombol('mainan')}`} untuk melihat semuanya.`, 6) }); };
       if (kini(s, 'tiba')?.isi.adegan === 'bangunPagi') { this.nanti.push({ t: 0.4, fn: beri }); this.ceritaJalan(); } else if (this.pamitMbah()) this.nanti.push({ t: 0.4, fn: beri }); else beri(); // adegannya mulai selagi layar masih gelap
     }, tulis ? 5 : 1.3);
   }

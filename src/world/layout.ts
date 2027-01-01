@@ -154,7 +154,7 @@ export const TEMPAT = { warung: tapak('Warung Mbah'), rental: tapak('Rental PS')
 export const NAMA_RUANG = ['rumah', 'musala', 'puskesmas'] as const;
 export type NamaRuang = (typeof NAMA_RUANG)[number];
 /** Pusat desa dan tempat cerita. */
-export const PUSAT = { balai: tapak('Balai desa'), sd: tapak('SD Negeri'), tk: tapak('TK Melati'), puskesmas: tapak('Puskesmas'), kud: tapak('KUD'), warnet: tapak('Warnet'), engkong: tapak('Rumah Engkong') };
+export const PUSAT = { balai: tapak('Balai desa'), sd: tapak('SD Negeri'), tk: tapak('TK Melati'), puskesmas: tapak('Puskesmas'), kud: tapak('KUD'), warnet: tapak('Warnet'), engkong: tapak('Rumah Mbah Kakung') };
 export const SEKOLAH = PUSAT.sd;
 export const MAKAM = D.makam, KEBUN_BAMBU = D.kebun_bambu;
 /** Di dalam poligon (daftar titik [x, z]). */

@@ -6,7 +6,7 @@ import * as L from '../world/layout';
 import type { Input } from '../core/input';
 import { sfx, suaraDialog } from '../core/audio';
 import { tampil } from '../core/ucapan';
-import { ikuti, layar, tulisanInteraksi, tulisanTombol } from '../core/setelan';
+import { hudMinimal, ikuti, layar, setelan, tulisanInteraksi, tulisanTombol } from '../core/setelan';
 import { bangunanTerbuka, hurufUtara, panah, tanda, tandaSepeda } from './peta';
 
 export interface Choice { text: string; run?: () => void }
@@ -71,7 +71,7 @@ export class Hud {
     $('dialog').addEventListener('click', () => { if (!this.choices || this.lines.length) this.clicked = true; });
     this.setVisible(false);
     ikuti((s) => {
-      document.documentElement.style.setProperty('--teks', String(s.teks)); $('hud').classList.toggle('minimal', s.hud === 'minimal'); $('hud').classList.toggle('tanpa-peta', !s.petaKecil);
+      document.documentElement.style.setProperty('--teks', String(s.teks)); $('hud').classList.toggle('minimal', hudMinimal(s, this.hari)); $('hud').classList.toggle('tanpa-peta', !s.petaKecil);
       // tulisan tombol yang sedang tampil ikut berganti
       delete $('prompt').dataset.t; document.querySelectorAll('#hud kbd.aksi').forEach((e) => (e.textContent = tulisanInteraksi())); this.tulisLewati();
     });
@@ -211,7 +211,7 @@ export class Hud {
   private opsiGagal: Choice[] | null = null; private pilihGagal: (c: Choice) => void = () => {};
   /** Penanda honor bergeser dari satu letak ke letak lain di garisnya (persen), lalu hilang. */
   honor(dari: number, ke: number) {
-    const h = $('honor'), naik = ke > dari, g = h.style; h.className = naik ? 'naik' : 'turun'; h.lastElementChild!.textContent = naik ? 'Honor naik' : 'Honor turun';
+    const h = $('honor'), naik = ke > dari, g = h.style; h.className = naik ? 'naik' : 'turun'; h.lastElementChild!.textContent = naik ? 'Nama baik naik' : 'Nama baik turun';
     g.setProperty('--dari', `${dari}%`); g.setProperty('--ke', `${ke}%`); g.setProperty('--kiri', `${Math.min(dari, ke)}%`); g.setProperty('--panjang', `${Math.abs(ke - dari)}%`); void h.offsetWidth; // gerakannya diulang dari awal
     this.kilas(h, 'on', LAMA_HONOR); sfx.honor(naik);
   }
@@ -222,7 +222,9 @@ export class Hud {
   /** Tampilkan semua bagian HUD sebentar, walau sedang minimal. */
   intip(detik = 4) { this.kilas($('hud'), 'intip', detik * 1000); }
   tersimpan() { this.kilas($('tersimpan'), 'on', 1600); }
+  /** Hari cerita terakhir, untuk HUD bertahap. */ private hari = 1;
   status(s: GameState) {
+    if (s.day !== this.hari) { this.hari = s.day; $('hud').classList.toggle('minimal', hudMinimal(setelan, s.day)); }
     const set = (e: Element, t: string) => { if (e.textContent === t) return false; e.textContent = t; return true; };
     // selama adegan dan layar gelap perubahannya ditahan, supaya munculnya tidak terlewat
     const pojok = [[$('quest'), LAMA_TUGAS], [$('money'), LAMA_UANG]] as const;

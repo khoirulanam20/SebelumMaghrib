@@ -10,17 +10,17 @@ export interface Setelan {
   volume: number; efek: number; suasana: number; dialog: number;
   grafis: Grafis; /** Yang diubah sendiri dari tingkat di `grafis`. Selalu kosong saat otomatis. */ khusus: Khusus; ketajaman: Tajam; /** Fps yang dijaga ketajaman otomatis. Bukan batas. */ targetFps: 30 | 60 | 120;
   sensitivitas: number; balikY: boolean;
-  teks: number; hud: 'lengkap' | 'minimal'; /** Peta kecil tampil. */ petaKecil: boolean; fps: boolean; /** Tampilan HUD terakhir yang sudah dikenal pemain. */ tampilan: number; /** Buku Tulis memakai huruf biasa, bukan tulisan tangan. */ bukuPolos: boolean;
+  teks: number; hud: 'bertahap' | 'lengkap' | 'minimal'; /** Peta kecil tampil. */ petaKecil: boolean; fps: boolean; /** Tampilan HUD terakhir yang sudah dikenal pemain. */ tampilan: number; /** Buku Tulis memakai huruf biasa, bukan tulisan tangan. */ bukuPolos: boolean;
   tombol: Record<Aksi, string>;
 }
 export const NAMA_AKSI: Record<Aksi, string> = {
   maju: 'Maju', mundur: 'Mundur', kiri: 'Kiri', kanan: 'Kanan', lari: 'Lari', lompat: 'Lompat',
   interaksi: 'Interaksi', putarKiri: 'Putar kamera kiri', putarKanan: 'Putar kamera kanan', peta: 'Peta', buku: 'Buku Tulis', tas: 'Tas', mainan: 'Roda Mainan', berhenti: 'Berhenti main (tahan)', jeda: 'Jeda',
 };
-/** Pojok atas yang bersih. Setelan dari sebelum ini dipindahkan satu kali ke HUD Minimal. */
-const TAMPILAN = 2;
+/** 2 = pojok atas yang bersih. 3 = HUD bertahap: lengkap selama hari 1, lalu minimal. Setelan dari sebelum ini dipindahkan satu kali, kecuali HUD Lengkap yang dipilih sendiri sesudah versi 2. */
+const TAMPILAN = 3;
 export const BAWAAN: Setelan = {
-  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', khusus: {}, ketajaman: 'otomatis', targetFps: 60, sensitivitas: 1, balikY: false, teks: 1, hud: 'minimal', petaKecil: true, fps: false, tampilan: TAMPILAN, bukuPolos: false,
+  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', khusus: {}, ketajaman: 'otomatis', targetFps: 60, sensitivitas: 1, balikY: false, teks: 1, hud: 'bertahap', petaKecil: true, fps: false, tampilan: TAMPILAN, bukuPolos: false,
   tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', buku: 'KeyB', tas: 'KeyT', mainan: 'Tab', berhenti: 'KeyX', jeda: 'KeyP' },
 };
 export const UKURAN_TEKS = [1, 1.15, 1.3];
@@ -30,7 +30,10 @@ const AKSI = Object.keys(NAMA_AKSI) as Aksi[];
 /** Tombol yang boleh dipasang. Panah, Enter, Esc, dan angka punya fungsi tetap; Ctrl, Alt, dan F1-F12 milik browser. */
 export const bolehDipakai = (kode: string) => /^(Key[A-Z]|Space|Tab|ShiftLeft|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Backslash|Minus|Equal|Backquote|CapsLock)$/.test(kode);
 
-/** `ya` = pemain lama baru saja dipindahkan ke HUD Minimal, jadi perlu diberi tahu. */
+/** HUD yang sedang berlaku: yang bertahap mengikuti hari ceritanya. */
+export const hudMinimal = (s: Setelan, hari: number) => s.hud === 'minimal' || (s.hud === 'bertahap' && hari > 1);
+
+/** `ya` = pemain lama baru saja dipindahkan dari HUD Lengkap, jadi perlu diberi tahu. */
 export const dipindahkan = { ya: false };
 export function bacaSetelan(): Setelan {
   dipindahkan.ya = false;
@@ -47,8 +50,8 @@ export function bacaSetelan(): Setelan {
   s.khusus = s.grafis === 'otomatis' ? {} : rapikan(s.grafis, d.khusus);
   if ((['otomatis', 1, 0.85, 0.7, 0.5] as unknown[]).includes(d.ketajaman)) s.ketajaman = d.ketajaman!; if (d.targetFps === 30 || d.targetFps === 60 || d.targetFps === 120) s.targetFps = d.targetFps;
   if (UKURAN_TEKS.includes(d.teks!)) s.teks = d.teks!;
-  s.hud = d.hud === 'minimal' ? d.hud : 'lengkap'; s.petaKecil = typeof d.petaKecil === 'boolean' ? d.petaKecil : s.hud === 'lengkap'; // HUD minimal yang lama memang tanpa peta
-  const lama = d.tampilan !== TAMPILAN; if (lama) { dipindahkan.ya = s.hud === 'lengkap'; s.hud = 'minimal'; }
+  s.hud = d.hud === 'minimal' || d.hud === 'bertahap' ? d.hud : 'lengkap'; s.petaKecil = typeof d.petaKecil === 'boolean' ? d.petaKecil : s.hud === 'lengkap'; // HUD minimal yang lama memang tanpa peta
+  const lama = d.tampilan !== TAMPILAN; if (lama && !(d.tampilan === 2 && s.hud === 'lengkap')) { dipindahkan.ya = s.hud === 'lengkap'; s.hud = 'bertahap'; } s.tampilan = TAMPILAN;
   s.balikY = d.balikY === true; s.bukuPolos = d.bukuPolos === true; if (typeof d.fps === 'boolean') s.fps = d.fps;
   const t = { ...s.tombol }, baru: Aksi[] = [];
   for (const a of AKSI) { const k = d.tombol?.[a]; if (typeof k === 'string' && bolehDipakai(k)) t[a] = k; else baru.push(a); }

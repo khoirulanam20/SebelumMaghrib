@@ -303,9 +303,9 @@ uji('senang habis dalam dua hari sendirian, dan tidur mengembalikannya sampai se
 uji('senang ikut tersimpan, dan simpanan lama mulai separuh', () => { M.simpan(1, kaleng(riang({ senang: 0.7 }))); assert.equal(M.buka(1).data.s.senang, 0.7); const { senang, ...lama } = M.newState(); M.simpan(1, kaleng(lama)); assert.equal(M.buka(1).data.s.senang, 0.5); });
 uji('pemain lama pindah ke HUD bersih satu kali, dan bisa mengembalikannya', () => {
   const K = 'bocil.setelan', semula = new Map(isi), baca = () => { const s = H.bacaSetelan(); return [s.hud, s.petaKecil, H.dipindahkan.ya]; };
-  isi.clear(); assert.deepEqual(baca(), ['minimal', true, false]); isi.clear(); isi.set('bocil.kaleng.2', '{}'); assert.deepEqual(baca(), ['minimal', true, true]);
-  isi.set(K, JSON.stringify({ hud: 'lengkap', teks: 1.3, petaKecil: false })); assert.deepEqual(baca(), ['minimal', false, true]); assert.equal(JSON.parse(isi.get(K)).teks, 1.3); assert.deepEqual(baca(), ['minimal', false, false]);
-  isi.set(K, JSON.stringify({ ...JSON.parse(isi.get(K)), hud: 'lengkap' })); assert.deepEqual(baca(), ['lengkap', false, false]); isi.set(K, JSON.stringify({ hud: 'minimal' })); assert.deepEqual(baca(), ['minimal', false, false]); isi.clear(); for (const [k, v] of semula) isi.set(k, v);
+  isi.clear(); assert.deepEqual(baca(), ['bertahap', true, false]); isi.clear(); isi.set('bocil.kaleng.2', '{}'); assert.deepEqual(baca(), ['bertahap', true, true]);
+  isi.set(K, JSON.stringify({ hud: 'lengkap', teks: 1.3, petaKecil: false })); assert.deepEqual(baca(), ['bertahap', false, true]); assert.equal(JSON.parse(isi.get(K)).teks, 1.3); assert.deepEqual(baca(), ['bertahap', false, false]);
+  isi.set(K, JSON.stringify({ ...JSON.parse(isi.get(K)), hud: 'lengkap' })); assert.deepEqual(baca(), ['lengkap', false, false]); isi.set(K, JSON.stringify({ hud: 'lengkap', tampilan: 2 })); assert.deepEqual(baca(), ['lengkap', true, false]); assert.deepEqual(baca(), ['lengkap', true, false]); isi.set(K, JSON.stringify({ hud: 'minimal' })); assert.deepEqual(baca(), ['bertahap', false, false]); isi.set(K, JSON.stringify({ ...JSON.parse(isi.get(K)), hud: 'minimal' })); assert.deepEqual(baca(), ['minimal', false, false]); for (const [h, hari, m] of [['bertahap', 1, false], ['bertahap', 2, true], ['lengkap', 5, false], ['minimal', 1, true]]) assert.equal(H.hudMinimal({ hud: h }, hari), m); isi.clear(); for (const [k, v] of semula) isi.set(k, v);
 });
 console.log('Warga:');
 uji('setiap rumah di peta punya pemilik atau ditandai kosong', () => {

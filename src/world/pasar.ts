@@ -5,6 +5,7 @@ import { kembarParkir, kendaraanParkir } from '../actors/vehicles';
 import type { Look, Pose } from '../actors/character';
 import type { GAYA } from '../actors/sepeda';
 import { barang } from './barang';
+import { kainBendera } from './bendera';
 import { Builder, rng, toon } from './builder';
 import * as L from './layout';
 import { teduhTeras } from './gang';
@@ -226,7 +227,7 @@ function gerbang(b: Builder, x: number, z: number) {
     for (const y of [4.28, 5.62]) b.box(7.9, 0.09, 0.54, 0, y, 0, 0xe9b93f);
     for (const s of [1, -1]) { papan(b, 'PASAR SUKAMAJU', 7.5, 0.95, 0, 5.1, s * 0.225, '#2f6b4a', '#fff0b8', s > 0 ? 0 : Math.PI); papan(b, s > 0 ? 'DINAS PASAR KECAMATAN' : 'TERIMA KASIH, SEMOGA LARIS', 4.6, 0.24, 0, 4.49, s * 0.225, '#f2e6c6', '#2f6b4a', s > 0 ? 0 : Math.PI); }
     // bendera kecil warna-warni di kedua sisi
-    for (const s of [-1, 1]) { batang(b, [s * 4.9, 4.4, 0], [s * 13.5, 3.7, 0], 0.012, 0x4a4038, 4); b.cyl(0.05, 0.04, 3.8, s * 13.5, 0, 0, 0xc9a84e, 6); b.collide(0.2, 0.2, s * 13.5, 0, 3.8); for (let i = 0; i < 13; i++) { const q = s * (5.3 + i * 0.64), y = 4.4 - (0.7 * (Math.abs(q) - 4.9)) / 8.6; b.add(new THREE.ConeGeometry(0.17, 0.36, 3).rotateX(Math.PI), [0xd9322d, 0xf7f4ee, 0xf2c23c, 0x3f8fd9, 0x58b368][i % 5], q, y - 0.18, 0, [0, 0.52, 0], [1, 1, 0.08]); } }
+    for (const s of [-1, 1]) { batang(b, [s * 4.9, 4.4, 0], [s * 13.5, 3.7, 0], 0.012, 0x4a4038, 4); b.cyl(0.05, 0.04, 3.8, s * 13.5, 0, 0, 0xc9a84e, 6); b.collide(0.2, 0.2, s * 13.5, 0, 3.8); for (let i = 0; i < 13; i++) { const q = s * (5.3 + i * 0.64), y = 4.4 - (0.7 * (Math.abs(q) - 4.9)) / 8.6; kainBendera(b, { x: q, y, z: 0, w: 0.32, h: 0.36, warna: [0xd9322d, 0xf7f4ee, 0xf2c23c, 0x3f8fd9, 0x58b368][i % 5], segitiga: true, fase: i * 1.1 + s }); } }
   });
   g.atap(10.4, 1.7, 0.75, 8.6, 5.72, 0, 0xb5583a, 1.3);
 }

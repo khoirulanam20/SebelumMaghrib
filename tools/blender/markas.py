@@ -257,19 +257,6 @@ def lantai_kardus(r, x0, x1, z0, z1, seed=0):
                     r.kotak((x0 + (i + .5) * w, y + .0038, z0 + (j + .5) * d + q * d), (w - .06, .0014, .007), 'polos', c * .72, 0, putar((0, 1, 0), rot))
 
 
-def kain(r, p0, lebar, tinggi, arah, w1, w2, w3, seed=0):
-    """Sarung kotak-kotak yang diikat di tiang: tepi atasnya melendut dari dua ikatan, bagian ujungnya melambai."""
-    n, m = (5, 3) if r.jauh else (22, 14)
-    a = unit(V(*arah))
-    s = np.cross(a, (0, 1, 0))
-    G, K = [], []
-    for j in range(m + 1):
-        v = j / m
-        G.append([V(*p0) + a * lebar * u * (1 - .05 * v) + V(0, -tinggi * v - .11 * u ** 1.6 - .02 * np.sin(u * 6) * v, 0) + s * (.075 * u * np.sin(u * 7.5 + v * 1.4) + .02 * np.sin(v * 5 + u * 3) * u) for u in np.linspace(0, 1, n + 1)])
-        K.append([(W(w2) if (i // 2) % 4 == 1 else W(w3) if (i // 2) % 4 == 3 and not r.jauh else W(w1)) * (.72 if (j // 2) % 3 == 1 else 1) for i in range(n + 1)])
-    lembar(r, np.array(G), 'polos', np.array(K))
-
-
 # ---------- benteng ----------
 def dinding_papan(r, dari, sampai, z, tinggi, arah, seed, rel=(), bolong=None, y0=0.0):
     """Papan bekas tegak di bidang z, menghadap `arah` (1 = +z). rel = tinggi palang tempat papannya dipaku."""
@@ -340,7 +327,7 @@ def benteng(r):
         r.bambu((1.565, -.05, 1.1), (1.565, 3.4, 1.1), .027, '#c9a84e', 9)
     for y in (.55, 1.55):
         ikatan(r, (1.487, y, 1.085), (0, 1, 0), .125, 3, R2=.062)
-    kain(r, (1.565, 3.28, 1.07), .84, .5, (.12, 0, -1), '#b5402f', '#f1e3c2', '#6f2530')
+    # kain sarungnya dipasang game (src/world/bendera.ts) supaya bisa berkibar
     for y in (3.27, 2.86):
         ikatan(r, (1.565, y, 1.1), (0, 1, 0), .033, 2, .006)
     # batang tua tempat huruf R digores. Sisi kiri kanannya masih berkulit

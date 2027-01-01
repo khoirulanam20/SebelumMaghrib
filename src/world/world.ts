@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { KANVAS } from '../core/materials';
+import { kainBendera, pasangBendera } from './bendera';
 import { Builder, rng, toon } from './builder';
 import { hemat } from '../render/kualitas';
 import { pilihVersi } from '../render/kumpulan';
@@ -270,7 +271,7 @@ export function buildWorld(scene: THREE.Scene) {
       const tali = (x: number) => 4.08 - 0.5 * (1 - (x / 3.3) ** 2);
       for (let i = 0; i < 24; i++) { const x0 = -3.3 + i * 0.275, x1 = x0 + 0.275; batang(b, [x0, tali(x0), 0], [x1, tali(x1), 0], 0.012, 0x4a4038, 5); }
       for (const o of [-3.3, 3.3]) b.cyl(0.062, 0.062, 0.07, o, 4.045, 0, 0x4a4038, 8);
-      for (let i = 0; i < 12; i++) { const x = -3.025 + i * 0.55; b.add(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-0.18, 0.01), new THREE.Vector2(0, -0.36), new THREE.Vector2(0.18, 0.01)]), { depth: 0.012, bevelEnabled: false }).translate(0, 0, -0.006), flags[(i + k * 2) % 5], x, tali(x), 0, [Math.sin(i * 2.3 + k) * 0.16, 0, Math.atan(x / 10.89)]); }
+      for (let i = 0; i < 12; i++) { const x = -3.025 + i * 0.55; kainBendera(b, { x, y: tali(x) + 0.01, z: 0, w: 0.36, h: 0.37, warna: flags[(i + k * 2) % 5], segitiga: true, miring: Math.atan(x / 10.89), fase: i * 1.1 + k }); }
     });
   }
 
@@ -368,7 +369,7 @@ export function buildWorld(scene: THREE.Scene) {
   for (const { x, z, rot, jarak } of ORANG_SAWAH) b.at(x, 0, z, rot, () => { b.collide(0.7, 0.25, 0, 0, 2); b.collide(0.06, 0.06, 0, jarak - CAGAK.mundur, 0.8); }); // digambar di orangSawah.ts
 
   gerobakJajan(b); const luar = duniaLuar(b, scene, { ...tanah, air: water, airSawah: pw });
-  pijakTepi(); pasangSorot(scene); jejakTanah(scene); b.finish(scene);
+  pijakTepi(); pasangSorot(scene); jejakTanah(scene); pasangBendera(scene); b.finish(scene);
 
   return {
     update(dt: number, eye: THREE.Vector3) {

@@ -237,6 +237,11 @@ elif BAGIAN == 'kampung_markas':
     for nama, fn, ao in (('benteng', benteng, .35), ('markas', markas, .35), ('tungku', tungku, .2), ('alas_main', alas_main, 0)):
         buat(nama, fn, ao=ao)
         buat(nama + '_jauh', fn, ao=ao, jauh=True)
+elif BAGIAN == 'kampung_desa':
+    from desa import SEMUA
+    for nama, fn, ao in SEMUA:
+        buat(nama, fn, ao=ao)
+        buat(nama + '_jauh', fn, ao=ao, jauh=True)
 elif BAGIAN == 'kampung_dalam':
     from dalam import dalam_musala, dalam_rumah
     dalam_rumah()

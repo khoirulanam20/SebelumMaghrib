@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { KANVAS, cahaya, soft } from '../core/materials';
+import { kainBendera } from './bendera';
 import { Builder, rng, toon } from './builder';
 import * as L from './layout';
 import { rumpun } from './tumbuhan';
@@ -31,6 +32,8 @@ export function benteng(b: Builder, scene: THREE.Scene) {
   const t = L.TEMPAT.benteng;
   b.at(t.x, 0, t.z, t.rot, () => {
     b.prop('benteng', 0, 0, 0);
+    // sarung di tiang bambu benteng
+    kainBendera(b, { x: 1.575, y: 3.28, z: 1.07, w: 0.84, h: 0.5, arah: Math.atan2(1, 0.12), kibar: 0.08, warna: (u, v) => { const k = Math.floor(u * 7) % 4, gelap = Math.floor(v * 5) % 3 === 1; return k === 1 ? (gelap ? 0xcfc2a2 : 0xf1e3c2) : k === 3 ? (gelap ? 0x541c24 : 0x6f2530) : gelap ? 0x8f3024 : 0xb5402f; } });
     coretan(b, scene, [{ kata: 'ANAK KECIL BOLEH', w: 0.84, h: 0.2, x: 0.985, y: 1.124, z: 1.1665, miring: 0.013, cat: '#3f2716' }]);
     b.collide(2.9, 0.12, 0, -1.12, 1.5); for (const s of [-1, 1]) b.collide(0.12, 2.2, s * 1.47, 0, 1.3); b.collide(1.02, 0.12, -0.95, 1.12, 1.3); b.collide(0.94, 0.12, 0.99, 1.12, 1.3); b.collide(3.4, 2.8, 0, 0, 2.3, 1.9);
   });
