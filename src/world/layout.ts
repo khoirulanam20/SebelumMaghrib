@@ -259,9 +259,14 @@ function selokan(x: number, z: number) { const q = diJalan(x, z, melati); return
 export const inGutter = (x: number, z: number, tepi = 0) => { const q = selokan(x, z); if (q) return q.sisi > SELOKAN.dalam + tepi && q.sisi < SELOKAN.luar - tepi; return !!parit(x, z, 0.5 - tepi); };
 /** Jarak ke tepi Gang Melati, 8 kalau jauh. */
 export const tepiMelati = (x: number, z: number) => { const q = diJalan(x, z, melati); return q ? q.jarak - MELATI.lebar / 2 : JANGKAU; };
+/** Lempeng penutup persis seperti yang digambar (kampung.py dan jalan.ts): pinggirnya menjorok ke luar selokan, dan di tikungan tetap lurus. */
+const PENUTUP = [
+  ...TUTUP.map(([s, w], i) => { const papan = i >= POTONGAN.jembatan.length && s > LURUS.dari && s < LURUS.sampai, p = padaJalan(MELATI, s, SELOKAN.tengah); return { x: p.x, z: p.z, rot: p.rot, hw: papan ? 0.53 : 0.57, hd: w, h: papan ? 0.135 : 0.16 }; }),
+  ...PARIT.flatMap(({ jalur, tutup }) => tutup.map(([s, w]) => { const p = padaJalan(jalur, s); return { x: p.x, z: p.z, rot: p.rot, hw: 0.57, hd: w, h: 0.16 }; })),
+];
 function gutterHeight(x: number, z: number) {
-  const q = selokan(x, z); if (!q) { const p = parit(x, z); return p && (p.tertutup ? 0.16 : p.jarak < 0.3 ? -0.28 : 0.1); }
-  if (TUTUP.some(([s, w]) => Math.abs(q.s - s) < w)) return 0.14;
+  for (const t of PENUTUP) { if (Math.abs(x - t.x) > 2.2 || Math.abs(z - t.z) > 2.2) continue; const { u, v } = keTapak(t, x, z); if (Math.abs(u) < t.hw && Math.abs(v) < t.hd) return t.h; }
+  const q = selokan(x, z); if (!q) { const p = parit(x, z); return p && (p.jarak < 0.3 ? -0.28 : 0.1); }
   return Math.abs(q.sisi - SELOKAN.tengah) < 0.3 ? -0.28 : 0.1;
 }
 
