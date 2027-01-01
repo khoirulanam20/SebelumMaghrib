@@ -4,7 +4,7 @@ import { soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
 import { DIPAN, LANTAI, PINTU_KAMAR, SAJADAH, diKamarMbah, jarakBenda } from '../world/kamarMbahLetak';
 import { KIBLAT } from '../world/kamarMbah';
-import { BUDI, diTapak, keTapak } from '../world/layout';
+import { BUDI, diTapak, keTapak, walkHeight } from '../world/layout';
 import { LAYER_BAYANGAN_RUANG, LAYER_RUANG, type Ruang } from '../world/ruang';
 import type { Npc } from './game';
 import { diDalam } from './kecelakaan';
@@ -57,7 +57,7 @@ export class MalamMbah {
       const [u, v] = this.jalan[0], a = u - this.u, b = v - this.v, j = Math.hypot(a, b), k = Math.min(j, LAJU * dt), dekat = Math.hypot(p.pos.x - r.position.x, p.pos.z - r.position.z) < 0.6 && !this.membelakangi(p.pos, a, b);
       if (!dekat) { if (j > 1e-4) { this.u += (a / j) * k; this.v += (b / j) * k; } pose = 'jalan'; } this.arah(ROT + Math.atan2(a, b), dt, 7); if (j - k < 0.06) this.jalan.shift(); if (dekat) this.sabar += dt; else this.sabar = 0; if (this.sabar > 1.5) { this.sabar = 0; this.dorong(0.75); }
     } else { this.t += dt; this.arah(DI[l].hadap, dt, 5); }
-    const q = diTapak(BUDI, this.u, this.v); n.x = q.x; n.z = q.z; n.yaw = this.yaw; r.position.set(q.x, LANTAI, q.z); const diam = !melangkah;
+    const q = diTapak(BUDI, this.u, this.v); n.x = q.x; n.z = q.z; n.yaw = this.yaw; r.position.set(q.x, l === 'tidur' ? LANTAI : walkHeight(q.x, q.z), q.z); const diam = !melangkah;
     if (diam && l === 'tidur') {
       // duduk di tepi dipan, lalu rebah. Tirainya sudah ditutup
       if (this.t < DUDUK) { pose = this.t > 0.25 ? 'duduk' : 'diam'; c.dudukan = this.t > 0.25 ? duduk(DIPAN.atas - LANTAI, -0.3, this.umur) : null; r.rotation.set(0, this.yaw, 0); this.asalQ.copy(r.quaternion); this.asalP.copy(r.position); }

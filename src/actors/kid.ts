@@ -7,6 +7,7 @@ import { LAYER_BAYANGAN, bayanganRingan } from '../render/bayangan';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
 import { Rakit } from '../core/rakit';
 import { KREM } from '../world/bendaHalus';
+import { beriBerat, berayun, lentur } from './ayun';
 import { Rig } from './rig';
 import { bagianWarga, dudukMotor } from './villager';
 import { dandan, drawFace, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, type Bibir, type Mood, type Outfit } from './wardrobe';
@@ -57,10 +58,11 @@ export class Kid extends Rig {
     dasar('tas', o.bag !== null, () => ({ color: o.bag! })); duaWarna(this.asli.get('tas')!);
     dasar('rambut', jabrik, () => ({ map: tex(drawHair(o)), shadowSide: THREE.BackSide }));
     dasar('batok', jabrik || gaya === 'kribo', () => ({ color: o.hair }));
+    for (const n of ['kaus', 'tas', 'rambut']) { const s = this.asli.get(n)!; if (s.visible) this.lenturkan(n, s); }
     const kepala = this.asli.get('kepala')!; kepala.visible = !kerudung; kepala.material = this.head; this.head.map = this.face('biasa', false); this.head.needsUpdate = true;
 
     if (kerudung) { this.pinjam('wajah', this.head); this.pinjam('kerudung', { color: KERUDUNG[aku.baju] ?? '#f0c3c0' }); }
-    else if (gaya === 'pendek' || gaya === 'bob' || gaya === 'kuncir') { this.pinjam(gaya === 'bob' ? 'bob' : 'pendek', { map: tex(drawHair(o)) }); this.pinjam('alas_rambut', { color: o.hair }); if (gaya === 'kuncir') { this.diKepala(ekor(), { color: o.hair }); this.diKepala(new THREE.TorusGeometry(0.036, 0.015, 10, 20).rotateX(0.5).translate(0, 1.2, -0.252), { color: '#e8566f' }); } }
+    else if (gaya === 'pendek' || gaya === 'bob' || gaya === 'kuncir') { this.pinjam(gaya === 'bob' ? 'bob' : 'pendek', { map: tex(drawHair(o)) }); this.pinjam('alas_rambut', { color: o.hair }); if (gaya === 'kuncir') { this.diKepala(ekor(), { color: o.hair }, 'ekor'); this.diKepala(new THREE.TorusGeometry(0.036, 0.015, 10, 20).rotateX(0.5).translate(0, 1.2, -0.252), { color: '#e8566f' }); } }
     else if (gaya === 'cepak' || gaya === 'cepol') this.pinjam(gaya === 'cepol' ? 'kuncir' : 'cepak', { color: o.hair });
     else if (gaya === 'kribo') this.diKepala(ikal(this.asli.get('batok')!.geometry), { color: o.hair });
     if (o.skirt) this.pinjam('anak_rok', { map: tex(drawSkirt(o)) });
@@ -107,11 +109,13 @@ export class Kid extends Rig {
     for (const b of [...this.buang, ...this.faces.values()]) b.dispose();
     this.tambahan = []; this.buang = []; this.faces.clear(); this.head.map = null;
   }
+  /** Bagian yang ikut berayun: tas, rambut, dan ujung kain. */
+  private lenturkan(nama: string, s: THREE.SkinnedMesh) { if (!lentur(nama)) return; beriBerat(s.geometry, nama); berayun(s.material as THREE.Material, this.ayun.nilai[nama === 'tas' ? 'tas' : 'kain']); }
   private bahan(p: Bahan) { const m = tepi(soft({ vertexColors: true, shadowSide: THREE.FrontSide, ...p })); this.buang.push(m); return m; }
   private siapkan(s: THREE.SkinnedMesh) { s.castShadow = s.receiveShadow = true; s.frustumCulled = false; s.layers.enable(LAYER_BAYANGAN); s.layers.mask |= this.root.layers.mask; /* layer ruangan ikut induknya */ bayanganRingan(s, s.name === 'rambut' || s.name === 'kulit' ? 0.0025 : 0.01, 0.0025); /* bentuk kasar membuat bercak bayangan di rambut dan betisnya sendiri */ }
   private pasang(g: THREE.BufferGeometry, p: Bahan | THREE.Material, bones: THREE.Bone[], inv: THREE.Matrix4[], nama = '') {
     const s = new THREE.SkinnedMesh(g, p instanceof THREE.Material ? p : this.bahan(p)); s.name = nama; this.body.add(s); s.updateWorldMatrix(true, false);
-    s.bind(new THREE.Skeleton(bones, inv), new THREE.Matrix4()); this.siapkan(s); g.dispose(); this.tambahan.push(s);
+    s.bind(new THREE.Skeleton(bones, inv), new THREE.Matrix4()); this.siapkan(s); g.dispose(); this.tambahan.push(s); this.lenturkan(nama, s);
   }
   /** Bagian dari warga.glb. `utama` dan `kedua` untuk benda dua warna: campurannya ada di alfa warna titik. */
   private pinjam(nama: string, p: Bahan | THREE.Material, utama = '#fff', kedua = utama) {
@@ -136,11 +140,11 @@ export class Kid extends Rig {
     }
   }
   /** Bentuk yang seluruhnya mengikuti kepala. */
-  private diKepala(g: THREE.BufferGeometry, p: Bahan) {
+  private diKepala(g: THREE.BufferGeometry, p: Bahan, nama = '') {
     const n = g.attributes.position.count, sk = this.asli.get('kepala')!.skeleton, i = sk.bones.findIndex((b) => b.name === 'leher');
     g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(n * 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(n * 4).map((_, k) => +(k % 4 === 0)), 4));
     if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
-    this.pasang(g, p, [sk.bones[i]], [sk.boneInverses[i]]);
+    this.pasang(g, p, [sk.bones[i]], [sk.boneInverses[i]], nama);
   }
   private face(mood: Mood, closed: boolean) {
     const k = `${mood}${closed}${this.look}`;

@@ -1,11 +1,12 @@
 import { KAMAR_MBAH } from './layout';
+export { SAJADAH } from './layout';
 
 // Ukuran kamar Mbah dalam koordinat rumah (u ke kanan, v ke depan). Tanpa Three.js.
 const { u0, u1, v0, v1 } = KAMAR_MBAH;
 export const LANTAI = 0.3, LANGIT = 2.72;
 /** Celah pintu di antara TV dan meja makan, dan yang digeser supaya celahnya kosong. */
 export const PINTU_KAMAR = { u0: 0.66, u1: 1.3, atas: 2.2, u: 0.98, v: v1 - 0.06 };
-export const DIPAN = { u: -0.98, v: -4.58, w: 0.92, d: 1.94, atas: 0.74 }, LEMARI = { u: 1.15, v: -5.2, w: 0.38, d: 0.7, h: 1.02 }, SAJADAH = { u: 0.42, v: -4.35 };
+export const DIPAN = { u: -0.98, v: -4.58, w: 0.92, d: 1.94, atas: 0.74 }, LEMARI = { u: 1.15, v: -5.2, w: 0.38, d: 0.7, h: 1.02 };
 type Balok = [w: number, d: number, u: number, v: number, h: number];
 const mu = (u0 + u1) / 2, mv = (v0 + v1) / 2;
 /** Benda yang bisa tersenggol di kamar. */

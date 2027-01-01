@@ -4,6 +4,7 @@ import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.j
 import { model } from '../core/assets';
 import { soft, tepi } from '../core/materials';
 import type { Look, Pose } from './character';
+import { berayun, isiBerat } from './ayun';
 import { Rig, type Joint } from './rig';
 import { canvas, paintFace, shade, texture, type Bibir, type Mood } from './wardrobe';
 
@@ -56,7 +57,7 @@ const jointAt = (s: THREE.Skeleton, name: string) => new THREE.Vector3().setFrom
 function assemble(parts: Part[], skeleton: THREE.Skeleton, adult: boolean) {
   const { meshes } = load(), list = parts.map((p) => { const m = meshes.get(p.name); if (!m) throw new Error(`Bagian "${p.name}" tidak ada di warga.glb`); const g = m.geometry, y = g.attributes.position, i = Array.from(g.index!.array); return { p, m, g, idx: p.bawah === undefined ? i : i.filter((_, k) => { const t = k - (k % 3); return Math.min(y.getY(i[t]), y.getY(i[t + 1]), y.getY(i[t + 2])) < p.bawah!; }) }; });
   const n = list.reduce((a, q) => a + q.g.attributes.position.count, 0), ni = list.reduce((a, q) => a + q.idx.length, 0);
-  const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), uv = new Uint16Array(n * 2), col = new Uint16Array(n * 4), ji = new Uint8Array(n * 4), jw = new Uint8Array(n * 4), hi = new Uint32Array(ni);
+  const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), uv = new Uint16Array(n * 2), col = new Uint16Array(n * 4), ji = new Uint8Array(n * 4), jw = new Uint8Array(n * 4), hi = new Uint32Array(ni), lentur = new Uint8Array(n * 4);
   const slot = new Map(skeleton.bones.map((b, i) => [b.name, i])), neck = adult ? jointAt(skeleton, 'leher') : null;
   const a = new THREE.Color(), b = new THREE.Color(), a2 = new THREE.Color(); let v = 0, f = 0;
   for (const { p, m, g, idx: isi } of list) {
@@ -74,11 +75,11 @@ function assemble(parts: Part[], skeleton: THREE.Skeleton, adult: boolean) {
       ji.set([bones[J.getX(i)], bones[J.getY(i)], bones[J.getZ(i)], bones[J.getW(i)]], k * 4);
       jw.set([W.getX(i) * 255, W.getY(i) * 255, W.getZ(i) * 255, W.getW(i) * 255].map(Math.round), k * 4);
     }
-    for (const i of isi) hi[f++] = v + i;
+    for (const i of isi) hi[f++] = v + i; isiBerat(p.name, P, lentur, v);
     v += P.count;
   }
   const g = new THREE.BufferGeometry(), set = (k: string, d: THREE.TypedArray, size: number, norm = false) => g.setAttribute(k, new THREE.BufferAttribute(d, size, norm));
-  set('position', pos, 3); set('normal', nor, 4, true); set('uv', uv, 2, true); set('color', col, 4, true); set('skinIndex', ji, 4); set('skinWeight', jw, 4, true);
+  set('position', pos, 3); set('normal', nor, 4, true); set('uv', uv, 2, true); set('color', col, 4, true); set('skinIndex', ji, 4); set('skinWeight', jw, 4, true); set('ayun', lentur, 4, true);
   // versi sederhana di belakang indeks yang sama: dipakai untuk bayangan dan dari jauh
   const [low] = MeshoptSimplifier.simplify(hi, pos, 3, Math.floor((ni * LOW) / 3) * 3, 0.03, []);
   const idx = new Uint16Array(ni + low.length); idx.set(hi); idx.set(low, ni);
@@ -188,7 +189,7 @@ export class Villager extends Rig {
     const bones = any.bones.map((b) => hips.getObjectByName(b.name) as THREE.Bone ?? (hips as THREE.Bone)), skeleton = new THREE.Skeleton(bones, any.boneInverses);
     for (const b of bones) b.name = b.name.replace('2', '');
     const { g, full, low } = (this.susunan = kembar?.susunan ?? assemble(partsOf(look), skeleton, adult));
-    this.mesh = new THREE.SkinnedMesh(g, kembar?.mesh.material ?? material(this.lukis.map, this.cell));
+    this.mesh = new THREE.SkinnedMesh(g, kembar?.mesh.material ?? material(this.lukis.map, this.cell)); if (!kembar) berayun(this.mesh.material as THREE.Material, this.ayun.nilai.kain);
     this.mesh.onBeforeShadow = () => g.setDrawRange(full, low);
     this.mesh.onAfterShadow = this.mesh.onBeforeRender = () => (this.far ? g.setDrawRange(full, low) : g.setDrawRange(0, full));
     this.body.add(hips, this.mesh); this.root.updateMatrixWorld(true); this.mesh.bind(skeleton, new THREE.Matrix4());
