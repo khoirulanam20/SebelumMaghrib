@@ -7,7 +7,7 @@ export type Grafis = 'otomatis' | Tingkat;
 /** Otomatis = gambarnya sedikit diperkecil kalau fps di bawah target. Angka = pengali ukuran gambar yang tetap. */
 export type Tajam = 'otomatis' | 1 | 0.85 | 0.7 | 0.5;
 export interface Setelan {
-  volume: number; efek: number; suasana: number; dialog: number;
+  volume: number; efek: number; suasana: number; dialog: number; /** Jingle di layar memuat dan menu awal. */ musik: number;
   grafis: Grafis; /** Yang diubah sendiri dari tingkat di `grafis`. Selalu kosong saat otomatis. */ khusus: Khusus; ketajaman: Tajam; /** Fps yang dijaga ketajaman otomatis. Bukan batas. */ targetFps: 30 | 60 | 120;
   sensitivitas: number; balikY: boolean;
   teks: number; hud: 'bertahap' | 'lengkap' | 'minimal'; /** Peta kecil tampil. */ petaKecil: boolean; fps: boolean; /** Tampilan HUD terakhir yang sudah dikenal pemain. */ tampilan: number; /** Buku Tulis memakai huruf biasa, bukan tulisan tangan. */ bukuPolos: boolean;
@@ -20,7 +20,7 @@ export const NAMA_AKSI: Record<Aksi, string> = {
 /** 2 = pojok atas yang bersih. 3 = HUD bertahap: lengkap selama hari 1, lalu minimal. Setelan dari sebelum ini dipindahkan satu kali, kecuali HUD Lengkap yang dipilih sendiri sesudah versi 2. */
 const TAMPILAN = 3;
 export const BAWAAN: Setelan = {
-  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', khusus: {}, ketajaman: 'otomatis', targetFps: 60, sensitivitas: 1, balikY: false, teks: 1, hud: 'bertahap', petaKecil: true, fps: false, tampilan: TAMPILAN, bukuPolos: false,
+  volume: 0.8, efek: 1, suasana: 1, dialog: 1, musik: 0.8, grafis: 'otomatis', khusus: {}, ketajaman: 'otomatis', targetFps: 60, sensitivitas: 1, balikY: false, teks: 1, hud: 'bertahap', petaKecil: true, fps: false, tampilan: TAMPILAN, bukuPolos: false,
   tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', buku: 'KeyB', tas: 'KeyT', mainan: 'Tab', berhenti: 'KeyX', jeda: 'KeyP' },
 };
 export const UKURAN_TEKS = [1, 1.15, 1.3];
@@ -45,7 +45,7 @@ export function bacaSetelan(): Setelan {
     return s;
   }
   const angka = (v: unknown, lama: number, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : lama);
-  s.volume = angka(d.volume, s.volume, 0, 1); s.efek = angka(d.efek, s.efek, 0, 1); s.suasana = angka(d.suasana, s.suasana, 0, 1); s.dialog = angka(d.dialog, s.dialog, 0, 1); s.sensitivitas = angka(d.sensitivitas, s.sensitivitas, 0.2, 3);
+  s.volume = angka(d.volume, s.volume, 0, 1); s.efek = angka(d.efek, s.efek, 0, 1); s.suasana = angka(d.suasana, s.suasana, 0, 1); s.dialog = angka(d.dialog, s.dialog, 0, 1); s.musik = angka(d.musik, s.musik, 0, 1); s.sensitivitas = angka(d.sensitivitas, s.sensitivitas, 0.2, 3);
   if (typeof d.grafis === 'string' && (d.grafis === 'otomatis' || Object.hasOwn(KUALITAS, d.grafis))) s.grafis = d.grafis;
   s.khusus = s.grafis === 'otomatis' ? {} : rapikan(s.grafis, d.khusus);
   if ((['otomatis', 1, 0.85, 0.7, 0.5] as unknown[]).includes(d.ketajaman)) s.ketajaman = d.ketajaman!; if (d.targetFps === 30 || d.targetFps === 60 || d.targetFps === 120) s.targetFps = d.targetFps;

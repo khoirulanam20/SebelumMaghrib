@@ -167,10 +167,10 @@ export class Menu {
     const baris = (nama: string, isi: HTMLElement) => el('div', 'atur', el('span', '', nama), isi);
     const kabar = el('p', 'kabar'); kabar.setAttribute('role', 'status');
     const coba = () => { kabar.textContent = 'Memuat suara Mbah...'; void suaraDialog.coba().then((t) => (kabar.textContent = t)); };
-    const geser = (nama: string, k: 'volume' | 'efek' | 'suasana' | 'dialog' | 'sensitivitas', min: number, max: number) => {
+    const geser = (nama: string, k: 'volume' | 'efek' | 'suasana' | 'dialog' | 'musik' | 'sensitivitas', min: number, max: number) => {
       const i = el('input'), o = el('output'), tulis = () => (o.textContent = `${Math.round(setelan[k] * 100)}%`);
       i.type = 'range'; i.min = String(min); i.max = String(max); i.step = '0.05'; i.value = String(setelan[k]); i.setAttribute('aria-label', nama);
-      i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k === 'dialog') i.onchange = coba; else if (k !== 'sensitivitas') i.onchange = () => sfx.coin();
+      i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k === 'dialog') i.onchange = coba; else if (k !== 'sensitivitas' && k !== 'musik') i.onchange = () => sfx.coin();
       tulis(); return baris(nama, el('div', 'geser', i, o));
     };
     const pilih = <K extends 'ketajaman' | 'targetFps' | 'balikY' | 'teks' | 'hud' | 'petaKecil' | 'fps'>(nama: string, k: K, opsi: [Setelan[K], string][]) => {
@@ -218,7 +218,7 @@ export class Menu {
     const uji = tombol('Mulai', () => (!main ? bukaUji(hemat.tingkat) : this.tanya('Progresmu disimpan dulu, lalu game dimuat ulang untuk tes satu menit. Sesudahnya kamu di menu awal, pilih Lanjutkan.', 'Simpan dan mulai', () => (this.g.simpan() ? bukaUji(hemat.tingkat) : this.tanya('Progres gagal disimpan, jadi tesnya tidak dimulai. Coba lagi?', 'Coba lagi', () => uji.click(), ini)), ini)));
     uji.disabled = main && !this.g.aman;
     const gulung = el('div', 'gulung setelan',
-      el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan azan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1), baris('Coba suara dialog', el('div', 'pilih', tombol('Putar suara Mbah', coba))),
+      el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan azan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1), geser('Musik menu', 'musik', 0, 1), baris('Coba suara dialog', el('div', 'pilih', tombol('Putar suara Mbah', coba))),
       el('h3', '', 'Tampilan'), baris('Grafis', paket), artiGrafis, baris('Grafis lanjutan', el('div', 'pilih', buka)), rinci, pilih('Ketajaman gambar', 'ketajaman', [['otomatis', 'Otomatis'], [1, '100%'], [0.85, '85%'], [0.7, '70%'], [0.5, '50%']]), pilih('Target FPS', 'targetFps', [[30, '30'], [60, '60'], [120, '120']]), el('p', 'arti', 'Ketajaman otomatis mengecilkan gambar sedikit kalau FPS di bawah target. Target bukan batas.'),
       pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['bertahap', 'Lengkap di hari 1'], ['lengkap', 'Selalu lengkap'], ['minimal', 'Minimal']]), pilih('Peta kecil', 'petaKecil', [[true, 'Tampil'], [false, 'Sembunyi']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       baris('Uji performa', el('div', 'pilih', uji)), el('p', 'arti', uji.disabled ? 'Selesaikan dulu yang sedang berjalan supaya bisa dimulai.' : 'Tes satu menit: seberapa lancar gamenya di perangkat ini.'),

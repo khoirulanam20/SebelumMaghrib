@@ -22,6 +22,7 @@ import { sedangMembantu, yangMembantu } from './bantuanAturan';
 import { dekatDi } from '../world/jalur.ts';
 import { Hud, NARATOR } from '../ui/hud';
 import { Menu, type Tuan } from '../ui/menu';
+import { tutupJingle } from '../core/jingle';
 import { Sentuh } from '../ui/sentuh';
 import { dipindahkan, layar, setelan, tulisanTombol } from '../core/setelan';
 import { simpan, type Kaleng, type Letak, type Simpanan, type LetakSepeda } from '../core/simpan';
@@ -228,7 +229,7 @@ export class Game implements Tuan {
     } else if (this.s.day === 1) { const h = PLACES.halteKota; p.teleport(h.x, h.z); p.yaw = LETAK.ojekPasar.yaw + Math.PI; this.input.yaw = p.yaw + Math.PI; }
     this.jamLalu = this.s.hour; this.honor.lupakan(); this.rasa.lupakan(); this.aturTokoh(true); this.wargaLangsung(); this.jajan.atur(true); this.aturLapak(true); this.suara.lupakanJam(); jedaDunia(false);
     if (aku) this.s.aku = { ...aku };
-    p.char.pakai(this.s.aku); this.menu.tutup(); this.hud.mulai(); this.input.aktif = true;
+    p.char.pakai(this.s.aku); this.menu.tutup(); tutupJingle(); this.hud.mulai(); this.input.aktif = true;
     this.simpanOtomatis();
     if (d && (babKini(this.s) === this.s.bab || !babKini(this.s))) this.hud.toast(ringkas(this.s).tugas, 3.5);
     if (d && dipindahkan.ya) { dipindahkan.ya = false; this.nanti.push({ t: 5, fn: () => this.hud.toast(`Layarnya sekarang lebih bersih. ${layar.sentuh ? 'Ketuk tombol mainan' : `Ketuk ${tulisanTombol('mainan')}`} untuk melihat semuanya, atau pilih HUD Selalu lengkap di Setelan.`, 7) }); }
