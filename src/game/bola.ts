@@ -11,6 +11,7 @@ import { resolveCircle } from '../world/collision';
 import { GAWANG, guncangJaring } from '../world/lapangan';
 import { FIELD, walkHeight, type P2 } from '../world/layout';
 import type { Hud } from '../ui/hud';
+import { siapkanFisika } from './fisika';
 import type { Orang } from './kegiatan/jenis';
 import { Pemeran } from './pemeran';
 import { SandalLepas } from './sandalLepas';
@@ -74,8 +75,15 @@ export class Ball {
   sepak(x: number, y: number, z: number) { this.vel.set(x, y, z); this.dariFarel = false; this.olehAnak = true; } olehAnak = false;
   /** Dipegang tangan orang; null = tidak lagi. */
   pegang(di: THREE.Vector3 | null) { if (di && !this.tangan) this.bebaskan(); this.tangan = di; }
-  lempar(v: THREE.Vector3) { this.tangan = null; this.dariFarel = false; this.vel.copy(v); this.cool = 0.4; }
+  lempar(v: THREE.Vector3) { this.tangan = null; this.dariFarel = false; this.vel.copy(v); this.pusing.set(-v.z, 0, v.x).multiplyScalar(0.25 / R); this.cool = 0.4; }
   private putar(dx: number, dz: number) { this.mesh.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), -dx / R); this.mesh.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), dz / R); }
+  /** Putaran bolanya (rad/detik). Letaknya tetap menurut rumus di `langkah`; putarannya cuma terlihat, jadi tidak mengubah operan dan gol. */
+  private pusing = new THREE.Vector3(); private sumbu = new THREE.Vector3();
+  /** Di tanah ikut menggelinding, di udara berputar terus dengan putaran terakhirnya. */
+  private putarLepas(dt: number, dx: number, dz: number) {
+    if (dt <= 0) return; if (Math.hypot(dx, dz) > 1) dx = dz = 0; /* baru dipindahkan */ const w = this.pusing; if (this.pos.y - walkHeight(this.pos.x, this.pos.z) - R < 0.012 || this.dikuasai) w.lerp(this.sumbu.set(dz / dt / R, 0, -dx / dt / R), 1 - Math.exp(-dt * 28)); else w.multiplyScalar(Math.exp(-dt * 0.25));
+    const l = w.length(); if (l > 0.02) this.mesh.rotateOnWorldAxis(this.sumbu.copy(w).divideScalar(l), l * dt);
+  }
   /** Tendangan yang meleset: bolanya cuma menggelinding. */
   lemah() { this.vel.multiplyScalar(0.18); this.vel.y = 0; }
   /** Farel merebutnya dari kaki orang: langsung bisa digiring. */
@@ -128,7 +136,7 @@ export class Ball {
     if (this.siap && (this.siap.t -= dt) <= 0) { const a = this.siap.aksi, dekat = this.dikuasai || (d < 1.1 && rendah); this.siap = null; if (dekat) a(); }
     if (this.dikuasai) this.menggiring(dt, p, d);
     const n = Math.max(1, Math.ceil((Math.hypot(this.vel.x, this.vel.y, this.vel.z) * dt) / 0.09)); for (let i = 0; i < n; i++) if (this.langkah(dt / n)) break;
-    l.copy(this.pos); this.putar(l.x - ax, l.z - az); this.kembali(dt, p);
+    l.copy(this.pos); this.putarLepas(dt, l.x - ax, l.z - az); this.kembali(dt, p);
   }
   private sentuh(p: Player, nx: number, nz: number) {
     this.olehAnak = false;
@@ -137,7 +145,7 @@ export class Ball {
     }
     const v = Math.hypot(this.vel.x - p.vel.x, this.vel.z - p.vel.z);
     if (v > 11) { const k = this.vel.x * nx + this.vel.z * nz; if (k < 0) { this.vel.x -= 1.35 * k * nx; this.vel.z -= 1.35 * k * nz; } this.vel.multiplyScalar(0.45); this.cool = 0.25; sfx.operBola(); return; } // terlalu kencang: mental dulu dari badannya
-    this.dikuasai = true; this.jala = this.diDalam; this.diJala = this.diluar = 0; this.gulirKe = null; if (v > 3) sfx.operBola();
+    void siapkanFisika(); /* untuk sandal yang mungkin ikut terbang */ this.dikuasai = true; this.jala = this.diDalam; this.diJala = this.diluar = 0; this.gulirKe = null; if (v > 3) sfx.operBola();
   }
   /** Bola didorong sedikit demi sedikit di depan kaki. Makin kencang larinya, makin jauh dorongannya. */
   private menggiring(dt: number, p: Player, d: number) {
@@ -147,7 +155,7 @@ export class Ball {
     if (d > 1.45 || (f > 4.4 && beda > 1.25 && d > 0.45)) { this.dikuasai = false; this.cool = 0.35; return; } // berbelok tajam sambil lari: bolanya ketinggalan
     this.vel.x = p.vel.x + (mx / m) * laju; this.vel.z = p.vel.z + (mz / m) * laju; if (this.vel.y > 0) this.vel.y = 0;
   }
-  private pantul(nx: number, ny: number, nz: number, k: number) { const v = this.vel.x * nx + this.vel.y * ny + this.vel.z * nz; if (v < 0) this.vel.addScaledVector(new THREE.Vector3(nx, ny, nz), -(1 + k) * v); return -v; }
+  private pantul(nx: number, ny: number, nz: number, k: number) { const v = this.vel.x * nx + this.vel.y * ny + this.vel.z * nz; if (v < 0) this.vel.addScaledVector(new THREE.Vector3(nx, ny, nz), -(1 + k) * v); if (v < -1 && !ny) { this.pusing.multiplyScalar(0.5); this.pusing.y += (this.vel.x * nz - this.vel.z * nx) * 1.5; } return -v; } // tembok dan orang mengubah putarannya
   /** Satu potongan kecil gerak. true = bolanya baru masuk gawang. */
   private langkah(dt: number) {
     const o = this.pos, v = this.vel, px = o.x, py = o.y, pz = o.z; let gol = false;

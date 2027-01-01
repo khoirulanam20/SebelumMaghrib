@@ -3,6 +3,8 @@ export const colliders: Collider[] = [];
 let aktif = colliders;
 /** Pakai tabrakan milik sebuah ruangan; null = kembali ke dunia luar. */
 export const pakaiCollider = (daftar: Collider[] | null) => { aktif = daftar ?? colliders; };
+/** Tabrakan yang sedang berlaku: dunia luar, atau ruangan yang dimasuki. */
+export const colliderAktif = (): readonly Collider[] => aktif;
 
 function local(c: Collider, x: number, z: number) {
   const dx = x - c.x, dz = z - c.z, s = Math.sin(c.rot), k = Math.cos(c.rot);

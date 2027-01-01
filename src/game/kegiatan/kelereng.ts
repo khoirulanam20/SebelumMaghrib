@@ -8,15 +8,16 @@ import { layar, tulisanTombol } from '../../core/setelan';
 import { sedang } from '../misi';
 import { TARUHAN } from '../state';
 import { Pemeran, type Titik } from '../pemeran';
+import { duniaLepas, siapkanFisika, type DuniaLepas, type Lepas } from '../fisika';
 import type { Buat, Orang } from './jenis';
 
 const R = 0.055, C = PLACES.kelereng, SASARAN = 7, GESEK = 1.15, KENCANG = 5.2;
 type Bergerak = Orang & { laju?: number };
-interface Butir { x: number; z: number; vx: number; vz: number; m: THREE.Mesh; keluar: boolean; gacuk?: boolean }
+interface Butir { x: number; z: number; vx: number; vz: number; m: THREE.Mesh; keluar: boolean; gacuk?: boolean; /** Sudah di luar garis: hasilnya sudah pasti, jadi geraknya diserahkan ke mesin fisika. */ lepas?: Lepas }
 type Nama = 'Farel' | 'Rizky' | 'Nabila';
 /** Kelereng lingkaran: yang mendorong kelereng keluar garis boleh menyimpannya. Bergiliran sampai habis. Di luar cerita, Farel memasang TARUHAN butir dan lawannya siapa saja yang sedang di benteng. */
 export const kelereng: Buat = (d, usai) => {
-  const p = d.player, h = d.hud, y0 = walkHeight(C.x, C.z) + 0.03 + R; if (p.riding) p.toggleBike();
+  const p = d.player, h = d.hud, y0 = walkHeight(C.x, C.z) + 0.03 + R; if (p.riding) p.toggleBike(); void siapkanFisika();
   const cerita = sedang(d.s, 'temanPertama', 'kelereng'), diSini = (n: Nama) => { const o = d.orang(n); return !!o && !o.pergi && Math.hypot(o.x - C.x, o.z - C.z) < 8; };
   const PEMAIN: Nama[] = ['Farel', ...(['Rizky', 'Nabila'] as const).filter((n) => cerita || diSini(n))], AKHIR = PEMAIN.length - 1; let dipasang = cerita ? 0 : TARUHAN; d.s.kelereng -= dipasang;
   const bola = new THREE.SphereGeometry(R, 28, 20), warna = [0x3f8fd8, 0xe2574c, 0x59b36a, 0xf0b93a, 0x9a63c4, 0x46b8b0, 0xf08a3c];
@@ -27,6 +28,13 @@ export const kelereng: Buat = (d, usai) => {
   const garis = pita(0.03, 0xfff6d8, 0.85), belok = pita(0.022, 0x9be7ff, 0.9), isi = pita(0.05, 0xff8a2b, 0.95), KAM = new THREE.Vector3(), T = tulisanTombol; isi.renderOrder = 1;
   const aku = new Pemeran('Farel', p.char, null), lawan: Record<string, Pemeran | undefined> = {}; for (const n of PEMAIN.slice(1)) { const o = d.orang(n); if (o) { o.patuh = true; o.ke = undefined; lawan[n] = new Pemeran(n, o.c, o as Bergerak); } }
   let giliran = 0, sudut = Math.atan2(p.pos.x - C.x, p.pos.z - C.z), bidik = 0, tenaga = 0, tahan = 0, fase: 'bidik' | 'gulir' | 'jeda' | 'selesai' = 'bidik', t = 0, dapat = 0, putaran = 0, tambah = 0, rencana = { bidik: 0, tenaga: 0 };
+  // di dalam garis tetap memakai rumus, supaya sama dengan garis bidikannya. Yang keluar menggelinding bebas di tanah
+  let dunia: DuniaLepas | null = null, pemukul: Lepas | null = null; const P = new THREE.Vector3(), S = new THREE.Vector3(), W = new THREE.Vector3(), alas = (x: number, z: number) => walkHeight(x, z) + (Math.hypot(x - C.x, z - C.z) < 1.76 ? 0.03 : 0.004);
+  const lepaskan = (q: Butir) => {
+    if (!dunia && (dunia = duniaLepas(alas, 0.1))) pemukul = dunia.tambah({ bentuk: { bola: R * 1.25 }, di: P.set(gacuk.x, y0 + R * 0.25, gacuk.z), lenting: 0.8, gesek: 0.3, diatur: true });
+    q.lepas = dunia?.tambah({ bentuk: { bola: R }, di: P.set(q.x, y0, q.z), putar: q.m.quaternion, laju: S.set(q.vx, 0, q.vz), pusing: W.set(q.vz / R, 0, -q.vx / R), lenting: 0.6, gesek: 0.5, hambat: [1.6, 1.6] });
+  };
+  const gulirLuar = (dt: number) => { if (!dunia) return; const laju = Math.hypot(gacuk.vx, gacuk.vz), lewat = fase === 'gulir' && laju > 0.03; pemukul?.ke(gacuk.x, y0 + R * 0.25, gacuk.z, lewat); dunia.langkah(dt, lewat); let keras = 0; for (const q of sasaran) if (q.lepas?.hidup) { q.lepas.pasang(q.m); q.x = q.m.position.x; q.z = q.m.position.z; const v = q.lepas.laju; q.vx = v.x; q.vz = v.z; keras = Math.max(keras, q.lepas.benturan()); } if (keras > 0.5) sfx.kelereng(keras / 4); };
   const siapa = () => PEMAIN[giliran], sisa = () => sasaran.filter((q) => !q.keluar);
   const pasang = () => { // gacuk di garis lingkaran, menghadap ke tengah
     gacuk.x = C.x + Math.sin(sudut) * LINGKARAN * 0.96; gacuk.z = C.z + Math.cos(sudut) * LINGKARAN * 0.96; gacuk.vx = gacuk.vz = 0; gacuk.keluar = false; gacuk.m.visible = true;
@@ -41,13 +49,13 @@ export const kelereng: Buat = (d, usai) => {
   };
   const sentil = (k: number) => { const a = sudut + Math.PI + bidik, v = 0.9 + k * KENCANG; gacuk.vx = Math.sin(a) * v; gacuk.vz = Math.cos(a) * v; sfx.kelereng(0.4); fase = 'gulir'; t = 0; };
   const fisika = (dt: number) => {
-    for (const q of semua) if (!q.keluar || q.gacuk) { const v = Math.hypot(q.vx, q.vz), n = Math.max(0, v - GESEK * dt * (1 + v * 0.35)); if (v) { q.vx *= n / v; q.vz *= n / v; } q.x += q.vx * dt; q.z += q.vz * dt; }
+    for (const q of semua) if (!q.lepas?.hidup) { const v = Math.hypot(q.vx, q.vz), n = Math.max(0, v - GESEK * dt * (1 + v * 0.35) * (q.keluar ? 2.5 : 1)); if (v) { q.vx *= n / v; q.vz *= n / v; } q.x += q.vx * dt; q.z += q.vz * dt; }
     for (let i = 0; i < semua.length; i++) for (let j = i + 1; j < semua.length; j++) {
       const a = semua[i], b = semua[j]; if (a.keluar || (b.keluar && !b.gacuk)) continue; const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz), m = R * (b.gacuk ? 2.25 : 2); if (l >= m || !l) continue;
       const nx = dx / l, nz = dz / l, s = (m - l) / 2; a.x -= nx * s; a.z -= nz * s; b.x += nx * s; b.z += nz * s;
       const v = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz; if (v <= 0) continue; const k = v * 0.96; a.vx -= k * nx; a.vz -= k * nz; b.vx += k * nx; b.vz += k * nz; sfx.kelereng(v / 3);
     }
-    for (const q of sasaran) if (!q.keluar && Math.hypot(q.x - C.x, q.z - C.z) > LINGKARAN + R) { q.keluar = true; dapat++; skor[siapa()]++; sfx.coin(); }
+    for (const q of sasaran) if (!q.keluar && Math.hypot(q.x - C.x, q.z - C.z) > LINGKARAN + R) { q.keluar = true; dapat++; skor[siapa()]++; sfx.coin(); lepaskan(q); }
   };
   /** Garis bidikan dari gacuk: berhenti di kelereng pertama yang kena, lalu garis pendek ke arah kelereng itu akan terdorong. */
   const ramalan = (a: number) => {
@@ -94,7 +102,7 @@ export const kelereng: Buat = (d, usai) => {
       papan(); if (fase !== 'bidik') h.prompt(null);
     },
     akhir(dt) {
-      for (const q of semua) { q.m.position.set(q.x, y0 + (q.gacuk ? R * 0.25 : 0), q.z); q.m.visible = !q.keluar || Math.hypot(q.vx, q.vz) > 0.05; const v = Math.hypot(q.vx, q.vz); if (v > 0.01) q.m.rotateOnWorldAxis(new THREE.Vector3(q.vz / v, 0, -q.vx / v), (v * dt) / R); }
+      gulirLuar(dt); for (const q of semua) { if (q.lepas?.hidup) continue; q.m.position.set(q.x, y0 + (q.gacuk ? R * 0.25 : 0), q.z); const v = Math.hypot(q.vx, q.vz); if (v > 0.01) q.m.rotateOnWorldAxis(new THREE.Vector3(q.vz / v, 0, -q.vx / v), (v * dt) / R); }
       const a = sudut + Math.PI + bidik, r = ramalan(a), y = y0 - R + 0.012, lihat = fase === 'bidik', pasangGaris = (m: THREE.Mesh, x: number, z: number, arah: number, l: number, dy = 0) => { m.position.set(x, y + dy, z); m.rotation.y = arah; m.scale.z = l; };
       garis.visible = lihat; pasangGaris(garis, gacuk.x, gacuk.z, a, r.l); belok.visible = lihat && !!r.kena; if (r.kena) pasangGaris(belok, r.kena.x, r.kena.z, r.arah, 0.34);
       const kuat = giliran ? rencana.tenaga * Math.min(1, t / 1.9) : tahan ? tenaga : 0; isi.visible = lihat && kuat > 0.01; pasangGaris(isi, gacuk.x, gacuk.z, a, r.l * Math.max(0.01, kuat), 0.004);
@@ -116,6 +124,7 @@ export const kelereng: Buat = (d, usai) => {
       c.position.lerp(KAM.set(X - s * jauh - k * kanan, y0 + (giliran ? 1.6 : 1.5), Z - k * jauh + s * kanan), u); lihat.lerp(KAM.set(C.x - s * 0.1, y0, C.z - k * 0.1), u); return true;
     },
     tutup() {
+      dunia?.buang();
       d.s.kelereng += dipasang; dipasang = 0; // berhenti di tengah permainan: taruhannya kembali
       h.ukur(null); h.prompt(null); petunjuk(false); p.char.usaiEkspresi(); for (const m of Object.values(lawan)) if (m?.orang) { m.rig.usaiEkspresi(); Object.assign(m.orang, { patuh: false, ke: undefined, laju: undefined }); }
       if (!cerita) { p.teleport(semula.x, semula.z); d.input.yaw = p.yaw + Math.PI; }
