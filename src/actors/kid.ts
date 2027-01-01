@@ -3,7 +3,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { model } from '../core/assets';
 import { soft, tepi } from '../core/materials';
 import type { Pose } from './character';
-import { LAYER_BAYANGAN, bayanganRingan } from '../render/bayangan';
+import { LAYER_BAYANGAN, posisi, ringkas } from '../render/bayangan';
+import { hemat } from '../render/kualitas';
+import { indeksRingan, pasangVersi, sambung } from '../render/versi';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
 import { Rakit } from '../core/rakit';
 import { KREM } from '../world/bendaHalus';
@@ -21,6 +23,9 @@ function duaWarna(s: THREE.SkinnedMesh) {
   m.onBeforeCompile = (q, r) => { dulu.call(m, q, r); q.uniforms.uKrem = { value: KREM }; q.fragmentShader = 'uniform vec3 uKrem;\n' + q.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = mix(uKrem, diffuseColor.rgb, vColor.a) * vColor.rgb;'); };
   m.customProgramCacheKey = () => kunci + 'duaWarna';
 }
+
+/** Versi yang lebih ringan dari badannya: mulai berapa meter dari kamera, dan galatnya (m). Kamera main biasa berjarak 5 sampai 6 m. */
+const TAHAP: [jarak: number, galat: number][] = [[3.6, 0.0022], [11, 0.006], [30, 0.016]];
 
 /** Tokoh pemain. Badan dan rambut jabriknya dari budi.glb; rambut lain, rok, sepatu, dan topi dipinjam dari warga.glb yang kerangkanya sama. */
 export class Kid extends Rig {
@@ -88,8 +93,8 @@ export class Kid extends Rig {
   telapak(n: 'L' | 'R', v: THREE.Vector3) { const b = this.tulang.get('siku' + n)!; b.updateWorldMatrix(true, false); return v.set(n === 'L' ? 0.028 : -0.028, -0.215, 0.04).applyMatrix4(b.matrixWorld); }
   /** Bentuk sandal kirinya, sama persis dengan yang di kaki. Alasnya 2 cm di bawah titik nol, ujungnya ke +z. */
   bentukSandal() {
-    const m = this.asli.get('sandal')!, g = m.geometry as THREE.BufferGeometry & { userData: { utuh?: THREE.BufferAttribute } }, a = g.attributes, i = (g.userData.utuh ?? g.index!).array, pilih: number[] = [], warna = new THREE.Color(this.outfit.feet), krem = new THREE.Color();
-    for (let n = 0; n < i.length; n += 3) if (a.position.getX(i[n]) > 0) pilih.push(i[n], i[n + 1], i[n + 2]);
+    const m = this.asli.get('sandal')!, g = m.geometry as THREE.BufferGeometry & { userData: { utuh?: THREE.BufferAttribute; penuh: number } }, a = g.attributes, i = (g.userData.utuh ?? g.index!).array, pilih: number[] = [], warna = new THREE.Color(this.outfit.feet), krem = new THREE.Color();
+    for (let n = 0; n < g.userData.penuh; n += 3) if (a.position.getX(i[n]) > 0) pilih.push(i[n], i[n + 1], i[n + 2]);
     const h = new THREE.BufferGeometry(); for (const k of ['position', 'normal'] as const) h.setAttribute(k, new THREE.BufferAttribute(new Float32Array(pilih.flatMap((v) => [a[k].getX(v), a[k].getY(v), a[k].getZ(v)])), 3));
     h.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pilih.flatMap((v) => { const w = krem.copy(KREM).lerp(warna, a.color.getW(v)); return [a.color.getX(v) * w.r, a.color.getY(v) * w.g, a.color.getZ(v) * w.b]; })), 3));
     h.computeBoundingBox(); const b = h.boundingBox!; return h.translate(-(b.min.x + b.max.x) / 2, -b.min.y - 0.02, -(b.min.z + b.max.z) / 2);
@@ -112,7 +117,7 @@ export class Kid extends Rig {
   /** Bagian yang ikut berayun: tas, rambut, dan ujung kain. */
   private lenturkan(nama: string, s: THREE.SkinnedMesh) { if (!lentur(nama)) return; beriBerat(s.geometry, nama); berayun(s.material as THREE.Material, this.ayun.nilai[nama === 'tas' ? 'tas' : 'kain']); }
   private bahan(p: Bahan) { const m = tepi(soft({ vertexColors: true, shadowSide: THREE.FrontSide, ...p })); this.buang.push(m); return m; }
-  private siapkan(s: THREE.SkinnedMesh) { s.castShadow = s.receiveShadow = true; s.frustumCulled = false; s.layers.enable(LAYER_BAYANGAN); s.layers.mask |= this.root.layers.mask; /* layer ruangan ikut induknya */ bayanganRingan(s, s.name === 'rambut' || s.name === 'kulit' ? 0.0025 : 0.01, 0.0025); /* bentuk kasar membuat bercak bayangan di rambut dan betisnya sendiri */ }
+  private siapkan(s: THREE.SkinnedMesh) { s.castShadow = s.receiveShadow = true; s.frustumCulled = false; s.layers.enable(LAYER_BAYANGAN); s.layers.mask |= this.root.layers.mask; /* layer ruangan ikut induknya */ const g = (s.geometry = s.geometry.clone()), i = g.index!.array.slice(), r = sambung(g, [i, ...TAHAP.map(([, e]) => indeksRingan(g, e, i, { warna: 8, batang: false })), ringkas(posisi(g), i, s.name === 'rambut' || s.name === 'kulit' ? 0.0025 : 0.01)]); g.userData.penuh = i.length; pasangVersi(s, { bayang: r.pop()!, rentang: r, jarak: TAHAP.map(([j]) => j) }, () => +(hemat.dekat < 1 && !hemat.adegan)); /* bentuk kasar membuat bercak bayangan di rambut dan betisnya sendiri */ }
   private pasang(g: THREE.BufferGeometry, p: Bahan | THREE.Material, bones: THREE.Bone[], inv: THREE.Matrix4[], nama = '') {
     const s = new THREE.SkinnedMesh(g, p instanceof THREE.Material ? p : this.bahan(p)); s.name = nama; this.body.add(s); s.updateWorldMatrix(true, false);
     s.bind(new THREE.Skeleton(bones, inv), new THREE.Matrix4()); this.siapkan(s); g.dispose(); this.tambahan.push(s); this.lenturkan(nama, s);

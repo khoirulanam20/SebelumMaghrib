@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buatVersi, pasangVersi } from '../render/versi';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Loop } from '../core/audio';
 import { soft } from '../core/materials';
@@ -150,7 +151,7 @@ export class Becak extends Berat implements Tunggangan {
     this.roda = [buat(u.roda, this.kabin, DEPAN.x, RODA, DEPAN.z), buat(u.roda, this.kabin, -DEPAN.x, RODA, DEPAN.z), buat(u.roda, this.isi, 0, RODA, BELAKANG)]; this.engkol = buat(u.engkol, this.isi, 0, ENGKOL.y, ENGKOL.z); this.pedal = [buat(u.pedal, this.isi), buat(u.pedal, this.isi)];
     this.kabin.rotation.y = 0.16; this.gambar(); this.root.updateMatrixWorld(true);
     if (!q.diam) { const semua: THREE.BufferGeometry[] = []; this.isi.traverse((o) => { if ((o as THREE.Mesh).isMesh) semua.push((o as THREE.Mesh).geometry.clone().applyMatrix4(o.matrixWorld)); }); q.diam = mergeGeometries(semua); }
-    this.diam = buat(q.diam, this.root); this.isi.visible = false;
+    this.diam = buat(q.diam, this.root); this.isi.visible = false; if (q.diam!.index) pasangVersi(this.diam, buatVersi(q.diam!, [[8, 0.004], [18, 0.012], [45, 0.03]], 0.012));
   }
   parkir() { this.isi.visible = false; this.diam.visible = true; this.root.rotation.z = 0; this.laju = this.tenaga = 0; }
   naik() { this.isi.visible = true; this.diam.visible = false; }

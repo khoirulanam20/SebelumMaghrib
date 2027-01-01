@@ -2,7 +2,7 @@
 
 Tujuan: game bisa dimainkan lancar di banyak perangkat, dan tenaga yang dipakai benar-benar terlihat di layar.
 
-Status, 1 Januari 2027: **tahap 0, 1, dan 2 selesai, belum di-push dan belum dicoba di HP.** Tahap 3 sampai 5 masih usulan. Melanjutkan [PLAN-GRAFIS.md](PLAN-GRAFIS.md) dan [PLAN-OCCLUSION.md](PLAN-OCCLUSION.md).
+Status, 1 Januari 2027: **tahap 0, 1, 2, dan 3 selesai di PC, belum dicoba di HP.** Tahap 4 dan 5 masih usulan. Melanjutkan [PLAN-GRAFIS.md](PLAN-GRAFIS.md) dan [PLAN-OCCLUSION.md](PLAN-OCCLUSION.md).
 
 ## Kesimpulan
 
@@ -252,6 +252,43 @@ Berjalan di gang: sekitar 13,5 ms sebelumnya, 8 ms sesudahnya. Pengukuran ulang 
 
 **Selesai kalau:** pergantian versi tidak terlihat saat berjalan biasa, dan segitiga per gambar turun paling sedikit sepertiga.
 
+**Hasil, 1 Januari 2027:** segitiga turun 29 sampai 46%. Gang, sawah, kali, dan dalam pasar sudah lewat sepertiga. Warung, jalan pasar, depan rumah, dan lapangan baru 29 sampai 31%. Batas 600 ribu belum tercapai di semua titik.
+
+Diukur di grafis Sedang, 1920 x 1080, pukul 10, kamera diam. Angkanya ribu segitiga. Di sawah dan kali, pantulan air digambar tiap tiga gambar, jadi ada rata-rata dan puncak.
+
+| Titik | Sebelum | Sesudah | Turun | Draw call |
+|---|---|---|---|---|
+| Tengah gang | 960 | 633 | 34% | 242 ke 236 |
+| Depan warung | 881 | 618 | 30% | 237 ke 228 |
+| Jalan pasar | 752 | 526 | 30% | 181 ke 172 |
+| Sawah, rata-rata | 1.182 | 702 | 41% | |
+| Sawah, puncak | 1.664 | 945 | 43% | 412 ke 377 |
+| Kali, rata-rata | 1.161 | 649 | 44% | |
+| Kali, puncak | 1.638 | 880 | 46% | 408 ke 371 |
+| Depan rumah | 753 | 535 | 29% | 214 ke 200 |
+| Dalam pasar | 646 | 410 | 37% | 174 ke 166 |
+| Lapangan | 568 | 393 | 31% | 183 ke 173 |
+| Pasar, menghadap kampung (terberat tanpa air) | 1.636 | 959 | 41% | 439 ke 414 |
+| Jalan raya, menghadap kampung (terberat dengan air) | 1.892 | 1.140 | 40% | 559 ke 532 |
+
+Yang dikerjakan:
+- Farel, teman, warga, hewan, sepeda, becak, motor, dan mobil punya beberapa versi. Farel 63 ribu segitiga di adegan, 14 ribu saat main, 7 ribu di bayangan.
+- Versinya dibuat saat game dimuat, bukan di Blender. Titik, tulang, dan warnanya sama persis, jadi bentuknya tidak bergeser dan unduhan tidak bertambah.
+- Selama adegan, semua yang kurang dari 20 m dari kamera memakai versi lengkap.
+- Rumah, perabot, tanah, dan tumbuhan makin ringan makin jauh. Jarak gantinya beda saat mendekat dan menjauh.
+- Isi warung lengkap hanya dalam 6,5 m.
+- Bayangan dan pantulan air memakai versi ringan.
+
+Yang dibuang atau tidak dikerjakan:
+- **Warga tak terlihat dihitung lebih jarang:** semua warga hanya memakan 0,1 ms per gambar. Hematnya tidak berarti.
+- **Gunung lebih sederhana:** hemat 18 ribu, tetapi lipatan dan puncaknya berubah. Dikembalikan.
+- **Papan 2D untuk pohon:** tidak dibutuhkan. Pohon jauh kini 3D dengan daun lebih sedikit tapi lebih lebar.
+- **Draw call:** hanya turun sedikit. Sisanya petak padi, tanah, dan bayangan. Padi sengaja tidak disentuh.
+
+Catatan:
+- Waktu per gambar di PC hampir sama, sekitar 6 ms sebelum dan sesudah. Manfaatnya diharapkan di HP, dan itu belum diukur.
+- Memuat game bertambah 1 sampai 2 detik di PC, dari sekitar 6 detik. Sisanya dicicil beberapa detik sesudah game terbuka.
+
 ### 4. Khusus HP
 - Tekstur dimampatkan.
 - Penghalus tepi mati dan efek layar memakai warna 8 bit di Irit dan Rendah.
@@ -283,7 +320,7 @@ Tahap ini menyambung ke [PLAN-GAYA-VISUAL.md](PLAN-GAYA-VISUAL.md).
 | 3 | 4, khusus HP | 3 |
 | 4 | 5, tenaga sisa | Sesudah semuanya |
 
-Saran, 1 Januari 2027, sesudah PC terbukti 120 fps di Tinggi: uji HP dulu, lalu penghematan (tahap 3 dan 4), baru grafisnya dinaikkan (tahap 5). Tahap 2 sudah selesai. Sisanya menunggu aba-aba.
+Saran, 1 Januari 2027, sesudah PC terbukti 120 fps di Tinggi: uji HP dulu, lalu penghematan (tahap 3 dan 4), baru grafisnya dinaikkan (tahap 5). Tahap 2 dan 3 sudah selesai. Sisanya menunggu aba-aba.
 
 ## Risiko
 
@@ -303,4 +340,4 @@ Sudah diputuskan:
 - Tokoh jauh tetap 3D yang disederhanakan. Pohon jauh boleh 2D.
 - Tahap 0 dan 1 dikerjakan sekarang.
 
-Belum diputuskan: kapan tahap 3 sampai 5 dimulai.
+Belum diputuskan: kapan tahap 4 dan 5 dimulai.

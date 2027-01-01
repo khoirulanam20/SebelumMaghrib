@@ -156,7 +156,7 @@ export class Bodi extends Rakit {
   }
 }
 
-export interface Rentang { jauh: [number, number]; dekat: [number, number] }
+export interface Rentang { jauh: [number, number]; dekat: [number, number]; /** Diisi kacaKendaraan.ts. */ ringan?: [number, number][] }
 /** Badan kendaraan dan kacanya. */
 export interface Bentuk { geo: THREE.BufferGeometry; kaca: THREE.BufferGeometry }
 

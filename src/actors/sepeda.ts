@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Rakit } from '../core/rakit';
 import { soft } from '../core/materials';
+import { buatVersi, pasangVersi } from '../render/versi';
 import type { Dudukan } from './rig';
 import type { Fisik, Tunggangan } from './tunggangan';
 import { rasa, type Bentuk, type Spek, type UkuranRoda } from '../game/spekSepeda';
@@ -201,6 +202,8 @@ const rakit = (gaya: Gaya, u: Bentang): Bagian => ({ rangka: rangka(gaya, u), se
 let umum: { mat: THREE.Material; engkol: THREE.BufferGeometry; pedal: THREE.BufferGeometry; standar: THREE.BufferGeometry } | null = null;
 function mata(u: Bentang, kasar = false) { const r = new Besi(); if (kasar) { r.kotak(0.014, 0.012, (u.rantai.panjang / u.mata) * 0.96, 0, 0, 0, 0xffffff); return r.jadi(); } for (const s of [1, -1]) r.kotak(0.003, 0.012, (u.rantai.panjang / u.mata) * 0.92, s * 0.0055, 0, 0, 0xffffff); r.kotak(0.009, 0.007, 0.007, 0, 0, 0, 0xb0b0b0); return r.jadi(); }
 
+/** Versi ringannya: [jarak dari kamera, galat] dalam meter, dan galat bayangannya. */
+const TAHAP: [number, number][] = [[7, 0.003], [16, 0.01], [40, 0.03]], BAYANG = 0.008;
 /** Panjang satu dorongan kaki saat mundur (m), dan bagian putarannya yang menapak. */
 const AYUN = 0.26, NAPAK = 0.6;
 
@@ -238,12 +241,12 @@ export class Sepeda implements Tunggangan {
     this.engkol = buat(u.engkol, isi, 0, ukur.engkol.y, ukur.engkol.z); this.pedal = { L: buat(u.pedal, isi), R: buat(u.pedal, isi) };
     const kaki = ukur.titik(0.225, -0.19); this.standar = buat(u.standar, isi, 0.045, ...kaki); this.standar.scale.setScalar(kaki[0] / 0.225);
     this.rantai = new THREE.InstancedMesh(rantaiMata.get(ukuran)!, mat, ukur.mata); this.rantai.frustumCulled = false; for (let i = 0; i < ukur.mata; i++) this.rantai.setColorAt(i, new THREE.Color(i % 2 ? 0x4c5056 : 0xa3a9b0)); isi.add(this.rantai);
-    this.putar = ENGKOL_DIAM; this.setang.rotation.y = 0.35; this.gambar(); this.diam = buat((simpan.diam ??= this.lebur()), this.root); isi.visible = false;
-    if (!simpan.rinci) this.pasang(null); // puluhan sepeda warga cukup menyimpan satu bentuk diam
+    this.putar = ENGKOL_DIAM; this.setang.rotation.y = 0.35; this.gambar(); this.diam = buat((simpan.diam ??= this.lebur()), this.root); pasangVersi(this.diam, buatVersi(this.diam.geometry, TAHAP, BAYANG)); isi.visible = false;
+    this.pasang(simpan.rinci ?? null); // puluhan sepeda warga cukup menyimpan satu bentuk diam
   }
   /** Setangnya sejauh ini lebih ke depan daripada ukuran sedang: badannya ikut maju waktu berdiri di sampingnya. */
   private get jangkau() { return Math.max(0, this.ukur.sumbu[1] - SETANG_Z); }
-  private pasang(b: Bagian | null) { this.rangka.geometry = b?.rangka ?? HAMPA; this.kemudi.geometry = b?.setang ?? HAMPA; this.belakang.geometry = this.depan.geometry = b?.roda ?? HAMPA; }
+  private pasang(b: Bagian | null) { this.rangka.geometry = b?.rangka ?? HAMPA; this.kemudi.geometry = b?.setang ?? HAMPA; this.belakang.geometry = this.depan.geometry = b?.roda ?? HAMPA; if (b) for (const m of [this.rangka, this.kemudi, this.belakang, this.depan]) pasangVersi(m, buatVersi(m.geometry, TAHAP, BAYANG)); }
   /** Semua bagian dalam keadaan parkir, dilebur menjadi satu geometri. */
   private mataDiam?: THREE.BufferGeometry;
   private lebur() {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { indeksRingan, pasangVersi, sambung } from '../render/versi';
 import { bendaHalus, bentuk as halus, type BendaHalus } from './bendaHalus';
 import { KANVAS, cahaya, soft } from '../core/materials';
 import { NAMA_BARANG, type NamaBarang } from '../game/warungAturan';
@@ -198,21 +199,32 @@ export const TALI_KRESEK = 0.285;
 export const bentukKresek = () => (kresek ??= bendaHalus('kresek')).clone();
 export const gembung = (n: number) => ({ xz: 0.82 + Math.min(8, n) * 0.055, y: 0.8 + Math.min(8, n) * 0.035 });
 
+/** [jarak dari kamera, galat] dalam meter. Di depan mejanya selalu lengkap. */
+const TAHAP: [number, number][] = [[6.5, 0.004], [14, 0.01]];
 export class IsiWarung {
   readonly g = new THREE.Group(); private mesh: THREE.Mesh; private kaca: THREE.Mesh; private baling: THREE.Mesh; private mat: THREE.MeshToonMaterial; private asli: ArrayLike<number>;
-  /** Untuk tiap barang: rentang segitiga tiap satuannya di geometri gabungan. */ private rentang = {} as Record<NamaBarang, [awal: number, akhir: number][]>;
+  /** Untuk tiap barang: rentang segitiga tiap satuannya di geometri gabungan, satu untuk tiap versi. */ private rentang = {} as Record<NamaBarang, [awal: number, akhir: number][][]>;
   private ada = {} as Record<NamaBarang, number>; private satuan = new Map<string, THREE.BufferGeometry>(); private terangkat: THREE.Mesh; private angkatN: NamaBarang | null = null; private naik = 0; private t = 0;
   /** Barang yang sedang di tangan atau di kresek, belum dihitung laku. */ readonly diambil: Partial<Record<NamaBarang, number>> = {};
   constructor(scene: THREE.Scene) {
     const t = new Tukang(); this.mat = soft({ map: lukisLabel(), vertexColors: true, side: THREE.FrontSide }); pajangan(t);
-    for (const n of NAMA_BARANG) { this.rentang[n] = []; if (n === 'permen') continue; LETAK[n].forEach(([u, y, v], i) => { const awal = t.idx.length; t.di(u, y, v, miring(n, i), () => BENTUK[n](t, i)); this.rentang[n].push([awal, t.idx.length]); }); }
-    const geo = t.jadi(); this.asli = geo.index!.array.slice(); this.g.position.set(W.x, 0, W.z); this.g.rotation.y = W.rot; scene.add(this.g);
-    this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.receiveShadow = true; this.g.add(this.mesh);
+    for (const n of NAMA_BARANG) { this.rentang[n] = []; if (n === 'permen') continue; LETAK[n].forEach(([u, y, v], i) => { const awal = t.idx.length; t.di(u, y, v, miring(n, i), () => BENTUK[n](t, i)); this.rentang[n].push([[awal, t.idx.length]]); }); }
+    const geo = t.jadi(), versi = this.ringankan(geo); this.asli = geo.index!.array.slice(); this.g.position.set(W.x, 0, W.z); this.g.rotation.y = W.rot; scene.add(this.g);
+    this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.receiveShadow = true; this.g.add(this.mesh); pasangVersi(this.mesh, versi);
     const k = new Tukang(), gelas = (r: number, h: number, u: number, v: number) => k.bentuk(new THREE.LatheGeometry([[r * 0.9, 0.004], [r * 0.985, 0.012], [r, 0.024], [r, h - 0.034], [r * 0.975, h - 0.018], [r * 0.9, h - 0.006], [r * 0.89, h]].map(([x, y]) => new THREE.Vector2(x, y)), 28).translate(u, MEJA, v), 0xdff2f4); gelas(0.105, 0.25, TOPLES_KELERENG[0], TOPLES_KELERENG[2]); gelas(0.095, 0.22, -2.05, 1.12); gelas(0.095, 0.22, -1.79, 1.12);
     this.kaca = new THREE.Mesh(k.jadi(), soft({ vertexColors: true, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false })); this.g.add(this.kaca);
     const b = new Tukang(); for (let i = 0; i < 3; i++) b.bentuk(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 0.6, 0.12).translate(0.075, 0, 0).rotateX(0.35).rotateZ((i * Math.PI * 2) / 3), 0x7cc0b0); b.bola(0.024, 0, 0, 0.01, 0xf4f4ee, [1, 1, 1], 8); this.baling = new THREE.Mesh(b.jadi(), this.mat); this.baling.position.set(KIPAS[0] - 0.035, KIPAS[1], KIPAS[2]); this.baling.rotation.y = -Math.PI / 2; this.g.add(this.baling);
     const bohlam = new THREE.SphereGeometry(0.052, 12, 9), w = new Float32Array(bohlam.attributes.position.count * 3); C.set(0xffe2a0); for (let i = 0; i < w.length; i += 3) C.toArray(w, i); bohlam.setAttribute('color', new THREE.BufferAttribute(w, 3)); const l = new THREE.Mesh(bohlam, cahaya.lampu); l.position.set(0.6, 2.42, 0.2); this.g.add(l);
     this.terangkat = new THREE.Mesh(this.geo('mi', 0), this.mat); this.terangkat.visible = false; this.terangkat.castShadow = true; this.g.add(this.terangkat); this.g.visible = false;
+  }
+  /** Versi ringan untuk dilihat dari luar. Segitiganya dikelompokkan per barang, supaya yang sudah laku tetap bisa dihilangkan di semua versi. */
+  private ringankan(geo: THREE.BufferGeometry) {
+    const asli = geo.index!.array.slice(), punya = new Int32Array(geo.attributes.position.count).fill(-1), satuan = Object.values(this.rentang).flat(); satuan.forEach(([[a, b]], i) => { for (let k = a; k < b; k++) punya[asli[k]] = i; });
+    let awal = asli.length; const isi = TAHAP.map(([, e]) => {
+      const q = indeksRingan(geo, e, asli), per = new Map<number, number[]>(), out: number[] = []; for (let k = 0; k < q.length; k += 3) { const p = punya[q[k]]; if (!per.has(p)) per.set(p, []); per.get(p)!.push(q[k], q[k + 1], q[k + 2]); }
+      for (const [p, s] of per) { if (p >= 0) satuan[p].push([awal + out.length, awal + out.length + s.length]); for (const v of s) out.push(v); } awal += out.length; return out;
+    });
+    const rentang = sambung(geo, [asli, ...isi]); return { rentang, jarak: TAHAP.map(([j]) => j), bayang: rentang[TAHAP.length] };
   }
   private geo(n: NamaBarang, i: number) { const kunci = `${n}${n === 'mi' ? +(i % 6 < 3) : n === 'sabun' ? i % 2 : n === 'esLilin' ? i % 3 : n === 'chiki' ? (RENCENG[i][0] * 2) % 3 : n === 'kertas' || n === 'layangan' ? i : 0}`; let q = this.satuan.get(kunci); if (!q) { const t = new Tukang(); BENTUK[n](t, i); this.satuan.set(kunci, (q = t.jadi())); } return q; }
   /** Satu barang untuk dipegang. Geometri dan bahannya dipakai bersama: cukup dilepas dari dunia, jangan dibuang. */
@@ -228,7 +240,7 @@ export class IsiWarung {
     this.g.visible = Math.hypot(mata.x - W.x, mata.z - W.z) < JAUH; if (!this.g.visible) return; this.t += dt; this.baling.rotation.z -= dt * 14;
     let ubah = false; for (const n of NAMA_BARANG) {
       const penuh = this.rentang[n].length, baru = Math.min(penuh, Math.max(0, sisa(n) - (this.diambil[n] ?? 0) - (n === this.angkatN && n !== 'jagung' ? 1 : 0))), lama = this.ada[n] ?? penuh; this.ada[n] = baru; if (baru === lama) continue; ubah = true;
-      const idx = this.mesh.geometry.index!; for (let i = Math.min(lama, baru); i < Math.max(lama, baru); i++) { const [a, b] = this.rentang[n][i]; for (let k = a; k < b; k++) idx.setX(k, i < baru ? this.asli[k] : 0); }
+      const idx = this.mesh.geometry.index!; for (let i = Math.min(lama, baru); i < Math.max(lama, baru); i++) { for (const [a, b] of this.rentang[n][i]) for (let k = a; k < b; k++) idx.setX(k, i < baru ? this.asli[k] : 0); }
     }
     if (ubah) this.mesh.geometry.index!.needsUpdate = true;
     const n = this.angkatN, m = this.terangkat; m.visible = !!n; if (!n) return;

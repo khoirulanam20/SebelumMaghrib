@@ -1,6 +1,6 @@
 # Plan: poles grafis, ringan tapi detail
 
-Disusun 31 Desember 2026. **Tahap 1 dan 2 selesai.** Tahap lainnya masih usulan.
+Disusun 31 Desember 2026. **Tahap 1 dan 2 selesai, tahap 4 sebagian.** Tahap lainnya masih usulan.
 
 Tujuannya: gaya kartunnya tetap, tetapi badan, baju, dan gerak terlihat benar dari dekat, baik saat cutscene maupun saat main. Game sekaligus dibuat lebih ringan.
 
@@ -103,7 +103,18 @@ Dikerjakan sebelum menambah efek baru, supaya ada ruang.
 | Isi warung hanya digambar lengkap saat Farel di dekatnya | Sekitar 27 ribu lebih sedikit dari jauh |
 | Benda diam di pasar dan gang digabung lagi | Draw call turun, membantu HP |
 
-Angka hasil adalah **target, belum diukur**.
+**Hasil, 1 Januari 2027: dikerjakan, targetnya tercapai sebagian.** Tabel lengkapnya di [PLAN-PERFORMA.md](PLAN-PERFORMA.md) tahap 3.
+
+| Pekerjaan | Hasil ukur |
+|---|---|
+| Farel | 63 ribu di adegan, 14 ribu saat main, 7 ribu di bayangan |
+| Semua titik | Segitiga turun 29 sampai 46% |
+| Isi warung | 45 ribu di depan meja, lalu berkurang mulai 6,5 m |
+| Gabung benda diam lagi | Tidak dikerjakan. Draw call hanya turun 4 sampai 9% |
+
+- **600 ribu segitiga:** tercapai di jalan pasar, dalam pasar, lapangan, dan depan rumah. Gang 633 ribu dan warung 618 ribu. Yang terberat 1,14 juta, di jalan raya saat pantulan air digambar.
+- **200 draw call:** tercapai di empat titik yang sama. Yang terberat 532.
+- Itel dan iPhone belum dicoba.
 
 **Target:**
 - Paling banyak 600 ribu segitiga dan 200 draw call di semua titik, pada grafis Sedang.

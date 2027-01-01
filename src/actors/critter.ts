@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { model } from '../core/assets';
 import { soft } from '../core/materials';
 import { Joint } from './rig';
+import { buatVersi, pasangVersi } from '../render/versi';
 
 export type CritterName = 'jago' | 'babon' | 'kucing';
 let mat: THREE.Material | null = null;
@@ -14,7 +15,7 @@ export class Critter {
       if ((n as THREE.Bone).isBone) this.j[n.name.slice(name.length + 1)] = new Joint(n, this.root);
       const s = n as THREE.SkinnedMesh; if (!s.isSkinnedMesh) return;
       s.material = mat ??= soft({ vertexColors: true, shadowSide: THREE.FrontSide }); s.castShadow = s.receiveShadow = true;
-      s.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.25, 0), 0.5); this.mesh = s;
+      s.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.25, 0), 0.5); this.mesh = s; pasangVersi(s, buatVersi(s.geometry, [[5, 0.003], [16, 0.01], [36, 0.025]], 0.01));
     });
   }
   /** Sembunyikan yang jauh dan hemat bayangan. Mengembalikan false kalau tidak perlu digerakkan. */

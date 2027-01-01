@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { colliders } from './collision';
 import { material, model, partOf, type ModelName } from '../core/assets';
 import { KANVAS, cahaya, nightMat, soft, softFrom, type Cahaya } from '../core/materials';
@@ -8,6 +8,7 @@ import { pangkal, pangkalModel, tapakBenda, type Pangkal } from '../render/tapak
 import { walkHeight } from './layout';
 import { benda, daftar, susun, type Potong } from '../render/kumpulan';
 import { occluders } from '../render/occlusion';
+import { buatVersi, jarakKotak, pasangVersi } from '../render/versi';
 
 export const toon = soft;
 
@@ -158,8 +159,9 @@ export class Builder {
     const mat = toon({ vertexColors: true });
     for (const [map, shadow] of [[this.solid, true], [this.glow, false]] as const)
       for (const [key, list] of map) {
-        const mesh = new THREE.Mesh(mergeGeometries(list), shadow ? mat : cahaya[key.split(',')[0] as Cahaya]);
+        const geo = shadow ? mergeVertices(mergeGeometries(list)) : mergeGeometries(list), mesh = new THREE.Mesh(geo, shadow ? mat : cahaya[key.split(',')[0] as Cahaya]);
         mesh.receiveShadow = shadow;
+        if (shadow) { geo.computeBoundingBox(); pasangVersi(mesh, buatVersi(geo, [[12, 0.008], [40, 0.018]], 0), undefined, jarakKotak); }
         scene.add(mesh);
       }
     for (const { mat, list } of this.textured.values()) { const mesh = new THREE.Mesh(mergeGeometries(list), mat); mesh.receiveShadow = true; mesh.name = 'tekstur'; scene.add(mesh); }

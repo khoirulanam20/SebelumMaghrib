@@ -3,6 +3,8 @@ import { KANVAS } from '../core/materials';
 import { Builder, rng, toon } from './builder';
 import { hemat } from '../render/kualitas';
 import { pilihVersi } from '../render/kumpulan';
+import { buatVersi, jarakKotak, pasangVersi } from '../render/versi';
+import { pilihTapak } from '../render/tapakBenda';
 import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
@@ -110,7 +112,8 @@ function terrain() {
     const [i, j] = k.split(',').map(Number), q = new THREE.BufferGeometry();
     for (const n of ['position', 'normal', 'color']) q.setAttribute(n, g.attributes[n]);
     q.setIndex(list); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(i * 60 + 30, 0, j * 60 + 30), 44);
-    const m = new THREE.Mesh(q, mat); m.receiveShadow = true; out.add(m);
+    q.boundingBox = new THREE.Box3(new THREE.Vector3(i * 60 - 1, -2, j * 60 - 1), new THREE.Vector3(i * 60 + 61, 1, j * 60 + 61));
+    const m = new THREE.Mesh(q, mat); m.receiveShadow = true; out.add(m); pasangVersi(m, buatVersi(q, TANAH, 0, { warna: 5, tepi: true }), undefined, jarakKotak);
   }
   tambalan = () => BAHU.map((q) => {
     // bahu selokan memakai bahan dan warna tanah di bawahnya, jadi menyatu dengan sekitarnya
@@ -121,6 +124,8 @@ function terrain() {
   });
   return { out, warna, kuas };
 }
+/** Petak tanah yang jauh: [jarak dari tepinya, galat] dalam meter. */
+const TANAH: [number, number][] = [[10, 0.008], [40, 0.02]];
 let tambalan: () => THREE.Mesh[] = () => [];
 
 function sway(mat: THREE.Material, amount: number) {
@@ -366,7 +371,7 @@ export function buildWorld(scene: THREE.Scene) {
 
   return {
     update(dt: number, eye: THREE.Vector3) {
-      wind.value += dt; lap.update(wind.value); ps.update(dt, eye); V.angin.value = wind.value; pilihVersi(eye); pilihRumput(eye); luar.update(eye);
+      wind.value += dt; lap.update(wind.value); ps.update(dt, eye); V.angin.value = wind.value; pilihVersi(eye); pilihTapak(eye); pilihRumput(eye); luar.update(eye);
     },
   };
 }

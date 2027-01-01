@@ -1,6 +1,7 @@
 import { hemat } from '../render/kualitas';
 import * as THREE from 'three';
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
+import { indeksRingan, nanti, pasangVersi, sambung, type Versi } from '../render/versi';
 import { model } from '../core/assets';
 import { soft, tepi } from '../core/materials';
 import type { Look, Pose } from './character';
@@ -82,11 +83,14 @@ function assemble(parts: Part[], skeleton: THREE.Skeleton, adult: boolean) {
   set('position', pos, 3); set('normal', nor, 4, true); set('uv', uv, 2, true); set('color', col, 4, true); set('skinIndex', ji, 4); set('skinWeight', jw, 4, true); set('ayun', lentur, 4, true);
   // versi sederhana di belakang indeks yang sama: dipakai untuk bayangan dan dari jauh
   const [low] = MeshoptSimplifier.simplify(hi, pos, 3, Math.floor((ni * LOW) / 3) * 3, 0.03, []);
-  const idx = new Uint16Array(ni + low.length); idx.set(hi); idx.set(low, ni);
-  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.userData.bagian = list.map((q) => [q.p.name, q.g.attributes.position.count]); return { g, full: ni, low: low.length };
+  const awal = sambung(g, [hi, low]), versi: Versi = { rentang: awal, jarak: [RENDAH], bayang: awal[1] };
+  versi.sisa = () => { versi.sisa = undefined; const rentang = sambung(g, [hi, indeksRingan(g, SEDANG[1], hi, { warna: 8, batang: false }), low, indeksRingan(g, SAMAR[1], low, { warna: 8, batang: false })]); Object.assign(versi, { rentang, jarak: [SEDANG[0], RENDAH, SAMAR[0]], bayang: rentang[2] }); }; nanti(() => versi.sisa?.());
+  g.userData.bagian = list.map((q) => [q.p.name, q.g.attributes.position.count]); return { g, versi };
 }
 /** Bagian segitiga yang disisakan di versi sederhana, dan jarak mulai dipakainya. */
 const LOW = 0.24, FAR = 12;
+/** Dua versi lagi: [jarak dari kamera, galat] dalam meter, lalu jarak kamera untuk versi sederhana di atas. */
+const SEDANG = [4.2, 0.0025], SAMAR = [34, 0.022], RENDAH = 16;
 await MeshoptSimplifier.ready;
 
 // ---------- tekstur ----------
@@ -188,10 +192,9 @@ export class Villager extends Rig {
     const adult = !!look.adult, src = load(), hips = src.hips[adult ? 'dewasa' : 'anak'].clone(true), any = src.meshes.get(adult ? 'dewasa_kaki' : 'kepala')!.skeleton;
     const bones = any.bones.map((b) => hips.getObjectByName(b.name) as THREE.Bone ?? (hips as THREE.Bone)), skeleton = new THREE.Skeleton(bones, any.boneInverses);
     for (const b of bones) b.name = b.name.replace('2', '');
-    const { g, full, low } = (this.susunan = kembar?.susunan ?? assemble(partsOf(look), skeleton, adult));
+    const { g, versi } = (this.susunan = kembar?.susunan ?? assemble(partsOf(look), skeleton, adult));
     this.mesh = new THREE.SkinnedMesh(g, kembar?.mesh.material ?? material(this.lukis.map, this.cell)); if (!kembar) berayun(this.mesh.material as THREE.Material, this.ayun.nilai.kain);
-    this.mesh.onBeforeShadow = () => g.setDrawRange(full, low);
-    this.mesh.onAfterShadow = this.mesh.onBeforeRender = () => (this.far ? g.setDrawRange(full, low) : g.setDrawRange(0, full));
+    this.pakaiVersi(versi);
     this.body.add(hips, this.mesh); this.root.updateMatrixWorld(true); this.mesh.bind(skeleton, new THREE.Matrix4());
     this.kenali(bones);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
@@ -199,10 +202,12 @@ export class Villager extends Rig {
     this.dewasa = adult; if (look.skirt) { this.stride = adult ? 0.62 : 0.85; this.armOut = adult ? 0.1 : 0.12; }
     if (look.size) this.root.scale.setScalar(look.size);
   }
+  protected versi!: Versi;
+  protected pakaiVersi(v: Versi) { this.versi = v; pasangVersi(this.mesh, v, () => (this.far ? Math.min(2, v.rentang.length - 1) : 0)); }
   /** Dilepas dari dunia dan tidak dipakai lagi. */
   buang() { this.root.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.lukis.map.dispose(); this.mesh.skeleton.dispose(); }
   /** Hemat gambar menurut jarak ke pemain. */
-  detail(d: number) { this.far = d > FAR * Math.max(0.55, hemat.dekat); this.mesh.castShadow = d < 40; }
+  detail(d: number) { this.far = d > FAR * Math.max(0.55, hemat.dekat) - (this.far ? 1.2 : 0); this.mesh.castShadow = d < 40; }
   duduk(bonceng = false) { dudukMotor(this.j, bonceng); }
   /** Tinggi pantatnya di atas titik kaki badannya selama duduk (m). Letak badannya = tinggi bangku dikurangi ini. */
   get pangku() { const [l1, l2, t] = (this.ruas ??= this.ukur()); return (l1 + l2 + t - (this.dewasa ? 0.122 : 0.07)) * this.root.scale.x; }

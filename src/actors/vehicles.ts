@@ -14,6 +14,7 @@ import { Sopir, sekitar, ujungJalan, type Akibat } from './sopir.ts';
 import { MOBIL, MOTOR, bentukHelm, bentukMobil, bentukMotor, letakRoda, teksturKendaraan, type Bentuk, type Jenis, type V3 } from './bentukKendaraan';
 import { KOKPIT, SETIR, sumbuSetir } from './isiMobil';
 import { pasangKaca } from './kacaKendaraan';
+import { indeksRingan, sambung } from '../render/versi';
 import { PUTAR_SETIR, Pengemudi, SOPIR } from './pengemudi';
 
 const jepit = THREE.MathUtils.clamp, putaran = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -56,13 +57,13 @@ class Penunggang extends Villager {
   /** Titik helm ditambahkan ke mesh warga dan diikat ke tulang leher. Versi jauhnya tetap ada di belakang indeks yang sama. */
   private pasangHelm(warna: number) {
     const m = this.mesh, g = m.geometry; this.root.updateMatrixWorld(true); const p = this.root.worldToLocal(this.pusatKepala(new THREE.Vector3())).toArray() as V3, h = bentukHelm([p[0], p[1], p[2]], warna);
-    (m.onBeforeShadow as () => void)(); const penuh = g.drawRange.start, ringkas = g.drawRange.count, n = g.attributes.position.count, nh = h.attributes.position.count, leher = m.skeleton.bones.findIndex((b) => b.name === 'leher');
+    const n = g.attributes.position.count, nh = h.attributes.position.count, leher = m.skeleton.bones.findIndex((b) => b.name === 'leher');
     const gabung = (nama: string, isi: (i: number) => number[]) => { const a = g.attributes[nama] as THREE.BufferAttribute, l = a.itemSize, q = new (a.array.constructor as new (n: number) => THREE.TypedArray)((n + nh) * l); q.set(a.array); for (let i = 0; i < nh; i++) q.set(isi(i), (n + i) * l); g.setAttribute(nama, new THREE.BufferAttribute(q, l, a.normalized)); };
     const P = h.attributes.position, N = h.attributes.normal, C = h.attributes.color;
     gabung('position', (i) => [P.getX(i), P.getY(i), P.getZ(i)]); gabung('normal', (i) => [N.getX(i) * 127, N.getY(i) * 127, N.getZ(i) * 127, 0]); gabung('uv', () => [(600.5 / 1024) * 65535, (970.5 / 1024) * 65535]);
     gabung('color', (i) => [C.getX(i) * 65535, C.getY(i) * 65535, C.getZ(i) * 65535, 0]); gabung('skinIndex', () => [leher, 0, 0, 0]); gabung('skinWeight', () => [255, 0, 0, 0]);
-    const lama = g.index!.array, hi = Array.from(h.index!.array, (i) => i + n), d = new Uint16Array(penuh + ringkas + hi.length * 2); d.set(lama.subarray(0, penuh)); d.set(hi, penuh); d.set(lama.subarray(penuh, penuh + ringkas), penuh + hi.length); d.set(hi, penuh + hi.length + ringkas); g.setIndex(new THREE.BufferAttribute(d, 1));
-    const a = penuh + hi.length, b = ringkas + hi.length; m.onBeforeShadow = () => g.setDrawRange(a, b); m.onAfterShadow = m.onBeforeRender = () => (this['far'] ? g.setDrawRange(a, b) : g.setDrawRange(0, a));
+    this.versi.sisa?.(); const v = this.versi, lama = g.index!.array.slice(), helm = [h.index!.array, indeksRingan(h, 0.005)].map((q) => Array.from(q, (i) => i + n));
+    const rentang = sambung(g, [...v.rentang, v.bayang].map(([a, j], i) => [...lama.subarray(a, a + j), ...helm[+(i > 0)]])); this.pakaiVersi({ bayang: rentang.pop()!, rentang, jarak: v.jarak });
   }
   /** `miring` = miring motor (kiri positif), `belok` = arah setang, `rem` = dorongan ke depan, `lihat` = arah yang menarik perhatian, atau null. */
   ikut(dt: number, k: { miring: number; belok: number; rem: number; naik: number; lihat: number | null; setang: THREE.Quaternion }) {
