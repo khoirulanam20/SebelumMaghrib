@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ALAMAT = process.argv[2] ?? 'http://localhost:5180/', PILIH = (process.argv[3] ?? '1,2,3,4,5,6').split(',').map(Number), PORT = 9341, BATAS = { besar: 135, hp: 80 };
+const ALAMAT = process.argv[2] ?? 'http://localhost:5180/', PILIH = (process.argv[3] ?? '1,2,3,4,5,6').split(',').map(Number), PORT = 9340 + PILIH[0], BATAS = { besar: 420, hp: 80 };
 const HASIL = fileURLToPath(new URL('../public/memuat/', import.meta.url)), UTUH = fileURLToPath(new URL('../dist/foto-memuat/', import.meta.url)); mkdirSync(HASIL, { recursive: true }); mkdirSync(UTUH, { recursive: true });
 
 /** Dijalankan di dalam halaman game. Tiap adegan menyiapkan dunianya, lalu `potret([kamera], [yang dilihat], sudut)`. +x timur, +z selatan. Judul game menutup 42% kiri di bagian bawah, jadi isi utamanya ditaruh di kanan. */
@@ -21,11 +21,11 @@ async function diHalaman() {
   const arah = (x, z) => (I.yaw = Math.atan2(x - P.pos.x, z - P.pos.z) + Math.PI), tekan = () => { I.ketukan.add('interaksi'); game.step(1 / 60); I.ketukan.delete('interaksi'); };
   const jam = (h) => { game.sky.mendung = 0; game.s.hour = h; for (let i = 0; i < 40; i++) game.sky.update(h, P.pos, game.s.day); };
   const warung = TEMPAT.warung, potret = (dari, lihat, sudut) => {
-    renderer.setPixelRatio(2); renderer.setSize(1600, 900, false); k.fov = sudut; k.aspect = 16 / 9; k.updateProjectionMatrix(); k.position.set(...dari); k.lookAt(...lihat); k.updateMatrixWorld();
+    renderer.setPixelRatio(1.5); renderer.setSize(2560, 1440, false); k.fov = sudut; k.aspect = 16 / 9; k.updateProjectionMatrix(); k.position.set(...dari); k.lookAt(...lihat); k.updateMatrixWorld();
     P.char.ekspresi('senang', '', 0, false); // jangan terpotret sedang berkedip
     efek.update(game.s.hour); efek.mata = k; pantulan.hitung = 0; pantulan.gambar(k, 9);
     for (let i = 0; i < 2; i++) { pilihVersi(k.position); culling.update(k); if (Math.hypot(dari[0] - warung.x, dari[2] - warung.z) < 16) game.isiWarung.g.visible = true; renderer.render(game.scene, k); }
-    const o = document.createElement('canvas'); o.width = 1600; o.height = 900; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, 0, 0, 1600, 900); return o.toDataURL('image/png').split(',')[1];
+    const o = document.createElement('canvas'); o.width = 2560; o.height = 1440; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, 0, 0, 2560, 1440); return o.toDataURL('image/png').split(',')[1];
   };
   const diDesa = (x) => { const j = ASPAL[0].jalur; let i = 0; while (j.x[i + 1] < x) i++; return j.z[i] + ((j.z[i + 1] - j.z[i]) * (x - j.x[i])) / (j.x[i + 1] - j.x[i]); };
   return {
@@ -76,9 +76,9 @@ try {
   const jalankan = async (expression) => { const { result: r, error } = await kirim('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (error || r.exceptionDetails) throw new Error(error?.message ?? r.exceptionDetails.exception?.description); return r.result.value; };
   await kirim('Page.navigate', { url: ALAMAT }); await tidur(1500); await jalankan(`(${diHalaman})().then((a) => { window.adeganFoto = a; })`);
   for (const n of PILIH) {
-    const utuh = `${UTUH}${n}.png`; writeFileSync(utuh, Buffer.from(await jalankan(`adeganFoto[${n}]()`), 'base64')); const ket = [];
+    const utuh = `${UTUH}${n}.png`; const panjang = await jalankan(`adeganFoto[${n}]().then((h) => (window.hasilFoto = h).length)`); let isi = ''; for (let i = 0; i < panjang; i += 1e6) isi += await jalankan(`hasilFoto.slice(${i}, ${i + 1e6})`); /* sekaligus terlalu besar untuk sambungannya */ writeFileSync(utuh, Buffer.from(isi, 'base64')); const ket = [];
     for (const [nama, saring] of [['besar', 'null'], ['hp', 'scale=1280:720:flags=lanczos']]) {
-      const f = `${HASIL}${n}-${nama}.webp`; let mutu = 80, kb; do { mutu -= 4; await jalan('ffmpeg', ['-y', '-v', 'error', '-i', utuh, '-vf', saring, '-c:v', 'libwebp', '-quality', String(mutu), '-compression_level', '6', f]); kb = statSync(f).size / 1024; } while (kb > BATAS[nama] && mutu > 50); ket.push(`${nama} ${kb.toFixed(0)} KB (mutu ${mutu})`);
+      const f = `${HASIL}${n}-${nama}.webp`; let mutu = nama === 'besar' ? 90 : 80, kb; do { mutu -= 4; await jalan('ffmpeg', ['-y', '-v', 'error', '-i', utuh, '-vf', saring, '-c:v', 'libwebp', '-quality', String(mutu), '-compression_level', '6', f]); kb = statSync(f).size / 1024; } while (kb > BATAS[nama] && mutu > 50); ket.push(`${nama} ${kb.toFixed(0)} KB (mutu ${mutu})`);
     }
     console.log(`foto ${n}: ${ket.join(', ')}`);
   }

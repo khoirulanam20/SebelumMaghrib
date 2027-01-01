@@ -16,6 +16,8 @@ Paling banyak empat pekerjaan sekaligus, karena memori komputernya terbatas. Sat
 | **9** | Hari 13 dan 14, adegan tiga ending | Wudu, salat, TPA sore | Mode Ultimate untuk PC, penghematan khusus HP | Adu panco dan balap sepeda |
 | **Penutup** | Berurutan: main dari hari 1 sampai tamat, foto layar memuat diambil ulang, uji di iPhone dan Itel, lalu rilis | | | |
 
+**Besok, 2 Januari 2027:** [Detail benda, kamar mandi, dan adegan peralihan](PLAN-DETAIL-BENDA.md). Teksturnya menggantikan tahap 4 sinematik di gelombang 5. Sumur timba dan bilik mandinya dimajukan dari gelombang 8.
+
 **Dua titik rilis yang mungkin**
 
 | Pilihan | Rilis sesudah | Isinya |
