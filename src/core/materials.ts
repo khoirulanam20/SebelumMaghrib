@@ -16,10 +16,18 @@ ramp.needsUpdate = true;
 // Dua sentuhan untuk semua bahan, di semua tingkat grafis (docs/PLAN-GAYA-VISUAL.md). Dikerjakan saat menggambar, jadi tanpa efek layar tambahan.
 // 1. Warnanya diredam sedikit, supaya genteng, daun, dan cat terasa kena matahari bertahun-tahun.
 THREE.ShaderChunk.tonemapping_fragment = `gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722))), gl_FragColor.rgb, .89);\n${THREE.ShaderChunk.tonemapping_fragment}`;
-// 2. Tokoh diberi cahaya tipis di tepi badannya yang menghadap matahari, supaya jelas dari latar tanpa terlihat ditempel.
+// 2. Tokoh diberi cahaya tipis di tepi badannya, supaya jelas dari latar tanpa terlihat ditempel: dari matahari, dan dari langit yang menguat saat mataharinya redup.
+//    Di luarnya garis tepi gelap. Jarak ke tepi badan dihitung dalam piksel dari perubahan arah permukaannya, jadi tebalnya seragam dan tidak perlu menggambar tokohnya dua kali.
 THREE.ShaderChunk.lights_fragment_end += `
 #if defined( TEPI ) && NUM_DIR_LIGHTS > 0
-  reflectedLight.directDiffuse += directionalLights[ 0 ].color * diffuseColor.rgb * .13 * pow(1. - saturate(dot(geometryNormal, geometryViewDir)), 3.) * saturate(dot(geometryNormal, directionalLights[ 0 ].direction) + .25);
+  float hadap = saturate(dot(geometryNormal, geometryViewDir)), pinggir = pow(1. - hadap, 3.);
+  reflectedLight.directDiffuse += directionalLights[ 0 ].color * diffuseColor.rgb * .13 * pinggir * saturate(dot(geometryNormal, directionalLights[ 0 ].direction) + .25);
+  #if NUM_HEMI_LIGHTS > 0
+    float redup = 1. - smoothstep(.5, 2.2, max(directionalLights[ 0 ].color.r, directionalLights[ 0 ].color.b));
+    reflectedLight.indirectDiffuse += hemisphereLights[ 0 ].skyColor * mix(diffuseColor.rgb, vec3(.5), .38) * mix(.05, .24, redup) * pinggir * (1.2 - hadap) * (dot(geometryNormal, hemisphereLights[ 0 ].direction) * .4 + .6);
+  #endif
+  float kePinggir = hadap / (2. * fwidth(hadap) + 1e-4), garis = 1. - .6 * (1. - smoothstep(.7, 2., kePinggir)) * (1. - smoothstep(9., 22., vViewPosition.z));
+  reflectedLight.directDiffuse *= garis; reflectedLight.indirectDiffuse *= garis; totalEmissiveRadiance *= garis;
 #endif`;
 /** Tandai bahan tokoh supaya mendapat cahaya tepi. */
 export const tepi = <T extends THREE.Material>(m: T) => { (m.defines ??= {}).TEPI = ''; return m; };
@@ -85,13 +93,41 @@ const BATA = `vec3 rata = texture2D(map, vMapUv, 3.).rgb; float merah = smoothst
 /** Letak tengah gang di tekstur pavingnya dan separuh lebarnya, dalam meter (world/jalan.ts). */
 export const gangPaving = { value: new THREE.Vector2(0, 2) };
 let bahanPaving: THREE.MeshToonMaterial | null = null;
-/** Paving timbul: tepi batanya menangkap matahari yang miring. Hanya saat efek layar menyala. */
-export function pavingTimbul(ya: boolean) { const m = bahanPaving; timbul = ya; if (!m || !!m.bumpMap === ya) return; m.bumpMap = ya ? m.map : null; m.needsUpdate = true; }
+/**
+ * Permukaan tiap bahan saat kena cahaya: [timbulnya dalam meter, kilap matahari, ketajaman kilapnya, pantulan langit saat dilihat miring].
+ * Timbulnya dari terang-gelap gambarnya sendiri, jadi tanpa tekstur baru. Gradasi kartunnya tetap. Semua bahan berbagi satu shader, bedanya hanya angka.
+ */
+const KULIT: Record<string, [number, number, number, number]> = {
+  genteng: [0.045, 0.2, 14, 0.07], seng: [0.016, 0.5, 34, 0.24], ubin: [0.004, 0.42, 80, 0.26], kayu: [0.032, 0.2, 14, 0.07], semen: [0.02, 0.07, 10, 0.04], paving: [0, 0.16, 16, 0.07],
+  plester: [0.028, 0.02, 8, 0.02], tembok: [0.028, 0.02, 8, 0.02], tembok_biru: [0.028, 0.03, 8, 0.02], tembok_merah: [0.028, 0.03, 8, 0.02], tembok_bata: [0.02, 0.02, 8, 0.02], bata: [0.02, 0.02, 8, 0.02], anyaman: [0.016, 0.08, 12, 0.04],
+};
+const kulit = { value: 0 };
+const KULIT_TIMBUL = `#include <normal_fragment_maps>
+  float terangKulit = dot(sampledDiffuseColor.rgb, vec3(.3, .6, .1));
+  if (uKulit * uBahan.x > 0.) {
+    vec2 ux = dFdx(vMapUv), uy = dFdy(vMapUv); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float luas = dot(sx, r1);
+    vec2 naik = vec2(dot(texture2D(map, vMapUv + ux).rgb, vec3(.3, .6, .1)), dot(texture2D(map, vMapUv + uy).rgb, vec3(.3, .6, .1))) - terangKulit;
+    vec3 miring = sign(luas) * (naik.x * r1 + naik.y * r2) * uBahan.x / max(abs(luas), 1e-9); normal = normalize(normal - miring / max(1., length(miring) * 1.4));
+  }`;
+const KULIT_KILAP = `#include <lights_fragment_end>
+  #if NUM_DIR_LIGHTS > 0 && NUM_HEMI_LIGHTS > 0
+  if (uKulit > 0.) {
+    // lampu terakhir yang dihitung = matahari, warnanya sudah dikalikan bayangan. Karat dan noda gelap tidak berkilap
+    float bersih = smoothstep(.12, .5, terangKulit) * (1. - smoothstep(.1, .3, sampledDiffuseColor.r - sampledDiffuseColor.b) * step(.2, uBahan.y)), lurus = saturate(dot(normal, geometryViewDir));
+    reflectedLight.directDiffuse += directLight.color * uBahan.y * bersih * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), uBahan.z);
+    reflectedLight.indirectDiffuse += hemisphereLights[ 0 ].skyColor * uBahan.w * bersih * pow(1. - lurus, 3.);
+  }
+  #endif`;
+/** Permukaan berbeda tiap bahan menyala atau mati. Paving timbul ikut: tepi batanya menangkap matahari yang miring. */
+export function permukaan(ya: boolean) { const m = bahanPaving; kulit.value = +ya; timbul = ya; if (!m || !!m.bumpMap === ya) return; m.bumpMap = ya ? m.map : null; m.needsUpdate = true; }
 let timbul = false;
 function tenangkan(m: THREE.MeshToonMaterial, nama: string) {
-  const isi = TENANG[nama] === 'BATA' ? BATA : TENANG[nama]; if (!isi || !m.map) return m;
-  m.onBeforeCompile = (s) => { s.uniforms.uGang = gangPaving; s.fragmentShader = 'uniform vec2 uGang;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n{ ${isi} }`); };
-  m.customProgramCacheKey = () => `tenang-${nama === 'paving' ? nama : 'bata'}`; if (nama === 'paving') { m.bumpScale = 1.6; bahanPaving = m; pavingTimbul(timbul); } return m;
+  const isi = TENANG[nama] === 'BATA' ? BATA : TENANG[nama], k = KULIT[nama]; if (!k || !m.map) return m; const uBahan = { value: new THREE.Vector4(...k) };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uGang: gangPaving, uKulit: kulit, uBahan });
+    s.fragmentShader = 'uniform vec2 uGang; uniform float uKulit; uniform vec4 uBahan;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n${isi ? `{ ${isi} }` : ''}`).replace('#include <normal_fragment_maps>', KULIT_TIMBUL).replace('#include <lights_fragment_end>', KULIT_KILAP);
+  };
+  m.customProgramCacheKey = () => `kulit-${!isi ? '' : nama === 'paving' ? nama : 'bata'}`; if (nama === 'paving') { m.bumpScale = 1.6; bahanPaving = m; permukaan(timbul); } return m;
 }
 
 /** Bahan untuk model GLB: warna dan tekstur dari Blender, pencahayaan dari game. */

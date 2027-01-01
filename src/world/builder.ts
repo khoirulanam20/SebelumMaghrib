@@ -37,6 +37,8 @@ export class Builder {
   /** Bagian bawah benda yang menyentuh tanah, untuk bayangan sentuhnya. */
   private kaki: Pangkal[] = [];
   private pijak(geo: THREE.BufferGeometry, rot: number) { const q = pangkal([{ geo }], rot, walkHeight); if (q) this.kaki.push(q); }
+  /** Pangkal tambahan di atas lantai setinggi `y`, untuk tembok dan bangku yang menyatu dengan model rumahnya. */
+  teduh(w: number, d: number, x: number, z: number, y: number, t: number) { const p = this.letak(x, z); this.kaki.push({ ...p, hw: w / 2, hd: d / 2, t, y }); }
   private m = new THREE.Matrix4();
   private rot = 0;
   private signs: THREE.Object3D[] = [];

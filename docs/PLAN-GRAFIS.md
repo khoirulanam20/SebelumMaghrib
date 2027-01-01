@@ -2,7 +2,7 @@
 
 Tujuan: game terlihat lebih hidup dan sinematik lewat enam teknik, **tanpa mengubah gaya kartun yang sudah disetujui** dan tanpa membuat game berat.
 
-Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Berikutnya tahap 4. Mode Ultimate untuk PC dicatat 31 Desember 2026 dan belum dikerjakan. **Empat tingkat yang benar-benar beda sudah dibuat dan diukur di PC (31 Desember 2026):** di depan rumah, segitiga yang digambar 835 ribu di Tinggi, 662 di Sedang, 453 di Rendah, dan 284 di Irit. Turunnya sekitar sepertiga dari Sedang ke Rendah dan dari Rendah ke Irit. Dari Tinggi ke Sedang hanya seperlima, sisanya dari ketajaman gambar dan bayangan. Irit dan Rendah belum dinilai di Itel, Sedang belum di iPhone.
+Status: disepakati 30 Desember 2026. Kecepatan waktu dan tahap 0 sampai 3 sudah dibuat. Tahap 4 dan 6 dibuat 1 Januari 2027, menunggu penilaian. Mode Ultimate untuk PC dicatat 31 Desember 2026 dan belum dikerjakan. **Empat tingkat yang benar-benar beda sudah dibuat dan diukur di PC (31 Desember 2026):** di depan rumah, segitiga yang digambar 835 ribu di Tinggi, 662 di Sedang, 453 di Rendah, dan 284 di Irit. Turunnya sekitar sepertiga dari Sedang ke Rendah dan dari Rendah ke Irit. Dari Tinggi ke Sedang hanya seperlima, sisanya dari ketajaman gambar dan bayangan. Irit dan Rendah belum dinilai di Itel, Sedang belum di iPhone.
 
 **Optimasi menunggu chapter 1 selesai** (diputuskan 31 Desember 2026). PC sudah aman. HP Android kelas bawah sudah lumayan, tetapi grafisnya perlu disesuaikan. Yang dikerjakan nanti:
 
@@ -207,6 +207,14 @@ Tiap tahap berakhir dengan game yang bisa dimainkan, dan tiap fitur bisa dimatik
 
 **Selesai kalau:** rumah Budi dan potongan gang di depannya selesai dulu. **Di sini kamu menilai gayanya sebelum dilanjutkan.**
 
+**Dibuat 1 Januari 2027, menunggu penilaianmu.** Caranya lebih sederhana dari rencana di atas:
+- Timbulnya dihitung dari terang-gelap gambar yang sudah ada. Tidak ada tekstur baru, jadi unduhannya tidak bertambah.
+- Tiap bahan punya empat angka di tabel `KULIT` (`src/core/materials.ts`): timbul, kilap, ketajaman kilap, dan pantulan langit. Semua memakai shader yang sama.
+- Seng dan ubin paling berkilap. Karat di seng tidak ikut berkilap. Genteng, kayu, dan semen hanya sedikit. Tembok ikut timbul tipis.
+- Pantulan langitnya satu warna dari cahaya langit, bukan peta langit kecil.
+- Gradasi kartunnya tetap. Menyala di Sedang dan Tinggi.
+- Paling terasa di atap seng pasar sore hari. Di kayu dan tembok bedanya halus.
+
 ### 5. Planar reflection (kali dan sawah sudah, lihat [Air](PLAN-AIR.md); lantai mall belum)
 - Pantulan berarti menggambar dunia sekali lagi dari bawah air. Di kali itu bisa menambah sampai 222 draw call dan 395 ribu segitiga, jadi harus dibatasi:
   - Hanya satu pantulan aktif: yang terdekat dan terlihat di layar.
@@ -226,6 +234,12 @@ Dikerjakan dari yang paling murah:
 **Kenapa bukan *god rays* biasa:** cara itu butuh matahari terlihat di layar. Di game ini matahari paling rendah sekitar 17 derajat, sedangkan kamera bawaan hanya melihat sampai sekitar 10 derajat di atas cakrawala. Sinarnya hampir tidak pernah muncul.
 
 **Selesai kalau:** kabut pagi di sawah dan sinar sore di teras rumah Budi terlihat jelas, tanpa kotak-kotak atau kedipan saat kamera bergerak.
+
+**Dibuat 1 Januari 2027, menunggu penilaianmu:**
+- **Kabut rendah** (`src/render/kabut.ts`), Sedang dan Tinggi. Tebal di sawah dan kali, tipis di kampung dan pasar. Mulai pukul setengah lima, paling tebal pukul 5 sampai setengah 7, habis lewat pukul 8. Menumpang kabut jauh, jadi tidak menambah draw call. Airnya sendiri tidak diubah, tetapi ikut tertutup kabut saat pagi.
+- **Kerucut lampu** (`src/render/sorotLampu.ts`), Sedang dan Tinggi. Ada di lampu gang, lampu jalan raya dekat pasar, halte kampung, dan warung Mbah. Di tanah ada lingkaran terang. Kios, los, dan atap halte hanya punya lingkarannya. Warung ikut padam saat tutup. Lampu mall belum.
+- **Sinar matahari** (`src/render/sinar.ts`), hanya Tinggi, pagi dan sore. Yang paling terlihat cahaya hangat ke arah matahari yang terpotong rumah dan pohon. Garis sinar yang tajam di sela daun tipis, karena daunnya rapat dan dibuat supaya gambarnya tidak pucat.
+- Saat kamera digeser pelan, kedipannya sama dengan tanpa sinar.
 
 ### 7. Mode Ultimate untuk PC (belum dikerjakan)
 Permintaanmu: di PC grafisnya penuh, tanpa dihemat. Dikerjakan nanti, sesudah tahap 4 sampai 6, karena sebagian besar isinya dari sana.

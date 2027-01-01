@@ -45,13 +45,14 @@ export function tapakBenda(scene: THREE.Scene, isi: Pangkal[], tanah: (x: number
     if (Math.max(q.hw, q.hd) > 16 || Math.max(q.hw, q.hd) < 0.012) continue;
     const i0 = Math.floor(q.x / 4), j0 = Math.floor(q.z / 4); let dalam = false;
     for (let i = -1; i < 2 && !dalam; i++) for (let j = -1; j < 2 && !dalam; j++) for (const w of kisi.get(`${i0 + i},${j0 + j}`) ?? []) {
+      if (Math.abs(q.y - w.y) > 0.03) continue; // benda di atas teras tetap dapat, walau terasnya sendiri sudah
       const dx = q.x - w.x, dz = q.z - w.z, s = Math.sin(w.rot), c = Math.cos(w.rot), r = Math.max(q.hw, q.hd) * 0.8;
       if (Math.abs(c * dx - s * dz) + r < w.hw + 0.05 && Math.abs(s * dx + c * dz) + r < w.hd + 0.05) { dalam = true; break; }
     }
     if (dalam) continue; const kk = kunci(q); if (!kisi.has(kk)) kisi.set(kk, []); kisi.get(kk)!.push(q);
-    const lebar = Math.min(0.42, 0.07 + q.t * 0.16), kuat = Math.min(0.62, 0.36 + q.t * 0.3), k = `${Math.floor(q.x / PETAK)},${Math.floor(q.z / PETAK)}`;
+    const lebar = Math.min(0.55, 0.08 + q.t * 0.17), kuat = Math.min(0.58, 0.36 + q.t * 0.2), masuk = Math.min(Math.min(q.hw, q.hd) * 0.14, 0.03), dw = q.hw - masuk, dd = q.hd - masuk, /* paling gelap tepat di garis sentuhnya, lalu memudar ke luar */ k = `${Math.floor(q.x / PETAK)},${Math.floor(q.z / PETAK)}`;
     if (!petak.has(k)) petak.set(k, { p: [], u: [], c: [], i: [] });
-    const o = petak.get(k)!, awal = o.p.length / 3, s = Math.sin(q.rot), c = Math.cos(q.rot), A = [-q.hw - lebar, -q.hw * 0.86, q.hw * 0.86, q.hw + lebar], B = [-q.hd - lebar, -q.hd * 0.86, q.hd * 0.86, q.hd + lebar], U = [0, 0.5, 0.5, 1], y = q.y;
+    const o = petak.get(k)!, awal = o.p.length / 3, s = Math.sin(q.rot), c = Math.cos(q.rot), A = [-q.hw - lebar, -dw, dw, q.hw + lebar], B = [-q.hd - lebar, -dd, dd, q.hd + lebar], U = [0, 0.5, 0.5, 1], y = q.y;
     for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) {
       const x = q.x + c * A[a] + s * B[b], z = q.z - s * A[a] + c * B[b], h = tanah(x, z);
       o.p.push(x, (Math.abs(h - y) < 0.12 ? h : y) + NAIK, z); o.u.push(U[a], U[b]); o.c.push(...TEDUH, kuat);

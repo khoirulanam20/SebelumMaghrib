@@ -4,6 +4,9 @@ import { PLACES } from '../world/layout';
 import { Cakrawala } from '../world/cakrawala';
 import { EMAS, KILAU, LANGIT } from '../render/air';
 import { LAYER_BAYANGAN } from '../render/bayangan';
+import { aturKabut } from '../render/kabut';
+import { aturSinar } from '../render/sinar';
+import { aturSorotLampu } from '../render/sorotLampu';
 
 const KEY: [number, number, number, number, number, number][] = [
   // jam, langit atas, langit bawah, matahari, kuat matahari, ambient
@@ -96,11 +99,11 @@ export class Sky {
     aturCahaya(night, this.pendar, performance.now() / 1000);
     // arah mendatar matahari dan bulan yang terlihat sama dengan arah bayangannya
     jalur(this.u.arah.value, day ? lintas : 1 + lintas, selatan); jalur(this.u.bulan.value, day ? 1 + lintas : lintas, selatanBulan); this.u.emas.value = keemasan(h) * (1 - Math.min(1, this.mendung) * 0.85); this.u.surya.value.copy(this.sun.color); this.u.malam.value = Math.max(0, night * 2 - 1); KILAU.value = Math.max(0, 1 - this.mendung * 1.1) * (day ? 1 - night : 0);
-    this.cakra.update(h, night, hari, performance.now() / 1000, this.mendung);
+    aturKabut(h, performance.now() / 1000); this.cakra.update(h, night, hari, performance.now() / 1000, this.mendung);
     this.hemi.color.set(0xffffff).lerp(ABU.set(BIRU), 0.75 * (1 - night)).lerp(ABU.set(0x8ea6ff), night * 0.6).lerp(ABU.copy(this.u.bot.value).lerp(this.u.top.value, 0.35).lerp(PUTIH, 0.3), this.u.emas.value * 0.45);
     const terang = this.film ? CAHAYA.film : CAHAYA.biasa; this.sun.intensity *= terang[0] * (1 + 0.4 * this.u.emas.value); this.hemi.intensity *= terang[1] + (terang[2] - terang[1]) * night;
     // matahari dan bulan berganti tempat saat cahayanya sedang redup, jadi arah bayangan tidak terlihat meloncat
-    const ganti = 1 - THREE.MathUtils.smoothstep(Math.min(Math.abs(h - TERBIT), Math.abs(h - TERBENAM)), 0.02, 0.35); this.hemi.intensity += this.sun.intensity * ganti * 0.3; this.sun.intensity *= 1 - ganti;
-    this.lampuWarung += (+!this.warungTutup - this.lampuWarung) * 0.06; this.lamps.forEach((l, k) => (l.intensity = night * (k > 1 ? 18 : 30) * (k ? 1 : this.lampuWarung))); this.aturSorot(p);
+    const ganti = 1 - THREE.MathUtils.smoothstep(Math.min(Math.abs(h - TERBIT), Math.abs(h - TERBENAM)), 0.02, 0.35); this.hemi.intensity += this.sun.intensity * ganti * 0.3; this.sun.intensity *= 1 - ganti; aturSinar(this.u.emas.value * (1 - night * 0.6), this.sun);
+    this.lampuWarung += (+!this.warungTutup - this.lampuWarung) * 0.06; this.lamps.forEach((l, k) => (l.intensity = night * (k > 1 ? 18 : 30) * (k ? 1 : this.lampuWarung))); aturSorotLampu(night, this.lampuWarung); this.aturSorot(p);
   }
 }

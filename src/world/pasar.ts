@@ -7,9 +7,11 @@ import type { GAYA } from '../actors/sepeda';
 import { barang } from './barang';
 import { Builder, rng, toon } from './builder';
 import * as L from './layout';
+import { teduhTeras } from './gang';
 import { Gedung, batang } from './pusat';
 import { catRumah } from './ragam';
 import { banana, bush, palm, tree } from './tumbuhan';
+import { catatLampu } from '../render/sorotLampu';
 
 /**
  * Pasar kecamatan di timur sawah: gerbang, empat los beratap seng, deretan kios, lapak tikar, ding dong, dan ruko di seberang jalan.
@@ -147,7 +149,7 @@ function los(b: Builder, x: number, z: number, w: number, d: number, isi: { depa
         // terpal tambahan, dibentangkan pedagangnya sendiri
         if ((i + seed) % 3 === 0) { const w2 = bay + 0.1, wr = (['biru', 'jingga', 'hijau', 'biru', 'merah'] as Terpal[])[(i + seed * 2) % 5]; terpal(b, w2, 0, 1.75, 2.05, -0.1, 2.5, wr, r() < 0.4); for (const q of [-1, 1]) { b.cyl(0.03, 0.025, 2.08, q * (w2 / 2 - 0.06), 0, 1.72, 0xb99a55, 5); } }
       });
-      if (i % 2 === 0) bohlam(b, u, 2.25, v * 0.7);
+      if (i % 2 === 0) { bohlam(b, u, 2.25, v * 0.7); const q = b.letak(u, v * 0.7); catatLampu(q.x, 2.2, q.z, 3, { kerucut: false }); }
     });
   });
 }
@@ -175,7 +177,7 @@ function kios(b: Builder, x: number, z: number, rot: number, w: number, d: numbe
     if (k.terpal) { const y = H - 0.2; terpal(b, w + 0.2, 0, d / 2 + 1.75, y - 0.5, d / 2 + 0.05, y + 0.1, k.terpal, k.belang); for (const s of [-1, 1]) { b.cyl(0.032, 0.028, y - 0.48, s * (w / 2), 0, d / 2 + 1.72, 0xb99a55, 5); } }
     if (k.rak) for (let q = -w / 2 + 1.4, i = 0; q <= w / 2 - 1.2; q += 2.5, i++) barang(b, k.rak, q + (w % 2.5) / 4, 0.05, -d / 2 + 0.36);
     if (k.gantung) for (let q = -w / 2 + 1.35; q <= w / 2 - 1.2; q += 2.5) barang(b, k.gantung, q + (w % 2.5) / 4, H - 0.72, d / 2 - 0.1);
-    bohlam(b, 0, H - 0.6, 0.2);
+    bohlam(b, 0, H - 0.6, 0.2); const q = b.letak(0, d / 2 + 1.1); catatLampu(q.x, H - 0.6, q.z, Math.min(4.2, w * 0.52), { kerucut: false });
   });
   if (k.meja) {
     const zm = d / 2 - 0.42; g.kotak('kayu', w - 0.5, 0.07, 0.8, 0, 0.8, zm, [0.95, 0.85, 0.72], 1.5); g.kotak('kayu', w - 0.6, 0.78, 0.05, 0, 0.04, zm + 0.34, [0.7, 0.6, 0.5], 1.2);
@@ -246,7 +248,7 @@ function dingdong(b: Builder, x: number, z: number) {
 function rumahWarga(b: Builder) {
   L.RUMAH_PASAR.forEach((h, i) => {
     b.prop(h.kind, h.x, 0, h.z, h.rot, 1, catRumah(i * 4 + 2)); const c = h.kind === 'rumah_c';
-    b.at(h.x, 0, h.z, h.rot, () => { b.collide(c ? 6.3 : 6.9, 4.25, 0, -0.93, c ? 5.6 : 3.6); b.occlude(c ? 6 : 6.7, 4.05, 0, -0.93, c ? 5 : 3.1); for (const s of [-1, 1]) b.collide(0.3, 0.3, s * 3.3, 2.98, 2.6); b.collide(c ? 7 : 8, 2.5, 0, 2.4, c ? 5.2 : 3.4, 2.5); if (c) b.collide(0.95, 4.6, 3.66, 0.2, 2.7); else b.collide(1.35, 0.5, -1.85, 1.62, 0.85); });
+    b.at(h.x, 0, h.z, h.rot, () => { teduhTeras(b, c); b.collide(c ? 6.3 : 6.9, 4.25, 0, -0.93, c ? 5.6 : 3.6); b.occlude(c ? 6 : 6.7, 4.05, 0, -0.93, c ? 5 : 3.1); for (const s of [-1, 1]) b.collide(0.3, 0.3, s * 3.3, 2.98, 2.6); b.collide(c ? 7 : 8, 2.5, 0, 2.4, c ? 5.2 : 3.4, 2.5); if (c) b.collide(0.95, 4.6, 3.66, 0.2, 2.7); else b.collide(1.35, 0.5, -1.85, 1.62, 0.85); });
     for (const [u, v, fn] of [[-2.6, -6.6, banana], [2.6, -7.4, i % 2 ? palm : banana], [5.6, -3, tree], [-4.6, 3, bush], [4.7, 2.8, bush]] as const) { const q = L.diTapak(h, u, v); if (Math.abs(q.z) > 5 && !L.RUMAH_PASAR.some((o) => o !== h && Math.hypot(o.x - q.x, o.z - q.z) < 6)) fn(b, q.x, q.z, i * 5 + Math.round(u + 9)); }
   });
 }
