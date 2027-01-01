@@ -55,8 +55,8 @@ async function diHalaman() {
     },
     /** 17.00: bersepeda di jalan desa, sawah dan gunung di belakangnya. */
     async 5() {
-      await ke('utangPakRt', 'keBalai'); game.s.hour = 17; await maju(30); const z = diDesa(26) + 1.2; P.teleport(26, z); P.parkBike(26, z, Math.PI / 2, sepeda); P.toggleBike(sepeda);
-      await maju(108, () => { arah(P.pos.x + 4, diDesa(P.pos.x + 4) + 1.2); I.down.add('KeyW'); }); I.down.clear(); jam(17); const q = P.pos, f = potret([q.x + 3.7, 1.25, q.z - 2.9], [q.x + 0.1, 1.05, q.z + 1.1], 50); P.toggleBike(); return f;
+      await ke('utangPakRt', 'keBalai'); Object.defineProperty(game.traffic, 'sepi', { get: () => true, set() {}, configurable: true }); /* jalannya dikosongkan: jangan sampai tertabrak, atau kameranya di dalam mobil */ game.s.hour = 17; await maju(30); const z = diDesa(26) + 1.2; P.teleport(26, z); P.parkBike(26, z, Math.PI / 2, sepeda); P.toggleBike(sepeda);
+      await maju(108, () => { arah(P.pos.x + 4, diDesa(P.pos.x + 4) + 1.2); I.down.add('KeyW'); }); I.down.clear(); jam(17); const q = P.pos, f = potret([q.x + 3.7, 1.25, q.z - 2.9], [q.x + 0.1, 1.05, q.z + 1.1], 50); P.toggleBike(); delete game.traffic.sepi; game.traffic.sepi = false; return f;
     },
     /** 17.54: musala. Lampunya baru menyala sesudah pukul 17.45. */
     async 6() {

@@ -2,14 +2,14 @@
 
 ## Gelombang sebelum rilis (1 Januari 2027)
 
-Pemilik ingin semua plan dikerjakan sebelum rilis, dibagi per gelombang supaya bisa paralel. **Status: susunan usulan, menunggu aba-aba.** Gelombang 1 sampai 3 sudah selesai. Kalau berbeda dengan bagian lama di bawah, yang dipakai bagian ini.
+Pemilik ingin semua plan dikerjakan sebelum rilis, dibagi per gelombang supaya bisa paralel. **Status: gelombang 1 sampai 4 selesai dibuat dan diuji di PC. Gelombang 5 menunggu aba-aba.** Kalau berbeda dengan bagian lama di bawah, yang dipakai bagian ini.
 
 Paling banyak empat pekerjaan sekaligus, karena memori komputernya terbatas. Satu gelombang digabung dan diuji dulu, baru gelombang berikutnya mulai.
 
 | Gelombang | Cerita | Warga | Dunia dan grafis | Tampilan dan kegiatan |
 |---|---|---|---|---|
-| **4** | Alasan menagih utang *(sedang jalan)* | Ketuk rumah tahap 1 sampai 3 *(sedang jalan)* | Sinematik tahap 1 dan 2: cahaya, kabut, daun, awan tipis | Layar memuat dan jingle *(sedang jalan)* |
-| **5** | Misi keping gambar hari 2, aturan ending, Jaga Markas, Atap Bu Tejo | Ketuk rumah tahap 4 dan 5, berbagi jajan, obrolan antar tokoh | Sinematik tahap 4 dan 5: tekstur, rumput, daun gugur, ikatan bambu | Menu utama, "Nama baik", info layar ringkas mulai hari 2, "Rumah Mbah Kakung", penghitung pemain |
+| **4** | Alasan menagih utang *(selesai)* | Ketuk rumah tahap 1 sampai 3 *(selesai)* | Sinematik tahap 1 dan 2: cahaya, kabut, daun, awan tipis *(selesai)* | Layar memuat dan jingle *(selesai)* |
+| **5** | Misi keping gambar hari 2, aturan ending, Jaga Markas, Atap Bu Tejo | Ketuk rumah tahap 4 dan 5, berbagi jajan, obrolan antar tokoh | Sinematik tahap 4 dan 5: tekstur, rumput, daun gugur, ikatan bambu | Menu utama, penghitung pemain. *("Nama baik", info layar ringkas mulai hari 2, dan "Rumah Mbah Kakung" sudah selesai)* |
 | **6** | Side quest ringan: Undangan Kerja Bakti, Kurang Satu Pemain, Mobil Balap | Warga ke musala | Lampu malam, kupu-kupu, burung, debu, rumah tidak kembar, dagangan pasar | Bengkel, pilihan sepeda, kesehatan sepeda, keranjang, boncengan |
 | **7** | Hari 8 sampai 10 | Side quest sedang: Masak-masakan, Biji Karet, Uji Nyali | Sinematik tahap 3: sudut gelap dan latar buram cutscene | Tantangan Bocil dan koleksi lain |
 | **8** | Hari 11 dan 12, misi jalur geng dan jalur jujur | Side quest berat: Mangga Pak RT, Lampu Petromaks | Nuansa prioritas 2: sumur, rental PS, kaset, wartel, warung kopi | Unsur nakal, nyolong saat tutup, mengambil sepeda orang |

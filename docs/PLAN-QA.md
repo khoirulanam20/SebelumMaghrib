@@ -25,9 +25,9 @@ Laporan 1 Januari 2027, diuji di versi web sebelum gelombang 1 sampai 3 masuk. T
 
 | No | Hal | Saran |
 |---|---|---|
-| 1 | Kata "Honor" | Ganti jadi "Nama baik", lebih cocok dengan kampung 2003 |
-| 2 | HUD minimal dari awal | Lengkap selama hari 1, lalu minimal |
-| 3 | Nama "Rumah Engkong" di desa Jawa | Ganti jadi "Rumah Mbah Kakung", kecuali memang orang Betawi |
+| 1 | Kata "Honor" | Disetujui dan sudah diganti jadi "Nama baik" |
+| 2 | HUD minimal dari awal | Disetujui dan sudah dibuat: lengkap selama hari 1, lalu minimal |
+| 3 | Nama "Rumah Engkong" di desa Jawa | Disetujui dan sudah diganti jadi "Rumah Mbah Kakung" |
 
 ## C. Sudah beres atau memang disengaja
 

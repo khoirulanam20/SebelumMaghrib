@@ -57,7 +57,7 @@ function barangLama() {
 }
 /** Pita cahaya dari pintu yang terbuka, jatuh ke lantai gudang. */
 function sorotan() {
-  const g = new THREE.BufferGeometry(), a = [[-0.5, 0.05, 1.15], [0.5, 0.05, 1.15], [0.72, 0.045, -1.1], [-0.72, 0.045, -1.1], [-0.5, 1.9, 1.15], [0.5, 1.9, 1.15]], t = [0, 1, 2, 0, 2, 3, 4, 0, 3, 5, 2, 1], w = [0.34, 0.34, 0.02, 0.02, 0.2, 0.2];
+  const g = new THREE.BufferGeometry(), a = [[-0.5, 0.05, 1.15], [0.5, 0.05, 1.15], [0.72, 0.045, -1.1], [-0.72, 0.045, -1.1], [-0.5, 1.9, 1.15], [0.5, 1.9, 1.15], [-0.5, 0.05, 1.15], [0.5, 0.05, 1.15], [0.72, 0.045, -1.1], [-0.72, 0.045, -1.1]], t = [0, 1, 2, 0, 2, 3, 4, 6, 9, 5, 8, 7], w = [0.2, 0.2, 0.02, 0.02, 0, 0, 0.035, 0.035, 0, 0]; // bidang sampingnya tipis dan pudar di tepi, supaya tidak menutup muka orang
   g.setAttribute('position', new THREE.Float32BufferAttribute(a.flat(), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(w.flatMap((k) => [k, k * 0.86, k * 0.6]), 3)); g.setIndex(t);
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
 }
