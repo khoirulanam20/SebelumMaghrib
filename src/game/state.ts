@@ -2,6 +2,7 @@ import { BAWAAN_AKU, type Aku } from './aku';
 import type { CatatanBantuan } from './bantuanAturan';
 import type { Berita } from './kabar';
 import type { Layangan } from './layangAturan';
+import type { CatatanUcap } from './pilihan';
 import type { Marah } from './watak';
 import type { Bekal } from './tas';
 import { sampinganKosong, type CatatanSampingan } from './sampingan';
@@ -54,6 +55,8 @@ export interface GameState {
   kenal: string[];
   /** Warga yang sedang marah ke Farel, menurut namanya (watak.ts). */
   marah: Record<string, Marah>;
+  /** Kalimat yang sudah terpakai, per situasi (pilihan.ts). */
+  ucap: CatatanUcap;
   /** Pekerjaan kecil dari warga (bantuanAturan.ts). */
   bantuan: CatatanBantuan;
   /** Side quest yang ditemukan sendiri (sampingan.ts). */
@@ -64,7 +67,7 @@ export interface GameState {
   /** Waktu makan yang sudah lewat hari ini: dua huruf depan tiap waktu makan. */ makan: string;
 }
 /** State kosong. Untuk permainan baru pakai `awalCerita` di misi.ts, yang sekalian memulai misi pertama. */
-export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 8, day: 1, money: 500, ikan: '', kepiting: 0, bekal: [], garam: false, mainan: false, kelereng: 0, jagung: 0, rekorBalok: 0, rekorAngkasa: 0, senter: false, permen: 0, umpan: 0, jaga: 0, chiki: 0, tazos: {}, tazosSial: 0, kertas: 0, gelasan: 0, lem: 0, bambu: '', bambuTebang: {}, layangan: [], layangTahu: false, perut: 1, tenaga: 1, senang: 0.5, lelah: false, minum: false, makan: '', goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, hariIni: [], izin: false, terlambat: 0, celaka: 0, buku: {}, kabar: [], ajar: {}, kenal: [], marah: {}, bantuan: { benih: 0, beres: {}, tunda: {}, kali: {}, kini: null }, sampingan: sampinganKosong() });
+export const newState = (): GameState => ({ aku: { ...BAWAAN_AKU.laki }, hour: 8, day: 1, money: 500, ikan: '', kepiting: 0, bekal: [], garam: false, mainan: false, kelereng: 0, jagung: 0, rekorBalok: 0, rekorAngkasa: 0, senter: false, permen: 0, umpan: 0, jaga: 0, chiki: 0, tazos: {}, tazosSial: 0, kertas: 0, gelasan: 0, lem: 0, bambu: '', bambuTebang: {}, layangan: [], layangTahu: false, perut: 1, tenaga: 1, senang: 0.5, lelah: false, minum: false, makan: '', goals: 0, misi: {}, tamat: {}, lacak: '', bab: '', timbangan: 0, timbanganPenentuan: 0, penentuan: '', pilih: {}, ucap: {}, hariIni: [], izin: false, terlambat: 0, celaka: 0, buku: {}, kabar: [], ajar: {}, kenal: [], marah: {}, bantuan: { benih: 0, beres: {}, tunda: {}, kali: {}, kini: null }, sampingan: sampinganKosong() });
 
 /** Menit di dalam game tiap satu detik bermain. */
 export const MENIT_PER_DETIK = 24 / 48;

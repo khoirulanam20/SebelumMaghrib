@@ -4,9 +4,11 @@ import type { Npc } from './game';
 import { lega } from './keseharian';
 import type { Giliran, Sapaan } from './sapaan';
 import type { GameState } from './state';
-import { orangDari, watakDari, type Watak } from './warga';
+import { SITUASI } from './kalimat';
+import { PANGGIL_FAREL, ber, suaraWarga } from './suaraOrang';
+import { watakDari, type Watak } from './warga';
 import { kataKabar } from './kabar';
-import { KATA_DENGAR, REAKSI, TERIMA_MAAF, bisaDuduk, catatMarah, ceritakan, isiPanggilan, jawabSapa, masihMarah, mintaMaaf, tegurKabar, type Condongnya, type Sebab, type Ucap } from './watak';
+import { KATA_DENGAR, REAKSI, TERIMA_MAAF, bisaDuduk, catatMarah, ceritakan, isiPanggilan, jawabSapa, masihMarah, mintaMaaf, tanggapanTokoh, tegurKabar, type Condongnya, type Sebab, type Ucap } from './watak';
 
 // Warga yang disapa, ditabrak, kena bola, atau diganggu: menanggapi menurut wataknya.
 export interface DuniaReaksi {
@@ -20,25 +22,26 @@ export class ReaksiWarga {
   private T = 0; private jeda = new Map<string, number>(); private sapaKe = new Map<string, { hari: number; kali: number; lalu: number[] }>();
   private jatuhnya: { n: Npc; kunci: string; arah: number; t: number; geser: boolean; diam: boolean }[] = []; private sesudah: { n: Npc; kunci: string; pergi: boolean; cerita: boolean } | null = null;
   constructor(private d: DuniaReaksi) {}
-  private giliran(n: Npc, kunci: string, u: Ucap[]): Giliran[] {
-    const umur = orangDari(kunci)?.umur ?? 40, p = n.sapa === 'anak' ? 'Bang' : n.sapa === 'ibu' ? 'Nak' : umur < 30 && umur > 14 ? 'Dek' : umur <= 14 ? 'Rel' : 'Le', siapa = n.sapa ? 'Warga' : kunci;
-    return u.map((q) => { const { teks, klip, mood } = isiPanggilan(q, p); return { siapa, teks, mood, klip: klip && n.duduk && !bisaDuduk(klip) ? 'angguk' : klip }; });
+  /** `polos` = kalimat yang rekamannya tidak dipilih menurut suara orangnya. */
+  private giliran(n: Npc, kunci: string, u: Ucap[], polos: string[] = []): Giliran[] {
+    const suara = suaraWarga(kunci, n.sapa), siapa = n.sapa ? 'Warga' : kunci;
+    return u.map((q) => { const { teks, klip, mood } = isiPanggilan(q, PANGGIL_FAREL[suara]); return { siapa, teks: teks && !polos.includes(teks) ? ber(suara, teks) : teks, mood, klip: klip && n.duduk && !bisaDuduk(klip) ? 'angguk' : klip }; });
   }
   private bicara(n: Npc, kunci: string, g: Giliran[]) { this.d.sapaan.mulai({ [n.sapa ? 'Warga' : kunci]: n }, g, false); }
 
   // ---------- disapa ----------
   /** Tulisan tombolnya kalau orang ini sedang marah. */
   label(n: Npc): string | null { const k = this.d.kunci(n); return k && masihMarah(this.d.s, k) ? 'Minta maaf' : null; }
-  /** `dasar` = jawaban lama yang sudah punya rekaman, `farel` = sapaan Farel. */
   /** Tanggapan sebelumnya dianggap selesai, supaya langkah mundurnya tidak terbawa. */
   private tuntas() { const n = this.sesudah?.n; if (n?.mundur) n.mundur = n.ke = n.laju = undefined; this.sesudah = null; }
+  /** `dasar` = jawaban lama yang sudah punya rekaman, `farel` = sapaan Farel. */
   sapa(n: Npc, kunci: string, dasar: string, c: Condongnya, farel: Giliran | null) {
-    this.tuntas(); const { s } = this.d, watak = watakDari(kunci) ?? 'tenang', pak = n.sapa === 'bapak' ? ', Pak' : n.sapa === 'ibu' ? ', Bu' : '';
-    if (masihMarah(s, kunci)) { mintaMaaf(s, kunci); return this.bicara(n, kunci, [{ siapa: 'Farel', teks: `Maaf${pak}. Aku nggak sengaja.`, klip: 'merendah', mood: 'sedih' }, ...this.giliran(n, kunci, [TERIMA_MAAF[watak]])]); }
+    this.tuntas(); const { s } = this.d, watak = watakDari(kunci) ?? 'tenang', maaf = SITUASI.maafWarga[n.sapa === 'bapak' ? 0 : n.sapa === 'ibu' ? 1 : 2];
+    if (masihMarah(s, kunci)) { mintaMaaf(s, kunci); return this.bicara(n, kunci, [{ siapa: 'Farel', teks: maaf, klip: 'merendah', mood: 'sedih' }, ...this.giliran(n, kunci, [TERIMA_MAAF[watak]])]); }
     let q = this.sapaKe.get(kunci); if (!q || q.hari !== s.day) this.sapaKe.set(kunci, (q = { hari: s.day, kali: 0, lalu: [] })); q.lalu = [...q.lalu.filter((t) => this.T - t < RENTANG), this.T]; const ke = q.kali++, sapaan = farel ? [farel] : [];
     if (q.lalu.length >= KALI) { q.lalu = []; if (watak === 'pemarah') catatMarah(s, kunci); this.bicara(n, kunci, this.giliran(n, kunci, REAKSI[watak].ganggu)); this.sesudah = { n, kunci, pergi: watak === 'pendiam' || watak === 'pemarah', cerita: false }; return; }
     const kata = kataKabar(s, kunci, n.sapa);
-    this.bicara(n, kunci, [...sapaan, ...this.giliran(n, kunci, tegurKabar(s, kunci) ? [{ teks: KATA_DENGAR, klip: 'telunjuk', mood: 'biasa' }] : kata ? [{ teks: kata, klip: n.sapa === 'ibu' ? 'bicaraC' : 'geleng', mood: n.sapa === 'ibu' ? 'senang' : 'biasa' }] : jawabSapa(watak, dasar, ke, c))]);
+    this.bicara(n, kunci, [...sapaan, ...this.giliran(n, kunci, tegurKabar(s, kunci) ? [{ teks: KATA_DENGAR, klip: 'telunjuk', mood: 'biasa' }] : kata ? [{ teks: kata, klip: n.sapa === 'ibu' ? 'bicaraC' : 'geleng', mood: n.sapa === 'ibu' ? 'senang' : 'biasa' }] : jawabSapa(watak, dasar, ke, c), [dasar, ...(kata ? [kata] : [])])]);
   }
 
   // ---------- kena sesuatu ----------
@@ -60,7 +63,7 @@ export class ReaksiWarga {
   private tanggapi(n: Npc, sebab: Sebab) { const kunci = this.siap(n); if (kunci && !n.c.sedangJatuh) this.ucapkan(n, kunci, sebab); }
   private ucapkan(n: Npc, kunci: string, sebab: Sebab) {
     this.tuntas(); const { s, farel: f } = this.d, watak = watakDari(kunci) as Watak, r = REAKSI[watak]; this.jeda.set(kunci, this.T + JEDA);
-    if (n.sapa) catatMarah(s, kunci); this.bicara(n, kunci, kunci === 'Mbah' ? [{ siapa: 'Mbah', teks: 'Eh, Le! Ngagetin Mbah aja.', klip: 'kaget', mood: 'kaget' }] : this.giliran(n, kunci, r[sebab]));
+    if (n.sapa) catatMarah(s, kunci); this.bicara(n, kunci, this.giliran(n, kunci, ...tanggapanTokoh(kunci, watak, sebab)));
     this.sesudah = { n, kunci, pergi: !!r.lalu && !!n.sapa, cerita: watak === 'cerewet' && !!n.sapa };
     if (r.lalu === 'mundur' && n.sapa && !n.duduk && !n.ke) { // selangkah menjauh dari Farel, kalau di belakangnya kosong
       const x = n.x - f.pos.x, z = n.z - f.pos.z, l = Math.hypot(x, z) || 1, ke: P2 = { x: n.x + (x / l) * 0.8, z: n.z + (z / l) * 0.8 }; if (lega(n, ke)) { this.d.berhenti(n); n.yaw = Math.atan2(-x, -z); n.ke = ke; n.mundur = true; n.laju = 1.1; }

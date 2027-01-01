@@ -5,6 +5,7 @@ import { ringkas } from '../game/misi';
 import * as L from '../world/layout';
 import type { Input } from '../core/input';
 import { sfx, suaraDialog } from '../core/audio';
+import { tampil } from '../core/ucapan';
 import { ikuti, layar, tulisanInteraksi, tulisanTombol } from '../core/setelan';
 import { bangunanTerbuka, hurufUtara, panah, tanda, tandaSepeda } from './peta';
 
@@ -100,7 +101,7 @@ export class Hud {
   }
   kataLakon(siapa: string | null, teks = '') {
     const k = $('kata-lakon'); k.classList.toggle('on', !!teks); suaraDialog.henti(); if (!teks) return;
-    k.children[0].textContent = siapa; k.children[1].textContent = this.isi(teks); suaraDialog.ucap(teks);
+    k.children[0].textContent = siapa; k.children[1].textContent = this.isi(tampil(teks)); suaraDialog.ucap(teks);
   }
   private opsiLakon: Choice[] | null = null;
   /** Pilihan di bar hitam, dijawab dengan tombol 1, 2, 3. */
@@ -122,7 +123,7 @@ export class Hud {
     d.hidden = !l; if (!l) return;
     this.gumam(null); if (!suaraDialog.ucap(l[1])) sfx.blip(); d.replaceChildren(); d.classList.toggle('narasi', !l[0]);
     const who = document.createElement('div'); who.className = 'who'; who.textContent = l[0]; who.hidden = !l[0];
-    const p = document.createElement('div'); p.textContent = this.isi(l[1]); d.append(who, p);
+    const p = document.createElement('div'); p.textContent = this.isi(tampil(l[1])); d.append(who, p);
     if (this.choices) this.choices.forEach((c, i) => {
       const b = document.createElement('button'); b.innerHTML = `<kbd>${i + 1}</kbd>`; b.append(c.text); b.onclick = (e) => { e.stopPropagation(); this.pick(i); }; d.append(b);
     });
@@ -140,7 +141,7 @@ export class Hud {
   /** Ucapan yang lewat begitu saja: tampil di bawah layar tanpa menghentikan permainan. */
   gumam(siapa: string | null, teks = '', detik = 3.5, /** Suaranya dibunyikan sendiri, misalnya lewat toa. */ bisu = false) {
     const g = $('gumam'); if (siapa === null) { g.classList.remove('on'); this.gumamT = 0; $('hud').style.removeProperty('--tinggi-gumam'); return; }
-    g.children[0].textContent = siapa; g.children[1].textContent = this.isi(teks); g.classList.add('on'); this.gumamT = detik; $('hud').style.setProperty('--tinggi-gumam', `${g.offsetHeight + 10}px`); if (!bisu) suaraDialog.ucap(teks); // petunjuk dan tanda honor naik ke atasnya
+    g.children[0].textContent = siapa; g.children[1].textContent = this.isi(tampil(teks)); g.classList.add('on'); this.gumamT = detik; $('hud').style.setProperty('--tinggi-gumam', `${g.offsetHeight + 10}px`); if (!bisu) suaraDialog.ucap(teks); // petunjuk dan tanda honor naik ke atasnya
   }
   private gumamT = 0;
   /** Batang kemajuan kegiatan, 0..1. null = sembunyikan. */

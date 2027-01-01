@@ -2,6 +2,7 @@ import { HOUSES, PLACES, PUSAT, RUMAH_PASAR, TEMPAT, diTapak, type P2 } from '..
 import { giliran } from './kabar';
 import type { GameState } from './state';
 import { LETAK } from './tokoh';
+import { ber, suaraDari, type SuaraWarga } from './suaraOrang';
 import { orangDari, rumahDari, watakDari } from './warga';
 
 // Pekerjaan kecil dari warga: kapan muncul, siapa yang minta, dan upahnya. Tanpa Three.js. Bagian dunianya di bantuan.ts.
@@ -144,7 +145,14 @@ export const KATA: Record<Kerja, Kata> = {
 };
 /** Panggilan dari jauh, sekali tiap Farel mendekat. */
 export const PANGGIL = 'Nak, sini sebentar!', PANGGIL_KENAL = 'Eh, Farel! Mampir sini!', SALAH_RUMAH = 'Kiriman? Bukan ke sini, Nak. Coba rumah yang lain.';
-export const kataMinta = (s: GameState, t: Tawaran) => KATA[t.kerja][s.bantuan.kali[pemberi(t, s.day)] ? 'lagi' : 'awal'];
+export const kataMinta = (s: GameState, t: Tawaran) => kataBantuan(t, pemberi(t, s.day), s.bantuan.kali[pemberi(t, s.day)] ? 'lagi' : 'awal');
+/** Kalimatnya dengan suara `nama`. */
+export const kataBantuan = (t: Tawaran, nama: string, q: keyof Kata) => ber(suaraDari(nama), KATA[t.kerja][q] ?? KATA[t.kerja].beres);
+/** Panggilan dari jauh oleh `nama`. */
+export const kataPanggil = (nama: string, kenal: boolean) => (nama === 'Mbah' ? 'Le, sini sebentar!' : ber(suaraDari(nama), nama === 'Yanto' ? 'Rel! Sini, Rel!' : kenal ? PANGGIL_KENAL : PANGGIL));
+export const MATA_ANGIN = ['utara', 'selatan', 'timur', 'barat'] as const;
+/** Penunjuk jalan hanya mengucapkan arahnya; nama dan letak rumahnya tertulis. */
+export const kataArah = (suara: SuaraWarga, mata: (typeof MATA_ANGIN)[number], dekat: boolean, rincian = '') => `${ber(suara, dekat ? `Sudah dekat, kok, ke ${mata}.` : `Dari sini ke ${mata}.`)}${rincian && `‖ (${rincian})`}`;
 /** Orang ramah kadang memberi makanan, dan yang sudah sering dibantu selalu. */
 export const adaKue = (t: Tawaran, kali: number) => kali >= 2 || (watakDari(pemberi(t)) === 'ramah' && t.acak < 0.6);
 

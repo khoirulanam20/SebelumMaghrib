@@ -17,6 +17,8 @@ import { KAMPUNG, PedagangPulang, type DuniaPedagang, type Kampung } from './ped
 import type { Npc } from './game';
 import type { Giliran, Lawan } from './sapaan';
 import { bisaDisimpan, muat } from './tas';
+import { OBROLAN } from './kalimat';
+import { pilihObrolan } from './pilihan';
 import { telan } from './tenaga';
 import { PRICE, rupiah, type GameState } from './state';
 
@@ -138,8 +140,9 @@ export class Penjaja {
     if (this.makanan) return hud.toast('Habiskan dulu yang di tangan');
     p.yaw = Math.atan2(g.x - p.pos.x, g.z - p.pos.z); // seluruh jual belinya lewat obrolan; menjauh sebelum membayar berarti batal
     const cukup = s.money >= harga;
-    this.d.obrol(j.penjual, this.orang[n], [{ siapa: j.penjual, teks: j.tawar, mood: 'senang' }, { siapa: 'Farel', teks: j.jawab, mood: 'senang' },
-      cukup ? { siapa: j.penjual, teks: j.makasih, mood: 'senang', saat: () => { s.money -= harga; sfx.coin(); this.makan(n); } } : { siapa: j.penjual, teks: j.kurang, saat: () => sfx.fail() }]);
+    const [[, tawar], [, jawab], [, makasih]] = pilihObrolan(s, `jajan:${n}`, [[[j.penjual, j.tawar], ['Farel', j.jawab], [j.penjual, j.makasih]], ...OBROLAN[`jajan:${n}`]]);
+    this.d.obrol(j.penjual, this.orang[n], [{ siapa: j.penjual, teks: tawar, mood: 'senang' }, { siapa: 'Farel', teks: jawab, mood: 'senang' },
+      cukup ? { siapa: j.penjual, teks: makasih, mood: 'senang', saat: () => { s.money -= harga; sfx.coin(); this.makan(n); } } : { siapa: j.penjual, teks: j.kurang, saat: () => sfx.fail() }]);
   }
   /** Farel memegang dan memakannya. Efeknya mulai terasa sejak gigitan pertama. `sisa` = bagian yang belum dimakan kalau diambil dari tas. */
   makan(n: NamaJajan, sisa = 1) {

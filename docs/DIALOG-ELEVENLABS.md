@@ -87,7 +87,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 
 [long pause]
 
-Bu, ini uangnya kelebihan lima ratus.
+[nervous, honest] Bu, ini uangnya kelebihan lima ratus.
 
 [long pause]
 
@@ -103,7 +103,7 @@ Bu, ini uangnya kelebihan lima ratus.
 
 [long pause]
 
-Nggak apa-apa, Riz. Aku juga pasti takut.
+[gentle, reassuring] Nggak apa-apa, Riz. Aku juga pasti takut.
 
 [long pause]
 
@@ -147,7 +147,7 @@ Nggak apa-apa, Riz. Aku juga pasti takut.
 
 [long pause]
 
-Maaf, Pak. Uangnya aku kembalikan. Kita ngobrol berdua aja, ya.
+[polite, a little nervous, firm] Maaf, Pak. Uangnya aku kembalikan. Kita ngobrol berdua aja, ya.
 
 [long pause]
 
@@ -207,7 +207,7 @@ Maaf, Pak. Uangnya aku kembalikan. Kita ngobrol berdua aja, ya.
 
 [long pause]
 
-Ini kelerengmu, Riz. Masih lengkap.
+[warm, happy to help] Ini kelerengmu, Riz. Masih lengkap.
 
 [long pause]
 
@@ -235,11 +235,11 @@ Ini kelerengmu, Riz. Masih lengkap.
 
 [long pause]
 
-Perang lumpur aja! Di sawah kosong.
+[excited, daring] Perang lumpur aja! Di sawah kosong.
 
 [long pause]
 
-Main bola aja. Tiga gol, selesai.
+[confident, challenging] Main bola aja. Tiga gol, selesai.
 
 [long pause]
 
@@ -291,11 +291,11 @@ Main bola aja. Tiga gol, selesai.
 
 [long pause]
 
-Pagi, Bu!
+[cheerful greeting] Pagi, Bu!
 
 [long pause]
 
-Permisi, Pak!
+[polite greeting, passing by] Permisi, Pak!
 
 [long pause]
 
@@ -303,7 +303,7 @@ Permisi, Pak!
 
 [long pause]
 
-Mbah, aku main dulu, ya! Pulangnya agak malam.
+[hopeful, asking permission] Mbah, aku main dulu, ya! Pulangnya agak malam.
 
 [long pause]
 
@@ -377,11 +377,11 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 
 [long pause]
 
-Bangun, Le. Ayamnya udah sarapan duluan, lho. Eh, belum. Kan kamu yang ngasih.
+[cheerful, teasing, waking someone up] Bangun, Le. Ayamnya udah sarapan duluan, lho. Eh, belum. Kan kamu yang ngasih.
 
 [long pause]
 
-Nyapunya dari pojok ke tengah. Biar nggak kerja dua kali.
+[practical, kind, teaching] Nyapunya dari pojok ke tengah. Biar nggak kerja dua kali.
 
 [long pause]
 
@@ -389,7 +389,7 @@ Nyapunya dari pojok ke tengah. Biar nggak kerja dua kali.
 
 [long pause]
 
-Jaga warung sebentar, ya. Mbah ke belakang dulu.
+[casual, trusting] Jaga warung sebentar, ya. Mbah ke belakang dulu.
 
 [long pause]
 
@@ -409,7 +409,7 @@ Jaga warung sebentar, ya. Mbah ke belakang dulu.
 
 [long pause]
 
-Kamu bantu Mbah nagih, ya. Tiga orang aja.
+[gentle, asking for help] Kamu bantu Mbah nagih, ya. Tiga orang aja.
 
 [long pause]
 
@@ -437,7 +437,7 @@ Kamu bantu Mbah nagih, ya. Tiga orang aja.
 
 [long pause]
 
-Rangga itu anaknya baik, to?
+[quiet, knowing] Rangga itu anaknya baik, to?
 
 [long pause]
 
@@ -445,7 +445,7 @@ Rangga itu anaknya baik, to?
 
 [long pause]
 
-Le, tolong antar rantang ini. Mbah kasih izin, tapi langsung pulang, ya.
+[warm, slightly worried] Le, tolong antar rantang ini. Mbah kasih izin, tapi langsung pulang, ya.
 
 [long pause]
 
@@ -509,15 +509,15 @@ Le, tolong antar rantang ini. Mbah kasih izin, tapi langsung pulang, ya.
 
 [long pause]
 
-Makanannya udah dingin. Mbah angetin dulu.
+[tired, quietly disappointed] Makanannya udah dingin. Mbah angetin dulu.
 
 [long pause]
 
-Izin boleh. Tapi jangan lewat jam sembilan, ya.
+[fond, a little stern] Izin boleh. Tapi jangan lewat jam sembilan, ya.
 
 [long pause]
 
-Mau jajan apa, Le?
+[warm, welcoming] Mau jajan apa, Le?
 ```
 
 ## Rangga: `rangga.mp3`
@@ -1499,7 +1499,7 @@ Beli gula setengah kilo, Dek. Ini uangnya.
 
 [quietly] Suaramu kedengaran sampai sini, Le.
 
-Hari ini Pak RT, Le. Sepuluh ribu. Pelan-pelan aja ngomongnya.
+[soft, careful advice] Hari ini Pak RT, Le. Sepuluh ribu. Pelan-pelan aja ngomongnya.
 
 [warm] Ngomongnya berdua aja, ya? Pinter.
 
@@ -1535,7 +1535,7 @@ Hari ini Pak RT, Le. Sepuluh ribu. Pelan-pelan aja ngomongnya.
 
 [shouting] Mas Yanto! Tunggu!
 
-Ini, Mbah. Empat ribu.
+[tired but proud] Ini, Mbah. Empat ribu.
 
 [firm] Nggak boleh. Kata Mbah jangan bikin orang malu.
 
@@ -1657,7 +1657,7 @@ Dicari Mbahmu, tuh, di warung.
 **Teks:**
 
 ```text
-Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah.
+[polite, nervous, sincere] Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah.
 
 [firm] Nggak boleh. Kemarin aja Mas Yanto jadi malu.
 
@@ -2062,4 +2062,2410 @@ Direkam satu per satu, kodenya di DIALOG-DAFTAR.md.
 [calling out loudly, sing-song street vendor] Sayuuur, sayur! Bayam, kangkung, tempe, Bu!
 
 [calling out loudly, sing-song street vendor] Yur, sayuuur! Masih seger, Bu, baru dipetik!
+```
+
+## Mbah: tambahan kalimat bergantian
+
+```text
+[cheerful, busy, a little out of breath] Duduk, duduk. Mumpung nasinya masih ngebul.
+
+[long pause]
+
+[warm, slightly suspicious] Nah, udah bangun. Cuci tangan dulu, belum?
+
+[long pause]
+
+[deadpan joking, holding back a laugh] Hari ini nasinya agak keras. Anggap aja olahraga.
+
+[long pause]
+
+Semalam kamu ngigau, lho. Teriak gol.
+
+[long pause]
+
+Ya nggak tahu. Mbah lanjut tidur.
+
+[long pause]
+
+Ayamnya lagi baik hati. Jangan ditanya, nanti dia sadar.
+
+[long pause]
+
+[proud, teasing] Sebelum ayamnya. Biar dia yang malu.
+
+[long pause]
+
+[amused, gently scolding] Pelan-pelan makannya. Piringnya nggak ke mana-mana.
+
+[long pause]
+
+[dry humor, chuckles softly] Itu namanya udara kampung. Gratis, tapi berasnya yang bayar.
+
+[long pause]
+
+[mock disbelief] Roti? Itu bukan sarapan. Itu salam perkenalan.
+
+[long pause]
+
+[nostalgic, holding back a laugh] Bapakmu dulu kalau sarapan, timunnya disembunyiin di bawah piring.
+
+[long pause]
+
+[matter-of-fact, teasing] Ya tahu. Wong yang nyuci piring Mbah.
+
+[long pause]
+
+[relieved, warm] Ayo sini, makan. Mbah udah nungguin dari tadi.
+
+[long pause]
+
+[mock shock, teasing] Tangannya dicuci dulu. Itu lumpur apa kulit?
+
+[long pause]
+
+[modest, then proud] Malam ini lauknya seadanya. Tapi sambalnya, hmm, juara.
+
+[long pause]
+
+Itu lutut... kenapa?
+
+[long pause]
+
+Hmm. Bapakmu dulu jawabnya juga gitu. Terus nggak bisa jalan dua hari.
+
+[long pause]
+
+[calm, amused] Bintangnya dari dulu segitu. Di kota aja lampunya yang berisik.
+
+[long pause]
+
+[soft, caring, curious] Betah di sini?
+
+[long pause]
+
+[deadpan, amused] Darah baru. Mereka lagi syukuran.
+
+[long pause]
+
+[nostalgic, warm] Sama kayak kamu. Bedanya, bola Mbah dari jerami, dan pulangnya disambut sapu.
+
+[long pause]
+
+[laughs softly] Ya... itu juga.
+
+[long pause]
+
+[generous, joking] Ambil lagi. Malu sama siapa? Di sini cuma ada Mbah sama cicak.
+
+[long pause]
+
+[storytelling, holding back a laugh] Bapakmu dulu pernah pulang bawa kodok. Ditaruh di panci Mbah.
+
+[long pause]
+
+[dry, comic timing] Kodoknya baik-baik aja. Bapakmu yang nggak.
+
+[long pause]
+
+[impressed, teasing] Wah, bawa ikan? Dapat sendiri, apa dikasih Rizky?
+
+[long pause]
+
+[worried, soft] Masih perih lukanya?
+
+[long pause]
+
+[teasing, curious] Kata orang lewat, kamu main bola sampai teriak-teriak.
+
+[long pause]
+
+[teasing, bright] Pagi-pagi udah rapi. Mau main apa mau kondangan?
+
+[long pause]
+
+[casual, gently nagging] Mau ke mana lagi? Sandalnya dipakai yang bener, jangan diseret.
+
+[long pause]
+
+[caring, half joking] Main ya main. Tapi kalau haus, pulang. Jangan minum air kali.
+
+[long pause]
+
+[deadpan, distracted] Kalau ketemu ayam Mbah di jalan, bilangin suruh pulang.
+
+[long pause]
+
+[gentle, easygoing] Main boleh, Le. Asal magrib udah di rumah.
+
+[long pause]
+
+[gentle reminder, amused] Sebentar lagi magrib. Mainnya dihemat, ya.
+
+[long pause]
+
+[caring, slightly worried] Mainnya jangan jauh-jauh, ya. Hati-hati kalau gelap.
+
+[long pause]
+
+[relieved, tired] Nah, udah di rumah. Makan dulu, terus tidur.
+
+[long pause]
+
+[sleepy, hushed, surprised] Kok belum tidur, Le?
+
+[long pause]
+
+[drowsy, suspicious, whispering] Hayo, siapa itu jalan malam-malam? Tidur.
+
+[long pause]
+
+[half asleep, mumbling] Hmm... Itu kamu apa tikus?
+
+[long pause]
+
+[delighted, teasing] Nah, pembeli paling rajin datang lagi.
+
+[long pause]
+
+[playful warning] Pilih yang bener. Yang manis-manis jangan semua, ya.
+
+[long pause]
+
+[concentrating, mumbling] Sebentar, Mbah hitung dulu.
+
+[long pause]
+
+[clear, friendly] Jadi semuanya segini, ya.
+
+[long pause]
+
+[impressed, playful] Pas banget. Udah cocok jadi juragan.
+
+[long pause]
+
+[affectionate, cheeky] Uangnya pas, anaknya juga pas. Makasih, ya.
+
+[long pause]
+
+[amused, warm] Cucu sendiri kok bayar. Ya sudah, Mbah terima.
+
+[long pause]
+
+[whispering, encouraging] Itu ada pembeli. Layani yang ramah, ya.
+
+[long pause]
+
+[patient, not angry] Uangnya selisih, Le. Lain kali dihitung pelan-pelan.
+
+[long pause]
+
+[playful suspicion] Tadi yang jaga warung siapa? Kok permennya masih utuh.
+
+[long pause]
+
+[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu?
+
+[long pause]
+
+[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya?
+
+[long pause]
+
+[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya.
+
+[long pause]
+
+[calling out, warm] Le, sini sebentar!
+```
+
+## Farel: tambahan kalimat bergantian
+
+```text
+Hah? Masa? Masuk, nggak?
+
+[long pause]
+
+Lho, kok telurnya dua, Mbah?
+
+[long pause]
+
+[curious, sleepy] Mbah bangun jam berapa, sih? Kok masakannya udah jadi semua?
+
+[long pause]
+
+[mouth full, mumbling] Lapar, Mbah. Di sini gampang banget lapar.
+
+[long pause]
+
+[casual, chatty] Di rumah biasanya aku cuma sarapan roti. Itu juga sambil lari.
+
+[long pause]
+
+[giggles, guilty] Hehe... Mbah kok bisa tahu?
+
+[long pause]
+
+[muttering to himself, surprised] Di rumah aku nggak suka sayur. Di sini kok habis, ya?
+
+[long pause]
+
+[whispering, mischievous] Mbah lagi jaga warung. Berarti sambalnya aman kuambil sedikit.
+
+[long pause]
+
+[thoughtful, then pleased, chewing] Hmm, tempe lagi. Tapi tempenya Mbah beda, sih. Garing.
+
+[long pause]
+
+Nggak... nggak kenapa-kenapa.
+
+[long pause]
+
+[awed, quiet] Mbah, kok di sini malamnya gelap banget? Bintangnya jadi banyak.
+
+[long pause]
+
+[giggling] Lampu kok berisik, sih, Mbah.
+
+[long pause]
+
+[honest, then complaining playfully] Betah. Cuma nyamuknya itu, lho, Mbah. Kenal aku semua.
+
+[long pause]
+
+[curious] Mbah dulu waktu kecil mainnya apa?
+
+[long pause]
+
+[innocent, unsure] Sapunya buat nyapu, kan, Mbah?
+
+[long pause]
+
+[whispering, amused] Cicaknya dari tadi ngelihatin tempeku, Mbah.
+
+[long pause]
+
+[gasps, excited] Terus kodoknya gimana?
+
+[long pause]
+
+[proud, then sheepish] Dapat sendiri! Ya... Rizky yang megangin embernya.
+
+[long pause]
+
+[brave, joking] Udah nggak. Cuma perih kalau diingat.
+
+[long pause]
+
+[excited, proud] Seru banget, Mbah! Sandalku aja sampai ikut nendang.
+
+[long pause]
+
+Jauh juga, ya. Balik, deh. Nanti Mbah nyariin.
+
+[long pause]
+
+[unsure, looking around] Habis ini udah bukan kampung lagi. Balik aja, deh.
+
+[long pause]
+
+[nervous, talking to himself] Kalau kesasar di sini, siapa yang mau nyari? Balik, ah.
+
+[long pause]
+
+Aduh, maaf, maaf! Remnya telat!
+
+[long pause]
+
+[panicked, apologetic] Maaf, ya! Aku nggak sengaja.
+
+[long pause]
+
+[worried, rushed] Ya ampun, maaf! Sakit, nggak?
+
+[long pause]
+
+[embarrassed] Maaf banget! Aku tadi meleng.
+
+[long pause]
+
+[sincere, small voice] Maaf, Pak. Aku nggak sengaja.
+
+[long pause]
+
+[sincere, small voice] Maaf, Bu. Aku nggak sengaja.
+
+[long pause]
+
+[sincere, quiet] Maaf. Aku nggak sengaja.
+
+[long pause]
+
+[alarmed] Aduh, ketindihan!
+
+[long pause]
+
+[eager] Campur, Mang! Yang isi sama yang kosong.
+
+[long pause]
+
+[wary, remembering] Satu, Mang. Sambalnya dikit aja, aku kapok.
+
+[long pause]
+
+[happy, cheeky] Mau, Pak De! Mi-nya banyakin, sayurnya umpetin.
+
+[long pause]
+
+[obedient, excited] Iya, Pak De. Satu mangkuk, ya. Yang bulat semua!
+
+[long pause]
+
+[amazed] Wah, kok bisa nempel gitu, Teh? Mau satu!
+
+[long pause]
+
+[urgent, funny] Jangan sampai gosong, Teh! Buat aku aja!
+
+[long pause]
+
+[cheeky] Aku beli yang ada gulanya aja, Pak. Sabarnya nanti.
+
+[long pause]
+
+[grinning] Hehe. Yang paling besar, ya, Pak!
+
+[long pause]
+
+[pleading, excited] Sisain satu buat aku, Kang!
+
+[long pause]
+
+[surprised, breathless] Kok tahu, Kang? Es lilinnya satu!
+
+[long pause]
+
+[hungry, delighted] Wah, perutku langsung bunyi, Mang. Satu porsi!
+
+[long pause]
+
+[puzzled, amused] Emang ada ikan bohongan, Mang? Satu, deh!
+
+[long pause]
+
+[eager] Aku juga udah nungguin, Mas! Satu!
+
+[long pause]
+
+[cautious, funny] Dua aja, Mas. Nanti jatuh, nangisnya di aku.
+
+[long pause]
+
+[mock offended] Ih, Mbah! Aku jujur, tahu.
+```
+
+## Dafa: tambahan kalimat bergantian
+
+```text
+[nosy, playful] Di kota ada lapangan begini, nggak?
+
+[long pause]
+
+[impressed, teasing] Kamu larinya cepat juga. Buat anak kota.
+
+[long pause]
+
+[suspiciously innocent] Kalau dengar bunyi dar, itu bukan aku. Serius.
+
+[long pause]
+
+[loud, mocking, playful] Hati-hati, ada anak baik lewat! Minggir, minggir!
+
+[long pause]
+
+[teasing] Tanya Mbahmu dulu, boleh main sama aku, nggak?
+
+[long pause]
+
+[softening, grudging] Bercanda, Rel. Kamu seru juga, kok. Dikit.
+
+[long pause]
+
+[whispering, excited] Ssst. Aku nemu kaleng gede. Bayangin bunyinya.
+
+[long pause]
+
+[lazy, cheeky] Rangga nyuruh aku jaga markas. Aku jaga dari sini aja.
+
+[long pause]
+
+[too loud, half deaf, comic] Kuping kananku masih bunyi ngiiing dari kemarin.
+
+[long pause]
+
+[dramatic, comic] Aduh, tulangku! Eh, masih lengkap.
+
+[long pause]
+
+[excited, then pained] Gol! Eh, kok sakit?
+
+[long pause]
+
+[dramatic, comic] Wah, ditabrak juara dunia!
+
+[long pause]
+
+[laughing] Santai! Besok gantian aku yang nabrak.
+
+[long pause]
+
+[shouting, joking] Woi! Tanda tangan dulu!
+
+[long pause]
+
+[sudden pain] Aduh!
+```
+
+## Nabila: tambahan kalimat bergantian
+
+```text
+[dry, observant] Kamu nggak pakai sandal yang bener, ya? Pantas copot terus.
+
+[long pause]
+
+[focused, annoyed] Aku lagi hitung kelereng. Kalau salah hitung, salahmu.
+
+[long pause]
+
+[skeptical, a little impressed] Katanya kamu kenal semua orang sekarang. Cepat juga.
+
+[long pause]
+
+[matter-of-fact] Ibuku udah manggil dua kali. Yang ketiga biasanya pakai nama lengkap.
+
+[long pause]
+
+[bossy, calm] Langitnya udah oranye. Itu tandanya pulang, bukan tandanya main lagi.
+
+[long pause]
+
+[softer than usual] Besok lagi. Kelerengnya nggak ke mana-mana.
+
+[long pause]
+
+[cold, annoyed] Jalannya lebar, Rel. Kenapa harus ke aku?
+
+[long pause]
+
+[threatening calmly] Satu kali lagi, bolanya aku sita.
+
+[long pause]
+
+[sarcastic] Itu yang di setang namanya rem.
+
+[long pause]
+
+[stern, then softer] Ya sudah. Aku catat, ya. Baru sekali.
+
+[long pause]
+
+[icy] Hebat. Nabrak, terus kabur.
+
+[long pause]
+
+[sudden pain] Aduh!
+```
+
+## Rangga: tambahan kalimat bergantian
+
+```text
+[smirking] Latihan sana sama tembok. Tembok nggak bakal ngetawain.
+
+[long pause]
+
+[bossy, casual] Kalau bolanya masuk kali, kamu yang ambil, ya.
+
+[long pause]
+
+[confident, low voice] Jam segini lapangan punya kita.
+
+[long pause]
+
+[whispering, conspiratorial] Kalau ada senter Pak RT, tiarap. Ngerti?
+
+[long pause]
+
+[relaxed, amused] Kamu belum dicari Mbahmu? Hebat.
+
+[long pause]
+
+[teasing, friendly] Anak markas kok jalan sendirian. Kurang keren.
+
+[long pause]
+
+[casual, proud] Kalau ada yang ganggu kamu, bilang aku.
+
+[long pause]
+
+[annoyed, startled] Woi! Mata dipakai, Rel!
+
+[long pause]
+
+[irritated, loud] Heh! Nendang ke gawang, bukan ke aku!
+
+[long pause]
+
+[in pain, sarcastic] Aduh, Rel! Ini kaki, bukan polisi tidur!
+
+[long pause]
+
+[grudging] Ya udah. Tapi kamu utang satu gol sama aku.
+
+[long pause]
+
+[shouting] Woi! Jangan kabur!
+
+[long pause]
+
+[sudden pain] Aduh!
+```
+
+## Mas Yanto: tambahan kalimat bergantian
+
+```text
+[friendly salesman, joking] Naik ojek, Rel? Buat kamu, bannya kupompa dulu.
+
+[long pause]
+
+[self-assured, comic] Jalannya becek, motornya ngambek, yang ganteng tetap aku.
+
+[long pause]
+
+[whispering, sly] Eh, Rel. Kalau Mbahmu tanya, aku lagi narik, ya.
+
+[long pause]
+
+[surprised, laughing] Waduh, Rel! Ojek aja kalah kencang!
+
+[long pause]
+
+[confused] Lho, bola dari mana ini?
+
+[long pause]
+
+[panicked] Woi, Rel! Rem, rem!
+
+[long pause]
+
+[easygoing] Aman, Rel. Untung bukan motorku yang kena.
+
+[long pause]
+
+[shouting, baffled] Hei! Kok malah ngebut?
+
+[long pause]
+
+[sudden pain] Aduh!
+
+[long pause]
+
+[asking for help, hopeful] Aduh, motorku habis lewat jalan becek. Bantu cuci, yuk? Ada upahnya!
+
+[long pause]
+
+[friendly, asking a favor again] Becek lagi, Rel! Cucianmu yang kemarin paling bersih. Mau lagi?
+
+[long pause]
+
+[grateful, warm] Sip! Siram dulu, terus sabun yang kotor, baru bilas.
+
+[long pause]
+
+[delighted, grateful] Kinclong! Sampai bisa buat ngaca. Mau uang, atau diantar gratis?
+
+[long pause]
+
+[calling out from a distance, friendly] Rel! Sini, Rel!
+```
+
+## Pak RT: tambahan kalimat bergantian
+
+```text
+[fatherly, pleased] Pagi-pagi sudah keluar. Bagus, bagus. Hati-hati di jalan.
+
+[long pause]
+
+[official, friendly] Kalau lihat lampu jalan mati, lapor ke Bapak, ya.
+
+[long pause]
+
+[stern but kind] Jangan lupa, jam sepuluh malam itu wajib di rumah.
+
+[long pause]
+
+[stern, fatherly] Farel, pelan-pelan. Ini jalan umum.
+
+[long pause]
+
+[startled, controlled] Bolanya dijaga, ya. Hampir kena kopi Bapak.
+
+[long pause]
+
+[shocked, scolding] Astaga, Farel! Sepedanya direm, dong!
+
+[long pause]
+
+[dignified, forgiving] Ya, Bapak maafkan. Lain kali belnya dibunyikan.
+
+[long pause]
+
+[calling firmly] Farel! Kembali dulu ke sini!
+
+[long pause]
+
+[sudden pain] Aduh!
+
+[long pause]
+
+[relaxed, familiar] Biasa, Le. Buat di pos.
+
+[long pause]
+
+[relaxed customer] Tolong ambilkan ini, Le.
+
+[long pause]
+
+[repeating patiently] Sudah, itu saja.
+
+[long pause]
+
+[surprised, polite] Lho, ini ada yang rusak. Tolong ganti, ya.
+
+[long pause]
+
+[puzzled, polite] Saya nggak pesan yang ini.
+
+[long pause]
+
+[checking the bag] Ini masih kurang.
+
+[long pause]
+
+[checking the bag, amused] Ini kebanyakan.
+
+[long pause]
+
+[friendly, handing over money] Ini, uangnya pas, ya.
+
+[long pause]
+
+[friendly, handing over money] Ini uangnya.
+
+[long pause]
+
+[embarrassed, asking a favor] Uangnya ketinggalan. Boleh utang dulu? Besok dibayar.
+
+[long pause]
+
+[relieved] Iya, catat saja. Makasih, ya.
+
+[long pause]
+
+[delighted, sly] Wah, enak ini. Makasih, ya.
+
+[long pause]
+
+[understanding] Ya sudah. Nanti balik lagi.
+
+[long pause]
+
+[impressed, grateful] Eh, iya. Makasih, ya. Jujur kamu.
+
+[long pause]
+
+[grateful] Makasih, ya.
+
+[long pause]
+
+[doubtful, patient] Kok kurang kembaliannya? Coba hitung lagi.
+
+[long pause]
+
+[impatient] Kelamaan. Besok saja, ya.
+
+[long pause]
+
+[understanding] Ya sudah, besok saja.
+```
+
+## Mang Ujang: tambahan kalimat bergantian
+
+```text
+[cheerful street vendor] Eh, langganan datang! Ciloknya masih empuk, Dek.
+
+[long pause]
+
+[friendly, joking] Siap! Sausnya jangan sampai kena baju, nanti Mbahmu marah ke Mang.
+
+[long pause]
+
+[cheerful, persuasive] Tinggal yang bagus-bagus, nih. Mau sebungkus?
+
+[long pause]
+
+[laughing] Hahaha! Nih, yang ini dijamin nggak bikin nangis.
+
+[long pause]
+
+[alarmed] Eh, eh! Awas gerobaknya, Dek!
+
+[long pause]
+
+[relieved, joking] Iya, Dek. Ciloknya selamat, kok.
+
+[long pause]
+
+[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu?
+
+[long pause]
+
+[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya?
+
+[long pause]
+
+[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya.
+
+[long pause]
+
+[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya.
+
+[long pause]
+
+[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya.
+
+[long pause]
+
+[calling out from a distance, friendly] Nak, sini sebentar!
+
+[long pause]
+
+[calling out from a distance, cheerful] Eh, Farel! Mampir sini!
+```
+
+## Pak De: tambahan kalimat bergantian
+
+```text
+[warm, inviting] Mangkuknya baru dicuci, baksonya baru matang. Mau, Le?
+
+[long pause]
+
+[amused] Sayurnya di bawah. Nanti juga ketemu sendiri.
+
+[long pause]
+
+[calm, fatherly] Duduk dulu, Le. Bakso itu nggak boleh dimakan sambil lari.
+
+[long pause]
+
+[chuckles] Bakso ya bulat semua, Le. Nih, awas panas.
+
+[long pause]
+
+[alarmed, caring] Hati-hati, Le, kuahnya panas!
+
+[long pause]
+
+[calm] Nggak apa-apa, Le. Pelan-pelan, ya.
+
+[long pause]
+
+[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu?
+
+[long pause]
+
+[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya?
+
+[long pause]
+
+[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya.
+
+[long pause]
+
+[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya.
+
+[long pause]
+
+[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya.
+
+[long pause]
+
+[calling out from a distance, friendly] Nak, sini sebentar!
+
+[long pause]
+
+[calling out from a distance, cheerful] Eh, Farel! Mampir sini!
+```
+
+## Teh Euis: tambahan kalimat bergantian
+
+```text
+[proud, playful] Sini, Dek, lihat! Gulungannya panjang, kan?
+
+[long pause]
+
+[teasing, sweet] Rahasia Teteh, dong! Nih, buat kamu.
+
+[long pause]
+
+[busy, excited] Telurnya baru mekar, Dek. Telat sedikit, gosong!
+
+[long pause]
+
+[cheerful] Aman! Nih, tiup dulu, minyaknya masih panas.
+
+[long pause]
+
+[startled] Aduh, Dek! Minyaknya panas, lho!
+
+[long pause]
+
+[sweet, forgiving] Iya, Teteh maafin. Jangan diulang, ya.
+
+[long pause]
+
+[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu?
+
+[long pause]
+
+[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya?
+
+[long pause]
+
+[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya.
+
+[long pause]
+
+[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya.
+
+[long pause]
+
+[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya.
+
+[long pause]
+
+[calling out from a distance, friendly] Nak, sini sebentar!
+
+[long pause]
+
+[calling out from a distance, cheerful] Eh, Farel! Mampir sini!
+```
+
+## Pak Karta: tambahan kalimat bergantian
+
+```text
+[slow, wise, warm] Dari dulu resepnya sama, Cu. Gula, dan sabar.
+
+[long pause]
+
+[old man laughing] Hahaha. Nih, pelan-pelan, jangan digigit.
+
+[long pause]
+
+[kind, grandfatherly] Sini, Cu. Buat yang rajin senyum, Bapak pilihkan yang besar.
+
+[long pause]
+
+[gentle, amused] Ini dia. Jangan sampai nempel di rambut, ya.
+
+[long pause]
+
+[gentle, startled] Pelan, Cu. Bapak sudah tua.
+
+[long pause]
+
+[gentle] Iya, Cu. Bapak maafkan.
+```
+
+## Kang Asep: tambahan kalimat bergantian
+
+```text
+[playful urgency] Tinggal sedikit, Dek! Keburu diborong anak lapangan.
+
+[long pause]
+
+[reassuring, cheerful] Aman, ini yang paling beku.
+
+[long pause]
+
+[teasing] Kelihatan capek, Dek. Habis dikejar ayam?
+
+[long pause]
+
+[laughing] Hahaha! Nih, obatnya.
+
+[long pause]
+
+[alarmed] Waduh, Dek! Esnya hampir jatuh!
+
+[long pause]
+
+[relaxed] Santai, Dek. Esnya aman.
+
+[long pause]
+
+[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya.
+
+[long pause]
+
+[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya.
+```
+
+## Mang Dadang: tambahan kalimat bergantian
+
+```text
+[enthusiastic] Kukusannya baru dibuka, Dek. Cium, tuh, wanginya!
+
+[long pause]
+
+[laughing, generous] Kedengaran sampai sini! Nih, Mang tambahin kentang.
+
+[long pause]
+
+[proud, joking] Siomaynya ikan asli, Dek. Bukan ikan-ikanan.
+
+[long pause]
+
+[quick-witted] Ada, di bungkus kerupuk. Nih, dimakan hangat-hangat.
+
+[long pause]
+
+[alarmed, comic] Awas, Dek! Siomaynya bisa gelinding!
+
+[long pause]
+
+[friendly] Iya, Dek. Siomaynya juga nggak marah.
+
+[long pause]
+
+[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu?
+
+[long pause]
+
+[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya?
+
+[long pause]
+
+[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya.
+
+[long pause]
+
+[calling out from a distance, friendly] Nak, sini sebentar!
+
+[long pause]
+
+[calling out from a distance, cheerful] Eh, Farel! Mampir sini!
+```
+
+## Mas Bagus: tambahan kalimat bergantian
+
+```text
+[upbeat] Panas-panas begini, es krimnya udah nungguin, Dek.
+
+[long pause]
+
+[cheerful] Pas, dong! Nih, jilat dari pinggir dulu.
+
+[long pause]
+
+[boastful, fun] Mau yang tinggi? Mas punya rekor lima tingkat.
+
+[long pause]
+
+[impressed, laughing] Bijak juga kamu! Nih, pegang yang tegak.
+
+[long pause]
+
+[startled] Wah, Dek! Kerucutnya nyaris patah!
+
+[long pause]
+
+[friendly] Aman, Dek. Lain kali pelan-pelan, ya.
+```
+
+## anak: tambahan kalimat bergantian
+
+```text
+[friendly, a bit shy] Bang, nanti main bareng, ya!
+
+[long pause]
+
+[calm, gentle] Nggak apa-apa. Pelan-pelan aja, Bang.
+
+[long pause]
+
+[calm, gentle] Nggak apa-apa. Mainnya agak jauh, ya.
+
+[long pause]
+
+[calm, gentle] Iya, Bang. Nanti lagi, ya.
+
+[long pause]
+
+[calm, gentle] Nggak apa-apa. Lututmu sendiri gimana, Bang?
+
+[long pause]
+
+[calm, gentle] Iya, sudah.
+
+[long pause]
+
+[calm, gentle] Pelan-pelan, ya. Untung nggak apa-apa.
+
+[long pause]
+
+[calm, gentle, forgiving] Iya, nggak apa-apa. Yang penting hati-hati.
+
+[long pause]
+
+[calm, gentle, calling after someone] Lho, kok malah pergi?
+
+[long pause]
+
+[warm, cheerful] Haha, nggak apa-apa. Kamu sakit nggak, Bang?
+
+[long pause]
+
+[warm, cheerful] Waduh, tendanganmu kencang juga, Bang!
+
+[long pause]
+
+[warm, cheerful] Haha, iya, Bang. Ada apa, sih?
+
+[long pause]
+
+[warm, cheerful] Aduh, haha! Lututmu nggak luka, Bang?
+
+[long pause]
+
+[warm, cheerful] Sudah makan belum, Bang?
+
+[long pause]
+
+[warm, cheerful] Haha, iya, Bang. Sudah lupa, kok.
+
+[long pause]
+
+[warm, cheerful] Eh, hati-hati. Kamu nggak apa-apa?
+
+[long pause]
+
+[warm, cheerful, forgiving] Aku nggak apa-apa. Lututmu gimana? Lecet, nggak?
+
+[long pause]
+
+[warm, cheerful, calling after someone] Hei, lututmu nggak apa-apa? Kok langsung pergi?
+
+[long pause]
+
+[chatty, complaining] Aduh, Bang! Kalau jalan lihat-lihat, dong!
+
+[long pause]
+
+[chatty, complaining] Dari tadi lari terus. Kalau jatuh gimana?
+
+[long pause]
+
+[chatty, complaining] Kemarin juga ada yang begini. Ujungnya nangis!
+
+[long pause]
+
+[chatty, complaining] Nanti aku ceritain ke Mbahmu, lho!
+
+[long pause]
+
+[chatty, complaining] Aduh! Bolanya kena aku, Bang!
+
+[long pause]
+
+[chatty, complaining] Lapangan kan luas. Kok nendangnya ke sini?
+
+[long pause]
+
+[chatty, complaining] Untung bukan kena kaca. Kaca itu mahal!
+
+[long pause]
+
+[chatty, complaining] Dari tadi manggil terus. Kamu nggak punya kerjaan, ya?
+
+[long pause]
+
+[chatty, complaining] Bantu Mbahmu sana, daripada mondar-mandir.
+
+[long pause]
+
+[chatty, complaining] Aduh! Aduh, pinggangku!
+
+[long pause]
+
+[chatty, complaining] Sepeda itu ada remnya, Bang! Dipakai, dong!
+
+[long pause]
+
+[chatty, complaining] Bajuku kotor semua. Baru dicuci, lho, ini!
+
+[long pause]
+
+[chatty, complaining] Sekampung harus tahu ini!
+
+[long pause]
+
+[chatty, complaining] Panas banget hari ini. Jemuranku kering semua.
+
+[long pause]
+
+[chatty, complaining] Dari mana lagi, Bang? Mainnya jauh terus, ya?
+
+[long pause]
+
+[chatty, complaining] Tadi ayamnya Mbah sampai ke jalan, lho.
+
+[long pause]
+
+[chatty, complaining] Ya sudah. Tapi jangan diulang, ya, Bang!
+
+[long pause]
+
+[chatty, complaining] Aduh! Bel dulu, dong! Kaget, kan!
+
+[long pause]
+
+[chatty, complaining, forgiving] Iya, dimaafkan. Tapi belnya dipakai, remnya juga dipakai!
+
+[long pause]
+
+[chatty, complaining, calling after someone] Eh, eh! Main pergi saja! Nanti kuceritakan ke semua orang!
+
+[long pause]
+
+[quiet, flat] Hm.
+
+[long pause]
+
+[quiet, flat] Hm. Hati-hati.
+
+[long pause]
+
+[quiet, flat, forgiving] Iya. Nggak apa-apa.
+
+[long pause]
+
+[pretending to be in pain, comic] Aduuuh! Kakiku! Kakiku!
+
+[long pause]
+
+[teasing, playful] Hahaha, bercanda! Mukamu lucu banget!
+
+[long pause]
+
+[teasing, playful] Kangen aku, ya? Hahaha!
+
+[long pause]
+
+[teasing, playful] Eh, tali sandalmu copot, tuh!
+
+[long pause]
+
+[teasing, playful] Hahaha, ketipu!
+
+[long pause]
+
+[teasing, playful] Maaf diterima. Bayarnya pakai permen!
+
+[long pause]
+
+[teasing, playful] Wah, mau balapan, ya?
+
+[long pause]
+
+[teasing, playful, forgiving] Hehe, aman. Jatuhmu lebih lucu, kok!
+
+[long pause]
+
+[teasing, playful, calling after someone] Woi, pembalap! Finisnya bukan di sini!
+
+[long pause]
+
+[firm but kind] Berhenti dulu, Bang. Kalau jalan, lihat depan.
+
+[long pause]
+
+[firm but kind] Kalau salah, minta maaf dulu.
+
+[long pause]
+
+[firm but kind] Main bolanya di lapangan, Bang. Di sini banyak orang.
+
+[long pause]
+
+[firm but kind] Kalau nggak ada perlu, jangan dipanggil terus, Bang.
+
+[long pause]
+
+[firm but kind] Kalau ramai, sepedanya dituntun, Bang.
+
+[long pause]
+
+[firm but kind] Mau ke mana, Bang?
+
+[long pause]
+
+[firm but kind] Jangan pulang kemalaman, ya.
+
+[long pause]
+
+[firm but kind] Nah, begitu. Berani minta maaf itu bagus.
+
+[long pause]
+
+[firm but kind] Lihat ke depan kalau naik sepeda.
+
+[long pause]
+
+[firm but kind, forgiving] Ya sudah. Jangan diulangi, ya.
+
+[long pause]
+
+[firm but kind, calling after someone] Berhenti dulu! Begitu caramu?
+
+[long pause]
+
+[startled, nervous] Aaah! Kaget!
+
+[long pause]
+
+[startled, nervous] Aduh! Jangan ditendang lagi!
+
+[long pause]
+
+[startled, nervous] Jangan ngagetin terus, dong!
+
+[long pause]
+
+[startled, nervous] Eh... sudah? Sepedanya sudah lewat?
+
+[long pause]
+
+[startled, nervous] Eh! Kaget aku.
+
+[long pause]
+
+[startled, nervous] Iya... asal jangan ngagetin lagi.
+
+[long pause]
+
+[startled, nervous] Aduh! Jantungku mau copot!
+
+[long pause]
+
+[startled, nervous, forgiving] I-iya. Tapi jangan kencang-kencang lagi, ya.
+
+[long pause]
+
+[startled, nervous, calling after someone] Aduh... kok ditinggal?
+
+[long pause]
+
+[concerned, gossipy] Katanya kamu habis bikin ulah. Hati-hati, Bang.
+
+[long pause]
+
+[sudden pain] Aduh!
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke utara.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke utara.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke selatan.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke selatan.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke timur.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke timur.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke barat.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke barat.
+
+[long pause]
+
+[excited kid] Bang, beli ini, ya!
+
+[long pause]
+
+[excited kid] Aku mau ini, Bang!
+
+[long pause]
+
+[repeating] Gitu, Bang.
+
+[long pause]
+
+[surprised] Lho, ini ada yang rusak, Bang.
+
+[long pause]
+
+[puzzled] Aku nggak pesan yang ini.
+
+[long pause]
+
+[checking the bag] Ini masih kurang, Bang.
+
+[long pause]
+
+[checking the bag, giggling] Ini kebanyakan, Bang.
+
+[long pause]
+
+[handing over money] Ini uangnya, Bang.
+
+[long pause]
+
+[shy, hopeful] Uangku cuma segini, Bang. Kurang...
+
+[long pause]
+
+[disappointed] Yah... ya sudah, Bang.
+
+[long pause]
+
+[impressed] Eh, iya. Makasih, Bang. Abang jujur.
+
+[long pause]
+
+[let down] Ya sudah, besok aja.
+```
+
+## Mas Penjual: tambahan kalimat bergantian
+
+```text
+[friendly seller] Mobil balap 4WD, tinggal satu! Mau?
+```
+
+## Rizky: tambahan kalimat bergantian
+
+```text
+[startled, mild] Aduh, Rel! Pelan-pelan, dong!
+
+[long pause]
+
+[surprised] Eh, bolanya nyasar ke aku!
+
+[long pause]
+
+[wincing, relieved] Aduh... untung umpanku nggak tumpah.
+
+[long pause]
+
+[gentle, kind] Santai aja, Rel. Beneran.
+
+[long pause]
+
+[confused, hurt] Lho, Rel? Kok ditinggal?
+
+[long pause]
+
+[sudden pain] Aduh!
+```
+
+## Bu Tejo: tambahan kalimat bergantian
+
+```text
+[soft, tired] Hati-hati, Nak.
+
+[long pause]
+
+[quiet, kind] Ini bolanya, Nak.
+
+[long pause]
+
+[wincing, soft] Aduh. Pelan-pelan, Nak.
+
+[long pause]
+
+[gentle, tired] Nggak apa-apa, Nak. Ibu juga melamun.
+
+[long pause]
+
+[quiet sigh] Anak itu...
+
+[long pause]
+
+[sudden pain] Aduh!
+```
+
+## ibu: tambahan kalimat bergantian
+
+```text
+[angry, snapping] Heh! Kalau jalan itu lihat depan!
+
+[long pause]
+
+[angry, snapping] Siapa yang nendang ini?! Kamu, ya?!
+
+[long pause]
+
+[angry, snapping] Sudah! Jangan ganggu!
+
+[long pause]
+
+[angry, snapping] Heh! Naik sepeda kok ngawur! Turun kamu!
+
+[long pause]
+
+[angry, snapping] Hm. Ada apa?
+
+[long pause]
+
+[angry, snapping] Cepat, lagi repot.
+
+[long pause]
+
+[angry, snapping] Hm. Nanti saja.
+
+[long pause]
+
+[angry, snapping] Matamu ditaruh di mana?!
+
+[long pause]
+
+[angry, snapping, forgiving] Maaf, maaf! Sakit, tahu! Lain kali pelan-pelan!
+
+[long pause]
+
+[angry, snapping, calling after someone] Heh! Malah kabur! Awas kamu, ya!
+
+[long pause]
+
+[calm, gentle] Nggak apa-apa. Pelan-pelan aja, Nak.
+
+[long pause]
+
+[calm, gentle] Nggak apa-apa. Mainnya agak jauh, ya.
+
+[long pause]
+
+[calm, gentle] Iya, Nak. Nanti lagi, ya.
+
+[long pause]
+
+[calm, gentle] Nggak apa-apa. Lututmu sendiri gimana, Nak?
+
+[long pause]
+
+[calm, gentle] Iya, sudah.
+
+[long pause]
+
+[calm, gentle] Pelan-pelan, ya. Untung nggak apa-apa.
+
+[long pause]
+
+[calm, gentle, forgiving] Iya, nggak apa-apa. Yang penting hati-hati.
+
+[long pause]
+
+[calm, gentle, calling after someone] Lho, kok malah pergi?
+
+[long pause]
+
+[warm, cheerful] Haha, nggak apa-apa. Kamu sakit nggak, Nak?
+
+[long pause]
+
+[warm, cheerful] Waduh, tendanganmu kencang juga, Nak!
+
+[long pause]
+
+[warm, cheerful] Haha, iya, Nak. Ada apa, sih?
+
+[long pause]
+
+[warm, cheerful] Aduh, haha! Lututmu nggak luka, Nak?
+
+[long pause]
+
+[warm, cheerful] Sudah makan belum, Nak?
+
+[long pause]
+
+[warm, cheerful] Haha, iya, Nak. Sudah lupa, kok.
+
+[long pause]
+
+[warm, cheerful] Eh, hati-hati. Kamu nggak apa-apa?
+
+[long pause]
+
+[warm, cheerful, forgiving] Aku nggak apa-apa. Lututmu gimana? Lecet, nggak?
+
+[long pause]
+
+[warm, cheerful, calling after someone] Hei, lututmu nggak apa-apa? Kok langsung pergi?
+
+[long pause]
+
+[chatty, complaining] Aduh, Nak! Kalau jalan lihat-lihat, dong!
+
+[long pause]
+
+[chatty, complaining] Dari tadi lari terus. Kalau jatuh gimana?
+
+[long pause]
+
+[chatty, complaining] Kemarin juga ada yang begini. Ujungnya nangis!
+
+[long pause]
+
+[chatty, complaining] Nanti aku ceritain ke Mbahmu, lho!
+
+[long pause]
+
+[chatty, complaining] Aduh! Bolanya kena aku, Nak!
+
+[long pause]
+
+[chatty, complaining] Lapangan kan luas. Kok nendangnya ke sini?
+
+[long pause]
+
+[chatty, complaining] Untung bukan kena kaca. Kaca itu mahal!
+
+[long pause]
+
+[chatty, complaining] Dari tadi manggil terus. Kamu nggak punya kerjaan, ya?
+
+[long pause]
+
+[chatty, complaining] Bantu Mbahmu sana, daripada mondar-mandir.
+
+[long pause]
+
+[chatty, complaining] Aduh! Aduh, pinggangku!
+
+[long pause]
+
+[chatty, complaining] Sepeda itu ada remnya, Nak! Dipakai, dong!
+
+[long pause]
+
+[chatty, complaining] Bajuku kotor semua. Baru dicuci, lho, ini!
+
+[long pause]
+
+[chatty, complaining] Sekampung harus tahu ini!
+
+[long pause]
+
+[chatty, complaining] Panas banget hari ini. Jemuranku kering semua.
+
+[long pause]
+
+[chatty, complaining] Dari mana lagi, Nak? Mainnya jauh terus, ya?
+
+[long pause]
+
+[chatty, complaining] Tadi ayamnya Mbah sampai ke jalan, lho.
+
+[long pause]
+
+[chatty, complaining] Ya sudah. Tapi jangan diulang, ya, Nak!
+
+[long pause]
+
+[chatty, complaining] Aduh! Bel dulu, dong! Kaget, kan!
+
+[long pause]
+
+[chatty, complaining, forgiving] Iya, dimaafkan. Tapi belnya dipakai, remnya juga dipakai!
+
+[long pause]
+
+[chatty, complaining, calling after someone] Eh, eh! Main pergi saja! Nanti kuceritakan ke semua orang!
+
+[long pause]
+
+[quiet, flat] Hm.
+
+[long pause]
+
+[quiet, flat] Hm. Hati-hati.
+
+[long pause]
+
+[quiet, flat, forgiving] Iya. Nggak apa-apa.
+
+[long pause]
+
+[pretending to be in pain, comic] Aduuuh! Kakiku! Kakiku!
+
+[long pause]
+
+[teasing, playful] Hahaha, bercanda! Mukamu lucu banget!
+
+[long pause]
+
+[teasing, playful] Kangen aku, ya? Hahaha!
+
+[long pause]
+
+[teasing, playful] Eh, tali sandalmu copot, tuh!
+
+[long pause]
+
+[teasing, playful] Hahaha, ketipu!
+
+[long pause]
+
+[teasing, playful] Maaf diterima. Bayarnya pakai permen!
+
+[long pause]
+
+[teasing, playful] Wah, mau balapan, ya?
+
+[long pause]
+
+[teasing, playful, forgiving] Hehe, aman. Jatuhmu lebih lucu, kok!
+
+[long pause]
+
+[teasing, playful, calling after someone] Woi, pembalap! Finisnya bukan di sini!
+
+[long pause]
+
+[firm but kind] Berhenti dulu, Nak. Kalau jalan, lihat depan.
+
+[long pause]
+
+[firm but kind] Kalau salah, minta maaf dulu.
+
+[long pause]
+
+[firm but kind] Main bolanya di lapangan, Nak. Di sini banyak orang.
+
+[long pause]
+
+[firm but kind] Kalau nggak ada perlu, jangan dipanggil terus, Nak.
+
+[long pause]
+
+[firm but kind] Kalau ramai, sepedanya dituntun, Nak.
+
+[long pause]
+
+[firm but kind] Mau ke mana, Nak?
+
+[long pause]
+
+[firm but kind] Jangan pulang kemalaman, ya.
+
+[long pause]
+
+[firm but kind] Nah, begitu. Berani minta maaf itu bagus.
+
+[long pause]
+
+[firm but kind] Lihat ke depan kalau naik sepeda.
+
+[long pause]
+
+[firm but kind, forgiving] Ya sudah. Jangan diulangi, ya.
+
+[long pause]
+
+[firm but kind, calling after someone] Berhenti dulu! Begitu caramu?
+
+[long pause]
+
+[startled, nervous] Aaah! Kaget!
+
+[long pause]
+
+[startled, nervous] Aduh! Jangan ditendang lagi!
+
+[long pause]
+
+[startled, nervous] Jangan ngagetin terus, dong!
+
+[long pause]
+
+[startled, nervous] Eh... sudah? Sepedanya sudah lewat?
+
+[long pause]
+
+[startled, nervous] Eh! Kaget aku.
+
+[long pause]
+
+[startled, nervous] Iya... asal jangan ngagetin lagi.
+
+[long pause]
+
+[startled, nervous] Aduh! Jantungku mau copot!
+
+[long pause]
+
+[startled, nervous, forgiving] I-iya. Tapi jangan kencang-kencang lagi, ya.
+
+[long pause]
+
+[startled, nervous, calling after someone] Aduh... kok ditinggal?
+
+[long pause]
+
+[concerned, gossipy] Katanya kamu habis bikin ulah. Hati-hati, Nak.
+
+[long pause]
+
+[sudden pain] Aduh!
+
+[long pause]
+
+[asking for help, hopeful] Air di rumah habis, Nak. Bisa tolong ambilkan galon di warung?
+
+[long pause]
+
+[friendly, asking a favor again] Eh, Farel. Galonnya habis lagi. Bisa bantu seperti waktu itu?
+
+[long pause]
+
+[grateful, warm] Makasih, ya. Galonnya sudah dibayar. Jalannya pelan-pelan aja.
+
+[long pause]
+
+[delighted, grateful] Wah, kuat juga kamu! Ini buat jajan.
+
+[long pause]
+
+[slightly disappointed but kind] Yah, tumpah di jalan, ya? Nggak apa-apa. Ini buat jajan.
+
+[long pause]
+
+[asking for help, hopeful] Pompanya seret, tangan Ibu pegal. Bisa bantu isi embernya?
+
+[long pause]
+
+[friendly, asking a favor again] Pompanya kumat lagi, Farel. Kamu kan sudah jago. Bantu, ya?
+
+[long pause]
+
+[grateful, warm] Ikuti iramanya, jangan buru-buru.
+
+[long pause]
+
+[delighted, grateful] Penuh semua! Ini buat jajan, ya.
+
+[long pause]
+
+[asking for help, hopeful] Daunnya rontok semua, pinggang Ibu lagi sakit. Bisa bantu nyapu?
+
+[long pause]
+
+[friendly, asking a favor again] Halaman Ibu penuh daun lagi, Farel. Bantu seperti waktu itu, ya?
+
+[long pause]
+
+[grateful, warm] Sapunya di dekat pintu. Kumpulkan ke tengah, ya.
+
+[long pause]
+
+[delighted, grateful] Nah, enak dilihat. Ini buat jajan.
+
+[long pause]
+
+[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya.
+
+[long pause]
+
+[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya.
+
+[long pause]
+
+[calling out from a distance, friendly] Nak, sini sebentar!
+
+[long pause]
+
+[calling out from a distance, cheerful] Eh, Farel! Mampir sini!
+
+[long pause]
+
+[helpful, a little confused] Kiriman? Bukan ke sini, Nak. Coba rumah yang lain.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke utara.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke utara.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke selatan.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke selatan.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke timur.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke timur.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke barat.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke barat.
+
+[long pause]
+
+[friendly customer] Ibu mau ini, ya, Nak.
+
+[long pause]
+
+[casual customer] Tolong ambilkan ini, ya, Nak.
+
+[long pause]
+
+[repeating patiently] Sudah, itu saja.
+
+[long pause]
+
+[surprised, polite] Lho, ini ada yang rusak. Tolong ganti, ya.
+
+[long pause]
+
+[puzzled, polite] Saya nggak pesan yang ini.
+
+[long pause]
+
+[checking the bag] Ini masih kurang.
+
+[long pause]
+
+[checking the bag, amused] Ini kebanyakan.
+
+[long pause]
+
+[friendly, handing over money] Ini, uangnya pas, ya.
+
+[long pause]
+
+[friendly, handing over money] Ini uangnya.
+
+[long pause]
+
+[embarrassed, asking a favor] Uangnya ketinggalan. Boleh utang dulu? Besok dibayar.
+
+[long pause]
+
+[relieved] Iya, catat saja. Makasih, ya.
+
+[long pause]
+
+[delighted, sly] Wah, enak ini. Makasih, ya.
+
+[long pause]
+
+[understanding] Ya sudah. Nanti balik lagi.
+
+[long pause]
+
+[impressed, grateful] Eh, iya. Makasih, ya. Jujur kamu.
+
+[long pause]
+
+[grateful] Makasih, ya.
+
+[long pause]
+
+[doubtful, patient] Kok kurang kembaliannya? Coba hitung lagi.
+
+[long pause]
+
+[impatient] Kelamaan. Besok saja, ya.
+
+[long pause]
+
+[understanding] Ya sudah, besok saja.
+```
+
+## bapak: tambahan kalimat bergantian
+
+```text
+[angry, snapping] Heh! Kalau jalan itu lihat depan!
+
+[long pause]
+
+[angry, snapping] Siapa yang nendang ini?! Kamu, ya?!
+
+[long pause]
+
+[angry, snapping] Sudah! Jangan ganggu!
+
+[long pause]
+
+[angry, snapping] Heh! Naik sepeda kok ngawur! Turun kamu!
+
+[long pause]
+
+[angry, snapping] Hm. Ada apa?
+
+[long pause]
+
+[angry, snapping] Cepat, lagi repot.
+
+[long pause]
+
+[angry, snapping] Hm. Nanti saja.
+
+[long pause]
+
+[angry, snapping] Matamu ditaruh di mana?!
+
+[long pause]
+
+[angry, snapping, forgiving] Maaf, maaf! Sakit, tahu! Lain kali pelan-pelan!
+
+[long pause]
+
+[angry, snapping, calling after someone] Heh! Malah kabur! Awas kamu, ya!
+
+[long pause]
+
+[calm, gentle] Nggak apa-apa. Pelan-pelan aja, Le.
+
+[long pause]
+
+[calm, gentle] Nggak apa-apa. Mainnya agak jauh, ya.
+
+[long pause]
+
+[calm, gentle] Iya, Le. Nanti lagi, ya.
+
+[long pause]
+
+[calm, gentle] Nggak apa-apa. Lututmu sendiri gimana, Le?
+
+[long pause]
+
+[calm, gentle] Iya, sudah.
+
+[long pause]
+
+[calm, gentle] Pelan-pelan, ya. Untung nggak apa-apa.
+
+[long pause]
+
+[calm, gentle, forgiving] Iya, nggak apa-apa. Yang penting hati-hati.
+
+[long pause]
+
+[calm, gentle, calling after someone] Lho, kok malah pergi?
+
+[long pause]
+
+[warm, cheerful] Haha, nggak apa-apa. Kamu sakit nggak, Le?
+
+[long pause]
+
+[warm, cheerful] Waduh, tendanganmu kencang juga, Le!
+
+[long pause]
+
+[warm, cheerful] Haha, iya, Le. Ada apa, sih?
+
+[long pause]
+
+[warm, cheerful] Aduh, haha! Lututmu nggak luka, Le?
+
+[long pause]
+
+[warm, cheerful] Sudah makan belum, Le?
+
+[long pause]
+
+[warm, cheerful] Haha, iya, Le. Sudah lupa, kok.
+
+[long pause]
+
+[warm, cheerful] Eh, hati-hati. Kamu nggak apa-apa?
+
+[long pause]
+
+[warm, cheerful, forgiving] Aku nggak apa-apa. Lututmu gimana? Lecet, nggak?
+
+[long pause]
+
+[warm, cheerful, calling after someone] Hei, lututmu nggak apa-apa? Kok langsung pergi?
+
+[long pause]
+
+[chatty, complaining] Aduh, Le! Kalau jalan lihat-lihat, dong!
+
+[long pause]
+
+[chatty, complaining] Dari tadi lari terus. Kalau jatuh gimana?
+
+[long pause]
+
+[chatty, complaining] Kemarin juga ada yang begini. Ujungnya nangis!
+
+[long pause]
+
+[chatty, complaining] Nanti aku ceritain ke Mbahmu, lho!
+
+[long pause]
+
+[chatty, complaining] Aduh! Bolanya kena aku, Le!
+
+[long pause]
+
+[chatty, complaining] Lapangan kan luas. Kok nendangnya ke sini?
+
+[long pause]
+
+[chatty, complaining] Untung bukan kena kaca. Kaca itu mahal!
+
+[long pause]
+
+[chatty, complaining] Dari tadi manggil terus. Kamu nggak punya kerjaan, ya?
+
+[long pause]
+
+[chatty, complaining] Bantu Mbahmu sana, daripada mondar-mandir.
+
+[long pause]
+
+[chatty, complaining] Aduh! Aduh, pinggangku!
+
+[long pause]
+
+[chatty, complaining] Sepeda itu ada remnya, Le! Dipakai, dong!
+
+[long pause]
+
+[chatty, complaining] Bajuku kotor semua. Baru dicuci, lho, ini!
+
+[long pause]
+
+[chatty, complaining] Sekampung harus tahu ini!
+
+[long pause]
+
+[chatty, complaining] Panas banget hari ini. Jemuranku kering semua.
+
+[long pause]
+
+[chatty, complaining] Dari mana lagi, Le? Mainnya jauh terus, ya?
+
+[long pause]
+
+[chatty, complaining] Tadi ayamnya Mbah sampai ke jalan, lho.
+
+[long pause]
+
+[chatty, complaining] Ya sudah. Tapi jangan diulang, ya, Le!
+
+[long pause]
+
+[chatty, complaining] Aduh! Bel dulu, dong! Kaget, kan!
+
+[long pause]
+
+[chatty, complaining, forgiving] Iya, dimaafkan. Tapi belnya dipakai, remnya juga dipakai!
+
+[long pause]
+
+[chatty, complaining, calling after someone] Eh, eh! Main pergi saja! Nanti kuceritakan ke semua orang!
+
+[long pause]
+
+[quiet, flat] Hm.
+
+[long pause]
+
+[quiet, flat] Hm. Hati-hati.
+
+[long pause]
+
+[quiet, flat, forgiving] Iya. Nggak apa-apa.
+
+[long pause]
+
+[pretending to be in pain, comic] Aduuuh! Kakiku! Kakiku!
+
+[long pause]
+
+[teasing, playful] Hahaha, bercanda! Mukamu lucu banget!
+
+[long pause]
+
+[teasing, playful] Kangen aku, ya? Hahaha!
+
+[long pause]
+
+[teasing, playful] Eh, tali sandalmu copot, tuh!
+
+[long pause]
+
+[teasing, playful] Hahaha, ketipu!
+
+[long pause]
+
+[teasing, playful] Maaf diterima. Bayarnya pakai permen!
+
+[long pause]
+
+[teasing, playful] Wah, mau balapan, ya?
+
+[long pause]
+
+[teasing, playful, forgiving] Hehe, aman. Jatuhmu lebih lucu, kok!
+
+[long pause]
+
+[teasing, playful, calling after someone] Woi, pembalap! Finisnya bukan di sini!
+
+[long pause]
+
+[firm but kind] Berhenti dulu, Le. Kalau jalan, lihat depan.
+
+[long pause]
+
+[firm but kind] Kalau salah, minta maaf dulu.
+
+[long pause]
+
+[firm but kind] Main bolanya di lapangan, Le. Di sini banyak orang.
+
+[long pause]
+
+[firm but kind] Kalau nggak ada perlu, jangan dipanggil terus, Le.
+
+[long pause]
+
+[firm but kind] Kalau ramai, sepedanya dituntun, Le.
+
+[long pause]
+
+[firm but kind] Mau ke mana, Le?
+
+[long pause]
+
+[firm but kind] Jangan pulang kemalaman, ya.
+
+[long pause]
+
+[firm but kind] Nah, begitu. Berani minta maaf itu bagus.
+
+[long pause]
+
+[firm but kind] Lihat ke depan kalau naik sepeda.
+
+[long pause]
+
+[firm but kind, forgiving] Ya sudah. Jangan diulangi, ya.
+
+[long pause]
+
+[firm but kind, calling after someone] Berhenti dulu! Begitu caramu?
+
+[long pause]
+
+[concerned, gossipy] Katanya kamu habis bikin ulah. Hati-hati, Le.
+
+[long pause]
+
+[sudden pain] Aduh!
+
+[long pause]
+
+[asking for help, hopeful] Kandangnya lupa ditutup, ayamku lepas satu! Bisa bantu cari?
+
+[long pause]
+
+[friendly, asking a favor again] Farel, ayamku lepas lagi. Kamu yang paling pintar nangkapnya. Bantu, ya?
+
+[long pause]
+
+[grateful, warm] Bulunya rontok di jalan. Coba ikuti, terus dekati dari belakang.
+
+[long pause]
+
+[delighted, grateful] Ketemu! Ini upahnya, dan ini telur buat Mbahmu.
+
+[long pause]
+
+[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu?
+
+[long pause]
+
+[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya?
+
+[long pause]
+
+[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya.
+
+[long pause]
+
+[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya.
+
+[long pause]
+
+[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya.
+
+[long pause]
+
+[calling out from a distance, friendly] Nak, sini sebentar!
+
+[long pause]
+
+[calling out from a distance, cheerful] Eh, Farel! Mampir sini!
+
+[long pause]
+
+[helpful, a little confused] Kiriman? Bukan ke sini, Nak. Coba rumah yang lain.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke utara.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke utara.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke selatan.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke selatan.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke timur.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke timur.
+
+[long pause]
+
+[giving directions, friendly] Dari sini ke barat.
+
+[long pause]
+
+[giving directions, reassuring] Sudah dekat, kok, ke barat.
+
+[long pause]
+
+[relaxed customer] Tolong ambilkan ini, Le.
+
+[long pause]
+
+[relaxed customer] Bapak beli ini, ya, Le.
+
+[long pause]
+
+[repeating patiently] Sudah, itu saja.
+
+[long pause]
+
+[surprised, polite] Lho, ini ada yang rusak. Tolong ganti, ya.
+
+[long pause]
+
+[puzzled, polite] Saya nggak pesan yang ini.
+
+[long pause]
+
+[checking the bag] Ini masih kurang.
+
+[long pause]
+
+[checking the bag, amused] Ini kebanyakan.
+
+[long pause]
+
+[friendly, handing over money] Ini, uangnya pas, ya.
+
+[long pause]
+
+[friendly, handing over money] Ini uangnya.
+
+[long pause]
+
+[embarrassed, asking a favor] Uangnya ketinggalan. Boleh utang dulu? Besok dibayar.
+
+[long pause]
+
+[relieved] Iya, catat saja. Makasih, ya.
+
+[long pause]
+
+[delighted, sly] Wah, enak ini. Makasih, ya.
+
+[long pause]
+
+[understanding] Ya sudah. Nanti balik lagi.
+
+[long pause]
+
+[impressed, grateful] Eh, iya. Makasih, ya. Jujur kamu.
+
+[long pause]
+
+[grateful] Makasih, ya.
+
+[long pause]
+
+[doubtful, patient] Kok kurang kembaliannya? Coba hitung lagi.
+
+[long pause]
+
+[impatient] Kelamaan. Besok saja, ya.
+
+[long pause]
+
+[understanding] Ya sudah, besok saja.
+```
+
+## Mbah Karso: tambahan kalimat bergantian
+
+```text
+[startled, elderly, kind] Walah, siapa ini? Pelan-pelan, Nak.
 ```

@@ -10,7 +10,10 @@ import { DUDUK_MBAH, GANTUNGAN, TALI_KRESEK, bentukKresek, gembung } from '../..
 import { el } from '../../ui/elemen';
 import { kenal, kenalan, sebutan } from '../kenalan';
 import { ANTRE, kelebihan } from '../lakonHari2';
+import { SITUASI } from '../kalimat';
+import { denganRincian, kataJaga, kataPesan } from '../kataJaga';
 import { Pemeran, bacaan } from '../pemeran';
+import { pilihKalimat } from '../pilihan';
 import { pegangBenda, type Cara } from '../../actors/pegangBenda';
 import { MENIT_PER_DETIK, rupiah } from '../state';
 import { geser, tindakan } from '../timbangan';
@@ -67,7 +70,7 @@ const leher = (m: THREE.Object3D) => (TALI_KRESEK - 0.012) * (m.children[0]?.sca
 function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
   const { s, hud, input, player: p, scene } = d, isi = d.warung; if (p.riding) p.toggleBike();
   if (!misi) mulaiJaga(s);
-  const sapaan = (t: Tamu) => (t.q.siapa.jenis === 'anak' ? 'Bang' : t.q.siapa.jenis === 'ibu' ? 'Nak' : 'Le');
+  const ujar = (t: Tamu, saat: Parameters<typeof kataJaga>[1], rincian: string | number = '') => kataJaga(t.q.siapa.nama, saat, rincian);
   const jadwal: Pesanan[] = misi ? ANTRE.map((q, i): Pesanan => ({ siapa: { nama: ['Azka', 'Slamet', 'Narti'][i], jenis: (['anak', 'bapak', 'ibu'] as const)[i], biasa: [], kadang: [] }, isi: [{ permen: 3 }, { kopi: 2 }, { gula: 1 }][i], harga: q.harga, uang: q.uang })) : susunGiliran(s.jaga, Math.random);
   const catat: CatatanJaga = { dijadwalkan: jadwal.length, dilayani: 0, benar: 0, rugi: 0 }, penuh = Object.fromEntries(NAMA_BARANG.map((n) => [n, stok(s, n)])) as Record<NamaBarang, number>;
   const sisa = (n: NamaBarang) => penuh[n] - (isi.diambil[n] ?? 0);
@@ -104,7 +107,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
   const bukaKresek = () => { const g = new THREE.Group(), kantong = bentukKresek(); g.add(kantong); kresek = { isi: [], m: g, kantong, b: [] }; g.rotation.y = W.rot; titik(GANTUNGAN, A); lempar(g, A.clone(), (v) => titik(KRESEK, v), undefined, true); susunKresek(); sfx.kertas(); };
   const keKresek = () => {
     const k = kresek!, q = lepas(), lama = k.isi, dari = A.clone(); k.isi = masukkan(lama, q.n); if (q.rusak) k.isi[k.isi.length - 1].rusak = true;
-    const pecahBaru = lama.filter((o, i) => !o.rusak && k.isi[i].rusak); if (pecahBaru.length) { catat.rugi += misi ? 0 : pecahBaru.reduce((a, o) => a + BARANG[o.n].harga, 0); sfx.fail(); aku(`Aduh, ${BARANG[pecahBaru[0].n].nama.toLowerCase()}nya ketindihan!`); }
+    const pecahBaru = lama.filter((o, i) => !o.rusak && k.isi[i].rusak); if (pecahBaru.length) { catat.rugi += misi ? 0 : pecahBaru.reduce((a, o) => a + BARANG[o.n].harga, 0); sfx.fail(); aku(denganRincian(pilihKalimat(s, 'ketindihan', SITUASI.ketindihan), BARANG[pecahBaru[0].n].nama.toLowerCase())); }
     lempar(q.m, dari, (v) => titik([KRESEK[0], KRESEK[1] + 0.16, KRESEK[2]], v), () => { if (kresek !== k) return q.m.removeFromParent(); k.m.add(q.m); susunKresek(); }); k.b.push(q.m); sfx.kertas();
   };
   const dariKresek = () => { const k = kresek!, q = k.isi.pop()!, m = k.b.pop()!; terbang = terbang.filter((o) => o.m !== m); m.removeFromParent(); titik([KRESEK[0], KRESEK[1] + 0.2, KRESEK[2]], A); pegang(q.n, !!q.rusak, A.clone()); susunKresek(); sfx.kertas(); };
@@ -116,11 +119,11 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
     const kunci = misi && i === 2 ? NAMA_MISI : `Jaga ${i}`, o = d.tamu(kunci, misi ? ANTRE[i].look : LOOK[q.siapa.nama], dari, W.rot + Math.PI) as Orang & { laju?: number }; Object.assign(o, { patuh: true, dipegang: true, laju: 1.6 });
     const asli = kunciAsli(q.siapa.nama), baru = !misi && !kenal(s, q.siapa.nama); if (!misi) kenalan(s, q.siapa.nama);
     const n: Tamu = { q, o, rute: [...DATANG.slice(1), SLOT[slot]], m: new Pemeran(kunci, o.c, o), kunci, nama: misi ? NAMA_MISI : sebutan(s, q.siapa.nama), slot, tahap: 'datang', ditanya: false, bersih: true, sabar: 1, bawa: null, uang: null, asli: !misi && asli ? d.orang(asli) : undefined, i }; n.m.mood = 'senang'; tamu.push(n);
-    if (baru) kata('Mbah', `Itu ${n.nama}, Le. Layani yang ramah, ya.`, mMbah);
+    if (baru) kata('Mbah', denganRincian(SITUASI.jagaBaru[0], n.nama), mMbah);
   };
   const minta = (o: Tamu, lagi = false) => {
-    if (misi) return bilang(o, ANTRE[o.i].minta, lagi); const j = o.q.siapa.jenis, u = ucapan(o.q.isi), kopi = o.q.siapa.nama === 'Suroso' && !!o.q.isi.kopi;
-    bilang(o, lagi ? `${u[0].toUpperCase()}${u.slice(1)}. ${j === 'anak' ? 'Gitu, Bang.' : `Sudah, itu saja, ${sapaan(o)}.`}` : j === 'anak' ? `Bang, beli ${u}!` : kopi ? `Biasa, Le, ${u}. Buat di pos.` : j === 'ibu' ? `Beli ${u}, ya, Nak.` : `Le, ${u}.`, lagi);
+    if (misi) return bilang(o, ANTRE[o.i].minta, lagi); const u = ucapan(o.q.isi), cara = kataPesan(o.q.siapa.nama, !!o.q.isi.kopi);
+    bilang(o, lagi ? ujar(o, 'lagi', u) : denganRincian(pilihKalimat(s, `pesan:${cara[0].slice(1, 4)}`, cara), u), lagi);
   };
   const kesal = (o: Tamu, n = 0.2) => { o.sabar -= misi ? 0 : n; o.bersih = false; o.m.mood = o.sabar < 0.45 ? 'kesal' : 'biasa'; };
   const pulang = (o: Tamu) => { o.tahap = 'pergi'; o.m.lihat = null; o.m.klip = null; o.rute = [...PULANG]; Object.assign(o.o, { ke: undefined, laju: 1.7 }); jeda = Math.max(jeda, 1.4); };
@@ -129,35 +132,35 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
   const serahkan = (o: Tamu) => {
     const k = kresek!, c = periksaKresek(o.q.isi, k.isi), kurang = daftar(c.kurang)[0], lebih = daftar(c.lebih)[0], nama = (n: NamaBarang) => (BARANG[n].sebut ?? BARANG[n].nama).toLowerCase();
     if (!c.pas) {
-      o.m.main('geleng'); sfx.fail(); kesal(o); if (misi) return bilang(o, lebih && !(lebih[0] in o.q.isi) ? ANTRE[o.i].salah : kurang ? `${nama(kurang[0])[0].toUpperCase()}${nama(kurang[0]).slice(1)}nya kurang, ${o.i ? 'Dek' : 'Bang'}.` : `Kebanyakan ${nama(lebih[0])}nya.`);
-      return bilang(o, c.rusak.length ? `Lho, ${nama(c.rusak[0])}nya rusak ini, ${sapaan(o)}. Tolong ganti, ya.` : lebih && !(lebih[0] in o.q.isi) ? `Saya nggak pesan ${nama(lebih[0])}, ${sapaan(o)}.`.replace('Saya', o.q.siapa.jenis === 'anak' ? 'Aku' : 'Saya') : kurang ? `${nama(kurang[0])[0].toUpperCase()}${nama(kurang[0]).slice(1)}nya kurang, ${sapaan(o)}.` : `${nama(lebih[0])[0].toUpperCase()}${nama(lebih[0]).slice(1)}nya kebanyakan, ${sapaan(o)}.`);
+      o.m.main('geleng'); sfx.fail(); kesal(o); if (misi) return bilang(o, lebih && !(lebih[0] in o.q.isi) ? ANTRE[o.i].salah : kurang ? ujar(o, 'kurang', nama(kurang[0])) : ujar(o, 'lebih', nama(lebih[0])));
+      return bilang(o, c.rusak.length ? ujar(o, 'rusak', nama(c.rusak[0])) : lebih && !(lebih[0] in o.q.isi) ? ujar(o, 'lain', nama(lebih[0])) : kurang ? ujar(o, 'kurang', nama(kurang[0])) : ujar(o, 'lebih', nama(lebih[0])));
     }
     kresek = null; kirim = k.m; o.bawa = k.m; o.tahap = 'uang'; o.m.main('terima'); lempar(k.m, titik(KRESEK, A).clone(), (v) => o.o.c.telapakTangan('L', v).setY(v.y - leher(k.m)), () => { kirim = null; }, true); sfx.kertas();
-    if (o.q.kejadian === 'utang') return utang(o); if (o.q.kejadian === 'kurang') return kurangUang(o); tawarkan(o); if (misi) aku(ANTRE[o.i].hitung); else bilang(o, o.q.uang === o.q.harga ? `Pas, ya, ${sapaan(o)}. ${rupiah(o.q.harga)}.` : `Ini uangnya, ${rupiah(o.q.kejadian === 'lebih' ? o.q.harga : o.q.uang)}.`);
+    if (o.q.kejadian === 'utang') return utang(o); if (o.q.kejadian === 'kurang') return kurangUang(o); tawarkan(o); if (misi) aku(ANTRE[o.i].hitung); else bilang(o, o.q.uang === o.q.harga ? ujar(o, 'pas', o.q.harga) : ujar(o, 'uang', o.q.kejadian === 'lebih' ? o.q.harga : o.q.uang));
   };
   const tawarkan = (o: Tamu) => { o.uang = lembaran(o.q.uang); scene.add(o.uang); o.m.main('beri'); };
   const batalBeli = (o: Tamu) => { for (const [n, b] of daftar(o.q.isi)) isi.diambil[n] = Math.max(0, (isi.diambil[n] ?? 0) - b); o.bawa?.removeFromParent(); o.bawa = null; terbang = terbang.filter((q) => q.m !== kirim); kirim = null; catat.dilayani++; if (o.bersih) catat.benar++; pulang(o); };
-  const utang = (o: Tamu) => hud.ask(o.nama, `Uangnya ketinggalan, ${sapaan(o)}. Utang dulu ${rupiah(o.q.harga)}, ya? Besok dibayar.`, [
-    { text: 'Boleh, tapi kucatat di buku Mbah', run: () => { geser(s, 1); lunas(o); bilang(o, 'Iya, catat saja. Makasih, ya.'); } },
-    { text: 'Bawa saja, nggak usah bilang Mbah', run: () => { geser(s, -1); catat.rugi += o.q.harga; lunas(o); bilang(o, 'Wah, enak ini. Makasih, ya.'); } },
-    { text: 'Maaf, nggak bisa', run: () => { batalBeli(o); bilang(o, 'Ya sudah. Nanti balik lagi.'); } }]);
-  const kurangUang = (o: Tamu) => { const k = o.q.harga - o.q.uang; hud.ask(o.nama, `Uangku cuma ${rupiah(o.q.uang)}, Bang. Kurang ${rupiah(k)}...`, [
-    ...(s.money >= k ? [{ text: `Kutambahi dari uangku (${rupiah(k)})`, run: () => { geser(s, 1); s.money -= k; o.q = { ...o.q, uang: o.q.harga }; tawarkan(o); bilang(o, 'Makasih, Bang! Abang baik banget.'); } }] : []),
-    { text: 'Nggak apa-apa, segitu saja', run: () => { catat.rugi += k; o.q = { ...o.q, harga: o.q.uang }; tawarkan(o); bilang(o, 'Beneran? Makasih, Bang!'); } },
-    { text: 'Nggak bisa, harus pas', run: () => { batalBeli(o); o.m.mood = 'sedih'; bilang(o, 'Yah... ya sudah, Bang.'); } }]); };
+  const utang = (o: Tamu) => hud.ask(o.nama, ujar(o, 'utang', o.q.harga), [
+    { text: 'Boleh, tapi kucatat di buku Mbah', run: () => { geser(s, 1); lunas(o); bilang(o, ujar(o, 'dicatat')); } },
+    { text: 'Bawa saja, nggak usah bilang Mbah', run: () => { geser(s, -1); catat.rugi += o.q.harga; lunas(o); bilang(o, ujar(o, 'digratiskan')); } },
+    { text: 'Maaf, nggak bisa', run: () => { batalBeli(o); bilang(o, ujar(o, 'ditolak')); } }]);
+  const kurangUang = (o: Tamu) => { const k = o.q.harga - o.q.uang; hud.ask(o.nama, ujar(o, 'utang', `${rupiah(o.q.uang)}, kurang ${rupiah(k)}`), [
+    ...(s.money >= k ? [{ text: `Kutambahi dari uangku (${rupiah(k)})`, run: () => { geser(s, 1); s.money -= k; o.q = { ...o.q, uang: o.q.harga }; tawarkan(o); bilang(o, ujar(o, 'dicatat')); } }] : []),
+    { text: 'Nggak apa-apa, segitu saja', run: () => { catat.rugi += k; o.q = { ...o.q, harga: o.q.uang }; tawarkan(o); bilang(o, ujar(o, 'digratiskan')); } },
+    { text: 'Nggak bisa, harus pas', run: () => { batalBeli(o); o.m.mood = 'sedih'; bilang(o, ujar(o, 'ditolak')); } }]); };
   const terima = (o: Tamu) => { if (misi && o.i === 2) { buangUang(o.uang); o.uang = null; return kelebihanMisi(); } const m = o.uang!; o.uang = null; uang = { t: o, m }; o.m.main(null); lempar(m, m.position, diTangan, () => { if (uang?.m === m) { genggam.add(m); m.position.set(-0.004, -0.004, 0); m.rotation.set(-0.12, 0, 0); } }); sfx.kertas(); };
   const keKaleng = () => {
     const { t: o, m } = uang!; uang = null; m.getWorldPosition(A); terbang = terbang.filter((q) => q.m !== m); lempar(m, A.clone(), (v) => titik([KALENG[0], KALENG[1] + 0.12, KALENG[2]], v), () => buangUang(m)); sfx.coin(); const q = o.q;
     if (q.kejadian === 'lebih') { return hud.ask('', `Lho, uangnya kelebihan ${rupiah(q.uang - q.harga)}. ${o.nama} sudah mau pulang.`, [
-      { text: 'Panggil dan kembalikan', run: () => { tindakan(s, 'kembalikanUang'); lunas(o); sfx.coin(); bilang(o, `Eh, iya. Makasih, ya, ${sapaan(o)}. Jujur kamu.`); } },
+      { text: 'Panggil dan kembalikan', run: () => { tindakan(s, 'kembalikanUang'); lunas(o); sfx.coin(); bilang(o, ujar(o, 'jujur')); } },
       { text: 'Diam saja, masukkan ke saku', run: () => { tindakan(s, 'simpanUang'); s.money += q.uang - q.harga; lunas(o); hud.toast('Kamu masukkan ke saku. Mbah tidak melihat.', 3); } }]); }
-    if (q.uang === q.harga) { bilang(o, o.q.siapa.jenis === 'anak' ? 'Makasih, Bang!' : `Makasih, ya, ${sapaan(o)}.`); return lunas(o); }
+    if (q.uang === q.harga) { bilang(o, ujar(o, 'makasih')); return lunas(o); }
     o.tahap = 'kembali'; kembali = []; o.m.main('terima');
   };
   const kasih = (o: Tamu) => {
     const jumlah = kembali.reduce((a, b) => a + b, 0), b = selisih(o.q.uang, o.q.harga, jumlah), q = misi ? ANTRE[o.i] : null;
-    if (b < 0 || (q && b > 0)) { kembali = []; o.m.main('geleng'); sfx.fail(); kesal(o); return bilang(o, q ? (b > 0 ? q.banyak! : q.kurang!) : o.q.siapa.jenis === 'anak' ? 'Kurang, Bang. Hitung lagi, deh.' : `Kok kurang kembaliannya, ${sapaan(o)}? Coba hitung lagi.`); }
-    if (b > 0) { catat.rugi += b; o.bersih = false; } const m = lembaran(jumlah); lempar(m, diTangan(A).clone(), (v) => o.o.c.telapakTangan('R', v), () => buangUang(m)); sfx.coin(); kembali = []; bilang(o, q ? q.pas! : o.q.siapa.jenis === 'anak' ? 'Makasih, Bang!' : `Makasih, ya, ${sapaan(o)}.`); lunas(o);
+    if (b < 0 || (q && b > 0)) { kembali = []; o.m.main('geleng'); sfx.fail(); kesal(o); return bilang(o, q ? (b > 0 ? q.banyak! : q.kurang!) : ujar(o, 'hitung')); }
+    if (b > 0) { catat.rugi += b; o.bersih = false; } const m = lembaran(jumlah); lempar(m, diTangan(A).clone(), (v) => o.o.c.telapakTangan('R', v), () => buangUang(m)); sfx.coin(); kembali = []; bilang(o, q ? q.pas! : ujar(o, 'makasih')); lunas(o);
   };
   const lagiUang = () => tamu.find((o) => o.tahap === 'uang' || o.tahap === 'kembali');
 
@@ -178,10 +181,10 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
     d.titip({ update: (dt: number) => { if (d.orang(kunci) !== o || (!d.terlihat(o) && !(asli && d.terlihat(asli)))) return false; if (asli) asli.c.root.visible = false; susuri(o, sisaRute); if (bawa) pegangBenda(bawa, o.c, 'L', jinjingan(bawa), t, dt); return true; }, buang: usaiJalan });
   };
   let berhenti = false; // Farel sendiri yang minta sudah
-  const sudahan = () => { for (const o of tamu) if (o.tahap !== 'pergi') { bilang(o, 'Ya sudah, besok saja.', false); pulang(o); } berhenti = true; ke = jadwal.length; };
+  const sudahan = () => { for (const o of tamu) if (o.tahap !== 'pergi') { bilang(o, ujar(o, 'tutup'), false); pulang(o); } berhenti = true; ke = jadwal.length; };
   const selesai = () => {
     tamat = 0.01; hud.prompt(null); if (tangan) kembalikan();
-    const h = selesaiJaga(s, catat), cepat = catat.dilayani < catat.dijadwalkan; kata('Mbah', !catat.dilayani ? 'Ya sudah, main sana. Besok lagi, ya.' : h.bonus ? 'Wah, beres semua! Ini upahmu, sama permen buat di jalan.' : cepat && h.upah ? `${berhenti ? 'Sudah capek?' : 'Ada yang nggak sabar, ya?'} Ini, upah buat yang tadi.` : catat.rugi ? `Uangnya selisih ${rupiah(catat.rugi)}, Le. Lain kali dihitung pelan-pelan.` : 'Makasih, ya, Le. Ini upahmu.', mMbah, true);
+    const h = selesaiJaga(s, catat), cepat = catat.dilayani < catat.dijadwalkan; kata('Mbah', !catat.dilayani ? 'Ya sudah, main sana. Besok lagi, ya.' : h.bonus ? 'Wah, beres semua! Ini upahmu, sama permen buat di jalan.' : cepat && h.upah ? (berhenti ? 'Sudah capek? Ini, upah buat yang tadi.' : 'Ada yang nggak sabar, ya? Ini, upah buat yang tadi.') : catat.rugi ? denganRincian(SITUASI.jagaSelisih[0], catat.rugi) : 'Makasih, ya, Le. Ini upahmu.', mMbah, true);
     if (h.upah) { sfx.win(); hud.toast(`Upah jaga ${rupiah(h.upah)}${h.bonus ? ' dan 3 permen' : ''}`, 4.5); }
   };
 
@@ -224,7 +227,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
       for (const o of tamu) susuri(o.o, o.rute); if (tamat) { tamat += dt; if (tamat > 1 && !antrean.length && (!bicara || bicara.t < 0.4)) { tamat = -1e9; usai(); } return; }
       for (const o of [...tamu]) {
         if (o.tahap === 'datang' && !o.o.ke) { o.tahap = 'tunggu'; o.o.yaw = W.rot + Math.PI; minta(o); }
-        if (o.tahap === 'tunggu' && !misi && !hud.blocking) { o.sabar -= dt / SABAR; if (o.sabar < 0.45 && o.m.mood !== 'kesal') o.m.mood = 'kesal'; if (o.sabar <= 0) { bilang(o, o.q.siapa.jenis === 'anak' ? 'Lama banget, Bang. Nggak jadi, deh.' : `Kelamaan, ${sapaan(o)}. Besok saja, ya.`); pulang(o); } }
+        if (o.tahap === 'tunggu' && !misi && !hud.blocking) { o.sabar -= dt / SABAR; if (o.sabar < 0.45 && o.m.mood !== 'kesal') o.m.mood = 'kesal'; if (o.sabar <= 0) { bilang(o, ujar(o, 'lama')); pulang(o); } }
         if (o.tahap === 'pergi' && !o.o.ke) { o.bawa?.removeFromParent(); o.o.c.usaiEkspresi(); d.pamitkan(o.kunci); tamu.splice(tamu.indexOf(o), 1); if (o.asli) o.asli.c.root.visible = true; }
       }
       const aktif = tamu.filter((o) => o.tahap !== 'pergi'), berikut = jadwal[ke];

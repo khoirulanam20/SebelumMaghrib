@@ -4,6 +4,7 @@ import type { Ball } from './bola';
 import type { Npc } from './game';
 import { sikapPakRt } from './kabar';
 import { hasilMarkas, hasilPakRt, hasilYanto } from './cerita';
+import { kataAcak } from './pilihan';
 import type { Giliran, Sapaan } from './sapaan';
 import { JAM, berizin } from './hari';
 import type { GameState } from './state';
@@ -31,12 +32,12 @@ export function kataRizky(s: GameState, n: P2): string[] {
   return ['Rel! Mancing, yuk!', ...punya];
 }
 const REAKSI: Reaksi[] = [
-  { nama: 'rtMenyapa', siapa: 'Pak RT', r: 5, kalau: (s) => sesudah(s, 'turunBus') && s.hour < 17.5 && sikapPakRt(s) !== 'geng', kata: (s) => [{ siapa: 'Pak RT', klip: hasilPakRt(s) === 'tolak' ? 'angguk' : undefined, teks: s.hour < 11 ? 'Pagi, Farel! Rajin sekali.' : 'Eh, Farel! Main ke mana hari ini?', mood: 'senang' }] },
+  { nama: 'rtMenyapa', siapa: 'Pak RT', r: 5, kalau: (s) => sesudah(s, 'turunBus') && s.hour < 17.5 && sikapPakRt(s) !== 'geng', kata: (s) => [{ siapa: 'Pak RT', klip: hasilPakRt(s) === 'tolak' ? 'angguk' : undefined, teks: kataAcak(s, s.hour < 11 ? 'rtPagi' : 'rtSiang'), mood: 'senang' }] },
   // malam: di pos atau saat ronda, ia menyuruh Farel pulang
   { nama: 'rtMenegur', siapa: 'Pak RT', r: 7, diam: true, kalau: (s) => 'turunBus' in s.tamat && s.hour >= JAM.khawatir && !berizin(s), kata: () => [{ siapa: 'Pak RT', teks: 'Belum pulang juga? Mbahmu nyariin dari tadi.', klip: 'tunjuk' }, { siapa: 'Farel', klip: 'tunduk', mood: 'sedih' }] },
   { nama: 'rizkyMemanggil', siapa: 'Rizky', r: 5.5, kalau: (s, n) => sesudah(s, 'temanPertama') && s.hour < 15 && (di(n, LETAK.mancing) || di(n, LETAK.depanRumah)), kata: (_, n) => [{ siapa: 'Rizky', teks: di(n, LETAK.depanRumah) ? RIZKY_PAGI : 'Rel! Mancing, yuk!', mood: 'senang' }] },
   // sesudah hari 5 dan 6: orangnya sendiri mengingat cara Farel menagih
-  { nama: 'yantoMenyapa', siapa: 'Mas Yanto', r: 6, kalau: (s) => sesudah(s, 'utangYanto') && hasilYanto(s) === 'baik', kata: () => [{ siapa: 'Mas Yanto', teks: 'Ojek, ojek! Eh, Farel!', klip: 'lambai', mood: 'senang' }] },
+  { nama: 'yantoMenyapa', siapa: 'Mas Yanto', r: 6, kalau: (s) => sesudah(s, 'utangYanto') && hasilYanto(s) === 'baik', kata: (s) => [{ siapa: 'Mas Yanto', teks: kataAcak(s, 'yanto'), klip: 'lambai', mood: 'senang' }] },
   { nama: 'yantoBuangMuka', siapa: 'Mas Yanto', r: 6, diam: true, kalau: (s) => sesudah(s, 'utangYanto') && hasilYanto(s) === 'malu', kata: () => YANTO_KESAL },
   { nama: 'dafaMenyoraki', siapa: 'Dafa', r: 5.8, kalau: kemarinMalu, kata: () => [{ siapa: 'Dafa', klip: 'sorak', mood: 'senang' }] },
   { nama: 'ranggaMengangguk', siapa: 'Rangga', r: 5.8, kalau: kemarinMalu, kata: () => [{ siapa: 'Rangga', klip: 'angguk', mood: 'senang' }] },

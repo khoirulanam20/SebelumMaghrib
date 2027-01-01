@@ -7,8 +7,10 @@ import { TEMPAT, diTapak } from '../world/layout';
 import { DAGANGAN, bersihkan } from './kegiatan/benda';
 import type { Orang } from './kegiatan/jenis';
 import { Pemeran, bacaan } from './pemeran';
-import type { GameState } from './state';
-import { DIJUAL, bayar, halangan, hitungan, isiKeranjang, jumlahnya, stok, terbuka, total, type Jual, type Keranjang } from './warungAturan';
+import { SITUASI } from './kalimat';
+import { kataAcak } from './pilihan';
+import { rupiah, type GameState } from './state';
+import { DIJUAL, bayar, halangan, hitungan, isiKeranjang, stok, terbuka, total, type Jual, type Keranjang } from './warungAturan';
 
 // Membeli di warung Mbah: kamera mendekat ke meja, barang yang ditunjuk terangkat, dan semuanya dibayar sekali. Dunia berhenti selama itu.
 
@@ -24,7 +26,7 @@ const SUARA: Partial<Record<Jual, [minta: string, jawab: string]>> = { esLilin: 
 
 interface Langkah { lama: number; mulai?: () => void }
 interface Lempar { m: THREE.Object3D; t: number; tunggu: number; dari: THREE.Vector3; ke: (v: THREE.Vector3) => THREE.Vector3; besar: [number, number]; usai?: () => void }
-export interface DuniaBeli { scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; player: Player; isi: IsiWarung; mbah: Orang; makan: boolean; /** Orang lain di dunia, supaya yang berdiri persis di depan kamera disembunyikan. */ orang: Orang[]; /** Sesudah layarnya tertutup. Kosong = tidak jadi beli. */ usai(k: Keranjang): void }
+export interface DuniaBeli { scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; player: Player; isi: IsiWarung; mbah: Orang; makan: boolean; /** Mbah sudah menyapa di pilihan sebelumnya. */ disapa?: boolean; /** Orang lain di dunia, supaya yang berdiri persis di depan kamera disembunyikan. */ orang: Orang[]; /** Sesudah layarnya tertutup. Kosong = tidak jadi beli. */ usai(k: Keranjang): void }
 
 export class BeliWarung {
   private keranjang: Keranjang = {}; private layarnya: LayarLapak; private kini: Jual; private t = 0; private menutup = false; private lunas = false; private dijual: Jual[]; private mbah: Pemeran;
@@ -33,7 +35,7 @@ export class BeliWarung {
   constructor(private d: DuniaBeli) {
     this.dijual = DIJUAL.filter((n) => terbuka(d.s, n)); this.kini = this.dijual[0]; this.mbah = new Pemeran('Mbah', d.mbah.c, null); this.mbah.mood = 'senang'; this.c0.copy(d.camera.position); this.q0.copy(d.camera.quaternion); this.fov0 = d.camera.fov;
     this.layarnya = new LayarLapak({ s: d.s, keranjang: this.keranjang, dijual: this.dijual, halangan: (n) => halangan(d.s, this.keranjang, n, d.makan), pilih: (n) => this.pilih(n), kena: (x, y) => this.kena(x, y), tambah: (n) => this.tambah(n), kurang: (n) => this.kurang(n), bayar: () => this.bayar(), tutup: () => this.tutup(), cepat: () => { this.laju = 3; } });
-    this.layarnya.kata('Mbah', 'Mau jajan apa, Le?');
+    if (!d.disapa) this.ucap('Mbah', kataAcak(d.s, 'warungSambut'));
   }
   private pilih(n: Jual) { this.kini = n; if (!this.lunas) this.d.isi.angkat(stok(this.d.s, n) > (this.d.isi.diambil[n] ?? 0) ? n : null); }
   /** Barang yang paling dekat dengan titik di layar. */
@@ -45,22 +47,23 @@ export class BeliWarung {
   private tambah(n: Jual) { this.keranjang[n] = (this.keranjang[n] ?? 0) + 1; this.d.isi.diambil[n] = this.keranjang[n]; mainkan('klik', { menu: true, vol: 0.4, laju: 1.3 }); this.layarnya.kata('', ''); }
   private kurang(n: Jual) { const b = this.keranjang[n]! - 1; if (b) this.keranjang[n] = b; else delete this.keranjang[n]; this.d.isi.diambil[n] = b; mainkan('klik', { menu: true, vol: 0.4, laju: 0.9 }); }
   private lempar(m: THREE.Object3D, dari: THREE.Vector3, ke: Lempar['ke'], tunggu = 0, besar: [number, number] = [1, 1], usai?: () => void) { m.position.copy(dari); this.d.scene.add(m); this.terbang.push({ m, t: 0, tunggu, dari: dari.clone(), ke, besar, usai }); }
-  private ucap(siapa: string, teks: string) { this.layarnya.kata(siapa, teks); this.bicara = siapa === 'Mbah'; suaraDialog.ucap(teks); }
+  private ucap(siapa: string, teks: string) { this.layarnya.kata(siapa, teks); this.bicara = siapa === 'Mbah'; suaraDialog.ucap(teks, true); }
   /** Mbah mengambilkan satu per satu sambil menghitung, lalu Farel membayar. Uangnya berpindah saat itu juga, jadi tidak bisa terbayar dua kali. */
   private bayar() {
-    const { s, isi } = this.d, k = isiKeranjang(this.keranjang); if (this.lunas || !bayar(s, this.keranjang)) return; this.lunas = true; this.layarnya.bayar(); isi.angkat(null); jedaDunia(false); const diMeja: THREE.Object3D[] = [], satu = k.length === 1 && k[0][1] === 1 ? SUARA[k[0][0]] : undefined; isi.diambil[this.kini] = 0; for (const [n] of k) isi.diambil[n] = 0;
+    const { s, isi } = this.d, k = isiKeranjang(this.keranjang), harga = rupiah(total(this.keranjang)), rinci = ([n, b]: [Jual, number]) => hitungan(n, b).slice(0, -1); if (this.lunas || !bayar(s, this.keranjang)) return; this.lunas = true; const pas = kataAcak(s, 'warungPas'); this.layarnya.bayar(); isi.angkat(null); jedaDunia(false); const diMeja: THREE.Object3D[] = [], satu = k.length === 1 && k[0][1] === 1 ? SUARA[k[0][0]] : undefined; isi.diambil[this.kini] = 0; for (const [n] of k) isi.diambil[n] = 0;
     if (satu) this.antre.push({ lama: bacaan(satu[0]) + 0.2, mulai: () => this.ucap('Farel', satu[0]) });
-    k.forEach(([n, b], i) => this.antre.push({ lama: satu ? 0.7 : bacaan(hitungan(n, b)) + 0.1, mulai: () => { const m = isi.barang(n); diMeja.push(m); if (!satu) this.ucap('Mbah', hitungan(n, b)); mainkan('klik', { menu: true, vol: 0.35, laju: 1.2 }); this.lempar(m, isi.titik(n, this.a), this.diMeja(i), 0.15, n === 'esLilin' || n === 'permen' ? [1, 1.25] : [1, 1.15]); } }));
-    if (!satu && k.length > 1) this.antre.push({ lama: bacaan(jumlahnya(this.keranjang)) + 0.2, mulai: () => this.ucap('Mbah', jumlahnya(this.keranjang)) });
+    k.forEach(([n, b], i) => this.antre.push({ lama: satu || k.length === 1 ? 0.7 : 1.3, mulai: () => { const m = isi.barang(n); diMeja.push(m); if (!satu && k.length > 1) { const teks = `${SITUASI.warungHitung[0]}‖ (${rinci([n, b])})`; if (i) this.layarnya.kata('Mbah', teks); else this.ucap('Mbah', teks); } mainkan('klik', { menu: true, vol: 0.35, laju: 1.2 }); this.lempar(m, isi.titik(n, this.a), this.diMeja(i), 0.15, n === 'esLilin' || n === 'permen' ? [1, 1.25] : [1, 1.15]); } }));
+    if (!satu) { const teks = `${SITUASI.warungJumlah[0]}‖ (${k.length > 1 ? harga : rinci(k[0])})`; this.antre.push({ lama: bacaan(teks) + 0.2, mulai: () => this.ucap('Mbah', teks) }); }
     this.antre.push({ lama: 0.8, mulai: () => { const u = total(this.keranjang) < 1000 ? DAGANGAN.uang() : DAGANGAN.seribu(); this.lempar(u, this.depanKamera(this.a), (v) => this.d.mbah.c.telapakTangan('R', v), 0, [1, 1], () => bersihkan(u)); this.mbah.main('terima'); sfx.coin(); } });
-    this.antre.push({ lama: satu ? bacaan(satu[1]) + 0.3 : 1, mulai: () => { if (satu) this.ucap('Mbah', satu[1]); else this.ucap('Mbah', 'Pas. Makasih, ya, Le.'); this.mbah.main('beri'); diMeja.forEach((m, i) => { this.terbang = this.terbang.filter((q) => q.m !== m); this.lempar(m, m.position, this.depanKamera, i * 0.1, [m.scale.x, 0.7], () => m.removeFromParent()); }); } });
+    this.antre.push({ lama: satu ? bacaan(satu[1]) + 0.3 : bacaan(pas), mulai: () => { if (satu) this.ucap('Mbah', satu[1]); else this.ucap('Mbah', pas); this.mbah.main('beri'); diMeja.forEach((m, i) => { this.terbang = this.terbang.filter((q) => q.m !== m); this.lempar(m, m.position, this.depanKamera, i * 0.1, [m.scale.x, 0.7], () => m.removeFromParent()); }); } });
     this.antre.push({ lama: 0.01, mulai: () => { this.bicara = false; this.tutup(true); } }); this.sisa = 0;
   }
-  private tutup(selesai = false) { if (this.menutup || (this.lunas && !selesai)) return; this.menutup = true; this.t = TUTUP; this.d.isi.angkat(null); if (!this.lunas) for (const n of DIJUAL) this.d.isi.diambil[n] = 0; this.layarnya.buang(); }
+  private tutup(selesai = false) { if (this.menutup || (this.lunas && !selesai)) return; if (!selesai) suaraDialog.henti(); this.menutup = true; this.t = TUTUP; this.d.isi.angkat(null); if (!this.lunas) for (const n of DIJUAL) this.d.isi.diambil[n] = 0; this.layarnya.buang(); }
   /** Dipanggil tiap frame selama dunia berhenti, sesudah badan Farel diperbarui. Mengembalikan false kalau sudah selesai. */
   update(dt: number): boolean {
     const { camera: c, player: p, isi, s, mbah: m } = this.d; this.t += this.menutup ? -dt : dt; const u = halus(this.t / (this.menutup ? TUTUP : BUKA)); if (this.menutup && this.t <= 0) return false;
     const d = dt * this.laju; if (this.lunas && !this.menutup && (this.sisa -= d) <= 0) { const q = this.antre.shift(); if (q) { q.mulai?.(); this.sisa = q.lama; if (this.laju === 1) { const r = suaraDialog.sisa(); if (r) this.sisa = Math.max(this.sisa, r + 0.15); } } }
+    if (!this.lunas && suaraDialog.sisa() === null) this.bicara = false;
     // Mbah berdiri di tempatnya: hanya menghadap dan menunjuk ke barangnya. Tidak ada yang lain yang menggerakkannya selama dunia berhenti
     isi.titik(this.kini, this.b); const r = m.c.root, mau = this.lunas ? Math.atan2(c.position.x - r.position.x, c.position.z - r.position.z) : Math.atan2(this.b.x - r.position.x, this.b.z - r.position.z), beda = Math.atan2(Math.sin(mau - r.rotation.y), Math.cos(mau - r.rotation.y)); r.rotation.y += beda * Math.min(1, dt * 5);
     m.c.update(dt, 'diam', 0); this.mbah.lihat = 'arah'; this.mbah.update(dt, this.bicara ? suaraDialog.keras() || 0.25 + 0.25 * Math.sin(this.t * 17) : -1, (_, v) => v.copy(this.lunas ? c.position : this.b), true, this.b);

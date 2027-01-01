@@ -1,6 +1,6 @@
-import { BunyiSepeda, DAFTAR_LOOP, DAFTAR_PENDEK, Loop, adzan, mainkan, pendengar, sfx } from '../core/audio';
+import { BunyiSepeda, DAFTAR_LOOP, DAFTAR_PENDEK, Loop, adzan, mainkan, pendengar, pujian, sfx } from '../core/audio';
 import { PLACES, riverX, type Permukaan } from '../world/layout';
-import { Suara } from '../game/suara';
+import { PUJIAN, Suara, pujianHari } from '../game/suara';
 import type { Player } from '../actors/player';
 
 /** Halaman dengar: ?pratinjau=suara. Tiap suara bisa dibunyikan sendiri, juga mesin dan sepeda pada kecepatan berbeda. Hanya saat pengembangan. */
@@ -15,6 +15,7 @@ export function suara() {
 
   let d = judul('Adzan'); const ba = tombol(d, 'Putar / berhenti', () => { if (adzan.jalan) adzan.henti(1); else { pendengar(nol, 0); adzan.mulai(depan); } });
   const jauh = geser(d, 'Jarak dari musala (m)', 330, 20);
+  d = judul('Pujian sebelum azan (urut hari 1 sampai 7)'); for (let n = 1; n <= PUJIAN.jumlah; n++) tombol(d, pujianHari(n), () => { if (pujian.jalan) pujian.henti(0.3); else { pendengar(nol, 0); pujian.mulai({ x: 0, y: 6.5, z: -20 }, pujianHari(n)); } });
   d = judul('Langkah (jalan, lalu lari, lalu mendarat)');
   for (const p of ['aspal', 'paving', 'beton', 'keramik', 'tanah', 'rumput', 'lumpur', 'air'] as Permukaan[]) tombol(d, p, () => { for (let i = 0; i < 4; i++) setTimeout(() => sfx.langkah(p, 2.4), i * 205); for (let i = 0; i < 6; i++) setTimeout(() => sfx.langkah(p, 6.2), 1700 + i * 185); setTimeout(() => sfx.langkah(p, 6, true), 3500); });
   d = judul('Suara pendek'); for (const n of DAFTAR_PENDEK) tombol(d, n, () => mainkan(n));

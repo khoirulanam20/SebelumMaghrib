@@ -1,6 +1,6 @@
 // Semua bunyi game: berkasnya di public/suara (asalnya di SUMBER.md).
 import type { Permukaan } from '../world/layout';
-import REKAMAN from '../game/rekaman.json';
+import { kodeSuara } from './ucapan';
 import { ikuti, setelan } from './setelan';
 
 interface Titik { x: number; y: number; z: number }
@@ -168,10 +168,11 @@ export const suaraDialog = {
     this.simpanan.set(kode, p); if (this.simpanan.size > 60) this.simpanan.delete(this.simpanan.keys().next().value!); return p;
   },
   /** Muat rekaman kalimat yang sebentar lagi diucapkan, urut dari yang pertama. */
-  async siap(teks: (string | undefined)[]) { for (const t of teks) { const kode = t && (REKAMAN as Record<string, string>)[t]; if (kode && ctx) await this.muat(kode); } },
-  /** Mengembalikan true kalau kalimatnya punya rekaman. */
-  ucap(teks: string) {
-    this.henti(); const kode = (REKAMAN as Record<string, string>)[teks]; if (!kode) return false; if (!ctx) return true;
+  async siap(teks: (string | undefined)[]) { for (const t of teks) { const kode = t && kodeSuara(t); if (kode && ctx) await this.muat(kode); } },
+  tetap: false,
+  /** Mengembalikan true kalau kalimatnya punya rekaman. `tetap` = berbunyi juga selama dunia berhenti, misalnya di meja warung. */
+  ucap(teks: string, tetap = false) {
+    this.henti(); this.tetap = tetap; const kode = kodeSuara(teks); if (!kode) return false; if (!ctx) return true;
     if (!setelan.dialog || !setelan.volume) { this.lapor?.('Suara dialog sedang 0%. Nyalakan di Setelan, bagian Suara.'); this.lapor = null; }
     const no = this.giliran, t0 = performance.now(); this.jalan = true; this.b = null; this.posisi = 0; this.telat = 0;
     void this.muat(kode).then((b) => { if (no !== this.giliran) return; if (!b) { this.jalan = false; return; } this.b = b; this.telat = (performance.now() - t0) / 1000; this.sesuaikan(); }); return true;
@@ -194,7 +195,7 @@ export const suaraDialog = {
   contoh: null as AudioBufferSourceNode | null,
   /** Samakan dengan keadaan jeda. Di tab tersembunyi seluruh audio sudah dihentikan. */
   sesuaikan() {
-    if (!this.jalan || !this.b) return; if (dijeda) { if (this.s) { this.posisi = ctx!.currentTime - this.sejak; this.lepas(); } return; } if (this.s) return;
+    if (!this.jalan || !this.b) return; if (dijeda && !this.tetap) { if (this.s) { this.posisi = ctx!.currentTime - this.sejak; this.lepas(); } return; } if (this.s) return;
     const s = (this.s = ctx!.createBufferSource()); s.buffer = this.b; s.connect(this.ukur!); s.onended = () => { s.disconnect(); if (this.s === s) { this.s = null; this.jalan = false; } }; this.sejak = ctx!.currentTime - this.posisi; s.start(0, this.posisi);
   },
 };
@@ -211,7 +212,7 @@ export class Seruan {
   constructor(private o: { ref: number; turun: number; toa?: boolean }) { SERUAN.add(this); }
   /** `usai` dipanggil kalau rekamannya habis, bukan kalau dihentikan. */
   ucap(teks: string, pos: Titik, usai?: () => void) {
-    const kode = (REKAMAN as Record<string, string>)[teks]; if (!kode || !ctx || this.jalan) return; this.jalan = true; const no = ++this.no;
+    const kode = kodeSuara(teks); if (!kode || !ctx || this.jalan) return; this.jalan = true; const no = ++this.no;
     void suaraDialog.muat(kode).then((b) => {
       if (no !== this.no) return; if (!b) { this.jalan = false; usai?.(); return; } const s = (this.s = ctx!.createBufferSource()), g = (this.g = ctx!.createGain()), p = (this.p = pemosisi(this.o.ref, this.o.turun)); s.buffer = b; g.gain.value = 0; letakkan(p, pos); (this.o.toa ? corong(s) : s).connect(g).connect(p).connect(suaraDialog.g!);
       s.onended = () => { setTimeout(() => p.disconnect(), 900); if (this.s === s) { this.s = null; this.jalan = false; usai?.(); } }; this.sesuaikan(); s.start();

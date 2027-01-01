@@ -68,7 +68,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 |---|---|---|
 | `farel_03_01` | [sleepy] Ini masih jam enam, Mbah... | Dibangunkan pagi |
 | `farel_03_02` | [curious] Itu buku apa, Mbah? | Mbah menutup buku utang |
-| `farel_03_03` | Bu, ini uangnya kelebihan lima ratus. | Pilihan: kembalikan |
+| `farel_03_03` | [nervous, honest] Bu, ini uangnya kelebihan lima ratus. | Pilihan: kembalikan |
 | `farel_03_04` | [whispers] Lima ratus... nggak ada yang lihat, kan? | Pilihan: simpan |
 | `farel_03_05` | [curious] Mbah jualannya udah lama? | Berjalan ke warung |
 | `farel_03_06` | [curious] Rame nggak, Mbah? | Berjalan ke warung |
@@ -85,7 +85,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 |---|---|---|
 | `farel_04_01` | [excited] Dapat! Rizky, aku dapat ikan! | Pertama kali memancing |
 | `farel_04_02` | [impressed] Wah... ini benteng siapa yang bikin? | Melihat benteng beringin |
-| `farel_04_03` | Nggak apa-apa, Riz. Aku juga pasti takut. | Rizky minta maaf |
+| `farel_04_03` | [gentle, reassuring] Nggak apa-apa, Riz. Aku juga pasti takut. | Rizky minta maaf |
 | `farel_04_04` | [curious] Siapa aja yang tahu? | Berjalan ke benteng |
 | `farel_04_05` | [matter-of-fact] Ada. Tapi airnya item, nggak ada ikannya. | Mengobrol sambil menunggu ikan |
 | `farel_04_06` | [flatly] Di kolam. Bayar. | Mengobrol sambil menunggu ikan |
@@ -112,7 +112,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_06_02` | [laughs] Mas Yanto! Aku lihat kakinya, lho! | Mas Yanto bersembunyi di balik jemuran |
 | `farel_06_03` | [firm] Empat ribu, Mas. Hari ini, ya. | Mas Yanto, pilihan: baik-baik |
 | `farel_06_04` | [shouting] Bapak-bapak! Mas Yanto utangnya belum dibayar, nih! | Mas Yanto, pilihan: permalukan |
-| `farel_06_05` | Maaf, Pak. Uangnya aku kembalikan. Kita ngobrol berdua aja, ya. | Pak RT, pilihan: tolak suap |
+| `farel_06_05` | [polite, a little nervous, firm] Maaf, Pak. Uangnya aku kembalikan. Kita ngobrol berdua aja, ya. | Pak RT, pilihan: tolak suap |
 | `farel_06_06` | [hesitant] Ya udah... nanti aku bilang Bapak lagi pergi. | Pak RT, pilihan: terima suap |
 | `farel_06_07` | [loudly] Pak RT utangnya sepuluh ribu! | Pak RT, pilihan: bongkar |
 | `farel_06_08` | [softly] Nggak usah sekarang, Bu. Nanti aku yang ngomong ke Mbah. | Bu Tejo, pilihan: minta kelonggaran |
@@ -127,7 +127,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_06_17` | [curious] Mau ke mana, Mbah? | Diajak ke gudang |
 | `farel_06_18` | [curious] Bapak pernah jatuh juga, Mbah? | Melihat sepeda Bapak |
 | `farel_06_19` | [shouting] Mas Yanto! Tunggu! | Mengejar Mas Yanto |
-| `farel_06_20` | Ini, Mbah. Empat ribu. | Menyerahkan uang Mas Yanto |
+| `farel_06_20` | [tired but proud] Ini, Mbah. Empat ribu. | Menyerahkan uang Mas Yanto |
 | `farel_06_21` | [firm] Nggak boleh. Kata Mbah jangan bikin orang malu. | Rangga minta dibacakan bukunya |
 | `farel_06_22` | [quietly] Pak, soal utang di warung Mbah. | Menghampiri Pak RT |
 | `farel_06_23` | [relieved] Pak RT mau nyicil, Mbah. Mulai besok. | Melapor, menolak suap |
@@ -137,7 +137,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_06_27` | [shouting] Mas Yanto! Utang di warung Mbah, empat ribu! | Mas Yanto lewat saat Farel naik sepeda |
 | `farel_06_28` | [shouting, out of breath] Cuma empat ribu, Mas! | Menagih kedua kali sambil mengejar |
 | `farel_06_29` | [shouting] Kata Mbah, hari ini! | Menagih ketiga kali sambil mengejar |
-| `farel_06_30` | Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah. | Pak RT, pilihan: tolak suap |
+| `farel_06_30` | [polite, nervous, sincere] Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah. | Pak RT, pilihan: tolak suap |
 | `farel_06_31` | [firm] Nggak boleh. Kemarin aja Mas Yanto jadi malu. | Rangga minta dibacakan, kemarin Mas Yanto dipermalukan |
 | `farel_06_32` | [quietly] Itu... uang belanja istrinya, Mbah. | Melapor, membongkar Pak RT |
 | `farel_06_33` | [shouting] Lho, Mas! Jangan lari! | Mas Yanto lari dari pos ronda |
@@ -157,7 +157,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 
 | File | Teks | Situasi |
 |---|---|---|
-| `farel_08_01` | Ini kelerengmu, Riz. Masih lengkap. | Mengembalikan kelereng |
+| `farel_08_01` | [warm, happy to help] Ini kelerengmu, Riz. Masih lengkap. | Mengembalikan kelereng |
 | `farel_08_02` | [hesitant] Nih, Daf. Ambil aja. | Menyerahkan kelereng kepada Dafa |
 
 ### Misi 9: Siapa yang Merusak?
@@ -174,8 +174,8 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 
 | File | Teks | Situasi |
 |---|---|---|
-| `farel_10_01` | Perang lumpur aja! Di sawah kosong. | Hari 11, memilih lumpur |
-| `farel_10_02` | Main bola aja. Tiga gol, selesai. | Hari 11, memilih bola |
+| `farel_10_01` | [excited, daring] Perang lumpur aja! Di sawah kosong. | Hari 11, memilih lumpur |
+| `farel_10_02` | [confident, challenging] Main bola aja. Tiga gol, selesai. | Hari 11, memilih bola |
 | `farel_10_03` | [sad] Kalau aku salah pilih, gimana, Mbah? | Malam tahun baru |
 | `farel_10_04` | [firm] Aku bareng Rizky sama Nabila. | Pilihan: bela |
 | `farel_10_05` | [hesitant] Aku... ikut Rangga. | Pilihan: ikut Rangga |
@@ -203,10 +203,10 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 
 | File | Teks | Situasi |
 |---|---|---|
-| `farel_um_01` | Pagi, Bu! | Menyapa |
-| `farel_um_02` | Permisi, Pak! | Menyapa |
+| `farel_um_01` | [cheerful greeting] Pagi, Bu! | Menyapa |
+| `farel_um_02` | [polite greeting, passing by] Permisi, Pak! | Menyapa |
 | `farel_um_03` | [apologetic] Maaf, Bu, potnya aku yang mecahin. | Mengaku memecahkan pot |
-| `farel_um_04` | Mbah, aku main dulu, ya! Pulangnya agak malam. | Pamit |
+| `farel_um_04` | [hopeful, asking permission] Mbah, aku main dulu, ya! Pulangnya agak malam. | Pamit |
 | `farel_um_05` | [ashamed] Maaf, Mbah. Tadi keasyikan main. | Pulang terlambat |
 | `farel_um_06` | [happy] Satu, Mang. Bumbunya yang banyak! | Beli cilok |
 | `farel_um_07` | [happy] Yang urat, Pak De. Kuahnya yang banyak, ya! | Beli bakso |
@@ -276,10 +276,10 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 
 | File | Teks | Situasi |
 |---|---|---|
-| `mbah_03_01` | Bangun, Le. Ayamnya udah sarapan duluan, lho. Eh, belum. Kan kamu yang ngasih. | Membangunkan |
-| `mbah_03_02` | Nyapunya dari pojok ke tengah. Biar nggak kerja dua kali. | Mengajari menyapu |
+| `mbah_03_01` | [cheerful, teasing, waking someone up] Bangun, Le. Ayamnya udah sarapan duluan, lho. Eh, belum. Kan kamu yang ngasih. | Membangunkan |
+| `mbah_03_02` | [practical, kind, teaching] Nyapunya dari pojok ke tengah. Biar nggak kerja dua kali. | Mengajari menyapu |
 | `mbah_03_03` | [quickly] Bukan apa-apa. Cuma catatan orang tua. | Menutup buku utang |
-| `mbah_03_04` | Jaga warung sebentar, ya. Mbah ke belakang dulu. | Meninggalkan Farel |
+| `mbah_03_04` | [casual, trusting] Jaga warung sebentar, ya. Mbah ke belakang dulu. | Meninggalkan Farel |
 | `mbah_03_05` | [warm] Orang jujur itu tidurnya nyenyak, Le. | Kalau uang dikembalikan |
 | `mbah_03_06` | [thoughtful] Kok uangnya lebih, ya? Ya sudah... mungkin Mbah salah hitung. | Kalau uang disimpan |
 | `mbah_03_07` | [warm] Ayo, ikut Mbah ke warung. | Mengajak ke warung |
@@ -310,7 +310,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | File | Teks | Situasi |
 |---|---|---|
 | `mbah_06_01` | [sighs] Berasnya tinggal dua karung. Uang belanjanya kurang. | Membuka misi |
-| `mbah_06_02` | Kamu bantu Mbah nagih, ya. Tiga orang aja. | Memberi buku utang |
+| `mbah_06_02` | [gentle, asking for help] Kamu bantu Mbah nagih, ya. Tiga orang aja. | Memberi buku utang |
 | `mbah_06_03` | [firm] Ditagih yang tegas, Le. Tapi jangan sampai bikin orang malu. | Pesan utama |
 | `mbah_06_04` | [softly] Bu Tejo, ya... Ya sudah. Dicicil semampunya aja. Makasih udah cerita. | Farel jujur soal Bu Tejo |
 | `mbah_06_05` | [thoughtful] Lunas? Tapi uangnya kok nggak ada, Le? | Farel berbohong bahwa utang lunas |
@@ -326,7 +326,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_06_15` | [warm] Nah. Sekarang punya kamu. Dirawat, ya. | Memberikan sepeda |
 | `mbah_06_16` | [warm] Pas. Orangnya masih ketawa, kan? | Melapor, Mas Yanto ditagih baik-baik |
 | `mbah_06_17` | [quietly] Suaramu kedengaran sampai sini, Le. | Melapor, Mas Yanto dipermalukan |
-| `mbah_06_18` | Hari ini Pak RT, Le. Sepuluh ribu. Pelan-pelan aja ngomongnya. | Membuka hari kedua menagih |
+| `mbah_06_18` | [soft, careful advice] Hari ini Pak RT, Le. Sepuluh ribu. Pelan-pelan aja ngomongnya. | Membuka hari kedua menagih |
 | `mbah_06_19` | [warm] Ngomongnya berdua aja, ya? Pinter. | Pak RT mau mencicil |
 | `mbah_06_20` | [short pause] Pergi? Oh... ya sudah. | Farel menerima suap |
 | `mbah_06_21` | [sad] Uangnya pas. Tapi Pak RT tadi lewat, nggak mau mampir. | Pak RT dibongkar di depan warga |
@@ -338,14 +338,14 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 
 | File | Teks | Situasi |
 |---|---|---|
-| `mbah_07_01` | Rangga itu anaknya baik, to? | Malam hari 8 |
+| `mbah_07_01` | [quiet, knowing] Rangga itu anaknya baik, to? | Malam hari 8 |
 | `mbah_07_02` | [softly] Anak yang paling keras itu biasanya yang paling sering nunggu. | Setelah Farel menjawab |
 
 ### Misi 9: Siapa yang Merusak?
 
 | File | Teks | Situasi |
 |---|---|---|
-| `mbah_09_01` | Le, tolong antar rantang ini. Mbah kasih izin, tapi langsung pulang, ya. | Malam hari 9 |
+| `mbah_09_01` | [warm, slightly worried] Le, tolong antar rantang ini. Mbah kasih izin, tapi langsung pulang, ya. | Malam hari 9 |
 | `mbah_09_02` | [worried] Kamu kenapa? Kok makannya nggak habis? | Setelah Farel pulang |
 | `mbah_09_03` | [worried] Itu ramai-ramai apa, Le? Coba lihat. | Kabar pagi |
 
@@ -382,9 +382,9 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_um_03` | [calling out, worried] Farel! Le! Kamu di mana? | Mencari dengan senter |
 | `mbah_um_04` | [relieved] Ya Allah, Le... Mbah cariin ke mana-mana. | Farel menghampiri |
 | `mbah_um_05` | [sad] Mbah nggak marah, Le. Mbah cuma takut. | Farel sudah sering pulang malam |
-| `mbah_um_06` | Makanannya udah dingin. Mbah angetin dulu. | Farel sudah sering pulang malam |
-| `mbah_um_07` | Izin boleh. Tapi jangan lewat jam sembilan, ya. | Farel pamit dulu |
-| `mbah_um_08` | Mau jajan apa, Le? | Di warung |
+| `mbah_um_06` | [tired, quietly disappointed] Makanannya udah dingin. Mbah angetin dulu. | Farel sudah sering pulang malam |
+| `mbah_um_07` | [fond, a little stern] Izin boleh. Tapi jangan lewat jam sembilan, ya. | Farel pamit dulu |
+| `mbah_um_08` | [warm, welcoming] Mau jajan apa, Le? | Di warung |
 | `mbah_um_09` | [chuckles] Walah, iya. Mata Mbah ini, lho. Makasih, ya, Le. | Farel mengembalikan kelebihan kembalian |
 | `mbah_um_10` | [warm] Udah sore, mandi dulu sana! | Sore di halaman |
 | `mbah_um_11` | [gentle] Nih, yang paling dingin. Makannya sambil duduk, ya. | Menjual es lilin |
@@ -1283,3 +1283,703 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_73` | [excited] Putus! Siapa cepat dia dapat! | Anak lapangan, benang Farel putus |
 | `warga_um_74` | [calling out loudly, sing-song street vendor] Sayuuur, sayur! Bayam, kangkung, tempe, Bu! | Ibu warga, Bu Wartini berkeliling menjual sayur |
 | `warga_um_75` | [calling out loudly, sing-song street vendor] Yur, sayuuur! Masih seger, Bu, baru dipetik! | Ibu warga, Bu Wartini berkeliling menjual sayur |
+
+## Tambahan: kalimat bergantian dan sapaan warga
+
+Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bisa diucapkan orang yang berbeda.
+
+### Mbah
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_um_35` | [cheerful, busy, a little out of breath] Duduk, duduk. Mumpung nasinya masih ngebul. | sarapanBuka |
+| `mbah_um_36` | [warm, slightly suspicious] Nah, udah bangun. Cuci tangan dulu, belum? | sarapanBuka |
+| `mbah_um_37` | [deadpan joking, holding back a laugh] Hari ini nasinya agak keras. Anggap aja olahraga. | sarapanBuka |
+| `mbah_um_38` | Semalam kamu ngigau, lho. Teriak gol. | sarapan |
+| `mbah_um_39` | Ya nggak tahu. Mbah lanjut tidur. | sarapan |
+| `mbah_um_40` | Ayamnya lagi baik hati. Jangan ditanya, nanti dia sadar. | sarapan |
+| `mbah_um_41` | [proud, teasing] Sebelum ayamnya. Biar dia yang malu. | sarapan |
+| `mbah_um_42` | [amused, gently scolding] Pelan-pelan makannya. Piringnya nggak ke mana-mana. | sarapan |
+| `mbah_um_43` | [dry humor, chuckles softly] Itu namanya udara kampung. Gratis, tapi berasnya yang bayar. | sarapan |
+| `mbah_um_44` | [mock disbelief] Roti? Itu bukan sarapan. Itu salam perkenalan. | sarapan |
+| `mbah_um_45` | [nostalgic, holding back a laugh] Bapakmu dulu kalau sarapan, timunnya disembunyiin di bawah piring. | sarapan |
+| `mbah_um_46` | [matter-of-fact, teasing] Ya tahu. Wong yang nyuci piring Mbah. | sarapan |
+| `mbah_um_47` | [relieved, warm] Ayo sini, makan. Mbah udah nungguin dari tadi. | malamBuka |
+| `mbah_um_48` | [mock shock, teasing] Tangannya dicuci dulu. Itu lumpur apa kulit? | malamBuka |
+| `mbah_um_49` | [modest, then proud] Malam ini lauknya seadanya. Tapi sambalnya, hmm, juara. | malamBuka |
+| `mbah_um_50` | Itu lutut... kenapa? | malam |
+| `mbah_um_51` | Hmm. Bapakmu dulu jawabnya juga gitu. Terus nggak bisa jalan dua hari. | malam |
+| `mbah_um_52` | [calm, amused] Bintangnya dari dulu segitu. Di kota aja lampunya yang berisik. | malam |
+| `mbah_um_53` | [soft, caring, curious] Betah di sini? | malam |
+| `mbah_um_54` | [deadpan, amused] Darah baru. Mereka lagi syukuran. | malam |
+| `mbah_um_55` | [nostalgic, warm] Sama kayak kamu. Bedanya, bola Mbah dari jerami, dan pulangnya disambut sapu. | malam |
+| `mbah_um_56` | [laughs softly] Ya... itu juga. | malam |
+| `mbah_um_57` | [generous, joking] Ambil lagi. Malu sama siapa? Di sini cuma ada Mbah sama cicak. | malam |
+| `mbah_um_58` | [storytelling, holding back a laugh] Bapakmu dulu pernah pulang bawa kodok. Ditaruh di panci Mbah. | malam |
+| `mbah_um_59` | [dry, comic timing] Kodoknya baik-baik aja. Bapakmu yang nggak. | malam |
+| `mbah_um_60` | [impressed, teasing] Wah, bawa ikan? Dapat sendiri, apa dikasih Rizky? | malamIkan |
+| `mbah_um_61` | [worried, soft] Masih perih lukanya? | malamLuka |
+| `mbah_um_62` | [teasing, curious] Kata orang lewat, kamu main bola sampai teriak-teriak. | malamBola |
+| `mbah_um_63` | [teasing, bright] Pagi-pagi udah rapi. Mau main apa mau kondangan? | mbahPagi |
+| `mbah_um_64` | [casual, gently nagging] Mau ke mana lagi? Sandalnya dipakai yang bener, jangan diseret. | mbahSiang |
+| `mbah_um_65` | [caring, half joking] Main ya main. Tapi kalau haus, pulang. Jangan minum air kali. | mbahSiang |
+| `mbah_um_66` | [deadpan, distracted] Kalau ketemu ayam Mbah di jalan, bilangin suruh pulang. | mbahSiang |
+| `mbah_um_67` | [gentle, easygoing] Main boleh, Le. Asal magrib udah di rumah. | mbahSiang |
+| `mbah_um_68` | [gentle reminder, amused] Sebentar lagi magrib. Mainnya dihemat, ya. | mbahSore |
+| `mbah_um_69` | [caring, slightly worried] Mainnya jangan jauh-jauh, ya. Hati-hati kalau gelap. | mbahIzin |
+| `mbah_um_70` | [relieved, tired] Nah, udah di rumah. Makan dulu, terus tidur. | mbahMalam |
+| `mbah_um_71` | [sleepy, hushed, surprised] Kok belum tidur, Le? | mbahTegur |
+| `mbah_um_72` | [drowsy, suspicious, whispering] Hayo, siapa itu jalan malam-malam? Tidur. | mbahTegur |
+| `mbah_um_73` | [half asleep, mumbling] Hmm... Itu kamu apa tikus? | mbahTegur |
+| `mbah_um_74` | [delighted, teasing] Nah, pembeli paling rajin datang lagi. | warungSambut |
+| `mbah_um_75` | [playful warning] Pilih yang bener. Yang manis-manis jangan semua, ya. | warungSambut |
+| `mbah_um_76` | [concentrating, mumbling] Sebentar, Mbah hitung dulu. | warungHitung |
+| `mbah_um_77` | [clear, friendly] Jadi semuanya segini, ya. | warungJumlah |
+| `mbah_um_78` | [impressed, playful] Pas banget. Udah cocok jadi juragan. | warungPas |
+| `mbah_um_79` | [affectionate, cheeky] Uangnya pas, anaknya juga pas. Makasih, ya. | warungPas |
+| `mbah_um_80` | [amused, warm] Cucu sendiri kok bayar. Ya sudah, Mbah terima. | warungPas |
+| `mbah_um_81` | [whispering, encouraging] Itu ada pembeli. Layani yang ramah, ya. | jagaBaru |
+| `mbah_um_82` | [patient, not angry] Uangnya selisih, Le. Lain kali dihitung pelan-pelan. | jagaSelisih |
+| `mbah_um_83` | [playful suspicion] Tadi yang jaga warung siapa? Kok permennya masih utuh. | Makan malam, habis jaga warung |
+| `mbah_um_84` | {mbah}[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu? | Bantu warga: kirim barang |
+| `mbah_um_85` | {mbah}[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya? | Bantu warga: kirim barang |
+| `mbah_um_86` | {mbah}[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya. | Bantu warga: kirim barang |
+| `mbah_um_87` | [calling out, warm] Le, sini sebentar! | Memanggil minta bantuan |
+
+### Farel
+
+| File | Teks | Situasi |
+|---|---|---|
+| `farel_um_38` | Hah? Masa? Masuk, nggak? | sarapan |
+| `farel_um_39` | Lho, kok telurnya dua, Mbah? | sarapan |
+| `farel_um_40` | [curious, sleepy] Mbah bangun jam berapa, sih? Kok masakannya udah jadi semua? | sarapan |
+| `farel_um_41` | [mouth full, mumbling] Lapar, Mbah. Di sini gampang banget lapar. | sarapan |
+| `farel_um_42` | [casual, chatty] Di rumah biasanya aku cuma sarapan roti. Itu juga sambil lari. | sarapan |
+| `farel_um_43` | [giggles, guilty] Hehe... Mbah kok bisa tahu? | sarapan |
+| `farel_um_44` | [muttering to himself, surprised] Di rumah aku nggak suka sayur. Di sini kok habis, ya? | siang |
+| `farel_um_45` | [whispering, mischievous] Mbah lagi jaga warung. Berarti sambalnya aman kuambil sedikit. | siang |
+| `farel_um_46` | [thoughtful, then pleased, chewing] Hmm, tempe lagi. Tapi tempenya Mbah beda, sih. Garing. | siang |
+| `farel_um_47` | Nggak... nggak kenapa-kenapa. | malam |
+| `farel_um_48` | [awed, quiet] Mbah, kok di sini malamnya gelap banget? Bintangnya jadi banyak. | malam |
+| `farel_um_49` | [giggling] Lampu kok berisik, sih, Mbah. | malam |
+| `farel_um_50` | [honest, then complaining playfully] Betah. Cuma nyamuknya itu, lho, Mbah. Kenal aku semua. | malam |
+| `farel_um_51` | [curious] Mbah dulu waktu kecil mainnya apa? | malam |
+| `farel_um_52` | [innocent, unsure] Sapunya buat nyapu, kan, Mbah? | malam |
+| `farel_um_53` | [whispering, amused] Cicaknya dari tadi ngelihatin tempeku, Mbah. | malam |
+| `farel_um_54` | [gasps, excited] Terus kodoknya gimana? | malam |
+| `farel_um_55` | [proud, then sheepish] Dapat sendiri! Ya... Rizky yang megangin embernya. | malamIkan |
+| `farel_um_56` | [brave, joking] Udah nggak. Cuma perih kalau diingat. | malamLuka |
+| `farel_um_57` | [excited, proud] Seru banget, Mbah! Sandalku aja sampai ikut nendang. | malamBola |
+| `farel_um_58` | Jauh juga, ya. Balik, deh. Nanti Mbah nyariin. | batas |
+| `farel_um_59` | [unsure, looking around] Habis ini udah bukan kampung lagi. Balik aja, deh. | batas |
+| `farel_um_60` | [nervous, talking to himself] Kalau kesasar di sini, siapa yang mau nyari? Balik, ah. | batas |
+| `farel_um_61` | Aduh, maaf, maaf! Remnya telat! | maafTabrak |
+| `farel_um_62` | [panicked, apologetic] Maaf, ya! Aku nggak sengaja. | maafTabrak |
+| `farel_um_63` | [worried, rushed] Ya ampun, maaf! Sakit, nggak? | maafTabrak |
+| `farel_um_64` | [embarrassed] Maaf banget! Aku tadi meleng. | maafTabrak |
+| `farel_um_65` | [sincere, small voice] Maaf, Pak. Aku nggak sengaja. | maafWarga |
+| `farel_um_66` | [sincere, small voice] Maaf, Bu. Aku nggak sengaja. | maafWarga |
+| `farel_um_67` | [sincere, quiet] Maaf. Aku nggak sengaja. | maafWarga |
+| `farel_um_68` | [alarmed] Aduh, ketindihan! | ketindihan |
+| `farel_um_69` | [eager] Campur, Mang! Yang isi sama yang kosong. | jajan:cilok |
+| `farel_um_70` | [wary, remembering] Satu, Mang. Sambalnya dikit aja, aku kapok. | jajan:cilok |
+| `farel_um_71` | [happy, cheeky] Mau, Pak De! Mi-nya banyakin, sayurnya umpetin. | jajan:bakso |
+| `farel_um_72` | [obedient, excited] Iya, Pak De. Satu mangkuk, ya. Yang bulat semua! | jajan:bakso |
+| `farel_um_73` | [amazed] Wah, kok bisa nempel gitu, Teh? Mau satu! | jajan:telurGulung |
+| `farel_um_74` | [urgent, funny] Jangan sampai gosong, Teh! Buat aku aja! | jajan:telurGulung |
+| `farel_um_75` | [cheeky] Aku beli yang ada gulanya aja, Pak. Sabarnya nanti. | jajan:gulali |
+| `farel_um_76` | [grinning] Hehe. Yang paling besar, ya, Pak! | jajan:gulali |
+| `farel_um_77` | [pleading, excited] Sisain satu buat aku, Kang! | jajan:esLilin |
+| `farel_um_78` | [surprised, breathless] Kok tahu, Kang? Es lilinnya satu! | jajan:esLilin |
+| `farel_um_79` | [hungry, delighted] Wah, perutku langsung bunyi, Mang. Satu porsi! | jajan:siomay |
+| `farel_um_80` | [puzzled, amused] Emang ada ikan bohongan, Mang? Satu, deh! | jajan:siomay |
+| `farel_um_81` | [eager] Aku juga udah nungguin, Mas! Satu! | jajan:esKrim |
+| `farel_um_82` | [cautious, funny] Dua aja, Mas. Nanti jatuh, nangisnya di aku. | jajan:esKrim |
+| `farel_um_83` | [mock offended] Ih, Mbah! Aku jujur, tahu. | Makan malam, habis jaga warung |
+
+### Dafa
+
+| File | Teks | Situasi |
+|---|---|---|
+| `dafa_um_12` | [nosy, playful] Di kota ada lapangan begini, nggak? | dafaAwal |
+| `dafa_um_13` | [impressed, teasing] Kamu larinya cepat juga. Buat anak kota. | dafaAwal |
+| `dafa_um_14` | [suspiciously innocent] Kalau dengar bunyi dar, itu bukan aku. Serius. | dafaAwal |
+| `dafa_um_15` | [loud, mocking, playful] Hati-hati, ada anak baik lewat! Minggir, minggir! | dafaTolak |
+| `dafa_um_16` | [teasing] Tanya Mbahmu dulu, boleh main sama aku, nggak? | dafaTolak |
+| `dafa_um_17` | [softening, grudging] Bercanda, Rel. Kamu seru juga, kok. Dikit. | dafaTolak |
+| `dafa_um_18` | [whispering, excited] Ssst. Aku nemu kaleng gede. Bayangin bunyinya. | dafaMarkas |
+| `dafa_um_19` | [lazy, cheeky] Rangga nyuruh aku jaga markas. Aku jaga dari sini aja. | dafaMarkas |
+| `dafa_um_20` | [too loud, half deaf, comic] Kuping kananku masih bunyi ngiiing dari kemarin. | dafaMarkas |
+| `dafa_um_21` | [dramatic, comic] Aduh, tulangku! Eh, masih lengkap. | Ditabrak Farel yang berlari |
+| `dafa_um_22` | [excited, then pained] Gol! Eh, kok sakit? | Kena bola |
+| `dafa_um_23` | [dramatic, comic] Wah, ditabrak juara dunia! | Ditabrak sepeda |
+| `dafa_um_24` | [laughing] Santai! Besok gantian aku yang nabrak. | Farel minta maaf |
+| `dafa_um_25` | [shouting, joking] Woi! Tanda tangan dulu! | Farel pergi begitu saja |
+| `dafa_um_26` | {dafa}[sudden pain] Aduh! | Jatuh ditabrak |
+
+### Nabila
+
+| File | Teks | Situasi |
+|---|---|---|
+| `nabila_um_11` | [dry, observant] Kamu nggak pakai sandal yang bener, ya? Pantas copot terus. | nabilaSiang |
+| `nabila_um_12` | [focused, annoyed] Aku lagi hitung kelereng. Kalau salah hitung, salahmu. | nabilaSiang |
+| `nabila_um_13` | [skeptical, a little impressed] Katanya kamu kenal semua orang sekarang. Cepat juga. | nabilaSiang |
+| `nabila_um_14` | [matter-of-fact] Ibuku udah manggil dua kali. Yang ketiga biasanya pakai nama lengkap. | nabilaSore |
+| `nabila_um_15` | [bossy, calm] Langitnya udah oranye. Itu tandanya pulang, bukan tandanya main lagi. | nabilaSore |
+| `nabila_um_16` | [softer than usual] Besok lagi. Kelerengnya nggak ke mana-mana. | nabilaSore |
+| `nabila_um_17` | [cold, annoyed] Jalannya lebar, Rel. Kenapa harus ke aku? | Ditabrak Farel yang berlari |
+| `nabila_um_18` | [threatening calmly] Satu kali lagi, bolanya aku sita. | Kena bola |
+| `nabila_um_19` | [sarcastic] Itu yang di setang namanya rem. | Ditabrak sepeda |
+| `nabila_um_20` | [stern, then softer] Ya sudah. Aku catat, ya. Baru sekali. | Farel minta maaf |
+| `nabila_um_21` | [icy] Hebat. Nabrak, terus kabur. | Farel pergi begitu saja |
+| `nabila_um_22` | {nabila}[sudden pain] Aduh! | Jatuh ditabrak |
+
+### Rangga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rangga_um_14` | [smirking] Latihan sana sama tembok. Tembok nggak bakal ngetawain. | ranggaAwal |
+| `rangga_um_15` | [bossy, casual] Kalau bolanya masuk kali, kamu yang ambil, ya. | ranggaAwal |
+| `rangga_um_16` | [confident, low voice] Jam segini lapangan punya kita. | ranggaMalam |
+| `rangga_um_17` | [whispering, conspiratorial] Kalau ada senter Pak RT, tiarap. Ngerti? | ranggaMalam |
+| `rangga_um_18` | [relaxed, amused] Kamu belum dicari Mbahmu? Hebat. | ranggaMalam |
+| `rangga_um_19` | [teasing, friendly] Anak markas kok jalan sendirian. Kurang keren. | ranggaMarkas |
+| `rangga_um_20` | [casual, proud] Kalau ada yang ganggu kamu, bilang aku. | ranggaMarkas |
+| `rangga_um_21` | [annoyed, startled] Woi! Mata dipakai, Rel! | Ditabrak Farel yang berlari |
+| `rangga_um_22` | [irritated, loud] Heh! Nendang ke gawang, bukan ke aku! | Kena bola |
+| `rangga_um_23` | [in pain, sarcastic] Aduh, Rel! Ini kaki, bukan polisi tidur! | Ditabrak sepeda |
+| `rangga_um_24` | [grudging] Ya udah. Tapi kamu utang satu gol sama aku. | Farel minta maaf |
+| `rangga_um_25` | [shouting] Woi! Jangan kabur! | Farel pergi begitu saja |
+| `rangga_um_26` | {rangga}[sudden pain] Aduh! | Jatuh ditabrak |
+
+### Mas Yanto
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mas_yanto_um_03` | [friendly salesman, joking] Naik ojek, Rel? Buat kamu, bannya kupompa dulu. | yanto |
+| `mas_yanto_um_04` | [self-assured, comic] Jalannya becek, motornya ngambek, yang ganteng tetap aku. | yanto |
+| `mas_yanto_um_05` | [whispering, sly] Eh, Rel. Kalau Mbahmu tanya, aku lagi narik, ya. | yanto |
+| `mas_yanto_um_06` | [surprised, laughing] Waduh, Rel! Ojek aja kalah kencang! | Ditabrak Farel yang berlari |
+| `mas_yanto_um_07` | [confused] Lho, bola dari mana ini? | Kena bola |
+| `mas_yanto_um_08` | [panicked] Woi, Rel! Rem, rem! | Ditabrak sepeda |
+| `mas_yanto_um_09` | [easygoing] Aman, Rel. Untung bukan motorku yang kena. | Farel minta maaf |
+| `mas_yanto_um_10` | [shouting, baffled] Hei! Kok malah ngebut? | Farel pergi begitu saja |
+| `mas_yanto_um_11` | {mas_yanto}[sudden pain] Aduh! | Jatuh ditabrak |
+| `mas_yanto_um_12` | {mas_yanto}[asking for help, hopeful] Aduh, motorku habis lewat jalan becek. Bantu cuci, yuk? Ada upahnya! | Bantu warga: motor |
+| `mas_yanto_um_13` | {mas_yanto}[friendly, asking a favor again] Becek lagi, Rel! Cucianmu yang kemarin paling bersih. Mau lagi? | Bantu warga: motor |
+| `mas_yanto_um_14` | {mas_yanto}[grateful, warm] Sip! Siram dulu, terus sabun yang kotor, baru bilas. | Bantu warga: motor |
+| `mas_yanto_um_15` | {mas_yanto}[delighted, grateful] Kinclong! Sampai bisa buat ngaca. Mau uang, atau diantar gratis? | Bantu warga: motor |
+| `mas_yanto_um_16` | {mas_yanto}[calling out from a distance, friendly] Rel! Sini, Rel! | Memanggil minta tolong cuci motor |
+
+### Pak RT
+
+| File | Teks | Situasi |
+|---|---|---|
+| `pak_rt_um_08` | [fatherly, pleased] Pagi-pagi sudah keluar. Bagus, bagus. Hati-hati di jalan. | rtPagi |
+| `pak_rt_um_09` | [official, friendly] Kalau lihat lampu jalan mati, lapor ke Bapak, ya. | rtSiang |
+| `pak_rt_um_10` | [stern but kind] Jangan lupa, jam sepuluh malam itu wajib di rumah. | rtSiang |
+| `pak_rt_um_11` | [stern, fatherly] Farel, pelan-pelan. Ini jalan umum. | Ditabrak Farel yang berlari |
+| `pak_rt_um_12` | [startled, controlled] Bolanya dijaga, ya. Hampir kena kopi Bapak. | Kena bola |
+| `pak_rt_um_13` | [shocked, scolding] Astaga, Farel! Sepedanya direm, dong! | Ditabrak sepeda |
+| `pak_rt_um_14` | [dignified, forgiving] Ya, Bapak maafkan. Lain kali belnya dibunyikan. | Farel minta maaf |
+| `pak_rt_um_15` | [calling firmly] Farel! Kembali dulu ke sini! | Farel pergi begitu saja |
+| `pak_rt_um_16` | {pak_rt}[sudden pain] Aduh! | Jatuh ditabrak |
+| `pak_rt_um_17` | {pak_rt}[relaxed, familiar] Biasa, Le. Buat di pos. | Jaga warung |
+| `pak_rt_um_18` | {pak_rt}[relaxed customer] Tolong ambilkan ini, Le. | Jaga warung |
+| `pak_rt_um_19` | {pak_rt}[repeating patiently] Sudah, itu saja. | Jaga warung |
+| `pak_rt_um_20` | {pak_rt}[surprised, polite] Lho, ini ada yang rusak. Tolong ganti, ya. | Jaga warung |
+| `pak_rt_um_21` | {pak_rt}[puzzled, polite] Saya nggak pesan yang ini. | Jaga warung |
+| `pak_rt_um_22` | {pak_rt}[checking the bag] Ini masih kurang. | Jaga warung |
+| `pak_rt_um_23` | {pak_rt}[checking the bag, amused] Ini kebanyakan. | Jaga warung |
+| `pak_rt_um_24` | {pak_rt}[friendly, handing over money] Ini, uangnya pas, ya. | Jaga warung |
+| `pak_rt_um_25` | {pak_rt}[friendly, handing over money] Ini uangnya. | Jaga warung |
+| `pak_rt_um_26` | {pak_rt}[embarrassed, asking a favor] Uangnya ketinggalan. Boleh utang dulu? Besok dibayar. | Jaga warung |
+| `pak_rt_um_27` | {pak_rt}[relieved] Iya, catat saja. Makasih, ya. | Jaga warung |
+| `pak_rt_um_28` | {pak_rt}[delighted, sly] Wah, enak ini. Makasih, ya. | Jaga warung |
+| `pak_rt_um_29` | {pak_rt}[understanding] Ya sudah. Nanti balik lagi. | Jaga warung |
+| `pak_rt_um_30` | {pak_rt}[impressed, grateful] Eh, iya. Makasih, ya. Jujur kamu. | Jaga warung |
+| `pak_rt_um_31` | {pak_rt}[grateful] Makasih, ya. | Jaga warung |
+| `pak_rt_um_32` | {pak_rt}[doubtful, patient] Kok kurang kembaliannya? Coba hitung lagi. | Jaga warung |
+| `pak_rt_um_33` | {pak_rt}[impatient] Kelamaan. Besok saja, ya. | Jaga warung |
+| `pak_rt_um_34` | {pak_rt}[understanding] Ya sudah, besok saja. | Jaga warung |
+
+### Mang Ujang
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_um_76` | [cheerful street vendor] Eh, langganan datang! Ciloknya masih empuk, Dek. | jajan:cilok |
+| `warga_um_77` | [friendly, joking] Siap! Sausnya jangan sampai kena baju, nanti Mbahmu marah ke Mang. | jajan:cilok |
+| `warga_um_78` | [cheerful, persuasive] Tinggal yang bagus-bagus, nih. Mau sebungkus? | jajan:cilok |
+| `warga_um_79` | [laughing] Hahaha! Nih, yang ini dijamin nggak bikin nangis. | jajan:cilok |
+| `warga_um_105` | [alarmed] Eh, eh! Awas gerobaknya, Dek! | Ditabrak Farel yang berlari |
+| `warga_um_106` | [relieved, joking] Iya, Dek. Ciloknya selamat, kok. | Farel minta maaf |
+| `warga_um_119` | {ujang}[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu? | Bantu warga: kirim barang |
+| `warga_um_120` | {ujang}[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya? | Bantu warga: kirim barang |
+| `warga_um_121` | {ujang}[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya. | Bantu warga: kirim barang |
+| `warga_um_135` | {ujang}[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya. | Kiriman sampai |
+| `warga_um_136` | {ujang}[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya. | Kiriman sampai |
+| `warga_um_139` | {ujang}[calling out from a distance, friendly] Nak, sini sebentar! | Memanggil minta bantuan |
+| `warga_um_140` | {ujang}[calling out from a distance, cheerful] Eh, Farel! Mampir sini! | Memanggil minta bantuan |
+
+### Pak De
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_um_80` | [warm, inviting] Mangkuknya baru dicuci, baksonya baru matang. Mau, Le? | jajan:bakso |
+| `warga_um_81` | [amused] Sayurnya di bawah. Nanti juga ketemu sendiri. | jajan:bakso |
+| `warga_um_82` | [calm, fatherly] Duduk dulu, Le. Bakso itu nggak boleh dimakan sambil lari. | jajan:bakso |
+| `warga_um_83` | [chuckles] Bakso ya bulat semua, Le. Nih, awas panas. | jajan:bakso |
+| `warga_um_107` | [alarmed, caring] Hati-hati, Le, kuahnya panas! | Ditabrak Farel yang berlari |
+| `warga_um_108` | [calm] Nggak apa-apa, Le. Pelan-pelan, ya. | Farel minta maaf |
+| `warga_um_128` | {parman}[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu? | Bantu warga: kirim barang |
+| `warga_um_129` | {parman}[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya? | Bantu warga: kirim barang |
+| `warga_um_130` | {parman}[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya. | Bantu warga: kirim barang |
+| `warga_um_137` | {parman}[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya. | Kiriman sampai |
+| `warga_um_138` | {parman}[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya. | Kiriman sampai |
+| `warga_um_145` | {parman}[calling out from a distance, friendly] Nak, sini sebentar! | Memanggil minta bantuan |
+| `warga_um_146` | {parman}[calling out from a distance, cheerful] Eh, Farel! Mampir sini! | Memanggil minta bantuan |
+
+### Teh Euis
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_um_84` | [proud, playful] Sini, Dek, lihat! Gulungannya panjang, kan? | jajan:telurGulung |
+| `warga_um_85` | [teasing, sweet] Rahasia Teteh, dong! Nih, buat kamu. | jajan:telurGulung |
+| `warga_um_86` | [busy, excited] Telurnya baru mekar, Dek. Telat sedikit, gosong! | jajan:telurGulung |
+| `warga_um_87` | [cheerful] Aman! Nih, tiup dulu, minyaknya masih panas. | jajan:telurGulung |
+| `warga_um_109` | [startled] Aduh, Dek! Minyaknya panas, lho! | Ditabrak Farel yang berlari |
+| `warga_um_110` | [sweet, forgiving] Iya, Teteh maafin. Jangan diulang, ya. | Farel minta maaf |
+| `warga_um_122` | {euis}[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu? | Bantu warga: kirim barang |
+| `warga_um_123` | {euis}[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya? | Bantu warga: kirim barang |
+| `warga_um_124` | {euis}[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya. | Bantu warga: kirim barang |
+| `warga_um_131` | {euis}[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya. | Kiriman sampai |
+| `warga_um_132` | {euis}[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya. | Kiriman sampai |
+| `warga_um_141` | {euis}[calling out from a distance, friendly] Nak, sini sebentar! | Memanggil minta bantuan |
+| `warga_um_142` | {euis}[calling out from a distance, cheerful] Eh, Farel! Mampir sini! | Memanggil minta bantuan |
+
+### Pak Karta
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_um_88` | [slow, wise, warm] Dari dulu resepnya sama, Cu. Gula, dan sabar. | jajan:gulali |
+| `warga_um_89` | [old man laughing] Hahaha. Nih, pelan-pelan, jangan digigit. | jajan:gulali |
+| `warga_um_90` | [kind, grandfatherly] Sini, Cu. Buat yang rajin senyum, Bapak pilihkan yang besar. | jajan:gulali |
+| `warga_um_91` | [gentle, amused] Ini dia. Jangan sampai nempel di rambut, ya. | jajan:gulali |
+| `warga_um_111` | [gentle, startled] Pelan, Cu. Bapak sudah tua. | Ditabrak Farel yang berlari |
+| `warga_um_112` | [gentle] Iya, Cu. Bapak maafkan. | Farel minta maaf |
+
+### Kang Asep
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_um_92` | [playful urgency] Tinggal sedikit, Dek! Keburu diborong anak lapangan. | jajan:esLilin |
+| `warga_um_93` | [reassuring, cheerful] Aman, ini yang paling beku. | jajan:esLilin |
+| `warga_um_94` | [teasing] Kelihatan capek, Dek. Habis dikejar ayam? | jajan:esLilin |
+| `warga_um_95` | [laughing] Hahaha! Nih, obatnya. | jajan:esLilin |
+| `warga_um_113` | [alarmed] Waduh, Dek! Esnya hampir jatuh! | Ditabrak Farel yang berlari |
+| `warga_um_114` | [relaxed] Santai, Dek. Esnya aman. | Farel minta maaf |
+| `warga_um_133` | {asep}[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya. | Kiriman sampai |
+| `warga_um_134` | {asep}[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya. | Kiriman sampai |
+
+### Mang Dadang
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_um_96` | [enthusiastic] Kukusannya baru dibuka, Dek. Cium, tuh, wanginya! | jajan:siomay |
+| `warga_um_97` | [laughing, generous] Kedengaran sampai sini! Nih, Mang tambahin kentang. | jajan:siomay |
+| `warga_um_98` | [proud, joking] Siomaynya ikan asli, Dek. Bukan ikan-ikanan. | jajan:siomay |
+| `warga_um_99` | [quick-witted] Ada, di bungkus kerupuk. Nih, dimakan hangat-hangat. | jajan:siomay |
+| `warga_um_115` | [alarmed, comic] Awas, Dek! Siomaynya bisa gelinding! | Ditabrak Farel yang berlari |
+| `warga_um_116` | [friendly] Iya, Dek. Siomaynya juga nggak marah. | Farel minta maaf |
+| `warga_um_125` | {dadang}[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu? | Bantu warga: kirim barang |
+| `warga_um_126` | {dadang}[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya? | Bantu warga: kirim barang |
+| `warga_um_127` | {dadang}[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya. | Bantu warga: kirim barang |
+| `warga_um_143` | {dadang}[calling out from a distance, friendly] Nak, sini sebentar! | Memanggil minta bantuan |
+| `warga_um_144` | {dadang}[calling out from a distance, cheerful] Eh, Farel! Mampir sini! | Memanggil minta bantuan |
+
+### Mas Bagus
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_um_100` | [upbeat] Panas-panas begini, es krimnya udah nungguin, Dek. | jajan:esKrim |
+| `warga_um_101` | [cheerful] Pas, dong! Nih, jilat dari pinggir dulu. | jajan:esKrim |
+| `warga_um_102` | [boastful, fun] Mau yang tinggi? Mas punya rekor lima tingkat. | jajan:esKrim |
+| `warga_um_103` | [impressed, laughing] Bijak juga kamu! Nih, pegang yang tegak. | jajan:esKrim |
+| `warga_um_117` | [startled] Wah, Dek! Kerucutnya nyaris patah! | Ditabrak Farel yang berlari |
+| `warga_um_118` | [friendly] Aman, Dek. Lain kali pelan-pelan, ya. | Farel minta maaf |
+
+### anak
+
+| File | Teks | Situasi |
+|---|---|---|
+| `anak_um_01` | [friendly, a bit shy] Bang, nanti main bareng, ya! | Kalimat pendek |
+| `anak_um_02` | {anak}[calm, gentle] Nggak apa-apa. Pelan-pelan aja, Bang. | Ditabrak Farel yang berlari |
+| `anak_um_03` | {anak}[calm, gentle] Nggak apa-apa. Mainnya agak jauh, ya. | Kena bola |
+| `anak_um_04` | {anak}[calm, gentle] Iya, Bang. Nanti lagi, ya. | Dipanggil terus |
+| `anak_um_05` | {anak}[calm, gentle] Nggak apa-apa. Lututmu sendiri gimana, Bang? | Jatuh ditabrak |
+| `anak_um_06` | {anak}[calm, gentle] Iya, sudah. | Dimintai maaf |
+| `anak_um_07` | {anak}[calm, gentle] Pelan-pelan, ya. Untung nggak apa-apa. | Ditabrak sepeda |
+| `anak_um_08` | {anak}[calm, gentle, forgiving] Iya, nggak apa-apa. Yang penting hati-hati. | Memaafkan |
+| `anak_um_09` | {anak}[calm, gentle, calling after someone] Lho, kok malah pergi? | Farel pergi begitu saja |
+| `anak_um_10` | {anak}[warm, cheerful] Haha, nggak apa-apa. Kamu sakit nggak, Bang? | Ditabrak Farel yang berlari |
+| `anak_um_11` | {anak}[warm, cheerful] Waduh, tendanganmu kencang juga, Bang! | Kena bola |
+| `anak_um_12` | {anak}[warm, cheerful] Haha, iya, Bang. Ada apa, sih? | Dipanggil terus |
+| `anak_um_13` | {anak}[warm, cheerful] Aduh, haha! Lututmu nggak luka, Bang? | Jatuh ditabrak |
+| `anak_um_14` | {anak}[warm, cheerful] Sudah makan belum, Bang? | Membalas sapaan |
+| `anak_um_15` | {anak}[warm, cheerful] Haha, iya, Bang. Sudah lupa, kok. | Dimintai maaf |
+| `anak_um_16` | {anak}[warm, cheerful] Eh, hati-hati. Kamu nggak apa-apa? | Ditabrak sepeda |
+| `anak_um_17` | {anak}[warm, cheerful, forgiving] Aku nggak apa-apa. Lututmu gimana? Lecet, nggak? | Memaafkan |
+| `anak_um_18` | {anak}[warm, cheerful, calling after someone] Hei, lututmu nggak apa-apa? Kok langsung pergi? | Farel pergi begitu saja |
+| `anak_um_19` | {anak}[chatty, complaining] Aduh, Bang! Kalau jalan lihat-lihat, dong! | Ditabrak Farel yang berlari |
+| `anak_um_20` | {anak}[chatty, complaining] Dari tadi lari terus. Kalau jatuh gimana? | Ditabrak Farel yang berlari |
+| `anak_um_21` | {anak}[chatty, complaining] Kemarin juga ada yang begini. Ujungnya nangis! | Ditabrak Farel yang berlari |
+| `anak_um_22` | {anak}[chatty, complaining] Nanti aku ceritain ke Mbahmu, lho! | Ditabrak Farel yang berlari |
+| `anak_um_23` | {anak}[chatty, complaining] Aduh! Bolanya kena aku, Bang! | Kena bola |
+| `anak_um_24` | {anak}[chatty, complaining] Lapangan kan luas. Kok nendangnya ke sini? | Kena bola |
+| `anak_um_25` | {anak}[chatty, complaining] Untung bukan kena kaca. Kaca itu mahal! | Kena bola |
+| `anak_um_26` | {anak}[chatty, complaining] Dari tadi manggil terus. Kamu nggak punya kerjaan, ya? | Dipanggil terus |
+| `anak_um_27` | {anak}[chatty, complaining] Bantu Mbahmu sana, daripada mondar-mandir. | Dipanggil terus |
+| `anak_um_28` | {anak}[chatty, complaining] Aduh! Aduh, pinggangku! | Jatuh ditabrak |
+| `anak_um_29` | {anak}[chatty, complaining] Sepeda itu ada remnya, Bang! Dipakai, dong! | Jatuh ditabrak |
+| `anak_um_30` | {anak}[chatty, complaining] Bajuku kotor semua. Baru dicuci, lho, ini! | Jatuh ditabrak |
+| `anak_um_31` | {anak}[chatty, complaining] Sekampung harus tahu ini! | Jatuh ditabrak |
+| `anak_um_32` | {anak}[chatty, complaining] Panas banget hari ini. Jemuranku kering semua. | Membalas sapaan |
+| `anak_um_33` | {anak}[chatty, complaining] Dari mana lagi, Bang? Mainnya jauh terus, ya? | Membalas sapaan |
+| `anak_um_34` | {anak}[chatty, complaining] Tadi ayamnya Mbah sampai ke jalan, lho. | Membalas sapaan |
+| `anak_um_35` | {anak}[chatty, complaining] Ya sudah. Tapi jangan diulang, ya, Bang! | Dimintai maaf |
+| `anak_um_36` | {anak}[chatty, complaining] Aduh! Bel dulu, dong! Kaget, kan! | Ditabrak sepeda |
+| `anak_um_37` | {anak}[chatty, complaining, forgiving] Iya, dimaafkan. Tapi belnya dipakai, remnya juga dipakai! | Memaafkan |
+| `anak_um_38` | {anak}[chatty, complaining, calling after someone] Eh, eh! Main pergi saja! Nanti kuceritakan ke semua orang! | Farel pergi begitu saja |
+| `anak_um_39` | {anak}[quiet, flat] Hm. | Jatuh ditabrak |
+| `anak_um_40` | {anak}[quiet, flat] Hm. Hati-hati. | Ditabrak sepeda |
+| `anak_um_41` | {anak}[quiet, flat, forgiving] Iya. Nggak apa-apa. | Memaafkan |
+| `anak_um_42` | {anak}[pretending to be in pain, comic] Aduuuh! Kakiku! Kakiku! | Ditabrak Farel yang berlari |
+| `anak_um_43` | {anak}[teasing, playful] Hahaha, bercanda! Mukamu lucu banget! | Ditabrak Farel yang berlari |
+| `anak_um_44` | {anak}[teasing, playful] Kangen aku, ya? Hahaha! | Dipanggil terus |
+| `anak_um_45` | {anak}[teasing, playful] Eh, tali sandalmu copot, tuh! | Membalas sapaan |
+| `anak_um_46` | {anak}[teasing, playful] Hahaha, ketipu! | Membalas sapaan |
+| `anak_um_47` | {anak}[teasing, playful] Maaf diterima. Bayarnya pakai permen! | Dimintai maaf |
+| `anak_um_48` | {anak}[teasing, playful] Wah, mau balapan, ya? | Ditabrak sepeda |
+| `anak_um_49` | {anak}[teasing, playful, forgiving] Hehe, aman. Jatuhmu lebih lucu, kok! | Memaafkan |
+| `anak_um_50` | {anak}[teasing, playful, calling after someone] Woi, pembalap! Finisnya bukan di sini! | Farel pergi begitu saja |
+| `anak_um_51` | {anak}[firm but kind] Berhenti dulu, Bang. Kalau jalan, lihat depan. | Ditabrak Farel yang berlari |
+| `anak_um_52` | {anak}[firm but kind] Kalau salah, minta maaf dulu. | Ditabrak Farel yang berlari |
+| `anak_um_53` | {anak}[firm but kind] Main bolanya di lapangan, Bang. Di sini banyak orang. | Kena bola |
+| `anak_um_54` | {anak}[firm but kind] Kalau nggak ada perlu, jangan dipanggil terus, Bang. | Dipanggil terus |
+| `anak_um_55` | {anak}[firm but kind] Kalau ramai, sepedanya dituntun, Bang. | Jatuh ditabrak |
+| `anak_um_56` | {anak}[firm but kind] Mau ke mana, Bang? | Membalas sapaan |
+| `anak_um_57` | {anak}[firm but kind] Jangan pulang kemalaman, ya. | Membalas sapaan |
+| `anak_um_58` | {anak}[firm but kind] Nah, begitu. Berani minta maaf itu bagus. | Dimintai maaf |
+| `anak_um_59` | {anak}[firm but kind] Lihat ke depan kalau naik sepeda. | Ditabrak sepeda |
+| `anak_um_60` | {anak}[firm but kind, forgiving] Ya sudah. Jangan diulangi, ya. | Memaafkan |
+| `anak_um_61` | {anak}[firm but kind, calling after someone] Berhenti dulu! Begitu caramu? | Farel pergi begitu saja |
+| `anak_um_62` | {anak}[startled, nervous] Aaah! Kaget! | Ditabrak Farel yang berlari |
+| `anak_um_63` | {anak}[startled, nervous] Aduh! Jangan ditendang lagi! | Kena bola |
+| `anak_um_64` | {anak}[startled, nervous] Jangan ngagetin terus, dong! | Dipanggil terus |
+| `anak_um_65` | {anak}[startled, nervous] Eh... sudah? Sepedanya sudah lewat? | Jatuh ditabrak |
+| `anak_um_66` | {anak}[startled, nervous] Eh! Kaget aku. | Membalas sapaan |
+| `anak_um_67` | {anak}[startled, nervous] Iya... asal jangan ngagetin lagi. | Dimintai maaf |
+| `anak_um_68` | {anak}[startled, nervous] Aduh! Jantungku mau copot! | Ditabrak sepeda |
+| `anak_um_69` | {anak}[startled, nervous, forgiving] I-iya. Tapi jangan kencang-kencang lagi, ya. | Memaafkan |
+| `anak_um_70` | {anak}[startled, nervous, calling after someone] Aduh... kok ditinggal? | Farel pergi begitu saja |
+| `anak_um_71` | {anak}[concerned, gossipy] Katanya kamu habis bikin ulah. Hati-hati, Bang. | Mendengar kabar buruk |
+| `anak_um_72` | {anak}[sudden pain] Aduh! | Jatuh ditabrak |
+| `anak_um_73` | {anak}[giving directions, friendly] Dari sini ke utara. | Menunjukkan jalan |
+| `anak_um_74` | {anak}[giving directions, reassuring] Sudah dekat, kok, ke utara. | Menunjukkan jalan |
+| `anak_um_75` | {anak}[giving directions, friendly] Dari sini ke selatan. | Menunjukkan jalan |
+| `anak_um_76` | {anak}[giving directions, reassuring] Sudah dekat, kok, ke selatan. | Menunjukkan jalan |
+| `anak_um_77` | {anak}[giving directions, friendly] Dari sini ke timur. | Menunjukkan jalan |
+| `anak_um_78` | {anak}[giving directions, reassuring] Sudah dekat, kok, ke timur. | Menunjukkan jalan |
+| `anak_um_79` | {anak}[giving directions, friendly] Dari sini ke barat. | Menunjukkan jalan |
+| `anak_um_80` | {anak}[giving directions, reassuring] Sudah dekat, kok, ke barat. | Menunjukkan jalan |
+| `anak_um_81` | {anak}[excited kid] Bang, beli ini, ya! | Jaga warung |
+| `anak_um_82` | {anak}[excited kid] Aku mau ini, Bang! | Jaga warung |
+| `anak_um_83` | {anak}[repeating] Gitu, Bang. | Jaga warung |
+| `anak_um_84` | {anak}[surprised] Lho, ini ada yang rusak, Bang. | Jaga warung |
+| `anak_um_85` | {anak}[puzzled] Aku nggak pesan yang ini. | Jaga warung |
+| `anak_um_86` | {anak}[checking the bag] Ini masih kurang, Bang. | Jaga warung |
+| `anak_um_87` | {anak}[checking the bag, giggling] Ini kebanyakan, Bang. | Jaga warung |
+| `anak_um_88` | {anak}[handing over money] Ini uangnya, Bang. | Jaga warung |
+| `anak_um_89` | {anak}[shy, hopeful] Uangku cuma segini, Bang. Kurang... | Jaga warung |
+| `anak_um_90` | {anak}[disappointed] Yah... ya sudah, Bang. | Jaga warung |
+| `anak_um_91` | {anak}[impressed] Eh, iya. Makasih, Bang. Abang jujur. | Jaga warung |
+| `anak_um_92` | {anak}[let down] Ya sudah, besok aja. | Jaga warung |
+
+### Mas Penjual
+
+| File | Teks | Situasi |
+|---|---|---|
+| `warga_um_104` | [friendly seller] Mobil balap 4WD, tinggal satu! Mau? | Kalimat pendek |
+
+### Rizky
+
+| File | Teks | Situasi |
+|---|---|---|
+| `rizky_um_19` | [startled, mild] Aduh, Rel! Pelan-pelan, dong! | Ditabrak Farel yang berlari |
+| `rizky_um_20` | [surprised] Eh, bolanya nyasar ke aku! | Kena bola |
+| `rizky_um_21` | [wincing, relieved] Aduh... untung umpanku nggak tumpah. | Ditabrak sepeda |
+| `rizky_um_22` | [gentle, kind] Santai aja, Rel. Beneran. | Farel minta maaf |
+| `rizky_um_23` | [confused, hurt] Lho, Rel? Kok ditinggal? | Farel pergi begitu saja |
+| `rizky_um_24` | {rizky}[sudden pain] Aduh! | Jatuh ditabrak |
+
+### Bu Tejo
+
+| File | Teks | Situasi |
+|---|---|---|
+| `bu_tejo_um_04` | [soft, tired] Hati-hati, Nak. | Ditabrak Farel yang berlari |
+| `bu_tejo_um_05` | [quiet, kind] Ini bolanya, Nak. | Kena bola |
+| `bu_tejo_um_06` | [wincing, soft] Aduh. Pelan-pelan, Nak. | Ditabrak sepeda |
+| `bu_tejo_um_07` | [gentle, tired] Nggak apa-apa, Nak. Ibu juga melamun. | Farel minta maaf |
+| `bu_tejo_um_08` | [quiet sigh] Anak itu... | Farel pergi begitu saja |
+| `bu_tejo_um_09` | {bu_tejo}[sudden pain] Aduh! | Jatuh ditabrak |
+
+### ibu
+
+| File | Teks | Situasi |
+|---|---|---|
+| `ibu_um_01` | {ibu}[angry, snapping] Heh! Kalau jalan itu lihat depan! | Ditabrak Farel yang berlari |
+| `ibu_um_02` | {ibu}[angry, snapping] Siapa yang nendang ini?! Kamu, ya?! | Kena bola |
+| `ibu_um_03` | {ibu}[angry, snapping] Sudah! Jangan ganggu! | Dipanggil terus |
+| `ibu_um_04` | {ibu}[angry, snapping] Heh! Naik sepeda kok ngawur! Turun kamu! | Jatuh ditabrak |
+| `ibu_um_05` | {ibu}[angry, snapping] Hm. Ada apa? | Membalas sapaan |
+| `ibu_um_06` | {ibu}[angry, snapping] Cepat, lagi repot. | Membalas sapaan |
+| `ibu_um_07` | {ibu}[angry, snapping] Hm. Nanti saja. | Dimintai maaf |
+| `ibu_um_08` | {ibu}[angry, snapping] Matamu ditaruh di mana?! | Ditabrak sepeda |
+| `ibu_um_09` | {ibu}[angry, snapping, forgiving] Maaf, maaf! Sakit, tahu! Lain kali pelan-pelan! | Memaafkan |
+| `ibu_um_10` | {ibu}[angry, snapping, calling after someone] Heh! Malah kabur! Awas kamu, ya! | Farel pergi begitu saja |
+| `ibu_um_11` | {ibu}[calm, gentle] Nggak apa-apa. Pelan-pelan aja, Nak. | Ditabrak Farel yang berlari |
+| `ibu_um_12` | {ibu}[calm, gentle] Nggak apa-apa. Mainnya agak jauh, ya. | Kena bola |
+| `ibu_um_13` | {ibu}[calm, gentle] Iya, Nak. Nanti lagi, ya. | Dipanggil terus |
+| `ibu_um_14` | {ibu}[calm, gentle] Nggak apa-apa. Lututmu sendiri gimana, Nak? | Jatuh ditabrak |
+| `ibu_um_15` | {ibu}[calm, gentle] Iya, sudah. | Dimintai maaf |
+| `ibu_um_16` | {ibu}[calm, gentle] Pelan-pelan, ya. Untung nggak apa-apa. | Ditabrak sepeda |
+| `ibu_um_17` | {ibu}[calm, gentle, forgiving] Iya, nggak apa-apa. Yang penting hati-hati. | Memaafkan |
+| `ibu_um_18` | {ibu}[calm, gentle, calling after someone] Lho, kok malah pergi? | Farel pergi begitu saja |
+| `ibu_um_19` | {ibu}[warm, cheerful] Haha, nggak apa-apa. Kamu sakit nggak, Nak? | Ditabrak Farel yang berlari |
+| `ibu_um_20` | {ibu}[warm, cheerful] Waduh, tendanganmu kencang juga, Nak! | Kena bola |
+| `ibu_um_21` | {ibu}[warm, cheerful] Haha, iya, Nak. Ada apa, sih? | Dipanggil terus |
+| `ibu_um_22` | {ibu}[warm, cheerful] Aduh, haha! Lututmu nggak luka, Nak? | Jatuh ditabrak |
+| `ibu_um_23` | {ibu}[warm, cheerful] Sudah makan belum, Nak? | Membalas sapaan |
+| `ibu_um_24` | {ibu}[warm, cheerful] Haha, iya, Nak. Sudah lupa, kok. | Dimintai maaf |
+| `ibu_um_25` | {ibu}[warm, cheerful] Eh, hati-hati. Kamu nggak apa-apa? | Ditabrak sepeda |
+| `ibu_um_26` | {ibu}[warm, cheerful, forgiving] Aku nggak apa-apa. Lututmu gimana? Lecet, nggak? | Memaafkan |
+| `ibu_um_27` | {ibu}[warm, cheerful, calling after someone] Hei, lututmu nggak apa-apa? Kok langsung pergi? | Farel pergi begitu saja |
+| `ibu_um_28` | {ibu}[chatty, complaining] Aduh, Nak! Kalau jalan lihat-lihat, dong! | Ditabrak Farel yang berlari |
+| `ibu_um_29` | {ibu}[chatty, complaining] Dari tadi lari terus. Kalau jatuh gimana? | Ditabrak Farel yang berlari |
+| `ibu_um_30` | {ibu}[chatty, complaining] Kemarin juga ada yang begini. Ujungnya nangis! | Ditabrak Farel yang berlari |
+| `ibu_um_31` | {ibu}[chatty, complaining] Nanti aku ceritain ke Mbahmu, lho! | Ditabrak Farel yang berlari |
+| `ibu_um_32` | {ibu}[chatty, complaining] Aduh! Bolanya kena aku, Nak! | Kena bola |
+| `ibu_um_33` | {ibu}[chatty, complaining] Lapangan kan luas. Kok nendangnya ke sini? | Kena bola |
+| `ibu_um_34` | {ibu}[chatty, complaining] Untung bukan kena kaca. Kaca itu mahal! | Kena bola |
+| `ibu_um_35` | {ibu}[chatty, complaining] Dari tadi manggil terus. Kamu nggak punya kerjaan, ya? | Dipanggil terus |
+| `ibu_um_36` | {ibu}[chatty, complaining] Bantu Mbahmu sana, daripada mondar-mandir. | Dipanggil terus |
+| `ibu_um_37` | {ibu}[chatty, complaining] Aduh! Aduh, pinggangku! | Jatuh ditabrak |
+| `ibu_um_38` | {ibu}[chatty, complaining] Sepeda itu ada remnya, Nak! Dipakai, dong! | Jatuh ditabrak |
+| `ibu_um_39` | {ibu}[chatty, complaining] Bajuku kotor semua. Baru dicuci, lho, ini! | Jatuh ditabrak |
+| `ibu_um_40` | {ibu}[chatty, complaining] Sekampung harus tahu ini! | Jatuh ditabrak |
+| `ibu_um_41` | {ibu}[chatty, complaining] Panas banget hari ini. Jemuranku kering semua. | Membalas sapaan |
+| `ibu_um_42` | {ibu}[chatty, complaining] Dari mana lagi, Nak? Mainnya jauh terus, ya? | Membalas sapaan |
+| `ibu_um_43` | {ibu}[chatty, complaining] Tadi ayamnya Mbah sampai ke jalan, lho. | Membalas sapaan |
+| `ibu_um_44` | {ibu}[chatty, complaining] Ya sudah. Tapi jangan diulang, ya, Nak! | Dimintai maaf |
+| `ibu_um_45` | {ibu}[chatty, complaining] Aduh! Bel dulu, dong! Kaget, kan! | Ditabrak sepeda |
+| `ibu_um_46` | {ibu}[chatty, complaining, forgiving] Iya, dimaafkan. Tapi belnya dipakai, remnya juga dipakai! | Memaafkan |
+| `ibu_um_47` | {ibu}[chatty, complaining, calling after someone] Eh, eh! Main pergi saja! Nanti kuceritakan ke semua orang! | Farel pergi begitu saja |
+| `ibu_um_48` | {ibu}[quiet, flat] Hm. | Jatuh ditabrak |
+| `ibu_um_49` | {ibu}[quiet, flat] Hm. Hati-hati. | Ditabrak sepeda |
+| `ibu_um_50` | {ibu}[quiet, flat, forgiving] Iya. Nggak apa-apa. | Memaafkan |
+| `ibu_um_51` | {ibu}[pretending to be in pain, comic] Aduuuh! Kakiku! Kakiku! | Ditabrak Farel yang berlari |
+| `ibu_um_52` | {ibu}[teasing, playful] Hahaha, bercanda! Mukamu lucu banget! | Ditabrak Farel yang berlari |
+| `ibu_um_53` | {ibu}[teasing, playful] Kangen aku, ya? Hahaha! | Dipanggil terus |
+| `ibu_um_54` | {ibu}[teasing, playful] Eh, tali sandalmu copot, tuh! | Membalas sapaan |
+| `ibu_um_55` | {ibu}[teasing, playful] Hahaha, ketipu! | Membalas sapaan |
+| `ibu_um_56` | {ibu}[teasing, playful] Maaf diterima. Bayarnya pakai permen! | Dimintai maaf |
+| `ibu_um_57` | {ibu}[teasing, playful] Wah, mau balapan, ya? | Ditabrak sepeda |
+| `ibu_um_58` | {ibu}[teasing, playful, forgiving] Hehe, aman. Jatuhmu lebih lucu, kok! | Memaafkan |
+| `ibu_um_59` | {ibu}[teasing, playful, calling after someone] Woi, pembalap! Finisnya bukan di sini! | Farel pergi begitu saja |
+| `ibu_um_60` | {ibu}[firm but kind] Berhenti dulu, Nak. Kalau jalan, lihat depan. | Ditabrak Farel yang berlari |
+| `ibu_um_61` | {ibu}[firm but kind] Kalau salah, minta maaf dulu. | Ditabrak Farel yang berlari |
+| `ibu_um_62` | {ibu}[firm but kind] Main bolanya di lapangan, Nak. Di sini banyak orang. | Kena bola |
+| `ibu_um_63` | {ibu}[firm but kind] Kalau nggak ada perlu, jangan dipanggil terus, Nak. | Dipanggil terus |
+| `ibu_um_64` | {ibu}[firm but kind] Kalau ramai, sepedanya dituntun, Nak. | Jatuh ditabrak |
+| `ibu_um_65` | {ibu}[firm but kind] Mau ke mana, Nak? | Membalas sapaan |
+| `ibu_um_66` | {ibu}[firm but kind] Jangan pulang kemalaman, ya. | Membalas sapaan |
+| `ibu_um_67` | {ibu}[firm but kind] Nah, begitu. Berani minta maaf itu bagus. | Dimintai maaf |
+| `ibu_um_68` | {ibu}[firm but kind] Lihat ke depan kalau naik sepeda. | Ditabrak sepeda |
+| `ibu_um_69` | {ibu}[firm but kind, forgiving] Ya sudah. Jangan diulangi, ya. | Memaafkan |
+| `ibu_um_70` | {ibu}[firm but kind, calling after someone] Berhenti dulu! Begitu caramu? | Farel pergi begitu saja |
+| `ibu_um_71` | {ibu}[startled, nervous] Aaah! Kaget! | Ditabrak Farel yang berlari |
+| `ibu_um_72` | {ibu}[startled, nervous] Aduh! Jangan ditendang lagi! | Kena bola |
+| `ibu_um_73` | {ibu}[startled, nervous] Jangan ngagetin terus, dong! | Dipanggil terus |
+| `ibu_um_74` | {ibu}[startled, nervous] Eh... sudah? Sepedanya sudah lewat? | Jatuh ditabrak |
+| `ibu_um_75` | {ibu}[startled, nervous] Eh! Kaget aku. | Membalas sapaan |
+| `ibu_um_76` | {ibu}[startled, nervous] Iya... asal jangan ngagetin lagi. | Dimintai maaf |
+| `ibu_um_77` | {ibu}[startled, nervous] Aduh! Jantungku mau copot! | Ditabrak sepeda |
+| `ibu_um_78` | {ibu}[startled, nervous, forgiving] I-iya. Tapi jangan kencang-kencang lagi, ya. | Memaafkan |
+| `ibu_um_79` | {ibu}[startled, nervous, calling after someone] Aduh... kok ditinggal? | Farel pergi begitu saja |
+| `ibu_um_80` | {ibu}[concerned, gossipy] Katanya kamu habis bikin ulah. Hati-hati, Nak. | Mendengar kabar buruk |
+| `ibu_um_81` | {ibu}[sudden pain] Aduh! | Jatuh ditabrak |
+| `ibu_um_82` | {ibu}[asking for help, hopeful] Air di rumah habis, Nak. Bisa tolong ambilkan galon di warung? | Bantu warga: galon |
+| `ibu_um_83` | {ibu}[friendly, asking a favor again] Eh, Farel. Galonnya habis lagi. Bisa bantu seperti waktu itu? | Bantu warga: galon |
+| `ibu_um_84` | {ibu}[grateful, warm] Makasih, ya. Galonnya sudah dibayar. Jalannya pelan-pelan aja. | Bantu warga: galon |
+| `ibu_um_85` | {ibu}[delighted, grateful] Wah, kuat juga kamu! Ini buat jajan. | Bantu warga: galon |
+| `ibu_um_86` | {ibu}[slightly disappointed but kind] Yah, tumpah di jalan, ya? Nggak apa-apa. Ini buat jajan. | Bantu warga: galon |
+| `ibu_um_87` | {ibu}[asking for help, hopeful] Pompanya seret, tangan Ibu pegal. Bisa bantu isi embernya? | Bantu warga: timba |
+| `ibu_um_88` | {ibu}[friendly, asking a favor again] Pompanya kumat lagi, Farel. Kamu kan sudah jago. Bantu, ya? | Bantu warga: timba |
+| `ibu_um_89` | {ibu}[grateful, warm] Ikuti iramanya, jangan buru-buru. | Bantu warga: timba |
+| `ibu_um_90` | {ibu}[delighted, grateful] Penuh semua! Ini buat jajan, ya. | Bantu warga: timba |
+| `ibu_um_91` | {ibu}[asking for help, hopeful] Daunnya rontok semua, pinggang Ibu lagi sakit. Bisa bantu nyapu? | Bantu warga: sapu |
+| `ibu_um_92` | {ibu}[friendly, asking a favor again] Halaman Ibu penuh daun lagi, Farel. Bantu seperti waktu itu, ya? | Bantu warga: sapu |
+| `ibu_um_93` | {ibu}[grateful, warm] Sapunya di dekat pintu. Kumpulkan ke tengah, ya. | Bantu warga: sapu |
+| `ibu_um_94` | {ibu}[delighted, grateful] Nah, enak dilihat. Ini buat jajan. | Bantu warga: sapu |
+| `ibu_um_95` | {ibu}[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya. | Kiriman sampai |
+| `ibu_um_96` | {ibu}[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya. | Kiriman sampai |
+| `ibu_um_97` | {ibu}[calling out from a distance, friendly] Nak, sini sebentar! | Memanggil minta bantuan |
+| `ibu_um_98` | {ibu}[calling out from a distance, cheerful] Eh, Farel! Mampir sini! | Memanggil minta bantuan |
+| `ibu_um_99` | {ibu}[helpful, a little confused] Kiriman? Bukan ke sini, Nak. Coba rumah yang lain. | Kiriman salah rumah |
+| `ibu_um_100` | {ibu}[giving directions, friendly] Dari sini ke utara. | Menunjukkan jalan |
+| `ibu_um_101` | {ibu}[giving directions, reassuring] Sudah dekat, kok, ke utara. | Menunjukkan jalan |
+| `ibu_um_102` | {ibu}[giving directions, friendly] Dari sini ke selatan. | Menunjukkan jalan |
+| `ibu_um_103` | {ibu}[giving directions, reassuring] Sudah dekat, kok, ke selatan. | Menunjukkan jalan |
+| `ibu_um_104` | {ibu}[giving directions, friendly] Dari sini ke timur. | Menunjukkan jalan |
+| `ibu_um_105` | {ibu}[giving directions, reassuring] Sudah dekat, kok, ke timur. | Menunjukkan jalan |
+| `ibu_um_106` | {ibu}[giving directions, friendly] Dari sini ke barat. | Menunjukkan jalan |
+| `ibu_um_107` | {ibu}[giving directions, reassuring] Sudah dekat, kok, ke barat. | Menunjukkan jalan |
+| `ibu_um_108` | {ibu}[friendly customer] Ibu mau ini, ya, Nak. | Jaga warung |
+| `ibu_um_109` | {ibu}[casual customer] Tolong ambilkan ini, ya, Nak. | Jaga warung |
+| `ibu_um_110` | {ibu}[repeating patiently] Sudah, itu saja. | Jaga warung |
+| `ibu_um_111` | {ibu}[surprised, polite] Lho, ini ada yang rusak. Tolong ganti, ya. | Jaga warung |
+| `ibu_um_112` | {ibu}[puzzled, polite] Saya nggak pesan yang ini. | Jaga warung |
+| `ibu_um_113` | {ibu}[checking the bag] Ini masih kurang. | Jaga warung |
+| `ibu_um_114` | {ibu}[checking the bag, amused] Ini kebanyakan. | Jaga warung |
+| `ibu_um_115` | {ibu}[friendly, handing over money] Ini, uangnya pas, ya. | Jaga warung |
+| `ibu_um_116` | {ibu}[friendly, handing over money] Ini uangnya. | Jaga warung |
+| `ibu_um_117` | {ibu}[embarrassed, asking a favor] Uangnya ketinggalan. Boleh utang dulu? Besok dibayar. | Jaga warung |
+| `ibu_um_118` | {ibu}[relieved] Iya, catat saja. Makasih, ya. | Jaga warung |
+| `ibu_um_119` | {ibu}[delighted, sly] Wah, enak ini. Makasih, ya. | Jaga warung |
+| `ibu_um_120` | {ibu}[understanding] Ya sudah. Nanti balik lagi. | Jaga warung |
+| `ibu_um_121` | {ibu}[impressed, grateful] Eh, iya. Makasih, ya. Jujur kamu. | Jaga warung |
+| `ibu_um_122` | {ibu}[grateful] Makasih, ya. | Jaga warung |
+| `ibu_um_123` | {ibu}[doubtful, patient] Kok kurang kembaliannya? Coba hitung lagi. | Jaga warung |
+| `ibu_um_124` | {ibu}[impatient] Kelamaan. Besok saja, ya. | Jaga warung |
+| `ibu_um_125` | {ibu}[understanding] Ya sudah, besok saja. | Jaga warung |
+
+### bapak
+
+| File | Teks | Situasi |
+|---|---|---|
+| `bapak_um_01` | {bapak}[angry, snapping] Heh! Kalau jalan itu lihat depan! | Ditabrak Farel yang berlari |
+| `bapak_um_02` | {bapak}[angry, snapping] Siapa yang nendang ini?! Kamu, ya?! | Kena bola |
+| `bapak_um_03` | {bapak}[angry, snapping] Sudah! Jangan ganggu! | Dipanggil terus |
+| `bapak_um_04` | {bapak}[angry, snapping] Heh! Naik sepeda kok ngawur! Turun kamu! | Jatuh ditabrak |
+| `bapak_um_05` | {bapak}[angry, snapping] Hm. Ada apa? | Membalas sapaan |
+| `bapak_um_06` | {bapak}[angry, snapping] Cepat, lagi repot. | Membalas sapaan |
+| `bapak_um_07` | {bapak}[angry, snapping] Hm. Nanti saja. | Dimintai maaf |
+| `bapak_um_08` | {bapak}[angry, snapping] Matamu ditaruh di mana?! | Ditabrak sepeda |
+| `bapak_um_09` | {bapak}[angry, snapping, forgiving] Maaf, maaf! Sakit, tahu! Lain kali pelan-pelan! | Memaafkan |
+| `bapak_um_10` | {bapak}[angry, snapping, calling after someone] Heh! Malah kabur! Awas kamu, ya! | Farel pergi begitu saja |
+| `bapak_um_11` | {bapak}[calm, gentle] Nggak apa-apa. Pelan-pelan aja, Le. | Ditabrak Farel yang berlari |
+| `bapak_um_12` | {bapak}[calm, gentle] Nggak apa-apa. Mainnya agak jauh, ya. | Kena bola |
+| `bapak_um_13` | {bapak}[calm, gentle] Iya, Le. Nanti lagi, ya. | Dipanggil terus |
+| `bapak_um_14` | {bapak}[calm, gentle] Nggak apa-apa. Lututmu sendiri gimana, Le? | Jatuh ditabrak |
+| `bapak_um_15` | {bapak}[calm, gentle] Iya, sudah. | Dimintai maaf |
+| `bapak_um_16` | {bapak}[calm, gentle] Pelan-pelan, ya. Untung nggak apa-apa. | Ditabrak sepeda |
+| `bapak_um_17` | {bapak}[calm, gentle, forgiving] Iya, nggak apa-apa. Yang penting hati-hati. | Memaafkan |
+| `bapak_um_18` | {bapak}[calm, gentle, calling after someone] Lho, kok malah pergi? | Farel pergi begitu saja |
+| `bapak_um_19` | {bapak}[warm, cheerful] Haha, nggak apa-apa. Kamu sakit nggak, Le? | Ditabrak Farel yang berlari |
+| `bapak_um_20` | {bapak}[warm, cheerful] Waduh, tendanganmu kencang juga, Le! | Kena bola |
+| `bapak_um_21` | {bapak}[warm, cheerful] Haha, iya, Le. Ada apa, sih? | Dipanggil terus |
+| `bapak_um_22` | {bapak}[warm, cheerful] Aduh, haha! Lututmu nggak luka, Le? | Jatuh ditabrak |
+| `bapak_um_23` | {bapak}[warm, cheerful] Sudah makan belum, Le? | Membalas sapaan |
+| `bapak_um_24` | {bapak}[warm, cheerful] Haha, iya, Le. Sudah lupa, kok. | Dimintai maaf |
+| `bapak_um_25` | {bapak}[warm, cheerful] Eh, hati-hati. Kamu nggak apa-apa? | Ditabrak sepeda |
+| `bapak_um_26` | {bapak}[warm, cheerful, forgiving] Aku nggak apa-apa. Lututmu gimana? Lecet, nggak? | Memaafkan |
+| `bapak_um_27` | {bapak}[warm, cheerful, calling after someone] Hei, lututmu nggak apa-apa? Kok langsung pergi? | Farel pergi begitu saja |
+| `bapak_um_28` | {bapak}[chatty, complaining] Aduh, Le! Kalau jalan lihat-lihat, dong! | Ditabrak Farel yang berlari |
+| `bapak_um_29` | {bapak}[chatty, complaining] Dari tadi lari terus. Kalau jatuh gimana? | Ditabrak Farel yang berlari |
+| `bapak_um_30` | {bapak}[chatty, complaining] Kemarin juga ada yang begini. Ujungnya nangis! | Ditabrak Farel yang berlari |
+| `bapak_um_31` | {bapak}[chatty, complaining] Nanti aku ceritain ke Mbahmu, lho! | Ditabrak Farel yang berlari |
+| `bapak_um_32` | {bapak}[chatty, complaining] Aduh! Bolanya kena aku, Le! | Kena bola |
+| `bapak_um_33` | {bapak}[chatty, complaining] Lapangan kan luas. Kok nendangnya ke sini? | Kena bola |
+| `bapak_um_34` | {bapak}[chatty, complaining] Untung bukan kena kaca. Kaca itu mahal! | Kena bola |
+| `bapak_um_35` | {bapak}[chatty, complaining] Dari tadi manggil terus. Kamu nggak punya kerjaan, ya? | Dipanggil terus |
+| `bapak_um_36` | {bapak}[chatty, complaining] Bantu Mbahmu sana, daripada mondar-mandir. | Dipanggil terus |
+| `bapak_um_37` | {bapak}[chatty, complaining] Aduh! Aduh, pinggangku! | Jatuh ditabrak |
+| `bapak_um_38` | {bapak}[chatty, complaining] Sepeda itu ada remnya, Le! Dipakai, dong! | Jatuh ditabrak |
+| `bapak_um_39` | {bapak}[chatty, complaining] Bajuku kotor semua. Baru dicuci, lho, ini! | Jatuh ditabrak |
+| `bapak_um_40` | {bapak}[chatty, complaining] Sekampung harus tahu ini! | Jatuh ditabrak |
+| `bapak_um_41` | {bapak}[chatty, complaining] Panas banget hari ini. Jemuranku kering semua. | Membalas sapaan |
+| `bapak_um_42` | {bapak}[chatty, complaining] Dari mana lagi, Le? Mainnya jauh terus, ya? | Membalas sapaan |
+| `bapak_um_43` | {bapak}[chatty, complaining] Tadi ayamnya Mbah sampai ke jalan, lho. | Membalas sapaan |
+| `bapak_um_44` | {bapak}[chatty, complaining] Ya sudah. Tapi jangan diulang, ya, Le! | Dimintai maaf |
+| `bapak_um_45` | {bapak}[chatty, complaining] Aduh! Bel dulu, dong! Kaget, kan! | Ditabrak sepeda |
+| `bapak_um_46` | {bapak}[chatty, complaining, forgiving] Iya, dimaafkan. Tapi belnya dipakai, remnya juga dipakai! | Memaafkan |
+| `bapak_um_47` | {bapak}[chatty, complaining, calling after someone] Eh, eh! Main pergi saja! Nanti kuceritakan ke semua orang! | Farel pergi begitu saja |
+| `bapak_um_48` | {bapak}[quiet, flat] Hm. | Jatuh ditabrak |
+| `bapak_um_49` | {bapak}[quiet, flat] Hm. Hati-hati. | Ditabrak sepeda |
+| `bapak_um_50` | {bapak}[quiet, flat, forgiving] Iya. Nggak apa-apa. | Memaafkan |
+| `bapak_um_51` | {bapak}[pretending to be in pain, comic] Aduuuh! Kakiku! Kakiku! | Ditabrak Farel yang berlari |
+| `bapak_um_52` | {bapak}[teasing, playful] Hahaha, bercanda! Mukamu lucu banget! | Ditabrak Farel yang berlari |
+| `bapak_um_53` | {bapak}[teasing, playful] Kangen aku, ya? Hahaha! | Dipanggil terus |
+| `bapak_um_54` | {bapak}[teasing, playful] Eh, tali sandalmu copot, tuh! | Membalas sapaan |
+| `bapak_um_55` | {bapak}[teasing, playful] Hahaha, ketipu! | Membalas sapaan |
+| `bapak_um_56` | {bapak}[teasing, playful] Maaf diterima. Bayarnya pakai permen! | Dimintai maaf |
+| `bapak_um_57` | {bapak}[teasing, playful] Wah, mau balapan, ya? | Ditabrak sepeda |
+| `bapak_um_58` | {bapak}[teasing, playful, forgiving] Hehe, aman. Jatuhmu lebih lucu, kok! | Memaafkan |
+| `bapak_um_59` | {bapak}[teasing, playful, calling after someone] Woi, pembalap! Finisnya bukan di sini! | Farel pergi begitu saja |
+| `bapak_um_60` | {bapak}[firm but kind] Berhenti dulu, Le. Kalau jalan, lihat depan. | Ditabrak Farel yang berlari |
+| `bapak_um_61` | {bapak}[firm but kind] Kalau salah, minta maaf dulu. | Ditabrak Farel yang berlari |
+| `bapak_um_62` | {bapak}[firm but kind] Main bolanya di lapangan, Le. Di sini banyak orang. | Kena bola |
+| `bapak_um_63` | {bapak}[firm but kind] Kalau nggak ada perlu, jangan dipanggil terus, Le. | Dipanggil terus |
+| `bapak_um_64` | {bapak}[firm but kind] Kalau ramai, sepedanya dituntun, Le. | Jatuh ditabrak |
+| `bapak_um_65` | {bapak}[firm but kind] Mau ke mana, Le? | Membalas sapaan |
+| `bapak_um_66` | {bapak}[firm but kind] Jangan pulang kemalaman, ya. | Membalas sapaan |
+| `bapak_um_67` | {bapak}[firm but kind] Nah, begitu. Berani minta maaf itu bagus. | Dimintai maaf |
+| `bapak_um_68` | {bapak}[firm but kind] Lihat ke depan kalau naik sepeda. | Ditabrak sepeda |
+| `bapak_um_69` | {bapak}[firm but kind, forgiving] Ya sudah. Jangan diulangi, ya. | Memaafkan |
+| `bapak_um_70` | {bapak}[firm but kind, calling after someone] Berhenti dulu! Begitu caramu? | Farel pergi begitu saja |
+| `bapak_um_71` | {bapak}[concerned, gossipy] Katanya kamu habis bikin ulah. Hati-hati, Le. | Mendengar kabar buruk |
+| `bapak_um_72` | {bapak}[sudden pain] Aduh! | Jatuh ditabrak |
+| `bapak_um_73` | {bapak}[asking for help, hopeful] Kandangnya lupa ditutup, ayamku lepas satu! Bisa bantu cari? | Bantu warga: ayam |
+| `bapak_um_74` | {bapak}[friendly, asking a favor again] Farel, ayamku lepas lagi. Kamu yang paling pintar nangkapnya. Bantu, ya? | Bantu warga: ayam |
+| `bapak_um_75` | {bapak}[grateful, warm] Bulunya rontok di jalan. Coba ikuti, terus dekati dari belakang. | Bantu warga: ayam |
+| `bapak_um_76` | {bapak}[delighted, grateful] Ketemu! Ini upahnya, dan ini telur buat Mbahmu. | Bantu warga: ayam |
+| `bapak_um_77` | {bapak}[asking for help, hopeful] Ada kiriman yang harus diantar, tapi nggak bisa ditinggal. Kamu mau bantu? | Bantu warga: kirim barang |
+| `bapak_um_78` | {bapak}[friendly, asking a favor again] Farel! Ada kiriman lagi. Yang kemarin aman, jadi titip ke kamu, ya? | Bantu warga: kirim barang |
+| `bapak_um_79` | {bapak}[grateful, warm] Makasih! Tanya-tanya aja kalau bingung rumahnya. | Bantu warga: kirim barang |
+| `bapak_um_80` | {bapak}[delighted, grateful] Wah, sudah sampai! Makasih, ya. Ini ongkosnya. | Kiriman sampai |
+| `bapak_um_81` | {bapak}[slightly disappointed but kind] Lho, ada yang pecah. Lain kali pelan-pelan, ya. Ini ongkosnya. | Kiriman sampai |
+| `bapak_um_82` | {bapak}[calling out from a distance, friendly] Nak, sini sebentar! | Memanggil minta bantuan |
+| `bapak_um_83` | {bapak}[calling out from a distance, cheerful] Eh, Farel! Mampir sini! | Memanggil minta bantuan |
+| `bapak_um_84` | {bapak}[helpful, a little confused] Kiriman? Bukan ke sini, Nak. Coba rumah yang lain. | Kiriman salah rumah |
+| `bapak_um_85` | {bapak}[giving directions, friendly] Dari sini ke utara. | Menunjukkan jalan |
+| `bapak_um_86` | {bapak}[giving directions, reassuring] Sudah dekat, kok, ke utara. | Menunjukkan jalan |
+| `bapak_um_87` | {bapak}[giving directions, friendly] Dari sini ke selatan. | Menunjukkan jalan |
+| `bapak_um_88` | {bapak}[giving directions, reassuring] Sudah dekat, kok, ke selatan. | Menunjukkan jalan |
+| `bapak_um_89` | {bapak}[giving directions, friendly] Dari sini ke timur. | Menunjukkan jalan |
+| `bapak_um_90` | {bapak}[giving directions, reassuring] Sudah dekat, kok, ke timur. | Menunjukkan jalan |
+| `bapak_um_91` | {bapak}[giving directions, friendly] Dari sini ke barat. | Menunjukkan jalan |
+| `bapak_um_92` | {bapak}[giving directions, reassuring] Sudah dekat, kok, ke barat. | Menunjukkan jalan |
+| `bapak_um_93` | {bapak}[relaxed customer] Tolong ambilkan ini, Le. | Jaga warung |
+| `bapak_um_94` | {bapak}[relaxed customer] Bapak beli ini, ya, Le. | Jaga warung |
+| `bapak_um_95` | {bapak}[repeating patiently] Sudah, itu saja. | Jaga warung |
+| `bapak_um_96` | {bapak}[surprised, polite] Lho, ini ada yang rusak. Tolong ganti, ya. | Jaga warung |
+| `bapak_um_97` | {bapak}[puzzled, polite] Saya nggak pesan yang ini. | Jaga warung |
+| `bapak_um_98` | {bapak}[checking the bag] Ini masih kurang. | Jaga warung |
+| `bapak_um_99` | {bapak}[checking the bag, amused] Ini kebanyakan. | Jaga warung |
+| `bapak_um_100` | {bapak}[friendly, handing over money] Ini, uangnya pas, ya. | Jaga warung |
+| `bapak_um_101` | {bapak}[friendly, handing over money] Ini uangnya. | Jaga warung |
+| `bapak_um_102` | {bapak}[embarrassed, asking a favor] Uangnya ketinggalan. Boleh utang dulu? Besok dibayar. | Jaga warung |
+| `bapak_um_103` | {bapak}[relieved] Iya, catat saja. Makasih, ya. | Jaga warung |
+| `bapak_um_104` | {bapak}[delighted, sly] Wah, enak ini. Makasih, ya. | Jaga warung |
+| `bapak_um_105` | {bapak}[understanding] Ya sudah. Nanti balik lagi. | Jaga warung |
+| `bapak_um_106` | {bapak}[impressed, grateful] Eh, iya. Makasih, ya. Jujur kamu. | Jaga warung |
+| `bapak_um_107` | {bapak}[grateful] Makasih, ya. | Jaga warung |
+| `bapak_um_108` | {bapak}[doubtful, patient] Kok kurang kembaliannya? Coba hitung lagi. | Jaga warung |
+| `bapak_um_109` | {bapak}[impatient] Kelamaan. Besok saja, ya. | Jaga warung |
+| `bapak_um_110` | {bapak}[understanding] Ya sudah, besok saja. | Jaga warung |
+
+### Mbah Karso
+
+| File | Teks | Situasi |
+|---|---|---|
+| `mbah_karso_um_02` | [startled, elderly, kind] Walah, siapa ini? Pelan-pelan, Nak. | Ditabrak Farel |

@@ -1,6 +1,6 @@
 # Plan: dialog bersuara semua, tidak berulang, dan lebih hidup
 
-**Status: rencana, belum dikerjakan.** Disusun ulang 1 Januari 2027 dari isi kode sesudah nuansa 2003. Menunggu "mulai" dari pemilik.
+**Status: tahap 0 sampai 3 selesai direkam dan dipasang 1 Januari 2027** (611 kalimat baru, total 1.248 rekaman, 24,2 MB). Tahap 4, obrolan antar tokoh, sesudah rilis. Angka di bawah adalah keadaan sebelum dikerjakan.
 
 ## Ringkasan
 

@@ -65,7 +65,6 @@ export function terbilang(n: number): string {
 }
 /** Kalimat Mbah saat menghitung satu macam barang, lalu jumlah semuanya. */
 export const hitungan = (n: Jual, b: number) => `${BARANG[n].nama}${b > 1 ? ` ${terbilang(b)}` : ''}, ${terbilang(b * BARANG[n].harga)}.`;
-export const jumlahnya = (k: Keranjang) => `${isiKeranjang(k).length > 1 ? 'Jadi' : 'Semuanya'} ${terbilang(total(k))}, Le.`;
 /** Skala ikan yang tersambar. Dengan pelet, yang besar lebih sering. */
 export const besarIkan = (tenaga: number, acak: number, pelet: boolean) => Math.max(0.4, Math.min(0.74, 0.4 + 0.12 * tenaga + acak ** (pelet ? 0.7 : 1.6) * 0.3));
 

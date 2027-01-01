@@ -10,7 +10,8 @@ import { colliders, resolveCircle, type Collider } from '../world/collision';
 import { HOUSES, PLACES, PUSAT, RUMAH_PASAR, TEMPAT, diTapak, inGutter, tepiJalan, walkHeight, type P2 } from '../world/layout';
 import type { Chickens } from './activities';
 import { rupaGiliran } from '../actors/wargaGiliran';
-import { GALON_WARUNG, JAM_BANTUAN, JAM_BERHENTI, KATA, LAPAK, PANGGIL, PANGGIL_KENAL, SALAH_RUMAH, adaKue, asal, banyakEmber, depanRumah, goyang, judulKerja, kataMinta, kiriman, lepaskan, motorBebas, panggilan, pemberi, rumahnya, selesai, tampak, tempatAyam, terima, tolak, tugasBantuan, upah, waktuKirim, type Kiriman, type KerjaKini, type Tawaran } from './bantuanAturan';
+import { GALON_WARUNG, JAM_BANTUAN, JAM_BERHENTI, LAPAK, SALAH_RUMAH, adaKue, asal, banyakEmber, depanRumah, goyang, judulKerja, kataArah, kataBantuan, kataMinta, kataPanggil, kiriman, lepaskan, motorBebas, panggilan, pemberi, rumahnya, selesai, tampak, tempatAyam, terima, tolak, tugasBantuan, upah, waktuKirim, type Kiriman, type KerjaKini, type Tawaran } from './bantuanAturan';
+import { ber, suaraRumah, suaraWarga } from './suaraOrang';
 import type { Npc } from './game';
 import { bawa } from './kegiatan/bawa';
 import { cuciMotor, lumpurMotor, type Lumpur } from './kegiatan/cuciMotor';
@@ -113,9 +114,9 @@ export class Bantuan {
   get terbuka() { return [...this.tanda.values()].filter((q) => q.t.id !== this.d.s.bantuan.kini?.id && this.boleh(q.t)).map((q) => ({ tawaran: q.t, di: q.di as P2, siapa: pemberi(q.t, this.d.s.day) })); }
   /** Orangnya meminta, lalu Farel memilih. Satu-satunya jalan masuk ke sebuah pekerjaan. */
   minta(t: Tawaran) {
-    const { s, hud } = this.d, nama = pemberi(t, s.day), n = this.d.badan(nama), siapa = panggilan(nama), k = KATA[t.kerja], sibuk = !!s.bantuan.kini; if (!this.boleh(t)) return; if (n) this.d.sorot(siapa, n); const kata = kataMinta(s, t); kenalan(s, nama); this.d.sapaan.tutup();
+    const { s, hud } = this.d, nama = pemberi(t, s.day), n = this.d.badan(nama), siapa = panggilan(nama), sibuk = !!s.bantuan.kini; if (!this.boleh(t)) return; if (n) this.d.sorot(siapa, n); const kata = kataMinta(s, t); kenalan(s, nama); this.d.sapaan.tutup();
     if (sibuk) return hud.ask(siapa, kata, [{ text: 'Sebentar, ada yang belum selesai', run: () => {} }]);
-    hud.ask(siapa, kata, [{ text: 'Boleh', run: () => { terima(s, t); this.t = 0; hud.kabar('Bantu warga', judulKerja(t.kerja), tugasBantuan(s)!.tugas); this.d.nanti(() => hud.gumam(siapa, k.boleh, 4)); } }, { text: 'Nanti, ya', run: () => { tolak(s, t); this.t = 0; } }]);
+    hud.ask(siapa, kata, [{ text: 'Boleh', run: () => { terima(s, t); this.t = 0; hud.kabar('Bantu warga', judulKerja(t.kerja), tugasBantuan(s)!.tugas); this.d.nanti(() => hud.gumam(siapa, kataBantuan(t, nama, 'boleh'), 4)); } }, { text: 'Nanti, ya', run: () => { tolak(s, t); this.t = 0; } }]);
   }
 
   // ---------- tiap frame ----------
@@ -141,7 +142,7 @@ export class Bantuan {
     const { d } = this, { s, player: p } = d; if (!bebas || d.sapaan.aktif || s.bantuan.kini || d.hud.blocking) return false;
     for (const { t } of this.tanda.values()) {
       if (this.panggil.has(t.id)) continue; const nama = pemberi(t, s.day), n = d.badan(nama); if (!n || n.pergi || jarak(n, p.pos) > LAPOR || !d.terlihat(n) || !this.boleh(t)) continue;
-      this.panggil.add(t.id); d.sapaan.mulai({ [nama]: n }, [{ siapa: nama, teks: kenal(s, nama) ? PANGGIL_KENAL : PANGGIL, klip: 'lambai', mood: 'senang' }], false); return true;
+      this.panggil.add(t.id); d.sapaan.mulai({ [nama]: n }, [{ siapa: nama, teks: kataPanggil(nama, kenal(s, nama)), klip: 'lambai', mood: 'senang' }], false); return true;
     }
     return false;
   }
@@ -214,7 +215,7 @@ export class Bantuan {
   private main(k: Buat, usai: (h?: string) => void) { if (this.d.sibuk()) return; this.punyaku = true; this.d.main(k, (h) => { this.punyaku = false; this.t = 0; usai(h); }); }
   /** Bayar, ucapan terima kasih, dan catatannya. `siapa` = yang berbicara; kosong = pemberinya. */
   private beres(rincian?: (u: number) => string, siapa?: string) {
-    const { s, hud } = this.d, k = s.bantuan.kini; if (!k) return; const nama = siapa ?? pemberi(k, s.day), kata = KATA[k.kerja], teks = k.salah && kata.kurang && (k.kerja !== 'kirim' || kiriman(k).pecah) ? kata.kurang : kata.beres, r = selesai(s)!, kue = adaKue(k, r.kali - 1), n = this.d.badan(nama); kenalan(s, nama);
+    const { s, hud } = this.d, k = s.bantuan.kini; if (!k) return; const nama = siapa ?? pemberi(k, s.day), teks = kataBantuan(k, nama, k.salah && (k.kerja !== 'kirim' || kiriman(k).pecah) ? 'kurang' : 'beres'), r = selesai(s)!, kue = adaKue(k, r.kali - 1), n = this.d.badan(nama); kenalan(s, nama);
     if (n) this.d.sorot(panggilan(nama), n); if (k.kerja !== 'motor') hud.gumam(panggilan(nama), teks, 4.5); if (kue) s.perut = Math.min(1, s.perut + 0.2);
     this.d.bayar(r.upah, rincian?.(r.upah) ?? `+${rupiah(r.upah)}${kue ? ', dan dikasih kue' : ''}${this.tanpaOrang(nama) ? '. Dititipkan di teras' : ''}`); this.t = 0;
   }
@@ -243,13 +244,13 @@ export class Bantuan {
   private serahKiriman(k: KerjaKini, q: Kiriman, serahkan: (h?: string) => void) {
     const { d } = this, p = d.player.pos, n = d.badan(q.ke), beri = { label: 'Serahkan kiriman', tekan: () => serahkan('beres') }; if (n && !n.pergi && jarak(n, p) < 2.2) return beri; if (!q.rumah && jarak(q.di, p) < 2.4) return beri;
     const pintu = this.pintu.find((o) => jarak(o.di, p) < 1.5); if (pintu && this.salahT <= 0) return { label: 'Ketuk pintu', tekan: () => {
-      sfx.blip(); if (jarak(pintu.di, q.di) < 0.5) { if (pintu.i > 0) d.bukaPintu(pintu.i); return serahkan('beres'); } this.salahT = 3; if (pintu.i === KOSONG) return d.hud.toast('Rumahnya kosong. Nggak ada yang jawab.', 2.8); d.hud.gumam('Warga', SALAH_RUMAH, 3.4);
+      sfx.blip(); if (jarak(pintu.di, q.di) < 0.5) { if (pintu.i > 0) d.bukaPintu(pintu.i); return serahkan('beres'); } this.salahT = 3; if (pintu.i === KOSONG) return d.hud.toast('Rumahnya kosong. Nggak ada yang jawab.', 2.8); d.hud.gumam('Warga', ber(suaraRumah(Math.max(1, pintu.i)), SALAH_RUMAH), 3.4);
     } };
-    const tanya = this.salahT <= 0 && !d.sapaan.aktif ? d.penunjuk(p) : null; return tanya ? { label: 'Tanya jalan', tekan: () => { this.salahT = 5; d.hud.gumam(sebutan(d.s, tanya.kunci), this.arah(q, tanya.n), 5); } } : null;
+    const tanya = this.salahT <= 0 && !d.sapaan.aktif ? d.penunjuk(p) : null; return tanya ? { label: 'Tanya jalan', tekan: () => { this.salahT = 5; d.hud.gumam(sebutan(d.s, tanya.kunci), this.arah(q, tanya.n, tanya.kunci), 5); } } : null;
   }
-  private arah(q: Kiriman, n: P2) {
+  private arah(q: Kiriman, n: P2, kunci: string) {
     const dx = q.di.x - n.x, dz = q.di.z - n.z, l = Math.hypot(dx, dz), mata = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'timur' : 'barat') : dz > 0 ? 'selatan' : 'utara', h = q.rumah ? rumahDari(q.ke) : null;
-    return `${panggilan(q.ke)}? ${h ? `Rumahnya ${h.letak}.` : 'Biasanya mangkal pakai gerobak.'} ${l < 25 ? 'Sudah dekat, kok' : 'Dari sini'} ke ${mata}.`;
+    return kataArah(suaraWarga(kunci), mata, l < 25, `${panggilan(q.ke)}: ${h ? h.letak : 'mangkal pakai gerobak'}`);
   }
   private nyapu(k: KerjaKini, di: P2 & { rot: number }) {
     const daun = this.tanda.get(k.id)?.daun; if (daun) daun.visible = false; this.main((d, usai) => { const g = sapuDi({ ...di, acak: k.acak }, 'Halamannya bersih!', 9)(d, usai), { tutup } = g; g.tutup = () => { tutup.call(g); if (daun) daun.visible = true; }; return g; }, (h) => { if (h === 'tinggal') return this.d.hud.toast('Halamannya belum bersih', 2.6); if (daun) daun.visible = false; this.beres(); });
@@ -268,7 +269,7 @@ export class Bantuan {
   private boleh2() { return motorBebas(this.d.s) && this.d.sepi(asal({ siapa: 'Yanto' } as Tawaran), 4); }
   private upahMotor(n: Npc) {
     const { d } = this, k = d.s.bantuan.kini; if (!k) { this.memilih = false; return; } d.sorot('Mas Yanto', n);
-    d.hud.ask('Mas Yanto', KATA.motor.beres, [{ text: `Uang aja (${rupiah(upah(k))})`, run: () => { this.beres(); this.memilih = false; } }, { text: `Antar ke pasar (gratis, biasanya ${rupiah(PRICE.angkot)})`, run: () => { selesai(d.s); this.memilih = false; const naik = this.naik; this.naik = null; d.antarPasar(() => naik?.()); } }]);
+    d.hud.ask('Mas Yanto', kataBantuan(k, 'Yanto', 'beres'), [{ text: `Uang aja (${rupiah(upah(k))})`, run: () => { this.beres(); this.memilih = false; } }, { text: `Antar ke pasar (gratis, biasanya ${rupiah(PRICE.angkot)})`, run: () => { selesai(d.s); this.memilih = false; const naik = this.naik; this.naik = null; d.antarPasar(() => naik?.()); } }]);
   }
   /** Noda yang ditinggal di tengah jalan kembali seperti semula. */
   private bersihkanUlang() { for (const [, q] of this.tanda) if (q.lumpur) { this.buang(q); Object.assign(q, this.buat(q.t, q.di)); } }

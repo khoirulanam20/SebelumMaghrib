@@ -81,7 +81,7 @@ export class TemuanDunia {
       this.aksi[i++] = { x: n.x, z: n.z, r: 2.3, label: () => 'Bicara sama Mbah Karso', use: () => this.d.putar('kacamataKetemu', (jawab) => this.ketemu(jawab), OPSI_KACAMATA) }; return i;
     }
     if (this.aksi.some((a) => a && a.x === n.x && a.z === n.z)) return i;
-    this.aksi[i++] = { x: n.x, z: n.z, r: 2.4, label: () => (sapaan.punya(n) ? null : labelSapa(s, NAMA_KARSO)), use: () => { sapaan.mulai({ [NAMA_KARSO]: n }, [sapaan.pilih(NAMA_KARSO, s.day, ['Kamu anaknya siapa, ya? Oh iya, cucunya Mbah.'])], !p.riding); kenalan(s, NAMA_KARSO); } }; return i;
+    this.aksi[i++] = { x: n.x, z: n.z, r: 2.4, label: () => (sapaan.punya(n) ? null : labelSapa(s, NAMA_KARSO)), use: () => { sapaan.mulai({ [NAMA_KARSO]: n }, [sapaan.pilih(s, NAMA_KARSO, 'karso', ['Kamu anaknya siapa, ya? Oh iya, cucunya Mbah.'])], !p.riding); kenalan(s, NAMA_KARSO); } }; return i;
   }
   private periksaBenda(nama: string, n: Npc) {
     const { s, sapaan } = this.d, tanya = nama !== 'kursi' && !Object.keys(PERIKSA).some((q) => bertanda(s, `lihat:${q}`)); tandai(s, `lihat:${nama}`); this.t = 0;

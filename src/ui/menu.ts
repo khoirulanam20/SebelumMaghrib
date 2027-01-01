@@ -231,6 +231,8 @@ export class Menu {
     this.tampil(this.halaman('Kredit', balik, el('p', '', 'Sebelum Magrib. Cerita liburan Farel di kampung Mbah, awal tahun 2000-an.'),
       el('p', '', 'Desa, tokoh, dan nama di game ini rekaan. Kalau ada yang sama, itu kebetulan.'),
       el('h3', '', 'Suara'), el('p', '', 'Suara tokoh, efek suara, dan suara alam dibuat dengan ElevenLabs. Rekaman azan: "Call to Prayer" oleh 3bagbrew di Freesound, lisensi CC0.'),
+      el('p', '', 'Pujian sebelum azan magrib, dari YouTube, lisensi CC BY 3.0, dipotong dan disaring:'),
+      el('ul', '', ...['"Pujian Arti Jawa Sapujagad di Pedesaan" oleh Rohmat Galaxy', '"Puji pujian Jawa: Dikentongin di adzani ora teko" oleh Fauzi odang', '"Sholawat atau puji-pujian setelah adzan Masjid Besar Nurul Huda Ds. Janti Kec. Waru" oleh KULLU NAFSIN DZAIQOTUL MAUT TERBARU', '"Eman eman temen wong sugih ora sembahyang" oleh Hilmy 14', '"Astagfirullah Robbal Baroya" dan "Ya Robbi Bil Musthofa" oleh Amzar Abdillah', '"Sholawat pujian Jawa: Sekarat pati" oleh Maskin Channel'].map((t) => el('li', '', t))),
       el('h3', '', 'Alat'), el('p', '', 'Three.js, lisensi MIT. Model 3D dibuat dengan Blender. Huruf Baloo 2 oleh The Baloo 2 Project Authors, lisensi SIL Open Font License 1.1.'),
       el('h3', '', 'Terima kasih'), el('p', '', 'Untuk semua anak yang pernah dipanggil pulang sebelum magrib.')), balik);
   }

@@ -8,6 +8,7 @@ import { BUDI, diTapak, keTapak, walkHeight } from '../world/layout';
 import { LAYER_BAYANGAN_RUANG, LAYER_RUANG, type Ruang } from '../world/ruang';
 import type { Npc } from './game';
 import { diDalam } from './kecelakaan';
+import { kataAcak } from './pilihan';
 import { duduk } from './mainan';
 import { berisik, mbahMalam, terasPadam, type LakuMbah } from './malamAturan';
 import { Pemeran } from './pemeran';
@@ -20,7 +21,7 @@ const DI: Record<LakuMbah, { di: UV; hadap: number }> = {
   lipat: { di: [0.1, -1.5], hadap: ROT }, tv: { di: [0.1, -1.05], hadap: ROT + Math.PI }, dapur: { di: [2.62, -1.5], hadap: ROT + 2.45 }, masak: { di: [2.62, -1.5], hadap: ROT + 2.45 },
   salat: { di: [SAJADAH.u - Math.sin(KIBLAT - ROT) * 0.25, SAJADAH.v - Math.cos(KIBLAT - ROT) * 0.25], hadap: KIBLAT }, tidur: { di: [DIPAN.u + 0.62, DIPAN.v + 0.15], hadap: ROT + Math.PI / 2 },
 };
-const DEPAN: UV = [PINTU_KAMAR.u, -2.2], BALIK: UV = [PINTU_KAMAR.u, -3.6], SUDUT: UV = [1.15, -1.35], TEGUR = 'Kok belum tidur, Le?';
+const DEPAN: UV = [PINTU_KAMAR.u, -2.2], BALIK: UV = [PINTU_KAMAR.u, -3.6], SUDUT: UV = [1.15, -1.35];
 /** Mulai duduk di tepi dipan, mulai rebah, dan selesai rebah (detik sejak sampai). */
 const DUDUK = 1.3, REBAH = 1.5, BARING = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, ROT, 0));
 const w3 = (u: number, y: number, v: number) => { const q = diTapak(BUDI, u, v); return new THREE.Vector3(q.x, y, q.z); }, A = new THREE.Vector3(), Q = new THREE.Quaternion();
@@ -87,6 +88,6 @@ export class MalamMbah {
   /** Berisik di dekat Mbah yang tidur: ia menggumam, lalu tidur lagi. */
   private terusik(p: Player) {
     const { u, v } = keTapak(BUDI, p.pos.x, p.pos.z), jarak = Math.hypot(u - DIPAN.u, v - DIPAN.v); if (!diKamarMbah(u, v) && jarak > 1.9) return;
-    if (this.jeda <= 0 && berisik({ jarak, berlari: p.berlari, laju: p.speed, benda: jarakBenda(u, v) })) { this.jeda = 12; this.bangun = 2.6; this.d.gumam('Mbah', TEGUR, 3); }
+    if (this.jeda <= 0 && berisik({ jarak, berlari: p.berlari, laju: p.speed, benda: jarakBenda(u, v) })) { this.jeda = 12; this.bangun = 2.6; this.d.gumam('Mbah', kataAcak(this.d.s(), 'mbahTegur'), 3); }
   }
 }

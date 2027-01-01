@@ -1,6 +1,7 @@
 import './warung.css';
 import { setelan, tulisanTombol } from '../core/setelan';
 import { sfx } from '../core/audio';
+import { tampil } from '../core/ucapan';
 import { rupiah, type GameState } from '../game/state';
 import { BARANG, ISI, isiKeranjang, total, type Jual, type Keranjang } from '../game/warungAturan';
 import { el, tombol } from './elemen';
@@ -18,7 +19,7 @@ export class LayarLapak {
   }
   buang() { removeEventListener('keydown', this.tekan, true); this.akar.remove(); }
   /** Yang sedang diucapkan. */
-  kata(siapa: string, teks: string) { this.ucap.replaceChildren(...(teks ? [el('b', '', siapa), teks] : [])); }
+  kata(siapa: string, teks: string) { this.ucap.replaceChildren(...(teks ? [el('b', '', siapa), tampil(teks)] : [])); }
   bayar() { this.membayar = true; this.akar.classList.add('bayar'); this.segarkan(); }
   segarkan() {
     const { d } = this, n = d.dijual[this.ke], k = d.keranjang, isi = isiKeranjang(k), [banyak, satuan, kata] = ISI[n], alasan = d.halangan(n), T = tulisanTombol, kbd = (t: string) => { const q = el('kbd', '', t); q.setAttribute('aria-hidden', 'true'); return q; };

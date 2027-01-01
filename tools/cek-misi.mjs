@@ -415,7 +415,7 @@ uji('warung: barang terbuka sesudah gunanya diketahui, dan yang belum berguna ti
 });
 uji('warung: beberapa barang dibayar sekali, dan tidak bisa dibayar dengan uang kurang', () => {
   const s = sesudah('pagiMbah', 'temanPertama'), k = { kelereng: 1, permen: 3, umpan: 1, jagung: 2, esLilin: 1 }; assert.equal(T.total(k), 850); assert.ok(T.bayar(s, k)); assert.deepEqual([s.money, s.kelereng, s.permen, s.umpan, s.jagung], [4150, 5, 3, 5, 2]);
-  s.money = 40; const lama = JSON.stringify(s); assert.ok(!T.bayar(s, { permen: 1 })); assert.ok(!T.bayar(s, {})); assert.equal(JSON.stringify(s), lama); assert.equal(T.jumlahnya({ kelereng: 1, permen: 1 }), 'Jadi dua ratus lima puluh, Le.');
+  s.money = 40; const lama = JSON.stringify(s); assert.ok(!T.bayar(s, { permen: 1 })); assert.ok(!T.bayar(s, {})); assert.equal(JSON.stringify(s), lama);
 });
 uji('warung: tidak bisa mengambil lebih dari uang, tas, dan isi rak', () => {
   const s = sesudah('pagiMbah', 'temanPertama'), h = (k, n, makan = false) => T.halangan(s, k, n, makan); assert.equal(h({}, 'esLilin'), null); assert.ok(h({ esLilin: 1 }, 'esLilin')); assert.ok(h({}, 'esLilin', true)); assert.equal(h({}, 'permen', true), null);

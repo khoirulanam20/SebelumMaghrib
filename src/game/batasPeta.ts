@@ -14,7 +14,7 @@ export class BatasPeta {
   private terakhir: (P2 & { jam: number }) | null = null; private dari: P2 = { x: 0, z: 0 };
   private maju = 0; private belok = 0; /** Lama kendaraan tertahan sesuatu saat berbalik, dan sisa waktu ia mundur dulu (detik). */ private macet = 0; private mundur = 0;
   private tiruan = { axis: () => ({ x: this.belok, y: this.maju }), held: () => false, hit: () => false } as unknown as Input;
-  constructor(private f: Player, private kata: (teks: string) => void) {}
+  constructor(private f: Player, private kata: () => void) {}
   get aktif() { return !!this.tahap; }
   /** Arah keluar peta di titik ini kalau Farel sedang menuju ke sana; null = masih di dalam. */
   private keluar(): P2 | null {
@@ -32,7 +32,7 @@ export class BatasPeta {
       const u = this.terakhir; this.bilang = !u || (this.jam - u.jam > LAGI && Math.hypot(f.pos.x - u.x, f.pos.z - u.z) > PINDAH);
       // berbalik ke dalam, serong kalau di sudut peta
       const { pos: p } = f, sudut = f.riding ? 10 : 5; if (!n.x) n.x = p.x < BOUNDS.minX + sudut ? -1 : p.x > BOUNDS.maxX - sudut ? 1 : 0; if (!n.z) n.z = p.z < BOUNDS.minZ + sudut ? -1 : p.z > BOUNDS.maxZ - sudut ? 1 : 0;
-      this.arah = f.yaw; this.ke = Math.atan2(-n.x, -n.z); if (this.bilang) { this.terakhir = { x: f.pos.x, z: f.pos.z, jam: this.jam }; this.kata('Kata Mbah nggak boleh ke sana.'); } this.ganti('henti');
+      this.arah = f.yaw; this.ke = Math.atan2(-n.x, -n.z); if (this.bilang) { this.terakhir = { x: f.pos.x, z: f.pos.z, jam: this.jam }; this.kata(); } this.ganti('henti');
     }
     this.t += dt; const { riding } = f, berat = riding && f.bike.fisik.berat;
     if (this.tahap === 'henti') {

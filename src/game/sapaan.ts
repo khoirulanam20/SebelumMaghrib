@@ -5,6 +5,8 @@ import { radio, suaraDialog } from '../core/audio';
 import type { Hud } from '../ui/hud';
 import { Pemeran, bacaan, type Titik } from './pemeran';
 import type { Orang } from './kegiatan/jenis';
+import { pilihKalimat } from './pilihan';
+import type { GameState } from './state';
 
 // Menyapa dan obrolan kecil: orangnya langsung bicara, permainan tidak berhenti, dan Farel tetap bisa berjalan.
 /** Satu giliran. `teks` kosong = hanya gerakan, tanpa kata. */
@@ -22,10 +24,10 @@ export class Sapaan {
   private jual = false; /** Jual beli sedang berlangsung: tombolnya dikunci sampai obrolannya selesai. */ get berjual() { return this.jual && this.aktif; }
   get aktif() { return this.main.size > 0; }
   punya(n: Lawan) { for (const q of this.main.values()) if (q.n === n) return true; return false; }
-  /** Jawaban berikutnya untuk orang ini. Setelah semua kalimatnya habis, sekali hanya mengangguk, lalu mulai lagi. */
-  pilih(nama: string, hari: number, kalimat: string[]): Giliran {
-    if (hari !== this.hari) { this.hari = hari; this.kali.clear(); }
-    const k = this.kali.get(nama) ?? 0; this.kali.set(nama, k + 1); const n = kalimat.length, teks = k % (n + 1) < n ? kalimat[(hari + k) % n] : null; // tiap hari mulai dari kalimat yang berbeda
+  /** Jawaban berikutnya untuk orang ini, dari kumpulan kalimat `kunci`. Sesudah beberapa kalimat sekali hanya mengangguk, lalu mulai lagi. */
+  pilih(s: GameState, nama: string, kunci: string, kalimat: string[]): Giliran {
+    if (s.day !== this.hari) { this.hari = s.day; this.kali.clear(); }
+    const k = this.kali.get(nama) ?? 0, n = Math.min(3, kalimat.length); this.kali.set(nama, k + 1); const teks = k % (n + 1) < n ? pilihKalimat(s, kunci, kalimat) : null;
     return teks ? { siapa: nama, teks, mood: 'senang' } : { siapa: nama, klip: 'angguk', mood: 'senang' };
   }
   mulai(orang: Record<string, Lawan>, giliran: Giliran[], lambai = true, jual = false) {

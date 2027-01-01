@@ -10,6 +10,20 @@ Dari Freesound, dengan lisensi [CC0 1.0](https://creativecommons.org/publicdomai
 |---|---|---|---|
 | adzan | [144431](https://freesound.org/people/3bagbrew/sounds/144431/) | Call to Prayer | 3bagbrew |
 
+## Pujian sebelum azan
+
+Dari YouTube, dengan lisensi [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Semuanya dipotong, disaring seperti suara toa, dan diratakan kerasnya.
+
+| Berkas | Judul | Kanal | Lisensi | Bagian yang dipakai (detik) |
+|---|---|---|---|---|
+| pujian_1 | [Pujian Arti Jawa Sapujagad di Pedesaan Yang sudah jarang bngt.Ingat kan waktu Kecil](https://www.youtube.com/watch?v=iHfkik95lso) | Rohmat Galaxy | CC BY 3.0 | 1.8 sampai 75.5 |
+| pujian_2 | [Puji pujian Jawa \|\| DIKENTONGIN DI ADZANI ORA TEKO \|\| puji pujian setelah adzan](https://www.youtube.com/watch?v=EyRlUvH_AfE) | Fauzi odang | CC BY 3.0 | 49 sampai 125.9 |
+| pujian_3 | [SHOLAWAT ATAU PUJI-PUJIAN SETELAH ADZAN MASJID BESAR NURUL HUDA DS. JANTI KEC. WARU](https://www.youtube.com/watch?v=m7gVzcSuR7I) | KULLU NAFSIN DZAIQOTUL MAUT TERBARU | CC BY 3.0 | 11 sampai 87.9 |
+| pujian_4 | [EMAN EMAN TEMEN WONG SUGIH ORA SEMBAHYANG - PUJIAN JAWA SEBELUM SHOLAT](https://www.youtube.com/watch?v=D5syJk5hJiw) | Hilmy 14 | CC BY 3.0 | 48.3 sampai 133.9 |
+| pujian_5 | [Astagfirullah Robbal Baroya Pujian Jawa Jaman Dulu Setelah Adzan](https://www.youtube.com/watch?v=4HMJGtgm0TA) | Amzar Abdillah | CC BY 3.0 | 0.7 sampai 78.3 |
+| pujian_6 | [Sholawat pujian Jawa \|\| Sekarat pati](https://www.youtube.com/watch?v=mTAUwjSe0yw) | Maskin Channel | CC BY 3.0 | 91.1 sampai 176.9 |
+| pujian_7 | [Ya Robbi Bil Musthofa Pujian Jawa Jaman Dulu Setelah Adzan](https://www.youtube.com/watch?v=ESSE5Eu1N8E) | Amzar Abdillah | CC BY 3.0 | 0.3 sampai 73.1 |
+
 ## Buatan ElevenLabs
 
 Dibuat dengan model Sound Effects v3 pada 30 Desember 2026, memakai akun pemilik proyek dan tunduk pada ketentuan ElevenLabs, bukan CC0. Aslinya ada di `tools/suara-asli`.

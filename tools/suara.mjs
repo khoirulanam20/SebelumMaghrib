@@ -1,4 +1,4 @@
-// Memotong dan meratakan suara dari ElevenLabs (tools/suara-asli) dan adzan CC0 dari Freesound, lalu menulis public/suara dan SUMBER.md. Butuh ffmpeg.
+// Memotong dan meratakan suara dari ElevenLabs (tools/suara-asli), adzan CC0 dari Freesound, dan pujian CC BY dari YouTube, lalu menulis public/suara dan SUMBER.md. Butuh ffmpeg.
 // Pakai: npm run suara (semua), npm run suara -- motor klakson (sebagian), npm run suara -- --cek (hanya memeriksa hasil)
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -6,9 +6,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const HASIL = fileURLToPath(new URL('../public/suara/', import.meta.url)), ASLI = fileURLToPath(new URL('./suara-asli/', import.meta.url)), MENTAH = join(tmpdir(), 'bocil-suara', 'mentah'), HZ = 44100, BATAS_MB = 6;
+const HASIL = fileURLToPath(new URL('../public/suara/', import.meta.url)), ASLI = fileURLToPath(new URL('./suara-asli/', import.meta.url)), MENTAH = join(tmpdir(), 'bocil-suara', 'mentah'), HZ = 44100, BATAS_MB = 8;
 /** Rekaman Freesound: [pembuat, judul]. Berlisensi CC0 1.0; diperiksa ulang tiap kali diunduh. */
 const SUMBER = { 144431: ['3bagbrew', 'Call to Prayer'] };
+/** Pujian sebelum azan Magrib dari YouTube, semuanya berlisensi CC BY 3.0: [id video, judul, kanal, detik mulai, detik selesai]. Potongannya ada di tools/suara-asli; alasan pilihannya di docs/PUJIAN.md. */
+const PUJIAN = {
+  pujian_1: ['iHfkik95lso', 'Pujian Arti Jawa Sapujagad di Pedesaan Yang sudah jarang bngt.Ingat kan waktu Kecil', 'Rohmat Galaxy', 1.8, 75.5],
+  pujian_2: ['EyRlUvH_AfE', 'Puji pujian Jawa || DIKENTONGIN DI ADZANI ORA TEKO || puji pujian setelah adzan', 'Fauzi odang', 49, 125.9],
+  pujian_3: ['m7gVzcSuR7I', 'SHOLAWAT ATAU PUJI-PUJIAN SETELAH ADZAN MASJID BESAR NURUL HUDA DS. JANTI KEC. WARU', 'KULLU NAFSIN DZAIQOTUL MAUT TERBARU', 11, 87.9],
+  pujian_4: ['D5syJk5hJiw', 'EMAN EMAN TEMEN WONG SUGIH ORA SEMBAHYANG - PUJIAN JAWA SEBELUM SHOLAT', 'Hilmy 14', 48.3, 133.9],
+  pujian_5: ['4HMJGtgm0TA', 'Astagfirullah Robbal Baroya Pujian Jawa Jaman Dulu Setelah Adzan', 'Amzar Abdillah', 0.7, 78.3],
+  pujian_6: ['mTAUwjSe0yw', 'Sholawat pujian Jawa || Sekarat pati', 'Maskin Channel', 91.1, 176.9],
+  pujian_7: ['ESSE5Eu1N8E', 'Ya Robbi Bil Musthofa Pujian Jawa Jaman Dulu Setelah Adzan', 'Amzar Abdillah', 0.3, 73.1],
+};
 /** Suara buatan ElevenLabs di tools/suara-asli: nama berkas -> { id, perintah }. */
 const BUATAN = JSON.parse(readFileSync(join(ASLI, 'asal.json'), 'utf8'));
 /** Sasaran kekerasan (dB): RMS rata-rata untuk loop, RMS 50 ms terkeras untuk suara pendek. */
@@ -19,8 +29,10 @@ const deret = (nama, daftar, saring) => Object.fromEntries(daftar.map(([id, dari
 /** Potongan satu langkah dari satu rekaman: [detik mulai, lama]. */
 const langkah = (nama, id, lama, mulai, saring) => Object.fromEntries(mulai.map((dari, i) => [`langkah_${nama}_${i + 1}`, { ...pendek(id, dari, lama, saring), target: LANGKAH }]));
 const BERKAS = {
+  // disaring supaya terdengar seperti dari toa, dan rekaman yang berbeda-beda terdengar dari pengeras yang sama
+  ...Object.fromEntries(Object.entries(PUJIAN).map(([n, [, , , a, z]]) => [n, { id: n, dari: 0, lama: +(z - a).toFixed(2), saring: 'highpass=f=280,equalizer=f=1800:t=q:w=1:g=4,lowpass=f=5200', kbps: 48, target: -18, rata: true, ujung: [0.5, 2] }])),
   // adzan utuh 12 kalimat, bukan adzan Subuh; setelah detik 163 rekamannya berisi hal lain
-  adzan: { id: 144431, dari: 5.6, lama: 157.4, saring: 'highpass=f=180,lowpass=f=7000', kbps: 64, target: -18, rata: true,
+  adzan: { id: 144431, dari: 5.6, lama: 157.4, saring: 'highpass=f=180,lowpass=f=7000', kbps: 64, target: -18, rata: true, ujung: [0.3, 1.5],
     hening: [[9.1, 12.1], [20.8, 24.6], [31, 35.4], [47.5, 51.6], [60.4, 64.6], [77.6, 81.5], [88, 91.8], [104.1, 107.9], [115.8, 120], [132.2, 136], [146.6, 149.6]] },
   motor: loop('motor_2', 0, 6, 'highpass=f=45', 128), angkot: loop('angkot_2', 0, 9, 'highpass=f=45', 96), mobil: loop('mobil_2', 0, 9, 'highpass=f=40', 96), klakson: pendek('klakson_2', 0.28, 0.55),
   ban: loop('ban_1', 0, 12, 'highpass=f=90'), rantai: loop('rantai_1', 0, 6, 'highpass=f=300', 96), roda_bebas: loop('roda_bebas_2', 0, 4, 'highpass=f=500', 128), bel: pendek('bel_1', 0, 1),
@@ -54,7 +66,7 @@ function ukur(x) {
   return { puncak: dB(puncak), rata: dB(Math.sqrt(jumlah / x.length)), keras: dB(Math.sqrt(keras)) };
 }
 async function unduh(id) {
-  if (id in BUATAN) return join(ASLI, `${id}.mp3`);
+  if (id in BUATAN || id in PUJIAN) return join(ASLI, `${id}.mp3`);
   const tujuan = join(MENTAH, `${id}.mp3`); if (existsSync(tujuan)) return tujuan;
   const h = await (await fetch(`https://freesound.org/s/${id}/`)).text();
   if (!h.includes('creativecommons.org/publicdomain/zero/')) throw new Error(`${id} bukan CC0`);
@@ -74,7 +86,7 @@ function pendekkan(x, b) {
 async function olah(nama, b) {
   const x = await pcm(await unduh(b.id), ['-ss', String(b.dari), '-t', String(b.lama)]), y = pendekkan(await saringPcm(x, b.saring), b);
   // ujung dihaluskan supaya tidak berbunyi klik; loop dibiarkan utuh karena ujungnya dicampur di game
-  if (!(b.rata && nama !== 'adzan')) { const a = HZ * (nama === 'adzan' ? 0.3 : 0.004), z = HZ * (nama === 'adzan' ? 1.5 : Math.min(0.12, b.lama * 0.25)); for (let i = 0; i < a; i++) y[i] *= i / a; for (let i = 0; i < z; i++) y[y.length - 1 - i] *= i / z; }
+  if (b.ujung || !b.rata) { const [a, z] = (b.ujung ?? [0.004, Math.min(0.12, b.lama * 0.25)]).map((d) => d * HZ); for (let i = 0; i < a; i++) y[i] *= i / a; for (let i = 0; i < z; i++) y[y.length - 1 - i] *= i / z; }
   const u = ukur(y), k = 10 ** ((b.target - (b.rata ? u.rata : u.keras)) / 20);
   // puncak yang lewat batas ditekuk halus, bukan dipotong. MP3 kadang menaikkan puncaknya lagi, jadi hasilnya diukur dan batasnya diturunkan bila perlu
   const tujuan = join(HASIL, `${nama}.mp3`);
@@ -91,7 +103,7 @@ if (!cek) {
   const kerja = Object.entries(BERKAS).filter(([nama]) => !pilih.length || pilih.includes(nama));
   await bersama([...new Set(kerja.map(([, b]) => b.id))], unduh); await bersama(kerja, ([nama, b]) => olah(nama, b));
   const pakai = (id) => Object.entries(BERKAS).filter(([, b]) => String(b.id) === id).map(([n]) => n).join(', ');
-  writeFileSync(join(HASIL, 'SUMBER.md'), `# Sumber suara\n\nBerkas di sini dibuat oleh \`tools/suara.mjs\`; ubah di sana, bukan di sini.\n\n## Rekaman\n\nDari Freesound, dengan lisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).\n\n| Berkas | ID | Judul | Pembuat |\n|---|---|---|---|\n${Object.entries(SUMBER).map(([id, [siapa, judul]]) => `| ${pakai(id)} | [${id}](https://freesound.org/people/${siapa}/sounds/${id}/) | ${judul} | ${siapa.replace('+', ' ')} |`).join('\n')}\n\n## Buatan ElevenLabs\n\nDibuat dengan model Sound Effects v3 pada 30 Desember 2026, memakai akun pemilik proyek dan tunduk pada ketentuan ElevenLabs, bukan CC0. Aslinya ada di \`tools/suara-asli\`.\n\n| Berkas | Asli | ID | Perintah |\n|---|---|---|---|\n${Object.entries(BUATAN).map(([n, a]) => `| ${pakai(n)} | ${n} | ${a.id} | ${a.perintah} |`).join('\n')}\n`);
+  writeFileSync(join(HASIL, 'SUMBER.md'), `# Sumber suara\n\nBerkas di sini dibuat oleh \`tools/suara.mjs\`; ubah di sana, bukan di sini.\n\n## Rekaman\n\nDari Freesound, dengan lisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).\n\n| Berkas | ID | Judul | Pembuat |\n|---|---|---|---|\n${Object.entries(SUMBER).map(([id, [siapa, judul]]) => `| ${pakai(id)} | [${id}](https://freesound.org/people/${siapa}/sounds/${id}/) | ${judul} | ${siapa.replace('+', ' ')} |`).join('\n')}\n\n## Pujian sebelum azan\n\nDari YouTube, dengan lisensi [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Semuanya dipotong, disaring seperti suara toa, dan diratakan kerasnya.\n\n| Berkas | Judul | Kanal | Lisensi | Bagian yang dipakai (detik) |\n|---|---|---|---|---|\n${Object.entries(PUJIAN).map(([n, [id, judul, kanal, a, z]]) => `| ${n} | [${judul.replaceAll('|', '\\|')}](https://www.youtube.com/watch?v=${id}) | ${kanal} | CC BY 3.0 | ${a} sampai ${z} |`).join('\n')}\n\n## Buatan ElevenLabs\n\nDibuat dengan model Sound Effects v3 pada 30 Desember 2026, memakai akun pemilik proyek dan tunduk pada ketentuan ElevenLabs, bukan CC0. Aslinya ada di \`tools/suara-asli\`.\n\n| Berkas | Asli | ID | Perintah |\n|---|---|---|---|\n${Object.entries(BUATAN).map(([n, a]) => `| ${pakai(n)} | ${n} | ${a.id} | ${a.perintah} |`).join('\n')}\n`);
 }
 // pemeriksaan
 const masalah = [], daftar = readdirSync(HASIL).filter((f) => f.endsWith('.mp3')), catatan = readFileSync(join(HASIL, 'SUMBER.md'), 'utf8'); let total = 0;

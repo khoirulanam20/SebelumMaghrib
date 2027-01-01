@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tampil } from '../core/ucapan';
 import type { Rig } from '../actors/rig';
 import { TANGAN_KLIP } from '../actors/tangan';
 import { KLIP, N, PANJANG, Pegas, ambil, type NamaKlip } from '../actors/gerak';
@@ -10,7 +11,7 @@ export type P3 = [x: number, y: number, z: number];
 export type Titik = string | P3;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** Lama membaca kalimat yang belum punya rekaman (detik). */
-export const bacaan = (t: string) => Math.max(1.3, 0.7 + t.length * 0.062);
+export const bacaan = (t: string) => Math.max(1.3, 0.7 + tampil(t).length * 0.062);
 /** Putaran badan tercepat di dalam adegan (rad/detik), supaya orang berbalik, tidak tersentak. */
 export const PUTAR_ADEGAN = 7.5;
 const V = new THREE.Vector3(), W = new THREE.Vector3(), U = new THREE.Vector3();

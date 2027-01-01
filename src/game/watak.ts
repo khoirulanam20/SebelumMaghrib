@@ -1,3 +1,4 @@
+import { SENDIRI } from './kalimat';
 import type { NamaKlip } from '../actors/gerak';
 import type { Mood } from '../actors/wardrobe';
 import { giliran } from './kabar';
@@ -59,6 +60,14 @@ export const REAKSI: Record<Watak, Reaksi> = {
   },
   penakut: { tabrak: [{ teks: 'Aaah! Kaget!', klip: 'kaget', mood: 'kaget' }, { klip: 'lindungi', mood: 'kaget' }], bola: [{ teks: 'Aduh! Jangan ditendang lagi!', klip: 'lindungi', mood: 'kaget' }], ganggu: [{ teks: 'Jangan ngagetin terus, dong!', klip: 'kaget', mood: 'kaget' }], jatuh: [{ klip: 'lindungi', mood: 'kaget' }, { teks: 'Eh... sudah? Sepedanya sudah lewat?', klip: 'intip', mood: 'kaget' }], lalu: 'mundur' },
 };
+/** Geraknya tetap menurut wataknya. */
+function reaksiSendiri(watak: Watak, sebab: Sebab, teks: string): Ucap[] { const a = REAKSI[watak][sebab], q = a.find((u) => u.teks) ?? a[0]; return [{ ...q, teks }]; }
+/** Tokoh memakai kalimatnya sendiri, yang lain memakai kalimat menurut wataknya. */
+export function tanggapanTokoh(kunci: string, watak: Watak, sebab: Sebab): [u: Ucap[], polos?: string[]] {
+  const teks = kunci in KAGET ? KAGET[kunci] : SENDIRI[kunci] && (sebab === 'bola' ? SENDIRI[kunci].bola : sebab === 'jatuh' ? SENDIRI[kunci].tegur : undefined) || SENDIRI[kunci]?.kena;
+  return !teks ? [REAKSI[watak][sebab]] : [kunci in KAGET ? [{ teks, klip: 'kaget', mood: 'kaget' }] : reaksiSendiri(watak, sebab, teks), [teks]];
+}
+const KAGET: Record<string, string> = { Mbah: 'Eh, Le! Ngagetin Mbah aja.', 'Mbah Karso': 'Walah, siapa ini? Pelan-pelan, Nak.' };
 export const isiPanggilan = (u: Ucap, p: string): Ucap => (u.teks ? { ...u, teks: u.teks.replaceAll('{p}', p) } : u);
 export type Condongnya = 'jujur' | 'seimbang' | 'geng';
 /** Jawaban sapaan. `dasar` = kalimat lama yang sudah punya rekaman; `ke` = sapaan yang ke berapa hari ini, mulai dari 0. */

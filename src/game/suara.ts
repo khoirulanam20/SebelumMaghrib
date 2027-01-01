@@ -5,8 +5,8 @@ import { dekatDi, titikPada } from '../world/jalur.ts';
 
 /** Jam adzan. Hari bermain dari 06.30 sampai 23.00 (hari.ts), jadi Subuh tidak terdengar. */
 export const JADWAL = { Subuh: 4.5, Dzuhur: 11.9, Ashar: 15.2, Magrib: 17.75, Isya: 19.05 };
-/** Pujian menjelang magrib: mulainya, dan banyaknya rekaman. Tiap hari berganti (docs/PUJIAN.md). */
-export const PUJIAN = { mulai: 17.02, jumlah: 7 };
+/** Pujian menjelang magrib: mulainya, mulai meredupnya (1,6 detik sebelum azan), dan banyaknya rekaman. Tiap hari berganti (docs/PUJIAN.md). */
+export const PUJIAN = { mulai: 17.02, selesai: JADWAL.Magrib - 1.6 / 120, jumlah: 7 };
 export const pujianHari = (hari: number) => `pujian_${((((hari - 1) % PUJIAN.jumlah) + PUJIAN.jumlah) % PUJIAN.jumlah) + 1}`;
 /** Lompatan jam yang masih memicu adzan: main PS (0,5) dan naik angkot (0,25). */
 const LOMPATAN = 0.6;
@@ -31,8 +31,10 @@ export class Suara {
   /** `dalam` = pemain di dalam ruangan: suara luar jadi pelan dan teredam dinding. */
   update(dt: number, jam: number, p: Player, yaw: number, dalam = false, hari = 1) {
     const { x, z } = p.pos; this.t += dt; pendengar(p.pos, yaw);
-    if (this.jam !== null && jam > this.jam && jam - this.jam < LOMPATAN) for (const w of Object.values(JADWAL)) if (this.jam < w && jam >= w) { pujian.henti(1.5); adzan.mulai(TOA); }
-    if (this.jam !== null && this.jam < PUJIAN.mulai && jam >= PUJIAN.mulai && jam - this.jam < 0.3) pujian.mulai(TOA, pujianHari(hari));
+    if (this.jam !== null && jam > this.jam && jam - this.jam < LOMPATAN) for (const w of Object.values(JADWAL)) if (this.jam < w && jam >= w) { pujian.henti(0.4); adzan.mulai(TOA); }
+    if (this.jam !== null && this.jam < PUJIAN.mulai && jam >= PUJIAN.mulai && jam - this.jam < LOMPATAN && jam < PUJIAN.mulai + 0.3) pujian.mulai(TOA, pujianHari(hari));
+    // selesai meredup tepat sebelum azan, dan ikut berhenti kalau jamnya diloncatkan keluar dari waktunya
+    if (pujian.jalan && (jam < PUJIAN.mulai || jam > PUJIAN.selesai)) pujian.henti(1.5);
     this.jam = jam;
     // letak pemain terhadap sawah dan air cukup diperiksa empat kali per detik
     if ((this.cek -= dt) <= 0) {

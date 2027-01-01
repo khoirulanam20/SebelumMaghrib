@@ -7,9 +7,10 @@ import { diSelokan, walkHeight, type P2 } from '../world/layout';
 import type { Npc } from './game';
 import { sebutan } from './kenalan';
 import { belDiSepeda } from './sampingan';
+import { kataAcak } from './pilihan';
 import type { Sapaan } from './sapaan';
 import type { GameState } from './state';
-import { akanKena, benturan, catatTabrak, dengarBel, diJalur, kataTabrak, sasaran, sesudahJatuh, BEL, type Benturan } from './tabrakOrang';
+import { akanKena, benturan, catatTabrak, dengarBel, diJalur, kataDitabrak, sasaran, sesudahJatuh, BEL, type Benturan } from './tabrakOrang';
 import { orangDari } from './warga';
 import { catatMarah } from './watak';
 
@@ -17,7 +18,9 @@ import { catatMarah } from './watak';
 /** Satu tabrakan. `arah` = arah dorongannya di dunia (panjang 1), `laju` = laju mendekat (m/detik). */
 export interface Tabrakan { /** Kunci orangnya (`Warga 3`, `Rangga`), atau null kalau tidak punya nama. */ siapa: string | null; n: Npc; akibat: Exclude<Benturan, 'luput'>; arah: P2; laju: number }
 interface Minggir { n: Npc; asal: P2; rantau?: P2; ke: P2; tahap: 'lari' | 'tunggu' | 'pulang'; t: number; /** Melangkah sambil tetap menghadap Farel. */ pelan?: boolean }
-interface Bahan { s: GameState; player: Player; hud: Hud; sapaan: Sapaan; orang: () => Npc[]; /** Kunci orang ini, atau null. */ kunci: (n: Npc) => string | null; /** Namanya di obrolan, supaya kamera dan suaranya cocok. */ panggil: (n: Npc) => string; /** Tokoh yang misinya sedang berjalan, atau sedang dipakai kegiatan dan adegan. */ bermisi: (n: Npc) => boolean; /** Kegiatan yang tidak menunggu sedang berjalan, misalnya mengejar motor: Farel minta maaf sambil jalan, tanpa kartu pilihan. */ sibuk: () => boolean }
+interface Bahan { s: GameState; player: Player; hud: Hud; sapaan: Sapaan; orang: () => Npc[]; /** Kunci orang ini, atau null. */ kunci: (n: Npc) => string | null; /** Sama, juga untuk penjual. */ nama: (n: Npc) => string | null; /** Namanya di obrolan, supaya kamera dan suaranya cocok. */ panggil: (n: Npc) => string; /** Tokoh yang misinya sedang berjalan, atau sedang dipakai kegiatan dan adegan. */ bermisi: (n: Npc) => boolean; /** Kegiatan yang tidak menunggu sedang berjalan, misalnya mengejar motor: Farel minta maaf sambil jalan, tanpa kartu pilihan. */ sibuk: () => boolean }
+/** Orang lewat tanpa nama: suaranya menurut badannya. */
+const suaraLewat = (n: Npc) => (n.c.look.skirt || n.c.look.veil ? 'ibu' : undefined);
 const LEBAR = 0.44, LARI = 3, ISTIRAHAT = 2.5;
 
 export class Penabrak {
@@ -48,19 +51,19 @@ export class Penabrak {
     }
   }
   private kena(n: Npc, kunci: string | null, akibat: Tabrakan['akibat'], laju: number, s: GameState) {
-    const { player: p, sapaan, hud } = this.a, arah = { x: Math.sin(p.yaw), z: Math.cos(p.yaw) }, siapa = this.a.panggil(n), kata = kataTabrak(kunci ? orangDari(kunci)?.watak : null); this.istirahat.set(n, ISTIRAHAT); this.minggir = this.minggir.filter((q) => q.n !== n);
+    const { player: p, sapaan, hud } = this.a, arah = { x: Math.sin(p.yaw), z: Math.cos(p.yaw) }, siapa = this.a.panggil(n), kata = kataDitabrak(kunci ?? this.a.nama(n), n.sapa ?? suaraLewat(n)); this.istirahat.set(n, ISTIRAHAT); this.minggir = this.minggir.filter((q) => q.n !== n);
     p.menabrakOrang(akibat); const lama = this.saatMenabrak?.({ siapa: kunci, n, akibat, arah, laju }) || 0, kuat = akibat === 'dorong' ? 1.1 : akibat === 'oleng' ? 2 : 2.8; this.dorongan.push({ n, x: arah.x * kuat, z: arah.z * kuat, t: 0.32 });
     const sengaja = akibat !== 'dorong' && catatTabrak(s, kunci ?? 'orang'); if (sengaja) hud.toast('Orang-orang mulai kesal. Bunyikan bel dan pelan-pelan, ya.', 3.6);
-    if (akibat === 'jatuh') this.jatuh = { n, kunci, t: Math.max(lama, 0.6) }; sapaan.mulai({ [siapa]: n }, [{ siapa, teks: akibat === 'jatuh' ? 'Aduh!' : kata.tegur }], false);
+    if (akibat === 'jatuh') this.jatuh = { n, kunci, t: Math.max(lama, 0.6) }; sapaan.mulai({ [siapa]: n }, [{ siapa, teks: akibat === 'jatuh' ? kata.aduh : kata.tegur }], false);
   }
   /** Sesudah keduanya berdiri lagi, Farel memilih. */
   private tanya(dt: number, bebas: boolean) {
     const { player: p, hud, s, sapaan } = this.a, j = this.jatuh!; j.t -= dt; if (j.t < -12 || j.n.pergi) { this.jatuh = null; return; } if (j.t > 0 || p.aksi || !bebas) return;
-    this.jatuh = null; const siapa = this.a.panggil(j.n), kata = kataTabrak(j.kunci ? orangDari(j.kunci)?.watak : null);
-    if (this.a.sibuk()) { sesudahJatuh(s, 'maaf'); sapaan.mulai({ [siapa]: j.n }, [{ siapa: 'Farel', teks: 'Maaf, ya! Aku nggak sengaja.' }], false); return; }
+    this.jatuh = null; const siapa = this.a.panggil(j.n), kata = kataDitabrak(j.kunci ?? this.a.nama(j.n), j.n.sapa ?? suaraLewat(j.n)), maaf = kataAcak(s, 'maafTabrak');
+    if (this.a.sibuk()) { sesudahJatuh(s, 'maaf'); sapaan.mulai({ [siapa]: j.n }, [{ siapa: 'Farel', teks: maaf }], false); return; }
     hud.ask(j.kunci ? sebutan(s, j.kunci) : 'Orang', kata.tegur, [
-      { text: 'Minta maaf', run: () => { sesudahJatuh(s, 'maaf'); sapaan.mulai({ [siapa]: j.n }, [{ siapa: 'Farel', teks: 'Maaf, ya! Aku nggak sengaja.' }, { siapa, teks: kata.maaf }], false); } },
-      { text: 'Pergi', run: () => { sesudahJatuh(s, 'pergi'); if (j.kunci && j.n.sapa) catatMarah(s, j.kunci); sapaan.mulai({ [siapa]: j.n }, [{ siapa, teks: kata.pergi }], false); } },
+      { text: 'Minta maaf', run: () => { sesudahJatuh(s, 'maaf'); sapaan.mulai({ [siapa]: j.n }, [{ siapa: 'Farel', teks: maaf }, { siapa, teks: kata.maaf }], false); } },
+      { text: 'Pergi', run: () => { sesudahJatuh(s, 'pergi'); if (j.kunci && j.n.sapa) catatMarah(s, j.kunci); sapaan.mulai({ [siapa]: j.n }, [{ siapa, teks: kata.pergi, klip: kata.pergi ? undefined : 'geleng' }], false); } },
     ]);
   }
   /** Menepi keluar dari jalur sepeda, ke sisi yang lapang. */
