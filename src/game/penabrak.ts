@@ -16,7 +16,7 @@ import { catatMarah } from './watak';
 // Sepeda Farel dan orang di jalan: bel, yang minggir, dan yang tertabrak. Aturannya di tabrakOrang.ts.
 /** Satu tabrakan. `arah` = arah dorongannya di dunia (panjang 1), `laju` = laju mendekat (m/detik). */
 export interface Tabrakan { /** Kunci orangnya (`Warga 3`, `Rangga`), atau null kalau tidak punya nama. */ siapa: string | null; n: Npc; akibat: Exclude<Benturan, 'luput'>; arah: P2; laju: number }
-interface Minggir { n: Npc; asal: P2; rantau?: P2; ke: P2; tahap: 'lari' | 'tunggu' | 'pulang'; t: number }
+interface Minggir { n: Npc; asal: P2; rantau?: P2; ke: P2; tahap: 'lari' | 'tunggu' | 'pulang'; t: number; /** Melangkah sambil tetap menghadap Farel. */ pelan?: boolean }
 interface Bahan { s: GameState; player: Player; hud: Hud; sapaan: Sapaan; orang: () => Npc[]; /** Kunci orang ini, atau null. */ kunci: (n: Npc) => string | null; /** Namanya di obrolan, supaya kamera dan suaranya cocok. */ panggil: (n: Npc) => string; /** Tokoh yang misinya sedang berjalan, atau sedang dipakai kegiatan dan adegan. */ bermisi: (n: Npc) => boolean; /** Kegiatan yang tidak menunggu sedang berjalan, misalnya mengejar motor: Farel minta maaf sambil jalan, tanpa kartu pilihan. */ sibuk: () => boolean }
 const LEBAR = 0.44, LARI = 3, ISTIRAHAT = 2.5;
 
@@ -76,12 +76,24 @@ export class Penabrak {
     }
     return false;
   }
+  /** Farel mau lewat ke `ke`, di samping sepedanya: orang ini melangkah ke tempat kosong terdekat di luar jalurnya. */
+  beriJalan(n: Npc, ke: P2) {
+    if (!this.nyata(n) || n.ke || n.jalan || n.path || n.c.sedangJatuh || this.minggir.some((q) => q.n === n && q.tahap !== 'pulang')) return;
+    const { player: p } = this.a, b = p.bike.root, { depan, belakang } = p.bike.fisik, s = Math.sin(b.rotation.y), c = Math.cos(b.rotation.y), ruas = (q: P2, a: P2, z: P2) => { const x = z.x - a.x, y = z.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * x + (q.z - a.z) * y) / (x * x + y * y || 1))); return Math.hypot(q.x - a.x - x * t, q.z - a.z - y * t); };
+    const muka = { x: b.position.x + s * depan, z: b.position.z + c * depan }, buntut = { x: b.position.x + s * belakang, z: b.position.z + c * belakang }; let pilih: P2 | null = null, nilai = 9;
+    for (const j of [0.6, 0.9, 1.3]) for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2, q = { x: n.x + Math.sin(a) * j, z: n.z + Math.cos(a) * j }; if (ruas(q, p.pos, ke) < 0.72 || ruas(q, muka, buntut) < 0.6 || ruas(p.pos, n, q) < 0.34 || !this.lapang(q)) continue;
+      if (j < nilai) { nilai = j; pilih = q; }
+    }
+    if (!pilih) return; const lama = this.minggir.find((q) => q.n === n); this.minggir = this.minggir.filter((q) => q.n !== n);
+    this.minggir.push({ n, asal: lama?.asal ?? { x: n.x, z: n.z }, rantau: lama ? lama.rantau : n.rantau, ke: pilih, tahap: 'lari', t: 0, pelan: true }); n.rantau ??= { x: n.x, z: n.z }; n.ke = pilih; n.mundur = true; n.laju = 1.6;
+  }
   private pulangkan(dt: number) {
     const p = this.a.player.pos;
     this.minggir = this.minggir.filter((q) => {
       const { n } = q, milikku = n.ke === q.ke || (q.tahap === 'pulang' && n.ke === q.asal); q.t += dt; const berjalan = !!(n.jalan || n.path);
-      if (n.pergi || berjalan || (n.ke && !milikku)) { if (milikku) n.ke = undefined; n.lari = false; return berjalan && q.t < 1; } // sudah diatur yang lain
-      if (q.tahap === 'lari') { if (n.ke && q.t < 1.2) return true; n.ke = undefined; n.lari = false; n.laju = undefined; q.tahap = 'tunggu'; q.t = 0; return true; }
+      if (n.pergi || berjalan || (n.ke && !milikku)) { if (milikku) n.ke = undefined; n.lari = false; if (q.pelan && q.tahap === 'lari') n.mundur = undefined; return berjalan && q.t < 1; } // sudah diatur yang lain
+      if (q.tahap === 'lari') { if (n.ke && q.t < 1.2) return true; n.ke = undefined; n.lari = false; n.laju = undefined; if (q.pelan) n.mundur = undefined; q.tahap = 'tunggu'; q.t = 0; return true; }
       if (q.tahap === 'tunggu') { if (this.dengar.has(n) || (Math.hypot(n.x - p.x, n.z - p.z) < 3 && q.t < 8)) return true; q.tahap = 'pulang'; q.t = 0; n.ke = q.asal; return true; }
       if (n.ke && q.t < 6) return true; n.ke = undefined; n.x = q.asal.x; n.z = q.asal.z; n.rantau = q.rantau; return false;
     });

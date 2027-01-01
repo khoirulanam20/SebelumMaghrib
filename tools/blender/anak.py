@@ -43,49 +43,51 @@ def helai(az0, th0, az1, th1, lebar, angkat=0.018, dasar=0.0, tebal=0.42):
     return jalan, lebar, tebal
 
 
-def jambul(a, b, c, w):
-    a, b, c = V(*a), V(*b), V(*c)
+# Rambut Farel: semua helai keluar dari satu pusaran di ubun-ubun lalu menyapu sampai ke tepi, seperti di Character Sheet.
+PUSARAN = V(.2, .12, 1) / np.linalg.norm(V(.2, .12, 1))
+rad = np.radians
+
+
+def sapu(az, th, lebar, dasar=0.0, angkat=0.01, bengkok=0.0, mulai=0.0, tebal=.3, geser=0.0):
+    """Helai dari pusaran ke tepi kepala (az, th). `bengkok` = menyapu melengkung ke samping, `geser` = pangkalnya bergeser dari pusaran."""
+    akhir = V(np.sin(rad(th)) * np.sin(rad(az)), -np.sin(rad(th)) * np.cos(rad(az)), np.cos(rad(th)))
+    sudut = np.arccos(np.clip(PUSARAN @ akhir, -1, 1))
+    samping = np.cross(PUSARAN, akhir)
+    samping /= np.linalg.norm(samping)
 
     def jalan(t):
-        q = (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c
-        m = q - PUSAT
-        m = m * 0.35 + V(0, -0.1, 0)
-        return q, m / np.linalg.norm(m)
-    return jalan, w, 0.6
+        u = mulai + (1 - mulai) * t
+        n = (np.sin((1 - u) * sudut) * PUSARAN + np.sin(u * sudut) * akhir) / np.sin(sudut) + samping * (bengkok * np.sin(np.pi * u) + geser * (1 - u))
+        n /= np.linalg.norm(n)
+        # pangkalnya masuk ke bawah helai lain, ujungnya sedikit terangkat
+        return n, dasar * smoothstep(0, .3, t) + angkat * t ** 3 - .006 * (1 - smoothstep(0, .2, t))
+    return jalan, lebar, tebal
 
 
+def jambul(a, b, c, w):
+    a, b, c = V(*a), V(*b), V(*c)
+    return (lambda t: (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c), w, .62
+
+
+rnd = np.random.default_rng(7)
 HELAI = []
-rad = np.radians
-rnd = np.random.default_rng(4)
-# lapis bawah belakang dan samping
-for i, az in enumerate(range(100, 262, 16)):
+# lapis bawah: tepi rambut. Belakang sampai tengkuk, samping di atas telinga, cambang di depannya
+for i, az in enumerate(range(112, 249, 17)):
     s = az if az <= 180 else az - 360
-    tepi = np.interp(abs(s), [100, 118, 140, 180], [101, 117, 146, 150])
-    HELAI.append(helai(rad(az), rad(25), rad(az + rnd.uniform(-3, 3)), rad(tepi - 5 * (i % 2)), .062, 0.012, -.004 + .004 * (i % 2)))
+    HELAI.append(sapu(s, np.interp(abs(s), [108, 124, 142, 180], [117, 133, 148, 151]) - 4 * (i % 2), .062, .003 * (i % 2), .008, rnd.uniform(-.03, .03)))
 for s in (-1, 1):
-    for k, (az0, az1, th1, w) in enumerate([(60, 71, 107, .05), (78, 83, 101, .052), (92, 100, 101, .054)]):
-        HELAI.append(helai(s * rad(az0), rad(22), s * rad(az1), rad(th1), w, 0.024, .001 + .004 * (k % 2)))
-# poni: ujung-ujungnya mengikuti gambar tampak depan
-for k, (az0, az1, th1, w) in enumerate([(-46, -60, 97, .052), (-31, -40, 87, .054), (-15, -21, 77, .05), (-3, -3, 88, .056), (13, 16, 78, .048), (27, 33, 84, .054), (43, 53, 95, .052)]):
-    HELAI.append(helai(rad(az0), rad(16), rad(az1), rad(th1), w, 0.02, .004 + .006 * (k % 2)))
-# lapis tengah dan atas: panjang, mencuat makin ke ujung
-for i in range(12):
-    az = 15 + i * 30 + rnd.uniform(-5, 5)
-    depan = np.cos(rad(az)) > 0.5
-    HELAI.append(helai(rad(az - 7), rad(8), rad(az + rnd.uniform(-6, 9)), rad(rnd.uniform(56, 62) if depan else rnd.uniform(84, 102)), .062, 0.012 if depan else 0.03, .012 + .004 * (i % 2)))
-for i in range(8):
-    az = i * 45 + rnd.uniform(-8, 8)
-    depan = np.cos(rad(az)) > 0.5
-    HELAI.append(helai(rad(az - 12), rad(-9), rad(az + 8), rad(rnd.uniform(38, 46) if depan else rnd.uniform(54, 68)), .056, 0.016 if depan else 0.042, .019 + .003 * (i % 2)))
-HELAI += [
-    jambul((.085, .035, 1.27), (.09, .02, 1.375), (-.005, .0, 1.378), .034),
-    jambul((.10, .05, 1.27), (.115, .05, 1.34), (.172, .045, 1.342), .024),
-    jambul((-.07, .03, 1.28), (-.13, .02, 1.335), (-.205, .01, 1.3), .032),
-    jambul((.13, .04, 1.24), (.2, .04, 1.29), (.262, .03, 1.225), .032),
-    jambul((.17, .06, 1.16), (.25, .05, 1.21), (.298, .04, 1.12), .032),
-    jambul((-.17, .06, 1.18), (-.25, .05, 1.235), (-.298, .04, 1.145), .034),
-    jambul((.03, .2, 1.24), (.06, .29, 1.285), (.075, .325, 1.2), .034),
-]
+    HELAI += [sapu(s * 64, 110, .05, .001, .004, s * .07), sapu(s * 76, 120, .046, .005, .006, s * .05), sapu(s * 88, 102, .05, .001, .014, s * .04), sapu(s * 101, 105, .054, .005, .012)]
+# poni: menyapu ke samping dari pusaran, satu ujung besar di tengah dahi
+HELAI += [sapu(-50, 97, .056, .006, .012, -.11), sapu(-29, 86, .06, .003, .012, -.13), sapu(-5, 90, .064, .009, .012, -.08),
+          sapu(18, 80, .056, .003, .012, .02), sapu(38, 88, .056, .008, .012, .07), sapu(54, 98, .05, .003, .012, .08)]
+# lapis luar: hanya di samping dan belakang, ujungnya mencuat keluar dari siluet
+for az, th, k in [(-72, 80, .034), (-97, 88, .04), (-124, 96, .034), (-154, 104, .022), (176, 99, .018), (146, 104, .022), (118, 95, .034), (93, 88, .04), (70, 79, .034)]:
+    HELAI.append(sapu(az, th, .058, .016, k, .05 if az > 0 else -.05))
+for az, th, k in [(-82, 54, .03), (-128, 62, .026), (178, 62, .02), (126, 60, .026), (76, 52, .03)]:
+    HELAI.append(sapu(az, th, .05, .026, k, .05 if az > 0 else -.06))
+# jambul di pusaran: satu besar melengkung, satu kecil di sebelahnya, satu rebah ke samping
+HELAI += [jambul((.05, .03, 1.285), (.045, .03, 1.375), (-.03, .015, 1.392), .032), jambul((.062, .045, 1.28), (.085, .045, 1.342), (.15, .04, 1.342), .024),
+          jambul((.02, .05, 1.285), (-.03, .05, 1.345), (-.115, .03, 1.335), .03)]
 
 
 def batok(p):
@@ -309,8 +311,8 @@ def sandal_rinci():
     a = np.linspace(0, 2 * np.pi, 41)[:-1]
     e = lambda t: np.sign(t) * np.abs(t) ** .8
     y = -.032 + .1 * e(np.sin(a))
-    w = np.interp(y, [-.132, -.11, -.09, -.07, -.05, -.025, 0, .03, .068], [.047, .0515, .0545, .0555, .054, .0505, .0475, .0445, .039])
-    x = .114 + np.interp(y, [-.13, -.06, 0, .06], [-.004, .001, 0, -.001]) + w * e(np.cos(a))
+    w = np.interp(y, [-.132, -.11, -.09, -.07, -.05, -.025, 0, .03, .068], [.049, .0535, .0565, .057, .055, .0505, .0475, .0445, .039])
+    x = .114 + np.interp(y, [-.13, -.06, 0, .06], [.001, .006, .002, -.001]) + w * e(np.cos(a))
     tepi = np.stack([x, y], -1)
     for _ in range(2):  # sudut pangkatnya diratakan
         tepi = (np.roll(tepi, 1, 0) + 2 * tepi + np.roll(tepi, -1, 0)) / 4

@@ -126,7 +126,7 @@ function lapak(b: Builder, g: Gedung, u: number, v: number, w: number, arah: 1 |
 /** Los: atap seng pelana di atas tiang kayu, meja di kedua sisi panjangnya, pedagang di tengah. */
 function los(b: Builder, x: number, z: number, w: number, d: number, isi: { depan: Isi[]; belakang: Isi[] }, nama: string, seed: number) {
   const g = G(b, x, z, 0), r = rng(seed), n = isi.depan.length, bay = w / n, H = 2.62, tinggi = 1.15, cat: V3 = [[1, 1, 1], [0.95, 0.88, 0.82], [0.86, 0.95, 0.98], [1, 0.92, 0.84]][seed % 4] as V3;
-  g.kotak('semen', w + 0.3, 0.05, d - 0.4, 0, 0, 0, [0.9, 0.87, 0.82], 2.4);
+  g.kotak('semen', w + 0.3, 0.05, d - 0.4, 0, 0, 0, [0.9, 0.87, 0.82], 2.4); L.catatLantai({ x, z, rot: 0 }, w + 0.3, d - 0.4, 0.05, 'beton');
   b.at(x, 0, z, 0, () => {
     // atap dibagi per lembar 5 m yang tidak persis rata
     const lembar = Math.round(w / 5.2), lw = w / lembar;
@@ -157,7 +157,7 @@ interface Kios { nama: string; bg: string; fg: string; dinding: string; cat?: V3
 /** Kios tertutup di tiga sisi, meja dagang di depan, dan emper terpal. Asal = tengah lantai, depan = +z. */
 function kios(b: Builder, x: number, z: number, rot: number, w: number, d: number, k: Kios) {
   const g = G(b, x, z, rot), H = k.h ?? 2.7, c = k.cat ?? [1, 1, 1], skala = k.dinding === 'plester' || k.dinding.startsWith('tembok') || k.dinding === 'bata' ? H : 1.5;
-  g.kotak('semen', w + 0.2, 0.05, d + 0.3, 0, 0, 0, [0.88, 0.86, 0.82], 2);
+  g.kotak('semen', w + 0.2, 0.05, d + 0.3, 0, 0, 0, [0.88, 0.86, 0.82], 2); L.catatLantai({ x, z, rot }, w + 0.2, d + 0.3, 0.05, 'beton');
   g.kotak(k.dinding, w, H, 0.12, 0, 0, -d / 2 + 0.06, c, skala); for (const s of [-1, 1]) g.kotak(k.dinding, 0.12, H, d - 0.12, s * (w / 2 - 0.06), 0, 0.06, c, skala);
   if (k.tutup) g.kotak('seng', w - 0.5, H - 0.45, 0.06, 0, 0.05, d / 2 - 0.12, [0.62, 0.72, 0.8], 1.6);
   b.at(x, 0, z, rot, () => {

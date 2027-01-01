@@ -260,7 +260,7 @@ export const inGutter = (x: number, z: number, tepi = 0) => { const q = selokan(
 /** Jarak ke tepi Gang Melati, 8 kalau jauh. */
 export const tepiMelati = (x: number, z: number) => { const q = diJalan(x, z, melati); return q ? q.jarak - MELATI.lebar / 2 : JANGKAU; };
 function gutterHeight(x: number, z: number) {
-  const q = selokan(x, z); if (!q) { const p = parit(x, z); return p && (p.tertutup ? 0.14 : p.jarak < 0.3 ? -0.28 : 0.1); }
+  const q = selokan(x, z); if (!q) { const p = parit(x, z); return p && (p.tertutup ? 0.16 : p.jarak < 0.3 ? -0.28 : 0.1); }
   if (TUTUP.some(([s, w]) => Math.abs(q.s - s) < w)) return 0.14;
   return Math.abs(q.sisi - SELOKAN.tengah) < 0.3 ? -0.28 : 0.1;
 }
@@ -403,13 +403,15 @@ const lantai = (t: { x: number; z: number; rot: number }, u: number, v: number, 
 const FLOORS: Floor[] = [
   lantai(BUDI, (KAMAR_MBAH.u0 + KAMAR_MBAH.u1) / 2, -4.4, 1.45, 1.35, 0.3, 'keramik'),
   ...[...HOUSES, ...RUMAH_PASAR].flatMap((q) => [lantai(q, 0, 0, 3.6, 3.25, 0.3, 'keramik'), lantai(q, 0, 3.5, 0.85, 0.27, 0.15, 'beton')]),
-  lantai(TEMPAT.warung, DINGKLIK.u, DINGKLIK.v, DINGKLIK.w / 2, DINGKLIK.d / 2, 0.18 + DINGKLIK.h, 'beton'), lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18, 'beton'), lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2, 'beton'),
+  lantai(TEMPAT.warung, DINGKLIK.u, DINGKLIK.v, DINGKLIK.w / 2, DINGKLIK.d / 2, 0.18 + DINGKLIK.h, 'beton'), lantai(TEMPAT.warung, 0, 0.15, 3.2, 2.75, 0.18, 'beton'), ...[-1.2, 1.3].map((u) => lantai(TEMPAT.rental, u, -0.6, 1, 0.65, 0.226, 'beton')) /* karpetnya */, lantai(TEMPAT.rental, 0, 0, 3.5, 3.2, 0.2, 'beton'),
   lantai(TEMPAT.musala, 0, 0, 4.45, 4.45, 0.4, 'keramik'), lantai(TEMPAT.musala, 0, 4.65, 1.5, 0.2, 0.26, 'beton'), lantai(TEMPAT.musala, 0, 5, 1.5, 0.18, 0.13, 'beton'),
   ...Object.values(PUSAT).map((q) => lantai(q, 0, 0, q.w / 2, q.d / 2, 0.25, 'keramik')),
   ...[HALTE, { x: PLACES.halteKota.x, z: -7, rot: 0 }].map((q) => lantai(q, 0, 0, 2.55, 1.15, 0.16, 'beton')),
   ...[DERMAGA.jalan, DERMAGA.lantai].map((q) => ({ x: q.x, z: q.z, rot: 0, hw: q.w / 2, hd: q.d / 2, h: DERMAGA.h, bahan: 'beton' as const })),
   ...ROADS.map((q) => ({ x: q.x, z: q.z, rot: 0, hw: q.w / 2, hd: q.d / 2, h: 0.06, bahan: 'aspal' as const })),
 ];
+/** Lantai yang ukurannya baru diketahui saat bangunannya dibuat, misalnya lempeng semen kios pasar. */
+export function catatLantai(t: { x: number; z: number; rot: number }, w: number, d: number, h: number, bahan: Permukaan) { FLOORS.push(lantai(t, 0, 0, w / 2, d / 2, h, bahan)); }
 function lantaiDi(x: number, z: number) {
   for (const f of FLOORS) {
     if (Math.abs(x - f.x) > f.hw + f.hd || Math.abs(z - f.z) > f.hw + f.hd) continue;

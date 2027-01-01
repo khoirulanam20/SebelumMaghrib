@@ -203,16 +203,14 @@ export function drawSkirt(o: Outfit) {
   const t = texture(c); t.wrapS = THREE.RepeatWrapping; return t;
 }
 
-/** Serat rambut halus searah helai, dengan kilau lembut di tengah. */
+/** Serat rambut searah helai: pangkalnya gelap, kilaunya melingkar di sekitar ubun-ubun, dan ujungnya sedikit lebih terang. */
 export function drawHair(o: Outfit) {
-  const S = 256, [c, g] = canvas(S, S); g.fillStyle = o.hair; g.fillRect(0, 0, S, S);
-  const shine = g.createLinearGradient(0, S, 0, 0);
-  for (const [t, a] of [[0, 0], [0.3, 0.02], [0.52, 0.13], [0.72, 0.03], [1, 0]]) shine.addColorStop(t, `rgba(255,214,186,${a})`);
-  g.fillStyle = shine; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 46; i++) {
-    const x = (i * 97.3) % S, dark = i % 3 !== 0;
-    g.strokeStyle = dark ? 'rgba(20,8,8,.055)' : 'rgba(255,220,200,.03)'; g.lineWidth = 1.5 + (i % 4);
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, S); g.stroke();
-  }
+  const S = 512, [c, g] = canvas(S, S); g.fillStyle = o.hair; g.fillRect(0, 0, S, S);
+  const serat = (x: number, y0: number, y1: number, w: number, warna: string, a: number) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, `rgba(${warna},0)`); q.addColorStop(0.5, `rgba(${warna},${a})`); q.addColorStop(1, `rgba(${warna},0)`); g.strokeStyle = q; g.lineWidth = w; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); };
+  const acak = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const kilau = g.createLinearGradient(0, S, 0, 0); // ujung bawah gambar = pangkal helai
+  for (const [t, a] of [[0, 0], [0.34, 0.02], [0.56, 0.1], [0.74, 0.03], [1, 0.05]]) kilau.addColorStop(t, `rgba(255,206,172,${a})`); g.fillStyle = kilau; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 90; i++) { const gelap = i % 5 < 3, x = acak(i, 1) * S, p = (0.35 + 0.5 * acak(i, 2)) * S, y = acak(i, 3) * S - p * 0.3; serat(x, y, y + p, 1.5 + 4 * acak(i, 4), gelap ? '18,7,7' : '255,210,180', gelap ? 0.13 : 0.05); }
+  for (let i = 0; i < 26; i++) { const y = (0.3 + 0.1 * acak(i, 6)) * S; serat(acak(i, 5) * S, y, y + (0.16 + 0.14 * acak(i, 7)) * S, 2 + 5 * acak(i, 8), '255,214,186', 0.12); } // kilaunya terputus-putus mengikuti serat
   const t = texture(c); t.wrapS = THREE.RepeatWrapping; return t;
 }

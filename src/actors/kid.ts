@@ -55,7 +55,7 @@ export class Kid extends Rig {
     dasar('celana', !o.skirt, () => ({ map: tex(drawPants(o)) }));
     dasar('sandal', !o.shoes, () => ({ color: o.feet })); duaWarna(this.asli.get('sandal')!);
     dasar('tas', o.bag !== null, () => ({ color: o.bag! })); duaWarna(this.asli.get('tas')!);
-    dasar('rambut', jabrik, () => ({ map: tex(drawHair(o)) }));
+    dasar('rambut', jabrik, () => ({ map: tex(drawHair(o)), shadowSide: THREE.BackSide }));
     dasar('batok', jabrik || gaya === 'kribo', () => ({ color: o.hair }));
     const kepala = this.asli.get('kepala')!; kepala.visible = !kerudung; kepala.material = this.head; this.head.map = this.face('biasa', false); this.head.needsUpdate = true;
 
@@ -108,7 +108,7 @@ export class Kid extends Rig {
     this.tambahan = []; this.buang = []; this.faces.clear(); this.head.map = null;
   }
   private bahan(p: Bahan) { const m = tepi(soft({ vertexColors: true, shadowSide: THREE.FrontSide, ...p })); this.buang.push(m); return m; }
-  private siapkan(s: THREE.SkinnedMesh) { s.castShadow = s.receiveShadow = true; s.frustumCulled = false; s.layers.enable(LAYER_BAYANGAN); s.layers.mask |= this.root.layers.mask; /* layer ruangan ikut induknya */ bayanganRingan(s, 0.01, 0.0025); }
+  private siapkan(s: THREE.SkinnedMesh) { s.castShadow = s.receiveShadow = true; s.frustumCulled = false; s.layers.enable(LAYER_BAYANGAN); s.layers.mask |= this.root.layers.mask; /* layer ruangan ikut induknya */ bayanganRingan(s, s.name === 'rambut' || s.name === 'kulit' ? 0.0025 : 0.01, 0.0025); /* bentuk kasar membuat bercak bayangan di rambut dan betisnya sendiri */ }
   private pasang(g: THREE.BufferGeometry, p: Bahan | THREE.Material, bones: THREE.Bone[], inv: THREE.Matrix4[], nama = '') {
     const s = new THREE.SkinnedMesh(g, p instanceof THREE.Material ? p : this.bahan(p)); s.name = nama; this.body.add(s); s.updateWorldMatrix(true, false);
     s.bind(new THREE.Skeleton(bones, inv), new THREE.Matrix4()); this.siapkan(s); g.dispose(); this.tambahan.push(s);

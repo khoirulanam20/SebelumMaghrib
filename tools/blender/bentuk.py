@@ -224,6 +224,10 @@ def helaian(nama, daftar, baris=15, keliling=12):
                     a, t = a[:3], t[:3]
                 F.append(a)
                 UV.append(t)
+    return _jadi_rambut(nama, P, N, F, UV, C)
+
+
+def _jadi_rambut(nama, P, N, F, UV, C):
     P, N, C = np.concatenate(P), np.concatenate(N), np.concatenate(C)
     me = bpy.data.meshes.new(nama)
     me.from_pydata(P.tolist(), [], F)
@@ -239,6 +243,58 @@ def helaian(nama, daftar, baris=15, keliling=12):
     bpy.context.collection.objects.link(o)
     print(f'BENTUK {nama}: {sum(len(f) - 2 for f in F)} segitiga')
     return o, C
+
+
+def gumpalan(nama, daftar, pusat, jari, baris=14, atas=8, bawah=4):
+    """Rambut dari gumpalan yang membungkus kepala: punggungnya cembung halus dengan alur serat, sisi bawahnya rata, ujungnya lancip.
+    jalan(t) = (arah dari pusat kepala, tinggi di atas kulit), atau titik lepas untuk jambul. Lebarnya tumbuh menjauhi pangkal seperti juring jeruk."""
+    P, N, F, UV, C = [], [], [], [], []
+    acak = np.random.default_rng(1)
+    c = np.concatenate([np.cos(np.linspace(np.pi, 0, atas + 1)), np.linspace(1, -1, bawah + 1)[1:-1]])  # -1..1 di punggung, lalu balik lewat bawah
+    naik = np.concatenate([np.ones(atas + 1), np.zeros(bawah - 1)])
+    m = len(c)
+    punggung = np.sqrt(np.maximum(1 - c * c, 0)) * (1 + .07 * np.cos(3 * np.pi * c) * (1 - c * c))
+    tinggi = np.where(naik > 0, punggung, -.25 * np.sqrt(np.maximum(1 - c * c, 0)))
+    luar = lambda n: n / np.linalg.norm(n, axis=-1, keepdims=True)
+    for jalan, lebar, tebal in daftar:
+        ts = 1 - (1 - np.linspace(0, 1, baris)) ** 1.3  # lebih rapat di ujung
+        lepas = not isinstance(jalan(.5), tuple)
+        kulit = lambda t: jalan(t) if lepas else pusat + jalan(t)[0] * (jari + jalan(t)[1])
+        q = np.array([kulit(t) for t in ts])
+        arah = luar(np.array([kulit(min(t + 1e-3, 1)) - kulit(max(t - 1e-3, 0)) for t in ts]))
+        nor = luar((q - pusat) * (.35 if lepas else 1) / (1 if lepas else jari ** 2) + (V(0, -.1, 0) if lepas else 0))
+        sisi = luar(np.cross(arah, nor))
+        nor = np.cross(sisi, arah)
+        x = np.clip((ts - .55) / .45, 0, 1)
+        jauh = np.linalg.norm((q - q[0]) / jari, axis=1) if not lepas else None  # jarak dari pusaran
+        r = lebar * ((.72 + .28 * smoothstep(0, .4, ts)) if lepas else np.clip(.14 + jauh, 0, 1)) * np.cos(x * np.pi / 2) ** .72
+        r[-1] = 0
+        g = q[:, None] + sisi[:, None] * (r[:, None] * c)[..., None]
+        if not lepas:  # kiri kanannya ikut lengkung kepala, jadi tepinya rapat ke helai di sebelahnya
+            k = (g - pusat) / jari
+            h = np.array([jalan(t)[1] for t in ts])[:, None, None]
+            g = pusat + luar(k) * (jari + h)
+        g = g + nor[:, None] * (r[:, None] * tebal * tinggi)[..., None]
+        n = np.cross(np.gradient(g, axis=0), np.roll(g, -1, 1) - np.roll(g, 1, 1))
+        n = n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
+        if (n[:, atas // 2] * nor).sum() < 0:
+            n = -n
+        n[-1] = luar(arah[-1] + nor[-1])
+        b = sum(len(v) for v in P)
+        P.append(g.reshape(-1, 3))
+        N.append(n.reshape(-1, 3))
+        # pangkal dan tepi sedikit lebih gelap: alur di antara gumpalan terbaca tanpa garis
+        C.append(np.broadcast_to(acak.uniform(.95, 1.05) * (1 - .22 * np.abs(c) ** 6) * (.72 + .2 * smoothstep(0, .5, ts))[:, None], g.shape[:2]).reshape(-1, 1))
+        u = (c + 1) / 2
+        for i in range(baris - 1):
+            for k in range(m):
+                k2 = (k + 1) % m
+                a, t = [b + i * m + k, b + i * m + k2, b + (i + 1) * m + k2, b + (i + 1) * m + k], [(u[k], ts[i]), (u[k2], ts[i]), (u[k2], ts[i + 1]), (u[k], ts[i + 1])]
+                if i == baris - 2:
+                    a, t = a[:3], t[:3]
+                F.append(a)
+                UV.append(t)
+    return _jadi_rambut(nama, P, N, F, UV, C)
 
 
 def titik(o):

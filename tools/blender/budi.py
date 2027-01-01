@@ -1,6 +1,7 @@
 """Tokoh utama, mengikuti Character Sheet di folder design. Jalankan lewat `npm run models`."""
 import os
 import sys
+import bmesh
 import bpy
 import numpy as np
 
@@ -13,12 +14,26 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 o = {}
 o['kepala'] = mesh('kepala', kepala, (-.32, -.24, .7), (.32, .29, 1.33), .007, 9000)
 o['batok'] = mesh('batok', batok, (-.27, -.25, .82), (.27, .33, 1.34), .01, 1600)
-o['rambut'], nada_rambut = helaian('rambut', HELAI)
+o['rambut'], nada_rambut = gumpalan('rambut', HELAI, PUSAT, JARI)
 KOTAK_KAUS = ((-.3, -.15, .43), (.3, .15, .83), .005)
 o['kaus'], bagian_kaus = satukan('kaus', mesh('badan', kaus_badan, *KOTAK_KAUS, 4900), mesh('lengan', kaus_lengan, *KOTAK_KAUS, 2600))
 o['celana'] = mesh('celana', celana, (-.23, -.14, .21), (.23, .14, .53), .005, 5500)
 *JARI_, tulang_jari = jari_tangan(12, 6)
-o['kulit'], bagian_kulit = satukan('kulit', mesh('kulit', kulit, (-.32, -.17, 0.0), (.32, .1, .76), .0036, 9800), tuple(JARI_))
+
+
+def lingkari(o, tinggi):
+    """Tambah lingkar titik di ketinggian itu, supaya gradasi warnanya tidak bergaris mengikuti segitiga yang panjang."""
+    b = bmesh.new()
+    b.from_mesh(o.data)
+    for z in tinggi:
+        bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], dist=1e-5, plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 3])
+    b.to_mesh(o.data)
+    b.free()
+    return o
+
+
+o['kulit'], bagian_kulit = satukan('kulit', lingkari(mesh('kulit', kulit, (-.32, -.17, 0.0), (.32, .1, .76), .0036, 9800), (.246, .256, .266, .276, .286)), tuple(JARI_))
 _sandal = sandal_rinci()
 o['sandal'], _ = satukan('sandal', *[(q[0], q[1], q[4]) for q in _sandal])
 krem_sandal = np.concatenate([q[3][:, 1] for q in _sandal])
@@ -54,10 +69,29 @@ semua = [v for k, v in o.items() if k != 'tas']
 KULIT_GELAP = (0.62, 0.36, 0.28)
 teduh(o['kepala'], semua, gelap=KULIT_GELAP, jarak=0.12, rata=14)
 teduh(o['kulit'], semua, gelap=KULIT_GELAP, jarak=0.09)
-teduh(o['batok'], [o['rambut']], jarak=0.05, gelap=(0.4, 0.36, 0.38), rata=2)
-teduh(o['rambut'], [o['rambut'], o['kepala']], jarak=0.05, gelap=(0.42, 0.37, 0.38), warna=lambda p: nada_rambut, rata=5)
+teduh(o['batok'], [o['rambut']], jarak=0.05, gelap=(0.55, 0.5, 0.52), rata=2)
+teduh(o['rambut'], [o['rambut'], o['kepala']], jarak=0.05, gelap=(0.42, 0.37, 0.38), warna=lambda p: nada_rambut, rata=5, lantai=np.float32(.84))  # titik yang terkubur tidak membuat bercak
 teduh(o['kaus'], semua, lantai=tersembunyi(titik(o['kaus']), bagian_kaus, badan_bahu, lengan_bulat))
 teduh(o['celana'], semua)
+
+
+def gelapkan(o, k):
+    """Kalikan warna titiknya dengan k."""
+    a = o.data.color_attributes['Color']
+    c = np.empty(len(a.data) * 4, np.float32)
+    a.data.foreach_get('color', c)
+    c = c.reshape(-1, 4)
+    c[:, :3] *= k[:, None]
+    a.data.foreach_set('color', c.ravel())
+
+
+# makin ke dalam lubang celana makin gelap, jadi pertemuan kulit dan kain di ujungnya tidak terbaca saat duduk atau jongkok
+_p, _n = titik(o['celana']), normal_titik(o['celana'])
+_x = np.abs(_p[:, 0]) - np.interp(_p[:, 2], [.22, .45], [.1, .076])
+_dalam = (_p[:, 2] < .306) & (((_x * np.sign(_p[:, 0]) * _n[:, 0] + _p[:, 1] * _n[:, 1]) < 0) & (np.hypot(_x, _p[:, 1]) < .096) | (_n[:, 2] < -.5) & (_p[:, 2] > .28))
+gelapkan(o['celana'], np.where(_dalam, 1 - .8 * smoothstep(.244, .288, _p[:, 2]), 1))
+_p = titik(o['kulit'])
+gelapkan(o['kulit'], np.where(np.abs(_p[:, 0]) < .168, 1 - .84 * smoothstep(.246, .286, _p[:, 2]), 1))
 def netral(o, n):
     """Alfa warna titik: 1 = ikut warna pilihan pemain, 0 = krem (dibaca kid.ts)."""
     a = o.data.color_attributes['Color']

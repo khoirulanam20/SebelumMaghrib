@@ -1198,7 +1198,11 @@ export class Game implements Tuan {
       const y = walkHeight(n.x, n.z) + (n.duduk ? n.duduk - n.c.pangku : 0), naik = y - r.position.y, halus = r.visible && !n.duduk && !this.sutradara.aktif && Math.abs(naik) < 0.4 && Math.hypot(n.x - r.position.x, n.z - r.position.z) < 0.3; // undakan ditapaki, tidak dilompati
       r.position.set(n.x, halus ? r.position.y + naik * (1 - Math.exp(-dt * 13)) : y, n.z);
       r.visible = Math.hypot(n.x - this.camera.position.x, n.z - this.camera.position.z) < 60 && !this.takDigambar.has(n); n.c.detail(d); if (r.visible) n.duduk && !n.ke ? n.c.santai(dt, n.duduk - n.c.pangku) : n.c.update(dt, pose, n.gerak?.laju ?? n.laju ?? 1.4);
-      if (d < 0.5 && d > 0.01 && !this.sutradara.aktif && !(this.giat && !this.giat.k.bebas)) { this.reaksi.senggol(n); p.x += (dx / d) * (0.5 - d); p.z += (dz / d) * (0.5 - d); }
+      const tuju = this.player.tujuanNaik; if (tuju && !this.sutradara.aktif) { // berjalan ke sepedanya: orang di jalurnya minggir, Farel tidak didorong mundur
+        const ex = tuju.x - p.x, ez = tuju.z - p.z, l = Math.hypot(ex, ez); if (d < 0.95 || Math.hypot(n.x - tuju.x, n.z - tuju.z) < 0.62) this.penabrak.beriJalan(n, tuju);
+        if (d < 0.5 && l > 0.05 && -(dx * ex + dz * ez) / (l * (d || 1)) > 0.2) this.player.dihalangi = true;
+      } else if (this.player.aksi) { /* badannya sedang diatur gerakan naik, turun, atau jatuh */ }
+      else if (d < 0.5 && d > 0.01 && !this.sutradara.aktif && !(this.giat && !this.giat.k.bebas)) { this.reaksi.senggol(n); p.x += (dx / d) * (0.5 - d); p.z += (dz / d) * (0.5 - d); }
     }
   }
 
