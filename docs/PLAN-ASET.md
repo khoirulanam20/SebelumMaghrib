@@ -134,6 +134,23 @@ Tiap tahap berakhir dengan foto sebelum dan sesudah untuk kamu nilai.
 
 - Nomor 1, 2, 3, dan 6 di tabel fisika: kaki mengikuti permukaan, lengan menghindari badan, pegangan dari titik pegang, dan pemeriksaan semua adegan.
 
+### 2b. Tangan di cutscene (gelombang 2)
+
+**Status: dicatat 1 Januari 2027, belum dikerjakan. Menunggu aba-aba.** Temuan pemilik saat memainkan cutscene.
+
+| # | Temuan | Yang terlihat | Dugaan penyebab | Perbaikan |
+|---|---|---|---|---|
+| 1 | Memegang uang | Uang tembus telapak dan jempol, jari tidak menjepitnya | Jari menutup menurut bentuk genggaman umum, bukan tebal uangnya | Uang dijepit jempol dan telunjuk, jari lain menekuk di belakangnya |
+| 2 | Memegang buku | Buku menempel di samping tangan, jarinya tidak memegang | Titik pegang dan arah bukunya belum pas dengan telapak | Jempol di sampul depan, empat jari di sampul belakang |
+| 3 | Salaman Farel dan Pak RT | Kedua tangan tidak bertemu, masing-masing di dekat badan sendiri | Gerakan `salaman` memakai sudut lengan tetap, tidak mengejar tangan lawannya | Kedua telapak menuju satu titik di tengah, lalu jari saling menggenggam dan naik turun bersama |
+| 4 | Pak RT mengangkat tangan | Ada glitch. Belum ada fotonya, jadi adegannya perlu dicari dulu | Belum diketahui. Diperiksa juga apakah dari penahan tangan yang baru di tahap 2 | Ditentukan sesudah ketemu |
+
+- Dugaan di atas belum dibuktikan. Langkah pertamanya memutar ulang adegannya dan memotret dari dekat.
+- Pemeriksa adegan di tahap 2 tidak menangkap ini. Ia hanya memeriksa orang dan tangan terhadap benda di dunia, bukan benda yang sedang dipegang dan bukan tangan dengan tangan. Keduanya ditambahkan.
+- Sesudah itu semua adegan hari 1 sampai 7 yang memegang benda, memberi, menerima, atau bersalaman diperiksa, bukan hanya empat ini.
+
+**Selesai kalau:** difoto dari dekat, benda terjepit jari tanpa tembus, telapak yang bersalaman bersentuhan, dan tangan tidak meloncat saat diangkat.
+
 ### 3. Prioritas B
 - Yuyu, ikan, motor, becak, helm, sepeda teman, barang warung barisan depan, perabot bulat.
 
@@ -158,6 +175,7 @@ Tiap tahap berakhir dengan foto sebelum dan sesudah untuk kamu nilai.
 | 2 | Aset tahap 1 | Fisika dasar |
 | 2 | Fisika dasar | Aset tahap 1 |
 | 3 | Aset tahap 3, setelan lanjutan | Satu sama lain |
+| 4 | Aset tahap 2b (tangan di cutscene) | Performa tahap 3 dan 4 |
 | 4 | Fisika benda lepas, performa tahap 3 dan 4 | Satu sama lain |
 | 5 | Aset tahap 5 | Sesudah rilis |
 
