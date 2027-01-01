@@ -179,7 +179,7 @@ export class Rig {
       const a = this.sambung, k = (a.w = Math.max(0, a.w - dt / this.kiniSambung)), w = k * k * (3 - 2 * k);
       Object.values(j).forEach((o, i) => { o.bone.quaternion.slerp(a.q[i], w); o.segar(); }); this.body.position.lerp(a.p, w); this.body.quaternion.slerp(a.b, w);
     }
-    if (this.far || hemat.pandang < 100) this.ayun.diam(); else this.ayun.maju(dt, this.root, this.body.position.y);
+    if (this.far || hemat.dekat < 0.7) this.ayun.diam(); else this.ayun.maju(dt, this.root, this.body.position.y);
   }
 
   /** Gerakan cutscene (lihat gerak.ts) di atas pose terakhir. Panggil setelah `update`. */
