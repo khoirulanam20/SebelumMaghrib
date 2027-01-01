@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AIR_SELOKAN, INDUK, RIVER_WATER, PADDY_WATER, keInduk, keSaluran, keSelokan, paddyCell, riverX, tengahSelokan } from '../world/layout';
+import { INDUK, RIVER_WATER, PADDY_WATER, keInduk, keSaluran, paddyCell, riverX } from '../world/layout';
 import type { Culling } from './culling';
 import { TERTUTUP } from './occlusion';
 
@@ -59,7 +59,7 @@ export function bahanAir(warna: number, tembus: number, angin: { value: number }
 
 /** Benda yang tidak ikut dipantulkan: semua air, rumput, dan padi. */
 export const tanpaPantul: THREE.Object3D[] = [];
-const GILIR = 5, JAUH = 60, /** Selokan sempit: di luar jarak ini pantulannya tidak terlihat lagi, dan sinar yang jatuh di dekatnya sudah dihitung kena (m). */ JAUH_SELOKAN = 16, LEBAR_SELOKAN = 1.3, titik = new THREE.Vector3(), arahSinar = new THREE.Vector3();
+const GILIR = 5, JAUH = 60, titik = new THREE.Vector3(), arahSinar = new THREE.Vector3();
 /** Air mana yang ada di sebuah titik, disebut dengan tinggi mukanya. */
 function airDi(x: number, z: number) {
   if (Math.abs(x - riverX(z)) < 8.6) return RIVER_WATER;
@@ -81,9 +81,9 @@ export class Pantulan {
     for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) {
       arahSinar.set(-0.95 + i * 0.2375, -0.97 + j * 0.24, 0.5).unproject(camera).sub(m).normalize(); if (arahSinar.y > -0.01) continue;
       const s = (-0.2 - m.y) / arahSinar.y; if (s < 0 || s > JAUH) continue; titik.copy(m).addScaledVector(arahSinar, s);
-      let y = airDi(titik.x, titik.z), bobot = 1; if (y === null && s < JAUH_SELOKAN && keSelokan(titik.x, titik.z) < LEBAR_SELOKAN) { const q = tengahSelokan(titik.x, titik.z); titik.x = q.x; titik.z = q.z; y = AIR_SELOKAN; bobot = 2; } if (y === null) continue;
+      const y = airDi(titik.x, titik.z); if (y === null) continue; // selokan tidak ikut: terlalu sempit untuk menggambar dunia sekali lagi, jadi hanya memantulkan langit (jalan.ts)
       if (this.culling.enabled && this.culling.buffer.test(titik.x - 0.3, y, titik.z - 0.3, titik.x + 0.3, y + 0.3, titik.z + 0.3) === TERTUTUP) continue;
-      suara.set(y, (suara.get(y) ?? 0) + bobot);
+      suara.set(y, (suara.get(y) ?? 0) + 1);
     }
     let ada: number | null = null, n = 0; for (const [y, k] of suara) { const nilai = k + (y === PANTUL.yPantul.value ? 3 : 0); if (nilai > n) { n = nilai; ada = y; } } // yang sedang tampil didahulukan supaya tidak berganti-ganti
     return ada;
@@ -108,7 +108,8 @@ export class Pantulan {
     const pe = k.projectionMatrix.elements, c = this.potong, q = this.q; this.bidang.set(arahSinar.set(0, 1, 0), -y).applyMatrix4(k.matrixWorldInverse); c.set(this.bidang.normal.x, this.bidang.normal.y, this.bidang.normal.z, this.bidang.constant);
     q.set((Math.sign(c.x) + pe[8]) / pe[0], (Math.sign(c.y) + pe[9]) / pe[5], -1, (1 + pe[10]) / pe[14]); c.multiplyScalar(2 / c.dot(q)); pe[2] = c.x; pe[6] = c.y; pe[10] = c.z + 1 - 0.003; pe[14] = c.w; k.projectionMatrixInverse.copy(k.projectionMatrix).invert();
     const lihat = tanpaPantul.map((o) => o.visible), bayang = r.shadowMap.autoUpdate; for (const o of tanpaPantul) o.visible = false;
-    r.shadowMap.autoUpdate = false; r.setRenderTarget(this.sasaran); r.clear(); r.render(this.scene, k); r.setRenderTarget(null); r.shadowMap.autoUpdate = bayang;
+    const kuat = P.kPantul.value; P.tPantul.value = null; P.kPantul.value = 0; // air lain yang ikut tergambar tidak boleh membaca gambar yang sedang ditulis
+    r.shadowMap.autoUpdate = false; r.setRenderTarget(this.sasaran); r.clear(); r.render(this.scene, k); r.setRenderTarget(null); r.shadowMap.autoUpdate = bayang; P.tPantul.value = this.sasaran.texture; P.kPantul.value = kuat;
     tanpaPantul.forEach((o, i) => { o.visible = lihat[i]; });
   }
 }

@@ -77,7 +77,7 @@ export class Ruang {
   aktif: NamaRuang | null = null; /** Perabot tidak disembunyikan walau kameranya dekat, untuk adegan di meja makan. */ utuh = false;
   /** Tudung saji di meja makan rumah Mbah, dengan titik nol di tengah alasnya. */ tudung: THREE.Mesh | null = null;
   /** Kamar di belakang ruang tengah rumah Mbah. */ kamarMbah: KamarMbah;
-  private akar = new THREE.Group(); private hemi = new THREE.HemisphereLight(0xffffff, 0xc9ab84, 1.6); private lampu = new THREE.DirectionalLight(0xffffff, 1.5);
+  readonly akar = new THREE.Group(); private hemi = new THREE.HemisphereLight(0xffffff, 0xc9ab84, 1.6); private lampu = new THREE.DirectionalLight(0xffffff, 1.5);
   private bagian: Record<NamaRuang, Bagian[]>; private collider: Record<NamaRuang, Collider[]>; private latar: THREE.Scene['background'] = null; private sandal: THREE.Object3D | undefined;
 
   constructor(private scene: THREE.Scene, private camera: THREE.Camera, pemain: THREE.Object3D) {

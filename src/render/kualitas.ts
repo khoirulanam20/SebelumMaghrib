@@ -51,3 +51,29 @@ export class Penjaga {
     this.sebelum = { tingkat, rata }; this.lewati = 1; this.ganti(URUT[i - 1]);
   }
 }
+
+/** Seberapa besar gambarnya dibanding penuh. Layar tetap sama; yang berkurang hanya ketajamannya. */
+const LANGKAH = [1, 0.9, 0.8, 0.7];
+/**
+ * Ketajaman otomatis: gambarnya diperkecil sedikit demi sedikit kalau fps di bawah target, lalu dibesarkan lagi kalau sudah longgar.
+ * Kalau diperkecil tidak menolong, penyebabnya bukan ukuran gambar, jadi dikembalikan dan dicoba lagi lebih lama kemudian.
+ */
+export class Ketajaman {
+  /** Pengali ukuran gambar yang berlaku. */ get nilai() { return LANGKAH[this.i]; }
+  /** Masih bisa diperkecil, jadi tingkat grafisnya belum perlu diturunkan. */ get longgar() { return this.i < LANGKAH.length - 1 && this.tahan <= 0; }
+  private i = 0; private waktu = 0; private frame = 0; private lewati = 2; private tahan = 0; private naikSetelah = 8; private lama = 30; private tenang = 0; private coba: { rata: number; arah: 1 | -1 } | null = null;
+  constructor(private ganti: () => void) {}
+  ulang() { this.i = this.waktu = this.frame = this.tahan = this.tenang = 0; this.lewati = 2; this.naikSetelah = 8; this.lama = 30; this.coba = null; }
+  private ke(i: number, rata: number) { this.coba = { rata, arah: i > this.i ? 1 : -1 }; this.i = i; this.lewati = 0.4; this.tenang = 0; this.ganti(); }
+  /** `dt` = detik sejak gambar sebelumnya, tanpa dibatasi. */
+  catat(dt: number, target: number) {
+    if (dt > 0.5) return; // tab baru dibuka lagi
+    if (this.lewati > 0) { this.lewati -= dt; return; }
+    this.tahan -= dt; this.waktu += dt; this.frame++; if (this.waktu < 1.5) return;
+    const rata = this.waktu / this.frame, lambat = rata > 1.08 / target, { coba } = this; this.waktu = this.frame = 0; this.coba = null;
+    if (coba?.arah === 1 && rata > coba.rata * 0.97) { this.i--; this.tahan = this.lama; this.lama = Math.min(600, this.lama * 3); this.lewati = 0.4; this.ganti(); return; } // tidak menolong
+    if (coba?.arah === -1 && lambat) { this.naikSetelah = Math.min(90, this.naikSetelah * 2); this.ke(this.i + 1, rata); return; } // ternyata belum kuat
+    if (lambat) { this.tenang = 0; if (this.longgar) this.ke(this.i + 1, rata); return; }
+    this.tenang += 1.5; if (this.i > 0 && this.tenang >= this.naikSetelah) this.ke(this.i - 1, rata);
+  }
+}

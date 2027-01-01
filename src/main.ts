@@ -4,11 +4,12 @@ import * as THREE from 'three';
 import { Game } from './game/game';
 import { loadAssets } from './core/assets';
 import { pavingTimbul } from './core/materials';
-import { ikuti, layar } from './core/setelan';
+import { ikuti, layar, setelan } from './core/setelan';
 import { Culling } from './render/culling';
 import { Efek } from './render/efek';
 import { Pantulan } from './render/air';
-import { KUALITAS, Penjaga, aturHemat, bacaTingkat, hemat, type Tingkat } from './render/kualitas';
+import { KUALITAS, Ketajaman, Penjaga, aturHemat, bacaTingkat, hemat, type Tingkat } from './render/kualitas';
+import { siapkanShader } from './render/siapShader';
 import { penghitungFps } from './ui/fps';
 
 const loading = document.getElementById('loading')!, bar = loading.querySelector('i')!;
@@ -31,35 +32,38 @@ if (import.meta.env.DEV && query.has('pratinjau')) {
   loading.remove(); document.getElementById('hud')!.hidden = true;
 } else {
   if (import.meta.env.DEV && query.get('cerita') === 'contoh') (await import('./dev/contoh')).pasangContoh();
-  start();
+  await start();
 }
 
-function start() {
+async function start() {
   const game = new Game(canvas), culling = new Culling(game.scene, game.sky.sun, [game.player.char.root]);
   const pantulan = new Pantulan(renderer, game.scene, culling);
-  const efek = new Efek(renderer), uji = bacaTingkat(query.get('grafis')); let tingkat: Tingkat = 'sedang', penjaga: Penjaga | null = null, dipilih = '';
+  let ubahUkuran = false; const efek = new Efek(renderer), uji = bacaTingkat(query.get('grafis')); let tingkat: Tingkat = 'sedang', penjaga: Penjaga | null = null, dipilih = '', tajamDipilih = '';
+  const tajam = new Ketajaman(() => { ubahUkuran = true; });
   const resize = () => {
     // ukuran canvas yang sebenarnya: di iPhone innerHeight masih memakai angka lama sesaat setelah HP diputar
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, KUALITAS[tingkat].rasioPiksel)); renderer.setSize(w, h, false);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, KUALITAS[tingkat].rasioPiksel) * (uji ? 1 : setelan.ketajaman === 'otomatis' ? Math.max(tingkat === 'irit' ? 0.85 : 0, tajam.nilai) /* irit sudah kecil dari awal */ : setelan.ketajaman)); renderer.setSize(w, h, false);
     game.camera.aspect = w / h; game.camera.updateProjectionMatrix();
   };
-  const grafis = (t: Tingkat) => { const k = KUALITAS[(tingkat = t)]; efek.pasang(k.efek, k.pendar); game.sky.pendar = k.pendar > 0;
-    renderer.toneMappingExposure = 1.1; game.sky.film = k.efek; pavingTimbul(k.efek); pantulan.atur(k.pantul, t === 'tinggi' ? 1 : 2); game.sky.bayangan(k.bayangan, k.luas); game.sky.bayanganLampu(k.lampu); aturHemat(t); game.sky.pandang(k.pandang); resize(); };
+  const grafis = (t: Tingkat) => { const k = KUALITAS[(tingkat = t)]; tajam.ulang(); efek.pasang(k.efek, k.pendar); game.sky.pendar = k.pendar > 0;
+    renderer.toneMappingExposure = 1.1; game.sky.film = k.efek; pavingTimbul(k.efek); pantulan.atur(k.pantul, t === 'tinggi' ? 2 : 3); game.sky.bayangan(k.bayangan, k.luas); game.sky.bayanganLampu(k.lampu); aturHemat(t); game.sky.pandang(k.pandang); resize(); };
   // ukuran baru dipakai di awal frame berikutnya, karena mengganti ukuran mengosongkan gambar
-  let ubahUkuran = false; new ResizeObserver(() => { ubahUkuran = true; }).observe(canvas);
+  new ResizeObserver(() => { ubahUkuran = true; }).observe(canvas);
   // ?grafis= untuk pengujian menang atas setelan. Penjaga tidak mengubah setelan, jadi pilihan pemain tetap tersimpan.
   // HP mulai dari rendah: baterai dan panasnya lebih terjaga. Yang kuat bisa menaikkannya di Setelan.
   const awal: Tingkat = layar.sentuh ? 'rendah' : 'sedang';
   if (uji) grafis(uji);
   else ikuti((s) => {
+    const t = `${s.ketajaman} ${s.targetFps}`; if (t !== tajamDipilih) { tajamDipilih = t; tajam.ulang(); ubahUkuran = true; }
     if (s.grafis === dipilih) return;
     dipilih = s.grafis; penjaga = s.grafis === 'otomatis' ? new Penjaga(grafis) : null; grafis(s.grafis === 'otomatis' ? awal : s.grafis);
   });
+  await siapkanShader(renderer, game.scene, game.camera, game.ruang, [game.player.char.root, game['tokoh'].Mbah.c.root]).catch(() => {}); // gagal menyiapkan bukan masalah: dibuat saat dibutuhkan
   let last = performance.now(); const fps = penghitungFps();
   renderer.setAnimationLoop((now) => {
     const dt = (now - last) / 1000; last = now; if (ubahUkuran) { ubahUkuran = false; resize(); }
-    game.step(Math.min(0.05, Math.max(0.001, dt))); fps(now); if (document.hasFocus()) penjaga?.catat(dt, tingkat); // browser memperlambat jendela yang tidak aktif
+    game.step(Math.min(0.05, Math.max(0.001, dt))); fps(now); if (document.hasFocus() && !uji) { const oto = setelan.ketajaman === 'otomatis'; if (oto) tajam.catat(dt, setelan.targetFps); if (!oto || !tajam.longgar) penjaga?.catat(dt, tingkat); } // browser memperlambat jendela yang tidak aktif
     const c = game.cermin; hemat.mata.x = game.camera.position.x; hemat.mata.z = game.camera.position.z; efek.update(game.s.hour); if (!c && !game.ruang.aktif) { pantulan.gambar(game.camera, dt); culling.update(game.camera); } renderer.render((c ?? game).scene, (c ?? game).camera);
   });
   if (import.meta.env.DEV) {

@@ -165,7 +165,7 @@ export function airSelokan(waktu: { value: number }) {
   mat.onBeforeCompile = (s) => {
     s.uniforms.uWaktu = waktu; seragamAir(s);
     s.vertexShader = 'varying vec3 vW; varying vec2 vS;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.)).xyz; vS = uv;');
-    s.fragmentShader = `varying vec3 vW; varying vec2 vS; uniform float uWaktu; uniform sampler2D tPantul; uniform mat4 mPantul; uniform float yPantul; uniform float kPantul; ${LANGIT_AIR}
+    s.fragmentShader = `varying vec3 vW; varying vec2 vS; uniform float uWaktu; ${LANGIT_AIR}
       float acak(vec2 p) { p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
       float derau(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(acak(i), acak(i + vec2(1., 0.)), f.x), mix(acak(i + vec2(0., 1.)), acak(i + 1.), f.x), f.y); }
       ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
@@ -189,10 +189,9 @@ export function airSelokan(waktu: { value: number }) {
         // arah melintang selokan di dunia, dari cara vS.y berubah di layar; dinding seberang menutupi langit kalau pandangannya landai
         vec2 gx = dFdx(vW.xz), gy = dFdy(vW.xz); float luas = gx.x * gy.y - gx.y * gy.x; vec2 lintang = (vec2(gy.y, -gy.x) * dFdx(vS.y) + vec2(-gx.y, gx.x) * dFdy(vS.y)) / (abs(luas) < 1e-9 ? 1e-9 : luas);
         vec3 R = reflect(-V, N); R.y = abs(R.y); float ke = dot(R.xz, lintang), sampai = (${((l - d) / 2).toFixed(3)} - vS.y * sign(ke)) * R.y / max(abs(ke), .001);
-        cermin = mix(vec3(.075, .07, .045) * (surya + bot) * (1. - .75 * malam), langitAir(R), smoothstep(.2, .34, sampai)); kilat = kilauAir(R, .975) * .6 * halus;
+        vec3 langit = langitAir(R); langit = mix(vec3(dot(langit, vec3(.3, .59, .11))), langit, .55) * vec3(.74, .88, .8); // ikut warna airnya, supaya tidak biru kolam renang
+        cermin = mix(vec3(.075, .07, .045) * (surya + bot) * (1. - .75 * malam), langit, smoothstep(.2, .34, sampai)); kilat = kilauAir(R, .975) * .6 * halus;
         pantul = .2 + .62 * pow(1. - max(dot(N, V), 0.), 2.6);
-        // pantulan sungguhan: dinding, pagar, dan rumah di atasnya
-        if (kPantul > 0. && abs(vW.y - yPantul) < .02) { vec4 p = mPantul * vec4(vW, 1.); vec3 asli = texture2D(tPantul, clamp(p.xy / p.w + N.xz * .22, .002, .998)).rgb * vec3(.62, .8, .76); /* ikut warna airnya, dan langit tetap tampak di puncak riaknya */ cermin = mix(cermin, mix(asli, langitAir(R), .16 + .5 * smoothstep(.55, .85, arus) * halus), kPantul); pantul = mix(pantul, .2 + .6 * pow(1. - max(dot(N, V), 0.), 2.4), kPantul); }
         // buih sabun: benang tipis yang hanyut dan meliuk, bergerombol di beberapa tempat
         vec2 h = q * vec2(5., 15.) + 1.6 * vec2(arus, keruh);
         float benang = 1. - smoothstep(.02, .1, abs(derau(h + 90.) - .5)), kumpul = smoothstep(.55, .8, derau(q * vec2(1.1, 3.) + 30.));

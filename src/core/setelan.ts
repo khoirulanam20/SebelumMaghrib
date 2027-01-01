@@ -4,9 +4,11 @@ import { KUALITAS, type Tingkat } from '../render/kualitas';
 export type Aksi = 'maju' | 'mundur' | 'kiri' | 'kanan' | 'lari' | 'lompat' | 'interaksi' | 'putarKiri' | 'putarKanan' | 'peta' | 'buku' | 'tas' | 'mainan' | 'berhenti' | 'jeda';
 /** Otomatis = mulai dari sedang, lalu turun sendiri kalau game lambat. */
 export type Grafis = 'otomatis' | Tingkat;
+/** Otomatis = gambarnya sedikit diperkecil kalau fps di bawah target. Angka = pengali ukuran gambar yang tetap. */
+export type Tajam = 'otomatis' | 1 | 0.85 | 0.7;
 export interface Setelan {
   volume: number; efek: number; suasana: number; dialog: number;
-  grafis: Grafis;
+  grafis: Grafis; ketajaman: Tajam; /** Fps yang dijaga ketajaman otomatis. Bukan batas. */ targetFps: 60 | 120;
   sensitivitas: number; balikY: boolean;
   teks: number; hud: 'lengkap' | 'minimal'; /** Peta kecil tampil. */ petaKecil: boolean; fps: boolean; /** Tampilan HUD terakhir yang sudah dikenal pemain. */ tampilan: number; /** Buku Tulis memakai huruf biasa, bukan tulisan tangan. */ bukuPolos: boolean;
   tombol: Record<Aksi, string>;
@@ -18,7 +20,7 @@ export const NAMA_AKSI: Record<Aksi, string> = {
 /** Pojok atas yang bersih. Setelan dari sebelum ini dipindahkan satu kali ke HUD Minimal. */
 const TAMPILAN = 2;
 export const BAWAAN: Setelan = {
-  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', sensitivitas: 1, balikY: false, teks: 1, hud: 'minimal', petaKecil: true, fps: true, tampilan: TAMPILAN, bukuPolos: false,
+  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', ketajaman: 'otomatis', targetFps: 60, sensitivitas: 1, balikY: false, teks: 1, hud: 'minimal', petaKecil: true, fps: true, tampilan: TAMPILAN, bukuPolos: false,
   tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', buku: 'KeyB', tas: 'KeyT', mainan: 'Tab', berhenti: 'KeyX', jeda: 'KeyP' },
 };
 export const UKURAN_TEKS = [1, 1.15, 1.3];
@@ -42,6 +44,7 @@ export function bacaSetelan(): Setelan {
   const angka = (v: unknown, lama: number, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : lama);
   s.volume = angka(d.volume, s.volume, 0, 1); s.efek = angka(d.efek, s.efek, 0, 1); s.suasana = angka(d.suasana, s.suasana, 0, 1); s.dialog = angka(d.dialog, s.dialog, 0, 1); s.sensitivitas = angka(d.sensitivitas, s.sensitivitas, 0.2, 3);
   if (typeof d.grafis === 'string' && (d.grafis === 'otomatis' || Object.hasOwn(KUALITAS, d.grafis))) s.grafis = d.grafis;
+  if ((['otomatis', 1, 0.85, 0.7] as unknown[]).includes(d.ketajaman)) s.ketajaman = d.ketajaman!; if (d.targetFps === 60 || d.targetFps === 120) s.targetFps = d.targetFps;
   if (UKURAN_TEKS.includes(d.teks!)) s.teks = d.teks!;
   s.hud = d.hud === 'minimal' ? d.hud : 'lengkap'; s.petaKecil = typeof d.petaKecil === 'boolean' ? d.petaKecil : s.hud === 'lengkap'; // HUD minimal yang lama memang tanpa peta
   const lama = d.tampilan !== TAMPILAN; if (lama) { dipindahkan.ya = s.hud === 'lengkap'; s.hud = 'minimal'; }
