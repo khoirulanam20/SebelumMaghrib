@@ -2,21 +2,28 @@ import * as THREE from 'three';
 import { aturCahaya } from '../core/materials';
 import { PLACES } from '../world/layout';
 import { Cakrawala } from '../world/cakrawala';
-import { KILAU, LANGIT } from '../render/air';
+import { EMAS, KILAU, LANGIT } from '../render/air';
 import { LAYER_BAYANGAN } from '../render/bayangan';
 
 const KEY: [number, number, number, number, number, number][] = [
   // jam, langit atas, langit bawah, matahari, kuat matahari, ambient
-  [0, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95], [5, 0x24386f, 0xe49a7b, 0xffb98a, 0.7, 1.1], [6.5, 0x5aaee0, 0xffe0b0, 0xffe0ae, 1.8, 1.45], [9, 0x3f9fe0, 0xc9ecfa, 0xfff1d4, 2.15, 1.5],
-  [15, 0x3f9fe0, 0xc9ecfa, 0xffedc6, 2.15, 1.5], [17, 0x5b8fce, 0xffd08a, 0xffc27a, 2.05, 1.4], [18, 0x4a4b94, 0xff8a5c, 0xff8a4a, 1.4, 1.3], [19, 0x18224f, 0x51487f, 0x8fa8e8, 0.55, 1.0], [24, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95],
+  [0, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95], [4.5, 0x162250, 0x3a4378, 0x8fa8e8, 0.5, 0.97], [5.2, 0x2c4788, 0xd88a84, 0xff9a70, 0.62, 1.05], [5.8, 0x477fc4, 0xffae78, 0xff9650, 1.5, 1.2], [6.6, 0x519fdc, 0xffd6a0, 0xffc282, 2.0, 1.38],
+  [8, 0x3f9fe0, 0xd6ecf0, 0xffeac4, 2.12, 1.5], [9, 0x3f9fe0, 0xc9ecfa, 0xfff1d4, 2.15, 1.5], [15, 0x3f9fe0, 0xc9ecfa, 0xffedc6, 2.15, 1.5], [16.2, 0x4896da, 0xf0deb6, 0xffdca2, 2.15, 1.46], [17, 0x4a7ac4, 0xffb872, 0xffac5a, 2.15, 1.36],
+  [17.6, 0x434f9e, 0xff8648, 0xff7c36, 1.8, 1.26], [18.1, 0x313a84, 0xe8605a, 0xff6a3c, 0.95, 1.16], [18.5, 0x1f2a62, 0x7d4a80, 0xb886b8, 0.6, 1.05], [19, 0x162050, 0x3f4278, 0x8fa8e8, 0.53, 1.0], [24, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95],
 ];
-const ABU = new THREE.Color(), HUJAN = 0.25;
-/** Matahari dibuat miring, sekitar 25 derajat pagi dan sore dan 50 derajat tengah hari, supaya rumah, pagar, dan orang punya bayangan yang jatuh menyamping. */
-const TINGGI = [28, 18];
+const PUTIH = new THREE.Color(0xffffff), ABU = new THREE.Color(), HUJAN = 0.25;
+/** Matahari di garis timur dan di garis barat (jam). Piringannya hilang di balik cakrawala tepat saat azan Magrib, 17.45. Malamnya giliran bulan menempuh jalur yang sama. */
+const TERBIT = 5.45, TERBENAM = 18.1;
+/** Tinggi sumber cahaya: sekitar 11 derajat saat terbit dan terbenam supaya bayangannya panjang, 50 derajat tengah hari supaya rumah, pagar, dan orang tetap punya bayangan yang jatuh menyamping. */
+const TINGGI = [16, 30];
+/** Jalur di langit, 0 = timur, 1 = barat, dan seterusnya di bawah tanah. Yang terlihat sedikit lebih rendah dari sumber cahayanya, supaya benar-benar menyentuh cakrawala. */
+const jalur = (v: THREE.Vector3, t: number, selatan: number) => v.set(Math.cos(t * Math.PI) * 80, Math.sin(t * Math.PI) * 70 - 4, selatan).normalize();
 /** Sisi teduh terkena biru langit; pantulan dari tanah hangat. Bedanya dengan matahari dibuat jauh, supaya gambarnya tidak datar. */
 const BIRU = 0xa8d4f5, CAHAYA = { /** Pengali matahari, langit siang, langit malam. */ film: [1.22, 0.84, 1.05], biasa: [1.18, 0.8, 1] };
 /** Jarak kabut mulai dan habis, dalam meter. */
 const KABUT: [number, number] = [45, 430];
+/** 1 = cahaya keemasan di sekitar matahari terbit dan terbenam, 0 = siang atau malam. */
+const keemasan = (h: number) => { const s = THREE.MathUtils.smoothstep; return s(h, 4.7, 5.6) * (1 - s(h, 6.3, 8)) + s(h, 15.9, 17.4) * (1 - s(h, 18.1, 18.9)); };
 export class Sky {
   sun = new THREE.DirectionalLight(0xffffff, 2.6); private hemi = new THREE.HemisphereLight(0xffffff, 0xc8a07a, 1.7);
   private u = LANGIT;
@@ -37,11 +44,11 @@ export class Sky {
       side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.u,
       vertexShader: 'varying vec3 vArah; void main(){ vArah = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
       // alpha di atas 1 = berpendar, sama seperti bahan bercahaya di materials.ts
-      fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 arah; uniform vec3 surya; uniform vec3 bulan; uniform float malam; varying vec3 vArah;
+      fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 arah; uniform vec3 surya; uniform vec3 bulan; uniform float malam; varying vec3 vArah; ${EMAS}
         void main(){
           vec3 d = normalize(vArah); float s = dot(d, arah), b = dot(d, bulan), ufuk = smoothstep(-.005, .01, d.y);
           float piring = smoothstep(.99845, .99865, s) * ufuk, purnama = smoothstep(.99905, .99918, b) * malam;
-          vec3 c = mix(bot, top, smoothstep(-.02, .5, d.y));
+          vec3 c = emasLangit(mix(bot, top, smoothstep(-.02, .5, d.y)), d);
           c += surya * (pow(max(s, 0.), 350.) * .3 + pow(max(s, 0.), 24.) * .12) * ufuk + vec3(.5, .6, .9) * pow(max(b, 0.), 500.) * .25 * malam;
           c = mix(c, surya * 1.25, piring); c = mix(c, vec3(.95, .96, .88), purnama);
           gl_FragColor = vec4(c, 1. + piring * 1.4 + purnama * .5);
@@ -79,21 +86,21 @@ export class Sky {
     mix(this.u.top.value, 1); mix(this.u.bot.value, 2); mix(this.sun.color, 3); this.sun.intensity = num(4); this.hemi.intensity = num(5);
     if (this.mendung > 0.001) { const k = this.mendung * Math.min(1, num(4) / 1.4), g = (o: THREE.Color, c: number, m: number) => o.lerp(ABU.set(c), k * m); g(this.u.top.value, 0x7f8d99, 0.8); g(this.u.bot.value, 0xb9c2c8, 0.8); g(this.sun.color, 0xe2e8ee, 0.7); this.sun.intensity *= 1 - 0.5 * k; this.hemi.intensity *= 1 - 0.1 * k; const b = Math.max(0, Math.min(1, (this.mendung - 1) / HUJAN)) * Math.min(1, num(4) / 1.4); if (b) { this.u.top.value.lerp(ABU.set(0x59636d), b * 0.75); this.u.bot.value.lerp(ABU.set(0x98a3aa), b * 0.75); this.sun.intensity *= 1 - 0.35 * b; this.hemi.intensity *= 1 - 0.1 * b; } }
     (this.scene.fog as THREE.Fog).color.copy(this.u.bot.value);
-    const day = h > 5.5 && h < 18.7, ang = day ? ((h - 5.5) / 13.2) * Math.PI : 1 + ((((h - 18.7 + 24) % 24) / 10.8) * 0.9), night = 1 - Math.min(1, Math.max(0, (num(4) - 0.5) / 1.3));
+    const day = h > TERBIT && h < TERBENAM, siang = TERBENAM - TERBIT, lewat = (h - TERBENAM + 24) % 24, lintas = day ? (h - TERBIT) / siang : lewat / (24 - siang), ang = lintas * Math.PI, night = 1 - Math.min(1, Math.max(0, (num(4) - 0.5) / 1.3));
     // sorenya matahari bergeser sedikit, supaya terbenam tepat di celah antara kedua gunung besar
-    const selatan = 38 - 22 * THREE.MathUtils.smoothstep(h, 14.5, 17.3) * (day ? 1 : 0);
+    const selatan = 38 - 22 * THREE.MathUtils.smoothstep(h, 14, 17) * (1 - THREE.MathUtils.smoothstep(h, 19, 21)), selatanBulan = 34;
     // dibulatkan ke texel supaya bayangan tidak bergetar
     const px = Math.round(p.x * 4) / 4, pz = Math.round(p.z * 4) / 4;
-    this.sun.target.position.set(px, 0, pz); this.sun.position.set(px + Math.cos(ang) * 80, TINGGI[0] + Math.sin(ang) * TINGGI[1], pz + selatan);
+    this.sun.target.position.set(px, 0, pz); this.sun.position.set(px + Math.cos(ang) * 80, TINGGI[0] + Math.sin(ang) * TINGGI[1], pz + (day ? selatan : selatanBulan));
     this.dome.position.set(p.x, 0, p.z); this.malam = night;
     aturCahaya(night, this.pendar, performance.now() / 1000);
-    // matahari yang terlihat lebih rendah dari sumber cahayanya, supaya sempat tampak sebelum terbenam; arah mendatarnya sama dengan bayangan
-    this.u.arah.value.set(Math.cos(ang) * 80, day ? Math.sin(ang) * 70 - 4 : -80, selatan).normalize(); this.u.surya.value.copy(this.sun.color); this.u.malam.value = Math.max(0, night * 2 - 1); KILAU.value = Math.max(0, 1 - this.mendung * 1.1) * (day ? 1 - night : 0);
+    // arah mendatar matahari dan bulan yang terlihat sama dengan arah bayangannya
+    jalur(this.u.arah.value, day ? lintas : 1 + lintas, selatan); jalur(this.u.bulan.value, day ? 1 + lintas : lintas, selatanBulan); this.u.emas.value = keemasan(h) * (1 - Math.min(1, this.mendung) * 0.85); this.u.surya.value.copy(this.sun.color); this.u.malam.value = Math.max(0, night * 2 - 1); KILAU.value = Math.max(0, 1 - this.mendung * 1.1) * (day ? 1 - night : 0);
     this.cakra.update(h, night, hari, performance.now() / 1000, this.mendung);
-    this.hemi.color.set(0xffffff).lerp(ABU.set(BIRU), 0.75 * (1 - night)).lerp(ABU.set(0x8ea6ff), night * 0.6);
-    const terang = this.film ? CAHAYA.film : CAHAYA.biasa; this.sun.intensity *= terang[0]; this.hemi.intensity *= terang[1] + (terang[2] - terang[1]) * night;
+    this.hemi.color.set(0xffffff).lerp(ABU.set(BIRU), 0.75 * (1 - night)).lerp(ABU.set(0x8ea6ff), night * 0.6).lerp(ABU.copy(this.u.bot.value).lerp(this.u.top.value, 0.35).lerp(PUTIH, 0.3), this.u.emas.value * 0.45);
+    const terang = this.film ? CAHAYA.film : CAHAYA.biasa; this.sun.intensity *= terang[0] * (1 + 0.4 * this.u.emas.value); this.hemi.intensity *= terang[1] + (terang[2] - terang[1]) * night;
     // matahari dan bulan berganti tempat saat cahayanya sedang redup, jadi arah bayangan tidak terlihat meloncat
-    const ganti = 1 - THREE.MathUtils.smoothstep(Math.min(Math.abs(h - 5.5), Math.abs(h - 18.7)), 0.02, 0.35); this.hemi.intensity += this.sun.intensity * ganti * 0.3; this.sun.intensity *= 1 - ganti;
+    const ganti = 1 - THREE.MathUtils.smoothstep(Math.min(Math.abs(h - TERBIT), Math.abs(h - TERBENAM)), 0.02, 0.35); this.hemi.intensity += this.sun.intensity * ganti * 0.3; this.sun.intensity *= 1 - ganti;
     this.lampuWarung += (+!this.warungTutup - this.lampuWarung) * 0.06; this.lamps.forEach((l, k) => (l.intensity = night * (k > 1 ? 18 : 30) * (k ? 1 : this.lampuWarung))); this.aturSorot(p);
   }
 }

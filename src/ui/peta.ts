@@ -39,6 +39,19 @@ export function tandaSepeda(g: G, x: number, y: number, s = 1) {
   g.moveTo(-4.2, 2); g.lineTo(-1.8, -2.4); g.lineTo(2.6, -2.4); g.lineTo(0, 2); g.closePath(); g.moveTo(0, 2); g.lineTo(-2.3, -4); g.moveTo(-3.6, -4); g.lineTo(-1, -4); g.moveTo(4.2, 2); g.lineTo(2.2, -4.6); g.lineTo(4, -4.8); g.stroke(); g.restore();
 }
 
+const ARAH: [string, number, number][] = [['U', 0, -1], ['T', 1, 0], ['S', 0, 1], ['B', -1, 0]];
+/** Huruf mata angin di sekeliling (x, y) pada jarak `r`. Petanya selalu menghadap utara. Utara merah. */
+export function hurufArah(g: G, x: number, y: number, r: number, besar: number) {
+  g.save(); g.font = `800 ${besar}px "Baloo 2"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = besar * 0.3; g.strokeStyle = '#fff6df';
+  for (const [t, dx, dy] of ARAH) { const a = x + dx * r, b = y + dy * r + besar * 0.06; g.strokeText(t, a, b); g.fillStyle = t === 'U' ? MERAH : TINTA; g.fillText(t, a, b); } g.restore();
+}
+/** Mawar mata angin: bulatan dengan jarum utara merah. */
+function mawar(g: G, x: number, y: number, r: number) {
+  g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#fff6dfee'; g.fill(); g.lineWidth = 3; g.strokeStyle = TINTA; g.stroke();
+  const j = r * 0.5, l = r * 0.14; for (const [, dx, dy] of ARAH) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo((dx - dy * s) * l, (dy + dx * s) * l); g.lineTo(dx * j, dy * j); g.closePath(); g.fillStyle = s > 0 ? (dy < 0 ? MERAH : TINTA) : dy < 0 ? '#f08a80' : '#b9a68c'; g.fill(); }
+  g.restore(); hurufArah(g, x, y, r * 0.72, r * 0.42);
+}
+
 const ZOOM_MAKS = 9, W = TERRAIN.maxX - TERRAIN.minX, H = TERRAIN.maxZ - TERRAIN.minZ;
 /** Peta yang bisa digeser dan di-zoom. Digambar ulang hanya saat ada yang berubah. */
 export class Peta {
@@ -100,6 +113,7 @@ export class Peta {
     const teks = setelan.teks, isi: number[][] = []; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     const muat = (x: number, y: number, l: number, t: number) => { const b = [x - l / 2, y - t / 2, x + l / 2, y + t / 2]; if (isi.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return false; isi.push(b); return true; };
     const tulis = (t: string, x: number, y: number, warna: string, tepi: string) => { g.lineWidth = 4; g.strokeStyle = tepi; g.strokeText(t, x, y); g.fillStyle = warna; g.fillText(t, x, y); };
+    const rM = Math.min(46, Math.max(30, h * 0.08)) * Math.sqrt(teks), xM = w - rM - 12, yM = rM + 12; isi.push([xM - rM, yM - rM, xM + rM, yM + rM]); // nama tempat tidak ditulis di bawah mata angin
     const u = 15 * teks; g.font = `800 ${u}px "Baloo 2"`;
     for (const p of [d.pemain, d.tujuan, d.penanda, d.sepeda]) if (p) isi.push([this.px(p) - 9, this.py(p) - 9, this.px(p) + 9, this.py(p) + 9]);
     const nama: [string, P2][] = TEMPAT_PETA.filter(([, , misi]) => !misi || misi in d.tamat).map(([t, p]) => [t, p]);
@@ -118,6 +132,7 @@ export class Peta {
     if (d.tujuan) tanda(g, this.px(d.tujuan), this.py(d.tujuan), 'tujuan', 1.25);
     if (d.penanda) tanda(g, this.px(d.penanda), this.py(d.penanda), 'penanda', 1.25);
     panah(g, this.px(d.pemain), this.py(d.pemain), d.pemain.yaw, 1.3);
+    mawar(g, xM, yM, rM);
     if (this.bidik) {
       const x = w / 2, y = h / 2; g.beginPath(); g.moveTo(x - 12, y); g.lineTo(x + 12, y); g.moveTo(x, y - 12); g.lineTo(x, y + 12);
       g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 2; g.strokeStyle = TINTA; g.stroke();

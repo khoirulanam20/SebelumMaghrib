@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { EMAS } from '../render/air';
 import { hemat } from '../render/kualitas';
 
 // Gunung dan awan. Semuanya mengikuti kamera, jadi selalu terasa jauh. Gunung satu draw call, awan satu draw call.
@@ -29,7 +30,7 @@ function lereng(g: Gunung, r: number, f: number) {
 const DEKAT = 600;
 const semu = (x: number, h: number, z: number): [number, number, number] => { const d = Math.hypot(x, z), r = DEKAT + 190 * (1 - Math.exp(-Math.max(0, d - 2) / 14)); return [(x / d) * r, (h / d) * r, (z / d) * r]; };
 
-const WARNA_LANGIT = `vec3 langit(float y){ return mix(bot, top, smoothstep(-.02, .5, y)); }`;
+const WARNA_LANGIT = `${EMAS} vec3 langit(vec3 d){ return emasLangit(mix(bot, top, smoothstep(-.02, .5, d.y)), d); }`;
 
 function gunung(u: Record<string, THREE.IUniform>) {
   const pos: number[] = [], nor: number[] = [], isi: number[] = [], lamp: number[] = [], idx: number[] = [], /** Versi sederhana: titiknya sama, kotaknya empat kali lebih besar. */ kasar: number[] = [];
@@ -66,7 +67,7 @@ function gunung(u: Record<string, THREE.IUniform>) {
     fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 arah; uniform vec3 surya; uniform vec3 bulan; uniform float malam; uniform float gelap; uniform float kabut;
       uniform vec3 ladang; uniform vec3 hutan; uniform vec3 batu; uniform vec3 bukit; uniform vec3 lampuW; varying vec3 vN; varying vec3 vIsi; varying vec3 vArah; ${WARNA_LANGIT}
       void main(){
-        float t = vArah.y; vec3 d = normalize(vArah), l = langit(d.y);
+        float t = vArah.y; vec3 d = normalize(vArah), l = langit(d);
         if (vIsi.z > 1.5) { gl_FragColor = vec4(lampuW * (.8 + .5 * vIsi.x), 1.6); }
         else {
           float a = atan(d.x, d.z), goyah = .035 * sin(a * 37.) + .025 * sin(a * 83. + vIsi.x * 9.), z = vIsi.x + goyah;
@@ -93,11 +94,11 @@ function awan(u: Record<string, THREE.IUniform>) {
   const letak = new THREE.InstancedBufferAttribute(new Float32Array(BANYAK * 4), 4), sifat = new THREE.InstancedBufferAttribute(new Float32Array(BANYAK * 4), 4); geo.setAttribute('letak', letak); geo.setAttribute('sifat', sifat);
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, uniforms: u,
-    vertexShader: `attribute vec4 letak; attribute vec4 sifat; uniform float t; uniform float topi; varying vec2 vP; flat varying vec4 vS; varying float vY; varying float vSurya; uniform vec3 arah;
+    vertexShader: `attribute vec4 letak; attribute vec4 sifat; uniform float t; uniform float topi; varying vec2 vP; flat varying vec4 vS; varying vec3 vD; varying float vSurya; uniform vec3 arah;
       void main(){ vP = position.xy; vS = sifat; float a = letak.x + sifat.z * t, e = letak.y; vec2 s = letak.zw * (sifat.x < .5 ? mix(.55, 1., topi) : 1.);
-        vec3 d = vec3(sin(a) * cos(e), sin(e), -cos(a) * cos(e)), k = vec3(cos(a), 0., sin(a)), y = cross(k, d); vec3 q = d + k * position.x * s.x + y * position.y * s.y; vY = normalize(q).y; vSurya = dot(normalize(q), arah);
+        vec3 d = vec3(sin(a) * cos(e), sin(e), -cos(a) * cos(e)), k = vec3(cos(a), 0., sin(a)), y = cross(k, d); vec3 q = d + k * position.x * s.x + y * position.y * s.y; vD = normalize(q); vSurya = dot(vD, arah);
         gl_Position = projectionMatrix * viewMatrix * vec4(q * 575. + cameraPosition, 1.); }`,
-    fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 surya; uniform vec3 cerah; uniform vec3 teduh; uniform float t; uniform float topi; varying vec2 vP; flat varying vec4 vS; varying float vY; varying float vSurya; ${WARNA_LANGIT}
+    fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 surya; uniform vec3 arah; uniform vec3 cerah; uniform vec3 teduh; uniform float t; uniform float topi; varying vec2 vP; flat varying vec4 vS; varying vec3 vD; varying float vSurya; ${WARNA_LANGIT}
       float acak(float n){ return fract(sin(n) * 43758.5453); }
       float bising(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); float n = i.x + i.y * 57.; return mix(mix(acak(n), acak(n + 1.), f.x), mix(acak(n + 57.), acak(n + 58.), f.x), f.y); }
       void main(){
@@ -117,9 +118,9 @@ function awan(u: Record<string, THREE.IUniform>) {
           pekat = smoothstep(-.005, .07, .045 * log(j + 1e-6)) * smoothstep(-.6, -.42, p.y + .02 * sin(p.x * 9. + s)) * .97; terang = smoothstep(-.5, .75, atasnya / max(j, 1e-6) * .7 + p.y * .7 + .1);
         }
         if (pekat < .004) discard;
-        vec3 c = mix(teduh, cerah, terang) + surya * pow(max(vSurya, 0.), 14.) * .22;
+        vec3 c = mix(teduh, cerah, terang) + surya * (pow(max(vSurya, 0.), 14.) * .22 + emas * (vSurya * .5 + .5) * mix(.3, .05, terang)); // saat terbit dan terbenam perut awannya yang menyala
         // yang rendah ikut tersaput udara di dekat cakrawala
-        c = mix(langit(vY), c, smoothstep(.02, .3, vY) * .35 + .62); gl_FragColor = vec4(c, pekat * vS.w);
+        c = mix(langit(vD), c, smoothstep(.02, .3, vD.y) * .35 + .62); gl_FragColor = vec4(c, pekat * vS.w);
         #include <colorspace_fragment>
       }`,
   });

@@ -6,15 +6,20 @@ import { TERTUTUP } from './occlusion';
 /** Keadaan langit saat ini. Diisi game/sky.ts, dipakai kubah langit, gunung, dan semua air. */
 export const LANGIT = {
   top: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, arah: { value: new THREE.Vector3(0, 1, 0) }, surya: { value: new THREE.Color() },
-  bulan: { value: new THREE.Vector3(-0.2, 0.42, 0.88).normalize() }, malam: { value: 0 },
+  bulan: { value: new THREE.Vector3(0, 1, 0) }, malam: { value: 0 }, /** Kuat cahaya keemasan saat terbit dan terbenam. */ emas: { value: 0 },
 };
 /** 1 = matahari terlihat jelas, 0 = tertutup awan atau sudah malam. */
 export const KILAU = { value: 1 };
 /** Pantulan sungguhan: gambarnya, dari mana dilihat, tinggi muka airnya, dan seberapa kuat (0 = tidak ada). */
 const PANTUL = { tPantul: { value: null as THREE.Texture | null }, mPantul: { value: new THREE.Matrix4() }, yPantul: { value: 0 }, kPantul: { value: 0 } };
 
-const UMUM = `uniform vec3 top; uniform vec3 bot; uniform vec3 arah; uniform vec3 surya; uniform vec3 bulan; uniform float malam; uniform float kilau;
-  vec3 langitAir(vec3 R) { vec3 c = mix(bot, top, smoothstep(-.02, .5, max(R.y, 0.))); return c + surya * pow(max(dot(R, arah), 0.), 24.) * .16 * kilau; }
+/** Langit terbit dan terbenam: hangat ke arah matahari, lembayung dan lebih redup di seberangnya. Butuh `arah` dan `surya`. */
+export const EMAS = `uniform float emas; vec3 emasLangit(vec3 c, vec3 d) {
+  float m = dot(normalize(d.xz + 1e-4), normalize(arah.xz + 1e-4)) * .5 + .5, y = max(d.y, 0.), dekat = m * m * m;
+  c = mix(c, c * vec3(.64, .68, .98) + vec3(.07, .025, .06) * exp(-pow((y - .16) * 9., 2.)), emas * (1. - m) * .8);
+  return c + surya * emas * (dekat * exp(-y * 5.5) * .34 + dekat * dekat * exp(-y * 13.) * .3); }`;
+const UMUM = `uniform vec3 top; uniform vec3 bot; uniform vec3 arah; uniform vec3 surya; uniform vec3 bulan; uniform float malam; uniform float kilau; ${EMAS}
+  vec3 langitAir(vec3 R) { vec3 c = emasLangit(mix(bot, top, smoothstep(-.02, .5, max(R.y, 0.))), R); return c + surya * pow(max(dot(R, arah), 0.), 24.) * .16 * kilau; }
   vec3 kilauAir(vec3 R, float tajam) { return surya * smoothstep(tajam, .9985, dot(R, arah)) * 1.1 * kilau + vec3(.55, .62, .8) * smoothstep(tajam, .9985, dot(R, bulan)) * .7 * malam; }
 `;
 export const seragamAir = (s: { uniforms: Record<string, THREE.IUniform> }) => Object.assign(s.uniforms, LANGIT, { kilau: KILAU }, PANTUL);
