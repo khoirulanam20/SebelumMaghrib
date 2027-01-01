@@ -4,6 +4,7 @@ import { soft } from '../../core/materials';
 import type { Player } from '../../actors/player';
 import type { Kid } from '../../actors/kid';
 import { walkHeight } from '../../world/layout';
+import { bendaHalus, uangHalus } from '../../world/bendaHalus';
 
 const bahan = soft({ vertexColors: true });
 /** Rakit benda kecil dari beberapa bentuk berwarna jadi satu mesh. */
@@ -20,36 +21,27 @@ export const silinder = (r0: number, r1: number, h: number, x = 0, y = 0, z = 0,
 /** Sandal jepit yang terlepas dari kaki Farel: bentuk dan warnanya diambil dari yang sedang dipakai. */
 export function sandal(farel: Kid) { const m = new THREE.Mesh(farel.bentukSandal(), bahan); m.castShadow = true; return m; }
 /** Seikat petasan buatan Dafa. */
-export function petasan() {
-  const b: [THREE.BufferGeometry, number][] = [[-0.024, 0], [0.024, 0], [0, 0.04], [0, -0.04]].flatMap(([x, z], i): [THREE.BufferGeometry, number][] => [[silinder(0.02, 0.02, 0.13, x, 0.05, z), i % 2 ? 0xd83a2c : 0xc22f24], [silinder(0.003, 0.003, 0.05, x, 0.135, z, 5), 0x6b5a3a]]);
-  return rakit([...b, [silinder(0.058, 0.058, 0.02, 0, 0.05, 0, 14), 0xf0c84a]]);
-}
+export const petasan = () => bendaHalus('petasan');
 /** Gimbot milik Farel, baterainya habis. Layarnya menghadap +z. */
-export function gimbot() {
-  return rakit([[kotak(0.074, 0.122, 0.024), 0xb9bcc4], [kotak(0.052, 0.04, 0.003, 0, -0.028, -0.0125), 0x8d909b], [kotak(0.056, 0.006, 0.003, 0, 0.03, -0.0125), 0x8d909b], [kotak(0.058, 0.05, 0.004, 0, 0.026, 0.0125), 0x565b6e], [kotak(0.042, 0.036, 0.003, 0, 0.026, 0.0145), 0x5f6b4a], [kotak(0.024, 0.008, 0.006, -0.018, -0.022, 0.013), 0x24252b], [kotak(0.008, 0.024, 0.006, -0.018, -0.022, 0.013), 0x24252b],
-    [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.012, -0.027, 0.014), 0xa02c50], [silinder(0.0065, 0.0065, 0.006, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0.026, -0.018, 0.014), 0xa02c50]]);
-}
+export const gimbot = () => bendaHalus('gimbot');
 /** Titik di leher plastik garam yang digenggam, di atas titik nolnya. */
 export const LEHER_GARAM = 0.105;
 /** Sebungkus garam, plastiknya diikat karet. Lehernya panjang supaya masih terlihat di atas genggaman. */
-export function garam() {
-  return rakit([[new THREE.SphereGeometry(0.056, 14, 10).scale(1, 0.95, 0.8).translate(0, 0.012, 0), 0xf6f5f0], [silinder(0.01, 0.024, 0.03, 0, 0.076, 0, 8), 0xe6eaec], [silinder(0.012, 0.01, 0.05, 0, 0.11, 0, 8), 0xe6eaec], [silinder(0.036, 0.012, 0.03, 0, 0.15, 0, 8), 0xf0f3f4], [silinder(0.015, 0.015, 0.01, 0, 0.068, 0, 8), 0xc8322a]]);
-}
-export const lembar = (w: number, x = 0, y = 0, a = 0): [THREE.BufferGeometry, number][] => [[kotak(0.115, 0.056, 0.0016, 0, 0.034).rotateZ(a).translate(x, y, 0), w], [kotak(0.095, 0.038, 0.0022, 0, 0.034).rotateZ(a).translate(x, y, 0), 0xe9e4cf], [silinder(0.013, 0.013, 0.0026, 0, 0, 0, 10).rotateX(Math.PI / 2).translate(0, 0.034, 0).rotateZ(a).translate(x, y, 0), w]];
+export const garam = () => bendaHalus('garam');
 const bungkus = (w: number, h: number, d: number, warna: number, pita: number): [THREE.BufferGeometry, number][] => [[kotak(w, h, d), warna], [kotak(w * 1.01, h * 0.34, d * 1.04, 0, h * 0.12), pita]];
 /** Barang dagangan di warung Mbah, uang, dan alat tulisnya. Semuanya dipegang di titik nol. */
 export const DAGANGAN = {
-  permen: () => rakit(([[-0.024, 0.02, 0xfaf3e2], [0.022, 0.032, 0x7cc0e8], [0.002, 0.062, 0xf3b6c4]] as const).flatMap(([x, y, w], i): [THREE.BufferGeometry, number][] => [[new THREE.CapsuleGeometry(0.013, 0.02, 3, 8).rotateZ(1.2 + i).translate(x, y, 0), w], [new THREE.ConeGeometry(0.012, 0.018, 6).rotateZ(1.2 + i + Math.PI / 2).translate(x + 0.022, y + 0.008, 0), w]])),
+  permen: () => bendaHalus('permen'),
   kerupuk: () => rakit([[new THREE.TorusGeometry(0.048, 0.017, 6, 16).translate(0, 0.05, 0), 0xf6ead0], [new THREE.TorusGeometry(0.02, 0.013, 6, 12).translate(0.012, 0.055, 0.006), 0xfaf1dc], [kotak(0.07, 0.014, 0.018, 0, 0.05), 0xf6ead0]]),
   obatNyamuk: () => rakit([...bungkus(0.125, 0.125, 0.022, 0x2f8a54, 0xf2c23c).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0.05, 0), w]), [new THREE.TorusGeometry(0.03, 0.005, 6, 18).translate(0, 0.03, 0.013), 0xf4f0e0]]),
   teh: () => rakit(bungkus(0.085, 0.11, 0.045, 0x2f7a46, 0xd8322c).map(([g, w]) => [g.translate(0, 0.035, 0), w])),
   kopi: () => rakit([-0.02, 0.024].flatMap((x, i) => bungkus(0.05, 0.1, 0.007, 0x5a3320, 0xd8322c).map(([g, w]): [THREE.BufferGeometry, number] => [g.rotateZ(-x * 6).translate(x, 0.05, i * 0.009), w]))),
   tepung: () => rakit(bungkus(0.1, 0.15, 0.06, 0xf4f4ee, 0x2f7fc0).map(([g, w]) => [g.translate(0, 0.05, 0), w])),
-  gula: () => rakit([[new THREE.SphereGeometry(0.066, 14, 10).scale(1, 1, 0.8).translate(0, 0, 0), 0xf3e6c4], [silinder(0.01, 0.026, 0.03, 0, 0.074, 0, 8), 0xe6eaec], [silinder(0.012, 0.01, 0.05, 0, 0.11, 0, 8), 0xe6eaec], [silinder(0.036, 0.012, 0.03, 0, 0.15, 0, 8), 0xf0f3f4], [silinder(0.015, 0.015, 0.01, 0, 0.068, 0, 8), 0x2f7fc0]]),
-  toples: () => rakit([[silinder(0.085, 0.085, 0.14, 0, 0.1, 0, 16), 0xd6e9ec], [silinder(0.087, 0.087, 0.045, 0, 0.045, 0, 16), 0xf3c9cf], [silinder(0.092, 0.092, 0.03, 0, 0.185, 0, 16), 0xc8402f]]),
-  senter: () => rakit([[silinder(0.022, 0.022, 0.15, 0, 0.02, 0, 10), 0x9aa3a8], [silinder(0.024, 0.034, 0.05, 0, -0.08, 0, 10), 0x7d868b]]),
-  uang: () => rakit(lembar(0x4f9a63)), seribu: () => rakit(lembar(0x4a7db5)), tigaRibu: () => rakit([-0.35, 0, 0.35].flatMap((a, i) => lembar(0x4a7db5, 0, 0, a).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0, i * 0.003), w]))),
-  pulpen: () => rakit([[silinder(0.0055, 0.0055, 0.12, 0, 0.01, 0, 8).rotateX(-0.5), 0x2a57a8], [new THREE.ConeGeometry(0.005, 0.014, 8).rotateX(Math.PI).translate(0, -0.057, 0).rotateX(-0.5), 0xe8e2d0]]),
+  gula: () => bendaHalus('gula'),
+  toples: () => bendaHalus('toples'),
+  senter: () => bendaHalus('senter'),
+  uang: () => uangHalus([500]), seribu: () => uangHalus([1000]), tigaRibu: () => uangHalus([1000, -0.35], [1000], [1000, 0.35]),
+  pulpen: () => bendaHalus('pulpen'),
 };
 /** Plastik kecil berisi jagung. Ikatannya di titik nol. */
 export const kantongJagung = () => rakit([[new THREE.SphereGeometry(0.044, 14, 10).scale(1, 1.1, 0.8).translate(0, -0.07, 0), 0xd9a52a], ...Array.from({ length: 60 }, (_, i): [THREE.BufferGeometry, number] => { const y = 1 - ((i + 0.5) / 60) * 2, r = Math.sqrt(1 - y * y), q = i * 2.39996; return [new THREE.IcosahedronGeometry(0.0095, 1).translate(Math.cos(q) * r * 0.044, y * 0.048 - 0.07, Math.sin(q) * r * 0.035), i % 4 ? 0xf0c33a : 0xf9dc74]; }), [silinder(0.014, 0.036, 0.03, 0, -0.012, 0, 10), 0xe9eef0], [silinder(0.03, 0.012, 0.03, 0, 0.018, 0, 10), 0xf4f7f8]]);

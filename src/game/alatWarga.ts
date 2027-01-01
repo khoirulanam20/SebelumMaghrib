@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { N, PANJANG } from '../actors/gerak';
 import type { Villager } from '../actors/villager';
 import { SALURAN_AIR, walkHeight, type P2 } from '../world/layout';
+import { bendaHalus } from '../world/bendaHalus';
 import { Taburan, kotak, rakit, sapuLidi, silinder } from './kegiatan/benda';
 import type { Npc } from './game';
 
@@ -23,7 +24,7 @@ const BENTUK = {
   bakul: () => rakit([[silinder(0.13, 0.2, 0.2, 0, 0, 0, 18), ANYAM], [silinder(0.206, 0.206, 0.025, 0, 0.1, 0, 18), 0xa87f45], ...[[-0.09, -0.05, 0xc98a2c], [0.01, -0.09, 0x6b3a1e], [0.1, -0.04, 0xe0b04a], [-0.05, 0.05, 0x8a9a3c], [0.06, 0.06, 0xb5542c]].flatMap(([x, z, w]): Bagian => [[silinder(0.034, 0.034, 0.2, x, 0.14, z, 9), w], [silinder(0.03, 0.012, 0.05, x, 0.265, z, 8), w], [silinder(0.013, 0.013, 0.03, x, 0.3, z, 7), 0xf0e6cc]])]),
   selendang: () => rakit([[new THREE.TorusGeometry(0.2, 0.02, 5, 26).scale(0.98, 1.3, 1.3).rotateY(Math.PI / 2).rotateZ(-0.72), 0x8a5a9a]]),
   botol: () => rakit([[silinder(0.032, 0.032, 0.17, 0, -0.03, 0, 10), 0xc98a2c], [silinder(0.028, 0.012, 0.05, 0, 0.08, 0, 8), 0xc98a2c], [silinder(0.012, 0.012, 0.03, 0, 0.115, 0, 7), 0xf0e6cc]]),
-  gelas: () => rakit([[silinder(0.024, 0.032, 0.08, 0, 0.01, 0, 12), 0xd9ecee], [silinder(0.022, 0.028, 0.05, 0, 0.002, 0, 12).scale(1.02, 1, 1.02), 0xd9a03c]]),
+  gelas: () => bendaHalus('gelas'),
   sayur: () => rakit([[silinder(0.19, 0.27, 0.12, 0, 0, 0, 20), ANYAM], [silinder(0.276, 0.276, 0.02, 0, 0.06, 0, 20), 0xa87f45], ...lingkar(0.2, 14, 0.09, [HIJAU, 0x6fb35a, 0x3f8a3e, 0xd8483a, HIJAU, 0xe88a2c, 0x6a4a9a], (x, z) => bola(0.05, x, 0, z).scale(1, 0.85, 1)), [silinder(0.02, 0.026, 0.3, 0, 0, 0, 7).rotateZ(1.3).translate(0.04, 0.13, -0.09), 0xf4efe2]]),
   ikat: () => rakit([...lingkar(0.04, 9, 0, [HIJAU, 0x6fb35a, 0x3f8a3e], (x, z) => new THREE.SphereGeometry(0.035, 6, 5).scale(0.7, 1.9, 0.5).translate(x, 0.12, z)), [silinder(0.018, 0.024, 0.14, 0, 0, 0, 7), 0xa9cf7a], [silinder(0.026, 0.026, 0.014, 0, 0.02, 0, 8), 0xc49a5c]]),
   /** Kain yang dijahit; terlipat di lengan, lalu terhampar di pangkuan. */

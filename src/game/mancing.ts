@@ -3,7 +3,8 @@ import { N, PANJANG } from '../actors/gerak';
 import type { Rig } from '../actors/rig';
 import { mainkan, suaraDialog } from '../core/audio';
 import { DERMAGA, RIVER_WATER } from '../world/layout';
-import { bersihkan, rakit, silinder } from './kegiatan/benda';
+import { joranHalus } from '../world/bendaHalus';
+import { bersihkan, rakit } from './kegiatan/benda';
 import type { Orang } from './kegiatan/jenis';
 import { turunDuduk } from './mainan';
 import { Pemeran } from './pemeran';
@@ -17,7 +18,7 @@ export class Pancing {
   readonly joran: THREE.Mesh; readonly pelampung: THREE.Mesh; readonly senar: THREE.Line; readonly riak: THREE.Mesh; readonly ujung = new THREE.Vector3();
   /** 1 = riak baru muncul, lalu melebar dan memudar. */ denyut = 0; private lentur = 0; private asli: Float32Array;
   constructor(scene: THREE.Scene, gagang: number) {
-    this.joran = rakit([[new THREE.CylinderGeometry(0.005, 0.016, PANJANG_JORAN, 6, 12).translate(0, PANJANG_JORAN / 2, 0), 0xb98f4a], [silinder(0.02, 0.02, 0.3, 0, 0.1, 0, 8), gagang]]); this.asli = Float32Array.from(this.joran.geometry.attributes.position.array); this.joran.frustumCulled = false;
+    this.joran = joranHalus(gagang); this.asli = Float32Array.from(this.joran.geometry.attributes.position.array); this.joran.frustumCulled = false;
     this.pelampung = rakit([[new THREE.SphereGeometry(0.075, 12, 8), 0xe23f2f], [new THREE.SphereGeometry(0.06, 12, 8).translate(0, 0.05, 0), 0xfaf3e2]]);
     this.senar = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xf4efe6, transparent: true, opacity: 0.8 })); this.senar.frustumCulled = false;
     this.riak = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); this.riak.visible = false;

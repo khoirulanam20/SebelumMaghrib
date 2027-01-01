@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bendaHalus } from './bendaHalus';
 import { KANVAS, cahaya, soft } from '../core/materials';
 import { NAMA_BARANG, type NamaBarang } from '../game/warungAturan';
 import { TEMPAT, diTapak } from './layout';
@@ -185,15 +186,7 @@ const KIPAS: V3 = [2.55, 1.85, -0.55];
 let kresek: THREE.Mesh | null = null;
 /** Kresek belang: kantong yang menggembung di bawah, leher yang terbuka, dan dua tali pegangan. Puncak talinya di `TALI_KRESEK`. */
 export const TALI_KRESEK = 0.285;
-export function bentukKresek() {
-  if (kresek) return kresek.clone();
-  const K = 48, PROFIL: [y: number, r: number][] = [[0.004, 0], [0.002, 0.07], [0.012, 0.105], [0.04, 0.132], [0.085, 0.142], [0.13, 0.136], [0.17, 0.12], [0.205, 0.108]], pos: number[] = [], w: number[] = [], idx: number[] = [], a = new THREE.Color(0xe04a40), b = new THREE.Color(0xfaf7f0);
-  PROFIL.forEach(([y, r], i) => { for (let k = 0; k <= K; k++) { const u = (k / K) * Math.PI * 2, t = i / (PROFIL.length - 1), kusut = 1 + Math.sin(u * 7 + i * 0.8) * 0.018 * (1 - t) + Math.sin(u * 12) * 0.045 * t * t; pos.push(Math.cos(u) * r * kusut, y + (i === PROFIL.length - 1 ? Math.sin(u * 5) * 0.005 : 0), Math.sin(u) * r * kusut * 0.72); (Math.floor(k / 2) % 2 ? a : b).toArray(w, w.length); } });
-  for (let i = 0; i < PROFIL.length - 1; i++) for (let k = 0; k < K; k++) { const p = i * (K + 1) + k, q = p + K + 1; idx.push(p, q, p + 1, q, q + 1, p + 1); }
-  // tali: pita pipih dari satu sisi leher ke sisi lainnya, di muka dan di belakang
-  for (const s of [-1, 1]) { const n = 14, awal = pos.length / 3; for (let i = 0; i <= n; i++) { const t = i / n, u = Math.PI * t, c = Math.cos(u), h = Math.sin(u) ** 0.7, l = 0.026 - 0.013 * h, x = c * 0.088, y = 0.195 + (TALI_KRESEK - 0.195) * h, z = s * (0.056 - 0.045 * h); for (const e of [-1, 1]) { pos.push(x - e * l * Math.abs(c) * 0.75, y + e * l * h * 0.35, z + e * 0.002); a.toArray(w, w.length); } if (i) { const p = awal + i * 2; idx.push(p - 2, p - 1, p, p - 1, p + 1, p); } } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(w, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, soft({ vertexColors: true, side: THREE.DoubleSide })); m.castShadow = true; return (kresek = m).clone();
-}
+export const bentukKresek = () => (kresek ??= bendaHalus('kresek')).clone();
 export const gembung = (n: number) => ({ xz: 0.82 + Math.min(8, n) * 0.055, y: 0.8 + Math.min(8, n) * 0.035 });
 
 export class IsiWarung {

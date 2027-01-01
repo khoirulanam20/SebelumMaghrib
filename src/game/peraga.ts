@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { KANVAS, soft } from '../core/materials';
 import { makeVehicle } from '../actors/vehicles';
 import { DINGKLIK, PLACES, TEMPAT, diTapak, walkHeight } from '../world/layout';
+import { bendaHalus } from '../world/bendaHalus';
 import { helaiBulu, kotak, rakit, silinder } from './kegiatan/benda';
 import type { Titipan } from './kegiatan/jenis';
 import { BUKU, bukuDi } from './lakonHari2';
@@ -19,7 +20,7 @@ export class Senter {
     const terang = (o: number, sisi: THREE.Side = THREE.DoubleSide) => new THREE.MeshBasicMaterial({ color: 0xffe9a8, vertexColors: true, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: sisi, fog: false });
     const berkas = new THREE.Mesh(pudar(new THREE.ConeGeometry(1.05, 5, 28, 10, true).translate(0, -2.5, 0).rotateX(-Math.PI / 2), (_x, _y, z) => Math.max(0, 1 - z / 4.8) ** 1.5), terang(0.2)); berkas.position.set(-0.2, 0.95, 0.3); berkas.rotation.x = 0.17; this.berkas = berkas;
     this.bulat = new THREE.Mesh(pudar(new THREE.RingGeometry(0.001, 1.6, 32, 8).rotateX(-Math.PI / 2), (x, _y, z) => 1 - (Math.hypot(x, z) / 1.6) ** 2).scale(1, 1, 1.5), terang(0.45)); this.bulat.position.set(-0.2, 0.05, 4.6);
-    const badan = rakit([[silinder(0.022, 0.03, 0.2, 0, 0, 0, 10).rotateX(Math.PI / 2), 0x9aa3a8]]); badan.position.set(-0.2, 0.95, 0.28); this.badan = badan; this.g.add(berkas, this.bulat, badan); this.g.visible = false; scene.add(this.g);
+    const badan = bendaHalus('senter'); badan.geometry.rotateX(-Math.PI / 2); badan.position.set(-0.2, 0.95, 0.28); this.badan = badan; this.g.add(berkas, this.bulat, badan); this.g.visible = false; scene.add(this.g);
   }
   padam() { this.g.visible = false; }
   /** Dipegang Farel: badannya tepat di genggamannya, dan cahayanya jatuh di depan kakinya. */

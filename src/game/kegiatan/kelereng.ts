@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { sfx } from '../../core/audio';
 import { wrap } from '../../actors/player';
 import { LINGKARAN, PLACES, walkHeight, type P2 } from '../../world/layout';
+import { kacaKelereng } from '../../world/bendaHalus';
 import { bersihkan } from './benda';
 import { layar, tulisanTombol } from '../../core/setelan';
 import { sedang } from '../misi';
@@ -18,8 +19,8 @@ export const kelereng: Buat = (d, usai) => {
   const p = d.player, h = d.hud, y0 = walkHeight(C.x, C.z) + 0.03 + R; if (p.riding) p.toggleBike();
   const cerita = sedang(d.s, 'temanPertama', 'kelereng'), diSini = (n: Nama) => { const o = d.orang(n); return !!o && !o.pergi && Math.hypot(o.x - C.x, o.z - C.z) < 8; };
   const PEMAIN: Nama[] = ['Farel', ...(['Rizky', 'Nabila'] as const).filter((n) => cerita || diSini(n))], AKHIR = PEMAIN.length - 1; let dipasang = cerita ? 0 : TARUHAN; d.s.kelereng -= dipasang;
-  const bola = new THREE.SphereGeometry(R, 18, 12), warna = [0x3f8fd8, 0xe2574c, 0x59b36a, 0xf0b93a, 0x9a63c4, 0x46b8b0, 0xf08a3c];
-  const buat = (w: number, x: number, z: number, gacuk = false): Butir => { const m = new THREE.Mesh(bola, new THREE.MeshPhysicalMaterial({ color: w, roughness: 0.12, clearcoat: 1 })); m.castShadow = true; m.scale.setScalar(gacuk ? 1.25 : 1); d.scene.add(m); return { x, z, vx: 0, vz: 0, m, keluar: false, gacuk }; };
+  const bola = new THREE.SphereGeometry(R, 28, 20), warna = [0x3f8fd8, 0xe2574c, 0x59b36a, 0xf0b93a, 0x9a63c4, 0x46b8b0, 0xf08a3c];
+  const buat = (w: number, x: number, z: number, gacuk = false): Butir => { const m = new THREE.Mesh(bola, kacaKelereng(w)); m.castShadow = true; m.scale.setScalar(gacuk ? 1.25 : 1); d.scene.add(m); return { x, z, vx: 0, vz: 0, m, keluar: false, gacuk }; };
   const sasaran = Array.from({ length: SASARAN }, (_, i) => { const a = i * 1.05, r = i ? 0.3 : 0; return buat(warna[i], C.x + Math.cos(a) * r, C.z + Math.sin(a) * r); });
   const gacuk = buat(0xf4f1ea, C.x, C.z, true), semua = [...sasaran, gacuk], skor: Record<Nama, number> = { Farel: 0, Rizky: 0, Nabila: 0 };
   const pita = (lebar: number, warna: number, opacity: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(lebar, 1).translate(0, 0.5, 0).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: warna, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })); d.scene.add(m); return m; };

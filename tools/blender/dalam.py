@@ -187,8 +187,11 @@ def dalam_rumah():
             r.kotak((.36, .87, -.12), (.25, .28, .25), 'polos', '#3f7fc0', .02)
             bidang(r, .27, .45, .78, .95, .007, w='#f3e7c6')
             r.silinder((.36, 1.0, -.12), (.36, 1.045, -.12), .105, n=16, w='#d8463c')
-            for x in (.1, .22):
-                r.putaran((x, .728, .2), (x, .84, .2), [(0, .03), (.05, .036), (1, .042)], 12, w='#a8d2c0')
+            # gelas teh, di samping piring (makan.ts) dan tidak di tempat buku utang (malamHari7.ts)
+            for x, z in ((.14, .09), (-.47, .23)):
+                r.putaran((x, .727, z), (x, .836, z), [(0, .0285), (.02, .031), (.06, .0325), (.5, .036), (.965, .0408), (.99, .0412), (1, .0402)], 20, w='#a8d2c0', ujung=False)
+                r.putaran((x, .8, z), (x, .836, z), [(0, .0368), (1, .0402)], 20, w='#93c0ad', ujung=False, dalam=True)
+                r.putaran((x, .799, z), (x, .8005, z), [(0, .0365), (1, .0368)], 20, w='#a9602c')
         r.pada((1.9, 0, BLK + .4), makan)
 
     def selatan(r):

@@ -5,7 +5,8 @@ import { soft } from '../core/materials';
 
 // Benda kecil halus dari tools/blender/benda.py. Gambarnya (ayam jago, sampul, tulisan tangan) dilukis di satu kanvas untuk semuanya.
 
-export type BendaHalus = 'mangkok' | 'piring' | 'isi_bakso' | 'pentol' | 'isi_biji' | 'sendok' | 'buku_utang' | 'buku_terbuka' | 'tas_terbuka' | 'isi_tas';
+export type BendaHalus = 'mangkok' | 'piring' | 'isi_bakso' | 'pentol' | 'isi_biji' | 'sendok' | 'buku_utang' | 'buku_terbuka' | 'tas_terbuka' | 'isi_tas'
+  | 'uang' | 'uang_lipat' | 'koin' | 'gelas' | 'gimbot' | 'senter' | 'joran' | 'joran_gagang' | 'garam' | 'gula' | 'kresek' | 'pulpen' | 'toples' | 'petasan' | 'permen';
 type G2 = CanvasRenderingContext2D;
 const garis = (g: G2, w: string, l: number, f: () => void) => { g.strokeStyle = w; g.lineWidth = l; g.beginPath(); f(); g.stroke(); };
 const isi = (g: G2, w: string, f: () => void) => { g.fillStyle = w; g.beginPath(); f(); g.fill(); };
@@ -40,6 +41,27 @@ function halaman(g: G2, x: number, kiri: boolean) {
     if (acak() > 0.62) garis(g, '#b8392f', 1.8, () => { g.moveTo(l - 2, b - 5); g.lineTo(l + 132, b - 4 - acak() * 3); }); // sudah lunas
   }
 }
+/** Muka uang kertas: pinggiran berulir, angka di kedua ujung, dan gunung di lingkaran tengah. Rekaan sendiri, bukan uang sungguhan. */
+function uangKertas(g: G2, x: number, nilai: string, tua: string, muda: string) {
+  const w = 200, h = 98, y = 404; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); g.fillStyle = tua; g.fillRect(0, 0, w, h); isi(g, '#efe8d0', () => g.roundRect(7, 7, w - 14, h - 14, 4)); isi(g, muda, () => g.roundRect(11, 11, w - 22, h - 22, 3)); g.beginPath(); g.roundRect(11, 11, w - 22, h - 22, 3); g.clip();
+  g.globalAlpha = 0.35; for (let i = -6; i < 7; i++) garis(g, tua, 0.9, () => { for (let q = 0; q <= w; q += 4) g.lineTo(q, 49 + i * 8 + Math.sin(q * 0.07 + i * 0.7) * 7); }); g.globalAlpha = 1;
+  isi(g, '#f4eeda', () => g.ellipse(100, 49, 35, 33, 0, 0, 7)); garis(g, tua, 2, () => g.ellipse(100, 49, 35, 33, 0, 0, 7)); garis(g, tua, 0.9, () => g.ellipse(100, 49, 31, 29, 0, 0, 7));
+  g.save(); g.beginPath(); g.ellipse(100, 49, 30, 28, 0, 0, 7); g.clip(); isi(g, tua, () => { g.moveTo(66, 66); g.lineTo(92, 32); g.lineTo(97, 36); g.lineTo(101, 31); g.lineTo(134, 66); }); isi(g, muda, () => g.arc(118, 36, 6, 0, 7)); isi(g, tua, () => g.rect(66, 66, 70, 14)); for (const q of [69, 73]) garis(g, '#f4eeda', 1.2, () => { g.moveTo(74, q); g.lineTo(126, q); }); g.restore();
+  g.fillStyle = tua; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${nilai.length > 3 ? 19 : 24}px Georgia, serif`; for (const q of [38, 162]) g.fillText(nilai, q, 34); g.font = '700 9px Georgia, serif'; for (const q of [38, 162]) g.fillText('RUPIAH', q, 55); for (const q of [38, 162]) for (let i = 0; i < 6; i++) { g.save(); g.translate(q, 72); g.rotate(i * 1.047); garis(g, tua, 1.3, () => g.ellipse(0, -5, 2.6, 5, 0, 0, 7)); g.restore(); }
+  g.restore(); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+/** Permen berbungkus warna-warni yang bertumpuk di dalam toples. */
+function isiToples(g: G2) {
+  g.save(); g.beginPath(); g.rect(562, 346, 136, 54); g.clip(); g.fillStyle = '#c98a94'; g.fillRect(562, 346, 136, 54); const W = ['#f3b6c4', '#e2574c', '#f2c84a', '#8fd0e8', '#faf3e2', '#9bd07c'];
+  for (let i = 0; i < 46; i++) { const k = i % 23; g.save(); g.translate(566 + (k % 8) * 18 + acak() * 7, 356 + Math.floor(k / 8) * 15 + acak() * 6); g.rotate(acak() * 3.1); const w = W[Math.floor(acak() * 6)]; isi(g, 'rgba(90,40,50,.35)', () => g.ellipse(1, 2, 9, 6, 0, 0, 7)); for (const s of [-1, 1]) isi(g, w, () => { g.moveTo(s * 5, 0); g.lineTo(s * 13, -5); g.lineTo(s * 13, 5); }); isi(g, w, () => g.ellipse(0, 0, 7.5, 5.4, 0, 0, 7)); garis(g, 'rgba(255,255,255,.75)', 1.5, () => { g.moveTo(-3, -4); g.lineTo(-1, 4); g.moveTo(2, -4); g.lineTo(4, 4); }); g.restore(); }
+  g.restore();
+}
+/** Bingkai dan layar gimbot yang mati, ada pantulannya. */
+function layarGimbot(g: G2) {
+  g.save(); g.translate(564, 232); g.beginPath(); g.rect(0, 0, 132, 114); g.clip(); g.fillStyle = '#565b6e'; g.fillRect(0, 0, 132, 114); garis(g, '#a02c50', 2, () => { g.moveTo(6, 9); g.lineTo(126, 9); }); garis(g, '#4d5fa8', 2, () => { g.moveTo(6, 13); g.lineTo(126, 13); });
+  const c = g.createLinearGradient(18, 20, 110, 98); c.addColorStop(0, '#77855a'); c.addColorStop(0.5, '#616d48'); c.addColorStop(1, '#566142'); isi(g, '#33363f', () => g.roundRect(17, 19, 98, 78, 3)); g.fillStyle = c; g.fillRect(20, 22, 92, 72); g.save(); g.beginPath(); g.rect(20, 22, 92, 72); g.clip(); isi(g, 'rgba(255,255,255,.14)', () => { g.moveTo(20, 66); g.lineTo(64, 22); g.lineTo(88, 22); g.lineTo(20, 90); }); g.restore();
+  isi(g, '#5a2430', () => g.arc(9, 46, 2.6, 0, 7)); g.fillStyle = '#c9ccd6'; g.textAlign = 'center'; g.font = 'italic 800 12px Arial, sans-serif'; g.fillText('GIMBOT', 66, 109); g.textAlign = 'left'; g.restore();
+}
 function lukis() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 512); g.lineCap = g.lineJoin = 'round';
   // dinding mangkok: garis biru di bibir, empat ayam jago, dan bunga di antaranya
@@ -52,6 +74,7 @@ function lukis() {
   isi(g, '#f0e2bd', () => g.roundRect(34, 184, 124, 84, 5)); garis(g, '#a8763e', 1.6, () => g.roundRect(39, 189, 114, 74, 3)); g.textAlign = 'center'; g.fillStyle = '#3a2c50'; g.font = '700 25px "Comic Sans MS", cursive'; g.fillText('Buku', 96, 219); g.fillText('Utang', 96, 245); garis(g, '#3a2c50', 1.6, () => { g.moveTo(62, 253); g.quadraticCurveTo(96, 249, 130, 254); }); g.textAlign = 'left';
   halaman(g, 202, true); halaman(g, 382, false);
   g.fillStyle = '#fff'; g.fillRect(596, 124, 100, 102); for (let i = 0; i < 22; i++) { g.fillStyle = i % 2 ? 'rgba(150,112,66,.34)' : 'rgba(150,112,66,.1)'; g.fillRect(596, 130 + i * 4.1, 100, 1.7); }
+  uangKertas(g, 4, '500', '#3d8250', '#cfe3c4'); uangKertas(g, 208, '1000', '#3a6a9e', '#c9dcea'); uangKertas(g, 412, '5000', '#94582c', '#ecd6b4'); layarGimbot(g); isiToples(g);
   // biji jagung
   g.fillStyle = '#c98a22'; g.fillRect(702, 130, 314, 320); for (let i = 0; i < 1500; i++) { const x = 706 + acak() * 306, y = 134 + acak() * 312, a = acak() * 3.1; isi(g, '#a86d18', () => g.ellipse(x + 1, y + 1.5, 7, 5.4, a, 0, 7)); isi(g, ['#f4c93f', '#f8d658', '#ecb52f'][i % 3], () => g.ellipse(x, y, 6.6, 5, a, 0, 7)); isi(g, 'rgba(255,246,200,.75)', () => g.ellipse(x - 1.5, y - 1.6, 2, 1.4, a, 0, 7)); }
   const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -66,6 +89,31 @@ function bentuk(n: BendaHalus) {
 }
 /** Satu benda. Bentuknya salinan sendiri, jadi boleh digeser; gambarnya dipakai bersama. */
 export function bendaHalus(...n: BendaHalus[]) { const g = n.length > 1 ? mergeGeometries(n.map(bentuk)) : bentuk(n[0]).clone(), m = new THREE.Mesh(g, bahannya()); m.castShadow = m.receiveShadow = true; return m; }
+/** Warna titiknya dikali `w`, untuk bagian yang putih di modelnya. */
+const warnai = (g: THREE.BufferGeometry, w: number) => { const c = g.attributes.color, q = new THREE.Color(w); for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * q.r, c.getY(i) * q.g, c.getZ(i) * q.b); return g; };
+const jaring = (g: THREE.BufferGeometry, b = bahannya()) => { const m = new THREE.Mesh(g, b); m.castShadow = m.receiveShadow = true; return m; };
+const LEMBAR = [500, 1000, 5000];
+/** Uang kertas yang dikipaskan: [nilai, putaran di tepi bawahnya]. */
+export function uangHalus(...isi: [nilai: number, putar?: number][]) {
+  return jaring(mergeGeometries(isi.map(([n, a = 0], i) => { const g = bentuk('uang').clone(), u = g.attributes.uv, k = LEMBAR.indexOf(n) * 204 / 1024; for (let j = 0; j < u.count; j++) u.setX(j, u.getX(j) + k); return g.rotateZ(a).translate(0, 0, (i - (isi.length - 1) / 2) * 0.0026); })));
+}
+/** Uang logam, rebah di titik nol. */
+export const koinHalus = (r: number, warna: number) => jaring(warnai(bentuk('koin').clone().scale(r / 0.031, 1, r / 0.031), warna));
+/** Joran bambu 2,6 m, pangkalnya di titik nol. `gagang` = warna lilitan talinya. */
+export const joranHalus = (gagang: number) => jaring(mergeGeometries([bentuk('joran').clone(), warnai(bentuk('joran_gagang').clone(), gagang)]));
+let pusar: THREE.Texture | null = null, kaca: THREE.Material | null = null;
+/** Pusaran di dalam kelereng: pita putih dan pita gelap yang melintir dari kutub ke kutub. */
+function lukisPusar() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d')!; g.fillStyle = '#e4e4e4'; g.fillRect(0, 0, 128, 64);
+  for (const [x, l, w] of [[10, 9, '#ffffff'], [24, 5, '#9a9a9a'], [52, 10, '#ffffff'], [64, 4, '#8c8c8c'], [92, 9, '#ffffff'], [108, 6, '#a4a4a4']] as const) for (const q of [-128, 0, 128]) garis(g, w, l, () => { g.moveTo(x + q - 22, -4); g.bezierCurveTo(x + q + 14, 18, x + q - 12, 44, x + q + 24, 68); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+/** Bahan kelereng kaca. Tanpa `warna`, warnanya dari titik. */
+export const kacaKelereng = (warna?: number) => new THREE.MeshPhysicalMaterial({ color: warna ?? 0xffffff, map: (pusar ??= lukisPusar()), vertexColors: warna === undefined, roughness: 0.1, clearcoat: 1 });
+/** Beberapa kelereng jadi satu: [x, y, z, warna]. */
+export function kelerengHalus(r: number, isi: [x: number, y: number, z: number, warna: number][]) {
+  return jaring(mergeGeometries(isi.map(([x, y, z, w], i) => { const g = new THREE.SphereGeometry(r, 20, 14), n = g.attributes.position.count, q = new THREE.Color(w); g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: n * 3 }, (_, k) => [q.r, q.g, q.b][k % 3]), 3)); return g.rotateZ(0.7 + i).rotateY(i * 2.1).translate(x, y, z); })), (kaca ??= kacaKelereng()));
+}
 /** Tas terbuka dengan warna tas pemain: ritsleting dan labelnya tetap krem. */
 export function tasHalus(warna: string) {
   const g = new THREE.Group(), m = bendaHalus('tas_terbuka'), c = m.geometry.attributes.color, w = new THREE.Color(warna), q = new THREE.Color();

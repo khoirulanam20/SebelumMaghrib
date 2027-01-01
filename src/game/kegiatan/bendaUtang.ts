@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { bendaHalus } from '../../world/bendaHalus';
-import { kotak, lembar, rakit, silinder } from './benda';
+import { bendaHalus, uangHalus } from '../../world/bendaHalus';
+import { kotak, rakit, silinder } from './benda';
 
 // Benda di tangan untuk cerita buku utang. Semuanya dipegang di titik nol.
 export const BENDA_UTANG = {
@@ -8,11 +8,11 @@ export const BENDA_UTANG = {
   bukuUtang: () => bendaHalus('buku_utang'),
   bukuTerbuka: () => bendaHalus('buku_terbuka'),
   /** Dua lembar seribuan yang disodorkan Pak RT. */
-  duaRibu: () => rakit([-0.18, 0.18].flatMap((a, i) => lembar(0x4a7db5, 0, 0, a).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0, i * 0.003), w]))),
+  duaRibu: () => uangHalus([1000, -0.18], [1000, 0.18]),
   /** Empat lembar seribuan. */
-  empatRibu: () => rakit([-0.45, -0.15, 0.15, 0.45].flatMap((a, i) => lembar(0x4a7db5, 0, 0, a).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0, i * 0.003), w]))),
+  empatRibu: () => uangHalus([1000, -0.45], [1000, -0.15], [1000, 0.15], [1000, 0.45]),
   /** Tujuh ribu yang dilipat kecil sekali. */
-  tujuhRibu: () => rakit([[kotak(0.04, 0.026, 0.009, 0, 0.012, 0), 0x4a7db5], [kotak(0.036, 0.022, 0.0065, 0.002, 0.014, 0.006), 0x8a6a9c], [kotak(0.041, 0.003, 0.0095, 0, 0.002, 0), 0x2f5d94]]),
+  tujuhRibu: () => bendaHalus('uang_lipat'),
   /** Pegangan jeriken air di titik nol. */
   jeriken: () => rakit([[kotak(0.15, 0.022, 0.03, 0, 0, 0), 0x3f77ad], [kotak(0.022, 0.06, 0.03, -0.065, -0.03), 0x3f77ad], [kotak(0.022, 0.06, 0.03, 0.065, -0.03), 0x3f77ad], [kotak(0.24, 0.27, 0.14, 0, -0.19), 0x4a88c0], [kotak(0.2, 0.02, 0.142, 0, -0.12), 0x3f77ad], [kotak(0.2, 0.02, 0.142, 0, -0.26), 0x3f77ad], [silinder(0.024, 0.024, 0.035, 0.085, -0.045, 0, 10), 0xe9e4d4]]),
   /** Pegangannya di titik nol, tabungnya ke bawah. */

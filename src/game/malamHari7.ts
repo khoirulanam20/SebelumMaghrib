@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OPSI_MALAM, disembunyikan, hasilBuTejo, sisaSuap } from './bukuTejo';
-import { rakit, lembar, silinder } from './kegiatan/benda';
+import { uangHalus } from '../world/bendaHalus';
+import { rakit, silinder } from './kegiatan/benda';
 import { BENDA_UTANG } from './kegiatan/bendaUtang';
 import type { IntiMalam } from './makan';
 import type { GameState } from './state';
@@ -17,7 +18,7 @@ export function malamBuTejo(s: GameState): { inti: IntiMalam; opsi: [string, str
   const inti: IntiMalam = ({ meja, k3, suap, depan, berdua, mbah }) => {
     const mesh = (m: THREE.Mesh) => { m.geometry = rebah(m.geometry); return m; };
     const tutup = meja.tambah(mesh(BENDA_UTANG.bukuUtang()), BU, BV, 0.013), buka = meja.tambah(mesh(BENDA_UTANG.bukuTerbuka()), BU, BV, 0.01), pulpen = meja.tambah(rakit([[silinder(0.005, 0.005, 0.12, 0, 0, 0, 8).rotateX(Math.PI / 2), 0x2a57a8]]), BU + 0.15, BV - 0.02, 0.006), kaleng = meja.tambah(BENDA_UTANG.kaleng(), ...KALENG, 0.03);
-    const tujuh = meja.tambah(BENDA_UTANG.tujuhRibu(), BU + 0.01, BV, 0.026), suapan = meja.tambah(ada >= 1000 ? mesh(ada >= 2000 ? BENDA_UTANG.duaRibu() : rakit(lembar(0x4a7db5))) : rakit([[silinder(0.013, 0.013, 0.003, 0, 0, 0, 14), 0xc9ced2], [silinder(0.012, 0.012, 0.003, 0.03, 0, 0.01, 14), 0xd8b04a]]), ...UANG, 0.006);
+    const tujuh = meja.tambah(BENDA_UTANG.tujuhRibu(), BU + 0.01, BV, 0.026), suapan = meja.tambah(ada >= 1000 ? mesh(ada >= 2000 ? BENDA_UTANG.duaRibu() : uangHalus([1000])) : rakit([[silinder(0.013, 0.013, 0.003, 0, 0, 0, 14), 0xc9ced2], [silinder(0.012, 0.012, 0.003, 0.03, 0, 0.01, 14), 0xd8b04a]]), ...UANG, 0.006);
     for (const m of [buka, tujuh, suapan]) m.visible = false; kaleng.visible = hasil === 'lunas';
     const lihat = (m: THREE.Mesh, ya: boolean) => () => { m.visible = ya; }, BUKU = k3(BU, 1.06, BV), TEPI = k3(BU - 0.06, 1.06, BV + 0.05), TENGAH = k3(BU + 0.05, 1.065, BV), diUang = k3(UANG[0], 1.06, UANG[1]);
     const dekat = (lama = 5): Kamera => ({ dari: k3(1.93, 1.94, -2.52), ke: k3(1.93, 1.86, -2.5), lihat: k3(BU, 1.03, -2.41), fov: 38, fovKe: 35, lama }) /* dari atas, supaya tidak terhalang kepala mereka */, wajah: Kamera = { ...depan(4)!, dari: k3(1.95, 1.5, -2.95), ke: k3(1.92, 1.48, -2.86), lihat: 'Farel', naik: -0.08, fov: 40, fovKe: 38 };

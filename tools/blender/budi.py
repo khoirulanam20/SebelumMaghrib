@@ -22,8 +22,8 @@ o['kulit'], bagian_kulit = satukan('kulit', mesh('kulit', kulit, (-.32, -.17, 0.
 _sandal = sandal_rinci()
 o['sandal'], _ = satukan('sandal', *[(q[0], q[1], q[4]) for q in _sandal])
 krem_sandal = np.concatenate([q[3][:, 1] for q in _sandal])
-_hias = hiasan_tas()
-o['tas'], bagian_tas = satukan('tas', mesh('tas', tas, (-.2, -.15, .4), (.2, .27, .84), .004, 7000), *[(q[0], q[1], q[4]) for q in _hias])
+_hias = tali_tas() + hiasan_tas()
+o['tas'], bagian_tas = satukan('tas', mesh('tas', tas, (-.2, -.15, .4), (.2, .27, .84), .004, 5600), *[(q[0], q[1], q[4]) for q in _hias])
 netral_tas = np.concatenate([np.zeros((bagian_tas == 0).sum())] + [q[3][:, 1] for q in _hias])
 
 uv_datar(o['kepala'], (-.22, .22, .81, 1.25), 'pojok')
@@ -41,7 +41,13 @@ def jahitan(p):
     return lipatan * (1 - k) + garis * k
 
 
-uv_nilai(o['kaus'], lambda p: np.where(bagian_kaus == 1, np.maximum(jahitan(p), 0.004), jahitan(p)), lambda p: (cermin(p) - V(*BAHU)) @ ARAH)
+def jahitan_badan(p):
+    """Kain badan di bawah ketiak tetap putih sampai ke lipatannya, jadi tidak ada lidah merah saat tangan diangkat."""
+    k = smoothstep(.655, .70, p[:, 2])
+    return jahitan(p) * k + np.minimum(jahitan(p), -.006) * (1 - k)
+
+
+uv_nilai(o['kaus'], lambda p: np.where(bagian_kaus == 1, np.maximum(jahitan(p), 0.004), jahitan_badan(p)), lambda p: (cermin(p) - V(*BAHU)) @ ARAH)
 uv_datar(o['celana'], (-.26, .26, .22, .52), 'atlas')
 
 semua = [v for k, v in o.items() if k != 'tas']

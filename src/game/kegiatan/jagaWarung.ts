@@ -17,7 +17,8 @@ import { geser, tindakan } from '../timbangan';
 import { TETANGGA_LAMA } from '../warga';
 import { BARANG, DILAYANI, NAMA_BARANG, PECAHAN, daftar, masukkan, mulaiJaga, pecah, periksaKresek, selesaiJaga, selisih, sesuaikan, stok, susunGiliran, terjual, ucapan, type CatatanJaga, type DiKresek, type NamaBarang, type Pesanan } from '../warungAturan';
 import { LETAK } from '../tokoh';
-import { DAGANGAN, bersihkan, kotak, lembar, rakit, silinder } from './benda';
+import { koinHalus, uangHalus } from '../../world/bendaHalus';
+import { DAGANGAN, bersihkan, kotak, rakit, silinder } from './benda';
 import type { Buat, Dunia, Orang } from './jenis';
 
 // Jaga warung dari mata Farel: dengar pesanannya, ambil barangnya, masukkan ke kresek, terima uangnya, dan hitung kembaliannya. Satu tombol untuk semuanya.
@@ -45,8 +46,7 @@ interface Tamu { q: Pesanan; o: Orang; /** Titik yang belum dilewati. */ rute: P
 interface Sasaran { di: THREE.Vector3; r: number; label: string | null; /** Tulisan kecil di bawah titik bidik. */ catatan?: string; barang?: NamaBarang; aksi?: () => void }
 interface Lempar { m: THREE.Object3D; t: number; lama: number; /** Dibawa tangan kiri Farel, bukan melayang sendiri. */ tangan: boolean; dari: THREE.Vector3; ke: (v: THREE.Vector3) => THREE.Vector3; usai?: () => void }
 
-const koin = (r: number, w: number) => rakit([[silinder(r, r, 0.005, 0, 0, 0, 16), w], [silinder(r * 0.72, r * 0.72, 0.007, 0, 0, 0, 14), 0xf4f0e2]]);
-const bentukUang = (n: number) => (n === 50 ? koin(0.024, 0xb8bcc0) : n === 100 ? koin(0.031, 0xd8b45c) : n === 500 ? DAGANGAN.uang() : n === 1000 ? DAGANGAN.seribu() : rakit(lembar(0xa8683a)));
+const bentukUang = (n: number) => (n === 50 ? koinHalus(0.024, 0xc4c9ce) : n === 100 ? koinHalus(0.031, 0xd8b45c) : n === 500 ? DAGANGAN.uang() : n === 1000 ? DAGANGAN.seribu() : uangHalus([5000]));
 const lembaran = (n: number) => { const g = new THREE.Group(); pecah(n).slice(0, 6).forEach((p, i) => { const m = bentukUang(p); m.position.set((i - 1) * 0.03, 0, i * 0.004); m.rotation.z = (1 - i) * 0.22; g.add(m); }); return g; };
 const buangUang = (g: THREE.Object3D | null) => { if (!g) return; g.removeFromParent(); g.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); };
 const kalengUang = () => rakit([[silinder(0.095, 0.095, 0.13, 0, 0.065, 0, 20), 0xc8322a], [silinder(0.097, 0.097, 0.045, 0, 0.065, 0, 20), 0xf3e4c0], [silinder(0.086, 0.086, 0.004, 0, 0.13, 0, 20), 0x3a2418], [kotak(0.09, 0.05, 0.004, 0.01, 0.135, 0.01).rotateX(0.3), 0x4f9a63], [kotak(0.08, 0.05, 0.004, -0.02, 0.13, -0.02).rotateX(-0.25), 0x4a7db5]]);

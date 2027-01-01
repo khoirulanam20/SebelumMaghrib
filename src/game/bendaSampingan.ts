@@ -3,7 +3,7 @@ import { kantongJagung } from './kegiatan/benda';
 import type { Rig } from '../actors/rig';
 import { soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
-import { PANJANG_JORAN } from './mancing';
+import { joranHalus } from '../world/bendaHalus';
 import { TINGGI_MEJA } from './sampingan';
 
 // Benda untuk side quest yang ditemukan sendiri: joran Rizky, Si Mbah, kacamata dan bel Mbah Karso, dan perabot terasnya.
@@ -13,7 +13,7 @@ const geo = (nama: string, buat: (r: Rakit) => void) => { let g = BENTUK.get(nam
 const mesh = (nama: string, buat: (r: Rakit) => void) => { const m = new THREE.Mesh(geo(nama, buat), (bahan ??= soft({ vertexColors: true }))); m.castShadow = m.receiveShadow = true; return m; };
 
 /** Joran bambu tanpa senar, pangkalnya di titik nol. Sama dengan joran Rizky di dermaga. */
-export const joranRizky = () => mesh('joran', (r) => { r.tambah(new THREE.CylinderGeometry(0.005, 0.016, PANJANG_JORAN, 6), 0xb98f4a, [0, PANJANG_JORAN / 2, 0]); r.tambah(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 8), 0x3f7f5a, [0, 0.1, 0]); });
+let joran: THREE.Mesh | null = null; export const joranRizky = () => (joran ??= joranHalus(0x3f7f5a)).clone();
 /** Si Mbah: ikan mas tua sebesar bantal. Kepalanya ke arah +z, titik nol di tengah badannya. */
 export const SI_MBAH = { panjang: 0.82, mulut: 0.4 } as const;
 export const ikanBesar = () => mesh('simbah', (r) => {

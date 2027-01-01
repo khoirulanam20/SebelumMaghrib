@@ -1,5 +1,5 @@
 import { pegangBenda } from '../actors/pegangBenda';
-import { bendaHalus } from '../world/bendaHalus';
+import { bendaHalus, kelerengHalus } from '../world/bendaHalus';
 import * as THREE from 'three';
 import { KLIP, N, PANJANG, type Lengan, type NamaKlip } from '../actors/gerak';
 import type { Mood } from '../actors/wardrobe';
@@ -24,8 +24,8 @@ const ALAT = {
   mangkuk: () => { const m = bendaHalus('mangkok', 'isi_biji'); m.geometry.scale(0.86, 0.86, 0.86); return m; },
   ketapel: () => rakit([[silinder(0.012, 0.012, 0.11, 0, 0.03), 0x7a4a2a], ...[-1, 1].map((s): Bagian[number] => [silinder(0.01, 0.009, 0.09, 0, 0.045).rotateZ(-s * 0.5).translate(0, 0.075, 0), 0x8a5a34]), [kotak(0.085, 0.006, 0.006, 0, 0.15), 0x2a2b2f]]),
   obeng: () => rakit([[silinder(0.011, 0.011, 0.07, 0, 0.02), 0xf0b93a], [silinder(0.004, 0.004, 0.08, 0, -0.055), 0xb4bac0]]),
-  butir: () => rakit([[bola(0.03), 0x3f8fd8]]),
-  kelereng: () => rakit([[0, 0, 0x3f8fd8], [0.09, 0.03, 0xe2574c], [-0.08, 0.05, 0x59b36a], [0.02, 0.1, 0xf0b93a], [-0.04, -0.07, 0x9a63c4], [0.1, -0.06, 0xf08a3c]].map(([x, z, w]): Bagian[number] => [bola(0.03, x, 0.03, z), w])),
+  butir: () => kelerengHalus(0.03, [[0, 0, 0, 0x3f8fd8]]),
+  kelereng: () => kelerengHalus(0.03, ([[0, 0, 0x3f8fd8], [0.09, 0.03, 0xe2574c], [-0.08, 0.05, 0x59b36a], [0.02, 0.1, 0xf0b93a], [-0.04, -0.07, 0x9a63c4], [0.1, -0.06, 0xf08a3c]] as const).map(([x, z, w]) => [x, 0.03, z, w])),
   baju: () => rakit(kaus(0x6fb0d8)),
   /** Tali jemuran rendah di halaman Nabila, dengan bakulnya. */
   jemuran: () => rakit([...[-0.85, 0.85].map((x): Bagian[number] => [silinder(0.022, 0.018, 1.05, x, 0.525, 0, 7), 0xc9a84e]), [kotak(1.7, 0.008, 0.008, 0, 0.95), 0xe8e2d0], ...[[-0.58, 0xe88aa8], [0.55, 0xf2d25a]].flatMap(([x, w]) => kaus(w, x)).map(([g, w]): Bagian[number] => [g.translate(0, 0.96, 0), w]), [silinder(0.13, 0.18, 0.16, -0.4, 0.08, -0.36, 14), 0xc49a5c], [bola(0.13, -0.4, 0.15, -0.36).scale(1, 0.9, 1), 0xf4efe6]]),

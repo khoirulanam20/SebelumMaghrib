@@ -5,7 +5,8 @@ import { walkHeight, type P2 } from '../world/layout';
 import type { Chickens } from './activities';
 import { bentuk } from './bukaTas';
 import { halus } from './dariTas';
-import { DAGANGAN, kantongJagung, rakit, Taburan } from './kegiatan/benda';
+import { kelerengHalus } from '../world/bendaHalus';
+import { DAGANGAN, kantongJagung, Taburan } from './kegiatan/benda';
 import { Senter } from './peraga';
 import type { Pegang } from './roda';
 
@@ -28,7 +29,7 @@ export class Pegangan {
   private buat(n: Pegang): THREE.Object3D | null {
     if (n === 'kosong' || n === 'senter' || n === 'bekal' || n === 'bukuUtang') return null;
     return (this.benda[n] ??= (() => {
-      const m = n === 'kelereng' ? rakit([[new THREE.SphereGeometry(0.027, 16, 12), 0x3f8fd8], [new THREE.SphereGeometry(0.0276, 16, 4, 0, Math.PI * 2, 1.2, 0.5).rotateZ(0.5), 0xf7c93e]])
+      const m = n === 'kelereng' ? kelerengHalus(0.027, [[0, 0, 0, 0x3f8fd8]])
         : n === 'permen' ? DAGANGAN.permen() : n === 'bel' || n === 'mobil' ? bentuk(n) as THREE.Object3D : kantongJagung();
       m.castShadow = true; this.scene.add(m); return m;
     })());

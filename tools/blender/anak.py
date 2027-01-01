@@ -176,7 +176,7 @@ def celana(p):
     k = iris(kaki(0.006 * smoothstep(0.278, 0.274, z)), 0.239 - z, 0.007)
     k = iris(k, z - 0.44, 0.02)
     d = gabung(pinggul, k, 0.016)
-    d = potong(d, np.maximum(kaki(-0.012), z - 0.27), 0.004)
+    d = potong(d, np.maximum(kaki(-0.012), z - 0.297), 0.004)  # cukup dalam supaya kulit paha tidak terlihat beradu dengan kain waktu jongkok
     d = potong(d, np.maximum(q[..., X] - 0.003, z - 0.352), 0.006)
     saku = gabung(balok(q, (0.178, 0.005, 0.325), (0.014, 0.042, 0.038), 0.01), balok(q, (0.181, 0.005, 0.36), (0.015, 0.046, 0.014), 0.007), 0.002)
     return gabung(d, saku, 0.003)
@@ -363,12 +363,31 @@ def tas(p):
     d = gabung(d, balok(q, (0.134, 0.15, 0.505), (0.02, 0.036, 0.058), 0.014), 0.005)
     pegangan = np.hypot(np.hypot(p[..., X] / 1.25, z - 0.742) - 0.03, y - 0.125) - 0.0075
     d = gabung(d, pegangan, 0.003)
-    # tali: pita yang menempel di permukaan kaus
-    pita = [(.07, .125, .735), (.083, .07, .775), (.086, 0, .79), (.094, -.07, .755), (.107, -.105, .69), (.128, -.09, .61), (.15, -.03, .545), (.15, .05, .505), (.12, .12, .48)]
-    pita = lengkung(pita, 6)
-    kain = gabung(badan_kaus(p), lengan_kaus(p) + 0.01, 0.045)
-    tali = iris(np.abs(kain - 0.0105) - 0.0065, jalur(q, pita, [.0185] * len(pita)), 0.005)
-    return gabung(d, tali, 0.004)
+    return d
+
+
+def tali_tas():
+    """Dua tali empuk yang mengikuti permukaan kaus, tepinya halus. Hasil: bagian-bagian dari rinci.py."""
+    from rinci import pita as pita_empuk
+    jalan = lengkung([(.07, .125, .735), (.083, .07, .775), (.086, 0, .79), (.094, -.07, .755), (.107, -.105, .69), (.128, -.09, .61), (.15, -.03, .545), (.15, .05, .505), (.12, .12, .48)], 6)
+    kain = lambda p: gabung(badan_kaus(p), lengan_kaus(p) + 0.01, 0.045)
+
+    def lereng(p, h=.004):
+        g = np.stack([kain(p + V(*(h * np.eye(3)[i]))) - kain(p - V(*(h * np.eye(3)[i]))) for i in range(3)], -1)
+        return g / np.linalg.norm(g, axis=-1, keepdims=True)
+
+    q = np.array(jalan, np.float32)
+    for _ in range(40):  # tempelkan ke kain, lalu ratakan jalannya
+        q = q - lereng(q) * (kain(q) - .0105)[:, None] * .6
+        q[1:-1] = q[1:-1] * .6 + (q[:-2] + q[2:]) * .2
+    q = q - lereng(q) * (kain(q) - .0105)[:, None]
+    n = lereng(q)
+    for _ in range(6):
+        n[1:-1] = n[1:-1] * .5 + (n[:-2] + n[2:]) * .25
+    biru, out = V(1, 0, 0), []
+    for s in (1, -1):
+        out.append(pita_empuk(q * V(s, 1, 1), n * V(s, 1, 1), .0185, .0062, biru, 12))
+    return out
 
 
 def hiasan_tas():

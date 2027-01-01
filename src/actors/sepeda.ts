@@ -59,28 +59,53 @@ export const GAYA = {
 export type NamaGaya = keyof typeof GAYA;
 
 type P3 = [number, number, number];
-const pipa = (r: Rakit, titik: P3[], tebal: number, warna: number, n = 18) => r.tambah(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(titik.map((p) => new THREE.Vector3(...p))), n, tebal, 8), warna);
-/** Pita melengkung di sekitar poros, untuk spakbor. Sudut dari +z ke atas, dalam derajat. */
+/** Batang sepeda banyak yang kecil, jadi bulatan ujungnya cukup satu atau dua ruas. */
+class Besi extends Rakit {
+  override ruas(a: P3, c: P3, r: number, cat: number, seg = 7) { const d = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]), L = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); this.tambah(new THREE.CapsuleGeometry(r, L, r > 0.012 ? 2 : 1, seg), cat, [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2], [e.x, e.y, e.z]); }
+}
+/** Per jok: lilitan tegak. */
+class Pegas extends THREE.Curve<THREE.Vector3> { constructor(private x: number, private y: number, private z: number, private r: number, private h: number, private n: number) { super(); } getPoint(t: number, v = new THREE.Vector3()) { const a = t * this.n * Math.PI * 2; return v.set(this.x + Math.cos(a) * this.r, this.y - this.h / 2 + t * this.h, this.z + Math.sin(a) * this.r); } }
+const pipa = (r: Rakit, titik: P3[], tebal: number, warna: number, n = 18) => r.tambah(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(titik.map((p) => new THREE.Vector3(...p))), n, tebal, tebal > 0.011 ? 12 : 8), warna);
+/** Permukaan mulus dari irisan-irisan melingkar. Irisan pertama dan terakhir menguncup sendiri. */
+function selubung(iris: P3[][]) {
+  const n = iris[0].length, g = new THREE.BufferGeometry(), idx: number[] = []; g.setAttribute('position', new THREE.Float32BufferAttribute(iris.flat(2), 3));
+  for (let i = 0; i + 1 < iris.length; i++) for (let k = 0; k < n; k++) { const a = i * n + k, b = i * n + ((k + 1) % n); idx.push(a, b, a + n, b, b + n, a + n); }
+  g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/** Nilai di antara titik-titik [s, nilai], dihaluskan. */
+const antar = (t: [number, number][], s: number) => { let i = 0; while (i < t.length - 2 && s > t[i + 1][0]) i++; const k = Math.max(0, Math.min(1, (s - t[i][0]) / (t[i + 1][0] - t[i][0]))); return t[i][1] + (t[i + 1][1] - t[i][1]) * k; };
+/** Pita melengkung di sekitar poros, untuk spakbor: punggungnya cembung dan tepinya tertekuk. Sudut dari +z ke atas, dalam derajat. */
 function pita(r: Rakit, z: number, y: number, jari: number, dari: number, ke: number, w: number, warna: number) {
-  const luar: [number, number][] = [], dalam: [number, number][] = [];
-  for (let i = 0; i <= 16; i++) { const a = ((dari + ((ke - dari) * i) / 16) * Math.PI) / 180; luar.push([z + Math.cos(a) * jari, y + Math.sin(a) * jari]); dalam.unshift([z + Math.cos(a) * (jari - 0.009), y + Math.sin(a) * (jari - 0.009)]); }
-  r.papan([...luar, ...dalam], w, warna, { tumpul: 0.003 });
+  const N = Math.max(8, Math.round(Math.abs(ke - dari) / 7)), iris: P3[][] = [], lintang = [-1, -0.86, -0.45, 0, 0.45, 0.86, 1];
+  for (let i = 0; i <= N; i++) {
+    const s = i / N, a = ((dari + (ke - dari) * s) * Math.PI) / 180, tepi = Math.min(s, 1 - s) * N, l = (w / 2) * (tepi < 0.5 ? 0.9 : 1), t = tepi < 0.5 ? 0.0002 : 0.0026, di = (u: number, turun: number): P3 => { const q = jari - 0.0085 * u * u - turun; return [u * l, y + Math.sin(a) * q, z + Math.cos(a) * q]; };
+    iris.push([...lintang.map((u) => di(u, 0)), ...[...lintang].reverse().map((u) => di(u * 0.95, t))]);
+  }
+  r.tambah(selubung(iris), warna);
+}
+/** Jok kulit: pantatnya lebar, pinggangnya ramping, hidungnya membulat. `l` = pengali lebarnya. */
+function bentukJok(l: number) {
+  const iris: P3[][] = []; for (let i = 0; i <= 18; i++) {
+    const s = (1 - Math.cos((i / 18) * Math.PI)) / 2, tutup = Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, s))))) , ujung = Math.min(1, tutup * 1.9), x = antar([[0, 0.058], [0.14, 0.072], [0.3, 0.071], [0.5, 0.047], [0.7, 0.031], [0.88, 0.0255], [1, 0.023]], s) * l * ujung, atas = antar([[0, 0.482], [0.15, 0.492], [0.35, 0.49], [0.6, 0.4855], [0.85, 0.486], [1, 0.477]], s), bawah = antar([[0, 0.452], [0.3, 0.442], [0.7, 0.446], [1, 0.458]], s), c = (atas + bawah) / 2, h = ((atas - bawah) / 2) * ujung;
+    iris.push(Array.from({ length: 18 }, (_, k): P3 => { const a = (k / 18) * Math.PI * 2, e = Math.sin(a), cs = Math.cos(a); return [Math.sign(cs) * Math.abs(cs) ** 0.8 * x, c + (e > 0 ? e ** 0.85 * h : e * h), -0.288 + s * 0.216]; }));
+  }
+  return selubung(iris);
 }
 function roda({ bentuk, aksen, velg = KROM, ban = KARET }: Gaya, R: number) {
-  const r = new Rakit(), gemuk = bentuk === 'gunung';
-  r.tambah(new THREE.TorusGeometry(R - 0.027, 0.027, 8, 28), ban, [0, 0, 0], [0, Math.PI / 2, 0], [1, 1, gemuk ? 1.25 : bentuk === 'jengki' ? 0.8 : 1]);
+  const r = new Besi(), gemuk = bentuk === 'gunung';
+  r.tambah(new THREE.TorusGeometry(R - 0.027, 0.027, 10, 38), ban, [0, 0, 0], [0, Math.PI / 2, 0], [1, 1, gemuk ? 1.25 : bentuk === 'jengki' ? 0.8 : 1]);
   if (gemuk) for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2; r.kotak(0.02, 0.012, 0.016, i % 2 ? 0.014 : -0.014, Math.cos(a) * (R - 0.003), Math.sin(a) * (R - 0.003), ban, [a, 0, 0]); } // kembangan ban
-  if (bentuk === 'jengki') r.tambah(new THREE.TorusGeometry(R - 0.04, 0.012, 5, 28), 0xe9e2d2, [0, 0, 0], [0, Math.PI / 2, 0], [1, 1, 1.5]); // garis putih di sisi ban
-  r.tambah(new THREE.TorusGeometry(R - 0.058, 0.008, 6, 28), velg, [0, 0, 0], [0, Math.PI / 2, 0], [1, 1, 1.6]);
-  r.tambah(new THREE.CylinderGeometry(0.017, 0.017, 0.07, 10), KROM, [0, 0, 0], [0, 0, Math.PI / 2]);
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, b = a + (i % 2 ? 0.35 : -0.35), x = i % 2 ? 0.022 : -0.022; r.ruas([x, Math.cos(a) * 0.017, Math.sin(a) * 0.017], [0, Math.cos(b) * (R - 0.059), Math.sin(b) * (R - 0.059)], 0.0022, KROM, 3); }
-  r.kotak(0.012, 0.045, 0.022, 0, R - 0.115, 0, bentuk === 'gunung' ? aksen : 0xf2a63a); // mata kucing di jari-jari
+  if (bentuk === 'jengki') r.tambah(new THREE.TorusGeometry(R - 0.04, 0.012, 5, 44), 0xe9e2d2, [0, 0, 0], [0, Math.PI / 2, 0], [1, 1, 1.5]); // garis putih di sisi ban
+  r.tambah(new THREE.TorusGeometry(R - 0.058, 0.008, 5, 38), velg, [0, 0, 0], [0, Math.PI / 2, 0], [1, 1, 1.6]);
+  r.tambah(new THREE.LatheGeometry([[0, -0.036], [0.011, -0.036], [0.012, -0.027], [0.021, -0.026], [0.021, -0.021], [0.013, -0.018], [0.012, 0], [0.013, 0.018], [0.021, 0.021], [0.021, 0.026], [0.012, 0.027], [0.011, 0.036], [0, 0.036]].map(([x, y]) => new THREE.Vector2(x, y)), 14), KROM, [0, 0, 0], [0, 0, Math.PI / 2]); const jeruji = new THREE.Vector3(), tegak = new THREE.Vector3(0, 1, 0), putar = new THREE.Quaternion(), arah = new THREE.Euler();
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, b = a + (i % 4 < 2 ? 0.42 : -0.42), x = i % 2 ? 0.0235 : -0.0235, y0 = Math.cos(a) * 0.018, z0 = Math.sin(a) * 0.018, y1 = Math.cos(b) * (R - 0.06), z1 = Math.sin(b) * (R - 0.06); jeruji.set(-x, y1 - y0, z1 - z0); const L = jeruji.length(); arah.setFromQuaternion(putar.setFromUnitVectors(tegak, jeruji.normalize())); r.tambah(new THREE.CylinderGeometry(0.0016, 0.0016, L, 4, 1, true), KROM, [x / 2, (y0 + y1) / 2, (z0 + z1) / 2], [arah.x, arah.y, arah.z]); } // jari-jari menyilang
+  r.tambah(new THREE.CapsuleGeometry(0.011, 0.026, 3, 10), bentuk === 'gunung' ? aksen : 0xf2a63a, [0, R - 0.115, 0], [0, 0, 0], [0.5, 1, 1]); // mata kucing di jari-jari
   return r.jadi();
 }
 /** Spakbor dan lampunya (`asli`) langsung digambar dengan ukuran rodanya, supaya tetap bulat; sisanya direntangkan. */
 function rangka({ bentuk, cat, aksen, jok }: Gaya, ukur: Bentang) {
-  const r = new Rakit(), asli = new Rakit(), B = ukur.porosB, santai = bentuk === 'mini' || bentuk === 'jengki';
-  r.ruas([0, 0.465, 0.353], [0, 0.6, 0.307], 0.024, cat, 10); // pipa kepala
+  const r = new Besi(), asli = new Besi(), B = ukur.porosB, santai = bentuk === 'mini' || bentuk === 'jengki';
+  r.ruas([0, 0.465, 0.353], [0, 0.6, 0.307], 0.024, cat, 16); // pipa kepala
   if (bentuk === 'mini') { pipa(r, [[0, 0.56, 0.32], [0, 0.41, 0.2], [0, 0.345, 0.06], [0, 0.345, -0.105]], 0.016, cat); pipa(r, [[0, 0.485, 0.345], [0, 0.35, 0.2], [0, 0.265, 0.09], [0, ENGKOL.y, ENGKOL.z]], 0.019, cat); }
   else if (bentuk === 'jengki') { r.ruas([0, 0.56, 0.32], [0, 0.35, -0.107], 0.013, cat, 8); r.ruas([0, 0.5, 0.341], [0, 0.29, -0.063], 0.013, cat, 8); r.tambah(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 12), aksen, [0, 0.53, 0.331], [-0.33, 0, 0]); }
   else if (bentuk === 'bmx') { r.ruas([0, 0.56, 0.32], [0, 0.372, -0.122], 0.017, cat, 8); r.ruas([0, 0.49, 0.345], [0, ENGKOL.y, ENGKOL.z], 0.02, cat, 8); r.ruas([0, 0.525, 0.24], [0, 0.45, 0.062], 0.03, aksen, 8); r.kotak(0.012, 0.09, 0.07, 0, 0.482, 0.305, cat, [0.4, 0, 0]); } // busa pelindung dan pelat penguat
@@ -102,22 +127,23 @@ function rangka({ bentuk, cat, aksen, jok }: Gaya, ukur: Bentang) {
     if (bentuk === 'jengki') { pita(asli, B.z, B.y, ukur.roda + 0.0315, 160, 199, 0.05, 0xf3efe4); r.kotak(0.1, 0.035, 0.2, 0, 0.503, -0.44, jok); } // ujung spakbor putih, dan bantalan boncengan
   } else if (bentuk === 'gunung') r.papan([[-0.2, 0.43], [-0.42, 0.485], [-0.62, 0.5], [-0.62, 0.49], [-0.42, 0.472], [-0.2, 0.415]], 0.055, KARET, { tumpul: 0.003 });
   // jok: lebar di belakang, hidungnya ramping
-  const l = santai ? 1.05 : 0.82; r.bola(0.075, 0, 0.462, -0.215, jok, [l, 0.4, 0.95]); r.bola(0.05, 0, 0.464, -0.135, jok, [0.72, 0.46, 1.25]); for (const s of [1, -1]) r.ruas([s * 0.03, 0.436, -0.22], [0, 0.44, -0.15], 0.006, KROM, 6);
+  r.tambah(bentukJok(santai ? 1.05 : 0.82), jok); if (santai) for (const s of [1, -1]) r.tambah(new THREE.TubeGeometry(new Pegas(s * 0.036, 0.424, -0.252, 0.0105, 0.03, 3), 24, 0.0024, 3), KROM); if (santai) for (const s of [1, -1]) r.ruas([s * 0.045, 0.408, -0.252], [0, 0.418, -0.152], 0.0045, KROM, 5); // dudukan pernya for (const s of [1, -1]) r.ruas([s * 0.03, 0.436, -0.22], [0, 0.44, -0.15], 0.006, KROM, 6);
   // tutup rantai ramping di atas rantai, supaya rantainya tetap kelihatan
-  if (santai) r.papan([[-0.4, 0.246], [-0.2, 0.288], [-0.03, 0.336], [0.03, 0.329], [0.075, 0.292], [0.088, 0.25], [0.078, 0.25], [0.064, 0.286], [0.026, 0.318], [-0.03, 0.323], [-0.2, 0.272], [-0.4, 0.237]], 0.034, bentuk === 'mini' && aksen !== cat ? aksen : cat, { tumpul: 0.004, x: XR });
+  const mulus = (t: [number, number][], n: number) => new THREE.SplineCurve(t.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(n).map((v): [number, number] => [v.x, v.y]);
+  if (santai) r.papan([...mulus([[-0.4, 0.246], [-0.2, 0.288], [-0.03, 0.332], [0.03, 0.327], [0.075, 0.292], [0.088, 0.25]], 22), ...mulus([[0.078, 0.25], [0.064, 0.286], [0.026, 0.316], [-0.03, 0.32], [-0.2, 0.272], [-0.4, 0.237]], 22)], 0.034, bentuk === 'mini' && aksen !== cat ? aksen : cat, { tumpul: 0.004, x: XR });
   const g = rentang(r.jadi(), ukur); return santai ? mergeGeometries([g, asli.jadi()]) : g;
 }
 /** Garpu, roda depan, setang, dan keranjang ditulis di koordinat sepeda, lalu dipindahkan ke sumbu setang. */
 function setang({ bentuk, cat, aksen, pegangan, keranjang }: Gaya, ukur: Bentang) {
-  const r = new Rakit(), asli = new Rakit(), D = ukur.porosD, santai = bentuk === 'mini' || bentuk === 'jengki', besi = bentuk === 'gunung' ? KARET : KROM;
+  const r = new Besi(), asli = new Besi(), D = ukur.porosD, santai = bentuk === 'mini' || bentuk === 'jengki', besi = bentuk === 'gunung' ? KARET : KROM;
   r.ruas([0, 0.605, 0.305], [0, 0.655, 0.288], 0.014, KROM, 8); r.tambah(new THREE.CylinderGeometry(0.03, 0.03, 0.022, 12), cat, [0, 0.452, 0.358], [-0.33, 0, 0]);
   for (const s of [1, -1]) {
     pipa(r, [[0, 0.45, 0.358], [s * 0.04, 0.435, 0.366], [s * 0.044, 0.33, 0.408], [s * 0.044, POROS_D.y, POROS_D.z]], 0.012, bentuk === 'bmx' ? KROM : cat, 14); r.tambah(new THREE.CylinderGeometry(0.015, 0.015, 0.018, 8), KROM, [s * 0.052, POROS_D.y, POROS_D.z], [0, 0, Math.PI / 2]);
     if (bentuk === 'gunung') r.ruas([s * 0.044, 0.4, 0.38], [s * 0.044, 0.3, 0.422], 0.021, KARET, 8); // karet suspensi
     if (santai) {
       r.ruas([s * 0.05, POROS_D.y, POROS_D.z], [s * 0.03, 0.155, 0.235], 0.0035, KROM, 5);
-      pipa(r, [[0, 0.655, 0.288], [s * 0.05, 0.662, 0.286], [s * 0.105, 0.735, 0.262], [s * 0.16, 0.765, 0.21], [s * 0.19, 0.765, 0.13], [s * 0.197, 0.765, 0.07]], 0.0095, KROM, 24);
-      r.ruas([s * 0.189, 0.765, 0.145], [s * 0.198, 0.765, 0.066], 0.017, pegangan, 10); r.bola(0.02, s * 0.199, 0.765, 0.06, pegangan, [1, 1, 0.6]); pipa(r, [[s * 0.172, 0.758, 0.19], [s * 0.2, 0.742, 0.17], [s * 0.216, 0.735, 0.09]], 0.0045, KROM, 8);
+      pipa(r, [[0, 0.655, 0.288], [s * 0.05, 0.662, 0.286], [s * 0.105, 0.735, 0.262], [s * 0.16, 0.765, 0.21], [s * 0.1885, 0.765, 0.14], [s * 0.192, 0.765, 0.115]], 0.0095, KROM, 24);
+      r.tambah(new THREE.LatheGeometry([[0, -0.052], [0.014, -0.051], [0.0195, -0.046], [0.0195, -0.04], [0.0158, -0.037], ...[0, 1, 2, 3, 4].flatMap((i) => [[0.0155, -0.03 + i * 0.015], [0.0175, -0.0235 + i * 0.015]]), [0.0155, 0.044], [0.0098, 0.047]].map(([x, y]) => new THREE.Vector2(x, y)), 12), pegangan, [s * 0.1938, 0.765, 0.1045], [Math.PI / 2, 0, -s * 0.114]); pipa(r, [[s * 0.172, 0.758, 0.19], [s * 0.2, 0.742, 0.17], [s * 0.216, 0.735, 0.09]], 0.0045, KROM, 8);
     } else {
       pipa(r, bentuk === 'bmx' ? [[0, 0.655, 0.288], [s * 0.035, 0.66, 0.285], [s * 0.085, 0.745, 0.2], [s * 0.13, 0.767, 0.135], [s * 0.235, 0.765, 0.085]] : [[0, 0.655, 0.288], [s * 0.04, 0.685, 0.255], [s * 0.1, 0.75, 0.165], [s * 0.15, 0.765, 0.125], [s * 0.235, 0.765, 0.09]], bentuk === 'bmx' ? 0.0105 : 0.012, besi, 24);
       r.ruas([s * 0.165, 0.766, 0.119], [s * 0.232, 0.765, 0.088], 0.0175, pegangan, 10); pipa(r, [[s * 0.145, 0.758, 0.145], [s * 0.185, 0.75, 0.155], [s * 0.235, 0.742, 0.135]], 0.0045, KROM, 8);
@@ -138,15 +164,15 @@ function setang({ bentuk, cat, aksen, pegangan, keranjang }: Gaya, ukur: Bentang
   const g = rentang(r.jadi(), ukur); return santai ? mergeGeometries([g, asli.jadi()]) : g;
 }
 function engkol() {
-  const r = new Rakit(), t = Math.PI / 2;
-  r.tambah(new THREE.TorusGeometry(GIR - 0.008, 0.006, 6, 30), KROM, [XR, 0, 0], [0, t, 0]); for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; r.kotak(0.005, 0.012, 0.007, XR, Math.cos(a) * (GIR - 0.002), Math.sin(a) * (GIR - 0.002), KROM, [a, 0, 0]); }
+  const r = new Besi(), t = Math.PI / 2;
+  r.tambah(new THREE.TorusGeometry(GIR - 0.008, 0.006, 6, 36), KROM, [XR, 0, 0], [0, t, 0]); for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; r.kotak(0.005, 0.012, 0.007, XR, Math.cos(a) * (GIR - 0.002), Math.sin(a) * (GIR - 0.002), KROM, [a, 0, 0]); }
   for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; r.ruas([XR, 0, 0], [XR, Math.cos(a) * 0.066, Math.sin(a) * 0.066], 0.0055, KROM, 6); }
   r.tambah(new THREE.CylinderGeometry(0.016, 0.016, 0.155, 10), BESI, [0, 0, 0], [0, 0, t]);
   for (const s of [1, -1]) { r.ruas([s * 0.075, 0, 0], [s * 0.075, s * LENGAN, 0], 0.0095, KROM, 8); r.ruas([s * 0.075, s * LENGAN, 0], [s * 0.135, s * LENGAN, 0], 0.006, BESI, 6); }
   return r.jadi();
 }
-function pedal() { const r = new Rakit(); r.kotak(0.075, 0.018, 0.062, 0, 0, 0, KARET); for (const z of [1, -1]) r.kotak(0.045, 0.01, 0.004, 0, 0, z * 0.032, 0xf2a63a); return r.jadi(); }
-function standar() { const r = new Rakit(); r.ruas([0, 0, 0], [0.03, -0.205, 0], 0.0075, KROM, 7); r.bola(0.013, 0.032, -0.21, 0, KARET, [1.3, 0.6, 1.3]); return r.jadi(); }
+function pedal() { const r = new Besi(); r.papan([[-0.031, -0.006], [-0.028, -0.009], [0.028, -0.009], [0.031, -0.006], [0.031, 0.006], [0.028, 0.009], [-0.028, 0.009], [-0.031, 0.006]], 0.075, KARET, { tumpul: 0.003 }); for (const z of [1, -1]) r.kotak(0.045, 0.01, 0.004, 0, 0, z * 0.032, 0xf2a63a); return r.jadi(); }
+function standar() { const r = new Besi(); r.ruas([0, 0, 0], [0.03, -0.205, 0], 0.0075, KROM, 7); r.bola(0.013, 0.032, -0.21, 0, KARET, [1.3, 0.6, 1.3]); return r.jadi(); }
 
 /** Letak dan arah titik ke-`s` (m) di sepanjang rantai: sisi atas ke depan, turun di gir depan, sisi bawah ke belakang. */
 function buatRantai(POROS_B: { y: number; z: number }, ENGKOL: { y: number; z: number }) {
@@ -173,7 +199,7 @@ interface Bagian { rangka: THREE.BufferGeometry; setang: THREE.BufferGeometry; r
 const bagian = new Map<string, { diam?: THREE.BufferGeometry; rinci?: Bagian }>(), bentang = new Map<string, Bentang>(), rantaiMata = new Map<UkuranRoda, THREE.BufferGeometry>(), HAMPA = new THREE.BufferGeometry();
 const rakit = (gaya: Gaya, u: Bentang): Bagian => ({ rangka: rangka(gaya, u), setang: setang(gaya, u).applyMatrix4(u.balik), roda: roda(gaya, u.roda) });
 let umum: { mat: THREE.Material; engkol: THREE.BufferGeometry; pedal: THREE.BufferGeometry; standar: THREE.BufferGeometry } | null = null;
-function mata(u: Bentang) { const r = new Rakit(); for (const s of [1, -1]) r.kotak(0.003, 0.012, (u.rantai.panjang / u.mata) * 0.92, s * 0.0055, 0, 0, 0xffffff); r.kotak(0.009, 0.007, 0.007, 0, 0, 0, 0xb0b0b0); return r.jadi(); }
+function mata(u: Bentang, kasar = false) { const r = new Besi(); if (kasar) { r.kotak(0.014, 0.012, (u.rantai.panjang / u.mata) * 0.96, 0, 0, 0, 0xffffff); return r.jadi(); } for (const s of [1, -1]) r.kotak(0.003, 0.012, (u.rantai.panjang / u.mata) * 0.92, s * 0.0055, 0, 0, 0xffffff); r.kotak(0.009, 0.007, 0.007, 0, 0, 0, 0xb0b0b0); return r.jadi(); }
 
 /** Panjang satu dorongan kaki saat mundur (m), dan bagian putarannya yang menapak. */
 const AYUN = 0.26, NAPAK = 0.6;
@@ -219,12 +245,13 @@ export class Sepeda implements Tunggangan {
   private get jangkau() { return Math.max(0, this.ukur.sumbu[1] - SETANG_Z); }
   private pasang(b: Bagian | null) { this.rangka.geometry = b?.rangka ?? HAMPA; this.kemudi.geometry = b?.setang ?? HAMPA; this.belakang.geometry = this.depan.geometry = b?.roda ?? HAMPA; }
   /** Semua bagian dalam keadaan parkir, dilebur menjadi satu geometri. */
+  private mataDiam?: THREE.BufferGeometry;
   private lebur() {
     this.root.updateMatrixWorld(true); const semua: THREE.BufferGeometry[] = [], m = new THREE.Matrix4(), c = new THREE.Color();
     this.isi.traverse((o) => {
       const q = o as THREE.InstancedMesh; if (!q.isMesh) return;
       for (let i = 0; i < (q.isInstancedMesh ? q.count : 1); i++) {
-        const g = q.geometry.clone(); if (q.isInstancedMesh) { q.getMatrixAt(i, m); q.getColorAt(i, c); g.applyMatrix4(m); const w = g.attributes.color; for (let k = 0; k < w.count; k++) w.setXYZ(k, w.getX(k) * c.r, w.getY(k) * c.g, w.getZ(k) * c.b); }
+        const g = q.isInstancedMesh ? (this.mataDiam ??= mata(this.ukur, true)).clone() : q.geometry.clone(); if (q.isInstancedMesh) { q.getMatrixAt(i, m); q.getColorAt(i, c); g.applyMatrix4(m); const w = g.attributes.color; for (let k = 0; k < w.count; k++) w.setXYZ(k, w.getX(k) * c.r, w.getY(k) * c.g, w.getZ(k) * c.b); }
         semua.push(g.applyMatrix4(q.matrixWorld));
       }
     });
