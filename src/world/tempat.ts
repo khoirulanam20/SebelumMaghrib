@@ -1,44 +1,37 @@
 import * as THREE from 'three';
+import { KANVAS, cahaya, soft } from '../core/materials';
 import { Builder, rng, toon } from './builder';
 import * as L from './layout';
 import { rumpun } from './tumbuhan';
 
 // Dua tempat main anak-anak: benteng kayu di belakang rumah Mbah, dan markas geng di kebun bambu dekat pintu air.
-const PAPAN = [0xa9805a, 0x8f6a47, 0xb98f63, 0x7d5b3d, 0x9a744f];
+// Bentuknya dari tools/blender/markas.py. Yang di sini hanya letak, tabrakan, tulisan di papannya, dan api tungkunya.
 
-/** Papan bekas berjajar tegak, tingginya tidak rata. */
-function dinding(b: Builder, r: () => number, dari: number, sampai: number, z: number, tinggi: number, bolong?: [number, number]) {
-  for (let x = dari; x < sampai - 0.05; ) {
-    const w = 0.2 + r() * 0.1, m = x + w / 2; x += w + 0.012;
-    if (bolong && m > bolong[0] && m < bolong[1]) continue;
-    b.box(w, tinggi + r() * 0.16 - 0.05, 0.035, m, 0.02, z + (r() - 0.5) * 0.02, PAPAN[Math.floor(r() * 5)], [0, 0, (r() - 0.5) * 0.035]);
-  }
-}
-/** Huruf "R" dari goresan pisau, menghadap +z. */
-function ukiranR(b: Builder, x: number, y: number, z: number, h: number) {
-  const g = (w: number, t: number, dx: number, dy: number, rot = 0) => b.box(w, t, 0.012, x + dx * h, y + dy * h, z, 0xf0d9ae, [0, 0, rot]);
-  g(0.045, h, -0.24, 0); g(0.44 * h, 0.045, 0, 0.94); g(0.44 * h, 0.045, 0, 0.46); g(0.045, h * 0.42, 0.24, 0.52); g(0.045, h * 0.56, 0.06, -0.04, 0.62);
+/** Satu tulisan cat di papan: teks, lebar, tinggi, letak tengahnya, putar dan miring papannya, dan warnanya. */
+interface Coret { kata: string; w: number; h: number; x: number; y: number; z: number; rot?: number; miring?: number; cat: string }
+/** Huruf kuas tulisan tangan di atas papan kayunya. Semua tulisan satu tempat memakai satu gambar dan satu mesh. Ikut gelap saat malam. */
+function coretan(b: Builder, scene: THREE.Scene, daftar: Coret[]) {
+  const c = document.createElement('canvas'), T = 128; c.width = 1024; c.height = T * daftar.length; const g = c.getContext('2d', KANVAS)!, r = rng(daftar.length * 7), P: number[] = [], N: number[] = [], U: number[] = [], v = new THREE.Vector3();
+  g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineJoin = 'round';
+  daftar.forEach((d, i) => {
+    const lebar = Math.min(1020, (d.w / d.h) * T); let k = 104; do g.font = `800 ${k}px "Baloo 2", sans-serif`; while (g.measureText(d.kata).width > lebar - 24 && --k > 20);
+    let x = lebar / 2 - g.measureText(d.kata).width / 2; g.fillStyle = g.strokeStyle = d.cat; g.lineWidth = 3;
+    for (const h of d.kata) { const w = g.measureText(h).width; g.save(); g.translate(x + w / 2, T * (i + 0.53) + (r() - 0.5) * 9); g.rotate((r() - 0.5) * 0.13); g.fillText(h, 0, 0); g.strokeText(h, 0, 0); if (h !== ' ' && r() < 0.28) g.fillRect((r() - 0.5) * w * 0.4, k * 0.2, 3.5, k * (0.18 + r() * 0.16)); /* cat yang meleleh */ g.restore(); x += w; }
+    b.at(d.x, 0, d.z, d.rot ?? 0, () => {
+      const q = b.letak(0, 0), m = new THREE.Matrix4().makeRotationY(q.rot).multiply(new THREE.Matrix4().makeRotationZ(d.miring ?? 0)).setPosition(q.x, d.y, q.z), n = new THREE.Vector3(Math.sin(q.rot), 0, Math.cos(q.rot));
+      for (const [a, e] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { v.set((a * d.w) / 2, (e * d.h) / 2, 0).applyMatrix4(m); P.push(v.x, v.y, v.z); N.push(n.x, n.y, n.z); U.push(((a + 1) / 2) * (lebar / c.width), 1 - (i + (1 - e) / 2) / daftar.length); }
+    });
+  });
+  const t = new THREE.CanvasTexture(c), geo = new THREE.BufferGeometry(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  const mesh = new THREE.Mesh(geo, soft({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); mesh.receiveShadow = true; mesh.name = 'coretan'; scene.add(mesh);
 }
 
-export function benteng(b: Builder) {
-  const t = L.TEMPAT.benteng, r = rng(77);
+export function benteng(b: Builder, scene: THREE.Scene) {
+  const t = L.TEMPAT.benteng;
   b.at(t.x, 0, t.z, t.rot, () => {
-    for (const x of [-1.45, 1.45]) for (const z of [-1.1, 1.1]) b.cyl(0.06, 0.05, z > 0 ? 2.15 : 1.85, x, 0, z, 0x6f523a, 7);
-    b.box(2.9, 0.08, 2.2, 0, 0.02, 0, 0x8a6844);
-    dinding(b, r, -1.45, 1.45, -1.12, 1.35);
-    dinding(b, r, -1.45, 1.45, 1.12, 1.05, [-0.42, 0.52]); // pintu di depan
-    for (const s of [-1, 1]) b.at(s * 1.47, 0, 0, Math.PI / 2, () => dinding(b, r, -1.1, 1.1, 0, 1.1));
-    // palang, atap seng karatan ditindih ban dan batu
-    for (const z of [-1.16, 1.16]) b.box(3, 0.07, 0.05, 0, 0.78, z * 0.97, 0x6f523a);
-    for (let i = 0; i < 6; i++) b.box(0.56, 0.03, 2.75, -1.42 + i * 0.57, 2 + (i % 2) * 0.02, 0, [0x9aa0a0, 0xa7694a, 0x8d9596, 0xb07a55, 0x9aa0a0, 0x8f5d44][i], [0.12, 0, 0]);
-    b.cyl(0.3, 0.3, 0.16, -0.7, 2.13, -0.3, 0x2f2f33, 12); b.blob(0.13, 0.8, 2.22, 0.2, 0x8d8a84, 0.7);
-    // bendera sarung di tiang bambu, dan papan nama
-    b.cyl(0.03, 0.025, 3.4, 1.6, 0, 1.2, 0xc9a84e, 6); b.box(0.02, 0.5, 0.82, 1.6, 2.8, 0.78, 0xb5402f); b.box(0.024, 0.12, 0.82, 1.6, 2.99, 0.78, 0xf1e3c2);
-    b.at(0.98, 0, 1.15, 0, () => b.sign('ANAK KECIL BOLEH', 0.84, 0.2, 0, 1.02, 0.03, '#b98f63', '#4a2f1c'));
-    // tiang ukiran: "R" untuk Rangga. Rizky mengira itu kebetulan
-    b.box(0.46, 1.35, 0.05, -0.98, 0.02, 1.19, 0x6f4f34); ukiranR(b, -0.98, 0.72, 1.222, 0.34);
-    // isinya: peti, tikar, kaleng, gulungan komik
-    b.box(0.55, 0.36, 0.4, -0.95, 0.1, -0.75, 0xb98f63); b.box(1.2, 0.02, 0.9, 0.5, 0.1, -0.35, 0xd8b45c); b.cyl(0.09, 0.09, 0.2, -0.95, 0.46, -0.75, 0xc8402f, 10); b.box(0.2, 0.05, 0.28, 0.4, 0.12, -0.4, 0x3a74b8, [0, 0.4, 0]);
+    b.prop('benteng', 0, 0, 0);
+    coretan(b, scene, [{ kata: 'ANAK KECIL BOLEH', w: 0.84, h: 0.2, x: 0.985, y: 1.124, z: 1.1665, miring: 0.013, cat: '#3f2716' }]);
     b.collide(2.9, 0.12, 0, -1.12, 1.5); for (const s of [-1, 1]) b.collide(0.12, 2.2, s * 1.47, 0, 1.3); b.collide(1.02, 0.12, -0.95, 1.12, 1.3); b.collide(0.94, 0.12, 0.99, 1.12, 1.3); b.collide(3.4, 2.8, 0, 0, 2.3, 1.9);
   });
   // lingkaran kelereng di tanah depan benteng
@@ -48,48 +41,35 @@ export function benteng(b: Builder) {
   });
 }
 
-/** Gubuk tua di kebun bambu: tiang kayu miring, dinding tambal sulam, atap satu sisi yang bolong dan ditutup terpal. Lantainya setinggi 0,62 m. */
-function gubuk(b: Builder, r: () => number) {
-  const KAYU = 0x5f4632, TUA = 0x4d3a2b, SENG = [0x8f5d44, 0xa7694a, 0x7f8684, 0x9c5a3c, 0x8a8f8b, 0x74452f], miring = -0.21;
-  // tiang kayu bekas, tidak ada yang benar-benar tegak
-  for (const [x, z, h, a] of [[-1.55, 1.2, 2.5, 0.03], [1.55, 1.2, 2.42, -0.05], [-1.55, -1.2, 2.02, -0.03], [1.55, -1.2, 1.98, 0.04]]) { b.box(0.13, h, 0.13, x, 0, z, KAYU, [0, 0, a]); b.box(0.34, 0.14, 0.34, x, 0, z, 0x8b8880, [0, x + z, 0]); }
-  for (const z of [-1.2, 1.2]) b.box(3.3, 0.1, 0.12, 0, 0.44, z, TUA); for (const x of [-1.55, 1.55]) b.box(0.1, 0.1, 2.5, x, 0.44, 0, TUA);
-  // lantai papan, satu lepas dan satu diganti
-  for (let i = 0; i < 11; i++) b.box(3.2, 0.05, 0.205, i === 9 ? 0.16 : 0, 0.56 + (i % 3) * 0.004, -1.12 + i * 0.224, i === 4 ? 0xb98f63 : PAPAN[Math.floor(r() * 5)], [0, (r() - 0.5) * 0.012, 0]);
-  // dinding belakang dan kiri dari papan bekas, ditambal seng dan tripleks
-  b.at(0, 0.58, 0, 0, () => { dinding(b, r, -1.5, 1.5, -1.2, 1.32, [0.55, 0.8]); b.at(-1.55, 0, 0, Math.PI / 2, () => dinding(b, r, -0.35, 1.12, 0, 0.98)); });
-  b.box(0.8, 0.62, 0.02, -0.7, 0.98, -1.15, 0xa7694a, [0, 0, 0.07]); b.box(0.62, 0.5, 0.02, 0.72, 0.72, -1.15, 0xc2a273, [0, 0, -0.1]);
-  // palang kanan patah: tinggal separuh
-  b.box(0.06, 0.07, 1.35, 1.55, 1.12, -0.5, KAYU, [0.05, 0, 0]); b.box(0.06, 0.07, 0.8, 1.6, 0.74, 0.62, KAYU, [0.62, 0, 0]);
-  // rangka atap terlihat di bagian yang sengnya hilang
-  for (const x of [-1.6, -0.55, 0.55, 1.6]) b.box(0.07, 0.08, 3.3, x, 2.2, 0, TUA, [miring, 0, 0]); for (const [y, z] of [[1.98, -1.2], [2.5, 1.2]]) b.box(3.5, 0.08, 0.08, 0, y - 0.04, z, TUA);
-  for (let i = 0; i < 7; i++) { if (i === 4) continue; const pendek = i === 2 || i === 5; b.box(0.6, 0.03, pendek ? 2.5 : 3.5, -1.68 + i * 0.56, 2.3 + (i % 2) * 0.025 + (pendek ? 0.1 : 0), pendek ? 0.48 : 0, SENG[i % 6], [miring + (r() - 0.5) * 0.03, 0, (r() - 0.5) * 0.05]); }
-  // terpal biru menutup lubangnya, ujungnya menjuntai; ditindih batu dan ban
-  b.box(1.35, 0.02, 2.1, 0.62, 2.29, -0.72, 0x2f6fb0, [miring, 0.05, 0]); b.box(1.2, 0.42, 0.02, 0.6, 1.62, -1.76, 0x2a639e, [0.12, 0.05, 0.03]);
-  b.blob(0.12, 0.2, 2.36, -0.4, 0x8d8a84, 0.7); b.blob(0.1, 1.1, 2.25, -1.1, 0x7d7a74, 0.7); b.cyl(0.29, 0.29, 0.15, -0.95, 2.44, 0.35, 0x2f2f33, 12);
-  // peti dipakai sebagai pijakan, bukan tangga
-  b.box(0.7, 0.3, 0.42, 0.1, 0, 1.55, 0x9a744f, [0, 0.12, 0]); b.box(0.72, 0.03, 0.05, 0.1, 0.13, 1.765, 0x7d5b3d, [0, 0.12, 0]);
-}
-
-export function markas(b: Builder) {
+/** Gubuk tua di kebun bambu: tiang kayu miring, dinding tambal sulam, atap satu sisi yang bolong dan ditutup terpal. Lantainya setinggi 0,61 m; radionya di (-1,05, 0,45). */
+export function markas(b: Builder, scene: THREE.Scene) {
   const t = L.TEMPAT.markas, r = rng(31);
   b.at(t.x, 0, t.z, t.rot, () => {
-    gubuk(b, rng(58));
+    b.prop('markas', 0, 0, 0);
     b.collide(3.2, 2.5, 0, 0, 1.2); b.collide(4, 3.5, 0, 0, 3.4, 2.4);
-    // papan lama miring, ditimpa tulisan geng
-    b.at(0, 2.42, 1.25, 0, () => { b.box(1.7, 0.42, 0.03, 0, -0.2, -0.02, 0x7d5b3d, [0, 0, -0.09]); b.sign('MARKAS', 1.2, 0.34, 0.02, 0, 0.012, '#7d5b3d', '#f4ecd2'); });
-    b.at(2.25, 0, 1.7, -0.25, () => { b.box(0.07, 1.15, 0.07, 0, 0, 0, 0x6f523a); b.box(0.98, 0.52, 0.03, 0, 0.78, 0.04, 0xb98f63, [0, 0, 0.05]); b.sign('SELAIN ANGGOTA', 0.86, 0.2, 0, 1.16, 0.062, '#b98f63', '#a3221a'); b.sign('DILARANG MASUK', 0.86, 0.2, 0, 0.94, 0.062, '#b98f63', '#a3221a'); b.collide(0.9, 0.1, 0, 0, 1.3); });
-    // di lantainya: radio, komik, dan kotak petasan Dafa
-    const y = 0.62;
-    b.at(-1.05, y, 0.45, 0.35, () => { b.box(0.5, 0.28, 0.16, 0, 0, 0, 0x33363c); for (const s of [-1, 1]) b.cyl(0.09, 0.09, 0.02, s * 0.15, 0.1, 0.085, 0x8d9296, 12, [Math.PI / 2, 0, 0]); b.box(0.16, 0.06, 0.012, 0, 0.2, 0.085, 0xf4c95a); b.box(0.36, 0.03, 0.03, 0, 0.32, 0, 0x22242a); b.cyl(0.006, 0.006, 0.5, 0.22, 0.28, -0.03, 0xc3c8cc, 5, [0, 0, -0.45]); });
-    for (let i = 0; i < 9; i++) b.box(0.2, 0.022, 0.28, 0.1 + (i % 3) * 0.02 - (i > 5 ? 0.35 : 0), y + (i % 6) * 0.024, 0.62 + (i > 5 ? 0.1 : 0), [0xc8402f, 0x3a74b8, 0xf0bd45, 0x4fa362, 0xe98a3c, 0x7a4fa3][i % 6], [0, (r() - 0.5) * 0.7, 0]);
-    b.at(1.02, y, 0.4, -0.3, () => { b.box(0.46, 0.26, 0.34, 0, 0, 0, 0xa9805a); b.box(0.36, 0.14, 0.012, 0, 0.06, 0.176, 0xc8402f); for (let i = 0; i < 7; i++) b.cyl(0.02, 0.02, 0.2, -0.15 + i * 0.05, 0.2, (i % 2) * 0.08 - 0.04, 0xd83a2c, 6, [(r() - 0.5) * 0.3, 0, (r() - 0.5) * 0.4]); });
-    // bangku ban, ember berkarat, seng sandar
-    for (const [x, z] of [[-2.5, 1.9], [-1.9, 2.5]]) { b.cyl(0.36, 0.36, 0.2, x, 0, z, 0x2a2b2f, 14); b.cyl(0.36, 0.36, 0.2, x, 0.2, z, 0x33353a, 14); b.collide(0.62, 0.62, x, z, 0.45); }
-    b.box(1.3, 1.5, 0.03, -2.35, 0, -0.9, 0xa7694a, [0, 1.35, 0.16]); b.cyl(0.17, 0.2, 0.34, 2.4, 0, -0.6, 0x8f5d44, 10);
+    const depan = { rot: -0.25, cat: '#9c2018', w: 0.86, h: 0.18 }, s = Math.sin(-0.25) * 0.066, c = Math.cos(-0.25) * 0.066;
+    coretan(b, scene, [{ kata: 'MARKAS', w: 1.25, h: 0.34, x: 0, y: 2.42, z: 1.672, miring: -0.0455, cat: '#f4ecd2' }, { ...depan, kata: 'SELAIN ANGGOTA', x: 2.25 + s, y: 1.19, z: 1.7 + c, miring: 0.03 }, { ...depan, kata: 'DILARANG MASUK', x: 2.25 + s, y: 0.95, z: 1.7 + c, miring: -0.025 }]);
+    b.at(2.25, 0, 1.7, -0.25, () => b.collide(0.9, 0.1, 0, 0, 1.3));
+    for (const [x, z] of [[-2.5, 1.9], [-1.9, 2.5]]) b.collide(0.62, 0.62, x, z, 0.45);
+    b.collide(0.7, 0.34, 0.1, 1.44, 0.3); b.collide(0.3, 0.3, 2.4, -0.6, 0.34); b.collide(0.36, 1.3, -1.84, -0.62, 1.45); // peti pijakan, ember, dan seng yang bersandar
   });
   // rumput liar: tempat ini tidak pernah disapu
   for (let i = 0; i < 34; i++) { const a = r() * 6.28, d = 2.7 + r() * 2.4, p = L.diTapak(t, Math.cos(a) * d, Math.sin(a) * d * 0.95 - 0.5); if (L.tepiJalan(p.x, p.z) > 0.6 && L.keTapak(t, p.x, p.z).v < 2) rumpun(b, p.x, p.z, i, 0.9 + r() * 0.5); }
+}
+
+/** Tungku bata masak-masakan di samping benteng, dengan terpal dan tikarnya. */
+export function tungku(b: Builder, scene: THREE.Scene) {
+  const t = L.PLACES.tungku, rot = 0.35; b.prop('alas_main', t.x + 2.25, 0, t.z + 0.6); b.prop('tungku', t.x, 0, t.z, rot); b.at(t.x, 0, t.z, 0, () => b.collide(0.7, 0.7, 0, 0, 0.6));
+  // lidah api: kuning di pangkal, jingga di ujung yang menjilat pantat panci. Goyangnya lewat matriks, satu mesh
+  const daftar: [number, number, number, number][] = [[0, 0.02, 0.2, 0.05], [-0.07, 0.05, 0.16, 0.038], [0.075, 0.03, 0.17, 0.04], [-0.03, -0.06, 0.19, 0.042], [0.04, 0.1, 0.13, 0.032], [-0.05, 0.13, 0.09, 0.026]], P: number[] = [], C: number[] = [], bawah = new THREE.Color(0xffd873), atas = new THREE.Color(0xff5a14), w = new THREE.Color();
+  for (const [x, z, h, j] of daftar) {
+    const titik = (i: number, k: number) => { const u = i / 6, a = (k / 7) * 6.2832 + u * 1.6, q = j * Math.sin(Math.PI * Math.min(1, 0.22 + u * 0.78)) ** 0.8 * (1 - u * 0.35), l = Math.sin(u * 4 + x * 60) * 0.016 * u; return [x + Math.cos(a) * q + l, 0.03 + h * u, z + Math.sin(a) * q + l * 0.6, u]; };
+    for (let i = 0; i < 6; i++) for (let k = 0; k < 7; k++) for (const [e, f] of [[0, 0], [1, 1], [0, 1], [0, 0], [1, 0], [1, 1]]) { const q = titik(i + e, k + f); P.push(q[0], q[1], q[2]); w.lerpColors(bawah, atas, q[3] ** 0.8).toArray(C, C.length); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.computeBoundingSphere();
+  const api = new THREE.Mesh(geo, cahaya.api), dasar = new THREE.Matrix4().makeRotationY(rot).setPosition(t.x, 0, t.z), goyang = new THREE.Matrix4(); api.name = 'api tungku'; api.matrixAutoUpdate = api.matrixWorldAutoUpdate = false; api.matrixWorld.copy(dasar);
+  api.onBeforeRender = () => { const s = performance.now() / 1000, x = Math.sin(s * 7.3) * 0.09 + Math.sin(s * 12.1) * 0.05, z = Math.cos(s * 6.1) * 0.08, y = 1 + Math.sin(s * 9.7) * 0.1 + Math.sin(s * 15.3) * 0.05; goyang.set(1, x, 0, -x * 0.03, 0, y, 0, 0.03 * (1 - y), 0, z, 1, -z * 0.03, 0, 0, 0, 1); api.matrixWorld.multiplyMatrices(dasar, goyang); };
+  scene.add(api);
 }
 
 /** Dermaga bambu di kali dekat jalan kali: jalan masuk, lantai yang lebar, rak joran, kaleng umpan, dan ember. */

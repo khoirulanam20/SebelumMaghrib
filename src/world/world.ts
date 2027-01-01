@@ -21,7 +21,7 @@ import { pasar, tanahPasar } from './pasar';
 import { iklanKampung, iklanPasar } from './iklan';
 import { CAGAK, ORANG_SAWAH } from './orangSawah';
 import { Gedung, batang, gapura, pusat } from './pusat';
-import { benteng, markas, dermaga } from './tempat';
+import { benteng, markas, dermaga, tungku } from './tempat';
 import { gudang } from './gudang';
 import { pangkalan } from './pangkalan';
 import * as V from './tumbuhan';
@@ -253,7 +253,7 @@ export function buildWorld(scene: THREE.Scene) {
   // kampung
   kampung(b);
   pusat(b);
-  benteng(b); markas(b); dermaga(b, scene); gudang(b); pangkalan(b);
+  benteng(b, scene); markas(b, scene); dermaga(b, scene); gudang(b); pangkalan(b);
   P.halte(b, L.HALTE.x, L.HALTE.z, L.HALTE.rot, 'KAMPUNG SUKAMAJU'); P.halte(b, L.PLACES.halteKota.x, -7, 0, 'PASAR SUKAMAJU');
   // gapura
   const gp = L.padaJalan(L.MELATI, 6.5);
@@ -277,11 +277,7 @@ export function buildWorld(scene: THREE.Scene) {
   // lapangan
   const F = L.FIELD, lap = lapangan(b, scene);
 
-  // tungku masak-masakan
-  const t = L.PLACES.tungku;
-  b.box(3, 0.04, 2.2, t.x + 1.8, 0.01, t.z + 0.6, 0x4f7fc0); b.box(2.6, 0.045, 1.8, t.x + 1.8, 0.012, t.z + 0.6, 0xf4c542);
-  for (let i = 0; i < 3; i++) b.box(0.36, 0.28, 0.2, t.x + Math.cos(i * 2.1) * 0.34, 0, t.z + Math.sin(i * 2.1) * 0.34, 0xb8553a, [0, -i * 2.1, 0]);
-  b.cyl(0.2, 0.32, 0.26, t.x, 0.28, t.z, 0x3b3d42, 12); b.light(0.25, 0.14, 0.25, t.x, 0.04, t.z, 0xff8a2c, 'api'); b.at(t.x, 0, t.z, 0, () => b.collide(0.7, 0.7, 0, 0, 0.6));
+  tungku(b, scene); // masak-masakan di samping benteng
 
   // krat di teras rumah tokoh utama
   b.model('krat', -19.2, 0.3, -40.9, 0.2); b.at(-19.2, 0, -40.9, 0.2, () => b.collide(0.48, 0.38, 0, 0, 0.7));

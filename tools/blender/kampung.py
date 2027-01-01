@@ -1,4 +1,4 @@
-"""Semua benda kampung, dibagi ke tiga file GLB yang dibuat bersamaan: kampung (gang, perabot, dan semua tekstur), kampung_rumah, kampung_tempat.
+"""Semua benda kampung, dibagi ke beberapa file GLB yang dibuat bersamaan: kampung (gang, perabot, dan semua tekstur), kampung_rumah, kampung_tempat, kampung_dalam, dan kampung_markas (benteng, markas, dan tungku).
 
 Tiap objek bernama dipasang sendiri-sendiri di game. Bahan dengan nama yang sama dipakai bersama."""
 import json
@@ -232,6 +232,11 @@ elif BAGIAN == 'kampung_tempat':
         buat(nama, fn, ringan=True)
         if nama != 'pos_ronda':
             buat(nama + '_jauh', fn, jauh=True)
+elif BAGIAN == 'kampung_markas':
+    from markas import alas_main, benteng, markas, tungku
+    for nama, fn, ao in (('benteng', benteng, .35), ('markas', markas, .35), ('tungku', tungku, .2), ('alas_main', alas_main, 0)):
+        buat(nama, fn, ao=ao)
+        buat(nama + '_jauh', fn, ao=ao, jauh=True)
 elif BAGIAN == 'kampung_dalam':
     from dalam import dalam_musala, dalam_rumah
     dalam_rumah()

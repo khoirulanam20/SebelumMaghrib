@@ -4,7 +4,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 /** Semua model buatan `tools/blender`. Tambah nama di sini supaya ikut dimuat di layar awal. */
-const MODELS = ['budi', 'krat', 'kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam', 'warga', 'hewan', 'benda'] as const;
+const MODELS = ['budi', 'krat', 'kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam', 'kampung_markas', 'warga', 'hewan', 'benda'] as const;
 export type ModelName = (typeof MODELS)[number];
 const store = new Map<ModelName, THREE.Group>();
 
@@ -16,7 +16,7 @@ export async function loadAssets(onProgress: (t: number) => void) {
     store.set(n, g.scene); onProgress(++done / MODELS.length);
   }));
   draco.dispose();
-  shareMaterials(['kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam']);
+  shareMaterials(['kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam', 'kampung_markas']);
 }
 /** File pertama membawa tekstur; bahan bernama sama di file lain diganti dengan miliknya. */
 function shareMaterials(names: ModelName[]) {
@@ -36,7 +36,7 @@ export function model(name: ModelName, part?: string) {
   return clone(src) as THREE.Group;
 }
 /** File yang berisi benda kampung bernama `part`. */
-export const partOf = (part: string): ModelName | undefined => (['kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam'] as const).find((n) => store.get(n)?.getObjectByName(part));
+export const partOf = (part: string): ModelName | undefined => (['kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam', 'kampung_markas'] as const).find((n) => store.get(n)?.getObjectByName(part));
 /** Bahan bertekstur dari kampung.glb menurut namanya: paving, semen, dan lain-lain. */
 export function material(nama: string) {
   let found: THREE.MeshStandardMaterial | undefined;
