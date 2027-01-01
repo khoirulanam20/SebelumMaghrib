@@ -7,6 +7,7 @@ import type { GAYA } from '../actors/sepeda';
 import { barang } from './barang';
 import { Builder, rng, toon } from './builder';
 import * as L from './layout';
+import { tiangKamera } from './collision';
 import { Gedung, batang } from './pusat';
 import { catRumah } from './ragam';
 import { banana, bush, palm, tree } from './tumbuhan';
@@ -133,7 +134,7 @@ function los(b: Builder, x: number, z: number, w: number, d: number, isi: { depa
     for (let i = 0; i < lembar; i++) { const px = -w / 2 + (i + 0.5) * lw, o = (r() - 0.5) * 0.05, k = 0.86 + r() * 0.2, c: V3 = [cat[0] * k, cat[1] * k, cat[2] * k]; for (const s of [-1, 1]) seng(b, lw + 0.25, px, s * (d / 2 + 0.75), H - 0.18 + o, 0, H + tinggi + o, c, r() * 9); }
     b.roof(w, d + 1.3, tinggi + 0.1, w, 0, H - 0.24, 0, 0x54432f); // bayangan dan sisi dalam atap
     for (let i = 0; i < lembar * 2; i++) b.box(w / lembar / 2 + 0.02, 0.05, 0.4, -w / 2 + (i + 0.5) * (lw / 2), H + tinggi - 0.01, 0, 0x7d8a92);
-    for (let i = 0; i <= n; i++) for (const s of [-1, 1]) { const px = -w / 2 + 0.12 + (i / n) * (w - 0.24); b.box(0.13, H, 0.13, px, 0, s * (d / 2 - 0.15), 0x6f4d30); b.box(0.24, 0.22, 0.24, px, 0, s * (d / 2 - 0.15), 0x9b978c); }
+    for (let i = 0; i <= n; i++) for (const s of [-1, 1]) { const px = -w / 2 + 0.12 + (i / n) * (w - 0.24); b.box(0.13, H, 0.13, px, 0, s * (d / 2 - 0.15), 0x6f4d30); b.box(0.24, 0.22, 0.24, px, 0, s * (d / 2 - 0.15), 0x9b978c); tiangKamera.push({ ...b.letak(px, s * (d / 2 - 0.15)), r: 0.065, h: H }); }
     for (const s of [-1, 1]) b.box(w, 0.13, 0.11, 0, H - 0.18, s * (d / 2 - 0.15), 0x6b4a2e);
     for (let i = 0; i <= n; i += 2) b.box(0.1, 0.12, d - 0.2, -w / 2 + 0.12 + (i / n) * (w - 0.24), H - 0.2, 0, 0x6b4a2e);
     b.collide(w + 0.4, d + 1.4, 0, 0, H + tinggi * 0.7, 2.5); // atapnya hanya menghalangi kamera
@@ -143,6 +144,7 @@ function los(b: Builder, x: number, z: number, w: number, d: number, isi: { depa
       lapak(b, g, u, v, bay - 0.35, arah, jenis, r); b.collide(bay - 0.3, 1.1, u, v, 1);
       b.at(u, 0, arah * (d / 2 - 0.28), arah > 0 ? 0 : Math.PI, () => {
         const s = (bay - 0.4) / 2.5;
+        if (jenis === 'baju' || jenis === 'plastik') b.collide(2.3 * s, 0.7, 0, 0, 2.3, 1.45); // gantungannya hanya menghalangi kamera
         if (jenis === 'baju') barang(b, i % 2 ? 'baju' : 'baju_depan', 0, 2.2, 0.05, 0, s); else if (jenis === 'buah') for (const q of [-0.7, 0, 0.62]) barang(b, 'pisang', q, 2.05, 0, q * 5, 0.95); else if (jenis === 'plastik') barang(b, 'gantungan', 0, 2.35, 0, 0, s);
         // terpal tambahan, dibentangkan pedagangnya sendiri
         if ((i + seed) % 3 === 0) { const w2 = bay + 0.1, wr = (['biru', 'jingga', 'hijau', 'biru', 'merah'] as Terpal[])[(i + seed * 2) % 5]; terpal(b, w2, 0, 1.75, 2.05, -0.1, 2.5, wr, r() < 0.4); for (const q of [-1, 1]) { b.cyl(0.03, 0.025, 2.08, q * (w2 / 2 - 0.06), 0, 1.72, 0xb99a55, 5); } }

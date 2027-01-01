@@ -79,6 +79,7 @@ import { gendongAyam, sambarAyam } from './kegiatan/gendongAyam';
 import { TEMPAT_AYAM } from './ayamAturan';
 import { AngkotPembuka, BukuUtang, BuluNempel, Senter, Toples } from './peraga';
 import { Kamar } from './kamar';
+import { KameraMain } from './kameraMain';
 import { DEKAT_MEJA, MejaMakan, adeganMakan } from './makan';
 import { Letih } from './letih';
 import { JejakHonor } from './honor';
@@ -952,7 +953,7 @@ export class Game implements Tuan {
     this.ajar.update(dt, hud.started && bebas && !hud.blocking && !hud.busyFade && !this.sutradara.aktif && !p.aksi, this.giat?.k.ajar, this.giat || this.ruang.aktif ? null : target);
     if (perluPeriksa(s) && !this.meja && !this.sutradara.aktif) this.periksa(); hud.kenalkan(...badanDikenalkan(s, this.giat?.k.ajar === 'lari' || (bebas && sedang(s, 'turunBus', 'ayam') && !!this.giat))); hud.status(s); hud.map(p.pos.x, p.pos.z, p.yaw, target, this.penanda, this.letakSepedaku, s.tamat);
     if (free && this.penanda && Math.hypot(this.penanda.x - p.pos.x, this.penanda.z - p.pos.z) < SAMPAI) { this.penanda = null; hud.toast('Sampai di penandamu'); }
-    this.moveCamera(dt); this.sutradara.luncur(dt); this.sky.update(s.hour, p.pos, s.day); p.char.lepasAlas(!!this.ruang.aktif || this.rumahTejo.telanjang); this.ruang.update(this.sky.malam, this.sky.cakrawala, p.pos, this.sky.sun.castShadow);
+    this.moveCamera(dt); this.kameraMain.luncur(this.sutradara, this.camera, p.pos, !!this.ruang.aktif, dt); this.sky.update(s.hour, p.pos, s.day); p.char.lepasAlas(!!this.ruang.aktif || this.rumahTejo.telanjang); this.ruang.update(this.sky.malam, this.sky.cakrawala, p.pos, this.sky.sun.castShadow);
     this.bulatan.atur(this.ruang.aktif ? null : this.kaki());
     this.suara.update(dt, s.hour, p, input.yaw, !!this.ruang.aktif);
     input.endFrame();
@@ -1209,6 +1210,7 @@ export class Game implements Tuan {
 
   private kamBola = 0;
   /** Rasa kencang saat mengejar, 0 sampai 1. */ private kencang = 0;
+  private kameraMain = new KameraMain();
   private moveCamera(dt: number) {
     const p = this.player.pos, { input } = this, c = this.camera;
     if (this.sutradara.kamera(dt)) { this.lihat.copy(this.sutradara.lihat); this.sorot = null; this.dekat = 0; return; }
@@ -1220,10 +1222,10 @@ export class Game implements Tuan {
     const dalam = this.ruang.aktif, pitch = dalam ? Math.max(DI_DALAM.pitch, input.pitch) : Math.min(1.25, input.pitch + this.kamBola * 0.1 - this.kencang * 0.07); this.kencang += ((this.giat?.k.ngebut ?? 0) - this.kencang) * Math.min(1, dt * 2.2);
     this.kamBola += ((this.ball.dikuasai ? 1 : 0) - this.kamBola) * Math.min(1, dt * 2.5); // sedikit lebih tinggi dan jauh, supaya bola di depan kaki terlihat
     const want = dalam ? Math.min(DI_DALAM.jarak, input.dist) : input.dist + (this.player.riding ? 1.4 : 0) + this.kamBola * 1.1 + this.kencang * 0.7, cy = Math.cos(pitch), sy = Math.sin(pitch);
-    const dx = Math.sin(input.yaw) * cy, dz = Math.cos(input.yaw) * cy, ty = p.y + 1.15;
+    const yaw = dalam ? input.yaw : this.kameraMain.hindari(p, input.yaw, pitch, want, this.player.speed, dt), dx = Math.sin(yaw) * cy, dz = Math.cos(yaw) * cy, ty = p.y + 1.15;
     let d = want;
     // di dalam ruangan, sisi yang menghalangi disembunyikan (world/ruang.ts), jadi kameranya tidak perlu mendekat
-    if (!dalam) for (let q = 0.5; q <= want; q += 0.2) if (pointBlocked(p.x + dx * q, ty + sy * q, p.z + dz * q)) { d = Math.max(0.9, q - 0.3); break; }
+    if (!dalam) for (let q = 0.5; q <= want; q += 0.2) if (pointBlocked(p.x + dx * q, ty + sy * q, p.z + dz * q, 0.25, !this.kameraMain.buntu)) { d = Math.max(0.9, q - 0.3); break; }
     this.camDist = d < this.camDist ? d : this.camDist + (d - this.camDist) * Math.min(1, dt * 5);
     const x = p.x + dx * this.camDist, z = p.z + dz * this.camDist; let y = Math.max(ty + sy * this.camDist, Math.max(walkHeight(x, z), -0.1) + 0.3);
     c.position.set(x, y, z); this.lihat.set(p.x, ty, p.z); this.kameraDialog(dt); c.lookAt(this.lihat);
