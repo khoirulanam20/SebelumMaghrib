@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js';
+import { hemat } from './kualitas';
 import { Sinar } from './sinar';
+import { CUACA } from './suasana';
 import { warnaJam, warnaNetral } from './warna';
 
 const KUAT = 1.45;
@@ -15,10 +17,10 @@ const layarPenuh = (fragmentShader: string, uniforms: Record<string, THREE.IUnif
  */
 class Pendar {
   private tingkat: THREE.WebGLRenderTarget[] = []; private quad = new FullScreenQuad();
-  private kecil = layarPenuh(`uniform sampler2D t; uniform vec2 p; varying vec2 vUv;
+  private kecil = layarPenuh(`uniform sampler2D t; uniform vec2 p; uniform float lembut; varying vec2 vUv;
     vec3 a(float x, float y){ vec4 c = texture2D(t, vUv + p * vec2(x, y));
       #ifdef SARING
-        return c.rgb * clamp(c.a - 1., 0., 4.);
+        return c.rgb * clamp(c.a - 1., 0., 4.) + min(c.rgb, 3.) * smoothstep(.42, 1.1, dot(c.rgb, vec3(.3, .59, .11))) * lembut; // yang terang ikut berpendar tipis
       #else
         return c.rgb;
       #endif
@@ -26,7 +28,8 @@ class Pendar {
     void main(){
       vec3 c = a(0., 0.) * .125 + (a(-2., -2.) + a(2., -2.) + a(-2., 2.) + a(2., 2.)) * .03125 + (a(-2., 0.) + a(2., 0.) + a(0., -2.) + a(0., 2.)) * .0625 + (a(-1., -1.) + a(1., -1.) + a(-1., 1.) + a(1., 1.)) * .125;
       gl_FragColor = vec4(c, 1.);
-    }`, { t: { value: null }, p: { value: new THREE.Vector2() } });
+    }`, { t: { value: null }, p: { value: new THREE.Vector2() }, lembut: { value: 0 } });
+  /** Pendar tipis untuk semua yang terang, bukan hanya lampu. */ set lembut(n: number) { this.kecil.uniforms.lembut.value = n; }
   private saring = layarPenuh(this.kecil.fragmentShader, this.kecil.uniforms, { defines: { SARING: '' } });
   private besar = layarPenuh(`uniform sampler2D t; uniform vec2 p; uniform float campur; varying vec2 vUv; vec3 a(float x, float y){ return texture2D(t, vUv + p * vec2(x, y)).rgb; }
     void main(){ gl_FragColor = vec4((a(0., 0.) * 4. + (a(-1., 0.) + a(1., 0.) + a(0., -1.) + a(0., 1.)) * 2. + a(-1., -1.) + a(1., -1.) + a(-1., 1.) + a(1., 1.)) / 16., campur); }`,
@@ -52,20 +55,20 @@ class WarnaPass extends Pass {
   /** Contoh per piksel saat dunianya digambar. */ halus = 4;
   /** Kamera dunianya; null = sedang di tempat yang tidak bersinar matahari. */ mata: THREE.PerspectiveCamera | null = null;
   needsDepthTexture = false; private dalam: THREE.Texture | null = null; private sinar = new Sinar(); setDepthTexture(t: THREE.Texture) { this.dalam = t; }
-  private pendar = new Pendar(); private maks = 0; private lebar = 1; private tinggi = 1;
+  readonly pendar = new Pendar(); private maks = 0; private lebar = 1; private tinggi = 1;
   readonly u = {
     tDiffuse: { value: null as THREE.Texture | null }, gelap: { value: new THREE.Vector3(1, 1, 1) }, terang: { value: new THREE.Vector3(1, 1, 1) },
-    kontras: { value: 1 }, saturasi: { value: 1 }, vignet: { value: 0 }, film: { value: 0 }, toneMappingExposure: { value: 1 },
+    kontras: { value: 1 }, saturasi: { value: 1 }, vignet: { value: 0 }, film: { value: 0 }, suasana: { value: 0 }, toneMappingExposure: { value: 1 },
     tPendar: { value: null as THREE.Texture | null }, kuatPendar: { value: 0 }, tSinar: { value: null as THREE.Texture | null }, warnaSinar: { value: new THREE.Color(0) },
   };
   private quad = new FullScreenQuad(layarPenuh(
     // warnanya dihitung di ruang gamma supaya kontras terasa rata di mata
     // tone mapping film ikut di sini, jadi tidak menambah satu gambar layar penuh pun
-    `${THREE.ShaderChunk.tonemapping_pars_fragment} uniform float film; uniform sampler2D tDiffuse; uniform vec3 gelap; uniform vec3 terang; uniform float kontras; uniform float saturasi; uniform float vignet; uniform sampler2D tPendar; uniform float kuatPendar; uniform sampler2D tSinar; uniform vec3 warnaSinar; varying vec2 vUv;
+    `${THREE.ShaderChunk.tonemapping_pars_fragment} uniform float film; uniform float suasana; uniform sampler2D tDiffuse; uniform vec3 gelap; uniform vec3 terang; uniform float kontras; uniform float saturasi; uniform float vignet; uniform sampler2D tPendar; uniform float kuatPendar; uniform sampler2D tSinar; uniform vec3 warnaSinar; varying vec2 vUv;
       void main(){
         vec3 a = max(texture2D(tDiffuse, vUv).rgb + texture2D(tPendar, vUv).rgb * kuatPendar + texture2D(tSinar, vUv).r * warnaSinar, 0.);
-        a = mix(a, ACESFilmicToneMapping(a), film); vec3 c = pow(a, vec3(1. / 2.2));
-        c *= mix(gelap, terang, smoothstep(.1, .85, dot(c, vec3(.299, .587, .114))));
+        a *= 1. + .12 * suasana; a = mix(a, ACESFilmicToneMapping(a), film); vec3 c = pow(a, vec3(1. / 2.2));
+        c *= mix(gelap, terang, smoothstep(.1, .85, dot(c, vec3(.299, .587, .114)))); vec3 j = min(c, 1.); c = mix(c, j * j * (3. - 2. * j), .28 * suasana);
         c = (c - .5) * kontras + .5;
         c = mix(vec3(dot(c, vec3(.299, .587, .114))), c, saturasi);
         vec2 q = vUv - .5; c *= 1. - vignet * smoothstep(.12, .5, dot(q, q));
@@ -82,6 +85,7 @@ class WarnaPass extends Pass {
   }
 }
 
+const RONA = new THREE.Vector3();
 /** Semua efek layar beserta urutannya. Tanpa efek, Three.js menggambar langsung ke layar. */
 export class Efek {
   private warna = new WarnaPass(); private olah = true; private tepi = true;
@@ -94,5 +98,9 @@ export class Efek {
   update(jam: number) {
     const j = warnaJam(jam), w = this.netral || !this.olah ? warnaNetral() : j, u = this.warna.u;
     u.gelap.value.fromArray(w.gelap); u.terang.value.fromArray(w.terang); u.kontras.value = w.kontras; u.saturasi.value = w.saturasi; u.vignet.value = this.netral || !this.tepi ? 0 : j.vignet; u.film.value = w.film;
+    // malam, mendung, dan di dalam rumah dikurangi, supaya yang gelap tetap terbaca
+    const s = hemat.suasana && w === j ? (1 - 0.8 * Math.max(0, Math.min(1, Math.max(5.6 - jam, jam - 18) * 1.2))) * (1 - 0.6 * CUACA.mendung) * (this.warna.mata ? 1 : 0.3) : 0; u.suasana.value = s; this.warna.pendar.lembut = 0.19 * s;
+    // gelapnya mendingin, terangnya menghangat
+    u.gelap.value.multiply(RONA.set(1 - 0.07 * s, 1 - 0.03 * s, 1 + 0.08 * s)); u.terang.value.multiply(RONA.set(1 + 0.05 * s, 1, 1 - 0.07 * s));
   }
 }

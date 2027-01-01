@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { EMAS } from '../render/air';
 import { hemat } from '../render/kualitas';
+import { WARNA_UDARA } from '../render/suasana';
 
 // Gunung dan awan. Semuanya mengikuti kamera, jadi selalu terasa jauh. Gunung satu draw call, awan satu draw call.
 // Arah menurut mata angin sungguhan: 0 = utara (-z), 90 = timur (+x). Tingginya dilebihkan sekitar satu setengah kali supaya gagah.
@@ -65,7 +66,7 @@ function gunung(u: Record<string, THREE.IUniform>) {
       void main(){ vN = normal; vIsi = isi; vArah = position / length(position.xz);
         vec4 p = viewMatrix * vec4(position + cameraPosition, 1.); p.xy += lampu.xy * malam; gl_Position = projectionMatrix * p; }`,
     fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 arah; uniform vec3 surya; uniform vec3 bulan; uniform float malam; uniform float gelap; uniform float kabut;
-      uniform vec3 ladang; uniform vec3 hutan; uniform vec3 batu; uniform vec3 bukit; uniform vec3 lampuW; varying vec3 vN; varying vec3 vIsi; varying vec3 vArah; ${WARNA_LANGIT}
+      uniform vec3 ladang; uniform vec3 hutan; uniform vec3 batu; uniform vec3 bukit; uniform vec3 lampuW; varying vec3 vN; varying vec3 vIsi; varying vec3 vArah; uniform float suasana; ${WARNA_LANGIT} ${WARNA_UDARA}
       void main(){
         float t = vArah.y; vec3 d = normalize(vArah), l = langit(d);
         if (vIsi.z > 1.5) { gl_FragColor = vec4(lampuW * (.8 + .5 * vIsi.x), 1.6); }
@@ -78,7 +79,7 @@ function gunung(u: Record<string, THREE.IUniform>) {
           c *= mix(vec3(.5, .6, .78), vec3(1.02) + (surya - vec3(.6)) * .25, s) * mix(1., .24, gelap); c += vec3(.03, .045, .1) * b * malam;
           // udara: makin jauh makin menyatu dengan langit, dan kaki gunung tenggelam dalam kabut
           float udara = vIsi.z > .5 ? .5 : .4 + .3 * vIsi.y; float kaki = smoothstep(-.004, vIsi.z > .5 ? .034 : mix(.13, .2, kabut), t); udara = 1. - (1. - udara) * kaki * (2. - kaki); 
-          c = mix(c, l, clamp(udara + kabut * .12, 0., 1.)); gl_FragColor = vec4(c, 1.);
+          c = mix(c, l, clamp(udara + kabut * .12, 0., 1.)); c = mix(c, warnaUdara(bot, d, arah, surya, emas), suasana * emas * .45); gl_FragColor = vec4(c, 1.);
         }
         #include <colorspace_fragment>
       }`,
@@ -145,13 +146,13 @@ export class Cakrawala {
   private u: Record<string, THREE.IUniform>;
   /** `langit` = warna dan arah matahari milik game/sky.ts, dipakai bersama. */
   constructor(scene: THREE.Scene, langit: Record<string, THREE.IUniform>) {
-    this.u = { ...langit, gelap: { value: 0 }, kabut: { value: 0 }, topi: { value: 0 }, t: { value: 0 }, cerah: { value: new THREE.Color() }, teduh: { value: new THREE.Color() } };
+    this.u = { ...langit, gelap: { value: 0 }, kabut: { value: 0 }, topi: { value: 0 }, suasana: { value: 0 }, t: { value: 0 }, cerah: { value: new THREE.Color() }, teduh: { value: new THREE.Color() } };
     this.a = awan(this.u); this.a.susun((this.hari = 1)); scene.add(gunung(this.u), this.a.o);
   }
   /** `malam` dan `mendung` 0 sampai 1. */
   update(jam: number, malam: number, hari: number, kini: number, mendung = 0) {
     const u = this.u, s = THREE.MathUtils.smoothstep; if (hari !== this.hari) this.a.susun((this.hari = hari));
-    this.a.geo.instanceCount = hemat.aktif ? 9 : BANYAK; this.t = kini; u.t.value = this.t; u.gelap.value = malam;
+    this.a.geo.instanceCount = hemat.suasana ? TOPI : hemat.aktif ? 9 : BANYAK; /* awan tipis digambar di kubah langit */ u.suasana.value = hemat.suasana ? 1 : 0; this.t = kini; u.t.value = this.t; u.gelap.value = malam;
     u.kabut.value = 1 - s(jam, 6.5, 9.5) * (1 - s(jam, 17.5, 19.5) * 0.35); u.topi.value = 0.25 + 0.75 * s(jam, 7, 11.5) - 0.35 * s(jam, 15.5, 18);
     const bot = u.bot.value as THREE.Color, top = u.top.value as THREE.Color, k = 1 - malam;
     (u.cerah.value as THREE.Color).set(0xffffff).lerp(bot, 0.12 + malam * 0.6).multiplyScalar((0.5 + 0.5 * k) * (1 - 0.24 * mendung)); (u.teduh.value as THREE.Color).copy(top).lerp(bot, 0.55).lerp(PUTIH, 0.3 * k).multiplyScalar((0.55 + 0.4 * k) * (1 - 0.16 * mendung));

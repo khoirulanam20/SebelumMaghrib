@@ -237,6 +237,9 @@ function menghalangi(b: Builder, x: number, z: number, r: number) {
 }
 const tabrak = (m: THREE.Matrix4, r: number, h: number) => ringan || colliders.push({ x: m.elements[12], z: m.elements[14], hw: r, hd: r, rot: 0, h, y0: 0 });
 
+let bahanDaun: THREE.MeshToonMaterial | undefined;
+/** Daun lebih terang dan agak kuning, seperti ditembus cahaya. `k` 0 = warna aslinya, `siang` 0 sampai 1. */
+export function terangiDaun(k: number, siang: number) { const m = bahanDaun; if (!m) return; m.color.setRGB(1 + 0.5 * k, 1 + 0.42 * k, 1 + 0.05 * k); m.emissive.setRGB(0.035, 0.045, 0.004).multiplyScalar(k * siang); }
 let isiBahan: { kayu: THREE.Material; daun: THREE.Material } | undefined;
 function bahan() {
   if (isiBahan) return isiBahan;
@@ -250,7 +253,7 @@ function bahan() {
       transformed += (geser * putar) / dot(putar[0], putar[0]);`);
   };
   const kayu = toon({ vertexColors: true, map: teksturKulit() }), daun = toon({ vertexColors: true, ...teksturDaun(), alphaTest: 0.42, side: THREE.DoubleSide });
-  kayu.onBeforeCompile = daun.onBeforeCompile = goyang;
+  bahanDaun = daun as THREE.MeshToonMaterial; kayu.onBeforeCompile = daun.onBeforeCompile = goyang;
   return (isiBahan = { kayu, daun });
 }
 

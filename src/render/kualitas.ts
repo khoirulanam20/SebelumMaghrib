@@ -11,15 +11,16 @@ export interface Kualitas {
   /** Bagian rumput yang digambar, 0 sampai 1. */ rumput: number;
   /** Pohon di luar batas peta: 0 = hanya yang menempel di pagarnya, 1 = sampai bukit pertama, 2 = semua. */ luar: number;
   /** Udara: 0 = bening, 1 = kabut pagi di sawah dan kali serta kerucut cahaya lampu, 2 = ditambah berkas sinar matahari. */ udara: number;
+  /** Suasana sinematik: udara keemasan, awan tipis, daun menyala, dan cahaya yang lebih tegas (render/suasana.ts). */ suasana: boolean;
   /** Genteng, seng, ubin, kayu, dan semen timbul dan berkilap sendiri-sendiri. */ permukaan: boolean;
   /** Warga yang lebih jauh dari `jauh` meter dari kamera hanya digerakkan tiap `jeda` detik. */ jauh: number; jeda: number;
 }
 
 export const KUALITAS: Record<Tingkat, Kualitas> = {
-  irit: { efek: false, tepi: false, pendar: 0, halus: 4, bayangan: 0, luas: 0, sinar: false, lampu: false, rasioPiksel: 0.75, pantul: 0, selang: 3, udara: 0, permukaan: false, pandang: 90, dekat: 0.62, benda: 0.62, rumput: 1, luar: 0, jauh: 14, jeda: 1 / 12 },
-  rendah: { efek: false, tepi: false, pendar: 0, halus: 4, bayangan: 1024, luas: 18, sinar: false, lampu: false, rasioPiksel: 1, pantul: 0, selang: 3, udara: 0, permukaan: false, pandang: 150, dekat: 0.75, benda: 0.75, rumput: 1, luar: 1, jauh: 18, jeda: 1 / 20 },
-  sedang: { efek: true, tepi: true, pendar: 270, halus: 4, bayangan: 2048, luas: 36, sinar: true, lampu: false, rasioPiksel: 1.5, pantul: 0.35, selang: 3, udara: 1, permukaan: true, pandang: 0, dekat: 1, benda: 1, rumput: 1, luar: 2, jauh: 28, jeda: 1 / 30 },
-  tinggi: { efek: true, tepi: true, pendar: 540, halus: 4, bayangan: 4096, luas: 60, sinar: true, lampu: true, rasioPiksel: 2, pantul: 0.6, selang: 2, udara: 2, permukaan: true, pandang: 0, dekat: 1.6, benda: 1.6, rumput: 1, luar: 2, jauh: Infinity, jeda: 0 },
+  irit: { efek: false, tepi: false, pendar: 0, halus: 4, bayangan: 0, luas: 0, sinar: false, lampu: false, rasioPiksel: 0.75, pantul: 0, selang: 3, udara: 0, suasana: true, permukaan: false, pandang: 90, dekat: 0.62, benda: 0.62, rumput: 1, luar: 0, jauh: 14, jeda: 1 / 12 },
+  rendah: { efek: false, tepi: false, pendar: 0, halus: 4, bayangan: 1024, luas: 18, sinar: false, lampu: false, rasioPiksel: 1, pantul: 0, selang: 3, udara: 0, suasana: true, permukaan: false, pandang: 150, dekat: 0.75, benda: 0.75, rumput: 1, luar: 1, jauh: 18, jeda: 1 / 20 },
+  sedang: { efek: true, tepi: true, pendar: 270, halus: 4, bayangan: 2048, luas: 36, sinar: true, lampu: false, rasioPiksel: 1.5, pantul: 0.35, selang: 3, udara: 1, suasana: true, permukaan: true, pandang: 0, dekat: 1, benda: 1, rumput: 1, luar: 2, jauh: 28, jeda: 1 / 30 },
+  tinggi: { efek: true, tepi: true, pendar: 540, halus: 4, bayangan: 4096, luas: 60, sinar: true, lampu: true, rasioPiksel: 2, pantul: 0.6, selang: 2, udara: 2, suasana: true, permukaan: true, pandang: 0, dekat: 1.6, benda: 1.6, rumput: 1, luar: 2, jauh: Infinity, jeda: 0 },
 };
 /** Nama dan satu kalimat penjelasannya di Setelan. */
 export const NAMA_TINGKAT: Record<Tingkat, [nama: string, arti: string]> = {
@@ -45,6 +46,7 @@ export const LANJUTAN: [kelompok: string, baris: Baris[]][] = [
     { id: 'bayangan', nama: 'Bayangan', opsi: [['bulatan', 'Bulatan', { bayangan: 0, luas: 0 }], ['rendah', 'Rendah', { bayangan: 1024, luas: 18 }], ['sedang', 'Sedang', { bayangan: 2048, luas: 36 }], ['tinggi', 'Tinggi', { bayangan: 4096, luas: 60 }]] },
     { id: 'lampu', nama: 'Cahaya lampu malam', arti: 'Terlihat saat malam, di dekat warung dan pasar.', opsi: [['mati', 'Mati', { sinar: false, lampu: false }], ['nyala', 'Nyala', { sinar: true, lampu: false }], ['bayangan', 'Dengan bayangan', { sinar: true, lampu: true }]] },
     { id: 'pantul', nama: 'Pantulan air', opsi: [['langit', 'Langit saja', { pantul: 0, selang: 3 }], ['rendah', 'Rendah', { pantul: 0.35, selang: 3 }], ['tinggi', 'Tinggi', { pantul: 0.6, selang: 2 }]] },
+    { id: 'suasana', nama: 'Suasana sinematik', arti: 'Udara keemasan pagi dan sore, awan tipis, dan daun yang menyala.', opsi: [['mati', 'Mati', { suasana: false }], ['nyala', 'Nyala', { suasana: true }]] },
     { id: 'udara', nama: 'Kabut dan berkas cahaya', arti: 'Kabut pagi di sawah, cahaya di bawah lampu, dan sinar matahari pagi dan sore.', opsi: [['mati', 'Mati', { udara: 0 }], ['kabut', 'Kabut dan lampu', { udara: 1 }], ['penuh', 'Dengan sinar matahari', { udara: 2 }]] },
     { id: 'pendar', nama: 'Pendar cahaya', opsi: [['mati', 'Mati', { pendar: 0 }], ['rendah', 'Rendah', { pendar: 270 }], ['tinggi', 'Tinggi', { pendar: 540 }]] },
     { id: 'warna', nama: 'Olah warna', opsi: [['mati', 'Mati', { efek: false }], ['nyala', 'Nyala', { efek: true }]] },
@@ -69,8 +71,8 @@ export const rakit = (t: Tingkat, k: Khusus): Kualitas => Object.assign({}, KUAL
 export const sebutGrafis = (t: Tingkat, k: Khusus) => (adaKhusus(k) ? `Khusus dari ${NAMA_TINGKAT[t][0]} (${BARIS.filter((b) => k[b.id]).map((b) => `${b.nama}: ${b.opsi.find(([kode]) => kode === k[b.id])![1]}`).join(', ')})` : NAMA_TINGKAT[t][0]);
 
 /** Keadaan yang sedang berlaku. `aktif` = jarak pandangnya dibatasi, `mata` = letak kamera. `adegan` = cutscene sedang berjalan. `cermin` = ukuran pantulan air yang sedang digambar, 0 = gambar biasa. */
-export const hemat = { tingkat: 'sedang' as Tingkat, aktif: false, pandang: Infinity, dekat: 1, benda: 1, rumput: 1, luar: 2, jauh: Infinity, jeda: 0, udara: 1, mata: { x: 0, z: 0 }, adegan: false, cermin: 0 };
-export function aturHemat(tingkat: Tingkat, k: Kualitas = KUALITAS[tingkat]) { Object.assign(hemat, { tingkat, aktif: k.pandang > 0, pandang: k.pandang || Infinity, dekat: k.dekat, benda: k.benda, rumput: k.rumput, luar: k.luar, jauh: k.jauh, jeda: k.jeda, udara: k.udara }); }
+export const hemat = { tingkat: 'sedang' as Tingkat, aktif: false, pandang: Infinity, dekat: 1, benda: 1, rumput: 1, luar: 2, jauh: Infinity, jeda: 0, udara: 1, suasana: true, mata: { x: 0, z: 0 }, adegan: false, cermin: 0 };
+export function aturHemat(tingkat: Tingkat, k: Kualitas = KUALITAS[tingkat]) { Object.assign(hemat, { tingkat, aktif: k.pandang > 0, pandang: k.pandang || Infinity, dekat: k.dekat, benda: k.benda, rumput: k.rumput, luar: k.luar, jauh: k.jauh, jeda: k.jeda, udara: k.udara, suasana: k.suasana }); }
 const URUT: Tingkat[] = ['irit', 'rendah', 'sedang', 'tinggi'];
 export const bacaTingkat = (s: string | null) => URUT.find((t) => t === s);
 
