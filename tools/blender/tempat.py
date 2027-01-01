@@ -32,13 +32,13 @@ def seng(r, z0, y0, z1, y1, x0, x1, ombak=.17):
     nor = unit(np.cross(maju, (1, 0, 0)) * s)
     L = np.hypot(z1 - z0, y1 - y0)
     G, N, T = [], [], []
-    for j in range(4):
+    for j in range(2):  # memanjang lurus, jadi cukup satu ruas
         for i in range(n + 1):
             a = i / 4 * 2 * np.pi
-            G.append(V(x[i], y0, z0) + maju * L * j / 3 + nor * .022 * np.sin(a))
+            G.append(V(x[i], y0, z0) + maju * L * j + nor * .022 * np.sin(a))
             N.append(unit(nor - V(.75 * np.cos(a), 0, 0)))
-            T.append((x[i] / 4 + .13 * s, L * j / 12))
-    F = [(j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1) for j in range(3) for i in range(n)]
+            T.append((x[i] / 4 + .13 * s, L * j / 4))
+    F = [(j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1) for j in range(1) for i in range(n)]
     r.muka(G, F if s > 0 else [f[::-1] for f in F], N, T, V(1, 1, 1), 'seng', False)
     a, b, c, d = V(x0, y0 - .03, z0), V(x1, y0 - .03, z0), V(x1, y1 - .03, z1), V(x0, y1 - .03, z1)
     r.lempeng(*((a, b, c, d) if s > 0 else (b, a, d, c)), 6, 2, 'kayu', UVK, .6)
@@ -72,7 +72,11 @@ def pagar_teras(r, a, b, h=.8, jarak=.17, w=.9):
     r.balok(a + V(0, .1, 0), b + V(0, .1, 0), .06, .06, 'kayu', w * .9)
     for i in range(1, n):
         p = a + (b - a) * i / n
-        r.kotak(p + V(0, h / 2 + .04, 0), (.045, h - .1, .045), 'kayu', w * acak.uniform(.9, 1.05))
+        c = w * acak.uniform(.9, 1.05)
+        if r.jauh:
+            r.tipis(p + V(0, h / 2 + .04, 0), (.045, h - .1, .045), c, muka=3)
+        else:
+            r.kotak(p + V(0, h / 2 + .04, 0), (.045, h - .1, .045), 'kayu', c)
 
 
 def ruang(r, x0, x1, y0, y1, z0, z1, mat='kayu', w=.6, uv=None):
@@ -96,7 +100,7 @@ def bangku_kecil(r, w=1.3, bambu=False):
     r.kotak((0, .44, 0), (w, .05, .34), 'kayu', 1.0)
     for s in (-1, 1):
         for z in (-.12, .12):
-            r.kotak((s * (w / 2 - .1), .21, z), (.06, .42, .06), 'kayu', .8)
+            r.tipis((s * (w / 2 - .1), .21, z), (.06, .42, .06), .8, muka=3) if r.jauh else r.kotak((s * (w / 2 - .1), .21, z), (.06, .42, .06), 'kayu', .8)
         r.kotak((s * (w / 2 - .1), .16, 0), (.04, .05, .2), 'kayu', .75)
     r.kotak((0, .37, .13), (w - .2, .07, .03), 'kayu', .8)
 
@@ -162,6 +166,8 @@ def krat_botol(r, x, y, z, w):
 def sandal(r, x, y, z, c, ry=0.0):
     """Sepasang sandal jepit: tapak lonjong berujung bulat dan tali berbentuk V."""
     def isi():
+        if r.jauh:
+            return [r.muka([(s * .06 - .039, .022, s * .02 + .11), (s * .06 + .039, .022, s * .02 + .11), (s * .06 + .039, .022, s * .02 - .11), (s * .06 - .039, .022, s * .02 - .11)], [(0, 1, 2, 3)], [(0, 1, 0)] * 4, np.zeros((4, 2)), W(c), 'polos', False) for s in (-1, 1)]
         tali = W(c) * .5
         for s in (-1, 1):
             cx, cz = s * .06, s * .02
@@ -212,12 +218,14 @@ def rumah_c(r):
     L = 3.75
     for pr, s in ((depan, 1), (belakang, -1)):
         r.genteng(pr, -L, L, melebar=.12 if s > 0 else .04, seed=12 + s)
-        for i in range(len(pr) - 1):
-            (z0, h0), (z1, h1) = pr[i], pr[i + 1]
+        ruas = np.concatenate([pr[:-1:2], pr[-1:]]) if r.jauh else pr
+        for i in range(len(ruas) - 1):
+            (z0, h0), (z1, h1) = ruas[i], ruas[i + 1]
             a, b, c, e = (-L, h0 - .035, z0), (L, h0 - .035, z0), (L, h1 - .035, z1), (-L, h1 - .035, z1)
-            r.lempeng(*((a, b, c, e) if s > 0 else (b, a, e, c)), 4, 1, 'kayu', UVK, .6)
+            r.lempeng(*((a, b, c, e) if s > 0 else (b, a, e, c)), 2 if r.jauh else 4, 1, 'kayu', UVK, .6)
             for x in (-L + .02, L - .02):
                 r.balok((x, h0 - .07, z0), (x, h1 - .07, z1), .2, .07, 'kayu', .8)
+        acak.uniform(0, 1, (len(pr) - len(ruas)) * 4)  # jatah acak papan yang dilewati, supaya bangunan sesudahnya sama
         r.kotak((0, pr[-1][1] - .1, pr[-1][0]), (2 * L + .2, .19, .07), 'kayu', .86)
     r.bubungan((-L - .05, BUB[1] + .03, BUB[0]), (L + .05, BUB[1] + .03, BUB[0]))
     r.kotak((0, BUB[1] + .17, BUB[0]), (.3, .2, .3), 'genteng', '#c55c36')
@@ -276,6 +284,7 @@ def rumah_c(r):
 def warung(r):
     y0, X, B, D = .18, 2.7, -2.3, 1.1
     atap = lambda z: 3.75 + (z - 2.1) * .2
+    r.tetap = {'seng', 'anyaman'}
     r.kotak((0, y0 / 2 - .03, .15), (6.4, y0 + .06, 5.5), 'semen', .97)
     seng(r, 2.1, atap(2.1) + .06, -2.95, atap(-2.95) + .06, -3.2, 3.2)
     for x in np.linspace(-2.95, 2.95, 6):
@@ -354,6 +363,14 @@ def warung(r):
         krat_botol(r, X + .34, y0 + i * .34, .55, c)
     galon(r, X + .3, -.05, y0)
     r.pada((0, 2.05, B - .02), lambda: kisi(r, (-1.3, 0, .04), .8, .42, 5), np.pi)
+    if r.jauh:  # termos es dan karung jagung di depan meja, di tempat yang sama dengan isiWarung.ts
+        r.kotak((-.16, y0 + .335, 1.52), (.4, .04, .3), 'kayu', .9)
+        for x in (-.16, .16):
+            r.tipis((-.16 + x, y0 + .16, 1.52), (.045, .32, .2), .7, muka=3)
+        r.kotak((-.16, y0 + .5, 1.52), (.36, .29, .26), 'polos', '#f4f6f6')
+        r.kotak((-.16, y0 + .665, 1.52), (.375, .055, .275), 'polos', '#2f7fc0')
+        r.kotak((.085, y0 + .15, 1.54), (.04, .3, .27), 'polos', '#2f7fc0')
+        r.putaran((-2.4, y0, 1.56), (-2.4, y0 + .46, 1.56), [(0, .19, '#d9c49a'), (.2, .222, '#d9c49a'), (.93, .19, '#d9c49a'), (1, .21, '#d9c49a'), (1.001, .002, '#d9a52a')], 7, paksa=True)
 
 
 # ---------- rental PS ----------
@@ -514,17 +531,34 @@ def titik_lengkung(w, h, n=6):
     return k + [(-x, y) for x, y in k[-2::-1]]
 
 
+def bingkai_jauh(r, k, tengah, t, z, w):
+    """Bingkai lengkung untuk versi jauh: pita pipih selebar 2t di muka +z."""
+    k = np.asarray(k, float)
+    n = np.array([unit(q) for q in k - V(*tengah)])
+    P = [(x, y, z) for q in zip(k - n * t, k + n * t) for x, y in q]
+    F = [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(len(k) - 1)]
+    a, b, c = (np.asarray(P[i]) for i in F[0][:3])
+    if np.cross(b - a, c - a)[2] < 0:
+        F = [f[::-1] for f in F]
+    r.muka(P, F, [(0, 0, 1)] * len(P), np.zeros((len(P), 2)), W(w), 'kayu')
+
+
 def bukaan_lengkung(r, w, h, isi='#3b2f28', kisi_kisi=False):
     k = titik_lengkung(w, h)
     P = [(x, y, .012) for x, y in k][::-1]
     r.muka(P, [tuple(range(len(P)))], [(0, 0, 1)] * len(P), np.zeros((len(P), 2)), W(isi), 'polos', False)
     r.muka([(x, y, .02) for x, y, _ in P], [tuple(range(len(P)))], [(0, 0, 1)] * len(P), np.zeros((len(P), 2)), W('#ffc772'), 'cahaya', False)
-    for a, b in zip(k[:-1], k[1:]):
+    if r.jauh:
+        bingkai_jauh(r, k, (0, h * .5), .05, .095, .95)
+    for a, b in zip(k[:-1], k[1:]) if not r.jauh else ():
         r.balok((*a, .04), (*b, .04), .09, .11, 'kayu', .95, (0, 0, 1))
     if kisi_kisi:
         r.kotak((0, -.03, .06), (w + .22, .08, .16), 'kayu', .9)
         for x in (-w / 4, 0, w / 4):
-            r.kotak((x, h * .45, .03), (.03, h * .88, .03), 'kayu', .85)
+            if r.jauh:
+                r.tipis((x, h * .45, .03), (.034, h * .88, .03), .85, muka=1)
+            else:
+                r.kotak((x, h * .45, .03), (.03, h * .88, .03), 'kayu', .85)
 
 
 def serambi_lengkung(r, w, y0, y1, h):
@@ -538,12 +572,15 @@ def serambi_lengkung(r, w, y0, y1, h):
             q = i * 2
             F.append((q, q + 2, q + 3, q + 1) if s > 0 else (q, q + 1, q + 3, q + 2))
         r.muka(P, F, [(0, 0, s)] * len(P), [(p[0] / 5, p[1] / 5) for p in P], V(1.02, 1, .95), 'plester')
-    for a, b in zip(k[:-1], k[1:]):
+    if r.jauh:
+        bingkai_jauh(r, [(x, y0 + y) for x, y in k], (0, y0 + h * .5), .03, .082, .95)
+    for a, b in zip(k[:-1], k[1:]) if not r.jauh else ():
         r.balok((a[0], y0 + a[1], 0), (b[0], y0 + b[1], 0), .05, .16, 'kayu', .95)
 
 
 def musala(r):
     y0, X, B, D, T = .4, 3.7, -3.9, 1.9, 4.1
+    r.tetap = {'seng', 'plester', 'ubin'}
     r.kotak((0, y0 / 2 - .03, 0), (8.9, y0 + .06, 8.9), 'semen', .97)
     for i in range(2):
         r.kotak((0, .13 - i * .065, 4.62 + i * .34), (3.0, .26 - i * .13, .36), 'semen', 1.02)
@@ -568,6 +605,10 @@ def musala(r):
     perak = '#c3cbd0'
     r.putaran((0, 6.95, 0), (0, 7.2, 0), [(0, .5, '#8f999e'), (.5, .5, perak), (1, .42, '#8f999e')], 16)
     r.putaran((0, 7.15, 0), (0, 8.75, 0), [(0, .4, '#98a2a7'), (.08, .55, perak), (.22, .64, perak), (.36, .6, perak), (.5, .42, '#d5dbde'), (.62, .2, perak), (.72, .08, perak), (.76, .1, perak), (.8, .05, perak), (1, .025, perak)], 16)
+    if r.jauh:  # bulan sabit: pita pipih
+        k = [(np.cos(a), np.sin(a)) for a in np.linspace(-1.0 + np.pi / 2, 1.0 + np.pi * 1.5, 9) + .9]
+        for m in (1, -1):
+            r.muka([(x * q, 8.9 + y * q, m * .02) for x, y in k for q in (.138, .202)], [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2)[::m] for i in range(8)], [(0, 0, m)] * 18, np.zeros((18, 2)), W(perak), 'polos', False)
     r.pipa([(np.cos(a) * .17, 8.9 + np.sin(a) * .17, 0) for a in np.linspace(-1.0 + np.pi / 2 + .0, 1.0 + np.pi * 1.5, 13) + .9], .032, 6, w=perak)
     # serambi depan
     for x in (-4.1, -1.45, 1.45, 4.1):
@@ -738,6 +779,20 @@ def pompa(r):
     r.pipa(mulus([(0, 1.34, -.12), (0, 1.4, -.22), (0, 1.36, -.45), (0, 1.05, -.62), (0, .82, -.66)], 5), .026, 7, w=h)
     r.putaran((.35, .12, .3), (.35, .42, .3), [(0, .13, '#c8504a'), (1, .18, '#d65f55')], 12, ujung=False)
     r.putaran((.35, .36, .3), (.35, .37, .3), [(0, .165, '#8fc3cc'), (1, .165, '#8fc3cc')], 12)
+
+
+def pompa_jauh(r):
+    h = '#3d7f55'
+    r.kotak((0, .06, 0), (1.3, .12, 1.3), 'semen', 1.0)
+    for s in (-1, 1):
+        r.kotak((s * .62, .15, 0), (.1, .12, 1.3), 'semen', 1.05)
+        r.kotak((0, .15, s * .62), (1.3, .12, .1), 'semen', 1.05)
+    r.putaran((0, .1, -.15), (0, 1.1, -.15), [(0, .07), (.5, .07), (.55, .12), (.95, .12), (1, .05)], 6, w=h, paksa=True, ujung=False)
+    for m in (1, -1):  # cerat dan tuas, dilihat dari samping
+        for k in (((0, .78, -.05), (0, .7, .25), (0, .79, .29), (0, .88, -.05)), ((0, 1.4, -.25), (0, .8, -.63), (0, .8, -.69), (0, 1.33, -.13))):
+            r.muka([(x + m * .03, y, z) for x, y, z in k], [(0, 1, 2, 3)[::-m]], [(m, 0, 0)] * 4, np.zeros((4, 2)), W(h), 'polos', False)
+    r.putaran((.35, .12, .3), (.35, .42, .3), [(0, .13), (1, .18)], 7, w='#cf554a', paksa=True, ujung=False)
+    r.putaran((.35, .36, .3), (.35, .37, .3), [(0, .165), (1, .002)], 7, w='#8fc3cc', paksa=True, ujung=False)
 
 
 def ban_bekas(r, y, putaran, w, nk=56):

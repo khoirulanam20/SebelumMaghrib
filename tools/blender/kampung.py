@@ -47,19 +47,24 @@ def rumah(nama='rumah', jenis='budi', mat='tembok', cat=(1, 1, 1), palet=None, j
     r.bubungan((-L - .05, BUB[1] + .03, BUB[0]), (L + .05, BUB[1] + .03, BUB[0]), w=(palet or ['#c55c36'])[0])
     r.kotak((0, BUB[1] + .17, BUB[0]), (.3, .2, .3), 'genteng', '#c55c36', .05)
     for pr, s in ((depan, 1), (belakang, -1)):
-        for i in range(len(pr) - 1):
-            (z0, h0), (z1, h1) = pr[i], pr[i + 1]
+        ruas = np.concatenate([pr[:-1:2], pr[-1:]]) if jauh else pr  # dari jauh lengkungnya cukup separuh ruas
+        for i in range(len(ruas) - 1):
+            (z0, h0), (z1, h1) = ruas[i], ruas[i + 1]
             a, b = (-L, h0 - .035, z0), (L, h0 - .035, z0)
             c, e = (L, h1 - .035, z1), (-L, h1 - .035, z1)
             q = (a, b, c, e) if s > 0 else (b, a, e, c)
             # papan bawah atap
-            r.lempeng(*q, 6, 1, 'kayu', lambda p: (p[0] / 1.1, p[2] / .6), .6)
+            r.lempeng(*q, 2 if jauh else 6, 1, 'kayu', lambda p: (p[0] / 1.1, p[2] / .6), .6)
             for x in (-L + .02, L - .02):
                 r.balok((x, h0 - .07, z0), (x, h1 - .07, z1), .2, .07, 'kayu', .8, (0, 1, 0), .01)
         # kasau
         z0, h0 = pr[-6 if s > 0 else -4]
         for x in np.linspace(-3.5, 3.5, 11):
-            r.balok((x, h0 - .1, z0), (x, pr[-1][1] - .1, pr[-1][0]), .09, .06, 'kayu', .72, (0, 1, 0), .008)
+            if jauh:  # yang terlihat dari bawah hanya muka bawahnya
+                k = [(x + q * .03, h - .145, z) for q, h, z in ((-1, h0, z0), (1, h0, z0), (1, pr[-1][1], pr[-1][0]), (-1, pr[-1][1], pr[-1][0]))]
+                r.muka(k, [(0, 1, 2, 3)[::s]], [(0, -1, 0)] * 4, np.zeros((4, 2)), W(.6), 'kayu')
+            else:
+                r.balok((x, h0 - .1, z0), (x, pr[-1][1] - .1, pr[-1][0]), .09, .06, 'kayu', .72, (0, 1, 0), .008)
     r.kotak((0, depan[-1][1] - .1, depan[-1][0] + .0), (2 * L + .22, .19, .07), 'kayu', .86)
     r.kotak((0, belakang[-1][1] - .1, belakang[-1][0]), (2 * L + .1, .19, .07), 'kayu', .86)
     # ujung gording di segitiga samping
@@ -117,7 +122,7 @@ def rumah(nama='rumah', jenis='budi', mat='tembok', cat=(1, 1, 1), palet=None, j
     r.pada((2.85, y0 + 1.5, DPN), lambda: meteran(r))
     r.pipa([(2.85, y0 + 1.66, DPN + .04), (2.85, atap(DPN) - .12, DPN + .04)], .012, 5, w='#4a4f52')
     r.silinder((0, atap(2) - .06, 2.1), (0, atap(2) - .3, 2.1), .008, n=5, w='#33373a')
-    r.putaran((0, atap(2) - .42, 2.1), (0, atap(2) - .28, 2.1), [(0, .02, '#fff3cf'), (.3, .055, '#fff3cf'), (.7, .045, '#fff3cf'), (1, .025, '#6a6f72')], 10)
+    r.putaran((0, atap(2) - .42, 2.1), (0, atap(2) - .28, 2.1), [(0, .02, '#fff3cf'), (.3, .055, '#fff3cf'), (.7, .045, '#fff3cf'), (1, .025, '#6a6f72')], 4 if jauh else 10, paksa=True, ujung=not jauh)
     for x, j, c, s in ((-3.35, 0, '#8fb9a5', 1.15), (-2.95, 1, '#d4574a', 1.0), (-2.58, 1, '#e3b13e', .95)) if jenis != 'B' else ((2.6, 2, '#5b97c4', 1.2), (3.1, 0, '#d4574a', 1.1)):
         r.pada((x, 0, TERAS + .28), lambda: pot(r, j, c, s))
     for z, j, c, s in ((.75, 2, '#e3b13e', 1.4), (.36, 1, '#5b97c4', 1.05)):
@@ -254,7 +259,13 @@ else:
         acak.bit_generator.state = acaknya  # daunnya tumbuh di tempat yang sama
         buat(f'pot{i + 1}_jauh', pot, j, c, s, kasar=True)
     buat('ban_jauh', tong_ban, kasar=True)
+    buat('jemuran_jauh', jemuran_jauh, ao=0, jauh=True)
+    buat('pompa_jauh', pompa_jauh, jauh=True)
+    buat('telepon_jauh', telepon_umum, jauh=True)
     buat('toren_jauh', toren, kasar=True, ringan=True)
+    # jendela rumah, untuk gedung yang dibentuk di game (src/world/pusat.ts)
+    buat('jendela', jendela, 1.15, 1.1, ao=0, ringan=True)
+    buat('jendela_jauh', jendela, 1.15, 1.1, ao=0, jauh=True)
 
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format='GLB', export_animations=False, export_yup=True, export_image_format='JPEG', export_jpeg_quality=88,
                           export_vertex_color='ACTIVE', export_all_vertex_colors=False,
