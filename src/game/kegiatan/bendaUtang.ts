@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { bendaHalus } from '../../world/bendaHalus';
 import { kotak, lembar, rakit, silinder } from './benda';
 
 // Benda di tangan untuk cerita buku utang. Semuanya dipegang di titik nol.
 export const BENDA_UTANG = {
   /** Buku utang Mbah, tertutup dan terbuka. */
-  bukuUtang: () => rakit([[kotak(0.108, 0.152, 0.005, 0, 0.064, -0.012), 0x7c2f2c], [kotak(0.1, 0.144, 0.018, 0.002, 0.064), 0xf6eed8], [kotak(0.108, 0.152, 0.005, 0, 0.064, 0.012), 0x7c2f2c], [kotak(0.06, 0.04, 0.001, 0.005, 0.084, 0.0152), 0xf3e4c0]]),
-  bukuTerbuka: () => rakit([[kotak(0.206, 0.15, 0.005, 0, 0.064, -0.008), 0x7c2f2c], ...[-1, 1].flatMap((s): [THREE.BufferGeometry, number][] => [[kotak(0.096, 0.14, 0.011, s * 0.0495, 0.064), 0xf6eed8], ...[0, 1, 2, 3, 4, 5].map((i): [THREE.BufferGeometry, number] => [kotak(0.07 - (i % 3) * 0.012, 0.0035, 0.001, s * 0.048 - 0.004, 0.109 - i * 0.018, 0.006), 0x35508a])])]),
+  bukuUtang: () => bendaHalus('buku_utang'),
+  bukuTerbuka: () => bendaHalus('buku_terbuka'),
   /** Dua lembar seribuan yang disodorkan Pak RT. */
   duaRibu: () => rakit([-0.18, 0.18].flatMap((a, i) => lembar(0x4a7db5, 0, 0, a).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0, i * 0.003), w]))),
   /** Empat lembar seribuan. */

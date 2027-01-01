@@ -19,8 +19,12 @@ o['kaus'], bagian_kaus = satukan('kaus', mesh('badan', kaus_badan, *KOTAK_KAUS, 
 o['celana'] = mesh('celana', celana, (-.23, -.14, .21), (.23, .14, .53), .005, 5500)
 *JARI_, tulang_jari = jari_tangan(12, 6)
 o['kulit'], bagian_kulit = satukan('kulit', mesh('kulit', kulit, (-.32, -.17, 0.0), (.32, .1, .76), .0036, 9800), tuple(JARI_))
-o['sandal'] = mesh('sandal', sandal, (-.24, -.17, -.02), (.24, .11, .11), .003, 6000)
-o['tas'] = mesh('tas', tas, (-.2, -.15, .4), (.2, .27, .84), .004, 8000)
+_sandal = sandal_rinci()
+o['sandal'], _ = satukan('sandal', *[(q[0], q[1], q[4]) for q in _sandal])
+krem_sandal = np.concatenate([q[3][:, 1] for q in _sandal])
+_hias = hiasan_tas()
+o['tas'], bagian_tas = satukan('tas', mesh('tas', tas, (-.2, -.15, .4), (.2, .27, .84), .004, 7000), *[(q[0], q[1], q[4]) for q in _hias])
+netral_tas = np.concatenate([np.zeros((bagian_tas == 0).sum())] + [q[3][:, 1] for q in _hias])
 
 uv_datar(o['kepala'], (-.22, .22, .81, 1.25), 'pojok')
 uv_datar(o['kaus'], (-.26, .26, .45, .82), 'atlas')
@@ -48,8 +52,19 @@ teduh(o['batok'], [o['rambut']], jarak=0.05, gelap=(0.4, 0.36, 0.38), rata=2)
 teduh(o['rambut'], [o['rambut'], o['kepala']], jarak=0.05, gelap=(0.42, 0.37, 0.38), warna=lambda p: nada_rambut, rata=5)
 teduh(o['kaus'], semua, lantai=tersembunyi(titik(o['kaus']), bagian_kaus, badan_bahu, lengan_bulat))
 teduh(o['celana'], semua)
-teduh(o['sandal'], semua, warna=lambda p: np.where(p[:, 2:3] > 0.0285, 1.25, 1.0))
+def netral(o, n):
+    """Alfa warna titik: 1 = ikut warna pilihan pemain, 0 = krem (dibaca kid.ts)."""
+    a = o.data.color_attributes['Color']
+    c = np.empty(len(a.data) * 4, np.float32)
+    a.data.foreach_get('color', c)
+    c[3::4] = 1 - n
+    a.data.foreach_set('color', c)
+
+
+teduh(o['sandal'], [o['sandal']], jarak=.04, rata=1)  # tanpa kakinya: sandal ini juga terlihat saat terlepas
+netral(o['sandal'], krem_sandal)
 teduh(o['tas'], semua + [o['tas']], jarak=0.1)
+netral(o['tas'], netral_tas)
 
 # ---------- kerangka ----------
 rangka = kerangka('rangka', SENDI)

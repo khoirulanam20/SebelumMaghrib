@@ -1,4 +1,5 @@
 import { pegangBenda } from '../actors/pegangBenda';
+import { bendaHalus } from '../world/bendaHalus';
 import * as THREE from 'three';
 import { KLIP, N, PANJANG, type Lengan, type NamaKlip } from '../actors/gerak';
 import type { Mood } from '../actors/wardrobe';
@@ -20,7 +21,7 @@ const ALAT = {
   pulpen: DAGANGAN.pulpen, uang: DAGANGAN.tigaRibu, toples: DAGANGAN.toples, dagangan: DAGANGAN.teh, petasan, sapu: sapuLidi,
   kipas: () => rakit([[silinder(0.011, 0.011, 0.2, 0, 0.02), 0x8a6238], [new THREE.CylinderGeometry(0.115, 0.115, 0.008, 6).rotateX(Math.PI / 2).translate(0, 0.2, 0), 0xd8b45c], [new THREE.CylinderGeometry(0.075, 0.075, 0.011, 6).rotateX(Math.PI / 2).translate(0, 0.2, 0), 0xb5453a]]),
   lap: () => rakit([[kotak(0.13, 0.025, 0.1), 0xe8d9a8], [kotak(0.09, 0.09, 0.012, 0.01, -0.05, 0.04), 0xd8c48c]]),
-  mangkuk: () => rakit([[silinder(0.045, 0.085, 0.055, 0, 0.03, 0, 14), 0xd8483a], [silinder(0.076, 0.078, 0.008, 0, 0.057, 0, 14), 0xf0c33a]]),
+  mangkuk: () => { const m = bendaHalus('mangkok', 'isi_biji'); m.geometry.scale(0.86, 0.86, 0.86); return m; },
   ketapel: () => rakit([[silinder(0.012, 0.012, 0.11, 0, 0.03), 0x7a4a2a], ...[-1, 1].map((s): Bagian[number] => [silinder(0.01, 0.009, 0.09, 0, 0.045).rotateZ(-s * 0.5).translate(0, 0.075, 0), 0x8a5a34]), [kotak(0.085, 0.006, 0.006, 0, 0.15), 0x2a2b2f]]),
   obeng: () => rakit([[silinder(0.011, 0.011, 0.07, 0, 0.02), 0xf0b93a], [silinder(0.004, 0.004, 0.08, 0, -0.055), 0xb4bac0]]),
   butir: () => rakit([[bola(0.03), 0x3f8fd8]]),

@@ -4,6 +4,7 @@ import { mainkan, sfx } from '../core/audio';
 import { soft } from '../core/materials';
 import type { Player } from '../actors/player';
 import { pointBlocked } from '../world/collision';
+import { tasHalus } from '../world/bendaHalus';
 import { walkHeight } from '../world/layout';
 import { LayarTas } from '../ui/tas';
 import { belSetang, joranRizky } from './bendaSampingan';
@@ -23,25 +24,6 @@ const BUKA = 0.75, TUTUP = 0.5, KELUAR = 1.25;
 const DEPAN: V3 = [0, 0.59, 0.27], TANGAN: V3 = [-0.12, 0.72, 0.3], BIBIR: V3 = [0.15, 0.55, 0.27];
 const halus = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 
-/** Tas sekolah yang terbuka. Asalnya di tengah mulut tas; saku depannya menghadap +z. */
-function bentukTas(warna: string) {
-  const g = new THREE.Group(), kain = soft({ color: new THREE.Color(warna) }), tua = soft({ color: new THREE.Color(warna).multiplyScalar(0.72) }), dalam = soft({ color: new THREE.Color(warna).multiplyScalar(0.3), side: THREE.BackSide });
-  const lonjong = (w: number, d: number, r: number) => { const s = new THREE.Shape(), x = w / 2, y = d / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); return s; };
-  const tambah = (geo: THREE.BufferGeometry, m: THREE.Material, p: V3, r: V3 = [0, 0, 0]) => { const o = new THREE.Mesh(geo, m); o.position.set(...p); o.rotation.set(...r); o.castShadow = true; g.add(o); return o; };
-  const W = 0.27, D = 0.14, T = 0.27, luar = lonjong(W, D, 0.055); luar.holes.push(lonjong(W - 0.018, D - 0.018, 0.047));
-  tambah(new THREE.ExtrudeGeometry(luar, { depth: T, bevelEnabled: false, curveSegments: 8 }), kain, [0, 0, 0], [Math.PI / 2, 0, 0]);
-  tambah(new THREE.ExtrudeGeometry(lonjong(W - 0.02, D - 0.02, 0.046), { depth: T - 0.01, bevelEnabled: false, curveSegments: 8 }), dalam, [0, -0.002, 0], [Math.PI / 2, 0, 0]);
-  tambah(new THREE.ExtrudeGeometry(lonjong(W, D, 0.055), { depth: 0.012, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.01, curveSegments: 8 }), tua, [0, -T + 0.01, 0], [Math.PI / 2, 0, 0]);
-  tambah(new THREE.ExtrudeGeometry(lonjong(0.19, 0.12, 0.03), { depth: 0.03, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, curveSegments: 6 }), kain, [0, -0.17, D / 2 - 0.004]);
-  tambah(new THREE.BoxGeometry(0.15, 0.007, 0.006), tua, [0, -0.135, D / 2 + 0.036]);
-  // penutupnya terlipat ke luar, dengan ritsleting di tepinya
-  tambah(new THREE.ExtrudeGeometry(lonjong(W - 0.02, 0.1, 0.045), { depth: 0.01, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, curveSegments: 8 }), kain, [0, -0.028, D / 2 + 0.012], [-0.25, 0, 0]);
-  for (const s of [-1, 1]) tambah(new THREE.TorusGeometry(0.1, 0.011, 6, 18, Math.PI).scale(1, 1, 1.7), tua, [s * 0.075, -0.14, -D / 2], [0, Math.PI / 2, s > 0 ? -Math.PI / 2 : -Math.PI / 2]);
-  // buku PR dan pensil, selalu ada
-  tambah(new THREE.BoxGeometry(0.17, 0.22, 0.014), soft({ color: 0x3f7fb8 }), [0.02, -0.12, -0.036], [0.06, 0, 0.05]); tambah(new THREE.BoxGeometry(0.16, 0.21, 0.009), soft({ color: 0xf7efd8 }), [0.021, -0.119, -0.025], [0.06, 0, 0.05]);
-  tambah(new THREE.CylinderGeometry(0.005, 0.005, 0.16, 6), soft({ color: 0xf2b632 }), [-0.095, -0.07, -0.02], [0, 0, 0.12]);
-  return g;
-}
 /** Barang yang diangkat dari tas. */
 export function bentuk(n: Gambar): THREE.Object3D {
   const g = new THREE.Group(), isi = (geo: THREE.BufferGeometry, c: number, p: V3) => { const m = new THREE.Mesh(geo, soft({ color: c })); m.position.set(...p); m.castShadow = true; g.add(m); };
@@ -71,7 +53,7 @@ export class BukaTas {
   /** Di atas sepeda: hanya isinya yang tampil. Tasnya tetap di punggung dan kameranya diam. */ private ringkas: boolean;
   private c0 = new THREE.Vector3(); private q0 = new THREE.Quaternion(); private fov0: number; private sisi: 1 | -1; private a = new THREE.Vector3(); private b = new THREE.Vector3(); private q = new THREE.Quaternion(); private mt = new THREE.Matrix4();
   constructor(private d: DuniaTas) {
-    const p = d.player; this.aku = new Pemeran('Farel', p.char, null); this.tas = bentukTas(p.char.warnaTas ?? '#7a5136'); this.tas.visible = false; d.scene.add(this.tas); this.ringkas = p.riding; if (!this.ringkas) { p.char.tasPunggung(false); d.jajan.sembunyi(true); }
+    const p = d.player; this.aku = new Pemeran('Farel', p.char, null); this.tas = tasHalus(p.char.warnaTas ?? '#7a5136'); this.tas.visible = false; d.scene.add(this.tas); this.ringkas = p.riding; if (!this.ringkas) { p.char.tasPunggung(false); d.jajan.sembunyi(true); }
     this.c0.copy(d.camera.position); this.q0.copy(d.camera.quaternion); this.fov0 = d.camera.fov;
     // kamera di atas bahu yang tidak terhalang, lebih suka yang dekat dengan letaknya sekarang
     const bebas = (s: number) => { for (let k = 0.3; k <= 1; k += 0.1) { const v = this.badan(this.a, this.mata(s)).lerp(this.badan(this.b, DEPAN), 1 - k); if (pointBlocked(v.x, v.y, v.z)) return false; } return true; };

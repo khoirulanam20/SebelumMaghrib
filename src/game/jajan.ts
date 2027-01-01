@@ -1,4 +1,5 @@
 import { arahTangan } from '../actors/pegangBenda';
+import { bendaHalus } from '../world/bendaHalus';
 import * as THREE from 'three';
 import { sfx } from '../core/audio';
 import { KANVAS, soft } from '../core/materials';
@@ -73,9 +74,9 @@ const BUAT: Record<NamaJajan, () => Benda> = {
   siomay: () => plastik([0xe8d8b0, 0xd9c48c, 0xb9cf8a, 0xe8d8b0, 0xdcc79a], 0x7a4524),
   bakso: () => {
     const kiri = new THREE.Group(), kanan = new THREE.Group();
-    kiri.add(jadi((r) => { silinder(r, 0.05, 0.1, 0.07, [0, 0.035, 0.05], 0xf7f4ee, 20); silinder(r, 0.1015, 0.1015, 0.01, [0, 0.062, 0.05], 0xc8382e, 20); silinder(r, 0.035, 0.035, 0.012, [0, 0, 0.05], 0xe4e0d6); silinder(r, 0.09, 0.09, 0.004, [0, 0.0705, 0.05], 0xc58f4c, 20); for (let i = 0; i < 7; i++) r.ruas([-0.06 + i * 0.018, 0.072, 0.02 + (i % 3) * 0.012], [-0.05 + i * 0.016, 0.073, 0.08 + (i % 2) * 0.02], 0.004, 0xf0cc58, 4); }));
-    const gigit = [[-0.035, 0.03], [0.035, 0.035], [0, 0.085], [-0.045, 0.075], [0.048, 0.08]].map(([x, z]) => { const m = jadi((r) => r.bola(0.024, 0, 0, 0, 0xa88a78)); m.position.set(x, 0.08, z); kiri.add(m); return m; });
-    const suap = jadi((r) => r.bola(0.022, 0, 0.115, 0.01, 0xa88a78)); kanan.add(jadi((r) => { silinder(r, 0.005, 0.005, 0.13, [0, 0.04, 0], 0xc9cfd2, 6); r.bola(0.02, 0, 0.11, 0, 0xd5dadc, [1, 1.3, 0.35]); }), suap);
+    const wadah = bendaHalus('mangkok', 'isi_bakso'); wadah.position.z = 0.05; kiri.add(wadah);
+    const gigit = [[-0.035, 0.03], [0.035, 0.035], [0, 0.085], [-0.045, 0.075], [0.048, 0.08]].map(([x, z], i) => { const m = bendaHalus('pentol'); m.position.set(x, 0.064, z); m.rotation.set(i, i * 2, 0); kiri.add(m); return m; });
+    const suap = bendaHalus('pentol'); suap.position.set(0, 0.115, 0.016); suap.scale.setScalar(0.9); kanan.add(bendaHalus('sendok'), suap);
     return { kanan, kiri, gigit, suap };
   },
   telurGulung: () => batang((r) => silinder(r, 0.005, 0.005, 0.26, [0, 0.07, 0], TUSUK, 5), [0.19, 0.155, 0.12, 0.085].map((y, i) => (r: Rakit) => { r.bola(0.032, 0, y, 0, i % 2 ? 0xe8a834 : 0xf2c445, [1, 0.75, 1]); r.ruas([-0.014, y - 0.012, 0.028], [0.012, y + 0.012, 0.028], 0.005, 0xc8321f, 4); })),
@@ -85,7 +86,7 @@ const BUAT: Record<NamaJajan, () => Benda> = {
 };
 
 /** Bentuk satu jajanan, untuk diangkat dari tas. */
-export function bentukJajan(n: NamaJajan) { const b = BUAT[n](), g = new THREE.Group(); if (b.suap) { b.suap.visible = false; b.kanan.position.y = 0.05; } g.add(b.kiri, b.kanan); return g; }
+export function bentukJajan(n: NamaJajan) { const b = BUAT[n](), g = new THREE.Group(); if (b.suap) { b.suap.visible = false; b.kanan.position.set(0.078, 0.15, 0.05); b.kanan.rotation.set(0, Math.PI / 2, 2.39, 'ZYX'); } /* sendoknya bersandar di bibir mangkok */ g.add(b.kiri, b.kanan); return g; }
 
 // ---------- gerak makan ----------
 /** Sudut satu lengan: [lengan ke depan, terbuka, siku, ke dalam]. Dicari supaya telapaknya sampai di mulut, dada, atau atas wadah. */

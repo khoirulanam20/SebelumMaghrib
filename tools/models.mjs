@@ -9,7 +9,7 @@ const base = 'C:/Program Files/Blender Foundation';
 const found = existsSync(base) ? readdirSync(base).sort().reverse().map((d) => join(base, d, 'blender.exe')).find(existsSync) : null;
 const blender = process.env.BLENDER ?? found ?? 'blender';
 /** Skrip dan file GLB yang dihasilkannya. Semua file dari satu skrip dibuat bersamaan. */
-const JOBS = { budi: ['budi'], krat: ['krat'], kampung: ['kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam'], warga: ['warga'], hewan: ['hewan'] };
+const JOBS = { budi: ['budi'], krat: ['krat'], kampung: ['kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam'], warga: ['warga'], hewan: ['hewan'], benda: ['benda'] };
 const run = promisify(execFile);
 // ditulis ke folder sementara dulu: file di public/ bisa sedang dibaca server game
 const tmp = mkdtempSync(join(tmpdir(), 'bocil-model-'));

@@ -4,7 +4,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 /** Semua model buatan `tools/blender`. Tambah nama di sini supaya ikut dimuat di layar awal. */
-const MODELS = ['budi', 'krat', 'kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam', 'warga', 'hewan'] as const;
+const MODELS = ['budi', 'krat', 'kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam', 'warga', 'hewan', 'benda'] as const;
 export type ModelName = (typeof MODELS)[number];
 const store = new Map<ModelName, THREE.Group>();
 

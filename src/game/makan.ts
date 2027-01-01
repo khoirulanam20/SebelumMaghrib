@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bendaHalus } from '../world/bendaHalus';
 import { sfx } from '../core/audio';
 import { soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
@@ -54,9 +55,9 @@ export class MejaMakan {
     const bahan = soft({ vertexColors: true }), mesh = (g: THREE.BufferGeometry) => { const m = new THREE.Mesh(g, bahan); m.castShadow = m.receiveShadow = true; return m; }, taruh = (o: THREE.Object3D, u: number, v: number) => { const q = k2(u, v); o.position.set(q.x, MEJA, q.z); o.rotation.y = BUDI.rot; this.akar.add(o); return o; };
     taruh(mesh(lauk(waktu, simbah)), 1.65, -2.66); if (ruang.tudung) this.asal.copy(ruang.tudung.position); ruang.utuh = true;
     for (const [rig, tempat, jeda] of [[p.char, 'farel', 0], ...(mbah ? [[mbah.rig, 'mbah', 0.9]] : [])] as [Badan, 'farel' | 'mbah', number][]) {
-      const [u, v] = PIRING[tempat], alas = new Rakit(), isi = new Rakit(), s = new Rakit(), butir = new Rakit(); isiPiring(isi, waktu);
-      alas.tambah(new THREE.CylinderGeometry(0.095, 0.055, 0.016, 26), PUTIH, [0, 0.008, 0]); alas.tambah(new THREE.TorusGeometry(0.092, 0.0035, 6, 28).rotateX(Math.PI / 2), 0x4a86b8, [0, 0.0165, 0]);
-      const piring = taruh(new THREE.Group(), u, v), nasi = mesh(isi.jadi()); nasi.position.y = 0.012; piring.add(mesh(alas.jadi()), nasi);
+      const [u, v] = PIRING[tempat], isi = new Rakit(), s = new Rakit(), butir = new Rakit(); isiPiring(isi, waktu);
+
+      const piring = taruh(new THREE.Group(), u, v), nasi = mesh(isi.jadi()); nasi.position.y = 0.0065; piring.add(bendaHalus('piring'), nasi);
       s.bola(0.019, 0, 0, 0, 0xd3d8dc, [1, 0.32, 1.35]); s.ruas([0, 0.002, 0.02], [0, 0.002, 0.15], 0.0035, 0xc4cace, 6); butir.bola(0.015, 0, 0.006, 0, waktu === 'sarapan' ? 0xc98a4b : NASI, [1, 0.65, 1.2]);
       const sendok = new THREE.Group(), muatan = mesh(butir.jadi()); sendok.add(mesh(s.jadi()), muatan); sendok.visible = false; sendok.rotation.order = 'YXZ'; this.akar.add(sendok);
       this.orang.push({ rig, piring: piring.position, nasi, sendok, muatan, taruh: -1, t: -1, mulai: false, jeda, bunyi: -1 });

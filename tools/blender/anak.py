@@ -284,6 +284,7 @@ def kulit(p):
 
 # ---------- sandal ----------
 def sandal(p):
+    """Bentuk sederhana, dipakai warga. Milik Farel dirakit di sandal_rinci()."""
     f = putar_z(cermin(p), KAKI, PUTAR_KAKI)
     x, y, z = f[..., X] - 0.114, f[..., Y], f[..., Z]
     w = np.interp(y, [-0.13, -0.09, -0.05, 0.0, 0.03, 0.06], [.05, .056, .055, .047, .043, .036])
@@ -298,6 +299,51 @@ def sandal(p):
         pita = jalur(datar, pts, np.linspace(0.0075, 0.0125, len(pts)))
         d = gabung(d, iris(iris(np.abs(kulit_kaki - 0.0035) - 0.0045, pita, 0.004), 0.02 - z, 0.003), 0.003)
     return gabung(d, kerucut(f, (*jepit, 0.05), (0.1005, -0.083, 0.024), 0.0065, 0.005), 0.005)
+
+
+def sandal_rinci():
+    """Sepasang sandal jepit: lapisan bawah, alas krem, tali V, dan jepitannya. Hasil: bagian-bagian dari rinci.py, hijau pada warnanya = krem."""
+    from bentuk import _gradien
+    from rinci import kisi, pipa, pita, satuan, sinar
+    jepit = (0.1005, -0.079)
+    a = np.linspace(0, 2 * np.pi, 41)[:-1]
+    e = lambda t: np.sign(t) * np.abs(t) ** .8
+    y = -.032 + .1 * e(np.sin(a))
+    w = np.interp(y, [-.132, -.11, -.09, -.07, -.05, -.025, 0, .03, .068], [.047, .0515, .0545, .0555, .054, .0505, .0475, .0445, .039])
+    x = .114 + np.interp(y, [-.13, -.06, 0, .06], [-.004, .001, 0, -.001]) + w * e(np.cos(a))
+    tepi = np.stack([x, y], -1)
+    for _ in range(2):  # sudut pangkatnya diratakan
+        tepi = (np.roll(tepi, 1, 0) + 2 * tepi + np.roll(tepi, -1, 0)) / 4
+    pusat = V(.114, -.034)
+    lapis = lambda rings: np.array([[(*(pusat + (q - pusat) * (1 - m / np.linalg.norm(q - pusat))), z) for q in tepi] for z, m in rings])
+    bawah = kisi(lapis([(.002, .004), (.0026, .0014), (.0045, .0002), (.0095, 0), (.0112, .0006), (.0118, .002)]), V(1, 0, 0), tutup=True, ujung=True)
+    atas = kisi(lapis([(.0114, .0022), (.0122, .0014), (.0138, .001), (.021, .001), (.0242, .0017), (.0258, .0036), (.0262, .0062), (.0262, .014), (.0262, .024), (.0262, .034)]), V(1, 1, 0), tutup=True, ujung=True)
+    out = [bawah, atas]
+    kaki = lambda p: gabung(telapak_kaki(p), elips(p, (0.106, -0.07, 0.04), (0.03, 0.03, 0.012)), 0.012)
+    for lewat, samping, ujung in [((0.084, -0.056), (0.0685, -0.03), (0.0705, -0.008, 0.0155)), ((0.133, -0.062), (0.1535, -0.034), (0.1565, -0.008, 0.0155))]:
+        q = np.array(lengkung([(*jepit, .1), (*lewat, .1), (*samping, .1)], 6), np.float32)
+        p = sinar(kaki, q, [(0, 0, -1)] * len(q))
+        n = satuan(_gradien(kaki, p, .004) + V(0, 0, .35))
+        p = p + n * .0036
+        # dari punggung kaki turun lurus ke tepi alas, lalu seluruh talinya diratakan
+        m = len(p) - 5
+        t = np.linspace(0, 1, 6)[1:, None]
+        pts = np.concatenate([p[:m], p[m - 1] * (1 - t) + V(*ujung) * t])
+        for _ in range(6):
+            pts[1:-1] = (pts[:-2] + 2 * pts[1:-1] + pts[2:]) / 4
+            luar = np.maximum(.0026 - kaki(pts), 0)[:, None] * satuan(_gradien(kaki, pts, .004))
+            pts[1:-1] += luar[1:-1]
+        d = satuan(np.gradient(pts, axis=0))
+        acu = satuan(pts - V(.114, -.03, .02))
+        out.append(pita(pts, acu - (acu * d).sum(-1, keepdims=True) * d, np.linspace(.0062, .0108, len(pts)), np.linspace(.0034, .0027, len(pts)), V(1, 0, 0)))
+        puncak = pts[0]
+    out.append(pipa([puncak + V(0, 0, .0022), puncak, (puncak + V(.1005, -.081, .024)) / 2, V(.1005, -.081, .023)], np.array([.0035, .0062, .0048, .0042]), 10, V(1, 0, 0)))
+    # kembali ke letak kakinya, lalu dicerminkan untuk kaki kanan
+    hasil = []
+    for T, F, U, C, N in out:
+        P, M = putar_z(np.float32(T), KAKI, -PUTAR_KAKI), putar_z(np.float32(N), (0, 0, 0), -PUTAR_KAKI)
+        hasil += [(P, F, U, C, M), (P * V(-1, 1, 1), [q[::-1] for q in F], U, C, M * V(-1, 1, 1))]
+    return hasil
 
 
 # ---------- tas ----------
@@ -323,6 +369,21 @@ def tas(p):
     kain = gabung(badan_kaus(p), lengan_kaus(p) + 0.01, 0.045)
     tali = iris(np.abs(kain - 0.0105) - 0.0065, jalur(q, pita, [.0185] * len(pita)), 0.005)
     return gabung(d, tali, 0.004)
+
+
+def hiasan_tas():
+    """Ritsleting, gagangnya, dan label kulit di kantong. Hasil: bagian-bagian dari rinci.py."""
+    from rinci import pipa, pita, sinar
+    ke = lambda q, naik: sinar(tas, [(x, .32, z) for x, z in q], [(0, -1, 0)] * len(q)) + V(0, naik, 0)
+    a = np.linspace(-.5 * np.pi - .2, .5 * np.pi + .2, 40)
+    lengkungan = [(-.0995, .612), (-.0995, .63)] + [(.1 * np.sin(t), .64 + .1 * np.cos(t)) for t in a if .1 * np.cos(t) > -.004] + [(.0995, .63), (.0995, .612)]
+    krem, abu = V(.9, .92, 0), V(.85, .95, 0)
+    z1 = ke(lengkungan, .0018)
+    saku = ke([(x, .5535) for x in np.linspace(-.084, .084, 15)], .0016)
+    label = ke([(x, .512) for x in np.linspace(-.021, .021, 7)], .0008)
+    g1, g2 = z1[6], saku[12]
+    return [pipa(z1, .0021, 6, krem), pipa(saku, .0019, 6, krem), pita(label, [(0, 1, 0)] * 7, .0135, .0018, V(1.0, .97, 0)),
+            pita([g1 + V(0, .003, 0), g1 + V(0, .0055, -.008), g1 + V(0, .0055, -.019)], [(0, 1, 0)] * 3, .0042, .0017, abu), pita([g2 + V(0, .003, 0), g2 + V(0, .0055, -.008), g2 + V(0, .0055, -.018)], [(0, 1, 0)] * 3, .004, .0016, abu)]
 
 
 # ---------- kerangka ----------

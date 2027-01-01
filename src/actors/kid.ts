@@ -6,6 +6,7 @@ import type { Pose } from './character';
 import { LAYER_BAYANGAN, bayanganRingan } from '../render/bayangan';
 import { BAWAAN_AKU, type Aku } from '../game/aku';
 import { Rakit } from '../core/rakit';
+import { KREM } from '../world/bendaHalus';
 import { Rig } from './rig';
 import { bagianWarga, dudukMotor } from './villager';
 import { dandan, drawFace, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, type Bibir, type Mood, type Outfit } from './wardrobe';
@@ -13,6 +14,12 @@ import { dandan, drawFace, drawHair, drawPants, drawShirt, drawSkirt, paintSleev
 /** Sedikit merah dari dalam supaya sisi gelap kulit tetap hangat. */
 const HANGAT = 0x2a0d05;
 type Bahan = THREE.MeshToonMaterialParameters;
+/** Sandal dan tas: bagian yang alfanya 0 berwarna krem, sisanya ikut warna pilihan (lihat netral() di budi.py). */
+function duaWarna(s: THREE.SkinnedMesh) {
+  if (!s.visible) return; const m = s.material as THREE.Material, dulu = m.onBeforeCompile, kunci = m.customProgramCacheKey();
+  m.onBeforeCompile = (q, r) => { dulu.call(m, q, r); q.uniforms.uKrem = { value: KREM }; q.fragmentShader = 'uniform vec3 uKrem;\n' + q.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = mix(uKrem, diffuseColor.rgb, vColor.a) * vColor.rgb;'); };
+  m.customProgramCacheKey = () => kunci + 'duaWarna';
+}
 
 /** Tokoh pemain. Badan dan rambut jabriknya dari budi.glb; rambut lain, rok, sepatu, dan topi dipinjam dari warga.glb yang kerangkanya sama. */
 export class Kid extends Rig {
@@ -46,8 +53,8 @@ export class Kid extends Rig {
     dasar('kulit', true, () => ({ color: o.skin, emissive: HANGAT }));
     dasar('kaus', true, () => ({ map: tex(drawShirt(o)) })); paintSleeves(this.asli.get('kaus')!.material as THREE.Material, o);
     dasar('celana', !o.skirt, () => ({ map: tex(drawPants(o)) }));
-    dasar('sandal', !o.shoes, () => ({ color: o.feet }));
-    dasar('tas', o.bag !== null, () => ({ color: o.bag! }));
+    dasar('sandal', !o.shoes, () => ({ color: o.feet })); duaWarna(this.asli.get('sandal')!);
+    dasar('tas', o.bag !== null, () => ({ color: o.bag! })); duaWarna(this.asli.get('tas')!);
     dasar('rambut', jabrik, () => ({ map: tex(drawHair(o)) }));
     dasar('batok', jabrik || gaya === 'kribo', () => ({ color: o.hair }));
     const kepala = this.asli.get('kepala')!; kepala.visible = !kerudung; kepala.material = this.head; this.head.map = this.face('biasa', false); this.head.needsUpdate = true;
@@ -79,10 +86,10 @@ export class Kid extends Rig {
   telapak(n: 'L' | 'R', v: THREE.Vector3) { const b = this.tulang.get('siku' + n)!; b.updateWorldMatrix(true, false); return v.set(n === 'L' ? 0.028 : -0.028, -0.215, 0.04).applyMatrix4(b.matrixWorld); }
   /** Bentuk sandal kirinya, sama persis dengan yang di kaki. Alasnya 2 cm di bawah titik nol, ujungnya ke +z. */
   bentukSandal() {
-    const m = this.asli.get('sandal')!, g = m.geometry as THREE.BufferGeometry & { userData: { utuh?: THREE.BufferAttribute } }, a = g.attributes, i = (g.userData.utuh ?? g.index!).array, pilih: number[] = [], warna = new THREE.Color(this.outfit.feet);
+    const m = this.asli.get('sandal')!, g = m.geometry as THREE.BufferGeometry & { userData: { utuh?: THREE.BufferAttribute } }, a = g.attributes, i = (g.userData.utuh ?? g.index!).array, pilih: number[] = [], warna = new THREE.Color(this.outfit.feet), krem = new THREE.Color();
     for (let n = 0; n < i.length; n += 3) if (a.position.getX(i[n]) > 0) pilih.push(i[n], i[n + 1], i[n + 2]);
     const h = new THREE.BufferGeometry(); for (const k of ['position', 'normal'] as const) h.setAttribute(k, new THREE.BufferAttribute(new Float32Array(pilih.flatMap((v) => [a[k].getX(v), a[k].getY(v), a[k].getZ(v)])), 3));
-    h.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pilih.flatMap((v) => (a.color ? [a.color.getX(v) * warna.r, a.color.getY(v) * warna.g, a.color.getZ(v) * warna.b] : warna.toArray()))), 3));
+    h.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pilih.flatMap((v) => { const w = krem.copy(KREM).lerp(warna, a.color.getW(v)); return [a.color.getX(v) * w.r, a.color.getY(v) * w.g, a.color.getZ(v) * w.b]; })), 3));
     h.computeBoundingBox(); const b = h.boundingBox!; return h.translate(-(b.min.x + b.max.x) / 2, -b.min.y - 0.02, -(b.min.z + b.max.z) / 2);
   }
   bungkuk(x: number) { this.j.dada.set(x); this.j.leher.set(-x * 0.5); }
