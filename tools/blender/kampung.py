@@ -119,8 +119,8 @@ def rumah(nama='rumah', jenis='budi', mat='tembok', cat=(1, 1, 1), palet=None, j
         r.pada((-2.62, yt - .16, zt - .42), lambda: sangkar(r))
     else:
         r.pada((1.85, y0, DPN + .4), lambda: bangku_kecil(r))
-    r.pada((2.85, y0 + 1.5, DPN), lambda: meteran(r))
-    r.pipa([(2.85, y0 + 1.66, DPN + .04), (2.85, atap(DPN) - .12, DPN + .04)], .012, 5, w='#4a4f52')
+    r.pada((2.98, y0 + 1.5, DPN), lambda: meteran(r))
+    r.pipa([(2.98, y0 + 1.66, DPN + .04), (2.98, atap(DPN) - .12, DPN + .04)], .012, 5, w='#4a4f52')
     r.silinder((0, atap(2) - .06, 2.1), (0, atap(2) - .3, 2.1), .008, n=5, w='#33373a')
     r.putaran((0, atap(2) - .42, 2.1), (0, atap(2) - .28, 2.1), [(0, .02, '#fff3cf'), (.3, .055, '#fff3cf'), (.7, .045, '#fff3cf'), (1, .025, '#6a6f72')], 4 if jauh else 10, paksa=True, ujung=not jauh)
     for x, j, c, s in ((-3.35, 0, '#8fb9a5', 1.15), (-2.95, 1, '#d4574a', 1.0), (-2.58, 1, '#e3b13e', .95)) if jenis != 'B' else ((2.6, 2, '#5b97c4', 1.2), (3.1, 0, '#d4574a', 1.1)):

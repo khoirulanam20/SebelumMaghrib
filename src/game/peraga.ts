@@ -99,7 +99,7 @@ export class AngkotPembuka implements Titipan {
 
 /** Bulu ayam yang menempel di rambut dan bahu Farel. */
 export class BuluNempel {
-  private g = new THREE.Group(); private letak = [[0.05, 0.13, 0.05, 0.5], [-0.09, 0.09, 0.03, -0.9], [0.02, 0.15, -0.07, 0.2]].map(([x, y, z, r]) => ({ m: helaiBulu(), di: new THREE.Vector3(x, y, z), r })); private bahu = (['L', 'R'] as const).map((n) => ({ m: helaiBulu(), n })); private dicabut = false;
+  private g = new THREE.Group(); private letak = [[0.17, 0.26, 0.06, 0.5], [-0.235, 0.09, -0.04, -0.9], [0.02, 0.32, -0.05, 0.2]].map(([x, y, z, r]) => ({ m: helaiBulu(), di: new THREE.Vector3(x, y, z), r })); private bahu = (['L', 'R'] as const).map((n) => ({ m: helaiBulu(), n })); private dicabut = false;
   constructor(scene: THREE.Scene) { this.g.add(...this.letak.map((q) => q.m), ...this.bahu.map((q) => q.m)); this.g.visible = false; scene.add(this.g); }
   /** Yang paling depan diambil orang. */
   cabut() { this.dicabut = true; }

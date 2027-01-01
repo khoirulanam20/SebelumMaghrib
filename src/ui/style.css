@@ -99,6 +99,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #menu .baris { display: flex; gap: 9px; } #menu .kaleng { flex: 1; text-align: left; }
 #menu .kaleng > span, #menu .kaleng > span > * { display: block; } #menu .kaleng b { font-weight: 800; color: var(--blue); } #menu .kaleng.rusak b { color: #a3221a; } #menu .kaleng.lama b { color: #7a5c3e; }
 #menu .gulung { overflow-y: auto; min-height: 0; padding: 4px 8px 4px 4px; }
+#menu .masih-ada { position: sticky; bottom: -4px; margin: 0 -8px -4px -4px; padding: 22px 0 4px; text-align: center; font-weight: 800; font-size: .85em; color: var(--blue); background: linear-gradient(#fff6df00, var(--paper) 55%); pointer-events: none; transition: opacity .2s; } #menu .habis .masih-ada { opacity: 0; }
 #menu .atur { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 3px 0; flex-wrap: wrap; }
 #menu .atur button { padding: 2px 12px; border-width: 2px; border-radius: 9px; }
 #menu .geser { display: flex; align-items: center; gap: 10px; } #menu .geser { min-width: 0; } #menu .geser input { width: 190px; min-width: 60px; flex: 0 1 190px; accent-color: var(--red); } #menu output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }

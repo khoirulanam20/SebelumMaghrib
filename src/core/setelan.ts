@@ -20,7 +20,7 @@ export const NAMA_AKSI: Record<Aksi, string> = {
 /** Pojok atas yang bersih. Setelan dari sebelum ini dipindahkan satu kali ke HUD Minimal. */
 const TAMPILAN = 2;
 export const BAWAAN: Setelan = {
-  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', khusus: {}, ketajaman: 'otomatis', targetFps: 60, sensitivitas: 1, balikY: false, teks: 1, hud: 'minimal', petaKecil: true, fps: true, tampilan: TAMPILAN, bukuPolos: false,
+  volume: 0.8, efek: 1, suasana: 1, dialog: 1, grafis: 'otomatis', khusus: {}, ketajaman: 'otomatis', targetFps: 60, sensitivitas: 1, balikY: false, teks: 1, hud: 'minimal', petaKecil: true, fps: false, tampilan: TAMPILAN, bukuPolos: false,
   tombol: { maju: 'KeyW', mundur: 'KeyS', kiri: 'KeyA', kanan: 'KeyD', lari: 'ShiftLeft', lompat: 'Space', interaksi: 'KeyE', putarKiri: 'KeyQ', putarKanan: 'KeyR', peta: 'KeyM', buku: 'KeyB', tas: 'KeyT', mainan: 'Tab', berhenti: 'KeyX', jeda: 'KeyP' },
 };
 export const UKURAN_TEKS = [1, 1.15, 1.3];

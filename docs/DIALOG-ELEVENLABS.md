@@ -1882,6 +1882,8 @@ Direkam satu per satu, kodenya di DIALOG-DAFTAR.md.
 [relieved] Selamat semua! Nggak ada yang basah.
 
 [out of breath, relieved] Fiuh. Basah sedikit, yang penting lengkap.
+
+[startled, talking to himself] Waduh, garamnya jangan sampai basah.
 ```
 
 ## Bu Tejo

@@ -17,7 +17,7 @@ export class WaktuGaram {
     // dibaca ulang kalau berbeda, misalnya sesudah simpanan dimuat
     const penuh = waktuGaram(), catatan = Math.min(penuh, +(s.pilih[SISA] ?? penuh)); if (Math.ceil(this.sisa) !== catatan) this.sisa = catatan; if (!jalan) return;
     this.sisa = Math.max(0, this.sisa - dt); const d = Math.ceil(this.sisa); s.pilih[SISA] = String(d); this.tampil = true;
-    hud.ukur(this.sisa / penuh, `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`, 'jam');
+    hud.ukur(this.sisa / penuh, `Bu RT menunggu garam\n${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`, 'jam');
     if (!d) { s.pilih[TELAT] = 'ya'; hud.toast('Bu RT pasti sudah nunggu garamnya. Buruan ke balai desa.', 4); }
   }
 }

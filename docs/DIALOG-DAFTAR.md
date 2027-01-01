@@ -239,6 +239,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_um_34` | [straining] Penuh. Taruh dulu di ember. | Hari 7, pelukannya penuh |
 | `farel_um_35` | [relieved] Selamat semua! Nggak ada yang basah. | Hari 7, semua kering |
 | `farel_um_36` | [out of breath, relieved] Fiuh. Basah sedikit, yang penting lengkap. | Hari 7, ada yang basah atau kotor |
+| `farel_um_37` | [startled, talking to himself] Waduh, garamnya jangan sampai basah. | Hari 1, masuk air sambil membawa garam |
 | `farel_sq04_01` | [curious] Jorannya kok dua, Riz? | Mancing Bareng Rizky |
 | `farel_sq04_02` | [curious] Terus separuhnya lagi? | Mancing Bareng Rizky |
 | `farel_sq04_03` | [amazed, out of breath] Gede banget! Kayak bantal! | Mancing Bareng Rizky |

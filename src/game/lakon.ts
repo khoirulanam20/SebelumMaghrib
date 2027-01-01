@@ -47,9 +47,9 @@ export const LAKON: Record<string, Lakon> = {
     awal: [{ siapa: 'Farel', tampak: false, klip: 'mainGimbot', bawa: 'gimbot' }, { siapa: 'Kernet', klip: 'kernet', mood: 'senang' }],
     babak: [
       { lama: 4.6, kamera: { dari: [304, 30, 50], ke: [280, 16, 32], lihat: [250, 2, -12], fov: 46, lama: 4.8 } },
-      { siapa: 'Kernet', teks: 'Sukamaju! Sukamaju! Yang turun, yang turun!', lama: 4.4, jeda: 0.2, acara: [[0, 'angkotDatang']], kamera: { dari: j3(-5.6, 1.0, 3.3), ke: j3(-4.4, 1.1, 3.15), lihat: 'Kernet', naik: -0.35, fov: 40, fovKe: 36, lama: 4.6 } },
+      { siapa: 'Kernet', teks: 'Sukamaju! Sukamaju! Yang turun, yang turun!', lama: 4.4, jeda: 0.2, acara: [[0, 'angkotDatang']], kamera: { dari: j3(-5.6, 1.0, 3.3), ke: j3(-4.4, 1.1, 3.15), lihat: 'Kernet', naik: -0.16, fov: 42, fovKe: 40, lama: 4.6 } },
       // turun, dan angkotnya pergi
-      { lama: 2.6, acara: [[1.6, 'angkotPergi']], kamera: { dari: j3(-3.4, 1.0, 3.0), ke: j3(-3.1, 1.0, 3.2), lihat: 'Farel', naik: -0.25, fov: 42, lama: 2.8 },
+      { lama: 2.6, acara: [[1.6, 'angkotPergi']], kamera: { dari: j3(-3.4, 1.0, 3.0), ke: j3(-3.1, 1.0, 3.2), lihat: 'Farel', naik: 0.06, fov: 47, lama: 2.8 },
         isyarat: [{ siapa: 'Farel', tampak: true, ke: H, laju: 1.1 }, { t: 1.2, siapa: 'Kernet', lihat: 'Farel' }] },
       { siapa: 'Farel', teks: 'Akhirnya sampai juga. Yah... baterainya habis.', lama: 5, jeda: 0.7, kamera: { dari: j3(1.0, 1.02, 2.7), ke: j3(0.75, 0.98, 2.95), lihat: 'Farel', naik: -0.2, fov: 36, fovKe: 33, lama: 5 },
         isyarat: [{ siapa: 'Farel', hadap: dj(0.5, 0), mood: 'senang', lihat: j3(-6, 1.8, -5) }, { t: 0.9, siapa: 'Farel', lihat: j3(9, 1.8, -5) }, { t: 1.7, siapa: 'Farel', lihat: MAINAN, klip: 'ketukGimbot', mood: 'kaget' }, { t: 3.2, siapa: 'Farel', klip: 'ketukGimbot', mood: 'kesal' }, { t: 4.5, siapa: 'Farel', bawa: null, klip: 'lesu', lihat: null, mood: 'sedih' }] },
@@ -90,9 +90,9 @@ export const LAKON: Record<string, Lakon> = {
     farel: { di: ANTAR, hadap: RT }, pemeran: { 'Pak RT': { ...RT, yaw: RTY }, Dafa: { ...dr(1.7, -10), yaw: 0 } }, langsung: true, sambil: true, sepi: true, tinggal: ['Dafa'], awal: [{ siapa: 'Farel', klip: 'terengah', mood: 'kaget' }, { siapa: 'Pak RT', lihat: 'Farel', mood: 'biasa' }],
     babak: [
       { lama: 1.7, kamera: { dari: r3(0.55, 1.15, 2.5), ke: r3(0.55, 1.1, 2.25), lihat: r3(0.42, 0.92, 0), fov: 40, lama: 2 } },
-      { siapa: 'Farel', teks: 'Permisi, Pak. Ini... garam dari Mbah.', lama: 3.2, jeda: 0.2, kamera: { dari: r3(0.2, 1.2, -1.45), ke: r3(0.22, 1.15, -1.3), lihat: r3(0.62, 0.98, 0), fov: 40, fovKe: 37, lama: 3.6 },
+      { siapa: 'Farel', teks: 'Permisi, Pak. Ini... garam dari Mbah.', lama: 3.2, jeda: 0.2, kamera: { dari: r3(0.12, 1.3, -1.95), ke: r3(0.15, 1.27, -1.8), lihat: r3(0.5, 1.12, 0), fov: 44, fovKe: 42, lama: 3.6 },
         isyarat: [{ siapa: 'Farel', lihat: 'Pak RT' }, { t: 1.2, siapa: 'Farel', klip: 'beri', bawa: 'garam', mood: 'senang' }, { t: 1.9, siapa: 'Pak RT', klip: 'terimaRendah', sambut: { dari: 'Farel', sisi: 'L' } }, { t: 2.7, siapa: 'Pak RT', bawaKiri: 'garam' }, { t: 2.7, siapa: 'Farel', bawa: null }, { t: 3, siapa: 'Farel', klip: null }] },
-      { siapa: 'Pak RT', teks: 'Lho, garamnya diantar cucunya Mbah? Kok penuh bulu ayam begitu?', lama: 5.4, jeda: 0.5, kamera: { dari: r3(1.25, 1.2, 1.3), ke: r3(1.15, 1.2, 1.15), lihat: r3(0.32, 1.12, 0), fov: 42, fovKe: 38, lama: 5.4 },
+      { siapa: 'Pak RT', teks: 'Lho, garamnya diantar cucunya Mbah? Kok penuh bulu ayam begitu?', lama: 5.4, jeda: 0.5, kamera: { dari: r3(1.5, 1.3, 1.6), ke: r3(1.4, 1.3, 1.48), lihat: r3(0.34, 1.18, 0), fov: 44, fovKe: 42, lama: 5.4 },
         isyarat: [{ siapa: 'Pak RT', klip: 'bicaraA', mood: 'kaget' }, { siapa: 'Farel', klip: 'garuk', mood: 'malu' }, { t: 1.8, siapa: 'Pak RT', sentuh: { siapa: 'Farel', di: 'kepala' }, klip: 'merendah' }, { t: 2.7, siapa: 'Pak RT', sentuh: null, bawa: 'bulu', klip: 'amati' }], acara: [[2.7, 'cabutBulu']] },
       // bola menggelinding ke kakinya, dan Dafa datang mengejar
       { lama: 2.3, acara: [[0, 'bolaKeFarel']], kamera: { dari: r3(2.7, 0.5, -0.9), ke: r3(2.6, 0.6, -0.95), lihat: r3(0.8, 0.62, -0.5), fov: 48, lama: 2.4 }, isyarat: [{ siapa: 'Pak RT', klip: null }, { t: 1, siapa: 'Farel', hadap: dr(1.1, -2), lihat: r3(1.05, 0.17, -0.62), mood: 'kaget' }, { siapa: 'Dafa', ke: dr(1.15, -1.25), laju: 4 }] },

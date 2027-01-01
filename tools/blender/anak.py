@@ -22,7 +22,11 @@ def kepala(p):
     telinga = elips(q, (0.244, 0.05, 0.953), (0.056, 0.026, 0.066))
     telinga = potong(telinga, elips(q, (0.25, 0.027, 0.958), (0.034, 0.02, 0.043)), 0.012)
     d = gabung(d, telinga, 0.014)
-    return gabung(d, kerucut(p, (0, 0.01, 0.745), (0, 0.026, 0.87), 0.041, 0.052), 0.02)
+    d = gabung(d, kerucut(p, (0, 0.01, 0.745), (0, 0.026, 0.87), 0.041, 0.052), 0.02)
+    # pangkal leher melebar sampai masuk ke kerah kaus, supaya tidak ada celah di sekelilingnya
+    z = p[..., Z]
+    pangkal = np.hypot(p[..., X], p[..., Y] - 0.011) - np.interp(z, [0.745, 0.782, 0.792, 0.804, 0.82], [0.058, 0.0565, 0.053, 0.047, 0.04])
+    return gabung(d, iris(pangkal, np.abs(z - 0.782) - 0.035, 0.004), 0.008)
 
 
 # ---------- rambut ----------

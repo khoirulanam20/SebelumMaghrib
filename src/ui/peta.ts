@@ -3,6 +3,8 @@ import type { Jalur } from '../world/jalur';
 import { setelan } from '../core/setelan';
 import { TEMPAT_PETA } from '../game/tempatPeta';
 
+/** Tempat yang sedang dituju tugas ikut bernama walau ceritanya belum tamat (m). */ const DEKAT_TUJUAN = 14;
+
 /** Yang ditampilkan peta besar. Dunia berhenti selama peta terbuka, jadi cukup dibaca sekali. */
 export interface DataPeta {
   dasar: HTMLCanvasElement; tugas: string;
@@ -115,7 +117,7 @@ export class Peta {
     const rM = Math.min(46, Math.max(30, h * 0.08)) * Math.sqrt(teks), xM = w - rM - 12, yM = rM + 12; isi.push([xM - rM, yM - rM, xM + rM, yM + rM]); // nama tempat tidak ditulis di bawah mata angin
     const u = 15 * teks; g.font = `800 ${u}px "Baloo 2"`;
     for (const p of [d.pemain, d.tujuan, d.penanda, d.sepeda]) if (p) isi.push([this.px(p) - 9, this.py(p) - 9, this.px(p) + 9, this.py(p) + 9]);
-    const nama: [string, P2][] = TEMPAT_PETA.filter(([, , misi]) => !misi || misi in d.tamat).map(([t, p]) => [t, p]);
+    const nama: [string, P2][] = TEMPAT_PETA.filter(([, p, misi]) => !misi || misi in d.tamat || (d.tujuan && Math.hypot(p.x - d.tujuan.x, p.z - d.tujuan.z) < DEKAT_TUJUAN)).map(([t, p]) => [t, p]);
     for (const [, p] of nama) isi.push([this.px(p) - 5, this.py(p) - 5, this.px(p) + 5, this.py(p) + 5]);
     for (const [t, p] of nama) {
       const x = this.px(p), y = this.py(p), l = g.measureText(t).width + 8;

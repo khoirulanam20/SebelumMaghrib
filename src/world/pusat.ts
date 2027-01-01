@@ -165,7 +165,7 @@ export function pusat(b: Builder) {
 
   // --- SD: tiga kelas berderet ---
   {
-    const t = P.sd, k = gedung(b, t, { dinding: 'tembok', cat: [1, 0.97, 0.84], lis: 0xb8443a, pintu: 0xb8443a, papan: 'SD NEGERI 01 SUKAMAJU', bg: '#b8443a', fg: '#ffffff', teras: 2, pintuDi: [-6.6, -1.1, 4.4], jendelaDi: [-4.3, 1.2, 6.7], atap: 0xc4552f });
+    const t = P.sd, k = gedung(b, t, { dinding: 'tembok', cat: [1, 0.97, 0.84], lis: 0xb8443a, pintu: 0xb8443a, papan: 'SD NEGERI 01 SUKAMAJU', bg: '#b8443a', fg: '#ffffff', teras: 2, jendelaKayu: true, pintuDi: [-6.6, -1.1, 4.4], jendelaDi: [-4.3, 1.2, 6.7], atap: 0xc4552f });
     k.G.di(() => {
       for (const [x, n] of [[-5.5, 'I-II'], [0, 'III-IV'], [5.5, 'V-VI']] as const) b.sign('KELAS ' + n, 1.5, 0.3, x, k.y0 + 2.62, k.z1 + 0.08, '#fdf3d0', '#7a2c24');
       bangku(b, -2.8, k.y0, k.z1 + 0.35, 1.8); bangku(b, 2.9, k.y0, k.z1 + 0.35, 1.8);
@@ -227,7 +227,7 @@ export function pusat(b: Builder) {
 
   // --- KUD: gudang dengan pintu geser dan tumpukan karung ---
   {
-    const t = P.kud, k = gedung(b, t, { dinding: 'plester', cat: [1, 0.95, 0.8], lis: 0x58763a, pintu: 0x58763a, papan: 'KUD TANI MAKMUR', bg: '#f4c542', fg: '#3d5226', pintuDi: [-2.3], jendelaDi: [-0.4], tinggi: 3.4 });
+    const t = P.kud, k = gedung(b, t, { dinding: 'plester', cat: [1, 0.95, 0.8], lis: 0x58763a, pintu: 0x58763a, papan: 'KUD TANI MAKMUR', bg: '#f4c542', fg: '#3d5226', jendelaKayu: true, pintuDi: [-2.3], jendelaDi: [-0.4], tinggi: 3.4 });
     k.G.kotak('seng', 2.6, 2.5, 0.1, 2, k.y0, k.z1 + 0.05, [0.75, 0.82, 0.8], 1.2);
     k.G.di(() => {
       const r = rng(5);
