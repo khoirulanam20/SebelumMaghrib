@@ -122,8 +122,12 @@ export class RumahHidup {
 
   /** Pintu rumah ke-`i` di HOUSES terbuka sebentar, lalu menutup sendiri. */
   buka(i: number) { const p = this.pintu[i]; if (!p?.daun.length) return; p.tahan = PINTU.tahan; if (!this.gerak.includes(i)) this.gerak.push(i); }
-  /** Pintunya sedang terbuka cukup lebar. */
-  terbuka(i: number) { return (this.pintu[i]?.k ?? 0) > 0.5; }
+  /** Pintunya sudah terbuka lebar. */
+  terbuka(i: number) { return (this.pintu[i]?.k ?? 0) > 0.9; }
+  /** Pintu yang sedang tidak tertutup rapat. */ get bergerak(): readonly number[] { return this.gerak; }
+  /** Pintu yang ada orangnya di jalur daunnya: false = jangan menutup dulu, true = daunnya berhenti di tempat. Diisi game.ts tiap frame. */ readonly halang = new Map<number, boolean>();
+  /** Semua pintu langsung tertutup: layarnya sedang gelap. */
+  rapat() { for (const i of this.gerak) { this.pintu[i].k = 0; this.pintu[i].tahan = 0; } }
   /** Lampu rumah ke-`i` di HOUSES. Tanpa pernah dipanggil, lampunya menyala. */
   lampu(i: number, nyala: boolean) { const l = this.lampuRumah[i]; if (l) l.tuju = +nyala; }
   /** Warung Mbah tertutup papan. `langsung` = tanpa gerakan. */
@@ -139,7 +143,8 @@ export class RumahHidup {
 
   /** false = sudah tertutup lagi. */
   private gerakPintu(i: number, dt: number, malam: number) {
-    const p = this.pintu[i], arah = p.tahan > 0 ? 1 : -1; p.k = THREE.MathUtils.clamp(p.k + (arah * dt) / PINTU.gerak, 0, 1); if (p.k === 1) p.tahan -= dt;
+    const p = this.pintu[i], h = this.halang.get(i); if (h === false && p.k > 0) p.tahan = Math.max(p.tahan, 0.4);
+    const arah = h ? 0 : p.tahan > 0 ? 1 : -1; p.k = THREE.MathUtils.clamp(p.k + (arah * dt) / PINTU.gerak, 0, 1); if (p.k === 1 && !h) p.tahan -= dt;
     // engsel di tepi kanan, di muka kusennya, supaya daunnya tidak menembus kusen
     const x = p.cx + PINTU.a - 0.008, z = PINTU.z + 0.068; M.copy(p.rumah);
     if (p.k > 0) M.multiply(R.makeRotationY(halus(p.k) * PINTU.sudut).setPosition(x, 0, z)).multiply(R.makeTranslation(-x, 0, -z));

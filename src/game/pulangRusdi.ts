@@ -53,7 +53,7 @@ export class PulangRusdi {
     if (this.tahap === 'turun') { if (n.ke && this.t < 5) return; n.ke = undefined; if (this.t < 2.6) return; return this.berjalan(n); }
     const l = jarak(n, depan(RUMAH));
     if (this.tahap === 'jalan') { if (l < 2.5 && !this.ketuk) { this.ketuk = true; d.pintu(RUMAH); } if (n.jalan) return; if (l > 1) return this.berjalan(n); d.pintu(RUMAH); n.ke = ambang(RUMAH); n.laju = 1.1; this.tahap = 'masuk'; this.t = 0; return; }
-    if (n.ke && jarak(n, ambang(RUMAH)) > 0.25 && (this.t < 7 || (d.terlihat(n) && this.t < 17))) return; this.alat.buang(); d.lepas(n); this.n = null;
+    if (!n.pergi) { if (jarak(n, ambang(RUMAH)) > 0.25 && (this.t < 7 || d.terlihat(n))) { n.ke ??= ambang(RUMAH); n.laju = 1.1; return; } n.ke = undefined; n.pergi = true; return; } if (n.luar || n.bukaan) return; this.alat.buang(); d.lepas(n); this.n = null;
   }
   private angkot(dt: number) {
     if (!this.k) return; const { d } = this, naik = this.tahap === 'naik', g = this.k.g; let ke: number;
