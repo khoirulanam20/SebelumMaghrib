@@ -20,7 +20,7 @@ import type { Pegang } from '../roda';
 import type { Pemain } from './tanding';
 
 /** Warga yang ditaruh di dunia. `bebas` = letaknya diatur kegiatan, bukan oleh game. */
-export interface Orang { c: Villager; x: number; z: number; yaw: number; pergi?: boolean; /** Arah hadapnya dipegang kegiatan: tidak menoleh sendiri ke pemain. */ patuh?: boolean; /** Berjalan ke titik ini, lalu diam. */ ke?: P2; /** `ke` ditempuh dengan melangkah mundur. */ mundur?: boolean; /** Letaknya sedang diatur kegiatan, jadi tidak dikembalikan ke tempat menurut misinya. */ dipegang?: boolean; /** Menempel di kendaraan: letak dan arahnya mengikuti `g`. Dengan `dudukan` ia duduk, tanpa itu berdiri. */ tempel?: Tempel }
+export interface Orang { c: Villager; x: number; z: number; yaw: number; pergi?: boolean; /** Arah hadapnya dipegang kegiatan: tidak menoleh sendiri ke pemain. */ patuh?: boolean; /** Berjalan ke titik ini, lalu diam. */ ke?: P2; /** `ke` ditempuh dengan melangkah mundur. */ mundur?: boolean; /** Letaknya sedang diatur kegiatan, jadi tidak dikembalikan ke tempat menurut misinya. */ dipegang?: boolean; /** Jalannya diatur misi: diminta menepi sejauh ini (m) dari sepeda Farel, tidak dipindah dari luar. */ tepikan?: (x: number, z: number) => void; /** Menempel di kendaraan: letak dan arahnya mengikuti `g`. Dengan `dudukan` ia duduk, tanpa itu berdiri. */ tempel?: Tempel }
 export interface Tempel { g: THREE.Object3D; di: THREE.Vector3; yaw: number; dudukan?: Dudukan }
 /** Benda yang terus bergerak setelah kegiatannya selesai, sampai `update` mengembalikan false. */
 export interface Titipan { update(dt: number): boolean; buang(): void }

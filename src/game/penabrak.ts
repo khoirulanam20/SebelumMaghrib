@@ -68,7 +68,7 @@ export class Penabrak {
     if (this.minggir.some((q) => q.n === n && q.tahap !== 'pulang')) return true;
     const { player: p } = this.a, jauh = BEL.jalur + 0.15 - Math.abs(samping), sisi = samping < 0 ? -1 : 1;
     for (const [k, l] of [[sisi, jauh], [-sisi, jauh + 2 * Math.abs(samping)], [sisi, jauh * 0.6]]) {
-      const ke = { x: n.x + Math.cos(p.yaw) * k * l, z: n.z - Math.sin(p.yaw) * k * l }; if (!this.lapang(ke)) continue;
+      const ke = { x: n.x + Math.cos(p.yaw) * k * l, z: n.z - Math.sin(p.yaw) * k * l }; if (!this.lapang(ke)) continue; if (n.tepikan) { n.tepikan(ke.x - n.x, ke.z - n.z); return true; }
       if (n.jalan || n.path || n.ke) this.dorongan.push({ n, x: ((ke.x - n.x) / l) * LARI, z: ((ke.z - n.z) / l) * LARI, t: l / LARI }); // sedang berjalan: jalurnya sendiri yang membawanya kembali
       const lama = this.minggir.find((q) => q.n === n); this.minggir = this.minggir.filter((q) => q.n !== n);
       this.minggir.push({ n, asal: lama?.asal ?? { x: n.x, z: n.z }, rantau: lama ? lama.rantau : n.rantau, ke, tahap: 'lari', t: 0 });
@@ -78,7 +78,7 @@ export class Penabrak {
   }
   /** Farel mau lewat ke `ke`, di samping sepedanya: orang ini melangkah ke tempat kosong terdekat di luar jalurnya. */
   beriJalan(n: Npc, ke: P2) {
-    if (!this.nyata(n) || n.ke || n.jalan || n.path || n.c.sedangJatuh || this.minggir.some((q) => q.n === n && q.tahap !== 'pulang')) return;
+    if (!this.nyata(n) || n.tepikan || n.ke || n.jalan || n.path || n.c.sedangJatuh || this.minggir.some((q) => q.n === n && q.tahap !== 'pulang')) return;
     const { player: p } = this.a, b = p.bike.root, { depan, belakang } = p.bike.fisik, s = Math.sin(b.rotation.y), c = Math.cos(b.rotation.y), ruas = (q: P2, a: P2, z: P2) => { const x = z.x - a.x, y = z.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * x + (q.z - a.z) * y) / (x * x + y * y || 1))); return Math.hypot(q.x - a.x - x * t, q.z - a.z - y * t); };
     const muka = { x: b.position.x + s * depan, z: b.position.z + c * depan }, buntut = { x: b.position.x + s * belakang, z: b.position.z + c * belakang }; let pilih: P2 | null = null, nilai = 9;
     for (const j of [0.6, 0.9, 1.3]) for (let i = 0; i < 12; i++) {

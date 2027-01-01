@@ -59,7 +59,7 @@ export const LETAK = {
   // ---------- hari 5 dan 6 ----------
   /** Sama dengan `ojek`, tetapi milik misi: selama memakai ini ia tidak menarik penumpang. */
   mangkal: { ...ojek, yaw: Math.atan2(jalanOjek.x - ojek.x, jalanOjek.z - ojek.z), motor: true },
-  depanGudang: hadap(diTapak(G, 0.8, 2.3), G), rizkyLatihan: hadap({ x: -36.2, z: -33 }, PLACES.belajar),
+  depanGudang: hadap(diTapak(G, 0.8, 2.3), G), rizkyLatihan: hadap({ x: -33.2, z: -33 }, PLACES.belajar), /** Menonton di tepi gang. */ rizkyBelajar: hadap({ x: -21.3, z: -32.5 }, { x: -19.9, z: -34.3 }),
   yantoPos: { ...diTapak(TEMPAT.pos, -1.9, 2.75), yaw: TEMPAT.pos.rot }, yantoJemuran: hadap(diTapak(HOUSES[16], -4.45, -1), diTapak(HOUSES[16], -6.4, -1)),
   /** Yang hadir di pangkalan saat Mas Yanto ditagih. */
   pangkalan: { 'Mas Yanto': hadap({ x: -7.2, z: 6 }, { x: -9.2, z: 4.8 }), Rangga: hadap({ x: -9.6, z: 6.4 }, { x: -7.2, z: 6 }), Dafa: hadap({ x: -10.5, z: 5.9 }, { x: -7.2, z: 6 }) },

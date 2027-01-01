@@ -7,7 +7,7 @@ export const PINTU = { u: 0.52, v: 1.23, w: 1.04, h: 1.87, buka: 2.8, lama: 2.4 
 /** Sepeda Bapak: di dalam di bawah kain, dan di depan pintu waktu dibetulkan. Rantainya menghadap ke luar. */
 export const DALAM_V = -0.42, LUAR_V = 2.3, SEPEDA_DALAM = dg(0, DALAM_V), SEPEDA_LUAR = dg(0, LUAR_V);
 /** Di depan rumah: jalan Farel menuntun dari samping rumah sampai ke gang, dan tempat sepedanya sesudah itu. */
-export const TUNTUN = { dari: { x: -25.4, z: -38.6 }, lewat: [{ x: -22.3, z: -37.5 }, { x: -21.2, z: -35.1 }], ke: { x: -22.3, z: -34.5 }, parkir: { x: -22.3, z: -34.17 } };
+export const TUNTUN = { dari: { x: -25.4, z: -38.6 }, lewat: [{ x: -22.3, z: -37.5 }, { x: -21.2, z: -35.1 }], ke: { x: -19.9, z: -34.1 }, parkir: { x: -19.9, z: -34.43 }, /** Menghadap ke timur, arah mulai latihannya. */ yaw: Math.PI / 2 };
 /** Tempat Farel memompa dan memasang rantai, dan tempat Mbah memegangi sepedanya. */
 export const LETAK_BETULKAN = { farel: dg(-1.24, LUAR_V + 0.03), mbah: dg(0.16, LUAR_V - 0.45), rantai: dg(0.18, LUAR_V + 0.45) };
 

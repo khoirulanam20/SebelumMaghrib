@@ -473,7 +473,7 @@ export class Game implements Tuan {
   private lepasPandu() { this.pandu?.tutup(); this.pandu = null; }
   /** `id` kosong = main ulang di luar misi. */
   private mulaiGiat(id: string, nama: keyof typeof KEGIATAN) {
-    if (this.giat) return; this.hud.prompt(null); this.mainan.berhenti(); this.aturWargaMisi('adegan'); if (nama !== 'tanding' && nama !== 'mainBola' && nama !== 'cariSepi' && nama !== 'siMbah' && !(nama === 'belajar' && this.terlihat(this.tokoh.Rizky))) this.aturTokoh('adegan'); // yang menonton berjalan ke pinggir selagi mainnya mulai
+    if (this.giat) return; this.hud.prompt(null); this.mainan.berhenti(); this.aturWargaMisi('adegan'); if (nama !== 'tanding' && nama !== 'mainBola' && nama !== 'cariSepi' && nama !== 'siMbah' && !((nama === 'belajar' || nama === 'kejar') && this.terlihat(this.tokoh.Rizky))) this.aturTokoh('adegan'); // yang menonton berjalan ke pinggir selagi mainnya mulai
     const k = KEGIATAN[nama](this.dunia, (hasil) => {
       this.tutupGiat(); if (id) this.periksa(usai(this.s, id, hasil)); const rasa = sesudahGiat(nama, hasil, !!id, this.adaTeman(8)); if (rasa) this.senangkan(rasa);
       if (id && !this.hud.blocking && !this.hud.busyFade) this.ceritaJalan(); // cutscene yang menyambung mulai di frame yang sama

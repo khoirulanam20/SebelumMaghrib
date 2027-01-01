@@ -32,7 +32,7 @@ export type Pejalan = Orang & { gerak?: { pose: Pose; laju: number } };
 export class Pemandu {
   readonly rute: P2[] = []; /** Meter ke berapa tiap persinggahannya, yang sedang dituju, dan sudah berapa lama di sana (detik). */ private perhentian: number[] = []; ke = 0; diam = 0; private tunggu = 0; private lewat = -1; /** Sudah sampai di tujuan. */ sampai = false; menunggu = false; private henti = false;
   private s: number; private v = 0; private pose: Pose = 'diam'; private lambai = 0; private i = 0; private jeda: number; private t = 0; private lama = 0; /** Kalimat yang sedang diucapkan. */ private ucap = false;
-  private dia: Pemeran; private farel: Pemeran; private patuh?: boolean; private farelBicara = false; private geser: Geser = { o: 0, tunggu: 0 };
+  private dia: Pemeran; private farel: Pemeran; private patuh?: boolean; private farelBicara = false; private geser: Geser = { o: 0, tunggu: 0 }; /** Arah jalurnya di tempatnya sekarang. */ private hx = 0; private hz = 1;
   constructor(readonly p: Panduan, private n: Pejalan, private a: { farel: Player; hud: Hud; /** Letak badannya setelah memutari benda di jalan. */ sisih: (g: Geser, p: P2, hx: number, hz: number, dt: number, sisa: number) => P2 & { henti: boolean }; /** Di tepi jalan raya dan belum aman. `sabar` = sudah lama menunggu. */ raya: (kini: P2, muka: P2, sabar: boolean) => boolean }, private kata = p.kata) {
     const f = a.farel.pos; let dari = p.dari; for (const q of [...(p.singgah ?? []), { di: p.ke }]) { const lurus = Math.hypot(q.di.x - dari.x, q.di.z - dari.z) < 6, r = lurus ? sama([dari, q.di]) : lewatKering(cariRute(dari, q.di, undefined, p.bahu), (o) => resolveCircle({ ...o }, 0.3)); r[r.length - 1] = { x: q.di.x, z: q.di.z }; this.rute.push(...(this.rute.length ? r.slice(1) : r)); this.perhentian.push(this.rute.length - 1); dari = q.di; } this.jeda = kata[0]?.[0] ?? 0;
     // baru saja beradegan di dekat sini: lanjut dari tempatnya. Kalau permainan dibuka di tengah jalan, ia menunggu di dekat Farel. Selain itu di titik awal.
@@ -41,6 +41,7 @@ export class Pemandu {
     else { this.s = dekat.d < 12 ? Math.min(akhir - 1, dekat.s + 3) : 0; Object.assign(n, titikRute(this.rute, this.s)); }
     while (this.ke < this.perhentian.length - 1 && this.s > this.perhentian[this.ke] + 0.01) this.ke++;
     this.patuh = n.patuh; Object.assign(n, { pergi: false, patuh: true, ke: undefined, mundur: false, duduk: undefined, bicara: undefined }); n.gerak = { pose: 'diam', laju: 0 };
+    n.tepikan = (x, z) => { const g = this.geser, k = -x * this.hz + z * this.hx; if (Math.abs(k) < 0.2) return; g.minta = batas(g.o + k, -1.6, 1.6); g.lama = 0.9; };
     void suaraDialog.siap(kata.map((k) => k[2])); this.dia = new Pemeran(p.siapa, n.c, n); this.farel = new Pemeran('Farel', a.farel.char, null);
   }
   get berbicara() { return this.ucap; }
@@ -55,7 +56,7 @@ export class Pemandu {
     if (tiba || (mau > 0 && this.a.raya(n, titikRute(rute, Math.min(akhir, this.s + TEPI)), (this.tunggu += dt) > sabar || this.s < this.lewat))) mau = 0; else { if (this.tunggu > sabar) this.lewat = this.s + SEBERANG; this.tunggu = 0; }
     if (this.henti) mau = 0; this.v += batas(mau - this.v, this.henti ? -30 * dt : -7 * dt, (f.speed > 4 ? 9 : 4) * dt); this.s = Math.min(batasnya, this.s + this.v * dt); if (!singgah && sisa < 0.05 && !this.sampai) { this.sampai = true; this.v = 0; }
     const q = titikRute(rute, this.s), maju = titikRute(rute, Math.min(akhir, this.s + 1.2)), lalu = titikRute(rute, Math.max(0, this.s - 0.5)), hl = Math.hypot(maju.x - lalu.x, maju.z - lalu.z) || 1;
-    const k = this.a.sisih(this.geser, q, (maju.x - lalu.x) / hl, (maju.z - lalu.z) / hl, dt, sisa); this.henti = k.henti; n.x = k.x; n.z = k.z;
+    this.hx = (maju.x - lalu.x) / hl; this.hz = (maju.z - lalu.z) / hl; const k = this.a.sisih(this.geser, q, this.hx, this.hz, dt, sisa); this.henti = k.henti; n.x = k.x; n.z = k.z;
     if (singgah && (tiba || mundur || sisa < 0.3)) n.yaw += Math.max(-1.7 * dt, Math.min(1.7 * dt, Math.atan2(Math.sin(singgah.yaw - n.yaw), Math.cos(singgah.yaw - n.yaw)))); else if (this.v > 0.2 && sisa > 0.3) n.yaw = Math.atan2(maju.x - n.x, maju.z - n.z); else if (this.menunggu || this.sampai || !bebas) n.yaw = Math.atan2(f.pos.x - n.x, f.pos.z - n.z);
     this.pose = this.v < 0.2 ? 'diam' : this.v > (this.pose === 'lari' ? LARI - 0.5 : LARI) ? 'lari' : 'jalan'; n.gerak = { pose: this.pose, laju: this.v };
     if (this.menunggu && bebas && (this.lambai -= dt) < 0) { this.lambai = LAMBAI; this.dia.main('lambai'); }
@@ -87,5 +88,5 @@ export class Pemandu {
     const bicara = !!k && k[1] === 'Farel' && !f.riding && !f.aksi; if (this.farelBicara && !bicara) f.char.usaiEkspresi(); this.farelBicara = bicara;
     if (!f.riding && !f.aksi) { this.farel.lihat = bicara ? this.p.siapa : null; this.farel.update(dt, bicara ? keras : -1, titik, bicara, f.pos, f.speed > 0.2); }
   }
-  tutup() { if (this.bareng) this.a.farel.batasLaju = Infinity; if (this.ucap) this.a.hud.gumam(null); this.n.c.usaiEkspresi(); if (this.farelBicara) this.a.farel.char.usaiEkspresi(); this.n.gerak = undefined; this.n.patuh = this.patuh; }
+  tutup() { if (this.bareng) this.a.farel.batasLaju = Infinity; if (this.ucap) this.a.hud.gumam(null); this.n.c.usaiEkspresi(); if (this.farelBicara) this.a.farel.char.usaiEkspresi(); this.n.gerak = this.n.tepikan = undefined; this.n.patuh = this.patuh; }
 }

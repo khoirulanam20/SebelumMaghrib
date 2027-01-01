@@ -2,8 +2,8 @@ import type { P2 } from '../world/layout';
 
 // Orang yang berjalan bergeser ke samping supaya tidak menembus sepeda, ayam, atau orang lain di depannya. Tanpa Three.js.
 export interface Halangan { x: number; z: number; r: number; /** Pemiliknya, supaya seseorang tidak menghindari dirinya sendiri. */ siapa?: unknown }
-/** `o` = sejauh apa sedang bergeser ke kanan jalurnya (m), `tunggu` = lama tertahan (detik). */
-export interface Geser { o: number; tunggu: number }
+/** `o` = sejauh apa sedang bergeser ke kanan jalurnya (m), `tunggu` = lama tertahan (detik), `minta` = menepi ke sini selama `lama` detik karena Farel mau lewat. */
+export interface Geser { o: number; tunggu: number; minta?: number; lama?: number }
 
 /** Setengah lebar badan, jarak yang diperhatikan di depan, dan pergeseran terjauh (m). */
 const BADAN = 0.28, LIHAT = 2.8, JAUH = 2.4, SELA = 0.12;
@@ -27,7 +27,8 @@ export function menyisih(g: Geser, p: P2, hx: number, hz: number, benda: readonl
       biaya = c; tuju = o;
     }
   }
-  const mau = tuju ?? g.o, l = Math.max(-1, Math.min(1, (mau - g.o) * 4)) * 1.3 * dt, baru = g.o + l; if (Math.abs(baru) < Math.abs(g.o) || boleh(di(baru))) g.o = baru;
+  const menepi = (g.lama ?? 0) > 0 && boleh(di(g.minta!)); if (g.lama) g.lama = Math.max(0, g.lama - dt); if (menepi) tuju = g.minta!;
+  const mau = tuju ?? g.o, l = Math.max(-1, Math.min(1, (mau - g.o) * 4)) * (menepi ? 2.6 : 1.3) * dt, baru = g.o + l; if (Math.abs(baru) < Math.abs(g.o) || boleh(di(baru))) g.o = baru;
   // belum cukup menyisih dan bendanya sudah di depan kaki: berhenti melangkah dulu
   const tahan = dekat.some((q) => q.a > 0 && q.a < q.r + 0.3 && Math.abs(q.b - g.o) < q.r - 0.03);
   g.tunggu = tahan ? g.tunggu + dt : Math.max(0, g.tunggu - dt * 2); return { ...di(g.o), henti: tahan && g.tunggu < MENEROBOS };

@@ -64,8 +64,8 @@ export class Pelarian {
     if (n === 'spreiJatuh') this.jatuhT = langsung ? LEPAS : 0; if (n === 'spreiLepas') this.jatuhT = LEPAS;
     if (n === 'kalengAmbil') this.diambil = true; if (n === 'kalengTaruh') this.diambil = false;
   }
-  /** Mas Yanto datang dari ujung timur gang, di luar pandangan. */
-  mulai(farel: P2) { this.ulang(0); this.farel = farel; this.v = 6; }
+  /** Mas Yanto datang dari timur gang, dari tempat terdekat yang tidak terlihat. */
+  mulai(farel: P2) { this.ulang([18, 12, 6].find((d) => { const q = JALUR_KABUR.di(d); return !this.alat.terlihat(q) && Math.hypot(q.x - farel.x, q.z - farel.z) > 22; }) ?? 0); this.farel = farel; this.v = 6; }
   /** Kejarannya dimulai dari meter `di`. */
   ulang(di: number) { this.batal(); this.pasang(1); this.d0 = di; this.v = 0; this.mode = 'kejar'; this.t = this.halang = this.oleng = 0; this.mau = {}; this.letak(this.titik(di), 0); }
   /** Dipanggil kegiatannya tiap frame. */

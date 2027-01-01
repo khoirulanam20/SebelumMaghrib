@@ -40,8 +40,8 @@ export class Rantai {
 // ---------- belajar naik ----------
 export const BAGIAN = ['naik', 'kayuh', 'belok', 'rem'] as const;
 export type Bagian = (typeof BAGIAN)[number];
-/** Garis kapur di Gang Melati. Mulainya di timur, menghadap ke barat. */
-export const KAPUR = { mulai: { x: -19.8, z: -34.6 }, garis: { x: -33.6, z0: -35.5, z1: -32.5 }, /** Lengkungan putar baliknya, menjauh dari selokan. */ putar: { x: -34, z: -33.95, r: 1.25 }, /** Kotak tempat berhenti. */ kotak: { x0: -30.9, x1: -28.3, z0: -33.9, z1: -32.3 } };
+/** Garis kapur di Gang Melati. Mulainya di depan rumah, menghadap ke timur. Berhentinya menghadap ke barat, arah Mas Yanto kabur: ia datang dari belakang dan menyalip. */
+export const KAPUR = { mulai: { x: -19.9, z: -34.6 }, garis: { x: -11, z0: -35.5, z1: -32.5 }, /** Lengkungan putar baliknya, menjauh dari selokan. */ putar: { x: -10.6, z: -33.95, r: 1.25 }, /** Kotak tempat berhenti, sebelum polisi tidur di x -14. */ kotak: { x0: -17.5, x1: -14.9, z0: -33.9, z1: -32.3 } };
 /** Jatuh sebanyak ini, berhentinya cukup di dekat Rizky. */
 export const JATUH_CUKUP = 3; const DEKAT_RIZKY = 3.6;
 /** Keadaan Farel saat ini. `yaw` 0 = selatan, +π/2 = timur. */
@@ -49,7 +49,7 @@ export interface Pengayuh { x: number; z: number; yaw: number; laju: number; nai
 const dalamKotak = (q: { x: number; z: number }, m = 0.25) => { const k = KAPUR.kotak; return q.x > k.x0 - m && q.x < k.x1 + m && q.z > k.z0 - m && q.z < k.z1 + m; };
 /** Bagian berikutnya, atau 'bisa' kalau semuanya beres. */
 export function lanjutBelajar(b: Bagian, q: Pengayuh, jatuh: number, rizky: { x: number; z: number }): Bagian | 'bisa' {
-  if (!q.naik) return b; if (b === 'naik') return 'kayuh'; if (b === 'kayuh') return q.x < KAPUR.garis.x ? 'belok' : b;
-  if (b === 'belok') return Math.sin(q.yaw) > 0.72 && q.x < KAPUR.garis.x + 6 ? 'rem' : b;
+  if (!q.naik) return b; if (b === 'naik') return 'kayuh'; if (b === 'kayuh') return q.x > KAPUR.garis.x ? 'belok' : b;
+  if (b === 'belok') return Math.sin(q.yaw) < -0.72 && q.x > KAPUR.garis.x - 6 ? 'rem' : b;
   return Math.abs(q.laju) < 0.2 && (dalamKotak(q) || (jatuh >= JATUH_CUKUP && Math.hypot(q.x - rizky.x, q.z - rizky.z) < DEKAT_RIZKY)) ? 'bisa' : b;
 }

@@ -106,7 +106,7 @@ export class Player {
     if (this.perluDiangkat(b)) { a.sisi = b.roboh || 1; a.berdiri = JAUH; while (a.berdiri > 0.5 && resolveCircle(this.samping(b, a.sisi * a.berdiri), 0.2)) a.berdiri -= 0.08; } // diangkat dari sisi setangnya
     // memutar di samping, atau lewat depan atau belakang kalau harus menyeberang
     a.lewat = a.sisi === s ? this.samping(b, a.sisi * Math.max(a.berdiri, b.fisik.berat ? 0.95 : 0.55, Math.abs(x)), z * 0.6) : this.samping(b, a.sisi * 0.3, (z < 0 ? -1.7 : 1.7) * (b.fisik.berat ? 1.6 : 1));
-    this.vel.set(0, 0, 0); this.dihalangi = false; this.tertahan = 0; this.aksi = { ...a, tahap: 'dekat' };
+    this.vel.set(0, 0, 0); this.dihalangi = false; this.tertahan = this.buntu = 0; this.aksi = { ...a, tahap: 'dekat' };
   }
   /** Sudut roboh terjauh ke sisi `s` sebelum setangnya menyentuh tembok. */
   private ruangRoboh(b: Tunggangan, s: number) { const { rebah = 1.12, tinggi = 0.77 } = b.fisik; for (let f = 0.2; f < rebah; f += 0.08) if (resolveCircle(this.samping(b, s * (tinggi * Math.sin(f) + 0.19 * Math.cos(f)), 0.1), 0.05) || (diSelokan(b.root.position.x, b.root.position.z) && f > SANDAR)) return f - 0.08; return rebah; }
@@ -211,7 +211,7 @@ export class Player {
   get terduduk() { return !!this.aksi?.luka && this.aksi.u >= 0.58; }
   /** `langsung` = sudah berdiri lagi, tanpa gerakan bangun. */
   bangun(langsung = false) { if (!this.aksi?.luka) return; if (langsung) { this.aksi = null; this.char.sambungkan = true; this.pose = 'diam'; } else this.aksi.luka = false; }
-  /** Ada orang di depannya selagi berjalan ke sepeda: Farel berhenti dulu. Diisi game.ts tiap langkah. */ dihalangi = false; private tertahan = 0;
+  /** Ada orang di depannya selagi berjalan ke sepeda: Farel berhenti dulu. Diisi game.ts tiap langkah. */ dihalangi = false; private tertahan = 0; /** Lama langkahnya ke sepeda tidak maju karena terdorong benda (detik). */ private buntu = 0;
   /** Titik yang sedang didatangi untuk naik sepeda, atau null. */
   get tujuanNaik() { const a = this.aksi; return a?.tahap === 'dekat' ? this.samping(this.bike, a.sisi * a.berdiri) : null; }
   private jalankan(dt: number) {
@@ -230,7 +230,9 @@ export class Player {
       const ke = this.samping(b, a.sisi * a.berdiri), v = Math.min(2.4, 0.5 + 6 * this.pos.distanceTo(ke)); // melambat menjelang sampai
       const di = (k: 'x' | 'z') => a.dari[k] * (1 - t) ** 2 + a.lewat[k] * 2 * t * (1 - t) + ke[k] * t * t, bx = this.pos.x, bz = this.pos.z; let t = a.u, bawah = a.u, atas = Math.min(1, a.u + 0.25);
       // sejauh mungkin di lengkungnya, tapi tidak lebih dari satu langkah: tidak pernah melompat
-      for (let i = 0; i < 12; i++) { t = i ? (bawah + atas) / 2 : atas; if (Math.hypot(di('x') - bx, di('z') - bz) <= v * dt) { bawah = t; if (!i) break; } else atas = t; } t = a.u = bawah;
+      for (let i = 0; i < 12; i++) { t = i ? (bawah + atas) / 2 : atas; if (Math.hypot(di('x') - bx, di('z') - bz) <= v * dt) { bawah = t; if (!i) break; } else atas = t; }
+      // pot atau pagar mendorongnya balik terus: yang sudah di samping sepedanya langsung naik, yang masih jauh batal dan bisa digerakkan lagi
+      this.buntu = bawah - a.u < 1e-4 && a.u < 1 ? this.buntu + dt : 0; t = a.u = bawah; if (this.buntu > 0.35) { this.buntu = 0; if (this.pos.distanceTo(ke) > 0.4) { this.aksi = null; this.speed = 0; this.pose = 'diam'; this.sync(dt); return; } t = a.u = 1; }
       this.pos.x = di('x'); this.pos.z = di('z'); this.pos.y = walkHeight(this.pos.x, this.pos.z); this.speed = Math.hypot(this.pos.x - bx, this.pos.z - bz) / Math.max(dt, 1e-4);
       const sisa = this.pos.distanceTo(ke), mau = sisa > 0.3 && this.speed > 0.4 ? Math.atan2(this.pos.x - bx, this.pos.z - bz) : r.rotation.y, beda = wrap(mau - this.yaw); this.yaw = wrap(this.yaw + Math.max(-11 * dt, Math.min(11 * dt, beda)));
       this.pose = this.speed > 0.4 ? 'jalan' : 'diam'; this.sync(dt);

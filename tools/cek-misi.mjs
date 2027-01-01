@@ -490,7 +490,7 @@ console.log('Buku utang (hari 5 dan 6) dan kabar pagi:');
     assert.ok(!M.suasanaNatal(M.sampaiKe('markas', 'dipanggil'))); assert.ok(M.gudangTerkunci(M.sampaiKe('markas', 'dipanggil'))); const s = di('lapor', 'utangPakRt'); assert.ok(M.suasanaNatal(s) && M.bolehMotor(s) && !M.ojekLibur(s)); M.maju(s, 'utangPakRt'); assert.ok(M.suasanaNatal(s)); M.akhiriHari(s); assert.ok(!M.suasanaNatal(s));
   });
   uji('tempat berdiri di hari 5 dan 6 tidak di dalam bangunan atau selokan', () => {
-    const L = M.LETAK, titik = [L.mangkal, L.depanGudang, L.rizkyLatihan, L.yantoJemuran, ...Object.values(L.pangkalan), ...L.bapakPangkalan, L.tiangWarung, ...Object.values(L.pagarBalai), L.sampingBalai, ...L.wargaBalai, M.Sepi.IBU.rumah, ...M.Sepi.ANAK.dekat, ...['gudang', 'belajar', 'jemuran', 'sampingBalai'].map((n) => M.PLACES[n])];
+    const L = M.LETAK, titik = [L.mangkal, L.depanGudang, L.rizkyLatihan, L.rizkyBelajar, L.yantoJemuran, ...Object.values(L.pangkalan), ...L.bapakPangkalan, L.tiangWarung, ...Object.values(L.pagarBalai), L.sampingBalai, ...L.wargaBalai, M.Sepi.IBU.rumah, ...M.Sepi.ANAK.dekat, ...['gudang', 'belajar', 'jemuran', 'sampingBalai'].map((n) => M.PLACES[n])];
     for (const [i, q] of titik.entries()) assert.ok(!M.tertutup(q.x, q.z, 0.25) && !M.diSelokan(q.x, q.z), `titik ${i}: ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`); for (const l of BUKU_UTANG) for (const [n, w] of Object.entries(l.warga ?? {})) assert.ok(!M.TOKOH.includes(n) && w.look && titik.includes(w.di), n);
   });
   const P = M.Sepi, jauh = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), BALAI = M.LETAK.wargaBalai;
@@ -740,8 +740,8 @@ uji('rantai: diputar pelan selalu terpasang, terlalu cepat lepas lagi, dan menah
   assert.ok(pelan.jadi && !pelan.lepas); assert.ok(mouse.jadi && !mouse.lepas); assert.ok(tahan.jadi, 'menahan tombol terus'); assert.ok(ngebut.lepas > 0, 'terlalu cepat harus lepas');
 });
 uji('belajar naik: urut naik, lurus, putar balik, mengerem, dan sesudah tiga kali jatuh cukup di dekat Rizky', () => {
-  const S = M.SepedaTua, r = { x: S.KAPUR.garis.x + 9, z: S.KAPUR.garis.z1 }, q = (o) => ({ x: S.KAPUR.mulai.x, z: S.KAPUR.mulai.z, yaw: -Math.PI / 2, laju: 2, naik: true, ...o }), ke = (b, o, j = 0) => S.lanjutBelajar(b, q(o), j, r);
-  assert.equal(ke('naik', { naik: false }), 'naik'); assert.equal(ke('naik', {}), 'kayuh'); assert.equal(ke('kayuh', {}), 'kayuh'); assert.equal(ke('kayuh', { x: S.KAPUR.garis.x - 0.5 }), 'belok'); assert.equal(ke('belok', { x: S.KAPUR.garis.x }), 'belok'); assert.equal(ke('belok', { x: S.KAPUR.garis.x, yaw: Math.PI / 2 }), 'rem');
+  const S = M.SepedaTua, r = { x: S.KAPUR.garis.x - 9, z: S.KAPUR.garis.z1 }, q = (o) => ({ x: S.KAPUR.mulai.x, z: S.KAPUR.mulai.z, yaw: Math.PI / 2, laju: 2, naik: true, ...o }), ke = (b, o, j = 0) => S.lanjutBelajar(b, q(o), j, r);
+  assert.equal(ke('naik', { naik: false }), 'naik'); assert.equal(ke('naik', {}), 'kayuh'); assert.equal(ke('kayuh', {}), 'kayuh'); assert.equal(ke('kayuh', { x: S.KAPUR.garis.x + 0.5 }), 'belok'); assert.equal(ke('belok', { x: S.KAPUR.garis.x }), 'belok'); assert.equal(ke('belok', { x: S.KAPUR.garis.x, yaw: -Math.PI / 2 }), 'rem');
   const k = S.KAPUR.kotak, di = { x: (k.x0 + k.x1) / 2, z: (k.z0 + k.z1) / 2 }; assert.equal(ke('rem', di), 'rem', 'masih melaju'); assert.equal(ke('rem', { ...di, laju: 0 }), 'bisa'); const luar = { x: r.x + 1, z: r.z - 1, laju: 0 }; if (!(luar.x > k.x0 - 0.25 && luar.x < k.x1 + 0.25)) assert.equal(ke('rem', luar, 0), 'rem'); assert.equal(ke('rem', luar, S.JATUH_CUKUP), 'bisa');
 });
 uji('sepeda Bapak dituntun lewat celah pintu gudang, dan berhenti persis di tempat dibetulkan', () => {

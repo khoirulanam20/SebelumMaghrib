@@ -148,9 +148,9 @@ export const MISI: Record<string, Misi> = {
       },
       betulkan: { sampai: TUTUP, tugas: () => 'Betulkan sepedanya bareng Mbah', di: () => PLACES.gudang, letak: { Mbah: LETAK.depanGudang, 'Mas Yanto': null }, kegiatan: { nama: 'betulkan', r: 5 } },
       punyaKamu: { tugas: () => 'Betulkan sepedanya bareng Mbah', di: () => PLACES.gudang, letak: { Mbah: LETAK.depanGudang, Rizky: LETAK.rizkyLatihan, 'Mas Yanto': null }, tiba: { r: Infinity, adegan: 'punyaKamu', kata: [] } },
-      belajar: { sampai: YANTO_PULANG, tugas: () => 'Belajar naik sepeda di depan rumah', di: () => PLACES.belajar, letak: { Rizky: LETAK.rizkyLatihan, 'Mas Yanto': null }, kegiatan: { nama: 'belajar', r: 9 } },
+      belajar: { sampai: YANTO_PULANG, tugas: () => 'Belajar naik sepeda di depan rumah', di: () => PLACES.belajar, letak: { Rizky: LETAK.rizkyBelajar, 'Mas Yanto': null }, kegiatan: { nama: 'belajar', r: 9 } },
       // ditutup di tengah kejaran = mulai lagi dari gang ini
-      kejar: { sampai: YANTO_PULANG, tugas: () => 'Kejar Mas Yanto!', di: () => PLACES.belajar, letak: { Rizky: LETAK.rizkyLatihan, 'Mas Yanto': null, 'Pak RT': null }, kegiatan: { nama: 'kejar', r: 18 } },
+      kejar: { sampai: YANTO_PULANG, tugas: () => 'Kejar Mas Yanto!', di: () => PLACES.belajar, letak: { Rizky: LETAK.rizkyBelajar, 'Mas Yanto': null, 'Pak RT': null }, kegiatan: { nama: 'kejar', r: 18 } },
       lagiTidur: { tugas: () => 'Kejar Mas Yanto!', di: () => PLACES.pakRt, letak: { 'Mas Yanto': LETAK.yantoPos, 'Pak RT': null }, tiba: { r: Infinity, adegan: 'lagiTidur', kata: [] } },
       jemuran: { sampai: YANTO_PULANG, tugas: () => 'Cari Mas Yanto di dekat gang kecil', di: () => PLACES.jemuran, samar: ARAH_LARI, letak: { 'Mas Yanto': LETAK.yantoJemuran, 'Pak RT': null }, kegiatan: { nama: 'jemuran', r: 16 } },
       ketahuan: { tugas: () => 'Cari Mas Yanto di dekat gang kecil', di: () => PLACES.jemuran, samar: ARAH_LARI, letak: { 'Mas Yanto': LETAK.yantoJemuran, 'Pak RT': null }, tiba: { r: Infinity, adegan: 'cumaJemuran', kata: [] } },

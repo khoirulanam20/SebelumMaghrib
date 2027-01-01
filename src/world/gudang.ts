@@ -119,7 +119,7 @@ export class IsiGudang {
     if (n === 'gudangStandar') this.standar = 1; if (n === 'gudangSerah' || n === 'gudangTuntun') this.standar = 0;
     if (n === 'gudangSerah') { this.taruhSepeda(null); if (!langsung) p.parkBike(SEPEDA_LUAR.x, SEPEDA_LUAR.z, YAW); this.tuntun = !langsung; }
     if (n === 'gudangTuntun') { this.taruhSepeda(null); this.tuntun = !langsung; if (!langsung) pindah(TUNTUN.dari, TUNTUN.lewat[0]); }
-    if (n === 'gudangTiba') { const di = p.milik.root.position; if (this.tuntun) p.parkBike(di.x, di.z, p.yaw); else p.parkBike(TUNTUN.parkir.x, TUNTUN.parkir.z, -Math.PI / 2); this.tuntun = false; }
+    if (n === 'gudangTiba') { const di = p.milik.root.position, K = TUNTUN.parkir; /* kalimatnya dilewati cepat: sepedanya belum sampai, jangan tertinggal di halaman */ if (this.tuntun && Math.hypot(di.x - K.x, di.z - K.z) < 0.5 && Math.sin(p.yaw) > 0.97) p.parkBike(di.x, di.z, p.yaw); else p.parkBike(K.x, K.z, TUNTUN.yaw); this.tuntun = false; }
   }
   /** Sepedanya sudah berdiri di depan gudang. */
   private sampaiLuar() { if (this.keluar < 0) return; this.keluar = -1; this.taruhSepeda(SEPEDA_LUAR); this.sepeda.root.rotation.z = -0.13; if (this.mbah) Object.assign(this.mbah, { ke: undefined }); }

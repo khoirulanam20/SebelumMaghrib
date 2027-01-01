@@ -22,7 +22,7 @@ const usap = (t: number): P3 => g3(-0.22 + Math.sin(t * 2.4) * 0.07, 0.63, -0.42
 const setang = (x: number) => (t: number): P3 => setangDituntun(t, x), diam = (x: number) => (): P3 => setangDituntun(KELUAR.lama, x), saku = (): P3 => g3(0.62, 0.72, 2.24), keKaleng = w3(-0.2, 1.1, 0.8);
 /** Papan warung ditahan dan didorong ke relnya, lalu palangnya dinaikkan. */
 const papan = (t: number): P3 => w3(-0.42 + Math.sin(t * 2.6) * 0.32, 1.72, 1.52), palang = (t: number): P3 => w3(-0.1, 1.0 + 0.72 * halus(t / 0.55), 1.46);
-const peluk: Isyarat = { siapa: 'Farel', klip: 'lipatTangan', bawa: 'bukuUtang' }, KEJAR: P2 = { x: O.x + 4.4, z: 3.9 }, HALAMAN: P2 = { x: -24.6, z: -33.3 }, JAUH = [O.x + 30, 1, 0] satisfies P3;
+const peluk: Isyarat = { siapa: 'Farel', klip: 'lipatTangan', bawa: 'bukuUtang' }, KEJAR: P2 = { x: O.x + 4.4, z: 3.9 }, HALAMAN: P2 = { x: LETAK.rizkyBelajar.x, z: LETAK.rizkyBelajar.z }, JAUH = [O.x + 30, 1, 0] satisfies P3;
 
 export const HARI5_SEPEDA: Record<string, Lakon> = {
   /** A. Mbah menyerahkan buku utang. */
@@ -104,10 +104,10 @@ export const HARI5_SEPEDA: Record<string, Lakon> = {
       // Farel ke sisi kanan sepedanya, lalu menuntunnya ke arah rumah
       { lama: 3.9, acara: [[1.35, 'gudangSerah']], kamera: { dari: g3(-2.3, 1.45, 4.5), ke: g3(-1.9, 1.5, 4.4), lihat: g3(0.2, 0.8, 2.6), lihatKe: g3(2.4, 0.8, 2.9), fov: 44, lama: 4 }, isyarat: [{ siapa: 'Mbah', sentuh: null }, { t: 0.6, siapa: 'Mbah', ke: dg(1.3, 3.75), laju: 1.1, hadap: dg(1.2, 2.6) }, { siapa: 'Farel', ke: dg(-0.02, LUAR_V + 0.33), laju: 1.5, hadap: dg(2, LUAR_V + 0.33) }, { t: 1.25, siapa: 'Farel', klip: 'menuntun', hadap: dg(2, LUAR_V + 0.33), lihat: null }, { t: 1.75, siapa: 'Farel', ke: dg(2.7, 2.75), laju: 1.25, hadap: dg(5, 2.75) }, { t: 2, siapa: 'Mbah', klip: 'lambai', lihat: 'Farel' }] },
       // di depan rumah: Farel keluar dari samping, Rizky sudah kelihatan berjalan dari ujung gang
-      { lama: 4.3, acara: [[0, 'gudangTuntun']], kamera: { dari: [-18.3, 1.45, -33.0], ke: [-18.8, 1.35, -33.1], lihat: [-24.4, 0.85, -36.4], lihatKe: [-23, 0.9, -34], fov: 50, lama: 4.4 }, isyarat: [{ siapa: 'Mbah', klip: null }, { t: 0.02, siapa: 'Farel', klip: 'menuntun', ke: TUNTUN.lewat[0], laju: 1.5, lihat: null, hadap: TUNTUN.lewat[1] }, { t: 2.1, siapa: 'Farel', ke: TUNTUN.lewat[1], laju: 1.5, hadap: TUNTUN.ke }, { t: 3.85, siapa: 'Farel', ke: TUNTUN.ke, laju: 1.2, hadap: { x: -30, z: TUNTUN.ke.z } }, { siapa: 'Rizky', ke: { x: -28.6, z: -33.1 }, laju: 1.9, mood: 'biasa', lihat: null }, { t: 3.3, siapa: 'Rizky', lihat: 'Farel' }] },
+      { lama: 4.3, acara: [[0, 'gudangTuntun']], kamera: { dari: [-16.9, 1.45, -32.7], ke: [-17.2, 1.35, -32.8], lihat: [-23.8, 0.85, -36.2], lihatKe: [-20.9, 0.9, -34.1], fov: 50, lama: 4.4 }, isyarat: [{ siapa: 'Mbah', klip: null }, { t: 0.02, siapa: 'Farel', klip: 'menuntun', ke: TUNTUN.lewat[0], laju: 1.5, lihat: null, hadap: TUNTUN.lewat[1] }, { t: 2.1, siapa: 'Farel', ke: TUNTUN.lewat[1], laju: 1.5, hadap: TUNTUN.ke }, { t: 3.85, siapa: 'Farel', ke: TUNTUN.ke, laju: 1.2, hadap: { x: -10, z: TUNTUN.ke.z } }, { siapa: 'Rizky', ke: { x: -25.2, z: -33.1 }, laju: 1.9, mood: 'biasa', lihat: null }, { t: 3.3, siapa: 'Rizky', lihat: 'Farel' }] },
       { lama: 1.3, isyarat: [{ siapa: 'Rizky', mood: 'kaget', lihat: 'Farel' }, { t: 0.35, siapa: 'Rizky', ke: HALAMAN, laju: 3.4, hadap: TUNTUN.ke }] },
-      { siapa: 'Rizky', teks: 'Wih, sepeda! Ayo, Rel, aku lihatin dari sini!', jeda: 0.6, kamera: { dari: [-20.4, 1.3, -32.75], ke: [-20.7, 1.28, -32.7], lihat: [-23.5, 0.95, -33.8], fov: 46, lama: 4 }, acara: [[2.4, 'gudangStandar']], isyarat: [{ t: 0.3, siapa: 'Rizky', klip: 'jingkrak', mood: 'senang', hadap: TUNTUN.ke }, { t: 0.6, siapa: 'Farel', lihat: 'Rizky', mood: 'senang' }, { t: 1.8, siapa: 'Rizky', klip: 'lambai', hadap: TUNTUN.ke }] },
-      { lama: 0.05, acara: [[0, 'gudangTiba']], isyarat: [{ siapa: 'Farel', klip: null, hadap: { x: -30, z: TUNTUN.ke.z } }] },
+      { siapa: 'Rizky', teks: 'Wih, sepeda! Ayo, Rel, aku lihatin dari sini!', jeda: 0.6, kamera: { dari: [-17.5, 1.3, -33.2], ke: [-17.8, 1.28, -33.2], lihat: [-20.7, 0.95, -33.4], fov: 46, lama: 4 }, acara: [[2.4, 'gudangStandar']], isyarat: [{ t: 0.3, siapa: 'Rizky', klip: 'jingkrak', mood: 'senang', hadap: TUNTUN.ke }, { t: 0.6, siapa: 'Farel', lihat: 'Rizky', mood: 'senang' }, { t: 1.8, siapa: 'Rizky', klip: 'lambai', hadap: TUNTUN.ke }] },
+      { lama: 0.05, acara: [[0, 'gudangTiba']], isyarat: [{ siapa: 'Farel', klip: null, hadap: { x: -10, z: TUNTUN.ke.z } }] },
     ],
   },
 };

@@ -35,9 +35,9 @@ export const kejar: Buat = (d, usai) => {
     tombol: { get label() { if (bolehTagih()) return 'Tagih!'; if (p.riding) return p.speed < 1.2 && fase !== 'datang' ? 'Turun dari sepeda' : null; return fase !== 'mogok' && p.sepedaDekat((q) => q === b).d < 1.6 ? 'Naik sepeda' : null; }, use: () => { if (bolehTagih()) tagih(); else p.naikTurun(b); } },
     update(dt) {
       if (habis) return; t += dt; bicara(dt); const l = jauh(), jatuh = p.aksi?.tahap === 'jatuh'; kaki = p.riding && !jatuh ? 0 : kaki + dt; gas = Math.max(0, gas - dt);
-      if (fase === 'datang') { // melintas santai, kaget melihat sepedanya, ditagih, lalu tancap gas
+      if (fase === 'datang') { // datang dari belakang Farel, kaget melihat sepedanya waktu sejajar, ditagih, lalu tancap gas ke depan
         if (!siul && l < 30) { siul = true; sfx.siul(); }
-        const sampai = l < 9 || pelarian.d > ZONA[0] - 14; if (sampai && !kini && !antre.length) ucap(['Mas Yanto', KAGET], ['Farel', UTANG], ['Mas Yanto', KABUR, () => { fase = 'kabur'; gas = 2.6; }]);
+        const sampai = l < 6.5 || pelarian.d > ZONA[0] - 14; if (sampai && !kini && !antre.length) ucap(['Mas Yanto', KAGET], ['Farel', UTANG], ['Mas Yanto', KABUR, () => { fase = 'kabur'; gas = 2.6; }]);
         pelarian.kejar(p.pos, { laju: sampai || kini || antre.length ? (l < 5 || pelarian.tertinggal < 2 ? 3 : 1.3) : l < 16 ? 4.2 : 6.6 });
       } else if (fase === 'kabur') {
         if (pelarian.hampirMogok && !batuk) { batuk = true; ucap(['Mas Yanto', BATUK]); }
