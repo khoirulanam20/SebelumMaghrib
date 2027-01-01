@@ -181,6 +181,18 @@ Tiap tahap berakhir dengan game yang bisa dimainkan, dan diukur sebelum serta se
 | Sawah | 101 | 39 | 0 |
 | Pasar | 102 | 38 | 0 |
 
+**Hasil di layar sungguhan, 1 Januari 2027.** PC RTX 3050, tingkat **Tinggi**, 1920 x 991, Chrome, jam 10 pagi di game:
+
+| Tempat | Rata-rata fps | 1% terburuk | Sentakan |
+|---|---|---|---|
+| Gang | 119,9 | 105,7 | 0 |
+| Warung | 119,5 | 84,2 | 0 |
+| Sawah | 119,8 | 100,5 | 0 |
+| Pasar | 120,0 | 118,1 | 0 |
+| Total | 119,8 | 100,3 | 0 |
+
+Angkanya berhenti di 120 karena mengikuti layar. Target PC tercapai, bahkan di Tinggi. Sisanya: iPhone dan Itel.
+
 ### 1. Perbaikan murah yang hasilnya besar
 
 | Pekerjaan | Perkiraan hemat di Sedang |
