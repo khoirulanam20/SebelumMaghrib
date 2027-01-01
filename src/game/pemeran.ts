@@ -62,6 +62,8 @@ export class Pemeran {
     if (!aktif) return;
     if ((this.kedip -= dt) < -0.11) this.kedip = 1.6 + Math.random() * 3.2;
     if ((this.bibirT -= dt) <= 0) { const b: Bibir = !bicara ? 0 : keras > 0.5 ? 2 : keras > 0.12 ? 1 : 0; if (b !== this.bibir) { this.bibir = b; this.bibirT = 0.07; } }
-    rig.ekspresi(this.mood, this.bibir, lirik, this.merem || this.kedip < 0);
+    // selama menyuap mulutnya mengikuti sendok, kecuali sedang bicara
+    const makan = bicara || this.bibir ? null : rig.suapan;
+    rig.ekspresi(makan === null ? this.mood : 'makan', makan ?? this.bibir, lirik, this.merem || this.kedip < 0);
   }
 }

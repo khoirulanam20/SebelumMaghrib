@@ -8,6 +8,7 @@ import { BUDI, diTapak, walkHeight, type P2 } from '../world/layout';
 import { LAYER_BAYANGAN_RUANG, LAYER_RUANG, type Ruang } from '../world/ruang';
 import { duduk } from './mainan';
 import { DEKAT_MEJA_MBAH as DEKAT_MEJA } from './mengajar';
+import type { Bibir } from '../actors/wardrobe';
 import type { Badan } from './pemeran';
 import type { Babak, Isyarat, Lakon, P3 } from './sutradara';
 import type { Makan } from './tenaga';
@@ -24,6 +25,8 @@ const SUAP = 1.75, BANYAK = 9;
 /** Dari cekungan sendok ke genggaman, menurut arah hadap badan: saat menyendok, dan saat di depan mulut. */
 const DI_PIRING = new THREE.Vector3(-0.07, 0.055, -0.055), DI_MULUT = new THREE.Vector3(-0.075, -0.02, 0.075);
 const gagang = (naik: number, y: number, v: THREE.Vector3) => v.copy(DI_PIRING).lerp(DI_MULUT, naik).setLength(0.107).applyAxisAngle(ATAS, y);
+/** Mulut pada bagian `f` dari satu suapan: terbuka saat sendoknya hampir sampai, menutup begitu isinya masuk, lalu mengunyah sampai suapan berikutnya. `t` = detik, `isi` = mulutnya masih berisi suapan sebelumnya. */
+export const mulutSuap = (f: number, t: number, isi: boolean): Bibir => (f > 0.38 && f < 0.57 ? 2 : (f >= 0.62 || (isi && f < 0.26)) && t % 0.42 < 0.22 ? 1 : 0);
 const naikKe = (f: number) => halus(0.24, 0.48, f) * (1 - halus(0.64, 0.92, f));
 const PUTIH = 0xf6f2e8, NASI = 0xfaf7ee;
 
@@ -92,7 +95,8 @@ export class MejaMakan {
       this.buka += dt; const u = halus(0.55, 1.15, this.buka), w = halus(0.95, 1.9, this.buka), ke = k3(1.0, walkHeight(KURSI.farel.x, KURSI.farel.z) + 0.01, -2.2); d.position.copy(this.asal); d.position.y += 0.34 * u; V.set(ke[0], ke[1], ke[2]); d.position.lerp(V, w); d.position.y += Math.sin(w * Math.PI) * 0.22;
     }
     for (const o of this.orang) {
-      if (!o.mulai) continue; if (o.taruh > 0 || (o.taruh === 0 && ((o.t / SUAP) % 1 < 0.1 || (o.t / SUAP) % 1 > 0.92))) { // gagangnya bersandar di tepi piring
+      if (!o.mulai) continue; if (o.t >= 0) { const f = (o.t / SUAP) % 1; o.rig.suapan = o.taruh === 1 ? null : o.taruh > 0 ? 0 : mulutSuap(f, o.t, o.t > SUAP); }
+      if (o.taruh > 0 || (o.taruh === 0 && ((o.t / SUAP) % 1 < 0.1 || (o.t / SUAP) % 1 > 0.92))) { // gagangnya bersandar di tepi piring
         o.taruh = Math.min(1, o.taruh + dt / 0.35); const y = o.rig.root.rotation.y, k = Math.min(1, dt * 9); V.set(-0.035, 0.03, 0.01).applyAxisAngle(ATAS, y).add(o.piring); o.sendok.position.lerp(V, k); o.sendok.rotation.x += (-0.12 - o.sendok.rotation.x) * k; o.sendok.rotation.y += Math.atan2(Math.sin(y - 2.2 - o.sendok.rotation.y), Math.cos(y - 2.2 - o.sendok.rotation.y)) * k; o.muatan.visible = false; continue;
       }
       if ((o.jeda -= dt) > 0) continue; o.t = Math.max(0, o.t) + dt; const f = (o.t / SUAP) % 1, ke = Math.floor(o.t / SUAP);
@@ -102,7 +106,7 @@ export class MejaMakan {
     }
   }
   tutup() {
-    const { p } = this; this.scene.remove(this.akar); this.akar.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.ruang.utuh = false; this.ruang.tudung?.position.copy(this.asal);
+    const { p } = this; for (const o of this.orang) o.rig.suapan = null; this.scene.remove(this.akar); this.akar.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.ruang.utuh = false; this.ruang.tudung?.position.copy(this.asal);
     p.kendali = null; p.char.dudukan = null; p.teleport(DEKAT_MEJA.x, DEKAT_MEJA.z); p.pose = 'diam'; p.yaw = YAW; p.char.root.rotation.set(0, YAW, 0); p.char.root.position.copy(p.pos);
   }
 }

@@ -3,8 +3,8 @@ import { KANVAS } from '../core/materials';
 import { PILIHAN, type Aku } from '../game/aku';
 
 // Wajah dan pakaian digambar ke canvas, jadi pilihan baru cukup menambah fungsi gambar.
-export type Mood = 'biasa' | 'senang' | 'kaget' | 'kesal' | 'sedih' | 'malu';
-/** Bentuk mulut saat berbicara. 0 = mengikuti ekspresinya. */
+export type Mood = 'biasa' | 'senang' | 'kaget' | 'kesal' | 'sedih' | 'malu' | 'makan';
+/** Bentuk mulut saat berbicara. 0 = mengikuti ekspresinya. Saat makan: 0 = tertutup, 1 = pipinya menggembung mengunyah, 2 = terbuka. */
 export type Bibir = 0 | 1 | 2;
 export type Eyes = 'buka' | 'tutup';
 export interface Outfit extends Features {
@@ -53,8 +53,8 @@ export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S
     const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, col.slice(0, 7) + '00');
     g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   };
-  for (const s of [-1, 1]) glow(s * 0.135, 0.925, 0.055, mood === 'malu' ? '#e8594fa0' : '#e8694f55');
-  glow(0, 0.955, 0.03, '#e26a4a50');
+  for (const s of [-1, 1]) glow(s * 0.135, 0.925, 0.055, mood === 'malu' ? '#e8594f88' : '#e8694f36');
+  glow(0, 0.955, 0.03, '#e26a4a38');
   const ink = '#33211f', closed = eyes === 'tutup' || mood === 'senang' && eyes !== 'buka';
   for (const s of [-1, 1]) {
     const ex = s * 0.096, ey = 1.005;
@@ -85,7 +85,7 @@ export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S
     }
     g.restore();
     // alis: tebal di tengah, meruncing di ujung
-    const [inY, outY, arch] = { biasa: [1.092, 1.088, 0.024], senang: [1.1, 1.092, 0.03], kaget: [1.116, 1.094, 0.024], kesal: [1.05, 1.092, 0.004], sedih: [1.108, 1.07, 0.012], malu: [1.106, 1.078, 0.014] }[mood], brow = o.brow ?? 'biasa';
+    const [inY, outY, arch] = { biasa: [1.092, 1.088, 0.024], senang: [1.1, 1.092, 0.03], kaget: [1.116, 1.094, 0.024], kesal: [1.05, 1.092, 0.004], sedih: [1.108, 1.07, 0.012], malu: [1.106, 1.078, 0.014], makan: [1.096, 1.09, 0.028] }[mood], brow = o.brow ?? 'biasa';
     const lengkung = brow === 'datar' ? -arch * 0.9 : brow === 'tinggi' ? 0.016 : 0, tebal = { biasa: 1, tebal: 1.75, tipis: 0.45, datar: 1.1, tinggi: 0.85 }[brow], naik = brow === 'tinggi' ? 0.004 : 0;
     const x0 = s * 0.052, x1 = s * 0.142, mx = (x0 + x1) / 2, my = (inY + outY) / 2 + arch + lengkung + naik;
     g.fillStyle = o.hair; g.strokeStyle = o.hair; g.lineWidth = 0.006 * Math.min(1.2, tebal); g.beginPath(); g.moveTo(x0, inY - 0.005); g.quadraticCurveTo(mx, my - 0.004 + 0.016 * tebal, x1, outY); g.quadraticCurveTo(mx, my - 0.004 - 0.016 * tebal, x0, inY - 0.005); g.fill(); g.stroke();
@@ -104,7 +104,11 @@ export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S
     g.strokeStyle = lip; g.lineWidth = 0.004; g.stroke(m);
   };
   const garis = (w: number, turun: number, y = 0.9) => { g.strokeStyle = lip; g.lineWidth = 0.0058; g.beginPath(); g.moveTo(-w, y); g.quadraticCurveTo(0, y - turun, w, y); g.stroke(); };
-  if (bibir) { const senyum = mood === 'senang' ? 0.01 : 0; bibir === 1 ? open(0.036 + senyum, -0.004, -0.04, 0.9) : open(0.04 + senyum, 0.016, -0.068, 0.9); }
+  if (mood === 'makan' && bibir < 2) { // mulutnya rapat; saat mengunyah bergeser ke satu sisi dan pipi itu menggembung
+    const x = bibir ? 0.012 : 0; g.strokeStyle = lip; g.lineWidth = 0.0058; g.beginPath(); g.moveTo(x - 0.03, 0.897); g.quadraticCurveTo(x, 0.889 - x * 0.25, x + 0.031, 0.898 + x * 0.35); g.stroke();
+    if (bibir) { glow(0.1, 0.9, 0.05, '#fff0dc4c'); g.strokeStyle = '#a8573c78'; g.lineWidth = 0.0045; g.beginPath(); g.ellipse(0.094, 0.898, 0.04, 0.036, 0, -1.25, 0.75); g.stroke(); }
+  }
+  else if (bibir) { const senyum = mood === 'senang' ? 0.01 : 0; bibir === 1 ? open(0.036 + senyum, -0.004, -0.04, 0.9) : open(0.04 + senyum, 0.016, -0.068, 0.9); }
   else if (mood === 'malu') { g.strokeStyle = lip; g.lineWidth = 0.0055; g.beginPath(); g.moveTo(-0.032, 0.888); g.quadraticCurveTo(-0.016, 0.9, 0, 0.888); g.quadraticCurveTo(0.016, 0.876, 0.032, 0.888); g.stroke(); }
   else if (mood === 'biasa' && o.mouth === 'tipis') garis(0.043, 0.03, 0.902);
   else if (mood === 'biasa' && o.mouth === 'datar') garis(0.032, 0, 0.892);

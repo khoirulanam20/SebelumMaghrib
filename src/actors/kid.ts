@@ -151,9 +151,9 @@ export class Kid extends Rig {
     if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
     this.pasang(g, p, [sk.bones[i]], [sk.boneInverses[i]], nama);
   }
-  private face(mood: Mood, closed: boolean) {
-    const k = `${mood}${closed}${this.look}`;
-    if (!this.faces.has(k)) this.faces.set(k, drawFace(this.outfit, mood, closed ? 'tutup' : 'buka', this.look));
+  private face(mood: Mood, closed: boolean, bibir: Bibir = 0) {
+    const k = `${mood}${closed}${this.look}${bibir}`;
+    if (!this.faces.has(k)) this.faces.set(k, drawFace(this.outfit, mood, closed ? 'tutup' : 'buka', this.look, mood === 'makan' ? 512 : 1024, bibir));
     return this.faces.get(k)!;
   }
 
@@ -168,9 +168,9 @@ export class Kid extends Rig {
   update(dt: number, pose: Pose, speed = 0) {
     this.move(dt, pose, speed); const { t } = this;
     // wajah: kedip sebentar, melirik pelan saat diam
-    const mood = this.mood ?? (pose === 'lari' || pose === 'sepeda' || pose === 'main' ? 'senang' : pose === 'udara' ? 'kaget' : 'biasa');
-    const l = pose === 'diam' ? [0, 0, 1, 0, -1][Math.floor(t / 1.7) % 5] : 0; this.look = l;
-    const map = this.face(mood, t % 3.4 < 0.12); if (this.head.map !== map) this.head.map = map;
+    const makan = this.suapan, mood = makan !== null ? 'makan' : this.mood ?? (pose === 'lari' || pose === 'sepeda' || pose === 'main' ? 'senang' : pose === 'udara' ? 'kaget' : 'biasa');
+    const l = pose === 'diam' && makan === null ? [0, 0, 1, 0, -1][Math.floor(t / 1.7) % 5] : 0; this.look = l;
+    const map = this.face(mood, t % 3.4 < 0.12 && !makan, makan ?? 0); if (this.head.map !== map) this.head.map = map;
   }
 }
 
