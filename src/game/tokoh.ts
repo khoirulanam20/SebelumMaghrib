@@ -1,3 +1,4 @@
+import { menurutJanji } from './janji';
 import { DENAH_MBAH, DERMAGA, DESA, HALTE, HOUSES, MELATI, PLACES, PUSAT, TEMPAT, diTapak, padaJalan, type P2 } from '../world/layout';
 import { dekatDi } from '../world/jalur.ts';
 import type { GameState } from './state';
@@ -113,6 +114,8 @@ export const SEHARI_HARI: Record<Tokoh, (s: GameState) => Tempat | null> = {
     return s.hour >= RONDA ? TITIK_RONDA[Math.floor((s.hour - RONDA) / 0.4) % TITIK_RONDA.length] : diToa(s) ? LETAK.toa : s.hour >= 8.5 && s.hour < 15 ? LETAK.balai : LETAK.pos;
   },
 };
+// teman yang diajak main, atau yang siang ini sedang di rumah, mengikuti janjinya dulu
+for (const t of ['Rizky', 'Nabila', 'Dafa', 'Rangga'] as const) { const biasa = SEHARI_HARI[t]; SEHARI_HARI[t] = (s) => { const q = menurutJanji(s, t); return q === undefined ? biasa(s) : q; }; }
 /** Tempat Mas Yanto bersembunyi di hari 5, diacak tiap kali ia lari. Yang tidak dipakai jadi pengecoh. */
 export type NamaSembunyi = 'sprei' | 'karung' | 'belakang' | 'samping';
 export const SEMBUNYI: Record<NamaSembunyi, { di: Tempat; keluar: P2; /** Sisa jalannya dari mulut gang tembus. */ jalan: P2[] }> = {

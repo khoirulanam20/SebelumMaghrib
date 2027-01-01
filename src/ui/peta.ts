@@ -10,6 +10,7 @@ export interface DataPeta {
   dasar: HTMLCanvasElement; tugas: string;
   pemain: P2 & { yaw: number }; tujuan: P2 | null; sepeda: P2 | null; penanda: P2 | null;
   /** Misi yang sudah tamat, untuk tempat yang baru muncul sesudahnya. */ tamat: Record<string, unknown>;
+  /** Rumah orang yang sudah dikenal. Yang tidak muat tidak ditulis. */ rumah?: [string, P2][];
 }
 type G = CanvasRenderingContext2D;
 const TINTA = '#35231f', KUNING = '#f7c93e', BIRU = '#2466ab', MERAH = '#d9382e', HIJAU = '#1f7a4a';
@@ -124,6 +125,8 @@ export class Peta {
       g.beginPath(); g.arc(x, y, 4, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = TINTA; g.stroke();
       const di = [y - u * 0.95, y + u * 1.05].find((v) => muat(x, v, l, u)); if (di !== undefined) tulis(t, x, di, TINTA, '#fff6df');
     }
+    const kecil = 12 * teks; g.font = `700 ${kecil}px "Baloo 2"`;
+    for (const [t, p] of d.rumah ?? []) { const x = this.px(p), y = this.py(p), l = g.measureText(t).width + 6, di = [y - kecil * 0.95, y + kecil * 1.05].find((v) => muat(x, v, l, kecil)); if (di !== undefined) tulis(t, x, di, '#6b3f26', '#fff6df'); }
     g.font = `600 ${14 * teks}px "Baloo 2"`;
     for (const [t, p, a] of ALUR) {
       const x = this.px(p), y = this.py(p), l = g.measureText(t).width; if (!muat(x, y, Math.abs(Math.cos(a)) * l + 16, Math.abs(Math.sin(a)) * l + 16)) continue;
