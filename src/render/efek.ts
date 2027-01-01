@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/addons/postprocessing/Pass.js';
+import { Sinar } from './sinar';
 import { warnaJam, warnaNetral } from './warna';
 
 const KUAT = 1.45;
@@ -49,18 +50,20 @@ class Pendar {
 /** Mengolah warna layar: rona bagian gelap dan terang, kontras, saturasi, dan tepi yang sedikit redup. */
 class WarnaPass extends Pass {
   /** Contoh per piksel saat dunianya digambar. */ halus = 4;
+  /** Kamera dunianya; null = sedang di tempat yang tidak bersinar matahari. */ mata: THREE.PerspectiveCamera | null = null;
+  needsDepthTexture = false; private dalam: THREE.Texture | null = null; private sinar = new Sinar(); setDepthTexture(t: THREE.Texture) { this.dalam = t; }
   private pendar = new Pendar(); private maks = 0; private lebar = 1; private tinggi = 1;
   readonly u = {
     tDiffuse: { value: null as THREE.Texture | null }, gelap: { value: new THREE.Vector3(1, 1, 1) }, terang: { value: new THREE.Vector3(1, 1, 1) },
     kontras: { value: 1 }, saturasi: { value: 1 }, vignet: { value: 0 }, film: { value: 0 }, toneMappingExposure: { value: 1 },
-    tPendar: { value: null as THREE.Texture | null }, kuatPendar: { value: 0 },
+    tPendar: { value: null as THREE.Texture | null }, kuatPendar: { value: 0 }, tSinar: { value: null as THREE.Texture | null }, warnaSinar: { value: new THREE.Color(0) },
   };
   private quad = new FullScreenQuad(layarPenuh(
     // warnanya dihitung di ruang gamma supaya kontras terasa rata di mata
     // tone mapping film ikut di sini, jadi tidak menambah satu gambar layar penuh pun
-    `${THREE.ShaderChunk.tonemapping_pars_fragment} uniform float film; uniform sampler2D tDiffuse; uniform vec3 gelap; uniform vec3 terang; uniform float kontras; uniform float saturasi; uniform float vignet; uniform sampler2D tPendar; uniform float kuatPendar; varying vec2 vUv;
+    `${THREE.ShaderChunk.tonemapping_pars_fragment} uniform float film; uniform sampler2D tDiffuse; uniform vec3 gelap; uniform vec3 terang; uniform float kontras; uniform float saturasi; uniform float vignet; uniform sampler2D tPendar; uniform float kuatPendar; uniform sampler2D tSinar; uniform vec3 warnaSinar; varying vec2 vUv;
       void main(){
-        vec3 a = max(texture2D(tDiffuse, vUv).rgb + texture2D(tPendar, vUv).rgb * kuatPendar, 0.);
+        vec3 a = max(texture2D(tDiffuse, vUv).rgb + texture2D(tPendar, vUv).rgb * kuatPendar + texture2D(tSinar, vUv).r * warnaSinar, 0.);
         a = mix(a, ACESFilmicToneMapping(a), film); vec3 c = pow(a, vec3(1. / 2.2));
         c *= mix(gelap, terang, smoothstep(.1, .85, dot(c, vec3(.299, .587, .114))));
         c = (c - .5) * kontras + .5;
@@ -70,9 +73,10 @@ class WarnaPass extends Pass {
       }`, this.u));
   /** `maks` = tinggi gambar pendar, 0 berarti mati. */
   aturPendar(maks: number) { this.maks = maks; this.setSize(this.lebar, this.tinggi); }
-  setSize(w: number, h: number) { this.lebar = w; this.tinggi = h; this.pendar.ukuran(w, h, this.maks); this.u.tPendar.value = this.pendar.hasil; }
+  setSize(w: number, h: number) { this.lebar = w; this.tinggi = h; this.pendar.ukuran(w, h, this.maks); this.u.tPendar.value = this.pendar.hasil; this.sinar.ukuran(w, h, this.needsDepthTexture); }
   render(renderer: THREE.WebGLRenderer, tulis: THREE.WebGLRenderTarget, baca: THREE.WebGLRenderTarget) {
     if (this.maks) this.pendar.render(renderer, baca.texture);
+    const s = this.needsDepthTexture && this.dalam && this.mata ? this.sinar.gambar(renderer, this.dalam, this.mata, this.u.warnaSinar.value) : null; this.u.tSinar.value = s; if (!s) this.u.warnaSinar.value.setRGB(0, 0, 0);
     this.u.tDiffuse.value = baca.texture; renderer.setRenderTarget(tulis); this.quad.render(renderer);
     if (baca.samples !== this.halus) { baca.samples = this.halus; baca.dispose(); } // gambarnya dibuat ulang di frame berikutnya
   }
@@ -84,8 +88,9 @@ export class Efek {
   /** Untuk membandingkan: efek tetap jalan, tetapi warnanya tidak diubah. */
   netral = false;
   constructor(private renderer: THREE.WebGLRenderer) {}
-  /** `pendar` = tinggi gambar pendar dalam piksel, 0 berarti mati. `halus` = contoh per piksel. Semuanya berbagi satu gambar layar penuh, yang dilewati kalau tidak ada yang menyala. */
-  pasang(olah: boolean, tepi: boolean, pendar: number, halus: number) { this.olah = olah; this.tepi = tepi; this.warna.halus = halus; this.warna.aturPendar(pendar); this.warna.u.kuatPendar.value = pendar ? KUAT : 0; this.renderer.setEffects(olah || tepi || pendar ? [this.warna] : null); }
+  /** `pendar` = tinggi gambar pendar dalam piksel, 0 berarti mati. `halus` = contoh per piksel, `sinar` = berkas sinar matahari. Semuanya berbagi satu gambar layar penuh, yang dilewati kalau tidak ada yang menyala. */
+  pasang(olah: boolean, tepi: boolean, pendar: number, halus: number, sinar: boolean) { this.warna.needsDepthTexture = sinar; this.olah = olah; this.tepi = tepi; this.warna.halus = halus; this.warna.aturPendar(pendar); this.warna.u.kuatPendar.value = pendar ? KUAT : 0; this.renderer.setEffects(olah || tepi || pendar || sinar ? [this.warna] : null); }
+  set mata(k: THREE.PerspectiveCamera | null) { this.warna.mata = k; }
   update(jam: number) {
     const j = warnaJam(jam), w = this.netral || !this.olah ? warnaNetral() : j, u = this.warna.u;
     u.gelap.value.fromArray(w.gelap); u.terang.value.fromArray(w.terang); u.kontras.value = w.kontras; u.saturasi.value = w.saturasi; u.vignet.value = this.netral || !this.tepi ? 0 : j.vignet; u.film.value = w.film;

@@ -8,6 +8,7 @@ import { catRumah } from './ragam';
 import { simpang } from './jalan';
 import { TIANG, kabel } from './listrik';
 import { bush, rumpun, tree } from './tumbuhan';
+import { catatLampu } from '../render/sorotLampu';
 import { tambahanMbah } from './kamarMbah';
 
 /** Tempat parkir sepeda milik warga. Diisi saat kampung dibangun; sepedanya sendiri dibuat di actors/player.ts. */
@@ -143,7 +144,7 @@ function street(b: Builder) {
     let q = padaJalan(j, s, -h - 0.15); if (simpang(j, q.x, q.z, 1.2)) q = padaJalan(j, s + 4, -h - 0.15);
     // di mulut gang kanstinnya melengkung keluar, jadi tiangnya mundur ke belakang lengkungan
     for (const m of MULUT) { const { sa } = m.sudut[0]; if ((s - sa) * m.arah < 0.8) q = padaJalan(j, sa + m.arah * 0.8, -h - 0.5); }
-    poles.push(q); b.prop('tiang', q.x, 0, q.z, Math.atan2(q.nx, q.nz)); b.at(q.x, 0, q.z, Math.atan2(q.nx, q.nz), () => b.add(new THREE.SphereGeometry(0.13, 10, 6), 0xffe2a8, 0, 5.29, -1.12, undefined, undefined, 'jalan')); b.at(q.x, 0, q.z, 0, () => b.collide(0.3, 0.3, 0, 0, 3));
+    poles.push(q); b.prop('tiang', q.x, 0, q.z, Math.atan2(q.nx, q.nz)); b.at(q.x, 0, q.z, Math.atan2(q.nx, q.nz), () => b.add(new THREE.SphereGeometry(0.13, 10, 6), 0xffe2a8, 0, 5.29, -1.12, undefined, undefined, 'jalan')); { const a = Math.atan2(q.nx, q.nz); catatLampu(q.x - Math.sin(a) * 1.12, 5.2, q.z - Math.cos(a) * 1.12, 4.2); } b.at(q.x, 0, q.z, 0, () => b.collide(0.3, 0.3, 0, 0, 3));
   }
   const at = (q: (typeof poles)[number], o: number) => new THREE.Vector3(q.x + q.nx * o, 6.78, q.z + q.nz * o);
   for (let i = 1; i < poles.length; i++) for (const o of [-0.65, -0.3, 0.3, 0.65]) kabel(b, at(poles[i - 1], o), at(poles[i], o), 0.45 + Math.abs(o) * 0.35);
@@ -158,7 +159,7 @@ function street(b: Builder) {
 
 function places(b: Builder) {
   const W = TEMPAT.warung, R = TEMPAT.rental, P = TEMPAT.pos, M = TEMPAT.musala;
-  b.prop('warung', W.x, 0, W.z, W.rot);
+  b.prop('warung', W.x, 0, W.z, W.rot); { const q = diTapak(W, 0, 2.5); catatLampu(q.x, 2.6, q.z, 3.6, { warung: true }); } // cahaya yang keluar dari bukaan warung
   b.at(W.x, 0, W.z, W.rot, () => {
     b.collide(5.6, 3.6, 0, -0.65, 3.6); b.collide(5.9, 1.7, 0, 1.95, 3.4, 2.5); b.collide(0.4, 0.3, -0.16, 1.52, 0.7); b.collide(0.42, 0.42, -2.4, 1.56, 0.66); /* termos es dan karung jagung dari isiWarung.ts */
     tempatDuduk(b, 1.8, 0.4, -1.4, 2.2, 0.674, { sandar: true }); b.collide(0.56, 0.56, 2.56, 2.43, 0.9); b.collide(0.5, 2.2, 3.05, -0.25, 0.9); /* drum; krat dan galon di samping */

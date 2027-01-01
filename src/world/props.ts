@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { tempatDuduk } from './benda';
 import { Builder } from './builder';
 import { batang } from './pusat';
+import { catatLampu } from '../render/sorotLampu';
 
 const DARK = 0x5b3b26, GLASS = 0x8fd0e8;
 
@@ -19,6 +20,13 @@ export function pole(b: Builder, x: number, z: number) {
     b.cyl(0.065, 0.045, 0.06, x + 0.14, 7.04, q, 0x7a4630, 10); b.cyl(0.05, 0.035, 0.06, x + 0.14, 7.1, q, 0x7a4630, 10); b.cyl(0.028, 0.038, 0.06, x + 0.14, 7.16, q, 0x7a4630, 10);
   }
   b.at(x, 0, z, 0, () => b.collide(0.3, 0.3, 0, 0, 3));
+}
+
+/** Lampu jalan di lengan besi yang dipasang ke tiang listrik di (x, z). `dx`, `dz` = arah ke jalannya. */
+export function lampuTiang(b: Builder, x: number, z: number, dx: number, dz: number) {
+  const X = (d: number) => x + dx * d, Z = (d: number) => z + dz * d, BESI = 0x565b61;
+  batang(b, [X(0.08), 5.35, Z(0.08)], [X(1.5), 5.85, Z(1.5)], 0.03, BESI, 6); batang(b, [X(0.1), 5.75, Z(0.1)], [X(0.8), 5.6, Z(0.8)], 0.018, BESI, 5);
+  b.cyl(0.24, 0.07, 0.16, X(1.5), 5.74, Z(1.5), 0x3f7f6a, 12); b.add(new THREE.SphereGeometry(0.12, 10, 7), 0xffe2a8, X(1.5), 5.72, Z(1.5), undefined, undefined, 'jalan'); catatLampu(X(1.5), 5.7, Z(1.5), 5.4);
 }
 
 export function school(b: Builder, x: number, z: number, rot: number) {
@@ -65,6 +73,8 @@ export function halte(b: Builder, x: number, z: number, rot: number, label: stri
     for (let i = 0; i < 4; i++) b.box(4.1, 0.045, 0.1, 0, 0.58, -0.68 + i * 0.12, KAYU[i % 3]);
     for (let i = 0; i < 3; i++) b.box(4.3, 0.11, 0.035, 0, 0.8 + i * 0.16, -0.73, KAYU[(i + 1) % 3]);
     for (const q of [-1.7, 0, 1.7]) { b.box(0.06, 0.42, 0.06, q, 0.16, -0.32, TUA); b.box(0.06, 1.1, 0.06, q, 0.16, -0.78, TUA); b.box(0.05, 0.05, 0.5, q, 0.53, -0.52, TUA); }
+    // lampu neon di bawah atap
+    b.box(1.3, 0.05, 0.1, 0, atap(0) - 0.19, 0, 0xe9e6dc); b.add(new THREE.CylinderGeometry(0.026, 0.026, 1.16, 8).rotateZ(Math.PI / 2), 0xfff0c8, 0, atap(0) - 0.215, 0, undefined, undefined, 'jalan'); { const q = b.letak(0, 0.7); catatLampu(q.x, 2.4, q.z, 3.8, { kerucut: false }); }
     tempatDuduk(b, 4.2, 0.62, 0, -0.55, 0.625, { sandar: true, depan: 0.28, h: 1.2 }); b.collide(4.4, 0.04, 0, -0.92, 1.2);
   });
 }

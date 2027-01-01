@@ -5,6 +5,7 @@ import { hemat } from '../render/kualitas';
 import { pilihVersi } from '../render/kumpulan';
 import { buatVersi, jarakKotak, pasangVersi } from '../render/versi';
 import { pilihTapak } from '../render/tapakBenda';
+import { pasangSorot } from '../render/sorotLampu';
 import * as L from './layout';
 import { colliders } from './collision';
 import * as P from './props';
@@ -293,7 +294,8 @@ export function buildWorld(scene: THREE.Scene) {
     if (simpang(L.DESA, q.x, q.z, 1.5) || Math.hypot(q.x - L.HALTE.x, q.z - L.HALTE.z) < 5) q = L.padaJalan(L.DESA, s + 6, L.DESA.lebar / 2 + 2.25);
     tiang.push(q);
   }
-  for (let x = 94; x < 335; x += 24) tiang.push({ x, z: 5, rot: Math.PI / 2 });
+  for (let x = 94; x < 335; x += 24) { tiang.push({ x, z: 5, rot: Math.PI / 2 }); if (x > L.CITY_X && x < 320) P.lampuTiang(b, x, 5, 0, -1); }
+  { const h = tiang.reduce((a, q) => (Math.hypot(q.x - L.HALTE.x, q.z - L.HALTE.z) < Math.hypot(a.x - L.HALTE.x, a.z - L.HALTE.z) ? q : a)), s = Math.sin(L.HALTE.rot), c = Math.cos(L.HALTE.rot); P.lampuTiang(b, h.x, h.z, s, c); } // tiang terdekat dari halte kampung
   deretTiang(b, tiang); listrik(b);
 
   // tumbuhan: hindari jalan, bangunan, sawah, kali, lapangan
@@ -367,7 +369,7 @@ export function buildWorld(scene: THREE.Scene) {
   for (const [x, z] of [[118, -30], [150, 40], [36, 50]]) { b.cyl(0.06, 0.06, 2, x, -0.3, z, 0x8a5a35, 5); b.box(1.5, 0.1, 0.1, x, 1.2, z, 0x8a5a35); b.box(0.7, 0.8, 0.25, x, 0.7, z, 0xe8534f); b.blob(0.24, x, 1.75, z, 0xf0d9a4); b.cyl(0.5, 0.02, 0.35, x, 1.85, z, 0xd9b45c, 9); b.at(x, 0, z, 0, () => b.collide(0.7, 0.25, 0, 0, 2)); }
 
   gerobakJajan(b); const luar = duniaLuar(b, scene, { ...tanah, air: water, airSawah: pw });
-  pijakTepi(); b.finish(scene);
+  pijakTepi(); pasangSorot(scene); b.finish(scene);
 
   return {
     update(dt: number, eye: THREE.Vector3) {
