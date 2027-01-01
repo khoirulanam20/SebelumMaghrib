@@ -13,6 +13,7 @@ import { tangkapan } from './kegiatan/tangkap';
 import { bentukJajan, type Penjaja } from './jajan';
 import { Pemeran } from './pemeran';
 import type { GameState } from './state';
+import { duniaLepas, type DuniaLepas, type Lepas } from './fisika';
 import { keluarkan, type Aksi, type Barang, type Gambar } from './tas';
 
 // Membuka tas: Farel menarik tasnya ke depan dan melihat ke dalam, kamera mendekat ke samping bahunya. Dunia berhenti selama itu.
@@ -49,7 +50,7 @@ export interface DuniaTas { scene: THREE.Scene; camera: THREE.PerspectiveCamera;
 export class BukaTas {
   private t = 0; private menutup = false; private aku: Pemeran; private tas: THREE.Group; private layarnya: LayarTas; private barang: THREE.Object3D | null = null; private pilihan: Barang | null = null; private angkat = 0;
   /** Barang yang sedang dikeluarkan: turun ke tanah, lalu yuyu berjalan pergi dan ikan berenang. */
-  private keluar: { m: THREE.Object3D; t: number; dari: THREE.Vector3; ke: THREE.Vector3; hidup: boolean; bunyi: boolean } | null = null; /** Dilakukan sesudah tasnya tertutup. */ private nanti: (() => void) | null = null;
+  private keluar: { m: THREE.Object3D; t: number; dari: THREE.Vector3; ke: THREE.Vector3; hidup: boolean; bunyi: boolean; dunia?: DuniaLepas; lepas?: Lepas } | null = null; /** Dilakukan sesudah tasnya tertutup. */ private nanti: (() => void) | null = null;
   /** Di atas sepeda: hanya isinya yang tampil. Tasnya tetap di punggung dan kameranya diam. */ private ringkas: boolean;
   private c0 = new THREE.Vector3(); private q0 = new THREE.Quaternion(); private fov0: number; private sisi: 1 | -1; private a = new THREE.Vector3(); private b = new THREE.Vector3(); private q = new THREE.Quaternion(); private mt = new THREE.Matrix4();
   constructor(private d: DuniaTas) {
@@ -80,7 +81,13 @@ export class BukaTas {
     if (this.ringkas && this.pilihan) { this.barang = bentuk(this.pilihan.gambar); this.d.scene.add(this.barang); this.badan(this.barang.position, [-0.3, 1, 0.1]); }
     const m = this.barang; if (!m || this.keluar) return; this.barang = null; this.pilihan = null; keluarkan(s, b); this.layarnya.sibuk = true;
     const ke = a === 'lepas' && b.id === 'ikan' && air ? new THREE.Vector3(p.pos.x + air.x, p.pos.y - 0.9, p.pos.z + air.z) : this.badan(new THREE.Vector3(), [-this.sisi * 0.35, 0, 0.75]); if (b.id !== 'ikan' || a !== 'lepas') ke.y = walkHeight(ke.x, ke.z) + 0.02;
-    this.keluar = { m, t: 0, dari: m.position.clone(), ke, hidup: a === 'lepas', bunyi: false }; m.visible = true;
+    this.keluar = { m, t: 0, dari: m.position.clone(), ke, hidup: a === 'lepas', bunyi: false }; m.visible = true; if (a !== 'lepas') this.jatuhkan(this.keluar);
+  }
+  /** Benda mati benar-benar jatuh kalau mesin fisikanya sudah siap. Yang hidup tetap berjalan atau berenang pergi. */
+  private jatuhkan(x: NonNullable<BukaTas['keluar']>) {
+    const d = duniaLepas(undefined, 0.1), { m } = x; if (!d) return; m.scale.setScalar(1); const q = m.quaternion.clone(), o = m.position.clone(); m.position.set(0, 0, 0); m.quaternion.identity(); m.updateMatrixWorld(true); const k = new THREE.Box3().setFromObject(m); m.position.copy(o); m.quaternion.copy(q);
+    const T = 0.45, yaw = this.d.player.yaw, laju = x.ke.clone().sub(x.dari).setY(0).divideScalar(T).clampLength(0, 2).setY(0.7); x.dunia = d;
+    x.lepas = d.tambah({ bentuk: { balok: k.getSize(new THREE.Vector3()).multiplyScalar(0.5).max(new THREE.Vector3(0.004, 0.004, 0.004)), pusat: k.getCenter(new THREE.Vector3()) }, di: o, putar: q, laju, pusing: new THREE.Vector3(Math.cos(yaw) * 3, 1, -Math.sin(yaw) * 3), lenting: 0.2, gesek: 0.8, hambat: [0.2, 2] });
   }
   /** Dipanggil tiap frame selama dunia berhenti, sesudah badan Farel diperbarui. Mengembalikan false kalau sudah selesai. */
   update(dt: number): boolean {
@@ -105,9 +112,11 @@ export class BukaTas {
   /** Barang yang dikeluarkan jatuh ke tanah, lalu pergi kalau hidup. */
   private jatuh(dt: number) {
     const x = this.keluar, p = this.d.player; if (!x) return;
-    x.t += dt; const j = Math.min(1, x.t / 0.55), m = x.m; m.position.lerpVectors(x.dari, x.ke, j); m.position.y += Math.sin(j * Math.PI) * 0.16; m.scale.setScalar(1);
+    x.t += dt; const q = x.lepas; if (q?.hidup) { x.dunia!.langkah(dt); q.pasang(x.m); if (!x.bunyi && q.benturan() > 0.8) { x.bunyi = true; sfx.tabur(); } if (x.t > KELUAR) this.selesaiJatuh(x.m); return; }
+    const j = Math.min(1, x.t / 0.55), m = x.m; m.position.lerpVectors(x.dari, x.ke, j); m.position.y += Math.sin(j * Math.PI) * 0.16; m.scale.setScalar(1);
     if (j >= 1) { if (!x.bunyi) { x.bunyi = true; if (x.hidup && this.d.air && m.position.y < p.pos.y - 0.5) sfx.splash(); else sfx.tabur(); } if (x.hidup) { const l = x.t - 0.55; m.position.addScaledVector(this.badan(this.b, [-this.sisi, 0, 0.5]).sub(p.pos).setY(0), l * 1.1); m.position.y = m.position.y < p.pos.y - 0.5 ? m.position.y - l * 0.5 : walkHeight(m.position.x, m.position.z) + 0.02; m.rotation.y = p.yaw + Math.sin(x.t * 30) * 0.1; } }
-    if (x.t > KELUAR) { this.lepasBarang(m); this.keluar = null; this.d.periksa(); this.layarnya.sibuk = false; this.layarnya.segarkan(); }
+    if (x.t > KELUAR) this.selesaiJatuh(m);
   }
-  buang() { this.layarnya.buang(); this.lepasBarang(this.barang); this.lepasBarang(this.keluar?.m ?? null); this.lepasBarang(this.tas); this.d.player.char.tasPunggung(true); this.d.player.char.usaiEkspresi(); this.d.jajan.sembunyi(false); }
+  private selesaiJatuh(m: THREE.Object3D) { this.keluar?.dunia?.buang(); this.lepasBarang(m); this.keluar = null; this.d.periksa(); this.layarnya.sibuk = false; this.layarnya.segarkan(); }
+  buang() { this.layarnya.buang(); this.lepasBarang(this.barang); this.lepasBarang(this.keluar?.m ?? null); this.keluar?.dunia?.buang(); this.lepasBarang(this.tas); this.d.player.char.tasPunggung(true); this.d.player.char.usaiEkspresi(); this.d.jajan.sembunyi(false); }
 }

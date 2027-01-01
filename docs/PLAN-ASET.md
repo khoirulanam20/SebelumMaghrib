@@ -169,6 +169,24 @@ Loncatan tangan terbesar turun dari 77 cm menjadi 37 cm per gambar. Sisanya oran
 ### 4. Fisika benda lepas
 - Nomor 4 dan 5: bola, kelereng, tazos, dan ayunan tas serta rambut.
 
+**Status nomor 4: selesai 1 Januari 2027, menunggu dinilai.** Modulnya `src/game/fisika.ts`.
+
+| Benda | Yang menentukan geraknya | Alasan |
+|---|---|---|
+| Sandal yang ikut terbang | Rapier | Memantul, berguling, kadang jatuh terbalik. Farel meluruskannya saat memungut |
+| Kelereng di dalam garis | Rumus lama | Harus sama dengan garis bidikan |
+| Kelereng yang sudah keluar garis | Rapier | Hasilnya sudah pasti. Dulu langsung beku sambil berputar di tempat |
+| Tazos | Aturan lama untuk hasilnya, Rapier untuk geraknya | Siapa yang terbalik tetap menurut aturan. Geraknya dihitung dulu, lalu diputar |
+| Barang mati yang dibuang dari tas, kerikil yang ditendang | Rapier kalau sudah dimuat | Terlalu kecil untuk alasan mengunduh |
+| Bola | Rumus lama. Putarannya baru: di udara terus berputar, di tanah menggelinding | Operan, gol, dan kiper tidak boleh berubah |
+| Yuyu dan ikan yang dilepas, butir jagung, layangan, semua benda di cutscene | Cara lama | Hidup, sangat banyak, atau berskrip |
+| Buah jatuh | Belum ada di game | Mesinnya sudah dicoba dengan bola 4 cm dari 3 m |
+
+- Unduhan tambahan 1,67 MB (terkompres), terpisah dari muat awal. Diambil saat Farel pertama kali menguasai bola, atau mulai main kelereng atau tazos.
+- Kalau gagal diunduh atau mesinnya berhenti, gerak lama dipakai.
+- Bola: 150 tendangan dibandingkan dengan versi lama, letak akhir dan golnya sama persis. Kelereng: tiga permainan dengan acakan yang sama, skornya sama.
+- Sandal yang jatuh di atas benda lebar setinggi 1,2 m kadang tertinggal di atasnya.
+
 ### 5. Prioritas C
 - Pasar, balai, dagangan, tanaman. Sesudah rilis.
 
