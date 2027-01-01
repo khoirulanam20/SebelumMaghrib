@@ -30,6 +30,7 @@ const ALAT = {
   butir: () => kelerengHalus(0.03, [[0, 0, 0, 0x3f8fd8]]),
   kelereng: () => kelerengHalus(0.03, ([[0, 0, 0x3f8fd8], [0.09, 0.03, 0xe2574c], [-0.08, 0.05, 0x59b36a], [0.02, 0.1, 0xf0b93a], [-0.04, -0.07, 0x9a63c4], [0.1, -0.06, 0xf08a3c]] as const).map(([x, z, w]) => [x, 0.03, z, w])),
   baju: () => rakit(kaus(0x6fb0d8)),
+  bohlam: () => rakit([[bola(0.034, 0, 0.045), 0xfdf3d0], [silinder(0.014, 0.018, 0.035, 0, 0.002), 0xb4bac0]]),
   /** Tali jemuran rendah di halaman Nabila, dengan bakulnya. */
   jemuran: () => rakit([...[-0.85, 0.85].map((x): Bagian[number] => [silinder(0.022, 0.018, 1.05, x, 0.525, 0, 7), 0xc9a84e]), [kotak(1.7, 0.008, 0.008, 0, 0.95), 0xe8e2d0], ...[[-0.58, 0xe88aa8], [0.55, 0xf2d25a]].flatMap(([x, w]) => kaus(w, x)).map(([g, w]): Bagian[number] => [g.translate(0, 0.96, 0), w]), [silinder(0.13, 0.18, 0.16, -0.4, 0.08, -0.36, 14), 0xc49a5c], [bola(0.13, -0.4, 0.15, -0.36).scale(1, 0.9, 1), 0xf4efe6]]),
 } satisfies Record<string, () => THREE.Mesh>;
@@ -147,13 +148,16 @@ const kentong: Laku = { id: 'kentong', lama: [LAMA_RONDA, LAMA_RONDA], asyik: tr
 const umumkan: Laku = { id: 'umumkan', lama: [600, 600], asyik: true, saat: (a) => { if (!toa.jalan) celingak(0.6, 3)(a); }, R: (a, v) => (toa.jalan ? a.depan('R', 0.42, -0.34, 0.12, v) : a.depan('R', 0.5, -0.2, -0.45, v)), benda: (a) => { a.pegang('mik', 'R', toa.jalan ? -0.9 : -0.3); } };
 const tunjukJalan = sekali('tunjuk', 'tunjuk', 2.5, { saat: (a) => { if (!a.ganti) { a.ganti = 1; a.pandang(-0.2); } } });
 
+/** Pak RT di kaki tangganya: bohlam baru dilap dan dilihat, lalu melihat lampu yang mati di atas. */
+const lampuBaru: Laku = { id: 'lampu', lama: [11, 15], R: (a, v) => a.depan('R', 0.6, -0.3, -0.1, v), L: (a, v) => { a.depan('R', 0.6, -0.3, -0.1, v); return a.geser(v, 0.02 + Math.sin(a.u * 5) * 0.02, 0.07 + Math.cos(a.u * 5) * 0.015, 0.04); },
+  saat: (a) => { if (a.u % 6 < 3.6) lihatTangan('R')(a); else a.pandang(0.35, 6.5); }, benda: (a) => { a.pegang('bohlam', 'R', 0, 0, 0, 0.6).position.y += 0.02; a.pegang('lap', 'L', 1.2, 0, 0, 0.5); } };
 /** Yang dikerjakan di tiap tempat. Tempat lain memakai BIASA. */
 const DI = new Map<Tempat, Laku[]>([
   [LETAK.warung, [catat('bukuUtang'), kipas, hitung, tataRak, lapToples]], [LETAK.halaman, [sapu('sapuA', [-0.3, -1.3, 1.45]), ayam, lihat('halaman', 1, 'pinggang'), sapu('sapuB', [-0.3, 0.5, -1.45])]], [LETAK.teras, [kipas, menguap, lihat('duduk', 0.9)]],
   [LETAK.mainBola.Rangga, [lihat('pinggang', 0.9, 'pinggang'), sekali('tunjuk', 'tunjuk', 2), siul, sekali('pemanasan', 'engklek', 0, { lama: [3, 4] })]], [LETAK.mainBola.Dafa, [sekali('garuk', 'garuk', 3), duduk, sekali('lompat', 'sorak', 0, { lama: [2.2, 3], mood: 'senang' }), lihat('tengok', 1)]],
   [LETAK.markas.Rangga, [ketapel, siul, sekali('tertawa', 'tertawa', 0, { lama: [2.6, 4], mood: 'senang', saat: (a) => { a.m.lihat = 'Dafa'; } }), duduk]], [LETAK.markas.Dafa, [rakitPetasan, duduk, sekali('garuk', 'garuk', 3), lihat('lipat', 0.9, 'lipatTangan')]],
   [LETAK.halamanNabila, [jemur, sapu('sapu', [-0.3, 1.5, 0.7]), lihat('pinggang', 0.9, 'pinggang')]], [LETAK.benteng.Nabila, [tata, catat(), amati, lihat('pinggang', 0.9, 'pinggang')]], [LETAK.benteng.Rizky, [duduk, amati, sekali('garuk', 'garuk', 3), lihat('tengok', 1)]],
-  [LETAK.ojek, [lapMotor, ngantuk, lihat('jalan', 1.2), sekali('lambai', 'lambai', 5, { mood: 'senang' }), menguap, sekali('jok', 'tepukJok', 2)]], [LETAK.balai, [catat(), jam, belakang, tunjukJalan]], [LETAK.pos, [belakang, jam, lihat('pinggang', 1, 'pinggang'), catat(), tunjukJalan]],
+  [LETAK.ojek, [lapMotor, ngantuk, lihat('jalan', 1.2), sekali('lambai', 'lambai', 5, { mood: 'senang' }), menguap, sekali('jok', 'tepukJok', 2)]], [LETAK.lampuJalan, [lampuBaru]], [LETAK.balai, [catat(), jam, belakang, tunjukJalan]], [LETAK.pos, [belakang, jam, lihat('pinggang', 1, 'pinggang'), catat(), tunjukJalan]],
   ...TITIK_RONDA.map((q): [Tempat, Laku[]] => [q, q === LETAK.kentongan ? [kentong, jam, belakang] : [sorot, jam]]), [LETAK.toa, [umumkan, sekali('siap', 'angguk', 9, { lama: [1, 1.5] })]],
 ]);
 const BIASA = [lihat('tengok', 1), sekali('garuk', 'garuk', 3), lihat('pinggang', 0.9, 'pinggang')];

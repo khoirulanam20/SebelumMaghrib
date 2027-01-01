@@ -13,7 +13,7 @@ const S = LETAK.mancing, F: P2 = { x: S.x - 0.3, z: S.z - 1.2 }, s3 = (a: number
 
 // ---------- benteng ----------
 const B = TEMPAT.benteng, db = (u: number, v: number) => diTapak(B, u, v), b3 = (u: number, y: number, v: number): P3 => { const p = db(u, v); return [p.x, walkHeight(p.x, p.z) + y, p.z]; };
-const TENGAH = PLACES.kelereng, HURUF = b3(-0.98, 0.9, 1.24), NAB = LETAK.susunKelereng, RIZ = LETAK.benteng.Rizky, FAR = db(-0.4, 3.1), TIANG = db(-0.72, 1.86);
+const TENGAH = PLACES.kelereng, HURUF = b3(-0.98, 0.9, 1.24), NAB = LETAK.susunKelereng, RIZ = LETAK.benteng.Rizky, FAR = db(-0.4, 3.1), TIANG = db(-0.72, 1.86), /** Di luar dinding belakang benteng, menghadap papannya. */ PAPAN = { ...db(-0.9, -2.35), yaw: TEMPAT.benteng.rot };
 /** Jarinya mengikuti goresan huruf R: naik di tiangnya, melengkung, lalu turun di kakinya. */
 const GORES: [number, number][] = [[-0.12, -0.16], [-0.12, 0.16], [0.06, 0.13], [0.07, 0.03], [-0.1, 0], [0.1, -0.16]];
 const raba = (t: number): P3 => { const k = Math.max(0, Math.min(GORES.length - 1.001, (t - 0.6) * 1.5)), i = Math.floor(k), u = k - i; return b3(-0.98 + GORES[i][0] + (GORES[i + 1][0] - GORES[i][0]) * u, 0.89 + GORES[i][1] + (GORES[i + 1][1] - GORES[i][1]) * u, 1.27); };
@@ -45,6 +45,8 @@ function sore(menang: boolean): Lakon {
   };
 }
 
+/** Batu di tangan kanannya dipakai memukul paku. */
+const palu = (t: number): P3 => b3(-0.72, 1.12 + Math.max(0, Math.sin(t * 9)) * 0.05, -1.9 - Math.max(0, Math.sin(t * 9)) * 0.16);
 export const HARI3: Record<string, Lakon> = {
   rizkyDiKali: {
     farel: { di: F, hadap: KALI }, potong: true, pemeran: { Rizky: S }, awal: [{ siapa: 'Rizky', lihat: PELAMPUNG }, { siapa: 'Farel', lihat: 'Rizky' }],
@@ -67,12 +69,15 @@ export const HARI3: Record<string, Lakon> = {
     ],
   },
   benteng: {
-    farel: { di: FAR, hadap: NAB }, potong: true, pemeran: { Rizky: RIZ, Nabila: NAB }, tinggal: ['Rizky', 'Nabila'], awal: [{ siapa: 'Nabila', klip: 'pungut', lihat: b3(0.75, 0.05, 4.4) }, { siapa: ['Farel', 'Rizky'], lihat: b3(0, 1.6, 1) }, { siapa: 'Rizky', mood: 'senang' }],
+    farel: { di: FAR, hadap: NAB }, potong: true, pemeran: { Rizky: RIZ, Nabila: NAB, Rangga: PAPAN }, tinggal: ['Rizky', 'Nabila'], awal: [{ siapa: 'Rangga', raih: palu, raihKiri: () => b3(-1.12, 1.12, -1.86), lihat: b3(-0.95, 1.15, -1.9) }, { siapa: 'Nabila', klip: 'pungut', lihat: b3(0.75, 0.05, 4.4) }, { siapa: ['Farel', 'Rizky'], lihat: b3(0, 1.6, 1) }, { siapa: 'Rizky', mood: 'senang' }],
     babak: [
+      // di belakang benteng Rangga membetulkan papan, lalu pergi begitu mendengar suara mereka
+      { lama: 3.6, kamera: { dari: b3(-3.1, 1.3, -3.7), ke: b3(-2.9, 1.28, -3.6), lihat: b3(-0.6, 0.95, -2.2), lihatKe: b3(0.4, 0.9, -3.9), fov: 44, lama: 3.8 }, isyarat: [{ t: 1.3, siapa: 'Rangga', raih: null, raihKiri: null, lihat: b3(1.5, 1, 4) }, { t: 1.9, siapa: 'Rangga', ke: db(3.2, -6.5), laju: 2.6, lihat: null }] },
       { lama: 3.3, kamera: { dari: b3(3.7, 2.2, 7.4), ke: b3(2.7, 1.55, 6.6), lihat: b3(-0.1, 0.95, 1.7), fov: 46, lama: 3.4 }, isyarat: [{ t: 2.1, siapa: 'Nabila', lihat: 'Farel' }] },
       { siapa: 'Nabila', teks: 'Kamu yang dibelain Rangga, ya? Hm.', jeda: 0.3, kamera: { dari: b3(-0.35, 0.95, 4.15), ke: b3(-0.2, 0.98, 4.05), lihat: 'Nabila', naik: -0.1, fov: 40, lama: 3.6 }, isyarat: [{ siapa: 'Nabila', klip: null, hadap: FAR, lihat: 'Farel' }, { t: 0.7, siapa: 'Nabila', klip: 'lipatTangan', mood: 'kesal' }, { siapa: 'Farel', lihat: 'Nabila', mood: 'malu' }] },
       { siapa: 'Farel', teks: 'Wah... ini benteng siapa yang bikin?', lama: 4.4, jeda: 0.3, kamera: { dari: b3(0.75, 1.15, 2.75), ke: b3(0.45, 1.08, 2.5), lihat: b3(-0.85, 0.85, 1.5), fov: 44, lama: 4.4 }, isyarat: [{ siapa: 'Farel', ke: TIANG, laju: 1.3, lihat: b3(-0.5, 1.7, 1.1), mood: 'senang' }, { t: 1.1, siapa: 'Farel', hadap: db(-0.98, 1.2), lihat: HURUF }, { t: 1.4, siapa: 'Farel', raih: raba }, { siapa: 'Rizky', ke: db(-1.75, 2.05), laju: 1.2, lihat: 'Farel' }] },
       { siapa: 'Rizky', teks: 'Ada huruf R-nya, lho. Kayak namaku. Kebetulan banget, ya?', jeda: 0.2, kamera: { dari: b3(-0.35, 1.05, 2.75), ke: b3(-0.45, 1.02, 2.65), lihat: 'Rizky', naik: -0.12, fov: 42, lama: 4.6 }, isyarat: [{ siapa: 'Rizky', hadap: TIANG, klip: 'tunjuk', lihat: HURUF, mood: 'senang' }, { t: 1.6, siapa: 'Rizky', klip: 'tunjukDada', lihat: 'Farel' }, { t: 1.2, siapa: 'Farel', lihat: 'Rizky' }] },
+      { siapa: 'Rizky', teks: 'Papannya udah bener lagi. Siapa yang benerin, ya?', jeda: 0.2, kamera: { dari: b3(0.75, 1.15, 2.95), ke: b3(0.6, 1.12, 2.85), lihat: b3(-1.5, 0.95, 1.6), fov: 46, lama: 4 }, isyarat: [{ siapa: 'Rizky', klip: 'garuk', lihat: b3(-1.5, 1.2, 0.6) }, { t: 0.4, siapa: 'Farel', lihat: b3(-1.3, 1.2, 0.6) }, { t: 2, siapa: 'Rizky', klip: null, lihat: 'Nabila' }] },
       // Nabila menatap huruf itu sedikit terlalu lama
       { lama: 2.6, kamera: { dari: b3(0.05, 1.0, 2.9), ke: b3(0.2, 0.99, 2.98), lihat: 'Nabila', naik: -0.06, fov: 36, fovKe: 31, lama: 2.8 }, isyarat: [{ siapa: 'Nabila', klip: null, lihat: HURUF, mood: 'biasa' }, { t: 0.9, siapa: 'Nabila', mood: 'sedih' }, { t: 2.0, siapa: 'Nabila', lihat: b3(0.6, 0.1, 4.6), mood: 'biasa' }] },
       { siapa: 'Nabila', teks: 'Ini tempat kita. Peraturannya satu: kelereng yang kalah harus ikhlas.', jeda: 0.2, kamera: { dari: b3(-1.7, 1.3, 5.4), ke: b3(-1.45, 1.25, 5.3), lihat: b3(0.75, 0.75, 3.7), fov: 44, lama: 5.4 }, isyarat: [{ siapa: 'Nabila', klip: 'telunjuk', lihat: 'Farel' }, { siapa: 'Farel', raih: null, lihat: 'Nabila', hadap: NAB }, { t: 1, siapa: 'Farel', ke: db(-0.65, 3.35), laju: 1.5 }, { t: 1.5, siapa: 'Rizky', ke: db(-1.35, 3.95), laju: 1.4, lihat: 'Nabila' }, { t: 2.8, siapa: 'Nabila', klip: 'tunjuk', hadap: TENGAH, lihat: b3(0.4, 0.05, 4.6), mood: 'senang' }, { t: 2.9, siapa: ['Farel', 'Rizky'], hadap: TENGAH, lihat: b3(0.4, 0.05, 4.6) }] },

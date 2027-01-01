@@ -22,10 +22,10 @@ export const suasanaNatal = (s: GameState) => 'utangYanto' in s.misi || ('utangY
 /** Sampai uangnya dibayar, Mas Yanto tidak menarik ojek. */
 export const ojekLibur = (s: GameState) => 'utangYanto' in s.misi && s.misi.utangYanto !== 'setor';
 /** Bukunya sedang dibawa Farel untuk menagih. */
-export const bukuDibawa = (s: GameState) => ('utangYanto' in s.misi && s.misi.utangYanto !== 'rakKosong') || ('utangPakRt' in s.misi && s.misi.utangPakRt !== 'namaKedua') || ('utangBuTejo' in s.misi && s.misi.utangBuTejo !== 'bukuTerakhir');
+export const bukuDibawa = (s: GameState) => ('utangYanto' in s.misi && s.misi.utangYanto !== 'pagiGudang' && s.misi.utangYanto !== 'rakKosong') || ('utangPakRt' in s.misi && s.misi.utangPakRt !== 'namaKedua') || ('utangBuTejo' in s.misi && s.misi.utangBuTejo !== 'bukuTerakhir');
 /** Mbah sedang di gudang, jadi warungnya ditutup papan. */
-export const mbahDiGudang = (s: GameState) => ['keGudang', 'betulkan', 'punyaKamu'].includes(s.misi.utangYanto);
-/** Gudangnya masih terkunci: baru dibuka Mbah di hari Mas Yanto kabur. */
+export const mbahDiGudang = (s: GameState) => ['pagiGudang', 'keGudang', 'betulkan', 'punyaKamu'].includes(s.misi.utangYanto);
+/** Gudangnya terkunci. Di hari Mas Yanto kabur Mbah membukanya dua kali: pagi waktu sepedanya mau dijual, dan waktu sepedanya diberikan. */
 export const gudangTerkunci = (s: GameState) => !('utangYanto' in s.tamat) && (!('utangYanto' in s.misi) || ['rakKosong', 'dadah', 'kalah'].includes(s.misi.utangYanto));
 const TUTUP: [number, string] = [16.5, 'Warungnya sebentar lagi tutup.'], YANTO_PULANG: [number, string] = [17, 'Mas Yanto sudah nggak kelihatan.'], BALAI_TUTUP: [number, string] = [16, 'Balai desanya sebentar lagi tutup.'];
 /** Arah larinya Mas Yanto dari pos ronda. Ia dicari sendiri di sekitar situ, dan titiknya hanya muncul kalau Farel sudah pergi jauh. */
@@ -136,10 +136,11 @@ export const MISI: Record<string, Misi> = {
     },
   },
   utangYanto: {
-    judul: 'Buku Utang Mbah: Mas Yanto', kabar: { dari: 'Catatan Mbah', saat: 'catatan', kata: 'Mbah sudah ke warung. Habis sarapan nyusul, ya.' }, bab: 'liburan', hari: 5, buka: (s) => 'markas' in s.tamat, gambar: 'sepeda',
+    judul: 'Buku Utang Mbah: Mas Yanto', kabar: { dari: 'Catatan Mbah', saat: 'catatan', kata: 'Mbah di gudang belakang rumah. Habis sarapan ke sini, ya.' }, bab: 'liburan', hari: 5, buka: (s) => 'markas' in s.tamat, gambar: 'sepeda',
     catatan: 'Sepeda Bapak sekarang punyaku. Mbah bilang Bapak jatuh di selokan tiga kali. Aku baru sekali. Kayaknya.',
     langkah: {
-      rakKosong: { sampai: TUTUP, tugas: () => 'Temui Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung, 'Mas Yanto': LETAK.mangkal }, tiba: { r: 7, adegan: 'rakKosong', kata: [] } },
+      pagiGudang: { sampai: TUTUP, tugas: () => 'Cari Mbah di gudang belakang rumah', di: () => PLACES.gudang, letak: { Mbah: LETAK.dalamGudang, 'Mas Yanto': LETAK.mangkal }, tiba: { r: 6, adegan: 'sepedaDijual', kata: [] } },
+      rakKosong: { sampai: TUTUP, tugas: () => 'Temui Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung, 'Mas Yanto': LETAK.mangkal }, tiba: { r: 7, adegan: 'rakKosong', tunggu: 'Mbah', kata: [] } },
       dadah: { sampai: YANTO_PULANG, tugas: () => 'Cari Mas Yanto di pangkalan ojek', di: () => 'Mas Yanto', letak: { 'Mas Yanto': LETAK.mangkal }, tiba: { r: 3.8, adegan: 'dadah', kata: [] } },
       kalah: { sampai: TUTUP, tugas: () => 'Balik ke Mbah di warung', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung, 'Mas Yanto': null }, tiba: { r: 7, adegan: 'kalahMotor', kata: [] } },
       keGudang: {

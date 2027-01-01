@@ -66,11 +66,11 @@ const KAIN = { w: 1.62, d: 1.5, nu: 26, nv: 20, lama: 1.1 };
 /** Debu di sepeda sesudah dilap, dan lama mengelapnya (detik). */
 const BERSIH = 0.1, LAP = 3;
 /** Urut: gembok, pintu, kain, sepeda dituntun keluar, dilap, lalu ditepuk, diserahkan ke Farel, dituntun di depan rumah, dan sampai di gang. */
-export type AcaraGudang = 'gudangKunci' | 'gudangBuka' | 'gudangKain' | 'gudangKeluar' | 'gudangLap' | 'gudangTepuk' | 'gudangSerah' | 'gudangTuntun' | 'gudangStandar' | 'gudangTiba';
+export type AcaraGudang = 'gudangKunci' | 'gudangBuka' | 'gudangKain' | 'gudangKeluar' | 'gudangLap' | 'gudangTepuk' | 'gudangSerah' | 'gudangTuntun' | 'gudangStandar' | 'gudangTiba' | /** Pagi hari 5: kainnya dipasang lagi, pintunya ditutup, lalu digembok. */ 'gudangTutupKain' | 'gudangTutup' | 'gudangGembok';
 /** Yang berubah menurut cerita: pintu, isi gudang, kain penutup, dan sepeda Bapak sebelum jadi milik Farel. `update` dipanggil tiap frame. */
 export class IsiGudang {
   private g = new THREE.Group(); private pintu = new THREE.Group(); private gembok: THREE.Mesh; private dalam = new THREE.Group(); private kain: THREE.Mesh | null = null; private debu: Debu; private sinar: THREE.Mesh;
-  private buka = 0; private bukaKe = 0; private seret = 0; private tarik = -1; private langkah = ''; private putaran = 0; private tuntun = false; /** 1 = standarnya sedang diturunkan. */ private standar = 0; /** Detik sejak sepedanya mulai dituntun keluar dan mulai dilap; -1 = tidak. */ private keluar = -1; private lap = -1; private mbah: Orang | null = null; private bahan: THREE.MeshToonMaterial[] = [];
+  private buka = 0; private bukaKe = 0; private seret = 0; private tarik = -1; /** Detik sejak kainnya mulai dipasang lagi; -1 = tidak. */ private pasang = -1; private langkah = ''; private putaran = 0; private tuntun = false; /** 1 = standarnya sedang diturunkan. */ private standar = 0; /** Detik sejak sepedanya mulai dituntun keluar dan mulai dilap; -1 = tidak. */ private keluar = -1; private lap = -1; private mbah: Orang | null = null; private bahan: THREE.MeshToonMaterial[] = [];
   /** Dirakit saat pertama kali pintunya dibuka. */ private _sepeda: Sepeda | null = null;
   constructor(readonly scene: THREE.Scene, private farel: Player) {
     this.g.position.set(G.x, 0, G.z); this.g.rotation.y = G.rot; scene.add(this.g); const mat = soft({ vertexColors: true }), r = new Rakit(), q = new Rakit();
@@ -112,6 +112,9 @@ export class IsiGudang {
     if (n === 'gudangKunci') { this.gembok.visible = false; if (!langsung) { mainkan('klik', { vol: 0.6, laju: 0.8 }); mainkan('koin', { vol: 0.12, laju: 0.7 }); } }
     if (n === 'gudangBuka') { this.gembok.visible = false; this.isiDalam(); this.taruhSepeda(SEPEDA_DALAM); this.pintuKe(1, langsung); if (!langsung) for (let i = 0; i < 3; i++) this.debu.kepul((i - 1) * 0.7, 0.9, -0.1, 24, 1); }
     if (n === 'gudangKain') { this.tarik = langsung ? KAIN.lama : 0; if (langsung) this.lipat(1); else { mainkan('langkah_rumput_jalan', { vol: 0.8, laju: 0.6 }); this.debu.kepul(0, 0.7, -0.4, 60, 1.4); } }
+    if (n === 'gudangTutupKain') { if (langsung) { this.lipat(0); this.tarik = this.pasang = -1; } else { this.pasang = 0; mainkan('langkah_rumput_jalan', { vol: 0.7, laju: 0.65 }); } }
+    if (n === 'gudangTutup') this.pintuKe(0, langsung);
+    if (n === 'gudangGembok') { this.pintuKe(0, langsung); this.gembok.visible = true; if (!langsung) mainkan('klik', { vol: 0.6, laju: 0.7 }); }
     if (n === 'gudangKeluar') { this.mbah = mbah; if (langsung) { this.taruhSepeda(SEPEDA_LUAR); this.berdebu(BERSIH); Object.assign(mbah, LETAK_BETULKAN.mbah); } else this.keluar = 0; }
     if (n === 'gudangLap') { this.sampaiLuar(); if (langsung) this.berdebu(BERSIH); else this.lap = 0; }
     if (n === 'gudangTepuk' && !langsung) { this.angkat(0); mainkan('tendang', { vol: 0.25, laju: 1.5 }); }
@@ -125,9 +128,10 @@ export class IsiGudang {
   private sampaiLuar() { if (this.keluar < 0) return; this.keluar = -1; this.taruhSepeda(SEPEDA_LUAR); this.sepeda.root.rotation.z = -0.13; if (this.mbah) Object.assign(this.mbah, { ke: undefined }); }
   /** Sesudah dimuat ulang atau pindah langkah: keadaannya langsung cocok dengan ceritanya. */
   private cocokkan(s: GameState) {
-    const buka = mbahDiGudang(s) && s.misi.utangYanto !== 'keGudang', kunci = gudangTerkunci(s) || s.misi.utangYanto === 'keGudang'; this.gembok.visible = kunci; this.tuntun = false; this.keluar = this.lap = -1;
-    if (buka) { this.isiDalam(); this.pintuKe(1, true); this.tarik = KAIN.lama; this.lipat(1); this.taruhSepeda(SEPEDA_LUAR); const jadi = s.misi.utangYanto === 'punyaKamu', b = this.sepeda; b.kempiskan(jadi ? 0 : 1); b.bengkel(0, jadi ? 0 : 1); this.berdebu(jadi ? 0 : BERSIH); if (jadi) { this.naik = this.naikKe = 1; this.putaran = 12; } }
-    else { this.pintuKe(0, !this.dalam.visible); this.tarik = -1; if (this.kain && kunci) this.lipat(0); this.taruhSepeda(null); }
+    const dijual = s.misi.utangYanto === 'pagiGudang', buka = mbahDiGudang(s) && !dijual && s.misi.utangYanto !== 'keGudang', kunci = gudangTerkunci(s) || s.misi.utangYanto === 'keGudang'; this.gembok.visible = kunci; this.tuntun = false; this.keluar = this.lap = this.pasang = -1;
+    if (dijual) { this.isiDalam(); this.pintuKe(1, true); this.tarik = KAIN.lama; this.lipat(1); this.taruhSepeda(SEPEDA_DALAM); this.berdebu(0.8); }
+    else if (buka) { this.isiDalam(); this.pintuKe(1, true); this.tarik = KAIN.lama; this.lipat(1); this.taruhSepeda(SEPEDA_LUAR); const jadi = s.misi.utangYanto === 'punyaKamu', b = this.sepeda; b.kempiskan(jadi ? 0 : 1); b.bengkel(0, jadi ? 0 : 1); this.berdebu(jadi ? 0 : BERSIH); if (jadi) { this.naik = this.naikKe = 1; this.putaran = 12; } }
+    else { this.pintuKe(0, !this.dalam.visible); this.tarik = -1; if (this._sepeda && kunci) this.berdebu(1); if (this.kain && kunci) this.lipat(0); this.taruhSepeda(null); }
   }
   private lalu: GameState | null = null;
   update(dt: number, s: GameState) {
@@ -137,7 +141,7 @@ export class IsiGudang {
       if ((this.seret -= dt) < 0) { this.seret = 0.34 + Math.random() * 0.16; mainkan('langkah_tanah_jalan', { vol: 0.5, laju: 0.55, pos: this.pintu.getWorldPosition(new THREE.Vector3()), ref: 3 }); }
     }
     const t = this.buka, e = halus(t) + Math.sin(t * Math.PI * 5) * 0.012 * Math.sin(t * Math.PI); this.pintu.rotation.y = PINTU.buka * e; this.dalam.visible = this.buka > 0.002 || this.debu.m.visible;
-    (this.sinar.material as THREE.MeshBasicMaterial).opacity = halus(t); if (this.tarik >= 0 && this.tarik < KAIN.lama) { this.tarik += dt; this.lipat(Math.min(1, this.tarik / KAIN.lama)); } this.debu.update(dt);
+    (this.sinar.material as THREE.MeshBasicMaterial).opacity = halus(t); if (this.tarik >= 0 && this.tarik < KAIN.lama) { this.tarik += dt; this.lipat(Math.min(1, this.tarik / KAIN.lama)); } if (this.pasang >= 0) { this.pasang += dt; this.lipat(Math.max(0, 1 - this.pasang / KAIN.lama)); if (this.pasang >= KAIN.lama) this.tarik = this.pasang = -1; } this.debu.update(dt);
     if (this.keluar >= 0) {
       const b = this.sepeda, r = b.root, t = (this.keluar = Math.min(KELUAR.lama, this.keluar + dt)), q = dituntun(t), d = Math.hypot(q.x - r.position.x, q.z - r.position.z), e = halus(t / 0.5) * (1 - halus((t - KELUAR.lama + 0.5) / 0.5));
       r.position.set(q.x, walkHeight(q.x, q.z) + 0.03 * (1 - halus((t - 2.4) / 0.8)), q.z); r.rotation.y = q.yaw; r.rotation.z = -0.13 * (1 - e); if (t > KELUAR.putar) { b.gulir(d); b.kempiskan(1); } else b.gulir(dt * 0.4);
