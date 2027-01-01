@@ -38,18 +38,19 @@ const A = new THREE.Vector3(), Q = new THREE.Quaternion();
 /** Pegas milik satu tokoh. Geserannya di koordinat tokoh: x kiri, y atas, z depan. */
 export class Ayun {
   readonly nilai: Record<Lentur, THREE.Vector3> = { tas: new THREE.Vector3(), kain: new THREE.Vector3() };
+  /** Badan condong ke arah percepatannya (radian): ke depan saat mulai lari, ke belakang saat mengerem, dan ke dalam saat berbelok. */ readonly condong = { maju: 0, kiri: 0 };
   private x = { tas: new THREE.Vector3(), kain: new THREE.Vector3() }; private v = { tas: new THREE.Vector3(), kain: new THREE.Vector3() };
   private lalu = new THREE.Vector3(); private laju = new THREE.Vector3(); private naik = 0; private vNaik = 0; private baru = true; private t = Math.random() * 9;
   /** Kembali diam, misalnya selagi jauh dari kamera. */
-  diam() { if (this.baru) return; this.baru = true; for (const k of ['tas', 'kain'] as const) { this.x[k].set(0, 0, 0); this.v[k].set(0, 0, 0); this.nilai[k].set(0, 0, 0); } }
+  diam() { if (this.baru) return; this.baru = true; this.condong.maju = this.condong.kiri = 0; for (const k of ['tas', 'kain'] as const) { this.x[k].set(0, 0, 0); this.v[k].set(0, 0, 0); this.nilai[k].set(0, 0, 0); } }
   /** `naik` = naik turunnya badan di atas kakinya. */
   maju(dt: number, root: THREE.Object3D, naik: number) {
     if (dt <= 0) return; const e = root.parent?.type === 'Scene' ? A.copy(root.position) : A.setFromMatrixPosition(root.matrixWorld), jauh = e.distanceTo(this.lalu);
-    if (this.baru || jauh > 1.2 || dt > 0.12) { this.baru = false; this.lalu.copy(e); this.laju.set(0, 0, 0); this.naik = naik; this.vNaik = 0; return; }
+    if (this.baru || jauh > 1.2 || dt > 0.12) { this.baru = false; this.lalu.copy(e); this.laju.set(0, 0, 0); this.naik = naik; this.vNaik = 0; this.condong.maju *= 0.8; this.condong.kiri *= 0.8; return; }
     // percepatan badan di koordinat tokohnya; lajunya diratakan dulu supaya satu gambar yang tersendat tidak menyentaknya
     const w = 1 - Math.exp(-dt / 0.07), v = e.clone().sub(this.lalu).divideScalar(dt); this.lalu.copy(e); const a = v.sub(this.laju).multiplyScalar(w); this.laju.add(a); a.divideScalar(dt);
     const vn = (naik - this.naik) / dt; a.y = a.y * 0.5 + Math.max(-25, Math.min(25, (vn - this.vNaik) / dt)); this.naik = naik; this.vNaik = vn; this.t += dt;
-    root.getWorldQuaternion(Q).invert(); a.applyQuaternion(Q); const maju = A.copy(this.laju).applyQuaternion(Q).z, angin = Math.max(0, Math.abs(maju) - 2.5) * 0.0045 * Math.sign(maju);
+    root.getWorldQuaternion(Q).invert(); a.applyQuaternion(Q); const c = this.condong, h = 1 - Math.exp(-dt / 0.11), miring = (v: number, b: number) => b * Math.tanh((v * 0.05) / b); c.maju += (miring(a.z, 0.08) - c.maju) * h; c.kiri += (miring(a.x, 0.11) - c.kiri) * h; const maju = A.copy(this.laju).applyQuaternion(Q).z, angin = Math.max(0, Math.abs(maju) - 2.5) * 0.0045 * Math.sign(maju);
     for (const k of ['tas', 'kain'] as const) {
       const [f, redam, maks] = SIFAT[k], x = this.x[k], u = this.v[k], n = Math.ceil(dt / 0.01), h = dt / n, kibar = k === 'kain' ? angin : 0;
       for (let i = 0; i < n; i++) for (const s of ['x', 'y', 'z'] as const) { const ke = s === 'z' ? -kibar * (1 + 0.35 * Math.sin(this.t * 23)) : s === 'x' ? kibar * 0.3 * Math.sin(this.t * 17) : 0; u[s] += ((ke - x[s]) * f * f - 2 * redam * f * u[s] - a[s]) * h; x[s] += u[s] * h; }

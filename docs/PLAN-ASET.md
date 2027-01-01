@@ -129,6 +129,9 @@ Tiap tahap berakhir dengan foto sebelum dan sesudah untuk kamu nilai.
 - Sendi Farel: ketiak, siku, pergelangan, tali tas. Ini nomor 4 dan 5 di [PLAN-VISUAL.md](PLAN-VISUAL.md).
 
 ### 2. Fisika dasar
+
+**Status: selesai 1 Januari 2027.** Kaki menapak di atas tikar, keset, sajadah, dan karpet musala. Lengan berhenti di permukaan kepala dan badan sendiri: dari 46 gerakan yang tembus lebih dari 12 mm tinggal 16, yang terdalam dari 66 mm menjadi 26 mm. Semua 48 adegan hari 1 sampai 7 diputar otomatis: tidak ada orang yang menembus benda atau orang lain. Pemeriksanya `tools/cek-tembus.mjs`.
+
 - Nomor 1, 2, 3, dan 6 di tabel fisika: kaki mengikuti permukaan, lengan menghindari badan, pegangan dari titik pegang, dan pemeriksaan semua adegan.
 
 ### 3. Prioritas B

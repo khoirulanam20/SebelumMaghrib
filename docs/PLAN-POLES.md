@@ -1,6 +1,6 @@
 # Plan: poles grafis, ringan tapi detail
 
-Disusun 31 Desember 2026. **Tahap 1 disetujui untuk dikerjakan bersama putaran 2.** Tahap lainnya masih usulan.
+Disusun 31 Desember 2026. **Tahap 1 dan 2 selesai.** Tahap lainnya masih usulan.
 
 Tujuannya: gaya kartunnya tetap, tetapi badan, baju, dan gerak terlihat benar dari dekat, baik saat cutscene maupun saat main. Game sekaligus dibuat lebih ringan.
 
@@ -65,6 +65,8 @@ Satu halaman yang menampilkan semua tokoh dalam enam bentuk tangan di atas dan 1
 **Selesai kalau:** tidak ada kain yang melebar, robek, atau tembus di semua pose itu, dilihat dari depan, samping, dan belakang.
 
 ## Tahap 2: gerak yang terasa berbobot
+
+**Status: selesai 1 Januari 2027.** Tas, rambut, ujung baju, dan rok memakai pegas ringan (`src/actors/ayun.ts`), dan badan condong saat berbelok, mulai lari, dan mengerem. Mati untuk tokoh jauh dan pada Detail tokoh Irit. Yang belum: condong saat mengangkat barang berat.
 
 Memakai pegas sederhana, bukan simulasi kain penuh, jadi biayanya kecil.
 

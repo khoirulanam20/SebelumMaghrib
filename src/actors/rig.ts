@@ -79,6 +79,7 @@ const q3 = new THREE.Vector3(), vec = () => new THREE.Vector3(), qua = () => new
 const basis = (d: THREE.Vector3, n: THREE.Vector3, out: THREE.Quaternion) => { const x = vec().copy(n).addScaledVector(d, -n.dot(d)).normalize(); return out.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, d, vec().crossVectors(x, d))); };
 
 /** Bentuk sederhana kepala, dada, dan panggul, di koordinat sendinya, untuk menahan tangan di permukaannya. Diukur dari modelnya; `tegak` = setengah tinggi bagian yang lurus. */
+const CONDONG = new THREE.Euler();
 const PADAT: Record<'anak' | 'dewasa', { di: 'leher' | 'dada' | 'pinggul'; p: [number, number, number]; r: [number, number, number]; tegak: number }[]> = {
   anak: [{ di: 'leher', p: [0, 0.205, -0.008], r: [0.207, 0.235, 0.205], tegak: 0 }, { di: 'dada', p: [0, 0.03, 0], r: [0.145, 0.1, 0.112], tegak: 0.07 }, { di: 'pinggul', p: [0, 0, 0], r: [0.165, 0.1, 0.12], tegak: 0.03 }],
   dewasa: [{ di: 'leher', p: [0, 0.175, -0.004], r: [0.185, 0.22, 0.18], tegak: 0 }, { di: 'dada', p: [0, 0.07, 0], r: [0.16, 0.12, 0.12], tegak: 0.13 }, { di: 'pinggul', p: [0, 0, 0], r: [0.188, 0.12, 0.145], tegak: 0.05 }],
@@ -150,7 +151,7 @@ export class Rig {
     // s = 1 saat kaki kiri paling belakang; `tumpu` = 1 saat badan tepat di atas kaki kiri yang menapak
     const w = this.phase * Math.PI * 2, s = -Math.cos(w), tumpu = Math.cos(w - napak * Math.PI), amp = (0.5 + run * 0.42) * B, breathe = Math.sin(t * 2.2);
     const tekuk = 1 / Math.sqrt(this.stride), kuat = B * this.stride * campur(clamp(0.55 + (0.36 * speed) / Math.sqrt(9.8 * l), 0.6, 1), 1, run), gaya = moving || pose === 'diam' || pose === 'masak' ? 'kaki' : pose;
-    j.pinggul.set(run * 0.07 * B, s * 0.13 * B, tumpu * 0.035 * B); j.dada.set(run * 0.1 + breathe * 0.008, -s * 0.25 * B, -tumpu * 0.045 * B);
+    j.pinggul.set(run * 0.07 * B, s * 0.13 * B, tumpu * 0.035 * B); const tegak = gaya === 'kaki' && !bike && mode === 0 && this.root.parent?.type === 'Scene'; j.dada.set(run * 0.1 + breathe * 0.008 + (tegak ? this.ayun.condong.maju * 1.3 : 0), -s * 0.25 * B, -tumpu * 0.045 * B);
     j.leher.set(-run * 0.16 - breathe * 0.008, moving ? s * 0.09 : Math.sin(t * 0.6) * 0.18, breathe * 0.012);
     let lantai = -9; // tinggi panggul supaya telapak terendah pas di tanah
     for (const side of [1, -1]) {
@@ -172,7 +173,7 @@ export class Rig {
     // jalan: badan naik turun mengikuti kaki yang menumpu. Lari: badan terendah saat menumpu dan melayang di antaranya
     const lompat = l * (-0.13 - 0.1 * Math.cos(2 * (w - napak * Math.PI)));
     this.body.position.y = gaya === 'kaki' ? campur(lantai, Math.max(lantai, lompat * B), run) : ease(this.body.position.y, 0, 16); this.body.position.x = tumpu * 0.035 * l * B * (1 - run * 0.5);
-    this.body.position.z = 0; this.injak(dt, gaya === 'kaki' && !bike && mode === 0);
+    this.body.position.z = 0; if (tegak) { const c = this.ayun.condong.kiri; this.body.quaternion.setFromEuler(CONDONG.set(0, 0, -c)); this.body.position.y += Math.abs(c) * 0.07; } this.injak(dt, gaya === 'kaki' && !bike && mode === 0);
     if (pose === 'masak') { j.dada.set(0.14); j.leher.set(0.2, 0, 0); }
     if (bike) this.naikSepeda(this.dudukan!); else if (mode === 2) this.terjatuh(this.jatuhT);
     if (this.sambung.w > 0) {
