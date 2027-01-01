@@ -91,6 +91,26 @@ Memakai pegas sederhana, bukan simulasi kain penuh, jadi biayanya kecil.
 
 Rinciannya nomor 7 sampai 17 di [PLAN-VISUAL.md](PLAN-VISUAL.md).
 
+**Hasil, 1 Januari 2027:** suasana (gunung, pasar, lapangan, lampu) dikerjakan terpisah dan tidak dicatat di sini.
+
+| Pekerjaan | Keadaan | Hasil ukur |
+|---|---|---|
+| Benda kecil muncul tiba-tiba | Dibetulkan | Jemuran dulu muncul utuh, 1.596 piksel berubah sekaligus di Irit. Sekarang hanya berganti versi ringan, 364 piksel |
+| Jendela balai desa (10) | Dibetulkan | Memakai bentuk jendela rumah, dan menyala saat malam |
+| Tiang menutupi Farel (11) | Dibetulkan | Dari 192 arah pandang di balai dan pasar, yang tertutup tiang turun dari 21 menjadi 0 |
+| Kamera sesudah ayam (12) | Dibetulkan | Kepala Farel di luar layar 13 sampai 16 gambar (sekitar setengah detik), sekarang 0 |
+| Rona pipi (16) | Dibetulkan | Pekatnya turun sepertiga |
+| Mulut saat makan (17) | Dibetulkan | Terbuka saat sendok sampai, menutup, lalu mengunyah. Farel, Mbah, dan saat jajan |
+| Motor (7) dan mobil (8) | Sudah baik sebelumnya | Difoto dari dekat, tidak diubah |
+| Ukuran tangan dan benda | Sudah baik sebelumnya | Tangan anak 11,5 cm, dewasa 13,1 cm, lalu mengikuti tinggi orangnya. Bendanya satu bentuk untuk semua tokoh |
+
+- **Beban benda tetap:** Irit turun 62,5 menjadi 60,9 ribu segitiga, Rendah 78,2 menjadi 77,5 ribu. Sedang dan Tinggi naik sekitar seribu. Angka ini diukur sebelum jendela balai diganti.
+- **Jendela balai dari dekat:** sekitar 700 segitiga lebih berat untuk dua jendela. Dari jauh lebih ringan.
+- **Kamera menyamping sendiri** hanya kalau ada tiang tepat di depan Farel. Putaran dari pemain tetap langsung.
+- **Belum dikerjakan:** warga dan pedagang masih muncul di jarak sekitar 60 m. Jendela SD dan KUD masih biru.
+- **Di atas batas 1.500 segitiga:** petasan (1.648), senter (1.560), dan buku utang (1.848 tertutup, 2.084 terbuka).
+- Belum dicoba di HP.
+
 ## Tahap 4: lebih ringan
 
 Dikerjakan sebelum menambah efek baru, supaya ada ruang.
