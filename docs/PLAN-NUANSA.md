@@ -1,6 +1,6 @@
 # Plan: nuansa kampung awal 2000-an, urut prioritas
 
-**Status: prioritas 1 sedang dikerjakan, sisanya baru rencana.** Disusun 1 Januari 2027 dari tiga daftar ide pemilik (10, 18, dan 15 butir).
+**Status: prioritas 1 (nomor 4 sampai 12) selesai 1 Januari 2027, sisanya baru rencana.** Disusun 1 Januari 2027 dari tiga daftar ide pemilik (10, 18, dan 15 butir).
 
 ## Ringkasan
 
@@ -41,12 +41,12 @@ Semuanya kecil. **Saran: hanya nomor 4 sampai 7 yang boleh masuk sebelum rilis,*
 |---|---|---|---|---|---|
 | 4 | Radio kampung | B7, C10 | **Sudah dikerjakan.** Radio warung berbunyi pelan selama warung buka dan makin jelas kalau didekati. Lagunya dirakit langsung, jadi tidak berulang persis | Salam pendengar, kirim lagu, dan sandiwara menyusul karena perlu rekaman | Kecil |
 | 5 | Penjual yang terdengar dari jauh | B1, C6 | Gerobak gulali, es lilin, bakso, dan lainnya sudah berjualan. Tukang sayur berkeliling jalan kaki. **Bunyinya sudah dikerjakan:** lonceng es, kentongan bakso, dan seruan tukang sayur | Keranjang dan sepeda tukang sayur menyusul | Kecil |
-| 6 | Ronda malam | B6, C5 | Pos ronda sudah punya kentongan, termos, dan gelas kopi. Pak RT berkeliling membawa senter. **Kentongan sudah dikerjakan:** dipukul Pak RT di awal dan akhir ronda | Papan jadwal dari kapur, dan radio kecil | Kecil |
-| 7 | Iklan jadul di tembok | B15 | Belum ada | Lima lukisan iklan di tembok gang dan pasar: cat tembok, obat sakit kepala, sabun, kopi, dan jamu. Semua merek karangan. Rokok sebaiknya tidak dipakai, karena gamenya tentang anak | Kecil |
-| 8 | Jajan warung bernama karangan | A1 | Chiki berhadiah tazos, permen, dan kopi sudah ada | Nama dan bungkus yang lebih khas. Permen berhuruf yang dikumpulkan jadi kata menyusul bersama [Koleksi](PLAN-KOLEKSI.md) dan [Tazos](PLAN-TAZOS.md) | Kecil. Permen huruf sedang |
-| 9 | Kalender dan poster dinding | B9, C7 | Kalender ada di rumah dan warung. Poster bola ada di kamar | Kalender bergambar dari toko bangunan karangan, dan poster pahlawan di ruang tamu | Kecil |
-| 10 | Uang lama | A8 | Uang kertas Rp500, Rp1.000, dan Rp5.000 serta koin kecil sudah ada | Koin Rp500 bergambar melati dan Rp1.000 yang lusuh. Gambarnya dibuat sendiri, tidak meniru uang asli persis | Kecil |
-| 11 | Orang-orangan sawah dengan kaleng | C12 | Tiga orang-orangan sudah berdiri di sawah | Tali berkaleng yang bisa ditarik Farel. Bunyinya ramai. Burung yang terbang menyusul kalau burungnya sudah dibuat | Kecil |
+| 6 | Ronda malam | B6, C5 | Pos ronda sudah punya kentongan, termos, dan gelas kopi. Pak RT berkeliling membawa senter. **Kentongan sudah dikerjakan:** dipukul Pak RT di awal dan akhir ronda. Papan jadwal dari kapur dan radio kecil juga sudah ada | Tidak ada lagi | Kecil |
+| 7 | Iklan jadul di tembok | B15 | **Selesai.** Kopi Jempol, Sabun Kinclong, dan Jamu Mbok Seger di gang. Cat Pelangi Jaya dan Pusinggo di pasar | Lima lukisan iklan di tembok gang dan pasar: cat tembok, obat sakit kepala, sabun, kopi, dan jamu. Semua merek karangan. Rokok sebaiknya tidak dipakai, karena gamenya tentang anak | Kecil |
+| 8 | Jajan warung bernama karangan | A1 | **Selesai.** Kriuk, Permen Aksara, dan Kopi Jempol punya bungkus sendiri. Tulisan "Rental PS" jadi "Rental Gim" dan "tazos" jadi "keping gambar" | Nama dan bungkus yang lebih khas. Permen berhuruf yang dikumpulkan jadi kata menyusul bersama [Koleksi](PLAN-KOLEKSI.md) dan [Tazos](PLAN-TAZOS.md) | Kecil. Permen huruf sedang |
+| 9 | Kalender dan poster dinding | B9, C7 | **Selesai.** Kalender TB. Sumber Kokoh berganti ke Januari 2004 di hari 12. Dua poster pahlawan karangan ada di ruang tengah | Kalender bergambar dari toko bangunan karangan, dan poster pahlawan di ruang tamu | Kecil |
+| 10 | Uang lama | A8 | **Selesai.** Dipakai di tangan, saat membayar, dan di kaleng uang warung | Koin Rp500 bergambar melati dan Rp1.000 yang lusuh. Gambarnya dibuat sendiri, tidak meniru uang asli persis | Kecil |
+| 11 | Orang-orangan sawah dengan kaleng | C12 | **Selesai, tanpa burung.** Ketiganya punya tali berkaleng yang bisa ditarik dari pematang | Tali berkaleng yang bisa ditarik Farel. Bunyinya ramai. Burung yang terbang menyusul kalau burungnya sudah dibuat | Kecil |
 | 12 | Pengumuman dari toa musala | C4 | **Sudah dikerjakan.** Pagi hari 3 dan 7 Pak RT mengajak membersihkan selokan lewat toa, tanpa menjanjikan acara | Disambung ke side quest [Undangan Kerja Bakti](PLAN-SIDE-QUEST.md). Kabar lelayu menyusul dan dibuat dengan hormat. Perlu rekaman | Kecil |
 
 ## Prioritas 2: sesudah rilis

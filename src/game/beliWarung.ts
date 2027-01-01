@@ -8,7 +8,7 @@ import { DAGANGAN, bersihkan } from './kegiatan/benda';
 import type { Orang } from './kegiatan/jenis';
 import { Pemeran, bacaan } from './pemeran';
 import type { GameState } from './state';
-import { DIJUAL, bayar, halangan, hitungan, isiKeranjang, jumlahnya, stok, terbuka, type Jual, type Keranjang } from './warungAturan';
+import { DIJUAL, bayar, halangan, hitungan, isiKeranjang, jumlahnya, stok, terbuka, total, type Jual, type Keranjang } from './warungAturan';
 
 // Membeli di warung Mbah: kamera mendekat ke meja, barang yang ditunjuk terangkat, dan semuanya dibayar sekali. Dunia berhenti selama itu.
 
@@ -52,7 +52,7 @@ export class BeliWarung {
     if (satu) this.antre.push({ lama: bacaan(satu[0]) + 0.2, mulai: () => this.ucap('Farel', satu[0]) });
     k.forEach(([n, b], i) => this.antre.push({ lama: satu ? 0.7 : bacaan(hitungan(n, b)) + 0.1, mulai: () => { const m = isi.barang(n); diMeja.push(m); if (!satu) this.ucap('Mbah', hitungan(n, b)); mainkan('klik', { menu: true, vol: 0.35, laju: 1.2 }); this.lempar(m, isi.titik(n, this.a), this.diMeja(i), 0.15, n === 'esLilin' || n === 'permen' ? [1, 1.25] : [1, 1.15]); } }));
     if (!satu && k.length > 1) this.antre.push({ lama: bacaan(jumlahnya(this.keranjang)) + 0.2, mulai: () => this.ucap('Mbah', jumlahnya(this.keranjang)) });
-    this.antre.push({ lama: 0.8, mulai: () => { const u = DAGANGAN.uang(); this.lempar(u, this.depanKamera(this.a), (v) => this.d.mbah.c.telapakTangan('R', v), 0, [1, 1], () => bersihkan(u)); this.mbah.main('terima'); sfx.coin(); } });
+    this.antre.push({ lama: 0.8, mulai: () => { const u = total(this.keranjang) < 1000 ? DAGANGAN.uang() : DAGANGAN.seribu(); this.lempar(u, this.depanKamera(this.a), (v) => this.d.mbah.c.telapakTangan('R', v), 0, [1, 1], () => bersihkan(u)); this.mbah.main('terima'); sfx.coin(); } });
     this.antre.push({ lama: satu ? bacaan(satu[1]) + 0.3 : 1, mulai: () => { if (satu) this.ucap('Mbah', satu[1]); else this.ucap('Mbah', 'Pas. Makasih, ya, Le.'); this.mbah.main('beri'); diMeja.forEach((m, i) => { this.terbang = this.terbang.filter((q) => q.m !== m); this.lempar(m, m.position, this.depanKamera, i * 0.1, [m.scale.x, 0.7], () => m.removeFromParent()); }); } });
     this.antre.push({ lama: 0.01, mulai: () => { this.bicara = false; this.tutup(true); } }); this.sisa = 0;
   }

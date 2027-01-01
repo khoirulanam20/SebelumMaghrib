@@ -8,6 +8,7 @@ import type { Titipan } from './kegiatan/jenis';
 import { BUKU, bukuDi } from './lakonHari2';
 import type { Rig } from '../actors/rig';
 import { Loop } from '../core/audio';
+import { Rakit } from '../core/rakit';
 
 // Benda cerita yang muncul dan hilang menurut keadaan: senter Mbah, toples permen, papan tutup, bulu ayam, dan angkot pembuka.
 
@@ -36,6 +37,8 @@ export class Senter {
   }
 }
 
+/** Permen Aksara kecil: badannya berpita putih, kedua ujung kertasnya dipelintir. */
+function bungkusPermen() { const r = new Rakit(); r.tambah(new THREE.CapsuleGeometry(0.0155, 0.016, 3, 8, 3).rotateZ(Math.PI / 2), (x, _y, _z, c) => { c.set(Math.abs(x) < 0.006 ? 0xffffff : 0xe6e0dc); }); for (const s of [-1, 1]) r.tambah(new THREE.ConeGeometry(0.0125, 0.015, 6, 1, true).rotateZ(s * Math.PI / 2), 0xffffff, [s * 0.0285, 0, 0]); return r.jadi(); }
 /** Toples permen di meja warung. Isinya berkurang kalau Farel mengambilnya. */
 export class Toples {
   private permen: THREE.InstancedMesh; private kertas: THREE.Group;
@@ -43,8 +46,8 @@ export class Toples {
     const W = TEMPAT.warung, g = new THREE.Group(), q = diTapak(W, LETAK_TOPLES[0], LETAK_TOPLES[2]); g.position.set(q.x, LETAK_TOPLES[1], q.z); g.rotation.y = W.rot; scene.add(g);
     const kaca = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.27, 20, 1, true).translate(0, 0.135, 0), new THREE.MeshPhysicalMaterial({ color: 0xdff2f4, transparent: true, opacity: 0.28, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false }));
     g.add(kaca, rakit([[silinder(0.14, 0.14, 0.04, 0, 0.29, 0, 20), 0xc8402f], [silinder(0.13, 0.13, 0.015, 0, 0.008, 0, 20), 0xbfd9dc]]));
-    this.permen = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.017, 0.03, 3, 8), soft({}), 90); const o = new THREE.Object3D(), w = [0xfaf3e2, 0x7cc0e8, 0xf3b6c4].map((c) => new THREE.Color(c));
-    for (let i = 0; i < 90; i++) { const a = i * 2.4, r = 0.105 * Math.sqrt(((i * 7) % 15) / 15); o.position.set(Math.cos(a) * r, 0.03 + Math.floor(i / 15) * 0.037, Math.sin(a) * r); o.rotation.set(i, i * 1.7, 0); o.updateMatrix(); this.permen.setMatrixAt(i, o.matrix); this.permen.setColorAt(i, w[i % 3]); } g.add(this.permen);
+    this.permen = new THREE.InstancedMesh(bungkusPermen(), soft({ vertexColors: true }), 90); const o = new THREE.Object3D(), w = [0xfaf3e2, 0x7cc0e8, 0xf3b6c4].map((c) => new THREE.Color(c));
+    for (let i = 0; i < 90; i++) { const a = i * 2.4, r = 0.092 * Math.sqrt(((i * 7) % 15) / 15); o.position.set(Math.cos(a) * r, 0.03 + Math.floor(i / 15) * 0.037, Math.sin(a) * r); o.rotation.set(i, i * 1.7, 0); o.updateMatrix(); this.permen.setMatrixAt(i, o.matrix); this.permen.setColorAt(i, w[i % 3]); } g.add(this.permen);
     const papan = (teks: string[], lebar: number, tinggi: number, latar: string) => {
       const c = document.createElement('canvas'); c.width = 256; c.height = Math.round((256 * tinggi) / lebar); const k = c.getContext('2d', KANVAS)!; k.fillStyle = latar; k.fillRect(0, 0, c.width, c.height); k.fillStyle = '#3a241b'; k.textAlign = 'center'; k.textBaseline = 'middle';
       k.font = `800 ${Math.round((c.height / teks.length) * 0.62)}px "Baloo 2", sans-serif`; teks.forEach((t, i) => k.fillText(t, 128, (c.height * (i + 0.55)) / teks.length, 240)); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4;

@@ -8,6 +8,7 @@ import { soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
 import { tulisanTombol } from '../core/setelan';
 import { AYUN, AYUNAN, ENGSEL, LUNCUR, PEGANGAN, PEROSOTAN, POMPA, TEMPAT_DUDUK, bagianPompa, lintasan, tanggaZ, type TempatDuduk } from '../world/benda';
+import { CAGAK, GAGANG_DIAM, ORANG_SAWAH, OrangSawah } from '../world/orangSawah';
 import { resolveCircle } from '../world/collision';
 import { diTapak, keTapak, permukaan, walkHeight, type NamaRuang, type P2 } from '../world/layout';
 
@@ -85,13 +86,13 @@ function bentukEmber() {
   for (const s of [-1, 1]) r.kotak(0.012, 0.03, 0.03, s * (c + 0.01), h - 0.015, 0, 0xc8504a); return r.jadi();
 }
 
-/** Benda kampung yang bisa dipakai Farel: bangku, ayunan, perosotan, dan pompa air. */
+/** Benda kampung yang bisa dipakai Farel: bangku, ayunan, perosotan, pompa air, dan tali kaleng orang-orangan sawah. */
 export class Mainan {
-  private kini: Kegiatan | null = null; private ayunan: Ayunan[] = []; private pompa: Pompa[] = []; private petunjuk = new Set<string>(); private t = 0;
+  private kini: Kegiatan | null = null; private ayunan: Ayunan[] = []; private pompa: Pompa[] = []; private sawah: OrangSawah[]; private petunjuk = new Set<string>(); private t = 0;
   private gesek = new Loop('ban'); private rantai = new Loop('rantai');
 
   constructor(scene: THREE.Scene, private p: Player, private kabar: (t: string, detik?: number) => void) {
-    const cat = soft({ vertexColors: true });
+    const cat = soft({ vertexColors: true }); this.sawah = ORANG_SAWAH.map((q) => new OrangSawah(scene, q));
     for (const q of AYUNAN) {
       // kedua dudukan satu grup; yang satu dimiringkan dulu supaya kotak culling mencakup seluruh ayunannya
       const g = new THREE.Group(), rot = new THREE.Group(); g.position.set(q.x, AYUN.H, q.z); rot.rotation.y = q.rot; g.add(rot); scene.add(g);
@@ -130,6 +131,7 @@ export class Mainan {
     for (const a of this.ayunan) { const { u, v } = keTapak(a.pusat, p.x, p.z), d = Math.hypot(Math.max(0, Math.abs(u) - 0.3), Math.max(0, Math.abs(v) - 0.3)); calon(0.2 + d, 'Naik ayunan', () => this.berayun(a, v < 0 ? -1 : 1)); }
     for (const q of PEROSOTAN) { const { u, v } = keTapak(q, p.x, p.z); calon(0.2 + Math.hypot(u, v + 1.35) / 1.2, 'Naik perosotan', () => this.meluncur(q)); }
     for (const q of this.pompa) { const { u, v } = keTapak(q, p.x, p.z), d = Math.max(0, Math.hypot(u, v) - 0.95); calon(0.3 + d, q.isi >= 1 ? 'Tumpahkan air ember' : 'Pompa air', () => (q.isi >= 1 ? this.tumpahkan(q) : this.memompa(q))); }
+    for (const q of this.sawah) calon(0.3 + Math.max(0, Math.hypot(q.berdiri.x - p.x, q.berdiri.z - p.z) - 0.55), 'Tarik tali kaleng', () => this.menarik(q));
     return best;
   }
   /** Ayunan yang masih bergoyang, ember, dan pancuran. Panggil tiap frame setelah pemain bergerak. */
@@ -140,6 +142,7 @@ export class Mainan {
       if (!a.dipakai) this.ayun(a, dt, 0, 0.3);
       a.g.rotation.x = -a.sudut; a.g.parent!.parent!.visible = Math.hypot(a.pusat.x - mata.x, a.pusat.z - mata.z) < JAUH;
     }
+    for (const q of this.sawah) q.update(dt, mata);
     for (const q of this.pompa) {
       q.g.visible = Math.hypot(q.x - mata.x, q.z - mata.z) < JAUH; if (!q.dipakai) { q.alir *= Math.exp(-dt * 4); if (q.alir < 0.02) q.alir = 0; q.tuas.rotation.x *= Math.exp(-dt * 5); }
       if (q.tuang > 0) { q.tuang = Math.max(0, q.tuang - dt / 1.5); if (q.tuang < 0.62) q.isi = 0; }
@@ -296,6 +299,28 @@ export class Mainan {
         const lama = u; u = Math.min(1, u + dt / 0.5); if (lama < 0.45 && u >= 0.45) sfx.langkah(permukaan(akhir.x, akhir.z), 5, true);
         const d = campur(luncur(Z1), berdiri(0, LUNCUR.z1 + 0.42), { y: halus(0.3, 1, u), z: halus(0.1, 1, u), badan: halus(0.3, 1, u), kakiY: halus(0, 0.45, u), kakiZ: halus(0, 0.5, u), tangan: halus(0.3, 1, u) }); d.condong += 0.35 * Math.sin(Math.PI * u); this.pasang(dt, d, o, q.rot, 'main');
         if (u >= 1) this.turun(akhir, q.rot, Math.min(2, v * 0.5));
+      },
+    });
+  }
+
+  // ---------- tali kaleng di sawah ----------
+  /** Gagangnya diambil dari cagak, lalu disentak tiap tombolnya ditekan. Gagang dan kedua tangannya selalu di titik yang sama. */
+  private menarik(q: OrangSawah) {
+    const henti = q.berdiri, yaw = wrap(q.di.rot + Math.PI), tuju = this.dekati(henti, yaw), o = new THREE.Vector3(henti.x, walkHeight(henti.x, henti.z), henti.z), diam = new THREE.Vector3(0, CAGAK.y + GAGANG_DIAM.y - o.y, CAGAK.mundur - GAGANG_DIAM.z), siap = new THREE.Vector3(0, 0.53, 0.25), jauh = new THREE.Vector3(0, 0.5, 0.1), g = new THREE.Vector3();
+    let tahap: 'dekat' | 'pegang' | 'lepas' = 'dekat', u = 0, s = 1, sentak = 0, tunggu = 0, sudah = false; q.dipakai = true;
+    this.mulai({
+      aman: henti, label: () => (tahap === 'pegang' ? 'Tarik lagi' : null), tekan: () => { if (tahap === 'pegang' && u >= 1) { s = s > 0.45 ? 0 : s; tunggu = 0; } }, lepas: () => { q.dipakai = false; q.gagang = null; q.tarik = 0; },
+      gerak: (dt, i) => {
+        if (tahap === 'dekat') { const k = tuju(dt); if (k === null || this.gerakBaru(i)) return this.selesai(); if (k) { tahap = 'pegang'; this.p.char.sambungkan = true; } return; }
+        if (u >= 1 && !sudah) { sudah = true; s = 0; this.sekali('kaleng', `Tekan ${tulisanTombol('interaksi')} untuk menarik lagi, jalan untuk melepas`); }
+        if (tahap === 'pegang' && u >= 1) { tunggu += dt; if (tunggu > 6 || (s > 0.5 && i && (i.hit('maju') || i.hit('mundur') || i.hit('kiri') || i.hit('kanan')))) tahap = 'lepas'; }
+        s = Math.min(1, s + dt / 0.62); sentak = halus(0, 0.24, s) * (1 - halus(0.42, 1, s)); u = jepit(u + (tahap === 'pegang' || s < 1 ? dt : -dt) / 0.75, 0, 1);
+        // 0 sampai setengah: tangannya ke gagang. Sesudah itu gagangnya ikut terangkat dan talinya mulai tegang
+        const angkat = halus(0.5, 1, u), d = berdiri(0, 0), kuda = angkat; g.lerpVectors(diam, siap, angkat).lerp(jauh, sentak * angkat);
+        d.pinggul.y -= 0.03 * kuda + 0.045 * sentak; d.pinggul.z -= 0.02 * kuda + 0.075 * sentak; d.condong = 0.02 + 0.16 * halus(0, 0.5, u) * (1 - angkat) - 0.05 * kuda - 0.24 * sentak; d.telapak.L.z += 0.09 * kuda; d.telapak.R.z -= 0.07 * kuda;
+        for (const [n, k] of SISI) d.pegang[n].lerp(new THREE.Vector3(k * 0.036, g.y, g.z), halus(0, 0.5, u));
+        if (u > 0.48) (q.gagang ??= new THREE.Vector3()).set(0, g.y + o.y, q.D - g.z); else q.gagang = null; q.tarik = 0.35 * angkat + 0.65 * sentak * angkat;
+        this.pasang(dt, d, o, yaw, sentak > 0.2 ? 'main' : 'duduk'); if (tahap === 'lepas' && u <= 0) this.turun(henti, yaw);
       },
     });
   }

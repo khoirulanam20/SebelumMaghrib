@@ -60,7 +60,7 @@ export function lukisTazos(g: G, id: string) {
 /** Sisi belakangnya, sama untuk semua keping. */
 export function lukisBelakang(g: G) {
   g.beginPath(); g.arc(100, 100, 98, 0, 7); g.fillStyle = '#d8322c'; g.fill(); g.lineWidth = 3; g.strokeStyle = TINTA; g.stroke(); g.beginPath(); g.arc(100, 100, 78, 0, 7); g.fillStyle = '#fff6df'; g.fill(); g.lineWidth = 4; g.stroke();
-  jalur(g, 'M100 34 L116 78 L164 80 L126 108 L140 154 L100 126 L60 154 L74 108 L36 80 L84 78 Z', '#f7c93e'); g.font = '800 34px "Baloo 2", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = TINTA; g.fillText('TAZOS', 100, 104);
+  jalur(g, 'M100 34 L116 78 L164 80 L126 108 L140 154 L100 126 L60 154 L74 108 L36 80 L84 78 Z', '#f7c93e'); g.font = '800 25px "Baloo 2", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#fff6df'; for (const [t, y] of [['KEPING', 92], ['GAMBAR', 116]] as const) g.strokeText(t, 100, y); g.fillStyle = TINTA; g.fillText('KEPING', 100, 92); g.fillText('GAMBAR', 100, 116);
 }
 const simpanan = new Map<string, HTMLCanvasElement>();
 /** Kanvas satu keping, dibuat sekali. `belakang` = sisi baliknya. */

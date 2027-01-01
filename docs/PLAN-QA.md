@@ -4,6 +4,8 @@ Laporan 1 Januari 2027, diuji di versi web sebelum gelombang 1 sampai 3 masuk. T
 
 ## A. Masih ada, disarankan sebelum rilis
 
+**Semua 12 butir di bagian ini sudah dikerjakan 1 Januari 2027.**
+
 | No | Temuan | Keadaan sekarang | Perbaikan |
 |---|---|---|---|
 | 1 | Bulu ayam di mata Farel | Masih ada, helai depan jatuh di atas mata | Pindahkan ke rambut samping dan bahu |

@@ -26,7 +26,7 @@ const orang = (nama: NamaGiliran, waktu: [number, number, number][], tujuan: Tuj
   const o = orangDari(nama)!; return { nama, kunci: nama, sapa: o.peran === 'ibu' ? 'ibu' : o.peran === 'bapak' ? 'bapak' : 'anak', rumah: rumahDari(nama)!.no as number, keluar: waktu[0][0], pulang: waktu[waktu.length - 1][1], waktu, tujuan, alat, ...q };
 };
 const bola = (x: number, z: number, klip: NamaKlip[]): Tujuan => ({ nama: 'lapangan', di: titik(x, z), klip, tahan: 90 });
-const rental = (u: number, v: number): Tujuan => singgah('nonton PS', di(R, u, v, 0, -2), 70, ['intip', 'sorak', 'tertawa', 'tunjuk'], { jam: [8, 21] });
+const rental = (u: number, v: number): Tujuan => singgah('nonton gim', di(R, u, v, 0, -2), 70, ['intip', 'sorak', 'tertawa', 'tunjuk'], { jam: [8, 21] });
 const G = SALURAN && padaJalan(SALURAN, PINTU_AIR), makam = jalur('makam').panjang;
 
 /** Tempat bambu yang sudah dipotong: di tepi jalan setapak kebunnya, dan di samping rumah perajinnya. */

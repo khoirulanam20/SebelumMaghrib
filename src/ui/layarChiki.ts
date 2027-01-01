@@ -12,17 +12,17 @@ type G = CanvasRenderingContext2D;
 /** Layar yang menghentikan dunia. `update` mengembalikan false kalau sudah selesai. */
 export interface LayarDunia { update(dt: number): boolean; buang(): void }
 
-const MEREK = [['KRIUK', '#e2362c', '#7a1410', '#f7c93e'], ['JAGUNGKU', '#2a62b8', '#142f60', '#fff0b0'], ['CINCIN', '#3f9a3c', '#1c4a1a', '#f6e6b0']] as const, TINTA = '#2b2024';
+const MEREK = [['RASA BALADO', '#e2362c', '#7a1410', '#f7c93e'], ['RASA JAGUNG', '#2a62b8', '#142f60', '#fff0b0'], ['RASA KEJU', '#3f9a3c', '#1c4a1a', '#f6e6b0']] as const, TINTA = '#2b2024';
 /** Setengah lebar dan tinggi bungkusnya, dan garis sobekannya. */
 const LB = 112, TB = 145, SOBEK = -112;
 const halus = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 function muka(g: G, m: (typeof MEREK)[number]) {
-  const [nama, dasar, tua, isi] = m, tepi = () => { g.beginPath(); g.moveTo(-LB, -TB); g.lineTo(LB, -TB); g.lineTo(LB, -TB + 22); g.quadraticCurveTo(LB - 9, 0, LB, TB - 22); g.lineTo(LB, TB); g.lineTo(-LB, TB); g.lineTo(-LB, TB - 22); g.quadraticCurveTo(-LB + 9, 0, -LB, -TB + 22); g.closePath(); }; tepi(); g.fillStyle = dasar; g.fill(); g.save(); g.clip();
+  const [rasa, dasar, tua, isi] = m, tepi = () => { g.beginPath(); g.moveTo(-LB, -TB); g.lineTo(LB, -TB); g.lineTo(LB, -TB + 22); g.quadraticCurveTo(LB - 9, 0, LB, TB - 22); g.lineTo(LB, TB); g.lineTo(-LB, TB); g.lineTo(-LB, TB - 22); g.quadraticCurveTo(-LB + 9, 0, -LB, -TB + 22); g.closePath(); }; tepi(); g.fillStyle = dasar; g.fill(); g.save(); g.clip();
   // jahitan plastik di ujung atas dan bawah, lalu kilapnya
   g.fillStyle = tua; for (const y of [-TB, TB - 20]) g.fillRect(-LB, y, LB * 2, 20); g.strokeStyle = '#ffffff50'; g.lineWidth = 3; g.beginPath(); for (let x = -LB + 6; x < LB; x += 9) for (const y of [-TB, TB - 20]) { g.moveTo(x, y + 3); g.lineTo(x, y + 17); } g.stroke();
   g.fillStyle = isi; g.beginPath(); g.arc(0, 14, 66, 0, 7); g.fill(); for (const [x, y, a] of [[-24, 0, 0.3], [20, -8, -0.4], [-4, 34, 0.1], [36, 28, 0.8], [-38, 32, -0.7]]) { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.ellipse(0, 0, 20, 13, 0, 0, 7); g.fillStyle = '#e88a2c'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#a85a14'; g.stroke(); g.beginPath(); g.ellipse(-5, -4, 7, 3.5, 0, 0, 7); g.fillStyle = '#ffd89a'; g.fill(); g.restore(); }
   g.fillStyle = '#ffffff38'; g.beginPath(); g.moveTo(-88, -118); g.lineTo(-62, -118); g.lineTo(-74, 118); g.lineTo(-94, 118); g.closePath(); g.fill();
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const tulis = (t: string, y: number, b: number, w: string) => { g.font = `800 ${b}px "Baloo 2", sans-serif`; g.lineWidth = 9; g.strokeStyle = tua; g.strokeText(t, 0, y); g.fillStyle = w; g.fillText(t, 0, y); }; tulis(nama, -74, nama.length > 6 ? 38 : 48, '#ffffff'); tulis('BERHADIAH TAZOS!', 104, 22, '#ffe45a'); g.restore();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const tulis = (t: string, y: number, b: number, w: string) => { g.font = `800 ${b}px "Baloo 2", sans-serif`; g.lineWidth = 9; g.strokeStyle = tua; g.strokeText(t, 0, y); g.fillStyle = w; g.fillText(t, 0, y); }; g.save(); g.translate(0, -80); g.rotate(-0.07); tulis('KRIUK', 0, 52, '#ffffff'); g.restore(); tulis(rasa, -46, 17, '#ffe45a'); tulis('BERHADIAH', 92, 18, '#ffffff'); tulis('KEPING GAMBAR!', 112, 20, '#ffe45a'); g.restore();
   tepi(); g.lineWidth = 4; g.strokeStyle = TINTA; g.stroke();
 }
 /** Tepi sobekannya bergerigi. `x` dari -1 sampai 1. */
@@ -51,7 +51,7 @@ export class LayarChiki implements LayarDunia {
   private akar = el('section'); private kanvas = el('canvas'); private kata = el('div', 'kata'); private aksi = el('div', 'aksi'); private g = this.kanvas.getContext('2d')!; private merek = Math.floor(Math.random() * 3); private k = 0; private t = 0; private hadiah: Hadiah | null = null; private tampil = false; private selesai = false; private tahan = false; private geser: { x: number; k: number } | null = null; private bunyi = 0;
   private remah: { x: number; y: number; vx: number; vy: number; r: number }[] = [];
   constructor(private s: GameState) {
-    this.akar.id = 'chiki'; this.akar.className = 'selingan'; this.akar.setAttribute('role', 'dialog'); this.akar.setAttribute('aria-label', 'Membuka chiki'); this.kata.setAttribute('role', 'status'); this.akar.append(this.kanvas, el('div', 'bawah', this.kata, this.aksi)); document.body.append(this.akar);
+    this.akar.id = 'chiki'; this.akar.className = 'selingan'; this.akar.setAttribute('role', 'dialog'); this.akar.setAttribute('aria-label', 'Membuka Kriuk'); this.kata.setAttribute('role', 'status'); this.akar.append(this.kanvas, el('div', 'bawah', this.kata, this.aksi)); document.body.append(this.akar);
     addEventListener('keydown', this.tekan, true); addEventListener('keyup', this.lepas, true); this.akar.addEventListener('pointerdown', (e) => { if (!(e.target as Element).closest('button')) { this.geser = { x: e.clientX, k: this.k }; this.akar.setPointerCapture(e.pointerId); } });
     this.akar.addEventListener('pointermove', (e) => { if (this.geser && !this.hadiah) this.maju(this.geser.k + (e.clientX - this.geser.x) / (2 * LB * this.skala) - this.k); }); for (const n of ['pointerup', 'pointercancel'] as const) this.akar.addEventListener(n, () => { this.geser = null; }); this.tulis();
   }
@@ -62,8 +62,8 @@ export class LayarChiki implements LayarDunia {
     const { s, hadiah: h } = this, T = tulisanTombol, tutup = this.tombolnya(h ? 'Simpan' : 'Nanti saja', T('tas'), () => this.tutup());
     if (!h) { this.kata.replaceChildren(el('h2', '', 'Sobek bungkusnya'), el('p', '', layar.sentuh ? 'Geser jari dari kiri ke kanan' : `Tahan ${T('interaksi')}, atau geser dengan mouse`)); this.aksi.replaceChildren(tutup); return; }
     if (!this.tampil) { this.kata.replaceChildren(); this.aksi.replaceChildren(); return; }
-    const q = h.jenis === 'tazos' ? cariTazos(h.id)! : null, n = jenisTazos(s), judul = q ? q.nama : h.jenis === 'emas' ? 'Tazos emas!' : h.jenis === 'kelereng' ? `${ISI_KELERENG} kelereng` : 'Dapat 1 lagi!';
-    const isi = q ? (h.jenis === 'tazos' && h.baru ? (n === TAZOS.length ? 'Lengkap! Dua puluh gambar, semuanya punyaku.' : q.kata) : `Dobel, jadi punya ${punyaTazos(s, q.id)}. Bisa ditukar atau diadu.`) : h.jenis === 'emas' ? 'Langka banget. Yang ini nggak buat diadu.' : h.jenis === 'kelereng' ? 'Bukan tazos, tapi lumayan.' : 'Sebungkus lagi, gratis.';
+    const q = h.jenis === 'tazos' ? cariTazos(h.id)! : null, n = jenisTazos(s), judul = q ? q.nama : h.jenis === 'emas' ? 'Keping emas!' : h.jenis === 'kelereng' ? `${ISI_KELERENG} kelereng` : 'Dapat 1 lagi!';
+    const isi = q ? (h.jenis === 'tazos' && h.baru ? (n === TAZOS.length ? 'Lengkap! Dua puluh gambar, semuanya punyaku.' : q.kata) : `Dobel, jadi punya ${punyaTazos(s, q.id)}. Bisa ditukar atau diadu.`) : h.jenis === 'emas' ? 'Langka banget. Yang ini nggak buat diadu.' : h.jenis === 'kelereng' ? 'Bukan keping gambar, tapi lumayan.' : 'Sebungkus lagi, gratis.';
     this.kata.replaceChildren(el('h2', '', judul, ...(h.jenis === 'tazos' && h.baru ? [el('span', '', ` Baru, ${n} dari ${TAZOS.length}`)] : [])), el('p', '', isi)); this.aksi.replaceChildren(...(s.chiki ? [this.tombolnya(`Buka lagi (${s.chiki})`, T('interaksi'), () => this.lagi(), 'pokok')] : []), tutup);
   }
   private lagi() { if (!this.tampil || !this.s.chiki) return; this.k = this.t = 0; this.hadiah = null; this.tampil = this.tahan = false; this.geser = null; this.remah = []; this.merek = (this.merek + 1) % MEREK.length; this.tulis(); }
