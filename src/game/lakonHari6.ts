@@ -31,7 +31,7 @@ const MENONTON = b3(-5.1, 1, 6.8), KERUMUNAN = b3(0.2, 1.2, 7.3), RT = LETAK.sam
 /** Tempat uangnya disodorkan, rendah supaya tidak kelihatan warga. */
 const RENDAH: P3 = b3(6.76, 0.74, 0.7), GOYANG = (t: number): P3 => b3(6.76 + Math.sin(t * 9) * 0.025, 0.78 + Math.abs(Math.sin(t * 9)) * 0.02, 0.7);
 /** Farel berdiri di depan balai, dan Pak RT menyusul di antara dia dan warga. */
-const DEPAN = db(4.2, 6.4), SUSUL = db(2.9, 5.8);
+const DEPAN = db(4.2, 6.05), SUSUL = db(2.9, 5.8);
 const BUBAR = [db(-1.6, 12), db(0.4, 12.6), db(2, 12)] satisfies P2[];
 
 const cabang: Record<string, Babak[]> = {
@@ -44,8 +44,8 @@ const cabang: Record<string, Babak[]> = {
     // lalu ia menjabat tangan Farel seperti orang dewasa
     { siapa: 'Pak RT', teks: 'Kamu benar. Bapak yang salah. Bapak cicil mulai besok.', jeda: 0.3, kamera: { dari: b3(5.3, 1.35, 2.75), ke: b3(5.45, 1.32, 2.6), lihat: b3(6.95, 1.05, 0.8), fov: 42, lama: 5 },
       isyarat: [{ siapa: 'Pak RT', klip: 'tunduk' }, { t: 1.6, siapa: 'Pak RT', klip: null, lihat: 'Farel' }, { t: 2.4, siapa: 'Farel', klip: 'angguk', mood: 'biasa' }] },
-    { lama: 2.3, kamera: { dari: b3(5.95, 1.35, 2.6), ke: b3(6.1, 1.25, 2.35), lihat: b3(6.98, 0.88, 0.82), fov: 36, lama: 2.6 },
-      isyarat: [{ siapa: 'Pak RT', ke: db(6.62, 0.6), laju: 0.8, mood: 'senang' }, { t: 0.5, siapa: ['Pak RT', 'Farel'], klip: 'salaman' }, { t: 0.7, siapa: 'Farel', mood: 'senang' }, { t: 2, siapa: ['Pak RT', 'Farel'], klip: null }] },
+    { lama: 3.1, kamera: { dari: b3(5.95, 1.35, 2.75), ke: b3(6.15, 1.22, 2.55), lihat: b3(7.25, 0.9, 1.0), fov: 36, lama: 3.3 },
+      isyarat: [{ siapa: 'Pak RT', ke: db(7.07, 0.88), laju: 1, mood: 'senang' }, { t: 0.65, siapa: 'Pak RT', klip: 'salamanRendah', jabat: 'Farel' }, { t: 0.8, siapa: 'Farel', klip: 'salaman', jabat: 'Pak RT', mood: 'senang' }, { t: 2.45, siapa: ['Pak RT', 'Farel'], klip: null, jabat: null }] },
   ],
   terima: [
     { siapa: 'Farel', teks: 'Ya udah... nanti aku bilang Bapak lagi pergi.', jeda: 0.5, kamera: { dari: b3(8.5, 0.95, 0.15), ke: b3(8.35, 0.98, 0.25), lihat: b3(7.45, 0.72, 1.1), fov: 38, lama: 4 },
@@ -61,11 +61,11 @@ const cabang: Record<string, Babak[]> = {
     { lama: 2.3, kamera: { dari: b3(8.7, 1.4, 3), ke: b3(7.2, 1.9, 8.9), lihat: 'Farel', naik: -0.1, fov: 44, lama: 1.9 },
       isyarat: [{ siapa: 'Farel', bawaKiri: null, bawa: 'bukuUtang', ke: DEPAN, laju: 3.6, mood: 'kesal', lihat: null }, { siapa: 'Pak RT', raih: null, bawa: null, klip: 'kaget', mood: 'kaget', lihat: 'Farel' }, { t: 1.2, siapa: WARGA, hadap: DEPAN, lihat: 'Farel' }] },
     { siapa: 'Farel', teks: 'Pak RT utangnya sepuluh ribu!', jeda: 0.1, kamera: { dari: b3(2.7, 0.9, 7.4), ke: b3(2.85, 0.88, 7.3), lihat: 'Farel', naik: 0.02, fov: 46, lama: 3 },
-      isyarat: [{ siapa: 'Farel', hadap: db(0, 7.4), raih: () => b3(4.05, 1.5, 6.55) }, { t: 0.5, siapa: 'Pak RT', klip: null, ke: SUSUL, laju: 3.2 }, { t: 0.7, siapa: WARGA, klip: 'kaget', mood: 'kaget' }] },
-    { siapa: 'Pak RT', teks: 'Astaga! Jangan keras-keras!', jeda: 0.3, kamera: { dari: b3(5.2, 1.35, 6.15), ke: b3(5.0, 1.33, 6.1), lihat: 'Pak RT', naik: -0.1, fov: 42, lama: 3 },
-      isyarat: [{ t: 0.2, siapa: 'Pak RT', hadap: DEPAN, klip: 'rentang', mood: 'malu', lihat: 'Farel' }, { siapa: WARGA[0], klip: 'bisik', lihat: WARGA[1] }, { t: 0.3, siapa: WARGA[1], klip: 'geleng', lihat: 'Pak RT' }, { t: 0.5, siapa: WARGA[2], klip: 'lipatTangan', lihat: 'Pak RT' }, { t: 1, siapa: 'Farel', raih: null, bawa: null, bawaKiri: 'bukuUtang' }] },
+      isyarat: [{ siapa: 'Farel', hadap: db(0, 7.4), klip: 'angkatBuku' }, { t: 0.5, siapa: 'Pak RT', klip: null, ke: SUSUL, laju: 3.2 }, { t: 0.7, siapa: WARGA, klip: 'kaget', mood: 'kaget' }] },
+    { siapa: 'Pak RT', teks: 'Astaga! Jangan keras-keras!', jeda: 0.3, kamera: { dari: b3(5.2, 1.45, 5.35), ke: b3(5.0, 1.42, 5.35), lihat: 'Pak RT', naik: -0.1, fov: 42, lama: 3 },
+      isyarat: [{ t: 0.2, siapa: 'Pak RT', hadap: DEPAN, klip: 'rentang', mood: 'malu', lihat: 'Farel' }, { siapa: WARGA[0], klip: 'bisik', lihat: WARGA[1] }, { t: 0.3, siapa: WARGA[1], klip: 'geleng', lihat: 'Pak RT' }, { t: 0.5, siapa: WARGA[2], klip: 'lipatTangan', lihat: 'Pak RT' }, { t: 0.7, siapa: 'Farel', klip: null }, { t: 1.2, siapa: 'Farel', bawa: null, bawaKiri: 'bukuUtang' }] },
     // ia mengaku pelan, lalu menyerahkan uang belanja istrinya
-    { siapa: 'Pak RT', teks: 'Itu buat nutup iuran warga. Nih... uang belanja istri Bapak.', jeda: 0.7, kamera: { dari: b3(3.9, 1.35, 8.1), ke: b3(3.8, 1.2, 7.8), lihat: b3(3.6, 1.2, 6.1), lihatKe: b3(3.6, 0.95, 6.1), fov: 40, lama: 5.4 },
+    { siapa: 'Pak RT', teks: 'Itu buat nutup iuran warga. Nih... uang belanja istri Bapak.', jeda: 0.7, kamera: { dari: b3(2.85, 1.35, 8.1), ke: b3(2.95, 1.2, 7.75), lihat: b3(3.75, 1.2, 6.05), lihatKe: b3(3.75, 0.95, 6.05), fov: 40, lama: 5.4 },
       isyarat: [{ siapa: 'Pak RT', klip: null, lihat: null, ke: db(3.4, 6.05), laju: 1.2 }, { t: 0.5, siapa: 'Pak RT', hadap: DEPAN, lihat: 'Farel' }, { siapa: 'Farel', hadap: SUSUL, lihat: 'Pak RT' }, { t: 3.1, siapa: 'Pak RT', bawa: 'uang', klip: 'beri' }, { t: 3.6, siapa: 'Farel', klip: 'terima', sambut: { dari: 'Pak RT', sisi: 'R' }, mood: 'kaget' }, { t: 4.1, siapa: 'Farel', bawa: 'uang' }, { t: 4.11, siapa: 'Pak RT', bawa: null }, { t: 4.5, siapa: ['Pak RT', 'Farel'], klip: null }, { t: 4.6, siapa: 'Pak RT', klip: 'lesu' }, { t: 4.7, siapa: 'Farel', mood: 'malu' }, { t: 5.4, siapa: 'Farel', bawa: null }, ...WARGA.map((siapa, i): Isyarat => ({ t: 1.4 + i * 0.6, siapa, klip: null, lihat: null, ke: BUBAR[i], laju: 1.3 }))] },
     { siapa: 'Dafa', teks: 'Wih, Pak RT aja dilawan!', jeda: 0.8, kamera: { dari: b3(-3.2, 1.2, 8.7), ke: b3(-3.4, 1.15, 8.45), lihat: b3(-5.15, 0.98, 6.8), fov: 40, lama: 3 },
       isyarat: [{ siapa: 'Dafa', klip: 'sorak', mood: 'senang', lihat: 'Farel' }, { t: 0.4, siapa: 'Rangga', klip: 'angguk', mood: 'senang', lihat: 'Farel' }, { t: 1.4, siapa: 'Rangga', klip: 'lipatTangan' }] },

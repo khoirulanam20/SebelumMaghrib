@@ -47,7 +47,7 @@ interface Sasaran { di: THREE.Vector3; r: number; label: string | null; /** Tuli
 interface Lempar { m: THREE.Object3D; t: number; lama: number; /** Dibawa tangan kiri Farel, bukan melayang sendiri. */ tangan: boolean; dari: THREE.Vector3; ke: (v: THREE.Vector3) => THREE.Vector3; usai?: () => void }
 
 const bentukUang = (n: number) => (n === 50 ? koinHalus(0.024, 0xc4c9ce) : n === 100 ? koinHalus(0.031, 0xd8b45c) : n === 500 ? DAGANGAN.uang() : n === 1000 ? DAGANGAN.seribu() : uangHalus([5000]));
-const lembaran = (n: number) => { const g = new THREE.Group(); pecah(n).slice(0, 6).forEach((p, i) => { const m = bentukUang(p); m.position.set((i - 1) * 0.03, 0, i * 0.004); m.rotation.z = (1 - i) * 0.22; g.add(m); }); return g; };
+const lembaran = (n: number) => { const g = new THREE.Group(), p = pecah(n).slice(0, 6), kertas = p.filter((k) => k >= 500), logam = p.filter((k) => k < 500); if (kertas.length) g.add(uangHalus(...kertas.map((k, i): [number, number] => [k, (i - (kertas.length - 1) / 2) * 0.22]))); logam.forEach((k, i) => { const m = bentukUang(k); m.position.set((i - (kertas.length ? 0.4 : 0)) * 0.025, kertas.length ? 0.03 : 0, 0.004 + i * 0.003); g.add(m); }); g.userData.kertas = !!kertas.length; return g; };
 const buangUang = (g: THREE.Object3D | null) => { if (!g) return; g.removeFromParent(); g.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); };
 const kalengUang = () => rakit([[silinder(0.095, 0.095, 0.13, 0, 0.065, 0, 20), 0xc8322a], [silinder(0.097, 0.097, 0.045, 0, 0.065, 0, 20), 0xf3e4c0], [silinder(0.086, 0.086, 0.004, 0, 0.13, 0, 20), 0x3a2418], [kotak(0.09, 0.05, 0.004, 0.01, 0.135, 0.01).rotateX(0.3), 0x4f9a63], [kotak(0.08, 0.05, 0.004, -0.02, 0.13, -0.02).rotateX(-0.25), 0x4a7db5]]);
 /** Tangan Farel dari matanya sendiri: jari dan jempolnya melingkari benda setebal `r` di titik nolnya. */
@@ -241,7 +241,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
       for (const o of tamu) {
         if (o.asli) o.asli.c.root.visible = false; o.m.lihat = o.tahap === 'pergi' ? null : 'Farel'; const keras = bicara?.m === o.m && jumlah > 0.4 ? (suaraDialog.sisa() === null ? 0.45 + 0.4 * Math.sin(t * 17) : suaraDialog.keras()) : -1;
         if (o.tahap === 'kembali' && !o.m.klip) o.m.main('terima'); if (o.uang && !o.m.klip) o.m.main('beri');
-        o.m.update(dt, keras, (_, v) => v.copy(c), true, c, !!o.o.ke); if (o.uang) { pegangBenda(o.uang, o.o.c, 'R', SODOR, t, dt); }
+        o.m.update(dt, keras, (_, v) => v.copy(c), true, c, !!o.o.ke); if (o.uang) { pegangBenda(o.uang, o.o.c, 'R', o.uang.userData.kertas ? 'uang' : SODOR, t, dt); }
         if (o.bawa && o.bawa !== kirim) pegangBenda(o.bawa, o.o.c, 'L', jinjingan(o.bawa), t, dt);
       }
       if (mbah && mMbah) { if (!tamat) { mMbah.raihKe = 1; mMbah.tuju = (v) => { const k = t * 0.9; return titik([DUDUK_MBAH.u + 0.1 + Math.sin(k) * 0.14, 0.62 + Math.max(0, Math.sin(k * 2)) * 0.1, DUDUK_MBAH.v + 0.42], v); }; } else mMbah.raihKe = 0; mMbah.lihat = bicara?.m === mMbah ? 'Farel' : null; mMbah.mood = 'senang'; mMbah.update(dt, bicara?.m === mMbah ? 0.45 + 0.4 * Math.sin(t * 17) : -1, (_, v) => v.copy(c), true, c, true); }

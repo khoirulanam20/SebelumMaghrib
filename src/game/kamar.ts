@@ -31,7 +31,7 @@ export class Kamar {
   /** Mbah menyelimuti Farel: kainnya naik dari kaki sampai dada (lihat lakonTidur.ts). */
   selimuti() { this.menunggu = 0; this.lipat(0); }
   bangkit() { this.dudukT = 0; }
-  turun() { this.turunT = 0; }
+  turun() { this.turunT = 0; this.p.char.sambungkan = true; }
   /** Masih dipegang adegan ini. Terputus kalau simpanan lain dimuat. */
   get aktif() { return !!this.p.kendali; }
   private gerak(dt: number) {

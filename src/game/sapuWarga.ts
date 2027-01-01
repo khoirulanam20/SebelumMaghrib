@@ -23,7 +23,7 @@ export class SapuWarga {
     r.updateMatrixWorld(true); r.localToWorld(tangan.set((-0.18 + lengan * 0.17), 0.58 + naik * 0.35, 0.43 - Math.abs(lengan) * 0.05));
     const tinggi = Math.min(LIDI * 0.95, tangan.y - walkHeight(tangan.x + Math.sin(a) * 0.5, tangan.z + Math.cos(a) * 0.5) - naik), maju = Math.sqrt(Math.max(0.04, LIDI ** 2 - tinggi ** 2));
     ujung.set(tangan.x + Math.sin(a) * maju, tangan.y - tinggi, tangan.z + Math.cos(a) * maju); batang.subVectors(ujung, tangan).normalize();
-    k.genggam('R', w); k.raih('R', tangan, w, batang); k.raih('L', r.localToWorld(pinggul.set(0.2 * s, 0.62, -0.06)), w); // tangan kiri di punggung bawah
+    k.genggam('R', w); k.raih('R', tangan, w, batang); k.raih('L', r.localToWorld(pinggul.set(0.27 * s, 0.66, -0.04)), w); // tangan kiri di pinggang
     k.telapakTangan('R', this.alat.position); this.alat.quaternion.setFromUnitVectors(BAWAH, batang.subVectors(ujung, this.alat.position).normalize());
   }
 }

@@ -94,9 +94,10 @@ export function bendaHalus(...n: BendaHalus[]) { const g = n.length > 1 ? mergeG
 const warnai = (g: THREE.BufferGeometry, w: number) => { const c = g.attributes.color, q = new THREE.Color(w); for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * q.r, c.getY(i) * q.g, c.getZ(i) * q.b); return g; };
 const jaring = (g: THREE.BufferGeometry, b = bahannya()) => { const m = new THREE.Mesh(g, b); m.castShadow = m.receiveShadow = true; return m; };
 const LEMBAR = [500, 1000, 5000];
-/** Uang kertas yang dikipaskan: [nilai, putaran di tepi bawahnya]. */
+/** Uang kertas yang dikipaskan: [nilai, putaran di tempat jempolnya menjepit]. */
+const JEPIT = [-0.04, 0.028] as const;
 export function uangHalus(...isi: [nilai: number, putar?: number][]) {
-  return jaring(mergeGeometries(isi.map(([n, a = 0], i) => { const g = bentuk('uang').clone(), u = g.attributes.uv, k = LEMBAR.indexOf(n) * 204 / 1024; for (let j = 0; j < u.count; j++) u.setX(j, u.getX(j) + k); return g.rotateZ(a).translate(0, 0, (i - (isi.length - 1) / 2) * 0.0026); })));
+  return jaring(mergeGeometries(isi.map(([n, a = 0], i) => { const g = bentuk('uang').clone(), u = g.attributes.uv, k = LEMBAR.indexOf(n) * 204 / 1024; for (let j = 0; j < u.count; j++) u.setX(j, u.getX(j) + k); return g.translate(-JEPIT[0], -JEPIT[1], 0).rotateZ(a).translate(...JEPIT, (i - (isi.length - 1) / 2) * 0.0009); })));
 }
 /** Uang logam, rebah di titik nol. */
 export const koinHalus = (r: number, warna: number) => jaring(warnai(bentuk('koin').clone().scale(r / 0.031, 1, r / 0.031), warna));

@@ -764,7 +764,7 @@ uji('kamar Mbah: celah pintunya muat, tidak tertutup perabot, dan tidak menabrak
   for (const [w, q, x, z] of K.BENDA_KAMAR) assert.ok(Math.abs(K.PINTU_KAMAR.u - x) > w / 2 + 0.3 || Math.abs(-3.6 - z) > q / 2 + 0.3); assert.ok(M.HOUSES[0].z - 5.9 > M.TEMPAT.gudang.z + 3);
 });
 uji('tangan: tiap bentuk punya tiga jari, dan bentuk per klip menunjuk klip yang ada', () => {
-  const T = M.Tangan; assert.deepEqual(Object.keys(T.BENTUK), ['santai', 'genggam', 'tunjuk', 'jepit', 'lambai', 'kepal']); for (const [n, b] of Object.entries(T.BENTUK)) assert.deepEqual(b.map((v) => v.length), [3, 3, 3], n); assert.deepEqual(T.BENTUK.santai.flat().filter(Boolean), []);
+  const T = M.Tangan; assert.deepEqual(Object.keys(T.BENTUK), ['santai', 'genggam', 'tunjuk', 'jepit', 'lambai', 'kepal', 'salam', 'uang', 'buku', 'bukuGantung']); for (const [n, b] of Object.entries(T.BENTUK)) assert.deepEqual(b.map((v) => v.length), [3, 3, 3], n); assert.deepEqual(T.BENTUK.santai.flat().filter(Boolean), []);
   for (const [n, b] of Object.entries(T.TANGAN_KLIP)) { assert.ok(n in M.KLIP, `klip ${n} tidak ada`); for (const v of Object.values(b)) assert.ok(v in T.BENTUK, `${n}: ${v}`); }
 });
 uji('tangan: jari digerakkan satu-satu hanya dari dekat dan di luar grafis Irit', () => {

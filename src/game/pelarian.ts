@@ -136,7 +136,7 @@ export class Pelarian {
 
   // ---------- pura-pura tidur ----------
   private tidur(dt: number) {
-    const n = this.alat.yanto() as Badan, r = n.c.root, t = this.t, turun = 0.55, lari = 1.2, lompat = 1.6, baring = 2.3, arah = Math.atan2(LOMPAT.x - TURUN.x, LOMPAT.z - TURUN.z);
+    const n = this.alat.yanto() as Badan, r = n.c.root, t = this.t, turun = 0.55, lari = 1.2, lompat = 1.6, baring = 2.3, arah = Math.atan2(LOMPAT.x - TURUN.x, LOMPAT.z - TURUN.z); for (const b of [turun, lari, lompat]) if (t >= b && t - dt < b) { n.c.lamaSambung = 0.3; n.c.sambungkan = 'sendi'; }
     if (t < turun) { const u = halus(t / turun), a = Math.atan2(TURUN.x - MOGOK.x, TURUN.z - MOGOK.z); n.x = MOGOK.x + (TURUN.x - MOGOK.x) * u; n.z = MOGOK.z + (TURUN.z - MOGOK.z) * u; n.gerak = { pose: u > 0.1 && u < 0.9 ? 'jalan' : 'diam', laju: 1.6 }; r.position.set(n.x, walkHeight(n.x, n.z) + Math.sin(Math.PI * u) * 0.16, n.z); r.rotation.set(0, MOGOK.yaw + beda(a, MOGOK.yaw) * u, 0); }
     else if (t < lari) { const u = (t - turun) / (lari - turun); n.x = TURUN.x + (LOMPAT.x - TURUN.x) * u; n.z = TURUN.z + (LOMPAT.z - TURUN.z) * u; n.gerak = { pose: 'lari', laju: 4 }; r.position.set(n.x, walkHeight(n.x, n.z), n.z); r.rotation.set(0, arah, 0); }
     else {

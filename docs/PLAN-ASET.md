@@ -136,18 +136,24 @@ Tiap tahap berakhir dengan foto sebelum dan sesudah untuk kamu nilai.
 
 ### 2b. Tangan di cutscene (gelombang 2)
 
-**Status: dicatat 1 Januari 2027, belum dikerjakan. Menunggu aba-aba.** Temuan pemilik saat memainkan cutscene.
+**Status: selesai 1 Januari 2027.** Temuan pemilik saat memainkan cutscene, lalu semua 48 adegan hari 1 sampai 7 diputar ulang dan difoto.
 
-| # | Temuan | Yang terlihat | Dugaan penyebab | Perbaikan |
-|---|---|---|---|---|
-| 1 | Memegang uang | Uang tembus telapak dan jempol, jari tidak menjepitnya | Jari menutup menurut bentuk genggaman umum, bukan tebal uangnya | Uang dijepit jempol dan telunjuk, jari lain menekuk di belakangnya |
-| 2 | Memegang buku | Buku menempel di samping tangan, jarinya tidak memegang | Titik pegang dan arah bukunya belum pas dengan telapak | Jempol di sampul depan, empat jari di sampul belakang |
-| 3 | Salaman Farel dan Pak RT | Kedua tangan tidak bertemu, masing-masing di dekat badan sendiri | Gerakan `salaman` memakai sudut lengan tetap, tidak mengejar tangan lawannya | Kedua telapak menuju satu titik di tengah, lalu jari saling menggenggam dan naik turun bersama |
-| 4 | Pak RT mengangkat tangan | Ada glitch. Belum ada fotonya, jadi adegannya perlu dicari dulu | Belum diketahui. Diperiksa juga apakah dari penahan tangan yang baru di tahap 2 | Ditentukan sesudah ketemu |
+| # | Temuan | Penyebab yang ditemukan | Perbaikan |
+|---|---|---|---|
+| 1 | Uang tembus tangan | Jari menutup menurut genggaman umum | Uang dijepit jempol dan empat jari. Ada ukuran untuk tangan anak dan tangan dewasa |
+| 2 | Buku di samping tangan | Titik pegang bukunya di luar telapak | Jempol di satu sampul, jari di sampul lain. Saat lengan turun atau terangkat tinggi, bukunya menjulur dari ujung tangan |
+| 3 | Salaman tidak bertemu | Sudut lengannya tetap, tidak mengejar tangan lawan | Pak RT mendekat dan merendah, kedua telapak menuju satu titik, lalu naik turun bersama |
+| 4 | Pak RT mengangkat tangan | Tiga sebab: tangan yang ditarik masih mengejar titik lama, putaran sendinya bisa berbalik arah, dan lengannya kembali ke pose dasar satu gambar saat pertama kali menjulur | Letak tangan dan arah siku yang dicampur, tujuan lama ikut badannya, dan pose dasarnya tidak bocor lagi |
 
-- Dugaan di atas belum dibuktikan. Langkah pertamanya memutar ulang adegannya dan memotret dari dekat.
-- Pemeriksa adegan di tahap 2 tidak menangkap ini. Ia hanya memeriksa orang dan tangan terhadap benda di dunia, bukan benda yang sedang dipegang dan bukan tangan dengan tangan. Keduanya ditambahkan.
-- Sesudah itu semua adegan hari 1 sampai 7 yang memegang benda, memberi, menerima, atau bersalaman diperiksa, bukan hanya empat ini.
+Yang ikut ketemu dan diperbaiki:
+
+- Farel tersentak 30 cm di depan balai karena tujuannya menempel tiang bendera.
+- Mas Yanto berganti pose mendadak saat turun dari motor, melompat, dan berbaring. Farel juga saat turun dari kasur.
+- Orang berbalik terlalu cepat di awal langkahnya.
+- Buku yang diangkat tinggi masuk ke rambut Farel.
+- Tangan kiri warga yang menyapu masuk ke rok. Alat ujinya dulu mengukur pose yang salah.
+
+Loncatan tangan terbesar turun dari 77 cm menjadi 37 cm per gambar. Sisanya orang berlari dan naik kendaraan. Letak benda di tangan dihitung dengan `tools/cari-pegangan.mjs`.
 
 **Selesai kalau:** difoto dari dekat, benda terjepit jari tanpa tembus, telapak yang bersalaman bersentuhan, dan tangan tidak meloncat saat diangkat.
 

@@ -118,6 +118,7 @@ import { Pemandu, SABAR, TEPI, type Pejalan } from './pemandu';
 import { Sapaan } from './sapaan';
 import { sebut, type Aku } from './aku';
 import { Panggung } from '../ui/panggung';
+import { PUTAR_ADEGAN } from './pemeran';
 
 const SIMPAN_TIAP = 60; // detik
 /** Anak tambahan di cutscene, dipulangkan setelah tidak terlihat. */
@@ -1194,7 +1195,7 @@ export class Game implements Tuan {
         const { g, di, yaw, dudukan } = n.tempel, r = n.c.root; g.updateWorldMatrix(true, false); r.position.copy(di).applyMatrix4(g.matrixWorld); r.rotation.y = g.rotation.y + yaw; n.x = r.position.x; n.z = r.position.z; r.visible = r.position.distanceTo(this.camera.position) < 60;
         if (dudukan) dudukan.tengok += (((!n.patuh && d < 6 ? Math.max(-1, Math.min(1, wrap(Math.atan2(dx, dz) - r.rotation.y))) : 0)) - dudukan.tengok) * Math.min(1, dt * 4); n.c.detail(d); if (r.visible) n.c.update(dt, dudukan ? 'duduk' : 'diam', 0); continue;
       }
-      const r = n.c.root; r.rotation.y += wrap(want - r.rotation.y) * Math.min(1, dt * 7);
+      const r = n.c.root; const putar = wrap(want - r.rotation.y) * Math.min(1, dt * 7), cepat = (this.sutradara.aktif ? PUTAR_ADEGAN : 99) * dt; r.rotation.y += Math.max(-cepat, Math.min(cepat, putar));
       const y = walkHeight(n.x, n.z) + (n.duduk ? n.duduk - n.c.pangku : 0), naik = y - r.position.y, halus = r.visible && !n.duduk && !this.sutradara.aktif && Math.abs(naik) < 0.4 && Math.hypot(n.x - r.position.x, n.z - r.position.z) < 0.3; // undakan ditapaki, tidak dilompati
       r.position.set(n.x, halus ? r.position.y + naik * (1 - Math.exp(-dt * 13)) : y, n.z);
       r.visible = Math.hypot(n.x - this.camera.position.x, n.z - this.camera.position.z) < 60 && !this.takDigambar.has(n); n.c.detail(d); if (r.visible) n.duduk && !n.ke ? n.c.santai(dt, n.duduk - n.c.pangku) : n.c.update(dt, pose, n.gerak?.laju ?? n.laju ?? 1.4);

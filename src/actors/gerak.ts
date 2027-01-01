@@ -135,7 +135,9 @@ export const KLIP = {
   /** Duduk pura-pura tidur, kepalanya jatuh pelan lalu tersentak. */
   tidurDuduk: { lama: 3.4, ulang: true, kunci: [[0, { duduk: 1, dada: [0.12, 0, 0.06], leher: [0.2, 0, 0.16], L: lutut, R: lutut }], [2.6, { duduk: 1, dada: [0.2, 0, 0.1], leher: [0.5, 0, 0.26], L: lutut, R: lutut }], [2.85, { duduk: 1, dada: [0.1, 0, 0.04], leher: [0.12, 0, 0.1], L: lutut, R: lutut }], [3.4, { duduk: 1, dada: [0.12, 0, 0.06], leher: [0.2, 0, 0.16], L: lutut, R: lutut }]] },
   /** Berdiri di atas bangku sambil mengangkat buku tinggi-tinggi. */
-  naikBangku: { lama: 1.3, ulang: true, kunci: [[0, { naik: 0.46, R: [-2.75, 0, 0.16, -0.25, 0], L: [-0.6, 0, 0.55, -1.1, 0.2], dada: [-0.08, 0, 0], leher: [-0.04, 0, 0] }], [0.65, { naik: 0.46, R: [-2.65, 0, 0.3, -0.35, 0], L: [-0.75, 0, 0.7, -0.9, 0.3], dada: [-0.05, 0.08, 0], leher: [-0.02, 0.1, 0] }], [1.3, { naik: 0.46, R: [-2.75, 0, 0.16, -0.25, 0], L: [-0.6, 0, 0.55, -1.1, 0.2], dada: [-0.08, 0, 0], leher: [-0.04, 0, 0] }]] },
+  /** Mengacungkan benda di tangan kanannya tinggi-tinggi, di samping kepala. */
+  angkatBuku: { lama: 1.3, ulang: true, kunci: [[0, { R: [-2.7, 0, 0.5, -0.12, 0], dada: [-0.06, 0, 0], leher: [-0.04, 0, 0] }], [0.65, { R: [-2.6, 0, 0.64, -0.2, 0], dada: [-0.04, 0.06, 0], leher: [-0.02, 0.06, 0] }], [1.3, { R: [-2.7, 0, 0.5, -0.12, 0], dada: [-0.06, 0, 0], leher: [-0.04, 0, 0] }]] },
+  naikBangku: { lama: 1.3, ulang: true, kunci: [[0, { naik: 0.46, R: [-2.7, 0, 0.5, -0.12, 0], L: [-0.6, 0, 0.55, -1.1, 0.2], dada: [-0.08, 0, 0], leher: [-0.04, 0, 0] }], [0.65, { naik: 0.46, R: [-2.6, 0, 0.64, -0.2, 0], L: [-0.75, 0, 0.7, -0.9, 0.3], dada: [-0.05, 0.08, 0], leher: [-0.02, 0.1, 0] }], [1.3, { naik: 0.46, R: [-2.7, 0, 0.5, -0.12, 0], L: [-0.6, 0, 0.55, -1.1, 0.2], dada: [-0.08, 0, 0], leher: [-0.04, 0, 0] }]] },
   // ---------- hari 7 ----------
   /** Mengetuk pintu tiga kali: kena di detik 0,42, 0,7, dan 0,98. */
   ketuk: { lama: 1.5, kunci: [[0, NOL], [0.3, { R: [-1.35, 0, 0.1, -1.15, -0.1], dada: [0.03, 0.1, 0] }], [0.42, { R: [-1.45, 0, 0.1, -0.85, -0.1], dada: [0.06, 0.14, 0] }], [0.56, { R: [-1.35, 0, 0.1, -1.15, -0.1], dada: [0.03, 0.1, 0] }], [0.7, { R: [-1.45, 0, 0.1, -0.85, -0.1], dada: [0.06, 0.14, 0] }], [0.84, { R: [-1.35, 0, 0.1, -1.15, -0.1], dada: [0.03, 0.1, 0] }], [0.98, { R: [-1.45, 0, 0.1, -0.85, -0.1], dada: [0.06, 0.14, 0] }], [1.15, { R: [-1.1, 0, 0.1, -1.1, -0.1] }], [1.5, NOL]] },
@@ -157,6 +159,8 @@ export const KLIP = {
   bersin: { lama: 1.5, kunci: [[0, NOL], [0.6, { dada: [-0.16, 0, 0], leher: [-0.28, 0, 0], R: [-1.05, -0.8, 0.05, -1.65, -0.1] }], [0.78, { dada: [0.48, 0, 0], leher: [0.32, 0, 0], jongkok: 0.1, R: [-1.2, -0.9, 0.43, -1.56, -0.33] }], [1.1, { dada: [0.24, 0, 0], leher: [0.14, 0, 0], R: [-1.2, -0.9, 0.43, -1.56, -0.33] }], [1.5, NOL]] },
   /** Mengulurkan tangan kanan dan mengguncangnya pelan. */
   salaman: { lama: 0.7, ulang: true, kunci: [[0, { R: [-0.95, 0, 0.02, -0.5, -0.15], dada: [0.12, 0.1, 0] }], [0.35, { R: [-1.08, 0, 0.02, -0.5, -0.15], dada: [0.14, 0.1, 0], leher: [0.06, 0, 0] }], [0.7, { R: [-0.95, 0, 0.02, -0.5, -0.15], dada: [0.12, 0.1, 0] }]] },
+  /** Orang dewasa berjabat tangan dengan anak: badannya merendah. */
+  salamanRendah: { lama: 1, ulang: true, kunci: [[0, { R: [-0.75, 0, 0.02, -0.25, -0.15], dada: [0.36, 0.12, 0], leher: [-0.1, 0, 0], jongkok: 0.2 }], [1, { R: [-0.75, 0, 0.02, -0.25, -0.15], dada: [0.36, 0.12, 0], leher: [-0.1, 0, 0], jongkok: 0.2 }]] },
   /** Silau: lengan kanan menutupi mata. */
   silau: { lama: 1, ulang: true, kunci: [[0, { R: [-2.01, 0.04, -0.55, -0.78, -0.1], leher: [0.1, 0.25, 0.08], dada: [-0.08, 0.15, 0] }], [1, { R: [-2.01, 0.04, -0.55, -0.78, -0.1], leher: [0.1, 0.25, 0.08], dada: [-0.08, 0.15, 0] }]] },
 } satisfies Record<string, Klip>;
