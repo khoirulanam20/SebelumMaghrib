@@ -21,6 +21,10 @@ export const BENDA_UTANG = {
   kunci: () => rakit([[new THREE.TorusGeometry(0.014, 0.004, 6, 14).translate(0, 0.012, 0), 0xb8a04a], [kotak(0.006, 0.05, 0.004, 0, -0.026), 0xb8a04a], [kotak(0.014, 0.006, 0.004, 0.006, -0.046), 0xb8a04a], [kotak(0.012, 0.006, 0.004, 0.005, -0.034), 0xb8a04a]]),
   /** Kaleng biskuit tempat uang Mas Yanto. */
   kaleng: () => rakit([[silinder(0.058, 0.058, 0.11, 0, 0.03, 0, 16), 0xc8402f], [silinder(0.059, 0.059, 0.03, 0, 0.04, 0, 16), 0xf2d25a], [silinder(0.061, 0.061, 0.012, 0, 0.09, 0, 16), 0xb9c0c4]]),
+  /** Telur ayam kampung, dan beras setengah liter di plastik bening yang diikat. */
+  telur: () => rakit([[new THREE.SphereGeometry(0.024, 14, 10).scale(1, 1.28, 1), 0xe6c6a0]]),
+  beras: () => rakit([[new THREE.SphereGeometry(0.075, 14, 10).scale(1, 1.05, 0.8).translate(0, -0.1, 0), 0xf2eee2], [new THREE.ConeGeometry(0.035, 0.06, 10).translate(0, -0.005, 0), 0xe4e6e2], [silinder(0.012, 0.012, 0.014, 0, -0.012), 0xc8402f], [new THREE.ConeGeometry(0.028, 0.035, 8).rotateX(Math.PI).translate(0, 0.012, 0), 0xe4e6e2]]),
+  gelas: () => bendaHalus('gelas'),
   sprei: () => rakit([[kotak(0.5, 0.62, 0.012, 0, -0.29), 0xe9eef2], [kotak(0.5, 0.05, 0.014, 0, -0.52), 0x7fb0d8], [kotak(0.5, 0.05, 0.014, 0, -0.42), 0x7fb0d8]]),
   kapur: () => rakit([[silinder(0.006, 0.007, 0.055, 0, 0.012, 0, 8), 0xf7f5ee]]),
 };

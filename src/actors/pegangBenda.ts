@@ -22,7 +22,7 @@ export const CARA: Record<string, Cara> = {
   // batangan: searah genggaman
   petasan: { tegak: 0.35, jari: 0.7 }, senter: { tegak: 0, jari: 0.85 }, pulpen: { tegak: 0, jari: 1 }, bulu: { tegak: 0.35, jari: 1 }, belKuno: { tegak: 0.6, jari: 0.8 },
   // menggantung dari lehernya atau pegangannya
-  kresekGula: GANTUNG(0.29, 0.05), garam: GANTUNG(0.105), gula: GANTUNG(0.105), kantongIkan: GANTUNG(0), jeriken: GANTUNG(0, 0.03), pompa: GANTUNG(0, 0.03), kain: GANTUNG(0.02, 0.05), kaleng: { tegak: 0.8, jari: 0.4 },
+  kresekGula: GANTUNG(0.29, 0.05), garam: GANTUNG(0.105), gula: GANTUNG(0.105), kantongIkan: GANTUNG(0), jeriken: GANTUNG(0, 0.03), pompa: GANTUNG(0, 0.03), kain: GANTUNG(0.02, 0.05), kaleng: { tegak: 0.8, jari: 0.4 }, gelas: { tegak: 0.9, jari: 0.6 }, telur: { tegak: 0.5, jari: 0.75 }, beras: GANTUNG(0, 0.04),
 };
 for (const k of ['seribu', 'duaRibu', 'tigaRibu', 'empatRibu']) CARA[k] = CARA.uang;
 const BIASA: Cara = { tegak: 0.6, jari: 0.8 };

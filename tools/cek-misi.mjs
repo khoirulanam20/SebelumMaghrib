@@ -461,7 +461,7 @@ uji('jaga warung: sekali sehari, sesudah misi hari 2, selama warungnya buka', ()
 // ---------- hari 5 dan 6: buku utang ----------
 console.log('Buku utang (hari 5 dan 6) dan kabar pagi:');
 {
-  const LAHIR = () => M.sampaiKe('utangYanto', 'rakKosong'), BOBOT = { baik: 3, malu: -5, tolak: 5, terima: -3, bongkar: -5 }, putar = (s) => { assert.ok(M.simpan(1, kaleng(s))); const m = M.buka(1); assert.equal(m.jenis, 'isi'); assert.deepEqual(m.data.s, s, 'berubah setelah dimuat'); return structuredClone(m.data.s); };
+  const LAHIR = () => M.sampaiKe('utangYanto', 'pagiGudang'), BOBOT = { baik: 3, malu: -5, tolak: 5, terima: -3, bongkar: -5 }, putar = (s) => { assert.ok(M.simpan(1, kaleng(s))); const m = M.buka(1); assert.equal(m.jenis, 'isi'); assert.deepEqual(m.data.s, s, 'berubah setelah dimuat'); return structuredClone(m.data.s); };
   /** Main sampai kedua misinya tamat, dengan simpan dan muat di setiap langkah. */
   const mainkan = (s, yanto, rt) => {
     const urut = []; for (let n = 0; !('utangPakRt' in s.tamat); n++) {
@@ -487,7 +487,7 @@ console.log('Buku utang (hari 5 dan 6) dan kabar pagi:');
     const { s: tamat4 } = main('kembalikan', 'tolak'), lama = structuredClone(tamat4); delete lama.misi.utangYanto;
     for (const day of [4, 5, 9]) {
       const s = structuredClone(lama); s.day = day; s.hour = 12; assert.ok(M.simpan(1, kaleng(s))); const m = M.buka(1).data.s; if (day === 4) { assert.equal(m.misi.utangYanto, undefined); M.akhiriHari(m); M.segarkan(m); }
-      assert.equal(m.misi.utangYanto, 'rakKosong', `hari ${day}`); assert.ok(!M.Spek.sepedaFarelAda(m)); assert.ok(m.day === 5 || !M.ringkas(m).tugas.includes('Sarapan')); const hari = m.day, { s: q } = mainkan(m, 'baik', 'tolak'); assert.ok(M.Spek.sepedaFarelAda(q)); assert.deepEqual([q.tamat.utangYanto, q.tamat.utangPakRt], [hari, hari + 1], 'kedua misinya harus di hari yang berbeda');
+      assert.equal(m.misi.utangYanto, 'pagiGudang', `hari ${day}`); assert.ok(!M.Spek.sepedaFarelAda(m)); assert.ok(m.day === 5 || !M.ringkas(m).tugas.includes('Sarapan')); const hari = m.day, { s: q } = mainkan(m, 'baik', 'tolak'); assert.ok(M.Spek.sepedaFarelAda(q)); assert.deepEqual([q.tamat.utangYanto, q.tamat.utangPakRt], [hari, hari + 1], 'kedua misinya harus di hari yang berbeda');
     }
   });
   uji('lewat jamnya dilanjutkan besok dari langkah yang sama', () => {
@@ -545,9 +545,9 @@ console.log('Buku utang (hari 5 dan 6) dan kabar pagi:');
   });
   uji('setiap misi utama punya kabar pagi', () => { for (const [id, m] of Object.entries(M.MISI)) if (m.bab) { assert.ok(m.kabar?.dari, id); assert.equal(!!m.kabar.kata, !!m.kabar.saat, id); if (sudahRekam && m.kabar.kata && m.kabar.saat !== 'catatan') assert.ok(m.kabar.kata in berekaman, `belum direkam: ${m.kabar.kata}`); } });
   uji('tugas menunggu kabarnya, lalu tampil sesudah didengar, dilewatkan, atau kesiangan', () => {
-    for (const [id, n] of [['temanPertama', 'rizky'], ['utangYanto', 'rakKosong'], ['utangPakRt', 'namaKedua']]) {
+    for (const [id, n] of [['temanPertama', 'rizky'], ['utangYanto', 'pagiGudang'], ['utangPakRt', 'namaKedua']]) {
       const s = M.sampaiKe(id, n); s.hariIni = []; s.hour = 6.5; assert.equal(M.kabarPagi(s), id); assert.equal(M.ringkas(s).di, null); const tugas = M.tugasKini(s, id).tugas; assert.notEqual(M.ringkas(s).tugas, tugas);
-      const a = structuredClone(s); a.hariIni.push(M.tandaTahu(id)); assert.equal(M.ringkas(a).tugas, tugas); assert.equal(M.kabarPagi(a), id, 'kabarnya masih bisa didengar'); a.hariIni.push(M.tandaDengar(id)); assert.equal(M.kabarPagi(a), null); assert.ok(!M.perluDiingatkan(a)); const b = structuredClone(s); b.hour = 9; assert.equal(M.ringkas(b).tugas, M.tugasKini(b, id).tugas); assert.equal(M.perluDiingatkan(b), id !== 'temanPertama');
+      const a = structuredClone(s); a.hariIni.push(M.tandaTahu(id)); assert.equal(M.ringkas(a).tugas, tugas); assert.equal(M.kabarPagi(a), id, 'kabarnya masih bisa didengar'); a.hariIni.push(M.tandaDengar(id)); assert.equal(M.kabarPagi(a), null); assert.ok(!M.perluDiingatkan(a)); const b = structuredClone(s); b.hour = 9; assert.equal(M.ringkas(b).tugas, M.tugasKini(b, id).tugas); assert.equal(M.perluDiingatkan(b), id === 'utangPakRt'); // hanya yang Mbahnya memang menunggu di warung
     } for (const [id, n] of [['turunBus', 'ojek'], ['pagiMbah', 'bangun'], ['markas', 'dipanggil']]) { const s = M.sampaiKe(id, n); s.hour = 6.5; assert.equal(M.kabarPagi(s), null, id); }
   });
 }

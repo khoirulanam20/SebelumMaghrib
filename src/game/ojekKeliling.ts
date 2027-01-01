@@ -46,6 +46,9 @@ export class OjekKeliling {
   /** Sedang pergi atau di jalan: ia tidak bisa disapa dan tidak dipindah oleh jadwal. */
   get pergi() { return this.fase !== null; }
 
+  /** Hari 4 motornya dua kali mati dulu sebelum mau jalan. */
+  private get mogok() { return this.d.s.day === 4; }
+  private nyala() { const t = this.t; return this.fase !== 'siap' || !this.mogok ? 1 : t < 0.9 ? 1 : t < 1.9 ? 0 : t < 2.7 ? 0.8 + 0.2 * Math.sin(t * 40) : t < 3.8 ? 0 : 1; }
   /** Dipanggil sesudah warga digerakkan. */
   update(dt: number) {
     const { d } = this, { s } = d; if (!this.fase) return this.jadwal(); if (s.day !== this.hari) return this.batal();
@@ -53,7 +56,7 @@ export class OjekKeliling {
     if (f === 'jauh') { if (s.hour >= this.kembali) this.muncul(); return; }
     if (f === 'siap') {
       this.w = halus(this.t / 1.6); this.kaki = 0; this.letak(this.keluar.di(0, this.q), dt, 0, 0);
-      if (this.t < 2.6) return; diJalan(S0 + 4, 0, this.r); if (d.lengang(this.r) && !this.terhalang(1, 3)) { this.fase = 'berangkat'; this.jarak = 0; this.t = 0; } else if (this.t > 40 && !d.terlihat(Q)) this.hilang(); return;
+      if (this.t < (this.mogok ? 6 : 2.6)) return; diJalan(S0 + 4, 0, this.r); if (d.lengang(this.r) && !this.terhalang(1, 3)) { this.fase = 'berangkat'; this.jarak = 0; this.t = 0; } else if (this.t > 40 && !d.terlihat(Q)) this.hilang(); return;
     }
     if (f === 'berangkat') {
       const L = this.keluar.panjang, batas = this.jarak < L ? 3.2 : MAKS, jauh = d.jarakFarel(this.q); this.laju(dt, this.jarak < L && this.t < 1 ? 1.6 : batas, 1); this.jarak += this.v * dt; this.kaki = halus((this.jarak - 0.8) / 1.5);
@@ -101,7 +104,7 @@ export class OjekKeliling {
   private letak(q: Titik, dt: number, v: number, jalan: number, mundur = false) {
     const g = this.d.motor, k = this.k!, a = beda(q.yaw, g.rotation.y), putar = dt > 0 && jalan ? Math.max(-2.5, Math.min(2.5, a / dt)) : 0, jauh = this.d.jarakFarel(q); g.position.set(q.x, walkHeight(q.x, q.z), q.z); g.rotation.y = q.yaw;
     const w = this.w; k.g.rotation.z = -MOTOR.miring * (1 - w); k.maju(dt, v, { putar: mundur ? 0 : putar, jauh: jauh > 45, setir: w < 1 ? 0.42 * (1 - w) : mundur ? Math.max(-0.5, Math.min(0.5, Math.atan((SUMBU_RODA * putar) / Math.min(-0.3, v)) * 1.2)) : undefined });
-    const gas = Math.abs(v) / MAKS; this.mesin.atur((this.fase === 'parkir' ? w : Math.min(1, this.t / 0.5 + (this.fase === 'siap' ? 0 : 1))) * (0.32 + 0.3 * gas), 0.72 + 0.55 * gas, g.position); this.duduk(w, dt, v); this.ikut(q.yaw);
+    const gas = Math.abs(v) / MAKS; this.mesin.atur((this.fase === 'parkir' ? w : Math.min(1, this.t / 0.5 + (this.fase === 'siap' ? 0 : 1))) * (0.32 + 0.3 * gas) * this.nyala(), (0.72 + 0.55 * gas) * (0.7 + 0.3 * this.nyala()), g.position); this.duduk(w, dt, v); this.ikut(q.yaw);
   }
   /** Badannya berpindah dari duduk santai ke memegang setang; kaki kirinya turun selama motornya pelan. */
   private duduk(w: number, dt: number, v: number) {

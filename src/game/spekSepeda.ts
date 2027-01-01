@@ -103,7 +103,7 @@ export const PEMILIK_PASAR: (string | DataSepeda)[] = ['Sarip', 'Sarip', 'Sarip'
 
 // ---------- siapa boleh naik apa ----------
 /** Langkah misi Mas Yanto (cerita.ts) selama sepedanya masih di gudang. */
-const MASIH_DI_GUDANG = ['rakKosong', 'dadah', 'kalah', 'keGudang', 'betulkan'];
+const MASIH_DI_GUDANG = ['pagiGudang', 'rakKosong', 'dadah', 'kalah', 'keGudang', 'betulkan'];
 /** Sepeda Farel didapat dari misi gudang, di hari berapa pun misinya dikerjakan. Simpanan lama yang belum memainkannya mendapatkannya lewat misi itu juga. */
 export const sepedaFarelAda = (s: GameState) => 'utangYanto' in s.tamat || ('utangYanto' in s.misi && !MASIH_DI_GUDANG.includes(s.misi.utangYanto));
 /** Sampai aturan mengambil sepeda orang dibuat, hanya sepeda sendiri yang bisa dinaiki. Becak dan motor ikut aturan yang sama. */

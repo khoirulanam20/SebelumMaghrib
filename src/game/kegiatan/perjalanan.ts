@@ -18,13 +18,14 @@ const jepit = THREE.MathUtils.clamp;
 export const OBROLAN_OJEK: [string, string][] = [
   ['Farel', 'Mas, rumah Mbah masih jauh, ya?'], ['Mas Yanto', 'Lewat sawah, nyeberang kali, baru kampungnya. Tenang, aku hafal semua lubangnya.'],
   ['Farel', 'Mas kenal Mbahku?'], ['Mas Yanto', 'Sekampung kenal semua. Kalau lagi nggak punya uang, larinya ya ke warung Mbahmu.'],
+  ['Mas Yanto', 'Tuh, batuk lagi motornya. Padahal baru diservis, mahal.'],
   ['Farel', 'Terus, kok aku gratis, Mas?'], ['Mas Yanto', 'Anggap aja bayar utang. Eh... jangan bilang Mbah, ya.'],
   ['Mas Yanto', 'Nah, ini kampungnya. Ingat, sebelum magrib harus udah pulang. Kalau Mbahmu nyari, sekampung ikut bangun.'],
 ];
 /** Kalimat yang menunggu sampai masuk kampung (x lebih kecil dari ini), dan yang diucapkan sambil menaruh telunjuk di bibir. */
-const MASUK = OBROLAN_OJEK.length - 1, GERBANG = 52, RAHASIA = MASUK - 1;
+const MASUK = OBROLAN_OJEK.length - 1, GERBANG = 52, RAHASIA = MASUK - 1, /** Motornya batuk, dan lamanya (detik). */ BATUK = 4, LAMA_BATUK = 1.7;
 /** Bidikan tiap kalimat: sudut dari depan motor, jarak, tinggi, tinggi yang dilihat, dan sudut pandang. Yang pertama sebelum ada yang bicara, yang terakhir saat menyeberang jembatan. */
-const BIDIKAN: [sudut: number, jarak: number, tinggi: number, lihat: number, fov: number][] = [[1.5, 3.3, 1.42, 1.18, 42], [1.4, 2.35, 1.42, 1.18, 42], [1.05, 5.6, 1.15, 1.35, 44], [1.15, 2.2, 1.42, 1.2, 40], [0.62, 2.3, 1.42, 1.18, 42], [1.4, 2.2, 1.42, 1.2, 40], [0.62, 2.15, 1.42, 1.18, 42], [0.75, 2.6, 1.5, 1.2, 44], [2.72, 5, 2.3, 1.1, 48]];
+const BIDIKAN: [sudut: number, jarak: number, tinggi: number, lihat: number, fov: number][] = [[1.5, 3.3, 1.42, 1.18, 42], [1.4, 2.35, 1.42, 1.18, 42], [1.05, 5.6, 1.15, 1.35, 44], [1.15, 2.2, 1.42, 1.2, 40], [0.95, 3.1, 1.2, 1.0, 42], [0.62, 2.3, 1.42, 1.18, 42], [1.4, 2.2, 1.42, 1.2, 40], [0.62, 2.15, 1.42, 1.18, 42], [0.75, 2.6, 1.5, 1.2, 44], [2.72, 5, 2.3, 1.1, 48]];
 /** Kerasnya mulut 0..1 untuk kalimat yang sedang diucapkan. */
 const mulut = (t: number) => (suaraDialog.sisa() === null ? jepit(0.45 + 0.75 * Math.sin(t * 17) * Math.sin(t * 5.3), 0, 1) : suaraDialog.keras());
 /** Dibonceng Mas Yanto dari depan pasar sampai depan rumah Mbah. */
@@ -35,14 +36,14 @@ export const ojek: Buat = (d, usai) => {
   for (let s = 3; s <= rumah; s += 1.5) titik.push(padaJalan(MELATI, s, -0.4));
   const jalur = new THREE.CatmullRomCurve3(titik.map((q) => new THREE.Vector3(q.x, 0, q.z)), false, 'centripetal'); jalur.arcLengthDivisions = 1600; const panjang = jalur.getLength();
   const motor = makeVehicle('motor', 0x2b7a5c, YANTO), { g } = motor, mesin = new Loop('motor', { ref: 5 }); d.scene.add(g);
-  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(), pinggang = new THREE.Vector3(); let u = 0, v = 0, y = 0, putar = 0, selesai = false, k = -1, kt = 0, lama = 0, bar = true, t = 0, terakhir = false, sela = 0, tahan = 0, shot = 0, gantian = 0;
+  const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(), pinggang = new THREE.Vector3(); let u = 0, v = 0, y = 0, putar = 0, selesai = false, k = -1, kt = 0, lama = 0, bar = true, t = 0, terakhir = false, sela = 0, tahan = 0, shot = 0, gantian = 0, batuk = 0;
   const dua = new Pemeran('Farel', p.char, null), dia = new Pemeran('Mas Yanto', motor.orang[0], null), titikKepala = (q: Titik, ke: THREE.Vector3) => (q === 'Farel' ? p.char : motor.orang[0]).kepala(ke); d.hud.lakon(true); dua.mood = 'senang'; dia.mood = 'senang'; let yaw: number = mulai.yaw;
   if (p.riding) p.toggleBike();
   /** Kalimat berikutnya; sesudah yang terakhir bar hitamnya hilang. */
   const lanjut = () => {
     k++; kt = 0; sela = 0; const q = OBROLAN_OJEK[k]; if (!q) { bar = false; d.hud.lakon(false); dua.main(null); dia.main(null); dua.lihat = dia.lihat = null; return; }
     lama = bacaan(q[1]); d.hud.kataLakon(...q);
-    shot = k + 1; gantian = 0; dua.lihat = 'Mas Yanto'; dia.lihat = k % 2 || k === MASUK ? 'Farel' : null; if (k === 0) dua.main('tunjuk');
+    shot = k + 1; gantian = 0; dua.lihat = 'Mas Yanto'; dia.lihat = q[0] === 'Mas Yanto' && k !== BATUK ? 'Farel' : null; if (k === BATUK) batuk = LAMA_BATUK; if (k === 0) dua.main('tunjuk');
   };
   return {
     bebas: false, terus: true, arah: -1, get fov() { return bar ? BIDIKAN[shot][4] : undefined; },
@@ -62,10 +63,10 @@ export const ojek: Buat = (d, usai) => {
       }
       // pelan sebelum tikungan: makin tajam belokan di depannya, makin rendah lajunya
       const sisa = panjang - u, arah = (s: number) => { jalur.getPointAt(jepit(s / panjang, 0, 0.998), a); jalur.getPointAt(jepit((s + 1.5) / panjang, 0.002, 1), b); return Math.atan2(b.x - a.x, b.z - a.z); }, tajam = Math.abs(wrap(arah(u + 5) - arah(u + 1))) / 4;
-      const target = Math.min(a.x > 30 ? 10 : 6.8, Math.sqrt(4.2 / Math.max(tajam, 0.05)), Math.max(0, sisa * 1.4)); v += (target - v) * Math.min(1, dt * (target < v ? 2.4 : 1.3)); u = Math.min(panjang, u + v * dt);
+      const target = Math.min(a.x > 30 ? 10 : 6.8, Math.sqrt(4.2 / Math.max(tajam, 0.05)), Math.max(0, sisa * 1.4), batuk > 0 ? 5 : 99), sendat = (batuk = Math.max(0, batuk - dt)) > 0 && Math.sin(batuk * 15) > -0.2 ? 1 : 0; v += (target - v) * Math.min(1, dt * (target < v ? 2.4 : 1.3)); u = Math.min(panjang, u + v * dt);
       jalur.getPointAt(u / panjang, a); jalur.getPointAt(Math.min(1, (u + 1.2) / panjang), b); const yaw0 = yaw, y0 = y; if (sisa > 1.5) yaw += wrap(Math.atan2(b.x - a.x, b.z - a.z) - yaw) * Math.min(1, dt * 8); if (dt > 0) putar += ((yaw - yaw0) / dt - putar) * Math.min(1, dt * 8);
       y += (walkHeight(a.x, a.z) - y) * Math.min(1, dt * 14); g.position.set(a.x, y, a.z); g.rotation.set(0, yaw, 0); motor.maju(dt, v, { putar, naik: y - y0 }); for (const o of motor.orang) o.detail(1);
-      mesin.atur(0.35 + 0.3 * Math.min(1.2, v / 6.8), 0.75 + 0.5 * Math.min(1.25, v / 6.8), g.position); gantian += dt;
+      mesin.atur((0.35 + 0.3 * Math.min(1.2, v / 6.8)) * (1 - 0.75 * sendat), (0.75 + 0.5 * Math.min(1.25, v / 6.8)) * (1 - 0.35 * sendat), g.position); gantian += dt;
       if (!selesai && sisa < 0.5 && !bar) { selesai = true; usai(); }
     },
     akhir(dt) { p.pos.set(a.x, y, a.z); p.yaw = yaw; motor.badan.updateWorldMatrix(true, false); motor.badan.localToWorld(p.char.root.position.set(0, 0.36, -0.47)); motor.badan.getWorldQuaternion(p.char.root.quaternion); p.char.dibonceng();

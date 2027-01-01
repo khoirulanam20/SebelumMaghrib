@@ -1,3 +1,4 @@
+import { LAMA_KALENG, masukKaleng } from './kalengAgen';
 import { PLACES, TEMPAT, diTapak, walkHeight, type P2 } from '../world/layout';
 import { MOGOK, SPREI, kejaran } from './pelarianAturan';
 import type { Babak, Lakon, P3 } from './sutradara';
@@ -106,7 +107,9 @@ const setor = (akhir: string, malu: boolean): Lakon => ({
     { lama: 1.5, kamera: { dari: w3(0.72, 1.95, 1.34), ke: w3(0.7, 1.88, 1.3), lihat: BUKU, fov: 36, lama: 1.8 }, isyarat: [{ siapa: 'Mbah', klip: 'menulis', raih: coret, raihKiri: null, lihat: BUKU }] },
     { siapa: 'Mbah', teks: akhir, jeda: malu ? 1 : 0.7, kamera: { dari: w3(0.64, 1.6, 1.52), ke: w3(0.62, 1.58, 1.44), lihat: 'Mbah', naik: -0.1, fov: 40, fovKe: 38, lama: 3.6 },
       isyarat: malu ? [{ siapa: 'Mbah', raih: null, klip: null, mood: 'sedih', lihat: BUKU }, { t: 1.5, siapa: 'Mbah', lihat: 'Farel' }, { t: 1.2, siapa: 'Farel', mood: 'malu', klip: 'tunduk' }] : [{ siapa: 'Mbah', raih: null, klip: null, mood: 'senang', lihat: 'Farel' }, { t: 1.4, siapa: 'Farel', klip: 'angguk' }] },
-    { lama: 1.4, acara: [[1.3, 'bukuTutup']], kamera: { dari: w3(0.74, 1.5, 0.72), ke: w3(0.73, 1.48, 0.82), lihat: 'Farel', naik: -0.12, fov: 40, lama: 1.6 }, isyarat: [{ siapa: 'Farel', klip: malu ? 'murung' : null, lihat: malu ? null : 'Mbah', mood: malu ? 'malu' : 'senang' }, { siapa: 'Mbah', bawaKiri: null, bawa: null }] },
+    // uangnya masuk kaleng titipan agen
+    { lama: LAMA_KALENG + 0.1, acara: [[LAMA_KALENG - 0.4, 'bukuTutup']], kamera: { dari: w3(-0.1, 1.85, 1.5), ke: w3(0, 1.8, 1.46), lihat: w3(0.78, 1.26, 0.72), fov: 42, lama: LAMA_KALENG + 0.2 }, isyarat: [{ siapa: 'Mbah', bawaKiri: null, bawa: 'empatRibu' }, { siapa: 'Farel', lihat: w3(0.76, 1.25, 0.84) }, ...masukKaleng(0.05)] },
+    { lama: 1.4, kamera: { dari: w3(0.74, 1.5, 0.72), ke: w3(0.73, 1.48, 0.82), lihat: 'Farel', naik: -0.12, fov: 40, lama: 1.6 }, isyarat: [{ siapa: 'Farel', klip: malu ? 'murung' : null, lihat: malu ? null : 'Mbah', mood: malu ? 'malu' : 'senang' }, { siapa: 'Mbah', bawaKiri: null, bawa: null }] },
   ],
 });
 

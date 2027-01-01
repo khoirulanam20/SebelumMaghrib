@@ -27,6 +27,8 @@ const L = PLACES.lapangan, M = TEMPAT.markas, B = TEMPAT.benteng, G = TEMPAT.gud
 const halte = dekatDi(DESA, HALTE.x, HALTE.z).s, ojek = padaJalan(DESA, halte + 6.5, 4.3), jalanOjek = padaJalan(DESA, halte + 8, 0);
 /** Kentongan di tiang depan pos ronda, setinggi tempat memukulnya. */
 export const KENTONGAN = { ...diTapak(TEMPAT.pos, 1.6, 1.53), y: 1.72 };
+/** Tiang listrik yang lampunya menerangi halte kampung. */
+export const TIANG_LAMPU: P2 = { x: -23.74, z: 3.09 };
 const OJEK_PASAR = { x: 259.6, z: -6.3 };
 export const LETAK = {
   halaman: { ...PLACES.ibu, yaw: 0 }, teras: { ...DENAH_MBAH.bangku, yaw: 0, duduk: 0.42 },
@@ -39,6 +41,8 @@ export const LETAK = {
   ojek: { ...ojek, yaw: Math.atan2(jalanOjek.x - ojek.x, jalanOjek.z - ojek.z), motor: true },
   /** Hari 1 ia mangkal di depan gerbang pasar. */
   ojekPasar: { ...OJEK_PASAR, yaw: Math.atan2(-1.5, -OJEK_PASAR.z), motor: true },
+  /** Di bawah lampu jalan dekat halte kampung: tiang listrik terdekat dari halte, lihat world.ts. */
+  lampuJalan: hadap({ x: TIANG_LAMPU.x + 0.62, z: TIANG_LAMPU.z - 0.62 }, TIANG_LAMPU),
   balai: { ...PLACES.balai, yaw: 0 }, pos: { ...PLACES.pakRt, yaw: TEMPAT.pos.rot }, kentongan: hadap(diTapak(TEMPAT.pos, 1.78, 2.06), KENTONGAN), /** Di samping serambi musala, memegang mikrofon toanya. */ toa: { ...diTapak(TEMPAT.musala, 2.3, 5.9), yaw: TEMPAT.musala.rot },
   mancing: { ...DERMAGA.rizky, yaw: Math.PI / 2, mancing: true },
   /** Berdiri di dermaga, sesudah mancing. */
@@ -61,7 +65,7 @@ export const LETAK = {
   // ---------- hari 5 dan 6 ----------
   /** Sama dengan `ojek`, tetapi milik misi: selama memakai ini ia tidak menarik penumpang. */
   mangkal: { ...ojek, yaw: Math.atan2(jalanOjek.x - ojek.x, jalanOjek.z - ojek.z), motor: true },
-  depanGudang: hadap(diTapak(G, 0.8, 2.3), G), rizkyLatihan: hadap({ x: -33.2, z: -33 }, PLACES.belajar), /** Menonton di tepi gang. */ rizkyBelajar: hadap({ x: -23.6, z: -32.4 }, { x: -19.9, z: -34.3 }),
+  depanGudang: hadap(diTapak(G, 0.8, 2.3), G), /** Di dalam gudang, di samping sepeda Bapak. */ dalamGudang: hadap(diTapak(G, -0.02, 0.1), diTapak(G, -0.12, -0.42)), rizkyLatihan: hadap({ x: -33.2, z: -33 }, PLACES.belajar), /** Menonton di tepi gang. */ rizkyBelajar: hadap({ x: -23.6, z: -32.4 }, { x: -19.9, z: -34.3 }),
   yantoPos: { ...diTapak(TEMPAT.pos, -1.9, 2.75), yaw: TEMPAT.pos.rot }, /** Tempat sembunyinya kali ini, dan tempat ia keluar: diisi `aturSembunyi`. */ yantoJemuran: hadap(diTapak(HOUSES[16], -4.45, -1), diTapak(HOUSES[16], -6.4, -1)), yantoKeluar: { ...PLACES.jemuran, yaw: 0 },
   /** Yang hadir di pangkalan saat Mas Yanto ditagih. */
   pangkalan: { 'Mas Yanto': hadap({ x: -7.2, z: 6 }, { x: -9.2, z: 4.8 }), Rangga: hadap({ x: -9.6, z: 6.4 }, { x: -7.2, z: 6 }), Dafa: hadap({ x: -10.5, z: 5.9 }, { x: -7.2, z: 6 }) },
@@ -79,6 +83,9 @@ export const LETAK = {
 export const TITIK_RONDA: Tempat[] = [LETAK.kentongan, ...[0.45, 0.8, 0.45].map((u) => { const { x, z } = padaJalan(MELATI, MELATI.panjang * u, 0.9); return { x, z, yaw: 0 }; }), LETAK.kentongan];
 /** Pagi-pagi Pak RT di musala mengumumkan bersih selokan lewat toa. Bukan undangan: kerja baktinya side quest sendiri. */
 export const diToa = (s: GameState) => (s.day === 3 || s.day === 7) && s.hour >= 6.4 && s.hour < 8.5;
+
+/** Hari 3 menjelang siang Pak RT mengganti lampu jalan sendirian. Baru di hari 6 Farel tahu lampunya dibeli dengan uang siapa. */
+export const gantiLampu = (s: GameState) => s.day === 3 && s.hour >= 9.5 && s.hour < 13;
 
 /** Jam pagi saat semua orang keluar rumah, dan jam mereka pulang. */
 export const KELUAR = 5.5, PULANG = 17.75, BUBAR = 22;
@@ -110,7 +117,7 @@ export const SEHARI_HARI: Record<Tokoh, (s: GameState) => Tempat | null> = {
   'Pak RT': (s) => {
     if (s.tamat.turunBus === s.day) return siang(s) ? LETAK.balai : null;
     if (s.hour < KELUAR || s.hour >= RONDA_SELESAI) return null;
-    return s.hour >= RONDA ? TITIK_RONDA[Math.floor((s.hour - RONDA) / 0.4) % TITIK_RONDA.length] : diToa(s) ? LETAK.toa : s.hour >= 8.5 && s.hour < 15 ? LETAK.balai : LETAK.pos;
+    return s.hour >= RONDA ? TITIK_RONDA[Math.floor((s.hour - RONDA) / 0.4) % TITIK_RONDA.length] : diToa(s) ? LETAK.toa : gantiLampu(s) ? LETAK.lampuJalan : s.hour >= 8.5 && s.hour < 15 ? LETAK.balai : LETAK.pos;
   },
 };
 /** Tempat Mas Yanto bersembunyi di hari 5, diacak tiap kali ia lari. Yang tidak dipakai jadi pengecoh. */

@@ -31,7 +31,11 @@ export class Kamar {
   /** Mbah menyelimuti Farel: kainnya naik dari kaki sampai dada (lihat lakonTidur.ts). */
   selimuti() { this.menunggu = 0; this.lipat(0); }
   bangkit() { this.dudukT = 0; }
-  turun() { this.turunT = 0; this.p.char.sambungkan = true; }
+  /** `malam` = cuma sebentar: tasnya tetap di lantai, dan kamarnya tetap ada sampai Farel tidur lagi. */
+  turun(malam = false) { this.malam = malam; this.turunT = 0; this.p.char.sambungkan = true; }
+  malam = false;
+  /** Farel sudah berdiri dan berjalan sendiri; selimut dan tasnya ditinggal. */
+  lepasMalam() { const p = this.p; this.malam = true; this.lipat(0, 1); p.kendali = null; p.char.dudukan = null; p.pos.set(KASUR.x, walkHeight(KASUR.x, KASUR.z), KASUR.z); p.yaw = ROT + Math.PI; p.speed = 0; p.pose = 'diam'; p.sync(0); }
   /** Masih dipegang adegan ini. Terputus kalau simpanan lain dimuat. */
   get aktif() { return !!this.p.kendali; }
   private gerak(dt: number) {
@@ -51,7 +55,7 @@ export class Kamar {
     if (t < B.berdiri) { c.dudukan = naikDuduk(1 - t / B.berdiri, berdiri(0, 0.17), duduk(tinggi, -0.12, this.t), (_, s, z) => new THREE.Vector3(s * 0.185, tinggi + 0.03, Math.min(-0.03, z + 0.03))); p.pose = 'duduk'; p.pos.set(TURUN.x, y, TURUN.z); r.position.set(TEPI.x, y, TEPI.z); c.update(dt, 'duduk', 0); return; }
     if (lalu < B.berdiri) c.sambungkan = true; c.dudukan = null; const u = Math.min(1, (t - B.berdiri) / (B.langkah - B.berdiri)), e = halus(0, 1, u), jalan = u < 1;
     p.pos.set(TURUN.x + (KASUR.x - TURUN.x) * e, y, TURUN.z + (KASUR.z - TURUN.z) * e); p.yaw = ROT + Math.PI / 2 + (Math.PI / 2) * e; p.speed = jalan ? 0.7 : 0; p.pose = jalan ? 'jalan' : 'diam'; r.position.copy(p.pos); r.rotation.set(0, p.yaw, 0); c.update(dt, p.pose, p.speed);
-    const s = t - B.ambil; if (s >= B.pakai) this.tas(true); else if (s > 0) this.ayunTas(s);
+    if (this.malam) return; const s = t - B.ambil; if (s >= B.pakai) this.tas(true); else if (s > 0) this.ayunTas(s);
   }
   /** Kain mengikuti badan di bawahnya, dan kepala kalau sudah ditarik. Setelah Farel duduk, kainnya tinggal gundukan. */
   private lipat(k: number, kusut = 0) {
