@@ -9,11 +9,11 @@ export type ModelName = (typeof MODELS)[number];
 const store = new Map<ModelName, THREE.Group>();
 
 export async function loadAssets(onProgress: (t: number) => void) {
-  const loader = new GLTFLoader(), draco = new DRACOLoader().setDecoderPath(`${import.meta.env.BASE_URL}draco/`); let done = 0;
+  const loader = new GLTFLoader(), draco = new DRACOLoader().setDecoderPath(`${import.meta.env.BASE_URL}draco/`); const diambil = MODELS.map(() => 0), ukuran = MODELS.map(() => 1e6), lapor = () => onProgress(MODELS.reduce((a, _, i) => a + diambil[i] * ukuran[i], 0) / ukuran.reduce((a, b) => a + b));
   loader.setDRACOLoader(draco);
-  await Promise.all(MODELS.map(async (n) => {
-    const g = await loader.loadAsync(`${import.meta.env.BASE_URL}models/${n}.glb`);
-    store.set(n, g.scene); onProgress(++done / MODELS.length);
+  await Promise.all(MODELS.map(async (n, i) => {
+    const g = await loader.loadAsync(`${import.meta.env.BASE_URL}models/${n}.glb`, (e) => { if (e.lengthComputable) { ukuran[i] = e.total; diambil[i] = e.loaded / e.total; lapor(); } });
+    store.set(n, g.scene); diambil[i] = 1; lapor();
   }));
   draco.dispose();
   shareMaterials(['kampung', 'kampung_rumah', 'kampung_tempat', 'kampung_dalam']);

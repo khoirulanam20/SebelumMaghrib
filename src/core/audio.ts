@@ -2,6 +2,7 @@
 import type { Permukaan } from '../world/layout';
 import REKAMAN from '../game/rekaman.json';
 import { ikuti, setelan } from './setelan';
+import { layarMuat } from './memuat';
 
 interface Titik { x: number; y: number; z: number }
 type Bus = 'efek' | 'suasana';
@@ -26,6 +27,7 @@ const isi = new Map<string, AudioBuffer>(), terakhir = new Map<Pendek, number>()
 const alamat = (nama: string) => `${import.meta.env.BASE_URL}suara/${nama}.mp3`;
 
 function nyalakan() {
+  if (layarMuat.tampil) return; // ketukan selama memuat hanya untuk jingle: suara lain jangan berebut unduhan dengan model
   if (ctx) { bangun(); return; }
   ctx = new AudioContext(); const buat = (ke: AudioNode, v: number) => { const g = ctx!.createGain(); g.gain.value = v; g.connect(ke); return g; };
   utama = buat(ctx.destination, setelan.volume); efek = buat(utama, setelan.efek); suasana = buat(utama, setelan.suasana);
@@ -38,7 +40,7 @@ addEventListener('pointerdown', nyalakan); addEventListener('keydown', nyalakan)
 // Di iPhone yang dianggap ketukan adalah saat jarinya diangkat. Pemutar adzan juga harus pernah diputar dari ketukan, supaya boleh berbunyi sendiri sesudahnya.
 let terbuka = false;
 addEventListener('touchend', () => {
-  nyalakan(); if (terbuka) return; terbuka = true;
+  nyalakan(); if (terbuka || !ctx) return; terbuka = true;
   for (const q of [adzan, pujian]) if (q.el && !q.jalan) { q.el.play().catch(() => {}); q.el.pause(); }
 }, true);
 ikuti((s) => { if (ctx) { utama.gain.value = s.volume; efek.gain.value = s.efek; suasana.gain.value = s.suasana; suaraDialog.g!.gain.value = s.dialog; } });
