@@ -228,6 +228,7 @@ Berjalan di gang: sekitar 13,5 ms sebelumnya, 8 ms sesudahnya. Pengukuran ulang 
 - Tokoh yang sangat jauh memakai model 3D yang lebih sederhana lagi.
 - Pohon jauh dan pohon di luar batas menjadi dua papan bersilang.
 - Bayangan memakai versi ringan.
+- Warga yang jauh atau tidak terlihat dihitung lebih jarang. Gerak dan jadwalnya tetap sama saat didekati.
 
 **Selesai kalau:** pergantian versi tidak terlihat saat berjalan biasa, dan segitiga per gambar turun paling sedikit sepertiga.
 
@@ -240,11 +241,14 @@ Berjalan di gang: sekitar 13,5 ms sebelumnya, 8 ms sesudahnya. Pengukuran ulang 
 **Selesai kalau:** target di tabel perangkat tercapai di alat ukur.
 
 ### 5. Tenaga sisa dipakai untuk yang terlihat
-Kamu bilang grafisnya belum begitu bagus. Sesudah tahap 1 sampai 3 ada tenaga sisa di PC. Usulan pemakaiannya, dinilai satu per satu:
-- Bayangan kecil di tempat benda menyentuh tanah, dipanggang.
-- Garis tepi tipis dan cahaya tepi pada tokoh, supaya bentuknya tegas seperti Valorant.
-- Tekstur tanah dan tembok yang lebih tajam di dekat kamera.
-- Isi dari [PLAN-GRAFIS.md](PLAN-GRAFIS.md) tahap 4 (permukaan) dan tahap 6 (kabut dan sinar).
+Kamu bilang grafisnya belum begitu bagus. Sesudah tahap 1 sampai 3 ada tenaga sisa di PC. Usulan pemakaiannya, dari yang paling terasa, dinilai satu per satu:
+
+| # | Usulan | Beban | Untuk tingkat |
+|---|---|---|---|
+| 1 | Bayangan halus di tempat benda menyentuh tanah (perabot, pot, tembok), dipanggang | Murah | Semua |
+| 2 | Cahaya tepi dan garis tepi tipis pada tokoh, supaya bentuknya tegas dan menonjol saat senja | Murah | Semua |
+| 3 | Kabut pagi dan berkas sinar matahari di sela pohon ([PLAN-GRAFIS.md](PLAN-GRAFIS.md) tahap 6) | Sedang | Sedang dan Tinggi |
+| 4 | Permukaan genteng, kayu, tembok, dan jalan yang beda bahannya saat kena cahaya, dan lebih tajam di dekat kamera (PLAN-GRAFIS tahap 4) | Sedang | Sedang dan Tinggi |
 
 Tahap ini menyambung ke [PLAN-GAYA-VISUAL.md](PLAN-GAYA-VISUAL.md).
 
@@ -259,7 +263,7 @@ Tahap ini menyambung ke [PLAN-GAYA-VISUAL.md](PLAN-GAYA-VISUAL.md).
 | 3 | 4, khusus HP | 3 |
 | 4 | 5, tenaga sisa | Sesudah semuanya |
 
-Saran: tahap 0 dan 1 sebelum rilis, karena murah dan langsung terasa. Tahap 2 juga kalau sempat. Tahap 3 sampai 5 sesudah rilis.
+Saran, 1 Januari 2027, sesudah PC terbukti 120 fps di Tinggi: uji HP dulu, lalu penghematan (tahap 3 dan 4), baru grafisnya dinaikkan (tahap 5). Tahap 2 bisa disisipkan kapan saja. Belum ada yang dimulai, menunggu aba-aba.
 
 ## Risiko
 
