@@ -16,10 +16,18 @@ ramp.needsUpdate = true;
 // Dua sentuhan untuk semua bahan, di semua tingkat grafis (docs/PLAN-GAYA-VISUAL.md). Dikerjakan saat menggambar, jadi tanpa efek layar tambahan.
 // 1. Warnanya diredam sedikit, supaya genteng, daun, dan cat terasa kena matahari bertahun-tahun.
 THREE.ShaderChunk.tonemapping_fragment = `gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722))), gl_FragColor.rgb, .89);\n${THREE.ShaderChunk.tonemapping_fragment}`;
-// 2. Tokoh diberi cahaya tipis di tepi badannya yang menghadap matahari, supaya jelas dari latar tanpa terlihat ditempel.
+// 2. Tokoh diberi cahaya tipis di tepi badannya, supaya jelas dari latar tanpa terlihat ditempel: dari matahari, dan dari langit yang menguat saat mataharinya redup.
+//    Di luarnya garis tepi gelap. Jarak ke tepi badan dihitung dalam piksel dari perubahan arah permukaannya, jadi tebalnya seragam dan tidak perlu menggambar tokohnya dua kali.
 THREE.ShaderChunk.lights_fragment_end += `
 #if defined( TEPI ) && NUM_DIR_LIGHTS > 0
-  reflectedLight.directDiffuse += directionalLights[ 0 ].color * diffuseColor.rgb * .13 * pow(1. - saturate(dot(geometryNormal, geometryViewDir)), 3.) * saturate(dot(geometryNormal, directionalLights[ 0 ].direction) + .25);
+  float hadap = saturate(dot(geometryNormal, geometryViewDir)), pinggir = pow(1. - hadap, 3.);
+  reflectedLight.directDiffuse += directionalLights[ 0 ].color * diffuseColor.rgb * .13 * pinggir * saturate(dot(geometryNormal, directionalLights[ 0 ].direction) + .25);
+  #if NUM_HEMI_LIGHTS > 0
+    float redup = 1. - smoothstep(.5, 2.2, max(directionalLights[ 0 ].color.r, directionalLights[ 0 ].color.b));
+    reflectedLight.indirectDiffuse += hemisphereLights[ 0 ].skyColor * mix(diffuseColor.rgb, vec3(.5), .38) * mix(.05, .24, redup) * pinggir * (1.2 - hadap) * (dot(geometryNormal, hemisphereLights[ 0 ].direction) * .4 + .6);
+  #endif
+  float kePinggir = hadap / (2. * fwidth(hadap) + 1e-4), garis = 1. - .6 * (1. - smoothstep(.7, 2., kePinggir)) * (1. - smoothstep(9., 22., vViewPosition.z));
+  reflectedLight.directDiffuse *= garis; reflectedLight.indirectDiffuse *= garis; totalEmissiveRadiance *= garis;
 #endif`;
 /** Tandai bahan tokoh supaya mendapat cahaya tepi. */
 export const tepi = <T extends THREE.Material>(m: T) => { (m.defines ??= {}).TEPI = ''; return m; };
