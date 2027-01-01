@@ -2,7 +2,7 @@
 
 Tujuan: begitu game dibuka, pemain langsung merasa sedang di kampung. Tombolnya rapi, menunggunya enak dilihat, dan kamu tahu berapa orang yang main.
 
-Status, 1 Januari 2027: **usulan, belum ada yang dikerjakan di game.** Yang sudah ada hanya tiga contoh jingle di `dist/contoh-jingle/`.
+Status, 1 Januari 2027: **menu utama (bagian C), layar memuat, dan jingle sudah ada di game.** Yang belum: penghitung pemain (bagian F).
 
 ## Kesimpulan
 

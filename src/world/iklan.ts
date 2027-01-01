@@ -82,7 +82,7 @@ let bahan: THREE.Material | null = null;
 function bahannya() {
   if (bahan) return bahan; const c = document.createElement('canvas'); c.width = LEBAR * SKALA; c.height = TINGGI * SKALA; const g = c.getContext('2d', KANVAS)!; g.scale(SKALA, SKALA); g.lineCap = 'round';
   for (const n of Object.keys(KOTAK) as Nama[]) { const [x, y, w, h] = KOTAK[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); LUKIS[n](g, w, h); if (KAIN.includes(n)) kusam(g, w, h); else if (n !== 'ronda') tua(g, w, h); g.restore(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (bahan = soft({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; /* padat, bukan tembus pandang: kalau tidak, garis lapangan dan dagangan di belakangnya ikut tergambar di atas kainnya */ return (bahan = soft({ map: t, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
 }
 /** Satu gambar datar: titik tengahnya di dunia, arah hadapnya, dan lebarnya dalam meter. Tingginya mengikuti gambarnya. */
 type Tempel = [nama: Nama, x: number, y: number, z: number, hadap: number, lebar: number];
@@ -132,10 +132,10 @@ export function posRonda(b: Builder) {
 }
 /** Dipanggil sesudah semua tiang listrik berdiri. */
 export function iklanKampung(scene: THREE.Scene, b: Builder) {
-  const pos = TEMPAT.pos, p = diTapak(pos, 0, PAPAN.z + 0.004), h = MELATI.lebar / 2, jamu = TEMBOK(7, HOUSES[7].w / 2 + CELAH, -2.4), lap = FIELD.z - FIELD.hd - 2.6;
+  const pos = TEMPAT.pos, p = diTapak(pos, 0, PAPAN.z + 0.004), h = MELATI.lebar / 2, jamu = TEMBOK(7, 3.45 + CELAH, -2.6) /* dinding rumah_a di Blender ada di 3,45 m, lebih sempit daripada tapaknya */, lap = FIELD.z - FIELD.hd - 2.6;
   const KERTAS: Nama[][] = [['sedot', 'sabunKecil'], ['servis'], ['jamuKecil', 'sedot'], ['sabunKecil'], ['servis', 'jamuKecil']];
   pasang(scene, [
-    datar(['ronda', p.x, PAPAN.y, p.z, pos.rot, PAPAN.w]), datar(['jamuKecil', jamu.x, 1.72, jamu.z, jamu.yaw, 1]), // Warga 7: rumah Bu Painem, penjual jamu gendong
+    datar(['ronda', p.x, PAPAN.y, p.z, pos.rot, PAPAN.w]), datar(['jamuKecil', jamu.x, 1.66, jamu.z, jamu.yaw, 0.72]), // Warga 7: rumah Bu Painem, penjual jamu gendong
     spanduk(b, 'sabun', padaJalan(MELATI, 24, -h - 0.55), padaJalan(MELATI, 24, h + 1.3), 3.15, 4.3), spanduk(b, 'kopiKain', { x: FIELD.x + 10, z: lap }, { x: FIELD.x + 5, z: lap }, 2.0, 4.2),
     // tidak semua tiang ditempeli, dan kertasnya menghadap orang yang lewat
     ...TIANG_LISTRIK.filter((_, i) => i % 3 !== 2).flatMap((t, i) => KERTAS[i % KERTAS.length].map((n, k) => diTiang(n, t, t.hadap + (k ? -1.25 : 0.55), 1.52 + ((i * 7) % 4) * 0.07 + k * 0.12))),

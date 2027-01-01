@@ -1,3 +1,4 @@
+import './menuAwal.css';
 import { perluDipasang } from './layarPenuh';
 import { KALENG, buka, hapus, terakhir, type Kaleng, type Simpanan } from '../core/simpan';
 import { BAWAAN, NAMA_AKSI, UKURAN_TEKS, bolehDipakai, pasangTombol, setelan, tulisanTombol, ubah, type Aksi, type Setelan } from '../core/setelan';
@@ -72,13 +73,17 @@ export class Menu {
   }
 
   utama() {
-    const t = terakhir(), ini = () => this.utama(), isi = el('div', 'judul');
-    const h = el('h1'); h.append('Sebelum', el('br'), 'Magrib'); isi.append(h, el('p', '', 'Liburan sekolah, awal 2000-an. Uang jajan pas-pasan, kampung luas, dan magrib harus sudah di rumah.'));
-    if (t) isi.append(tombol('Lanjutkan', () => this.g.mulai(t.k, t.data), 'pokok'), el('small', '', `Kaleng ${t.k} · Hari ${t.data.s.day} · ${ringkas(t.data.s).judul}`));
-    isi.append(tombol('Main Baru', () => this.kaleng('baru', ini), t ? '' : 'pokok'));
-    if (KALENG.some((k) => buka(k).jenis !== 'kosong')) isi.append(tombol('Pilih Kaleng', () => this.kaleng('muat', ini)));
-    isi.append(tombol('Setelan', () => this.setelan(ini)), tombol('Kredit', () => this.kredit(ini)));
-    if (perluDipasang()) isi.querySelector('p')!.replaceWith(el('p', 'pasang', 'Supaya layarnya penuh: ketuk Bagikan di Safari, pilih "Tambah ke Layar Utama", lalu buka game dari ikonnya.'));
+    const t = terakhir(), ini = () => this.utama(), isi = el('div', 'judul'), daftar = el('nav', 'pilihan');
+    const h = el('h1'); h.append('Sebelum', el('br'), 'Magrib'); isi.append(h); daftar.setAttribute('aria-label', 'Menu utama');
+    if (perluDipasang()) isi.append(el('p', 'pasang', 'Supaya layarnya penuh: ketuk Bagikan di Safari, pilih "Tambah ke Layar Utama", lalu buka game dari ikonnya.'));
+    if (t) { const b = tombol('Lanjutkan', () => this.g.mulai(t.k, t.data), 'pokok'); b.append(el('small', '', `Hari ${t.data.s.day}, ${ringkas(t.data.s).judul}`)); daftar.append(b); }
+    daftar.append(tombol('Main Baru', () => this.kaleng('baru', ini), t ? '' : 'pokok'));
+    if (KALENG.some((k) => buka(k).jenis !== 'kosong')) daftar.append(tombol('Muat Cerita', () => this.kaleng('muat', ini)));
+    daftar.append(tombol('Setelan', () => this.setelan(ini)));
+    const kunci = (k: string, teks: string) => { const q = el('span'); q.append(el('kbd', '', k), teks); return q; };
+    isi.append(daftar, tombol('Kredit', () => this.kredit(ini), 'kredit'), el('div', 'petunjuk', kunci('↑ ↓', 'pindah'), kunci('Enter', 'pilih')));
+    const sorot = (b: Element | null) => { for (const q of isi.querySelectorAll('button')) q.classList.toggle('dipilih', q === b); }; sorot(isi.querySelector('button')); isi.addEventListener('focusin', (e) => sorot(e.target as Element)); // tetap tersorot walau jendelanya belum diklik
+    for (const b of isi.querySelectorAll('button')) b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') b.focus({ preventScroll: true }); }); // hanya satu yang tersorot, entah dari mouse atau panah
     this.tampil(isi, null);
   }
   jeda() {
@@ -158,7 +163,7 @@ export class Menu {
       }
       rak.append(baris);
     }
-    this.tampil(this.halaman(mode === 'baru' ? 'Main Baru' : 'Pilih Kaleng', balik, el('p', '', mode === 'baru' ? 'Pilih kaleng biskuit untuk menyimpan ceritamu.' : 'Buka kaleng untuk melanjutkan ceritanya.'), rak), balik);
+    this.tampil(this.halaman(mode === 'baru' ? 'Main Baru' : 'Muat Cerita', balik, el('p', '', mode === 'baru' ? 'Pilih kaleng biskuit untuk menyimpan ceritamu.' : 'Buka kaleng untuk melanjutkan ceritanya.'), rak), balik);
   }
 
   /** `main` = dibuka dari tengah permainan. */

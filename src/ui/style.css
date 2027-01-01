@@ -45,7 +45,7 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #hud:has(:is(#dialog, #mini):not([hidden])) :is(#ajar, #honor) { visibility: hidden; }
 #hud:has(#gumam.on) #tersimpan { visibility: hidden; }
 [hidden] { display: none !important; }
-@media (max-width: 760px) { #map { width: 120px; height: 120px; } #menu h1 { -webkit-text-stroke-width: 9px; } #hud:not(.tanpa-peta) #tersimpan { left: 156px; } }
+@media (max-width: 760px) { #map { width: 120px; height: 120px; } #hud:not(.tanpa-peta) #tersimpan { left: 156px; } }
 
 #mini kbd { margin: 0 0 0 6px; }
 #dialog.narasi { font-style: italic; }
@@ -74,19 +74,14 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #hud.minimal :is(.baru, #clock.late, .tampak), #hud.minimal.tunjuk-tugas #quest { opacity: 1; } #hud.minimal.intip :is(#quest, #bag, #money, #clock) { opacity: 1; }
 
 #menu { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 20px; background: #1b1430a6; font-weight: 600; line-height: 1.3; font-size: calc(18px * var(--teks, 1)); }
-#menu:has(.judul) { align-items: flex-end; justify-content: flex-start; padding: 0 0 7vh 7vw; background: linear-gradient(75deg, #20304ecc, #20304e00 62%); }
+/* menu awal: judul di atas, pilihan berupa tulisan di bawah, dan kampungnya tetap terlihat. Gayanya di menuAwal.css */
 #menu button { font: inherit; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 6px 16px; cursor: pointer; }
 @media (hover: hover) { #menu button:hover:not(:disabled) { background: var(--sun); } }
 #menu button:disabled { opacity: .5; cursor: default; }
 #menu .pokok { background: var(--red); color: #fff; font-weight: 800; } @media (hover: hover) { #menu .pokok:hover:not(:disabled) { background: #ef4a3d; } }
 #menu .bahaya { color: #a3221a; } @media (hover: hover) { #menu .bahaya:hover:not(:disabled) { background: #ffd9d3; } }
 #menu :is(button, input):focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; }
-#menu .judul { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; color: #fff; max-height: 100%; }
-#menu .judul :is(button, input):focus-visible { outline-color: #fff; }
-#menu .judul button { min-width: 210px; text-align: left; } #menu .judul .pokok { font-size: calc(23px * var(--teks, 1)); }
-#menu .judul small { margin: -3px 0 5px; }
 #menu h1 { font-size: clamp(48px, min(10vw, 17vh), 128px); line-height: .82; margin: 0; font-weight: 800; color: var(--sun); -webkit-text-stroke: 14px var(--ink); paint-order: stroke fill; }
-#menu .judul p { font-size: calc(19px * var(--teks, 1)); margin: 12px 0 6px; max-width: 420px; }
 /* halaman buku tulis: garis biru dan garis tepi merah */
 #menu .buku { display: flex; flex-direction: column; width: min(640px, 100%); max-height: 100%; padding: 18px 24px 18px 56px; border: 3px solid var(--ink); border-radius: 6px 16px 16px 6px; box-shadow: 0 5px 0 var(--ink); background: linear-gradient(90deg, #0000 40px, #e58a84 40px 42px, #0000 42px), repeating-linear-gradient(var(--paper) 0 31px, #c9dbe6 31px 32px); }
 #menu .kecil { width: min(420px, 100%); }
@@ -227,9 +222,6 @@ body:has(#hud.tanpa-peta) #sentuh .peta-kecil { display: none; }
 .sentuh #menu .rak { overflow-y: auto; min-height: 60px; gap: 12px; } .sentuh #menu .baris { gap: 12px; } .sentuh #menu .kaleng > span { line-height: 1.2; }
 .sentuh #menu .buku:has(.gulung, .rak) { overflow: hidden; } .sentuh #menu .pilih { gap: 12px; } .sentuh #menu .atur { padding: 6px 0; } .sentuh #menu .geser input { height: var(--jempol); flex-basis: 240px; touch-action: none; }
 .sentuh #menu .gulung ul { margin: 0 0 14px; padding-left: 20px; }
-.sentuh #menu:has(.judul) { align-items: center; padding: 8px calc(var(--sr) + 24px) max(var(--sb), 8px) calc(var(--sl) + 28px); }
-.sentuh #menu .judul { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) 144px 144px; gap: 12px; align-items: center; } .sentuh #menu .judul > :is(h1, p) { grid-column: 1; } .sentuh #menu .judul h1 { grid-row: 1 / span 3; align-self: end; font-size: clamp(44px, 9vw, 84px); -webkit-text-stroke-width: 10px; } .sentuh #menu .judul p { grid-row: 4 / span 2; align-self: start; margin: 0; font-size: calc(16px * var(--teks, 1)); }
-.sentuh #menu .judul > :is(button, small) { grid-column: 2 / 4; min-width: 0; margin: 0; } .sentuh #menu .judul button:nth-last-child(2) { grid-column: 2; } .sentuh #menu .judul button:last-child { grid-column: 3; } .sentuh #menu .judul button { text-align: center; } .sentuh #menu .judul small { margin-top: -6px; }
 .sentuh #menu .peta { display: grid; grid-template-columns: minmax(0, 1fr) 176px; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px 12px; padding: 8px 12px; } .sentuh #menu .peta h2 { font-size: calc(20px * var(--teks, 1)); } .sentuh #menu .peta header { grid-column: 1; flex-wrap: nowrap; }
 .sentuh #menu .peta canvas { grid-column: 1; grid-row: 2; height: 100%; } .sentuh #menu .kunci-peta { grid-column: 1; grid-row: 3; font-size: calc(13px * var(--teks, 1)); line-height: 1.2; }
 .sentuh #menu .peta .kaki { grid-column: 2; grid-row: 1 / 4; display: grid; grid-template-columns: 1fr 1fr; align-content: end; gap: 12px; } .sentuh #menu .peta .kaki > * { grid-column: 1 / -1; } .sentuh #menu .peta .kaki > button:nth-of-type(1) { grid-column: 1; } .sentuh #menu .peta .kaki > button:nth-of-type(2) { grid-column: 2; }
@@ -237,7 +229,6 @@ body:has(#hud.tanpa-peta) #sentuh .peta-kecil { display: none; }
 .sentuh #menu .kaca { justify-self: center; height: 100%; width: min(100%, 300px); border-width: 10px; } .sentuh #menu .putar { justify-content: space-between; padding: 0 8px; bottom: 8px; }
 .sentuh #menu .cermin .buku { justify-self: stretch; width: 100%; height: 100%; padding: 8px 12px 8px 50px; } .sentuh #menu .cermin h2 { display: none; } .sentuh #menu .cermin .gulung { flex: 1; min-height: 0; } .sentuh #menu .cermin :is(.tab, .kaki) { flex-wrap: nowrap; margin: 6px 0 0; } .sentuh #menu .cermin .buku > .atur { padding: 0; min-height: 0; } .sentuh #menu .warna { width: var(--jempol); height: var(--jempol); }
 /* ajakan memasang ke layar utama, hanya di Safari iPhone */
-#menu .judul .pasang { font-size: calc(14px * var(--teks, 1)); line-height: 1.25; background: #1b143099; border-radius: 10px; padding: 6px 12px; }
 
 /* tas: deretan barang di bawah, badan Farel dan tasnya terlihat di atasnya */
 body:has(#tas) :is(#hud, #sentuh) { visibility: hidden; }
