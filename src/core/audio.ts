@@ -30,7 +30,7 @@ function nyalakan() {
   ctx = new AudioContext(); const buat = (ke: AudioNode, v: number) => { const g = ctx!.createGain(); g.gain.value = v; g.connect(ke); return g; };
   utama = buat(ctx.destination, setelan.volume); efek = buat(utama, setelan.efek); suasana = buat(utama, setelan.suasana);
   gerbang = { efek: buat(efek, dijeda ? 0 : 1), suasana: buat(suasana, dijeda ? 0 : 1) };
-  adzan.siapkan(); suaraDialog.siapkan(); void muatSuara();
+  adzan.siapkan(); pujian.siapkan(); suaraDialog.siapkan(); void muatSuara();
 }
 /** Safari memberi keadaan "interrupted" sesudah pindah aplikasi atau ditelepon, dan bisa menolak bangun sebelum layar diketuk lagi. */
 function bangun() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {}); }
@@ -39,11 +39,11 @@ addEventListener('pointerdown', nyalakan); addEventListener('keydown', nyalakan)
 let terbuka = false;
 addEventListener('touchend', () => {
   nyalakan(); if (terbuka) return; terbuka = true;
-  if (adzan.el && !adzan.jalan) { adzan.el.play().catch(() => {}); adzan.el.pause(); }
+  for (const q of [adzan, pujian]) if (q.el && !q.jalan) { q.el.play().catch(() => {}); q.el.pause(); }
 }, true);
 ikuti((s) => { if (ctx) { utama.gain.value = s.volume; efek.gain.value = s.efek; suasana.gain.value = s.suasana; suaraDialog.g!.gain.value = s.dialog; } });
 // loop gambar berhenti di tab tersembunyi, jadi suara dihentikan dari sini, bukan dari game.step
-addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) void ctx.suspend(); else bangun(); adzan.sesuaikan(); });
+addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) void ctx.suspend(); else bangun(); adzan.sesuaikan(); pujian.sesuaikan(); });
 
 /** Mencampur ujung rekaman ke awalnya supaya sambungannya tidak terdengar. Tepinya dibuang sedikit karena MP3 menambah hening di sana. */
 function sambung(b: AudioBuffer, detik: number) {
@@ -82,7 +82,7 @@ export function pendengar(q: Titik, yaw: number) {
   l.positionX.value = q.x; l.positionY.value = q.y + 1.1; l.positionZ.value = q.z; l.forwardX.value = -Math.sin(yaw); l.forwardY.value = 0; l.forwardZ.value = -Math.cos(yaw);
 }
 /** Bisukan suara dunia selama menu terbuka. */
-export function jedaDunia(ya: boolean) { dijeda = ya; if (ctx) for (const g of Object.values(gerbang)) halus(g.gain, ya ? 0 : 1, 0.05); adzan.sesuaikan(); suaraDialog.sesuaikan(); for (const q of SERUAN) q.sesuaikan(); }
+export function jedaDunia(ya: boolean) { dijeda = ya; if (ctx) for (const g of Object.values(gerbang)) halus(g.gain, ya ? 0 : 1, 0.05); adzan.sesuaikan(); pujian.sesuaikan(); suaraDialog.sesuaikan(); for (const q of SERUAN) q.sesuaikan(); }
 
 export interface Opsi { pos?: Titik; vol?: number; laju?: number; /** Jarak (m) saat volumenya penuh. */ ref?: number; bus?: Bus; /** Bunyi menu: tetap terdengar saat jeda. */ menu?: boolean; selesai?: () => void }
 /** Bunyikan suara pendek sekali, memilih variasi yang berbeda dari sebelumnya. Mengembalikan false kalau belum siap. */
@@ -127,16 +127,17 @@ export class Loop {
   }
 }
 
-/** Adzan dialirkan dari berkasnya, supaya rekaman beberapa menit tidak memenuhi memori. */
-export const adzan = {
+/** Adzan dan pujian dialirkan dari berkasnya, supaya rekaman beberapa menit tidak memenuhi memori. */
+const pemutar = (nama: string, keras: number) => ({
   el: null as HTMLAudioElement | null, jalan: false, g: null as GainNode | null, p: null as PannerNode | null, mati: 0,
   siapkan() {
-    const el = (this.el = new Audio(alamat('adzan'))); el.preload = 'auto'; el.onended = () => { this.jalan = false; };
+    const el = (this.el = new Audio(alamat(nama))); el.preload = keras < 1 ? 'metadata' : 'auto'; el.onended = () => { this.jalan = false; };
     this.g = ctx!.createGain(); this.p = pemosisi(30, 0.6); ctx!.createMediaElementSource(el).connect(this.g).connect(this.p).connect(gerbang.suasana);
   },
-  mulai(pos: Titik) {
-    if (!this.el || this.jalan) return; clearTimeout(this.mati);
-    letakkan(this.p!, pos); this.g!.gain.cancelScheduledValues(0); this.g!.gain.value = 1; this.el.currentTime = 0; this.jalan = true; this.sesuaikan();
+  /** `berkas` = rekaman lain dari yang terakhir diputar. */
+  mulai(pos: Titik, berkas = nama) {
+    if (!this.el || this.jalan) return; clearTimeout(this.mati); if (berkas !== nama) { nama = berkas; this.el.src = alamat(nama); }
+    letakkan(this.p!, pos); this.g!.gain.cancelScheduledValues(0); this.g!.gain.value = keras; this.el.currentTime = 0; this.jalan = true; this.sesuaikan();
   },
   /** Redupkan lalu berhenti. */
   henti(detik = 2) {
@@ -147,7 +148,10 @@ export const adzan = {
     if (!this.el || !this.jalan) return;
     if (dijeda || document.hidden) this.el.pause(); else this.el.play().catch(() => { this.jalan = false; });
   },
-};
+});
+export const adzan = pemutar('adzan', 1);
+/** Pujian dari toa musala menjelang magrib. */
+export const pujian = pemutar('pujian_1', 0.8);
 
 /**
  * Rekaman dialog, dicari menurut teksnya. Hanya satu yang berbunyi; kalimat tanpa rekaman cukup terbaca.
@@ -331,4 +335,4 @@ export const sfx = {
   },
 };
 /** Untuk alat uji: simpul keluaran dan jumlah sumber yang sedang berbunyi. */
-export const uji = () => ({ ctx, utama, isi: isi.size, aktif: aktif.size, adzan: adzan.jalan });
+export const uji = () => ({ ctx, utama, isi: isi.size, aktif: aktif.size, adzan: adzan.jalan, pujian: pujian.jalan });

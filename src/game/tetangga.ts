@@ -125,7 +125,7 @@ export class Tetangga {
 
   update(dt: number) {
     this.T += dt; if ((this.lampuT -= dt) <= 0) { this.lampuT = 0.5; this.aturLampu(); this.aturPerabot(); }
-    if ((this.jatahT -= dt) <= 0) { this.hitungJatah(); this.datangkan(); for (const w of this.w) if ((w.jaga || w.gilir) && w.tahap === 'rumah' && w.n.pergi && this.waktuRumah(w)) { this.lepas(w); break; } }
+    if ((this.jatahT -= dt) <= 0) { this.hitungJatah(); this.datangkan(); for (const w of this.w) if ((w.jaga || w.gilir) && w.tahap === 'rumah' && w.n.pergi && !w.n.luar && !w.n.bukaan && this.waktuRumah(w)) { this.lepas(w); break; } }
     let rute = true; this.mulai = (this.mulai + 1) % this.w.length; // giliran mencari rute bergantian, paling banyak satu tiap frame
     for (let a = 0; a < this.w.length; a++) if (this.langkah(this.w[(this.mulai + a) % this.w.length], dt, rute)) rute = false;
     this.bertemu();

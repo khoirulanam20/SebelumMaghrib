@@ -122,6 +122,8 @@ export class RumahHidup {
 
   /** Pintu rumah ke-`i` di HOUSES terbuka sebentar, lalu menutup sendiri. */
   buka(i: number) { const p = this.pintu[i]; if (!p?.daun.length) return; p.tahan = PINTU.tahan; if (!this.gerak.includes(i)) this.gerak.push(i); }
+  /** Pintunya sedang terbuka cukup lebar. */
+  terbuka(i: number) { return (this.pintu[i]?.k ?? 0) > 0.5; }
   /** Lampu rumah ke-`i` di HOUSES. Tanpa pernah dipanggil, lampunya menyala. */
   lampu(i: number, nyala: boolean) { const l = this.lampuRumah[i]; if (l) l.tuju = +nyala; }
   /** Warung Mbah tertutup papan. `langsung` = tanpa gerakan. */

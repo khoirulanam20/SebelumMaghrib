@@ -7,8 +7,10 @@ import type { Tempat, Tokoh } from './tokoh';
 export interface Perjalanan { rute: P2[]; s: number; /** null = pulang, lalu masuk rumah. */ ke: Tempat | null; /** Lama menunggu di tepi jalan raya (detik). */ tunggu: number; laju: number; /** Baru pamit dari dalam rumah: tetap berjalan walau Farel belum keluar. */ pamit?: boolean }
 
 const pintu = (nama: number): P2 => { const h = HOUSES[nama]; return diTapak(h, 0, h.d / 2 + 0.9); };
+/** Nomor rumahnya di HOUSES. */
+export const NOMOR: Partial<Record<Tokoh, number>> = { Rangga: 15, Dafa: 29, Rizky: 30, Nabila: 13, 'Pak RT': 12 };
 /** Depan pintu rumah masing-masing. Yang tidak ada di sini tidak berjalan pulang: Mbah tinggal bersama Farel, dan Mas Yanto naik motornya. */
-export const RUMAH: Partial<Record<Tokoh, P2>> = { Rangga: pintu(15), Dafa: pintu(29), Rizky: pintu(30), Nabila: pintu(13), 'Pak RT': pintu(12) };
+export const RUMAH: Partial<Record<Tokoh, P2>> = Object.fromEntries(Object.entries(NOMOR).map(([t, no]) => [t, pintu(no)]));
 export const LAJU: Partial<Record<Tokoh, number>> = { Mbah: 1.3, 'Pak RT': 1.45 };
 
 const jarak = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z), W = TEMPAT.warung;

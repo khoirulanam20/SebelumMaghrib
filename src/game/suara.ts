@@ -1,10 +1,13 @@
-import { Loop, adzan, pendengar } from '../core/audio';
+import { Loop, adzan, pendengar, pujian } from '../core/audio';
 import type { Player } from '../actors/player';
 import { FIELD, PINTU_AIR, RIVER_WATER, SALURAN, SALURAN_AIR, TEMPAT, diTapak, paddyCell, riverX } from '../world/layout';
 import { dekatDi, titikPada } from '../world/jalur.ts';
 
 /** Jam adzan. Hari bermain dari 06.30 sampai 23.00 (hari.ts), jadi Subuh tidak terdengar. */
 export const JADWAL = { Subuh: 4.5, Dzuhur: 11.9, Ashar: 15.2, Magrib: 17.75, Isya: 19.05 };
+/** Pujian menjelang magrib: mulainya, dan banyaknya rekaman. Tiap hari berganti (docs/PUJIAN.md). */
+export const PUJIAN = { mulai: 17.02, jumlah: 7 };
+export const pujianHari = (hari: number) => `pujian_${((((hari - 1) % PUJIAN.jumlah) + PUJIAN.jumlah) % PUJIAN.jumlah) + 1}`;
 /** Lompatan jam yang masih memicu adzan: main PS (0,5) dan naik angkot (0,25). */
 const LOMPATAN = 0.6;
 export const TOA = { ...diTapak(TEMPAT.musala, 5.35, -3.3), y: 6.55 };
@@ -24,11 +27,12 @@ export class Suara {
   private di = { terbuka: 0, basah: 0, saluran: { x: 0, y: SALURAN_AIR, z: 0 }, jarak: 99 };
 
   /** Dipanggil saat jam diloncatkan (memuat simpanan, tidur), supaya adzan yang terlewat tidak berbunyi. */
-  lupakanJam() { this.jam = null; adzan.henti(2); }
+  lupakanJam() { this.jam = null; adzan.henti(2); pujian.henti(2); }
   /** `dalam` = pemain di dalam ruangan: suara luar jadi pelan dan teredam dinding. */
-  update(dt: number, jam: number, p: Player, yaw: number, dalam = false) {
+  update(dt: number, jam: number, p: Player, yaw: number, dalam = false, hari = 1) {
     const { x, z } = p.pos; this.t += dt; pendengar(p.pos, yaw);
-    if (this.jam !== null && jam > this.jam && jam - this.jam < LOMPATAN) for (const w of Object.values(JADWAL)) if (this.jam < w && jam >= w) adzan.mulai(TOA);
+    if (this.jam !== null && jam > this.jam && jam - this.jam < LOMPATAN) for (const w of Object.values(JADWAL)) if (this.jam < w && jam >= w) { pujian.henti(1.5); adzan.mulai(TOA); }
+    if (this.jam !== null && this.jam < PUJIAN.mulai && jam >= PUJIAN.mulai && jam - this.jam < 0.3) pujian.mulai(TOA, pujianHari(hari));
     this.jam = jam;
     // letak pemain terhadap sawah dan air cukup diperiksa empat kali per detik
     if ((this.cek -= dt) <= 0) {
@@ -36,7 +40,7 @@ export class Suara {
       this.di.terbuka = sawah || (Math.abs(x - FIELD.x) < FIELD.hw && Math.abs(z - FIELD.z) < FIELD.hd) || kali < 9 ? 1 : 0;
       this.di.basah = sawah ? 1 : Math.max(1 - naik(4, 25, s.jarak), 1 - naik(9, 30, kali)); this.di.saluran.x = s.x; this.di.saluran.z = s.z; this.di.jarak = s.jarak;
     }
-    const k = Math.min(1, dt * 0.8), { t } = this; this.terbuka += (this.di.terbuka - this.terbuka) * k; this.basah += (this.di.basah - this.basah) * k; this.redup += ((adzan.jalan ? 0.63 : 1) * (dalam ? 0.4 : 1) - this.redup) * k;
+    const k = Math.min(1, dt * 0.8), { t } = this; this.terbuka += (this.di.terbuka - this.terbuka) * k; this.basah += (this.di.basah - this.basah) * k; this.redup += ((adzan.jalan || pujian.jalan ? 0.63 : 1) * (dalam ? 0.4 : 1) - this.redup) * k;
     const embusan = 0.5 + 0.3 * Math.sin(t * 0.23) + 0.2 * Math.sin(t * 0.61 + 1.7), ngebut = p.riding ? Math.min(1, p.speed / 12) ** 2 : 0, malam = Math.max(naik(17.5, 18.5, jam), 1 - naik(5, 6, jam)), r = this.redup, dinding = dalam ? 1400 : 20000;
     this.angin.atur(((0.05 + 0.08 * this.terbuka) * (0.5 + embusan) + 0.2 * ngebut) * r * ANGIN, 0.92 + embusan * 0.12 + ngebut * 0.15, undefined, dinding);
     this.burung.atur(0.4 * (1 - malam) * r, 1, undefined, dinding); this.jangkrik.atur(0.4 * malam * r, 1, undefined, dinding); this.kodok.atur(0.45 * malam * this.basah * r, 1, undefined, dinding);

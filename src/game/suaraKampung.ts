@@ -1,4 +1,4 @@
-import { adzan, suaraDialog } from '../core/audio';
+import { adzan, pujian, suaraDialog } from '../core/audio';
 import { RadioWarung, diamkan, ketukBakso, ketukMik, kentonganJauh, lonceng, sayur, toa } from '../core/bunyiKampung';
 import type { Hud } from '../ui/hud';
 import type { NamaJajan } from '../world/gerobak';
@@ -23,8 +23,8 @@ export class SuaraKampung {
   constructor(private d: DuniaSuara) {}
   /** `bebas` = tidak ada adegan, kotak dialog, obrolan, atau layar gelap. `dalam` = Farel di dalam ruangan. */
   update(dt: number, bebas: boolean, adegan: boolean, dalam: boolean) {
-    const { d } = this, { s, farel: f } = d, bicara = suaraDialog.jalan, sepi = bebas && !bicara && !adzan.jalan, redam = dalam ? 0.4 : 1, r = jarak(RADIO, f); this.sela -= dt; this.tenang = sepi ? this.tenang + dt : 0;
-    this.radio.atur(d.warungBuka() && r < JAUH_RADIO ? 0.42 * Math.min(1, (JAUH_RADIO - r) / 14) * redam * (adzan.jalan ? 0.08 : adegan ? 0.25 : bicara || toa.jalan ? 0.4 : 1) : 0, dalam ? 700 : 2400);
+    const { d } = this, { s, farel: f } = d, bicara = suaraDialog.jalan, sepi = bebas && !bicara && !adzan.jalan && !pujian.jalan, redam = dalam ? 0.4 : 1, r = jarak(RADIO, f); this.sela -= dt; this.tenang = sepi ? this.tenang + dt : 0;
+    this.radio.atur(d.warungBuka() && r < JAUH_RADIO ? 0.42 * Math.min(1, (JAUH_RADIO - r) / 14) * redam * (adzan.jalan || pujian.jalan ? 0.08 : adegan ? 0.25 : bicara || toa.jalan ? 0.4 : 1) : 0, dalam ? 700 : 2400);
     if (adegan) { diamkan(); sayur.henti(); toa.henti(); }
     this.penjual(dt, sepi && !dalam && s.hour >= 6 && s.hour < 17.2 && !toa.jalan); const q = sayur.jalan && d.tukangSayur(); if (sayur.jalan && !q) sayur.henti(); else if (q) sayur.atur(bicara ? 0.35 : 1, { ...q, x: q.x, z: q.z, y: 1.3 });
     toa.atur(redam * (bicara ? 0.3 : 0.9)); this.umumkan(dalam); this.kentongan(sepi, dalam);
