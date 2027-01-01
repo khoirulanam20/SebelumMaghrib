@@ -2,7 +2,7 @@
 
 Tujuan: game bisa dimainkan lancar di banyak perangkat, dan tenaga yang dipakai benar-benar terlihat di layar.
 
-Status, 1 Januari 2027: **tahap 0 dan 1 selesai dan sudah digabung, belum di-push dan belum dicoba di HP.** Tahap 2 sampai 5 masih usulan. Melanjutkan [PLAN-GRAFIS.md](PLAN-GRAFIS.md) dan [PLAN-OCCLUSION.md](PLAN-OCCLUSION.md).
+Status, 1 Januari 2027: **tahap 0, 1, dan 2 selesai, belum di-push dan belum dicoba di HP.** Tahap 3 sampai 5 masih usulan. Melanjutkan [PLAN-GRAFIS.md](PLAN-GRAFIS.md) dan [PLAN-OCCLUSION.md](PLAN-OCCLUSION.md).
 
 ## Kesimpulan
 
@@ -223,6 +223,26 @@ Berjalan di gang: sekitar 13,5 ms sebelumnya, 8 ms sesudahnya. Pengukuran ulang 
 
 **Selesai kalau:** tiap tombol mengubah gambar atau fps secara terukur. Tombol yang tidak terasa dibuang.
 
+**Hasil, 1 Januari 2027:** selesai di PC. Ada di Setelan, Tampilan, Grafis lanjutan. Gambar keempat tingkat bawaan dibandingkan dengan versi sebelumnya di enam tempat, dan tidak berubah.
+
+| Baris | Pilihan |
+|---|---|
+| Jarak pandang | Dekat, Sedang, Penuh |
+| Luar kampung | Gunung saja, Sebagian, Penuh |
+| Detail benda, Detail tokoh | Irit, Rendah, Sedang, Tinggi |
+| Rumput (padi tidak ikut) | Sedikit, Sedang, Penuh |
+| Bayangan | Bulatan, Rendah, Sedang, Tinggi |
+| Cahaya lampu malam | Mati, Nyala, Dengan bayangan |
+| Pantulan air | Langit saja, Rendah, Tinggi |
+| Pendar cahaya | Mati, Rendah, Tinggi |
+| Olah warna, Tepi gelap layar | Mati, Nyala |
+| Penghalus tepi | Mati, 2 kali, 4 kali |
+
+- Ketajaman mendapat pilihan 50%, dan target FPS mendapat pilihan 30. Keduanya tetap di luar paket, jadi tidak membuatnya "Khusus".
+- Penghalus tepi langsung berganti selama ada efek layar. Di Irit dan Rendah baru berganti sesudah game dibuka lagi, dan itu tertulis di layarnya.
+- Belum dibuat karena sistemnya belum ada: penajaman gambar, hemat baterai, penghalus tepi ringan, dan target "Mengikuti layar".
+- Jumlah garis hujan dan batas ketajaman layar tetap mengikuti tingkat asalnya.
+
 ### 3. Tokoh dan pohon yang jauh
 - Periksa dulu Farel dan teman-temannya: kalau belum punya versi ringan seperti warga, dibuatkan di Blender.
 - Tokoh yang sangat jauh memakai model 3D yang lebih sederhana lagi.
@@ -263,7 +283,7 @@ Tahap ini menyambung ke [PLAN-GAYA-VISUAL.md](PLAN-GAYA-VISUAL.md).
 | 3 | 4, khusus HP | 3 |
 | 4 | 5, tenaga sisa | Sesudah semuanya |
 
-Saran, 1 Januari 2027, sesudah PC terbukti 120 fps di Tinggi: uji HP dulu, lalu penghematan (tahap 3 dan 4), baru grafisnya dinaikkan (tahap 5). Tahap 2 bisa disisipkan kapan saja. Belum ada yang dimulai, menunggu aba-aba.
+Saran, 1 Januari 2027, sesudah PC terbukti 120 fps di Tinggi: uji HP dulu, lalu penghematan (tahap 3 dan 4), baru grafisnya dinaikkan (tahap 5). Tahap 2 sudah selesai. Sisanya menunggu aba-aba.
 
 ## Risiko
 
@@ -283,4 +303,4 @@ Sudah diputuskan:
 - Tokoh jauh tetap 3D yang disederhanakan. Pohon jauh boleh 2D.
 - Tahap 0 dan 1 dikerjakan sekarang.
 
-Belum diputuskan: kapan tahap 2 sampai 5 dimulai.
+Belum diputuskan: kapan tahap 3 sampai 5 dimulai.

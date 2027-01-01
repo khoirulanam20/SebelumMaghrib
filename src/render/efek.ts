@@ -48,6 +48,7 @@ class Pendar {
 
 /** Mengolah warna layar: rona bagian gelap dan terang, kontras, saturasi, dan tepi yang sedikit redup. */
 class WarnaPass extends Pass {
+  /** Contoh per piksel saat dunianya digambar. */ halus = 4;
   private pendar = new Pendar(); private maks = 0; private lebar = 1; private tinggi = 1;
   readonly u = {
     tDiffuse: { value: null as THREE.Texture | null }, gelap: { value: new THREE.Vector3(1, 1, 1) }, terang: { value: new THREE.Vector3(1, 1, 1) },
@@ -73,19 +74,20 @@ class WarnaPass extends Pass {
   render(renderer: THREE.WebGLRenderer, tulis: THREE.WebGLRenderTarget, baca: THREE.WebGLRenderTarget) {
     if (this.maks) this.pendar.render(renderer, baca.texture);
     this.u.tDiffuse.value = baca.texture; renderer.setRenderTarget(tulis); this.quad.render(renderer);
+    if (baca.samples !== this.halus) { baca.samples = this.halus; baca.dispose(); } // gambarnya dibuat ulang di frame berikutnya
   }
 }
 
 /** Semua efek layar beserta urutannya. Tanpa efek, Three.js menggambar langsung ke layar. */
 export class Efek {
-  private warna = new WarnaPass();
+  private warna = new WarnaPass(); private olah = true; private tepi = true;
   /** Untuk membandingkan: efek tetap jalan, tetapi warnanya tidak diubah. */
   netral = false;
   constructor(private renderer: THREE.WebGLRenderer) {}
-  /** `pendar` = tinggi gambar pendar dalam piksel, 0 berarti mati. */
-  pasang(aktif: boolean, pendar = 0) { this.warna.aturPendar(aktif ? pendar : 0); this.warna.u.kuatPendar.value = pendar ? KUAT : 0; this.renderer.setEffects(aktif ? [this.warna] : null); }
+  /** `pendar` = tinggi gambar pendar dalam piksel, 0 berarti mati. `halus` = contoh per piksel. Semuanya berbagi satu gambar layar penuh, yang dilewati kalau tidak ada yang menyala. */
+  pasang(olah: boolean, tepi: boolean, pendar: number, halus: number) { this.olah = olah; this.tepi = tepi; this.warna.halus = halus; this.warna.aturPendar(pendar); this.warna.u.kuatPendar.value = pendar ? KUAT : 0; this.renderer.setEffects(olah || tepi || pendar ? [this.warna] : null); }
   update(jam: number) {
-    const w = this.netral ? warnaNetral() : warnaJam(jam), u = this.warna.u;
-    u.gelap.value.fromArray(w.gelap); u.terang.value.fromArray(w.terang); u.kontras.value = w.kontras; u.saturasi.value = w.saturasi; u.vignet.value = w.vignet; u.film.value = w.film;
+    const j = warnaJam(jam), w = this.netral || !this.olah ? warnaNetral() : j, u = this.warna.u;
+    u.gelap.value.fromArray(w.gelap); u.terang.value.fromArray(w.terang); u.kontras.value = w.kontras; u.saturasi.value = w.saturasi; u.vignet.value = this.netral || !this.tepi ? 0 : j.vignet; u.film.value = w.film;
   }
 }

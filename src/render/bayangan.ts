@@ -74,5 +74,5 @@ export function bayanganRingan(m: THREE.Mesh, galat: number, galatHemat = 0) {
   const idx = g.attributes.position.count > 65535 ? new Uint32Array(n) : new Uint16Array(n);
   idx.set(asli.array); idx.set(low, asli.count); idx.set(sedang, asli.count + low.length); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, asli.count);
   m.onBeforeShadow = () => g.setDrawRange(asli.count, low.length); m.onAfterShadow = () => g.setDrawRange(0, asli.count);
-  if (galatHemat) m.onBeforeRender = () => (hemat.aktif ? g.setDrawRange(asli.count + low.length, sedang.length) : g.setDrawRange(0, asli.count));
+  if (galatHemat) m.onBeforeRender = () => (hemat.dekat < 1 ? g.setDrawRange(asli.count + low.length, sedang.length) : g.setDrawRange(0, asli.count));
 }

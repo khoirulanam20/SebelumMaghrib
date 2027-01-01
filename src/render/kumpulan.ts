@@ -46,7 +46,7 @@ export function pilihVersi(p: THREE.Vector3) {
   for (const b of benda) {
     if (b.batas === Infinity && b.hilang === Infinity && !hemat.aktif && b.tampil === 'dekat') continue;
     const d = Math.hypot(p.x - b.x, p.z - b.z), hilang = Math.min(b.hilang, hemat.pandang + b.bola.radius) - (b.tampil === 'tidak' ? SELA : 0); // yang lewat jarak pandang sudah tertutup kabut
-    const t = d < hilang && d < b.batas * hemat.dekat - (b.tampil === 'dekat' ? 0 : SELA) ? 'dekat' : b.jauh.length && d < hilang ? 'jauh' : 'tidak';
+    const t = d < hilang && d < b.batas * hemat.benda - (b.tampil === 'dekat' ? 0 : SELA) ? 'dekat' : b.jauh.length && d < hilang ? 'jauh' : 'tidak';
     if (t !== b.tampil) { b.tampil = t; terapkan(b); }
   }
 }

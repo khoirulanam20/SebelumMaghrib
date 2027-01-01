@@ -7,7 +7,7 @@ import { pakaiRak } from '../core/simpan';
 import type { Game } from '../game/game';
 import { MISI } from '../game/misi';
 import { newState } from '../game/state';
-import { NAMA_TINGKAT, bacaTingkat, hemat, type Tingkat } from '../render/kualitas';
+import { NAMA_TINGKAT, adaKhusus, bacaTingkat, hemat, sebutGrafis, type Tingkat } from '../render/kualitas';
 import { buatJalur, dekatDi, titikPada, type Jalur } from '../world/jalur.ts';
 import { DESA, MELATI, PLACES, padaJalan, walkHeight } from '../world/layout';
 import { el, tombol } from './elemen';
@@ -61,7 +61,7 @@ async function salin(teks: string, di: HTMLElement) {
 /** Dipanggil main.ts di halaman ?uji=performa, sesudah dunianya jadi. */
 export function ujiPerforma(game: Game, renderer: THREE.WebGLRenderer) {
   pakaiRak('bocil.uji'); // lapis kedua: kaleng pemain tidak pernah menjadi tujuan simpanan
-  const akar = el('div'), gl = renderer.getContext(), semua = rute(), tingkat = hemat.tingkat; akar.id = 'uji'; document.body.append(akar);
+  const akar = el('div'), gl = renderer.getContext(), semua = rute(), tingkat = hemat.tingkat, khusus = setelan.grafis === tingkat ? setelan.khusus : {}; akar.id = 'uji'; document.body.append(akar);
   // kontrol sentuh menahan geseran dan menu salin di seluruh halaman; di panel ini keduanya dibutuhkan
   for (const n of ['touchmove', 'contextmenu', 'dblclick']) akar.addEventListener(n, (e) => e.stopPropagation());
   let tahap: 'siap' | 'jalan' | 'selesai' = 'siap', ke = 0, kini = 0, lalu = 0, masuk = 0, ukur = 0, lancar = 0, tulis = '', sebab = '', fokus = true, ukuran = '', tampak = '';
@@ -69,7 +69,7 @@ export function ujiPerforma(game: Game, renderer: THREE.WebGLRenderer) {
 
   const panel = (judul: string, ...isi: (Node | string)[]) => { const h = el('section', 'panel', el('h2', '', judul), ...isi); h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', judul); akar.className = 'terbuka'; akar.replaceChildren(h); h.querySelector<HTMLElement>('.pokok')?.focus(); };
   const kaki = (...b: HTMLElement[]) => el('div', 'kaki', ...b);
-  panel('Uji performa', el('p', '', `Kamera berkeliling kampung selama satu menit dengan grafis ${NAMA_TINGKAT[tingkat][0]}. Jangan pindah ke aplikasi lain sampai selesai.`), el('p', '', 'Progres ceritamu tidak berubah.'), kaki(tombol('Batal', tutupUji), tombol('Mulai', mulai, 'pokok')));
+  panel('Uji performa', el('p', '', `Kamera berkeliling kampung selama satu menit dengan grafis ${adaKhusus(khusus) ? `Khusus dari ${NAMA_TINGKAT[tingkat][0]}` : NAMA_TINGKAT[tingkat][0]}. Jangan pindah ke aplikasi lain sampai selesai.`), el('p', '', 'Progres ceritamu tidak berubah.'), kaki(tombol('Batal', tutupUji), tombol('Mulai', mulai, 'pokok')));
 
   function mulai() {
     const s = newState(); Object.assign(s, { day: 8, hour: JAM, senter: true, tamat: Object.fromEntries(Object.entries(MISI).map(([id, m]) => [id, m.hari ?? 7])) }); // ceritanya sudah tamat: tidak ada adegan yang menyela
@@ -118,7 +118,7 @@ export function ujiPerforma(game: Game, renderer: THREE.WebGLRenderer) {
   function hasil() {
     const baris = [...semua.map((r, i) => hitung(r.nama, ms[i])), hitung('Total', ms.flat())], total = baris[semua.length]; total.sentakan = baris.slice(0, -1).reduce((n, b) => n + b.sentakan, 0);
     const info = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || 'tidak diketahui'), desimal = (v: number) => (v ? v.toFixed(1).replace('.', ',') : '-');
-    const rincian: [string, string][] = [['Grafis', NAMA_TINGKAT[tingkat][0] + (setelan.grafis === 'otomatis' ? ' (dari Otomatis)' : '')], ['Layar', tampak || layarKini()], ['Ukuran gambar', ukuran || ukuranKini()], ['Kartu grafis', gpu]];
+    const rincian: [string, string][] = [['Grafis', sebutGrafis(tingkat, khusus) + (setelan.grafis === 'otomatis' ? ' (dari Otomatis)' : '')], ['Layar', tampak || layarKini()], ['Ukuran gambar', ukuran || ukuranKini()], ['Kartu grafis', gpu]];
     const peringatan = [...(sebab ? [`Hasil tidak sah: ${sebab}. Ulangi tesnya.`] : []), ...[...catatan].map((c) => `Catatan: ${c}.`)];
     const teks = ['Uji performa Sebelum Magrib', new Date().toLocaleString('id'), ...peringatan, ...rincian.map(([a, b]) => `${a}: ${b}`), '', ...baris.map((b) => `${b.nama}: rata-rata ${desimal(b.fps)} fps, 1% terburuk ${desimal(b.buruk)} fps, ${b.sentakan} sentakan (${b.frame} frame)`), '', `Browser: ${navigator.userAgent}`].join('\n');
     const tabel = el('table', '', el('thead', '', el('tr', '', ...['Tempat', 'Rata-rata fps', 'Fps 1% terburuk', 'Sentakan'].map((t) => el('th', '', t)))), el('tbody', '', ...baris.map((b) => el('tr', '', el('th', '', b.nama), ...[desimal(b.fps), desimal(b.buruk), b.frame ? String(b.sentakan) : '-'].map((t) => el('td', '', t))))));
