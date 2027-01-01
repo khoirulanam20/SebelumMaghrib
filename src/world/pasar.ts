@@ -7,6 +7,7 @@ import type { GAYA } from '../actors/sepeda';
 import { barang } from './barang';
 import { Builder, rng, toon } from './builder';
 import * as L from './layout';
+import { teduhTeras } from './gang';
 import { Gedung, batang } from './pusat';
 import { catRumah } from './ragam';
 import { banana, bush, palm, tree } from './tumbuhan';
@@ -246,7 +247,7 @@ function dingdong(b: Builder, x: number, z: number) {
 function rumahWarga(b: Builder) {
   L.RUMAH_PASAR.forEach((h, i) => {
     b.prop(h.kind, h.x, 0, h.z, h.rot, 1, catRumah(i * 4 + 2)); const c = h.kind === 'rumah_c';
-    b.at(h.x, 0, h.z, h.rot, () => { b.collide(c ? 6.3 : 6.9, 4.25, 0, -0.93, c ? 5.6 : 3.6); b.occlude(c ? 6 : 6.7, 4.05, 0, -0.93, c ? 5 : 3.1); for (const s of [-1, 1]) b.collide(0.3, 0.3, s * 3.3, 2.98, 2.6); b.collide(c ? 7 : 8, 2.5, 0, 2.4, c ? 5.2 : 3.4, 2.5); if (c) b.collide(0.95, 4.6, 3.66, 0.2, 2.7); else b.collide(1.35, 0.5, -1.85, 1.62, 0.85); });
+    b.at(h.x, 0, h.z, h.rot, () => { teduhTeras(b, c); b.collide(c ? 6.3 : 6.9, 4.25, 0, -0.93, c ? 5.6 : 3.6); b.occlude(c ? 6 : 6.7, 4.05, 0, -0.93, c ? 5 : 3.1); for (const s of [-1, 1]) b.collide(0.3, 0.3, s * 3.3, 2.98, 2.6); b.collide(c ? 7 : 8, 2.5, 0, 2.4, c ? 5.2 : 3.4, 2.5); if (c) b.collide(0.95, 4.6, 3.66, 0.2, 2.7); else b.collide(1.35, 0.5, -1.85, 1.62, 0.85); });
     for (const [u, v, fn] of [[-2.6, -6.6, banana], [2.6, -7.4, i % 2 ? palm : banana], [5.6, -3, tree], [-4.6, 3, bush], [4.7, 2.8, bush]] as const) { const q = L.diTapak(h, u, v); if (Math.abs(q.z) > 5 && !L.RUMAH_PASAR.some((o) => o !== h && Math.hypot(o.x - q.x, o.z - q.z) < 6)) fn(b, q.x, q.z, i * 5 + Math.round(u + 9)); }
   });
 }

@@ -31,11 +31,13 @@ function liar(b: Builder, x0: number, z0: number, x1: number, z1: number, tebal:
 }
 const BAMBU = ['pagar', 'pagar2'];
 
+/** Gelap lembut di kaki tembok depan dan di bawah bangku teras. Keduanya menyatu dengan model rumahnya. */
+export function teduhTeras(b: Builder, c: boolean) { b.teduh(c ? 5.9 : 6.3, 3.8, 0, -0.705, 0.3, 3); if (!c) b.teduh(1.3, 0.42, -1.85, 1.62, 0.3, 0.5); }
 function house(b: Builder, h: HouseDef, i: number) {
   b.prop(h.kind, h.x, 0, h.z, h.rot, 1, catRumah(i));
   b.at(h.x, 0, h.z, h.rot, () => {
     const c = h.kind === 'rumah_c', B = h.kind.startsWith('rumah_b');
-    b.collide(c ? 6.3 : 6.9, 4.25, 0, -0.93, c ? 5.6 : 3.6);
+    b.collide(c ? 6.3 : 6.9, 4.25, 0, -0.93, c ? 5.6 : 3.6); teduhTeras(b, c);
     b.occlude(c ? 6 : 6.7, 4.05, 0, -0.93, c ? 5 : 3.1); b.occlude(c ? 6 : 6.7, 1.7, 0, -0.87, c ? 5.8 : 4, c ? 4.9 : 3); // badan, lalu isi atap
     for (const s of [-1, 1]) b.collide(0.3, 0.3, s * 3.3, 2.98, 2.6);
     b.collide(c ? 7 : 8, c ? 2.2 : 2.7, 0, 2.4, c ? 5.2 : 3.4, 2.5); // atap teras atau balkon: hanya menghalangi kamera
