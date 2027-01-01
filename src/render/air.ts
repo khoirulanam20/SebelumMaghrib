@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { INDUK, RIVER_WATER, PADDY_WATER, keInduk, keSaluran, paddyCell, riverX } from '../world/layout';
+import { hemat } from './kualitas';
 import type { Culling } from './culling';
 import { TERTUTUP } from './occlusion';
 
@@ -114,7 +115,7 @@ export class Pantulan {
     q.set((Math.sign(c.x) + pe[8]) / pe[0], (Math.sign(c.y) + pe[9]) / pe[5], -1, (1 + pe[10]) / pe[14]); c.multiplyScalar(2 / c.dot(q)); pe[2] = c.x; pe[6] = c.y; pe[10] = c.z + 1 - 0.003; pe[14] = c.w; k.projectionMatrixInverse.copy(k.projectionMatrix).invert();
     const lihat = tanpaPantul.map((o) => o.visible), bayang = r.shadowMap.autoUpdate; for (const o of tanpaPantul) o.visible = false;
     const kuat = P.kPantul.value; P.tPantul.value = null; P.kPantul.value = 0; // air lain yang ikut tergambar tidak boleh membaca gambar yang sedang ditulis
-    r.shadowMap.autoUpdate = false; r.setRenderTarget(this.sasaran); r.clear(); r.render(this.scene, k); r.setRenderTarget(null); r.shadowMap.autoUpdate = bayang; P.tPantul.value = this.sasaran.texture; P.kPantul.value = kuat;
+    r.shadowMap.autoUpdate = false; r.setRenderTarget(this.sasaran); r.clear(); hemat.cermin = this.skala; r.render(this.scene, k); hemat.cermin = 0; r.setRenderTarget(null); r.shadowMap.autoUpdate = bayang; P.tPantul.value = this.sasaran.texture; P.kPantul.value = kuat;
     tanpaPantul.forEach((o, i) => { o.visible = lihat[i]; });
   }
 }

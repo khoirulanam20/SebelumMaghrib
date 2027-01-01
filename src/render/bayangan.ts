@@ -1,13 +1,12 @@
 import * as THREE from 'three';
-import { hemat } from './kualitas';
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
 
 /** Layer 0 = kamera, layer 1 = kamera bayangan. Benda yang hanya di layer 1 tidak terlihat, tapi bayangannya ada. */
 export const LAYER_BAYANGAN = 1;
 /** Petak mesh bayangan dalam meter. Area bayangan 80 m, jadi petak kecil membuat yang di luar area tidak ikut digambar. */
-const PETAK = 16;
-/** Galat penyederhanaan model dalam meter. Satu piksel peta bayangan sekitar 0,04 m. */
-const GALAT = 0.02;
+const PETAK = 20;
+/** Galat penyederhanaan model dalam meter. Satu piksel peta bayangan sekitar 0,035 m, dan tepinya lembut selebar beberapa piksel. */
+const GALAT = 0.045;
 await MeshoptSimplifier.ready;
 
 /**
@@ -65,14 +64,4 @@ export function bayanganDiam(scene: THREE.Scene, bentuk: THREE.BufferGeometry[],
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3)); g.setIndex(out.idx);
     pasang(scene, g, mat);
   }
-}
-
-/** Pakai versi sederhana dari mesh yang sama (indeksnya disambung di belakang) khusus saat menggambar bayangan. `galatHemat` = versi ringan lain untuk gambar biasa di grafis hemat; sambungan teksturnya dijaga. */
-export function bayanganRingan(m: THREE.Mesh, galat: number, galatHemat = 0) {
-  const g = (m.geometry = m.geometry.clone()), asli = g.index!, low = ringkas(posisi(g), asli.array, galat);
-  const sedang = galatHemat ? MeshoptSimplifier.simplify(new Uint32Array(asli.array), posisi(g), 3, 0, galatHemat, ['ErrorAbsolute'])[0] : [], n = asli.count + low.length + sedang.length;
-  const idx = g.attributes.position.count > 65535 ? new Uint32Array(n) : new Uint16Array(n);
-  idx.set(asli.array); idx.set(low, asli.count); idx.set(sedang, asli.count + low.length); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, asli.count);
-  m.onBeforeShadow = () => g.setDrawRange(asli.count, low.length); m.onAfterShadow = () => g.setDrawRange(0, asli.count);
-  if (galatHemat) m.onBeforeRender = () => (hemat.dekat < 1 ? g.setDrawRange(asli.count + low.length, sedang.length) : g.setDrawRange(0, asli.count));
 }

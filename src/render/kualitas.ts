@@ -64,8 +64,8 @@ export const rakit = (t: Tingkat, k: Khusus): Kualitas => Object.assign({}, KUAL
 /** "Sedang", atau "Khusus dari Sedang (Bayangan: Tinggi)". */
 export const sebutGrafis = (t: Tingkat, k: Khusus) => (adaKhusus(k) ? `Khusus dari ${NAMA_TINGKAT[t][0]} (${BARIS.filter((b) => k[b.id]).map((b) => `${b.nama}: ${b.opsi.find(([kode]) => kode === k[b.id])![1]}`).join(', ')})` : NAMA_TINGKAT[t][0]);
 
-/** Keadaan yang sedang berlaku. `aktif` = jarak pandangnya dibatasi, `mata` = letak kamera. */
-export const hemat = { tingkat: 'sedang' as Tingkat, aktif: false, pandang: Infinity, dekat: 1, benda: 1, rumput: 1, luar: 2, jauh: Infinity, jeda: 0, mata: { x: 0, z: 0 } };
+/** Keadaan yang sedang berlaku. `aktif` = jarak pandangnya dibatasi, `mata` = letak kamera. `adegan` = cutscene sedang berjalan. `cermin` = ukuran pantulan air yang sedang digambar, 0 = gambar biasa. */
+export const hemat = { tingkat: 'sedang' as Tingkat, aktif: false, pandang: Infinity, dekat: 1, benda: 1, rumput: 1, luar: 2, jauh: Infinity, jeda: 0, mata: { x: 0, z: 0 }, adegan: false, cermin: 0 };
 export function aturHemat(tingkat: Tingkat, k: Kualitas = KUALITAS[tingkat]) { Object.assign(hemat, { tingkat, aktif: k.pandang > 0, pandang: k.pandang || Infinity, dekat: k.dekat, benda: k.benda, rumput: k.rumput, luar: k.luar, jauh: k.jauh, jeda: k.jeda }); }
 const URUT: Tingkat[] = ['irit', 'rendah', 'sedang', 'tinggi'];
 export const bacaTingkat = (s: string | null) => URUT.find((t) => t === s);
