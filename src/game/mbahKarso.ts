@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buatVersi, pasangVersi } from '../render/versi';
 import type { Look } from '../actors/character';
 import type { Player } from '../actors/player';
 import { colliders } from '../world/collision';
@@ -24,7 +25,7 @@ export class MbahKarso {
   private aku: Pemeran; private meraba = 0; private P = new THREE.Vector3(); private Q = new THREE.Quaternion(); private T = new THREE.Vector3();
   constructor(private d: DuniaKarso) {
     this.n = d.tambah(LOOK, KARSO.ambang, H.rot); this.n.pergi = true; this.n.patuh = true; this.aku = new Pemeran(NAMA_KARSO, this.n.c, this.n);
-    this.g.position.set(H.x, this.tinggi, H.z); this.g.rotation.y = H.rot; this.laci.position.set(LACI.u, LACI.y, LACI.v); this.kursi.position.set(2.72, 0, 1.95); this.g.add(mejaKarso(), this.laci, this.kursi); d.scene.add(this.g, this.kaca);
+    this.g.position.set(H.x, this.tinggi, H.z); this.g.rotation.y = H.rot; this.laci.position.set(LACI.u, LACI.y, LACI.v); this.kursi.position.set(2.72, 0, 1.95); this.g.add(mejaKarso(), this.laci, this.kursi); d.scene.add(this.g, this.kaca); this.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.geometry.index) pasangVersi(m, buatVersi(m.geometry, [[6, 0.0035], [14, 0.01], [35, 0.02]], 0.012)); });
     const kotak = (u: number, v: number, hw: number, hd: number, h: number) => { const q = tk(u, v); colliders.push({ x: q.x, z: q.z, hw, hd, rot: H.rot, h: this.tinggi + h, y0: 0 }); }; kotak(1.4, 2.55, 0.55, 0.25, TINGGI_MEJA); kotak(2.72, 1.93, 0.29, 0.34, 1);
   }
   private get mencari() { const { s } = this.d, id = 'barangHilang'; return !(id in s.tamat) && (id in s.misi || SAMPINGAN[id].buka(s)); }

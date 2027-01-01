@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { Benda } from './kumpulan';
+import { hemat } from './kualitas';
+import { tanpaPantul } from './air';
 
 /** Bayangan sentuh: gelap lembut di tanah tepat di sekeliling pangkal benda. Bayangan matahari saja tidak cukup, karena sore dan malam jatuhnya jauh dari bendanya. */
 /** Cokelat gelap, bukan hitam, supaya terasa sebagai tanah yang teduh. */
@@ -31,6 +33,9 @@ export function pangkal(potong: { geo: THREE.BufferGeometry; m?: THREE.Matrix4 }
   return y0 > y + 0.05 || (tipis && Math.max(hw, hd) > 1.3) ? null : { x, z, rot, hw, hd, t: y1 - y, y };
 }
 
+const semuaTapak: THREE.Mesh[] = [], TERLIHAT = 62;
+/** Dari sejauh itu (m) gelapnya sudah lebih tipis dari satu piksel, jadi petaknya tidak digambar. */
+export function pilihTapak(p: THREE.Vector3) { for (const m of semuaTapak) m.visible = m.geometry.boundingBox!.distanceToPoint(p) < TERLIHAT * hemat.benda + (m.visible ? 3 : 0); }
 /** Satu mesh per petak. Tiap pangkal menjadi sembilan bidang, jadi sudutnya membulat berapa pun ukurannya. */
 export function tapakBenda(scene: THREE.Scene, isi: Pangkal[], tanah: (x: number, z: number) => number) {
   const petak = new Map<string, { p: number[]; u: number[]; c: number[]; i: number[] }>(), mat = bahanTapak(); let n = 0;
@@ -55,7 +60,7 @@ export function tapakBenda(scene: THREE.Scene, isi: Pangkal[], tanah: (x: number
   }
   for (const o of petak.values()) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(o.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 4)); g.setIndex(o.i);
-    const m = new THREE.Mesh(g, mat); m.name = 'tapak'; m.renderOrder = -0.5; scene.add(m);
+    const m = new THREE.Mesh(g, mat); m.name = 'tapak'; m.renderOrder = -0.5; g.computeBoundingBox(); g.computeBoundingSphere(); semuaTapak.push(m); tanpaPantul.push(m); scene.add(m); // di riak air tidak terlihat
   }
   return n;
 }
