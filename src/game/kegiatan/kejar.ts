@@ -70,7 +70,7 @@ export const kejar: Buat = (d, usai) => {
     kamera(c, lihat) {
       if (fase !== 'datang') return false; F.copy(p.pos); M.set(pelarian.titikMotor.x, F.y + 0.9, pelarian.titikMotor.z);
       if (bidik === 0) { di(c.position, 2.5 - u * 0.12, 0.75, 1.15); di(lihat, -3, -0.35, 0.95); }
-      else if (bidik === 1) { di(c.position, 5.4, 1.5, 1.25); di(lihat, 0.5, -0.5, 0.95).lerp(M, 0.35); }
+      else if (bidik === 1) { di(c.position, 3.1, 1.75, 1.3); di(lihat, 0.3, -0.4, 0.95).lerp(M, 0.35); }
       else { di(c.position, -2.7, 0.55, 1.65); di(lihat, 4, -0.3, 1).lerp(M, 0.45); }
       return true;
     },

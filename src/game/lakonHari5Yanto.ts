@@ -47,12 +47,12 @@ const cumaJemuran: Lakon = {
 const cumaKucing: Lakon = {
   get farel() { return { hadap: S }; }, langsung: true, tinggal: ['Mas Yanto'], pemeran: { 'Mas Yanto': S }, awal: [{ siapa: 'Mas Yanto', klip: 'jongkok', mood: 'kaget' }],
   get babak(): Babak[] {
-    const f = kejaran.farel ?? LETAK.yantoKeluar, l = Math.hypot(f.x - S.x, f.z - S.z) || 1, u = { x: (f.x - S.x) / l, z: (f.z - S.z) / l }, k = (m: number, kiri: number, y: number): P3 => t3(S.x + u.x * m - u.z * kiri, y, S.z + u.z * m + u.x * kiri), K = LETAK.yantoKeluar;
+    const f = kejaran.farel ?? LETAK.yantoKeluar, l = Math.hypot(f.x - S.x, f.z - S.z) || 1, u = { x: (f.x - S.x) / l, z: (f.z - S.z) / l }, k = (m: number, kiri: number, y: number): P3 => t3(S.x + u.x * m - u.z * kiri, y, S.z + u.z * m + u.x * kiri), K = LETAK.yantoKeluar, j = Math.hypot(K.x - S.x, K.z - S.z) || 1, LUAR = t3(K.x + ((K.x - S.x) / j) * 2.3, 1.7, K.z + ((K.z - S.z) / j) * 2.3);
     return [
-      { siapa: 'Mas Yanto', teks: 'Nggak ada orang di sini. Cuma kucing. Meong.', jeda: 0.4, kamera: { dari: k(l + 1.1, 0.55, 1.45), ke: k(l + 0.8, 0.5, 1.4), lihat: [S.x, 0.75, S.z], fov: 46, fovKe: 40, lama: 4.6 }, isyarat: [{ siapa: 'Mas Yanto', klip: 'jongkok' }, { siapa: 'Farel', lihat: 'Mas Yanto', mood: 'kaget' }, { t: 1.6, siapa: 'Farel', klip: 'pinggang', mood: 'senang' }] },
+      { siapa: 'Mas Yanto', teks: 'Nggak ada orang di sini. Cuma kucing. Meong.', jeda: 0.4, kamera: { dari: k(l + 0.9, -0.55, 1.45), ke: k(l + 0.65, -0.5, 1.4), lihat: [S.x, 0.75, S.z], fov: 46, fovKe: 40, lama: 4.6 }, isyarat: [{ siapa: 'Mas Yanto', klip: 'jongkok' }, { siapa: 'Farel', lihat: 'Mas Yanto', mood: 'kaget' }, { t: 1.6, siapa: 'Farel', klip: 'pinggang', mood: 'senang' }] },
       { siapa: 'Mas Yanto', teks: 'Uangnya di kaleng, di bawah bangku pangkalan. Ayo, ke sana.', jeda: 0.1, kamera: { dari: k(l + 0.35, -0.45, 1.35), ke: k(l + 0.2, -0.42, 1.35), lihat: 'Mas Yanto', naik: -0.15, fov: 46, lama: 4.6 }, isyarat: [{ siapa: 'Mas Yanto', klip: null, lihat: 'Farel', mood: 'malu', hadap: f }, { t: 0.5, siapa: 'Mas Yanto', klip: 'tunduk' }, { t: 1.9, siapa: 'Mas Yanto', klip: 'rentang' }, { siapa: 'Farel', klip: null }, { t: 2.4, siapa: 'Farel', klip: 'angguk' }, { t: 2.8, siapa: 'Mas Yanto', klip: null }] },
       // ia berdiri dan keluar dari tempatnya, lalu memandu dari titik itu juga
-      { lama: Math.max(1.6, Math.hypot(K.x - S.x, K.z - S.z) / 2.1 + 0.3), kamera: { dari: k(l + 1.3, 0.6, 1.7), lihat: 'Mas Yanto', naik: -0.25, fov: 50, lama: 2.6 }, isyarat: [{ siapa: 'Mas Yanto', ke: K, laju: 2.1, klip: null, lihat: null }, { siapa: 'Farel', klip: null, lihat: 'Mas Yanto', hadap: K }] },
+      { lama: Math.max(1.6, Math.hypot(K.x - S.x, K.z - S.z) / 2.1 + 0.3), kamera: { dari: LUAR, lihat: 'Mas Yanto', naik: -0.25, fov: 50, lama: 2.6 }, isyarat: [{ siapa: 'Mas Yanto', ke: K, laju: 2.1, klip: null, lihat: null }, { siapa: 'Farel', klip: null, lihat: 'Mas Yanto', hadap: K }] },
     ];
   },
 };

@@ -990,7 +990,7 @@ export class Game implements Tuan {
   /** Sesudah badan Farel digerakkan. Yang sudah habis atau tidak cocok lagi disimpan sendiri. */
   private aturPegangan(dt: number, boleh: boolean) {
     const g = this.pegangan, { s, hud } = this; if (g.kini !== 'kosong' && !g.sibuk && (!punya(s, g.kini) || (g.kini === 'senter' && !this.ruang.aktif && alasan(s, 'senter', { dalam: false, sepeda: false, makan: false })))) this.pegang('kosong');
-    if (boleh && this.input.klik.baru && this.rodaT < 0 && !this.ball.dikuasai) this.pakaiMainan(); g.akhir(dt, boleh && !(this.ruang.aktif && g.kini !== 'kelereng')); this.ajar.pegang = g.kini !== 'kosong' && boleh; this.ajar.adaMainan = adaMainan(s);
+    if (boleh && this.input.klik.baru && this.rodaT < 0 && !this.ball.dikuasai) this.pakaiMainan(); g.akhir(dt, boleh && !(this.ruang.aktif && g.kini !== 'kelereng' && g.kini !== 'gimbot')); this.ajar.pegang = g.kini !== 'kosong' && boleh; this.ajar.adaMainan = adaMainan(s);
     if (g.kini === 'gimbot' && boleh && !g.sibuk && !this.tas && this.aman) { this.pegang('kosong'); this.sapaan.tutup(); this.berhenti(); this.tas = new LayarGimbot(s); } // begitu sampai di depan matanya, gamenya mulai
     if (boleh && !this.ruang.aktif && gimbotNyala(s) && !s.ajar.gimbot && !this.giat && !this.pandu) { s.ajar.gimbot = 1; hud.toast(`Ada baterai di tasmu. Pasti dari Mbah. Gimbotnya nyala lagi! Tahan ${layar.sentuh ? 'tombol mainan' : tulisanTombol('mainan')}, lalu pilih gimbotnya.`, 6); }
     if (boleh && senterTitipan(s) && !this.ruang.aktif) { s.senter = true; hud.toast('Ada senter di tasmu. Pasti dari Mbah.', 5); }
