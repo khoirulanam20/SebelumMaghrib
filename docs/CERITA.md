@@ -126,7 +126,7 @@ Stok warung menipis dan uang belanja Mbah kurang. Mbah menyerahkan buku utangnya
 
 > **Mbah:** "Ditagih yang tegas, Le. Tapi jangan sampai bikin orang malu."
 
-**Hari 5: Mas Yanto, Rp4.000.** Punya uang, tetapi kabur, pura-pura tidur, lalu bersembunyi di balik jemuran. Di sini tegas itu benar.
+**Hari 5: Mas Yanto, Rp4.000.** Punya uang, tetapi kabur naik motor, mogok di pos ronda, lalu lari dan bersembunyi. Tempat sembunyinya berganti-ganti. Di sini tegas itu benar.
 
 | Pilihan | Akibat | Bobot |
 |---|---|---|

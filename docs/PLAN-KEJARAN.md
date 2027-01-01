@@ -5,7 +5,7 @@ Status: **disetujui dan sudah dikerjakan.**
 ## Keputusan tambahan (31 Desember 2026)
 
 - **Kecepatan sepeda tetap konsisten.** Sepeda tidak pernah tiba-tiba lebih pelan daripada biasanya, juga di dalam misi kejaran.
-- **Tanpa rubber band** (keputusan pemilik; sempat dicoba lalu dibatalkan). Mas Yanto punya laju sendiri, 8,1 meter per detik di jalan lurus dan lebih pelan di tikungan, tidak melihat jarak Farel. Mengejarnya harus dengan mengebut. Yang hanya mengayuh biasa bisa kehilangan dia, lalu mengulang dari babak terakhir. Kalau sudah lolos dua kali, lajunya sedikit diturunkan.
+- **Mas Yanto selalu di depan** (keputusan pemilik 1 Januari 2027, menggantikan "tanpa rubber band"). Sesudah latihan sepeda ada cutscene ia menyalip dan ngebut duluan. Lajunya sedikit menyesuaikan jarak supaya tidak terkejar terlalu cepat dan tidak hilang. Laju sepeda Farel sendiri tidak pernah diubah.
 - **Gagalnya seperti di RDR** (permintaan pemilik). Kalau Mas Yanto lolos, muncul layar "Gagal" dengan alasannya dan pilihan "Coba lagi" dari babak terakhir. Sesudah tiga kali gagal ada pilihan "Lewati bagian ini".
 - **Teman yang diikuti menyamakan langkah.** Rangga, Rizky, Nabila, dan Dafa ikut lari kalau Farel lari dan tetap 2 sampai 3 meter di depan. Orang dewasa tetap paling cepat 5,6 meter per detik.
 - **Jalan kaki tidak bisa mengejar.** Sesudah sekitar 13 detik tanpa sepeda, Mas Yanto lolos dan kejarannya diulang dari babak terakhir.
@@ -44,7 +44,7 @@ Sekarang motornya selalu menjaga jarak sekitar 11 m. Farel tidak bisa mendekat d
 | 3. Jalan pintas | Rizky meneriakkan gang kecil | Belok lewat gang sempit untuk memotong jarak, atau tetap di jalan |
 | 4. Pepet | Di dalam jarak 4 m muncul tombol **Tagih!** Mas Yanto menjawab, oleng, lalu ngegas lagi | Memepet dan menagih tiga kali |
 | 5. Mogok | Sesudah tagihan ketiga motornya batuk dan berhenti | Mengerem, turun, dan mendekat sendiri |
-| 6. Lari | Ia pura-pura tidur, lalu kabur ke gang kecil | Mencari tanpa titik kuning |
+| 6. Lari | Motornya ditinggal di pos ronda, lalu ia lari dan bersembunyi di satu dari empat tempat yang berganti-ganti | Mencari tanpa titik kuning. Yang diintip bisa kosong, dan sesekali ia bersin |
 
 - **Lama:** 60 sampai 75 detik. Rutenya diperpanjang, dan jalurnya diukur dulu di peta.
 - **Mengebut:** memakai tenaga. Tenaga pulih saat mengayuh biasa, jadi pemain memilih kapan mengebut.

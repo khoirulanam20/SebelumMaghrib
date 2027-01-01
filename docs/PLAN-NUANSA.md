@@ -1,6 +1,6 @@
 # Plan: nuansa kampung awal 2000-an, urut prioritas
 
-**Status: baru rencana, belum dikerjakan.** Disusun 1 Januari 2027 dari tiga daftar ide pemilik (10, 18, dan 15 butir).
+**Status: prioritas 1 sedang dikerjakan, sisanya baru rencana.** Disusun 1 Januari 2027 dari tiga daftar ide pemilik (10, 18, dan 15 butir).
 
 ## Ringkasan
 
@@ -105,9 +105,9 @@ Nama-nama ini terlalu dekat dengan merek aslinya. Sebaiknya diganti sebelum masu
 
 **Yang sudah ada di game juga perlu dicek sebelum rilis:** sebutan "chiki", "tazos", dan "PS". Ketiganya berasal dari merek asli. Usul pengganti: "chiki" jadi "jajan renyah", "tazos" jadi "keping gambar", dan "Rental PS" jadi "Rental Gim".
 
-## Yang perlu diputuskan pemilik
+## Keputusan pemilik (1 Januari 2027)
 
-1. **Nomor 4 sampai 7 dibuat sebelum rilis, atau semuanya sesudah rilis?** Saran: boleh sebelum rilis, asalkan uji di HP sudah aman.
-2. **Nama pengganti di atas setuju?** Termasuk mengganti "chiki", "tazos", dan "PS" yang sudah ada. Mengganti tiga nama itu berarti sebagian dialog mungkin perlu direkam ulang.
-3. **Dari prioritas 2, mana yang paling dulu?** Saran: TV dan antena, lalu mobil balap.
-4. **Hajatan dan layar tancap digabung jadi satu acara malam?** Saran: ya, supaya tenda dan penontonnya cukup dibuat sekali.
+1. Prioritas 1 (nomor 4 sampai 12) dikerjakan sebelum rilis.
+2. Nama pengganti disetujui. Khusus "tazos" ditanyakan ulang, karena pemilik sendiri yang memilih nama itu untuk koleksi.
+3. Prioritas 2 dilewati dulu.
+4. Hajatan dan layar tancap nanti saja.
