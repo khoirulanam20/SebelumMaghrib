@@ -11,14 +11,15 @@ export interface Kualitas {
   /** Bagian rumput yang digambar, 0 sampai 1. */ rumput: number;
   /** Pohon di luar batas peta: 0 = hanya yang menempel di pagarnya, 1 = sampai bukit pertama, 2 = semua. */ luar: number;
   /** Udara: 0 = bening, 1 = kabut pagi di sawah dan kali serta kerucut cahaya lampu, 2 = ditambah berkas sinar matahari. */ udara: number;
+  /** Genteng, seng, ubin, kayu, dan semen timbul dan berkilap sendiri-sendiri. */ permukaan: boolean;
   /** Warga yang lebih jauh dari `jauh` meter dari kamera hanya digerakkan tiap `jeda` detik. */ jauh: number; jeda: number;
 }
 
 export const KUALITAS: Record<Tingkat, Kualitas> = {
-  irit: { efek: false, tepi: false, pendar: 0, halus: 4, bayangan: 0, luas: 0, sinar: false, lampu: false, rasioPiksel: 0.75, pantul: 0, selang: 3, udara: 0, pandang: 90, dekat: 0.62, benda: 0.62, rumput: 1, luar: 0, jauh: 14, jeda: 1 / 12 },
-  rendah: { efek: false, tepi: false, pendar: 0, halus: 4, bayangan: 1024, luas: 18, sinar: false, lampu: false, rasioPiksel: 1, pantul: 0, selang: 3, udara: 0, pandang: 150, dekat: 0.75, benda: 0.75, rumput: 1, luar: 1, jauh: 18, jeda: 1 / 20 },
-  sedang: { efek: true, tepi: true, pendar: 270, halus: 4, bayangan: 2048, luas: 36, sinar: true, lampu: false, rasioPiksel: 1.5, pantul: 0.35, selang: 3, udara: 1, pandang: 0, dekat: 1, benda: 1, rumput: 1, luar: 2, jauh: 28, jeda: 1 / 30 },
-  tinggi: { efek: true, tepi: true, pendar: 540, halus: 4, bayangan: 4096, luas: 60, sinar: true, lampu: true, rasioPiksel: 2, pantul: 0.6, selang: 2, udara: 2, pandang: 0, dekat: 1.6, benda: 1.6, rumput: 1, luar: 2, jauh: Infinity, jeda: 0 },
+  irit: { efek: false, tepi: false, pendar: 0, halus: 4, bayangan: 0, luas: 0, sinar: false, lampu: false, rasioPiksel: 0.75, pantul: 0, selang: 3, udara: 0, permukaan: false, pandang: 90, dekat: 0.62, benda: 0.62, rumput: 1, luar: 0, jauh: 14, jeda: 1 / 12 },
+  rendah: { efek: false, tepi: false, pendar: 0, halus: 4, bayangan: 1024, luas: 18, sinar: false, lampu: false, rasioPiksel: 1, pantul: 0, selang: 3, udara: 0, permukaan: false, pandang: 150, dekat: 0.75, benda: 0.75, rumput: 1, luar: 1, jauh: 18, jeda: 1 / 20 },
+  sedang: { efek: true, tepi: true, pendar: 270, halus: 4, bayangan: 2048, luas: 36, sinar: true, lampu: false, rasioPiksel: 1.5, pantul: 0.35, selang: 3, udara: 1, permukaan: true, pandang: 0, dekat: 1, benda: 1, rumput: 1, luar: 2, jauh: 28, jeda: 1 / 30 },
+  tinggi: { efek: true, tepi: true, pendar: 540, halus: 4, bayangan: 4096, luas: 60, sinar: true, lampu: true, rasioPiksel: 2, pantul: 0.6, selang: 2, udara: 2, permukaan: true, pandang: 0, dekat: 1.6, benda: 1.6, rumput: 1, luar: 2, jauh: Infinity, jeda: 0 },
 };
 /** Nama dan satu kalimat penjelasannya di Setelan. */
 export const NAMA_TINGKAT: Record<Tingkat, [nama: string, arti: string]> = {
@@ -37,6 +38,7 @@ export const LANJUTAN: [kelompok: string, baris: Baris[]][] = [
     { id: 'luar', nama: 'Luar kampung', arti: 'Yang lewat jarak pandang tetap tertutup kabut.', opsi: [['gunung', 'Gunung saja', { luar: 0 }], ['sebagian', 'Sebagian', { luar: 1 }], ['penuh', 'Penuh', { luar: 2 }]] },
     { id: 'benda', nama: 'Detail benda', opsi: [['irit', 'Irit', { benda: 0.62 }], ['rendah', 'Rendah', { benda: 0.75 }], ['sedang', 'Sedang', { benda: 1 }], ['tinggi', 'Tinggi', { benda: 1.6 }]] },
     { id: 'tokoh', nama: 'Detail tokoh', arti: 'Termasuk seberapa halus gerak warga yang jauh.', opsi: [['irit', 'Irit', { dekat: 0.62, jauh: 14, jeda: 1 / 12 }], ['rendah', 'Rendah', { dekat: 0.75, jauh: 18, jeda: 1 / 20 }], ['sedang', 'Sedang', { dekat: 1, jauh: 28, jeda: 1 / 30 }], ['tinggi', 'Tinggi', { dekat: 1.6, jauh: Infinity, jeda: 0 }]] },
+    { id: 'permukaan', nama: 'Permukaan benda', arti: 'Genteng, seng, ubin, dan kayu menangkap cahaya dengan cara yang berbeda.', opsi: [['rata', 'Rata', { permukaan: false }], ['timbul', 'Timbul', { permukaan: true }]] },
     { id: 'rumput', nama: 'Rumput', opsi: [['sedikit', 'Sedikit', { rumput: 0.3 }], ['sedang', 'Sedang', { rumput: 0.6 }], ['penuh', 'Penuh', { rumput: 1 }]] },
   ]],
   ['Cahaya dan efek', [

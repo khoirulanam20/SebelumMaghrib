@@ -4,7 +4,7 @@ import '@fontsource/baloo-2/800.css';
 import * as THREE from 'three';
 import { Game } from './game/game';
 import { loadAssets } from './core/assets';
-import { pavingTimbul } from './core/materials';
+import { permukaan } from './core/materials';
 import { ikuti, layar, setelan } from './core/setelan';
 import { Culling } from './render/culling';
 import { Efek } from './render/efek';
@@ -50,7 +50,7 @@ async function start() {
     game.camera.aspect = w / h; game.camera.updateProjectionMatrix();
   };
   const grafis = (t: Tingkat, khusus: Khusus = {}) => { const k = rakit((tingkat = t), khusus); tajam.ulang(); efek.pasang(k.efek, k.tepi, k.pendar, k.halus, k.udara > 1); game.sky.pendar = k.pendar > 0;
-    renderer.toneMappingExposure = 1.1; game.sky.film = k.efek; pavingTimbul(k.efek); pantulan.atur(k.pantul, k.selang); game.sky.bayangan(k.bayangan, k.luas); game.sky.bayanganLampu(k.lampu); aturHemat(t, k); game.sky.pandang(k.pandang); for (const l of game.sky['lamps']) l.visible = k.sinar; susul = 1.5; resize(); };
+    renderer.toneMappingExposure = 1.1; game.sky.film = k.efek; permukaan(k.permukaan); pantulan.atur(k.pantul, k.selang); game.sky.bayangan(k.bayangan, k.luas); game.sky.bayanganLampu(k.lampu); aturHemat(t, k); game.sky.pandang(k.pandang); for (const l of game.sky['lamps']) l.visible = k.sinar; susul = 1.5; resize(); };
   /** Selama dijeda dunianya berhenti, jadi sesudah grafisnya diubah langit, rumput, dan bayangan bulatnya disusulkan sebentar tanpa memajukan waktu. */
   const susulkan = (dt: number) => { susul -= dt; if (!game.dijeda || game.ruang.aktif) return; game['world'].update(0, game.camera.position); game.sky.update(game.s.hour, game.player.pos, game.s.day); game['bulatan'].atur(game['kaki']()); };
   // ukuran baru dipakai di awal frame berikutnya, karena mengganti ukuran mengosongkan gambar
