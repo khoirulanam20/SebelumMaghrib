@@ -1,5 +1,46 @@
 # Plan: prioritas dan yang bisa paralel
 
+## Gelombang sebelum rilis (1 Januari 2027)
+
+Pemilik ingin semua plan dikerjakan sebelum rilis, dibagi per gelombang supaya bisa paralel. **Status: susunan usulan, menunggu aba-aba.** Gelombang 1 sampai 3 sudah selesai. Kalau berbeda dengan bagian lama di bawah, yang dipakai bagian ini.
+
+Paling banyak empat pekerjaan sekaligus, karena memori komputernya terbatas. Satu gelombang digabung dan diuji dulu, baru gelombang berikutnya mulai.
+
+| Gelombang | Cerita | Warga | Dunia dan grafis | Tampilan dan kegiatan |
+|---|---|---|---|---|
+| **4** | Alasan menagih utang *(sedang jalan)* | Ketuk rumah tahap 1 sampai 3 *(sedang jalan)* | Sinematik tahap 1 dan 2: cahaya, kabut, daun, awan tipis | Layar memuat dan jingle *(sedang jalan)* |
+| **5** | Misi keping gambar hari 2, aturan ending, Jaga Markas, Atap Bu Tejo | Ketuk rumah tahap 4 dan 5, berbagi jajan, obrolan antar tokoh | Sinematik tahap 4 dan 5: tekstur, rumput, daun gugur, ikatan bambu | Menu utama, "Nama baik", info layar ringkas mulai hari 2, "Rumah Mbah Kakung", penghitung pemain |
+| **6** | Side quest ringan: Undangan Kerja Bakti, Kurang Satu Pemain, Mobil Balap | Warga ke musala | Lampu malam, kupu-kupu, burung, debu, rumah tidak kembar, dagangan pasar | Bengkel, pilihan sepeda, kesehatan sepeda, keranjang, boncengan |
+| **7** | Hari 8 sampai 10 | Side quest sedang: Masak-masakan, Biji Karet, Uji Nyali | Sinematik tahap 3: sudut gelap dan latar buram cutscene | Tantangan Bocil dan koleksi lain |
+| **8** | Hari 11 dan 12, misi jalur geng dan jalur jujur | Side quest berat: Mangga Pak RT, Lampu Petromaks | Nuansa prioritas 2: sumur, rental PS, kaset, wartel, warung kopi | Unsur nakal, nyolong saat tutup, mengambil sepeda orang |
+| **9** | Hari 13 dan 14, adegan tiga ending | Wudu, salat, TPA sore | Mode Ultimate untuk PC, penghematan khusus HP | Adu panco dan balap sepeda |
+| **Penutup** | Berurutan: main dari hari 1 sampai tamat, foto layar memuat diambil ulang, uji di iPhone dan Itel, lalu rilis | | | |
+
+**Dua titik rilis yang mungkin**
+
+| Pilihan | Rilis sesudah | Isinya |
+|---|---|---|
+| A | Gelombang 6 | Cerita sampai hari 7, dengan semua perbaikan tampilan, warga, dan sepeda |
+| B | Gelombang 9 | Cerita lengkap 14 hari dengan tiga ending |
+
+**Supaya tidak bertabrakan**
+
+- Kolom Cerita memegang `cerita.ts` dan lakon. Side quest ditulis di berkasnya sendiri.
+- Kolom Warga memegang `tetangga.ts`, `suaraOrang.ts`, dan `kalimat.ts`.
+- Kolom Dunia memegang `src/render`, `src/world`, dan skrip Blender bangunan.
+- Kolom Tampilan memegang `menu.ts`, `hud.ts`, dan `sepeda.ts`.
+- `game.ts` dan rekaman suara baru digabung oleh satu orang di akhir gelombang.
+
+**Yang masih menunggu keputusan**
+
+- Hajatan, layar tancap, dan pasar malam tetap disimpan untuk nanti, sesuai keputusan sebelumnya.
+- Air sungai dan sawah tetap seperti sekarang, kecuali pemilik minta dicoba.
+- Penghitung pemain butuh akun penyimpanan yang dibuat pemilik sendiri.
+
+---
+
+## Susunan lama
+
 Disusun ulang 31 Desember 2026 dari semua plan. **Status: putaran 1 selesai dibuat dan diuji di PC. Putaran 2 (E, F, G, H) juga selesai dibuat dan diuji di PC. Grafis Irit dan Rendah masih perlu dicoba di Itel.**
 
 **Menunggu persetujuan pemilik:** [misi gagal dan timer](PLAN-GAGAL.md), dan [quest serta durasi main](PLAN-DURASI.md).
