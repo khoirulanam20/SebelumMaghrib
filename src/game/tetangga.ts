@@ -27,7 +27,7 @@ export interface DuniaTetangga {
   farel: Player; /** Sedang marah ke Farel. */ marah(kunci: string): boolean;
   /** Berjalan ke `ke` lewat jalan kampung. null = ke `rumah`, lalu masuk. */ berangkat(n: Npc, ke: Tempat | null, rumah: P2, laju: number): void;
   berhenti(n: Npc): void; /** Sedang diajak bicara, dipakai kegiatan, atau dipegang adegan. */ sibuk(n: Npc): boolean; terlihat(p: P2): boolean;
-  /** Pintu rumah ke-`i` di HOUSES dibuka sebentar. */ pintu(i: number): void; lampu(i: number, nyala: boolean): void; warungBuka(): boolean;
+  /** Pintu rumah ke-`i` di HOUSES dibuka sebentar. */ pintu(i: number): void; /** Pintunya sudah terbuka dan tidak ada yang menghalangi: boleh keluar. */ siapPintu(i: number): boolean; lampu(i: number, nyala: boolean): void; warungBuka(): boolean;
   /** Penjualnya sedang melayani di gerobaknya. */ jualan(n: NamaJajan): boolean; /** Yang hari ini dipakai pekerjaan kecil: tidak ikut bergiliran. Himpunannya sama sepanjang hari. */ libur(): ReadonlySet<string>; /** Baru saja dipakai misi atau pekerjaan: pulang dulu. */ dipakai(kunci: string): boolean;
 }
 /** rumah → buka → keluar → pilih → jalan → di → pilih ... → jalan → masuk → rumah. Mengobrol bisa terjadi di tengah jalan atau di tujuan. */
@@ -82,7 +82,7 @@ export class Tetangga {
     for (const w of this.w) {
       const { n } = w; w.lawan = null; w.simpan = null; w.ujung = null; w.henti = []; if (n.dipegang || n.patuh) { w.dipakai = true; continue; } // sedang dipakai kegiatan
       this.d.berhenti(n); Object.assign(n, { ke: undefined, laju: undefined, geser: undefined, pose: 'diam' }); this.diam(w); w.kini = null; w.dipakai = false; w.urut = Math.floor(this.d.s.hour * 2);
-      const rumah = this.waktuRumah(w); if (w.sesi && !rumah) { const a = w.sesi, u = Math.floor(((this.d.s.hour - a.a) / (a.b - a.a)) * a.tujuan.length); w.kini = u > 0 ? a.tujuan[u - 1] : null; } const q = rumah ? null : this.pilih(w), p = q?.di ?? w.ambang; n.x = p.x; n.z = p.z; n.duduk = q?.di.duduk; n.yaw = q ? q.di.yaw : HOUSES[w.data.rumah].rot; n.c.root.rotation.y = n.yaw; n.pergi = !q;
+      const rumah = this.waktuRumah(w); if (w.sesi && !rumah) { const a = w.sesi, u = Math.floor(((this.d.s.hour - a.a) / (a.b - a.a)) * a.tujuan.length); w.kini = u > 0 ? a.tujuan[u - 1] : null; } const q = rumah ? null : this.pilih(w), p = q?.di ?? w.ambang; n.x = p.x; n.z = p.z; n.duduk = q?.di.duduk; n.yaw = q ? q.di.yaw : HOUSES[w.data.rumah].rot; n.c.root.rotation.y = n.yaw; n.pergi = !q; n.luar = !!q; n.bukaan = undefined;
       w.kini = q; w.n.tekun = !!q?.pakai; w.alat?.simpan(); w.alat?.bawaBambu(q?.pakai === 'ambil', true); w.tahap = q ? 'di' : 'rumah'; w.t = q ? 5 + this.acak(w, 'awal') * 45 : 0;
     }
     this.nyala.fill(-1); this.lampuT = 0; this.aturLampu();
@@ -141,7 +141,7 @@ export class Tetangga {
     switch (w.tahap) {
       case 'rumah': if (!pulang && !this.berebut(w) && this.diLuar < (w.jaga && peranHari(d.s.day, w.kunci) === 'jaga' ? PALING_BANYAK : BATAS_LUAR)) { d.pintu(w.data.rumah); w.tahap = 'buka'; w.t = 0.7; } return false;
       case 'buka':
-        if (w.t > 0) return false; Object.assign(n, { x: w.ambang.x, z: w.ambang.z, yaw: HOUSES[w.data.rumah].rot, pergi: false, geser: undefined, ke: { x: w.depan.x, z: w.depan.z }, laju: LAJU_PINTU }); n.c.root.rotation.y = n.yaw; w.tahap = 'keluar'; w.t = 9; if (w.gilir) { w.kini = null; const q = this.pilih(w); if (q && this.diTeras(w, q.di)) { w.kini = q; n.ke = { x: q.di.x, z: q.di.z }; } } return false;
+        if (pulang) { w.tahap = 'rumah'; return false; } if (w.t > 0 || !d.siapPintu(w.data.rumah)) return false; Object.assign(n, { x: w.ambang.x, z: w.ambang.z, yaw: HOUSES[w.data.rumah].rot, pergi: false, geser: undefined, ke: { x: w.depan.x, z: w.depan.z }, laju: LAJU_PINTU }); n.c.root.rotation.y = n.yaw; w.tahap = 'keluar'; w.t = 9; if (w.gilir) { w.kini = null; const q = this.pilih(w); if (q && this.diTeras(w, q.di)) { w.kini = q; n.ke = { x: q.di.x, z: q.di.z }; } } return false;
       case 'keluar': if (n.ke && w.t > 0) return false; n.ke = undefined; n.laju = undefined; if (w.kini && kuadrat(n, w.kini.di) < 0.3) { n.yaw = w.kini.di.yaw; n.duduk = w.kini.di.duduk; this.tiba(w, w.kini); return false; } w.kini = null; w.tahap = 'pilih'; w.t = 0.2; return false;
       case 'pilih': {
         if (w.t > 0 || !rute) return false; const dari = w.kini, ke = pulang ? null : this.pilih(w); if (!pulang && !ke) { w.t = 5; return false; }
@@ -161,7 +161,7 @@ export class Tetangga {
         return rute && this.lanjut(w);
       }
       case 'masuk':
-        if (n.ke && kuadrat(n, w.ambang) > 0.06 && (w.t > 0 || (d.terlihat(n) && w.t > -10))) return false; n.ke = undefined; n.laju = undefined; n.pergi = true; w.kini = null; w.tahap = 'rumah'; return false;
+        if (kuadrat(n, w.ambang) > 0.06 && (w.t > 0 || d.terlihat(n))) { n.ke ??= { x: w.ambang.x, z: w.ambang.z }; n.laju = LAJU_PINTU; return false; } n.ke = undefined; n.laju = undefined; n.pergi = true; w.kini = null; w.tahap = 'rumah'; return false;
       case 'di':
         if (w.kini?.sapu) n.yaw = w.kini.di.yaw + Math.sin(this.T * 0.23) * 0.7;
         if (w.alat && w.kini?.pakai) { if (w.kini.pakai !== true) w.alat.bawaBambu(w.kini.pakai === 'ambil'); if (w.beres) { if (w.alat.belumBeres && d.terlihat(n)) return false; w.beres = false; w.tahap = 'pilih'; w.t = 0; return false; } }

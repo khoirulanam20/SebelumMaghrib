@@ -25,7 +25,7 @@ export const BERES = 17.5, TUTUP_TERPAL = 17.75, KELUAR_RUMAH = 6.25;
 /** Satu jam permainan sama dengan dua menit. */
 const DETIK = 120;
 export interface DuniaPedagang {
-  scene: THREE.Scene; s: GameState; farel: { pos: P2; char: { kepala(v: THREE.Vector3): THREE.Vector3 } }; kirim(n: Npc, ke: Tempat | null, rumah: P2, laju: number): void; berhenti(n: Npc): void; pintu(i: number): void; terlihat(q: P2): boolean; /** Sedang diajak bicara atau dipakai adegan. */ sibuk(n: Npc): boolean;
+  scene: THREE.Scene; s: GameState; farel: { pos: P2; char: { kepala(v: THREE.Vector3): THREE.Vector3 } }; kirim(n: Npc, ke: Tempat | null, rumah: P2, laju: number): void; berhenti(n: Npc): void; pintu(i: number): void; siapPintu(i: number): boolean; terlihat(q: P2): boolean; /** Sedang diajak bicara atau dipakai adegan. */ sibuk(n: Npc): boolean;
   pejalan(q: P2): void; lengang(q: P2): boolean; orang(): Npc[];
 }
 /** Sisa langkah yang terlalu pendek untuk berjalan digeser pelan. */
@@ -233,8 +233,8 @@ export class PedagangPulang {
       case 'jalan': {
         const l = kuadrat(n, depan(o.rumah)); if (l < 6.25 && !o.ketuk) { o.ketuk = true; d.pintu(o.rumah); } if (l > 0.25 && n.jalan) return; if (l > 1) { o.tahap = 'siap'; o.t = 0; return; } if (this.dagang.some((q) => q !== o && q.rumah === o.rumah && q.tahap === 'masuk')) return d.berhenti(n);
         d.berhenti(n); d.pintu(o.rumah); n.ke = ambang(o.rumah); n.laju = 1.1; o.tahap = 'masuk'; o.t = 0; return; }
-      case 'masuk': if (n.ke && kuadrat(n, ambang(o.rumah)) > 0.06 && (o.t < 7 || (d.terlihat(n) && o.t < 17))) return; n.ke = undefined; n.laju = undefined; n.pergi = true; o.tahap = 'rumah'; return;
-      case 'rumah': if (!pagi || (h > 7.5 && d.terlihat(depan(o.rumah)))) return; if (o.ketuk || !this.dagang.some((q) => q !== o && q.rumah === o.rumah && (q.tahap === 'keluar' || (q.tahap === 'rumah' && q.ketuk)))) { if (!o.ketuk) { o.ketuk = true; o.t = 0; d.pintu(o.rumah); } if (o.t < 0.7) return; const a = ambang(o.rumah), b = depan(o.rumah); Object.assign(n, { x: a.x, z: a.z, yaw: HOUSES[o.rumah].rot, pergi: false, geser: undefined, ke: b, laju: 1.1 }); n.c.root.rotation.set(0, n.yaw, 0); o.tahap = 'keluar'; o.t = 0; } return;
+      case 'masuk': if (kuadrat(n, ambang(o.rumah)) > 0.06 && (o.t < 7 || d.terlihat(n))) { n.ke ??= ambang(o.rumah); n.laju = 1.1; return; } n.ke = undefined; n.laju = undefined; n.pergi = true; o.tahap = 'rumah'; return;
+      case 'rumah': if (!pagi || (h > 7.5 && d.terlihat(depan(o.rumah)))) return; if (o.ketuk || !this.dagang.some((q) => q !== o && q.rumah === o.rumah && (q.tahap === 'keluar' || (q.tahap === 'rumah' && q.ketuk)))) { if (!o.ketuk) { o.ketuk = true; o.t = 0; d.pintu(o.rumah); } if (o.t < 0.7 || !d.siapPintu(o.rumah)) return; const a = ambang(o.rumah), b = depan(o.rumah); Object.assign(n, { x: a.x, z: a.z, yaw: HOUSES[o.rumah].rot, pergi: false, geser: undefined, ke: b, laju: 1.1 }); n.c.root.rotation.set(0, n.yaw, 0); o.tahap = 'keluar'; o.t = 0; } return;
       case 'keluar': if (n.ke && o.t < 9) return; n.ke = undefined; n.laju = undefined; o.ketuk = false; o.t = 0; if (o.nama === 'esLilin') { this.sepeda.berangkat('jual'); o.tahap = 'sepeda'; } else { d.kirim(n, this.ujungTerpal(o), depan(o.rumah), o.laju); o.tahap = 'berangkat'; } return;
       case 'berangkat': if (n.jalan) return; if (kuadrat(n, this.ujungTerpal(o)) > 1) return void d.kirim(n, this.ujungTerpal(o), depan(o.rumah), o.laju); { const q = this.ujungTerpal(o); if (kuadrat(n, q) > 0.03 && o.t < 400) { n.ke = q; n.laju = 0.8; return; } n.ke = undefined; n.laju = undefined; n.yaw = o.g.rot; n.tekun = true; if (!rapat(n, q, dt) || Math.abs(beda(n.c.root.rotation.y, n.yaw)) > 0.1) return; } o.tahap = 'buka'; o.t = 0; return;
       case 'buka': {

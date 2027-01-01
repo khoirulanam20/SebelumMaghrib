@@ -17,8 +17,10 @@ type Letak = { x: number; z: number; rot: number };
 /** Berdiri di (u, v) sebuah bangunan, menghadap (ku, kv). */
 export const di = (t: Letak, u: number, v: number, ku: number, kv: number): Tempat => hadap(diTapak(t, u, v), diTapak(t, ku, kv));
 const { warung: W, rental: R, musala: M, pos: P } = TEMPAT, H = HOUSES, L = PLACES.lapangan, dagang: [number, number] = [JAM.bangun + 0.5, JAM.magrib - 0.4];
-/** Titik di depan pintu rumah, dan ambang pintunya di teras. */
-export const depan = (i: number) => diTapak(H[i], 0, H[i].d / 2 + 0.9), ambang = (i: number) => diTapak(H[i], 0, 1.65);
+/** Letak pintu dari tengah rumahnya: di rumah bertingkat agak ke kanan (rumahHidup.ts). */
+export const sumbuPintu = (i: number) => (H[i].kind === 'rumah_c' ? 0.75 : 0);
+/** Titik di depan pintu rumah, ambang pintunya di teras, dan letak orang yang sudah di balik gambar ruangannya. */
+export const depan = (i: number) => diTapak(H[i], 0, H[i].d / 2 + 0.9), ambang = (i: number) => diTapak(H[i], sumbuPintu(i), 1.65), dalamPintu = (i: number) => diTapak(H[i], sumbuPintu(i), 0.78);
 export const beli = (u: number, v: number, jam?: [number, number]): Tujuan => ({ nama: 'warung', di: di(W, u, v, 0.3, 0.6), klip: ['tunjuk', 'bicaraA', 'angguk', 'hitungUang', 'bicaraB', 'terima'], warung: true, jam });
 export const jajan = (n: NamaJajan, u: number, jam = dagang): Tujuan => ({ nama: 'jajan', jajan: n, di: di(GEROBAK[n], u, 1.5, u * 0.4, 0), klip: ['tunjuk', 'angguk', 'terima', 'amati'], jam });
 const pompa = (i: number, jam?: [number, number]): Tujuan => ({ nama: 'pompa', di: di(H[i], -4.9, -0.45, -5.2, -1.6), klip: ['pungut', 'jongkok', 'pungut', 'pinggang'], jam });
