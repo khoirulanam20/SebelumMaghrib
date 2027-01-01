@@ -104,6 +104,8 @@ kbd { font: inherit; font-weight: 800; background: var(--ink); color: var(--pape
 #menu .geser { display: flex; align-items: center; gap: 10px; } #menu .geser { min-width: 0; } #menu .geser input { width: 190px; min-width: 60px; flex: 0 1 190px; accent-color: var(--red); } #menu output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 #menu .pilih { display: flex; flex-wrap: wrap; gap: 6px; } #menu [aria-pressed=true] { background: var(--sun); font-weight: 800; }
 #menu .arti { margin: -2px 0 10px; font-size: .88em; opacity: .82; }
+#menu .khusus { padding: 2px 12px; border: 2px dashed var(--ink); border-radius: 9px; background: var(--sun); font-weight: 800; } #menu .khusus[hidden] { display: none; } .sentuh #menu .khusus { display: flex; align-items: center; } .sentuh #menu .khusus[hidden] { display: none; }
+#menu .lanjutan:not(:empty) { margin: 4px 0 12px; padding: 2px 0 2px 12px; border-left: 4px solid var(--sun); } #menu h4 { margin: 8px 0 2px; font-weight: 800; color: var(--blue); } #menu .lanjutan .arti { margin-bottom: 6px; }
 #menu .tombol-tombol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(210px * var(--teks, 1))), 1fr)); gap: 2px 26px; margin-bottom: 14px; } #menu .tombol-tombol button { min-width: 74px; }
 /* peta besar */
 #menu .peta { display: flex; flex-direction: column; gap: 10px; width: min(1180px, 100%); height: 100%; padding: 14px 18px 16px; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); background: var(--paper); }

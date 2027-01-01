@@ -155,12 +155,13 @@ function tuft(blades: number, h: number, w: number, spread: number, ringan = fal
   return g;
 }
 /** Petak rumput dan padi, lengkap dan ringan. Letak helainya dipakai bersama. */
-const PETAK = 40, RUMPUT_JAUH = 18, hamparan: { x: number; z: number; dekat: THREE.Object3D; jauh: THREE.Object3D; hilang: number }[] = [];
+const PETAK = 40, RUMPUT_JAUH = 18, hamparan: { x: number; z: number; dekat: THREE.InstancedMesh; jauh: THREE.InstancedMesh; hilang: number; /** Banyaknya kalau penuh; 0 = padi, tidak pernah dikurangi. */ rumput: number }[] = [];
 function scatter(scene: THREE.Scene, bentuk: Parameters<typeof tuft>, pts: [number, number, number, number][], colors: number[], amount: number) {
   // dipisah per petak agar bagian yang tidak terlihat tidak digambar
   const groups = new Map<string, typeof pts>(), lengkap = tuft(...bentuk), ringan = tuft(bentuk[0], bentuk[1], bentuk[2], bentuk[3], true);
   for (const q of pts) { const k = `${Math.floor(q[0] / PETAK)},${Math.floor(q[2] / PETAK)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(q); }
   const mat = sway(toon({ side: THREE.DoubleSide, vertexColors: true }), amount), m = new THREE.Matrix4(), c = new THREE.Color();
+  const rumput = bentuk[1] < 0.5;
   for (const [k, list] of groups) {
     const im = new THREE.InstancedMesh(lengkap, mat, list.length);
     list.forEach(([x, y, z, s], i) => {
@@ -169,12 +170,23 @@ function scatter(scene: THREE.Scene, bentuk: Parameters<typeof tuft>, pts: [numb
     });
     const jauh = new THREE.InstancedMesh(ringan, mat, 0); jauh.count = list.length; jauh.instanceMatrix = im.instanceMatrix; jauh.instanceColor = im.instanceColor;
     for (const q of [im, jauh]) { q.receiveShadow = true; q.computeBoundingSphere(); scene.add(q); tanpaPantul.push(q); }
-    const [px, pz] = k.split(',').map((v) => (Number(v) + 0.5) * PETAK); hamparan.push({ x: px, z: pz, dekat: im, jauh, hilang: bentuk[1] < 0.5 ? 120 : 260 });
+    const [px, pz] = k.split(',').map((v) => (Number(v) + 0.5) * PETAK); hamparan.push({ x: px, z: pz, dekat: im, jauh, hilang: rumput ? 120 : 260, rumput: rumput ? list.length : 0 });
+  }
+}
+/** Acak urutan rumputnya sekali, sebelum pertama kali dikurangi, supaya yang hilang tersebar rata. */
+let teracak = false;
+function acakRumput() {
+  teracak = true;
+  for (const { dekat: { instanceMatrix: a, instanceColor: w }, rumput: n } of hamparan) {
+    if (!n) continue; const r = rng(n), ma = a.array.slice(), wa = w!.array.slice(), ke = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ke[i], ke[j]] = [ke[j], ke[i]]; }
+    ke.forEach((k, i) => { a.array.set(ma.subarray(k * 16, k * 16 + 16), i * 16); w!.array.set(wa.subarray(k * 3, k * 3 + 3), i * 3); }); a.needsUpdate = w!.needsUpdate = true;
   }
 }
 /** Rumput lengkap hanya di petak yang berjarak kurang dari RUMPUT_JAUH dari kamera. Lebih jauh dari `hilang`, helainya lebih kecil dari satu piksel dan tidak digambar. */
 function pilihRumput(p: THREE.Vector3) {
-  for (const h of hamparan) { const d = Math.hypot(Math.max(0, Math.abs(p.x - h.x) - PETAK / 2), Math.max(0, Math.abs(p.z - h.z) - PETAK / 2)); h.dekat.visible = d < RUMPUT_JAUH * hemat.dekat; h.jauh.visible = !h.dekat.visible && d < Math.min(h.hilang * hemat.dekat, hemat.pandang); }
+  if (hemat.rumput < 1 && !teracak) acakRumput();
+  for (const h of hamparan) { const d = Math.hypot(Math.max(0, Math.abs(p.x - h.x) - PETAK / 2), Math.max(0, Math.abs(p.z - h.z) - PETAK / 2)); h.dekat.visible = d < RUMPUT_JAUH * hemat.benda; h.jauh.visible = !h.dekat.visible && d < Math.min(h.hilang * hemat.benda, hemat.pandang); if (h.rumput) h.dekat.count = h.jauh.count = Math.ceil(h.rumput * hemat.rumput); }
 }
 
 export function buildWorld(scene: THREE.Scene) {

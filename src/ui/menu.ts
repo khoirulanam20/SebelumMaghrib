@@ -11,7 +11,7 @@ import { BukuTulis } from './bukuTulis';
 import { sfx, suaraDialog } from '../core/audio';
 import type { P2 } from '../world/layout';
 import { Peta, type DataPeta } from './peta';
-import { NAMA_TINGKAT, hemat, type Tingkat } from '../render/kualitas';
+import { LANJUTAN, NAMA_TINGKAT, adaKhusus, bawaanBaris, hemat, rakit, rapikan, type Baris, type Tingkat } from '../render/kualitas';
 import { bukaUji } from '../core/modeUji';
 
 /** Yang dibutuhkan menu dari game. */
@@ -36,7 +36,7 @@ const tanggal = (ms: number) => new Date(ms).toLocaleString('id', { day: 'numeri
 
 export class Menu {
   private akar = el('div'); private balik: (() => void) | null = null; private dibuka = 0;
-  private tangkap: ((kode: string) => void) | null = null;
+  private tangkap: ((kode: string) => void) | null = null; /** Setelan grafis lanjutan sedang terbuka. */ private lanjutan = false;
   /** Tombol khusus halaman yang terbuka. Mengembalikan true kalau tombolnya dipakai. */
   private khusus: ((e: KeyboardEvent) => boolean) | null = null;
 
@@ -173,15 +173,31 @@ export class Menu {
       i.oninput = () => { ubah({ [k]: Number(i.value) }); tulis(); }; if (k === 'dialog') i.onchange = coba; else if (k !== 'sensitivitas') i.onchange = () => sfx.coin();
       tulis(); return baris(nama, el('div', 'geser', i, o));
     };
-    const pilih = <K extends 'grafis' | 'ketajaman' | 'targetFps' | 'balikY' | 'teks' | 'hud' | 'petaKecil' | 'fps'>(nama: string, k: K, opsi: [Setelan[K], string][]) => {
+    const pilih = <K extends 'ketajaman' | 'targetFps' | 'balikY' | 'teks' | 'hud' | 'petaKecil' | 'fps'>(nama: string, k: K, opsi: [Setelan[K], string][]) => {
       const g = el('div', 'pilih'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', nama);
       const tanda = () => opsi.forEach(([v], n) => g.children[n].setAttribute('aria-pressed', String(setelan[k] === v)));
       opsi.forEach(([v, t]) => g.append(tombol(t, () => { ubah({ [k]: v }); tanda(); }))); tanda(); return baris(nama, g);
     };
-    const barisGrafis = pilih('Grafis', 'grafis', [['otomatis', 'Otomatis'], ...(Object.keys(NAMA_TINGKAT) as Tingkat[]).map((t): [Tingkat, string] => [t, NAMA_TINGKAT[t][0]])]), artiGrafis = el('p', 'arti'), otomatis = barisGrafis.querySelector('button')!;
+    // paket cepat: memilih tingkat mengembalikan semua baris lanjutan. Mengubah satu baris membuatnya "Khusus"
+    const paket = el('div', 'pilih'), artiGrafis = el('p', 'arti'), rinci = el('div', 'lanjutan'), segar: (() => void)[] = []; paket.setAttribute('role', 'group'); paket.setAttribute('aria-label', 'Grafis'); rinci.id = 'grafis-lanjutan';
+    const tulisGrafis = () => segar.forEach((fn) => fn()), tekan = (b: HTMLElement, ya: boolean) => b.setAttribute('aria-pressed', String(ya));
+    for (const g of ['otomatis', ...(Object.keys(NAMA_TINGKAT) as Tingkat[])] as const) {
+      const b = tombol(g === 'otomatis' ? 'Otomatis' : NAMA_TINGKAT[g][0], () => { ubah({ grafis: g, khusus: {} }); tulisGrafis(); }); paket.append(b);
+      segar.push(() => { tekan(b, setelan.grafis === g && !adaKhusus(setelan.khusus)); if (g === 'otomatis') b.textContent = setelan.grafis === g ? `Otomatis (${NAMA_TINGKAT[hemat.tingkat][0]})` : 'Otomatis'; });
+    }
+    const khusus = el('span', 'khusus', 'Khusus'); paket.append(khusus);
     // dibaca sesudah tingkatnya diterapkan, supaya "Otomatis" menyebut yang sedang dipakai
-    const tulisGrafis = () => { const [nama, arti] = NAMA_TINGKAT[hemat.tingkat], oto = setelan.grafis === 'otomatis'; otomatis.textContent = oto ? `Otomatis (${nama})` : 'Otomatis'; artiGrafis.textContent = (oto ? 'Turun sendiri kalau gamenya berat. ' : '') + arti; };
-    barisGrafis.addEventListener('click', tulisGrafis); tulisGrafis();
+    segar.push(() => { const [nama, arti] = NAMA_TINGKAT[hemat.tingkat], ya = adaKhusus(setelan.khusus); khusus.hidden = !ya; artiGrafis.textContent = ya ? `Setelanmu sendiri, berawal dari ${nama}. Pilih salah satu tingkat untuk mengembalikan semuanya.` : (setelan.grafis === 'otomatis' ? 'Turun sendiri kalau gamenya berat. ' : '') + arti; });
+    const barisLanjut = (q: Baris) => {
+      const g = el('div', 'pilih'), kini = () => setelan.khusus[q.id] ?? bawaanBaris(q, hemat.tingkat); g.setAttribute('role', 'group'); g.setAttribute('aria-label', q.nama);
+      for (const [kode, nama] of q.opsi) { const b = tombol(nama, () => { if (kode === kini()) return; const t = hemat.tingkat; ubah({ grafis: t, khusus: rapikan(t, { ...setelan.khusus, [q.id]: kode }) }); tulisGrafis(); }); g.append(b); segar.push(() => tekan(b, kode === kini())); }
+      return [baris(q.nama, g), ...(q.arti ? [el('p', 'arti', q.arti)] : [])];
+    };
+    const catatanHalus = el('p', 'arti', 'Karena pendar, olah warna, dan tepi gelap mati semua, penghalus tepi baru berganti sesudah game dibuka lagi, dan 2 kali sama dengan 4 kali.');
+    segar.push(() => { const k = rakit(hemat.tingkat, setelan.khusus); catatanHalus.hidden = k.efek || k.tepi || k.pendar > 0; });
+    const isiLanjut = [...LANJUTAN.flatMap(([judul, b]) => [el('h4', '', judul), ...b.flatMap(barisLanjut)]), catatanHalus];
+    const buka = tombol('', () => { this.lanjutan = !this.lanjutan; tulisBuka(); }), tulisBuka = () => { buka.textContent = this.lanjutan ? 'Tutup' : 'Buka'; buka.setAttribute('aria-expanded', String(this.lanjutan)); rinci.replaceChildren(...(this.lanjutan ? isiLanjut : [])); }; // dilepas saat tertutup, supaya panah tidak berhenti di tombol yang tidak tampak
+    buka.setAttribute('aria-label', 'Grafis lanjutan'); buka.setAttribute('aria-controls', rinci.id); tulisBuka(); tulisGrafis();
     const kotak = el('div', 'tombol-tombol hanya-tombol'), semua = new Map<Aksi, HTMLButtonElement>();
     const segarkan = () => semua.forEach((b, a) => { b.textContent = tulisanTombol(a); b.setAttribute('aria-label', `${NAMA_AKSI[a]}: ${tulisanTombol(a)}`); });
     for (const a of Object.keys(NAMA_AKSI) as Aksi[]) {
@@ -203,7 +219,7 @@ export class Menu {
     uji.disabled = main && !this.g.aman;
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
       el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1), baris('Coba suara dialog', el('div', 'pilih', tombol('Putar suara Mbah', coba))),
-      el('h3', '', 'Tampilan'), barisGrafis, artiGrafis, pilih('Ketajaman gambar', 'ketajaman', [['otomatis', 'Otomatis'], [1, '100%'], [0.85, '85%'], [0.7, '70%']]), pilih('Target FPS', 'targetFps', [[60, '60'], [120, '120']]), el('p', 'arti', 'Ketajaman otomatis mengecilkan gambar sedikit kalau FPS di bawah target. Target bukan batas.'),
+      el('h3', '', 'Tampilan'), baris('Grafis', paket), artiGrafis, baris('Grafis lanjutan', el('div', 'pilih', buka)), rinci, pilih('Ketajaman gambar', 'ketajaman', [['otomatis', 'Otomatis'], [1, '100%'], [0.85, '85%'], [0.7, '70%'], [0.5, '50%']]), pilih('Target FPS', 'targetFps', [[30, '30'], [60, '60'], [120, '120']]), el('p', 'arti', 'Ketajaman otomatis mengecilkan gambar sedikit kalau FPS di bawah target. Target bukan batas.'),
       pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Peta kecil', 'petaKecil', [[true, 'Tampil'], [false, 'Sembunyi']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
       baris('Uji performa', el('div', 'pilih', uji)), el('p', 'arti', uji.disabled ? 'Selesaikan dulu yang sedang berjalan supaya bisa dimulai.' : 'Tes satu menit: seberapa lancar gamenya di perangkat ini.'),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),
