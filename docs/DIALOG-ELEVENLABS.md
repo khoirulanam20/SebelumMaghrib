@@ -4469,3 +4469,915 @@ Aduh, maaf, maaf! Remnya telat!
 ```text
 [startled, elderly, kind] Walah, siapa ini? Pelan-pelan, Nak.
 ```
+
+## Mas Yanto: alasan utang dan ketuk rumah
+
+```text
+[sighs] [casual, complaining] Tuh, batuk lagi motornya. Padahal baru diservis, mahal.
+```
+
+## Ibu pembeli: alasan utang dan ketuk rumah
+
+```text
+[friendly, soft] Beras setengah liter, Mbah. Sama telurnya satu.
+
+[long pause]
+
+[embarrassed, quiet] Aduh, uangnya nggak sampai. Telurnya nggak jadi aja.
+```
+
+## Mbah: alasan utang dan ketuk rumah
+
+```text
+[gently, kind] Bawa berasnya dulu. Yang kemarin belakangan aja.
+
+[long pause]
+
+[tired, soft] Iya, Mas. Yang ngutang di warung juga belum pada bayar.
+
+[long pause]
+
+[worried, quiet] Kalau lewat?
+
+[long pause]
+
+[calm, firm] Tanah itu nggak dijual, Mas.
+
+[long pause]
+
+[warm] Mbah di gudang belakang rumah. Habis sarapan ke sini, ya.
+
+[long pause]
+
+[flat, holding back sadness] Besok ada yang mau lihat.
+
+[long pause]
+
+[sad, with a small smile] Sepeda kan nggak bisa dimakan, Le.
+
+[long pause]
+
+[warm, relenting] Ya sudah, kita coba. Yang mau lihat biar nunggu dulu.
+
+[long pause]
+
+[warm, proud] Yang mau beli sudah Mbah tolak. Kamu lebih butuh, Le.
+
+[long pause]
+
+[thoughtful, soft] Padahal lampu jalan yang baru itu dia beli pakai uangnya sendiri.
+```
+
+## Rizky: alasan utang dan ketuk rumah
+
+```text
+[puzzled] Papannya udah bener lagi. Siapa yang benerin, ya?
+
+[long pause]
+
+[calling out from inside the house] Rel, ya? Bentar!
+
+[long pause]
+
+[calling out from inside the house] Bentar, lagi pakai sandal!
+
+[long pause]
+
+[soft, happy] Rel! Pas banget, aku lagi nggak ngapa-ngapain.
+
+[long pause]
+
+[soft, happy] Eh, Farel! Main, yuk!
+
+[long pause]
+
+[soft, friendly] Lho, Rel? Ada yang ketinggalan?
+
+[long pause]
+
+[laughs] Hahaha! Rel, pintunya nanti copot!
+
+[long pause]
+
+[sleepy, soft] Udah malam, Rel. Besok aku tungguin, ya.
+
+[long pause]
+
+[sleepy, soft] Besok, Rel... aku udah ngantuk.
+
+[long pause]
+
+[hurried] Rel, geser dikit. Pintunya kena kamu.
+
+[long pause]
+
+[soft, apologetic] Aku disuruh jemur padi dulu. Nanti sore, ya.
+
+[long pause]
+
+[soft, friendly] Ya udah, nggak apa-apa. Lain kali, ya, Rel.
+
+[long pause]
+
+[soft, happy] Nah, sampai!
+
+[long pause]
+
+[soft, friendly] Lala dari tadi ngikutin aku terus. Ke kamar mandi aja ditungguin.
+
+[long pause]
+
+[soft, friendly] Ibuku tadi nanya, kamu suka pepes, nggak?
+
+[long pause]
+
+[soft, happy] Ayo! Umpannya udah aku siapin dari kemarin.
+
+[long pause]
+
+[soft, friendly] Ayo! Tapi nendangnya jangan kencang-kencang, ya.
+
+[long pause]
+
+[soft, friendly] Boleh. Aku kalah juga nggak apa-apa.
+
+[long pause]
+
+[curious] Rel, di kota kalau mau mancing ke mana?
+
+[long pause]
+
+[puzzled] Dihitung? Ikannya nggak malu?
+
+[long pause]
+
+[soft, friendly] Aku pernah nangkap sandal. Dua kali. Kanan semua.
+
+[long pause]
+
+[soft, friendly] Itu dia yang aku tunggu-tunggu.
+```
+
+## Pak RT: alasan utang dan ketuk rumah
+
+```text
+[casual] Lampunya mati dari kemarin. Bapak ganti sendiri aja, Dek.
+
+[long pause]
+
+[friendly] Hati-hati lewat sini kalau malam, ya. Sebentar lagi terang lagi.
+
+[long pause]
+
+[ashamed, admitting] Lampu jalan yang baru itu juga uang Bapak. Kasnya kosong.
+```
+
+## Agen: alasan utang dan ketuk rumah
+
+```text
+[polite, uneasy] Barang yang bulan lalu belum lunas, Mbah.
+
+[long pause]
+
+[reluctant, polite] Bos saya cuma kasih waktu sampai tanggal tiga Januari.
+
+[long pause]
+
+[regretful, soft] Kirimannya dihentikan, Mbah. Maaf.
+
+[long pause]
+
+[friendly, reassuring] Dikumpulin di kaleng ini aja, Mbah. Nanti saya ambil sekalian.
+
+[long pause]
+
+[casual, as if just remembering] Oh iya. Ada yang nanya-nanya tanah di pinggir sawah. Harganya bagus, lho.
+
+[long pause]
+
+[polite, leaving] Ya sudah. Mari, Mbah.
+```
+
+## Farel: alasan utang dan ketuk rumah
+
+```text
+[whispers] [shocked] Tanggal tiga... itu kan hari aku pulang.
+
+[long pause]
+
+[shocked] Dijual?
+
+[long pause]
+
+[hesitant, then determined] Semalam aku dengar, Mbah. Yang utang di warung... biar aku yang nagih.
+
+[long pause]
+
+[confident] Tiga orang aja? Bisa, Mbah.
+
+[long pause]
+
+[calling out] Permisi!
+
+[long pause]
+
+[calling out] Permisi! Ada orang?
+
+[long pause]
+
+[friendly] Nggak ada apa-apa. Cuma mampir.
+
+[long pause]
+
+[giggles] Hehe, cuma mau nyapa.
+
+[long pause]
+
+[friendly] Aku lagi keliling aja, kok.
+
+[long pause]
+
+[amused] Nggak ada orang, ya? Aku ngomong sama pintu, dong.
+
+[long pause]
+
+[thoughtful] Sepi. Mungkin lagi di sawah semua.
+
+[long pause]
+
+[amused] Ya udah, pintu. Aku pamit, ya.
+
+[long pause]
+
+[thoughtful] Kayaknya rumah ini memang nggak ada isinya.
+
+[long pause]
+
+[apologetic] Iya. Maaf, ya. Aku pulang dulu.
+
+[long pause]
+
+[cheerful] Ya udah, aku main lagi, ya!
+
+[long pause]
+
+[excited] Mancing, yuk!
+
+[long pause]
+
+[excited] Main bola, yuk!
+
+[long pause]
+
+[excited] Main kelereng, yuk!
+
+[long pause]
+
+[excited] Main masak-masakan, yuk!
+
+[long pause]
+
+[excited] Cari kaleng, yuk!
+
+[long pause]
+
+[excited] Ke markas, yuk!
+
+[long pause]
+
+[friendly] Ke kolam. Bayar, terus ikannya dihitung.
+
+[long pause]
+
+[curious] Terus sandal kirinya ke mana?
+
+[long pause]
+
+[curious] Emang Dafa gimana?
+
+[long pause]
+
+[curious] Kamu kok bisa jago kelereng, sih?
+
+[long pause]
+
+[teasing] Katanya kamu nggak takut.
+
+[long pause]
+
+[curious] Terus kamu bilang apa?
+
+[long pause]
+
+[curious] Terus kamu jawab apa?
+
+[long pause]
+
+[out of breath] Jalanmu cepat banget, sih.
+
+[long pause]
+
+[cheerful] Mau. Sapunya mana?
+
+[long pause]
+
+[friendly] Oke. Nanti aku ke sini lagi.
+
+[long pause]
+
+[amused] Enak. Ada rasa tanahnya sedikit.
+```
+
+## Warga Balai 2: alasan utang dan ketuk rumah
+
+```text
+[surprised, defending him] Lho, lampu jalan kemarin itu kan uangnya Pak RT sendiri.
+```
+
+## Ibu warga: alasan utang dan ketuk rumah
+
+```text
+[calling out from inside the house] Iya, sebentar!
+
+[long pause]
+
+[calling out from inside the house] Siapa, ya? Sebentar!
+
+[long pause]
+
+[calling out from inside the house] Tunggu, kompornya Ibu matikan dulu!
+
+[long pause]
+
+[warm] Oh, ini cucunya Mbah yang dari kota itu, ya?
+
+[long pause]
+
+[warm] Eh, kamu yang tinggal di rumah Mbah, kan?
+
+[long pause]
+
+[warm] Eh, Farel. Ada perlu apa, Nak?
+
+[long pause]
+
+[warm] Lho, Farel. Ibu kira tukang kredit.
+
+[long pause]
+
+[warm] Farel, toh. Ketukannya sopan, Ibu suka.
+
+[long pause]
+
+[warm] Salam buat Mbahmu, ya. Bilang, sambalnya kemarin enak.
+
+[long pause]
+
+[warm] Ibu lagi masak sayur lodeh. Gosong sedikit, tapi jangan bilang-bilang.
+
+[long pause]
+
+[warm] Lho, kamu lagi? Ada yang ketinggalan?
+
+[long pause]
+
+[warm] Baru juga Ibu duduk, Nak.
+
+[long pause]
+
+[laughs] Hahaha! Kamu ini ngetes pintu Ibu, ya?
+
+[long pause]
+
+[laughs] Tiga kali! Besok Ibu pasang bel, khusus buat kamu.
+
+[long pause]
+
+[sleepy, soft] Lho, Nak, sudah malam. Nanti Mbahmu nyariin.
+
+[long pause]
+
+[warm] Besok lagi, ya, mainnya. Anak-anak sudah di rumah semua.
+
+[long pause]
+
+[sleepy, soft] Sudah malam, Nak. Besok saja, ya.
+
+[long pause]
+
+[sleepy, soft] Siapa, ya? Kami sudah tidur. Besok lagi, ya.
+
+[long pause]
+
+[hurried] Nak, geser sedikit. Pintunya mau dibuka.
+
+[long pause]
+
+[warm] Rizky lagi di kali, Nak. Dari pagi belum pulang.
+
+[long pause]
+
+[warm] Rizky di benteng bambu. Katanya lagi jaga, entah jaga apa.
+
+[long pause]
+
+[warm] Rizky lagi main, Nak. Coba cari di dekat kali.
+
+[long pause]
+
+[warm] Nyari Rizky? Sebentar, Ibu panggil.
+
+[long pause]
+
+[warm] Nabila di benteng bambu, Nak. Kelerengnya dibawa semua.
+
+[long pause]
+
+[warm] Nabila lagi keluar. Kalau ketemu, suruh pulang sebelum magrib, ya.
+
+[long pause]
+
+[warm] Nabila ada. Sebentar, Ibu panggil.
+
+[long pause]
+
+[startled] Eh, copot, copot! Oh, Farel. Dafa di lapangan, Nak.
+
+[long pause]
+
+[startled] Dafa? Aduh, terong! Ibu kira dia sama kamu.
+
+[long pause]
+
+[calling out] Dafa! Ada Farel! Sebentar, ya, Nak.
+
+[long pause]
+
+[tired, flat] Dafa lagi dihukum. Jangan tanya kenapa.
+```
+
+## Bapak warga: alasan utang dan ketuk rumah
+
+```text
+[calling out from inside the house] Ya, sebentar!
+
+[long pause]
+
+[calling out from inside the house] Siapa itu? Tunggu, ya!
+
+[long pause]
+
+[calling out from inside the house] Sebentar, sarungnya dibetulkan dulu!
+
+[long pause]
+
+[warm] Oh, kamu cucunya Mbah, ya? Yang dari kota?
+
+[long pause]
+
+[warm] Kamu yang sering lewat naik sepeda itu, kan?
+
+[long pause]
+
+[warm] Eh, Farel. Ada apa, Le?
+
+[long pause]
+
+[warm] Lho, kirain Pak RT. Ada apa, Le?
+
+[long pause]
+
+[warm] Farel. Tumben mampir.
+
+[long pause]
+
+[warm] Salam buat Mbahmu. Kopi di warungnya paling pas.
+
+[long pause]
+
+[warm] Bapak lagi betulin radio. Dari tadi bunyinya cuma kresek.
+
+[long pause]
+
+[chuckles] Dulu bapakmu juga suka ngetuk pintu begini. Terus lari.
+
+[long pause]
+
+[warm] Lho, balik lagi? Ada yang lupa?
+
+[long pause]
+
+[warm] Kamu lagi. Kopi Bapak belum sempat diminum.
+
+[long pause]
+
+[laughs] Hahaha! Sudah, pintunya dibuka terus saja, ya?
+
+[long pause]
+
+[laughs] Tiga kali. Kalau sekali lagi, kamu Bapak suruh jaga pintu.
+
+[long pause]
+
+[sleepy, soft] Sudah malam, Le. Pulang dulu, ya.
+
+[long pause]
+
+[warm] Besok saja, Le. Kasihan Mbahmu kalau nunggu.
+
+[long pause]
+
+[sleepy, soft] Sudah malam, Le. Besok saja, ya.
+
+[long pause]
+
+[sleepy, soft] Besok saja, ya. Ini sudah pada tidur.
+
+[long pause]
+
+[hurried] Geser sedikit, Le. Pintunya mau dibuka.
+
+[long pause]
+
+[flat] Rizky di kali.
+
+[long pause]
+
+[warm] Di kebun bambu. Mainannya di situ.
+
+[long pause]
+
+[warm] Rizky keluar. Nanti juga pulang kalau lapar.
+
+[long pause]
+
+[warm] Sebentar. Bapak panggil.
+
+[long pause]
+
+[warm] Nabila di benteng, Le. Tadi pamitnya sampai jam lima.
+
+[long pause]
+
+[warm] Nabila lagi keluar, Le.
+
+[long pause]
+
+[warm] Ada, Le. Sebentar, Bapak panggil.
+
+[long pause]
+
+[grumpy] Di lapangan. Kalau ketemu, suruh pulang!
+
+[long pause]
+
+[grumpy] Nggak tahu. Anak itu nggak pernah pamit.
+
+[long pause]
+
+[calling out] Dafa! Temanmu, ini!
+
+[long pause]
+
+[firm] Dafa nggak boleh main hari ini.
+```
+
+## Anak warga: alasan utang dan ketuk rumah
+
+```text
+[calling out from inside the house] Sebentar!
+
+[long pause]
+
+[calling out from inside the house] Siapa, ya?
+
+[long pause]
+
+[calling out from inside the house] Iya, iya! Aku bukain!
+
+[long pause]
+
+[curious] Abang yang dari kota itu, ya?
+
+[long pause]
+
+[curious] Abang cucunya Mbah warung, kan?
+
+[long pause]
+
+[cheerful] Eh, Bang Farel! Ada apa?
+
+[long pause]
+
+[relieved] Bang Farel! Kirain Ibu udah pulang.
+
+[long pause]
+
+[lazy, cheerful] Aku lagi jaga rumah. Jaganya sambil tiduran.
+
+[long pause]
+
+[curious] Bang, di kota ada kunang-kunang, nggak?
+
+[long pause]
+
+[cheerful] Aku disuruh nyuci piring. Makanya aku senang ada tamu.
+
+[long pause]
+
+[surprised] Lho, Abang lagi?
+
+[long pause]
+
+[laughs] Hahaha! Abang iseng banget!
+
+[long pause]
+
+[laughs] Tiga kali, Bang! Dapat piring cantik!
+
+[long pause]
+
+[sleepy, soft] Udah malam, Bang. Nanti dimarahin Mbah, lho.
+
+[long pause]
+
+[sleepy, soft] Besok aja, Bang. Aku udah disuruh tidur.
+
+[long pause]
+
+[sleepy, soft] Besok aja, Bang. Udah pada tidur.
+
+[long pause]
+
+[hurried] Bang, geser dikit. Pintunya nggak bisa dibuka.
+```
+
+## Nabila: alasan utang dan ketuk rumah
+
+```text
+[calling out from inside the house] Siapa? Sebentar.
+
+[long pause]
+
+[calling out from inside the house] Iya, aku dengar. Nggak usah keras-keras.
+
+[long pause]
+
+[calm] Oh, kamu. Ada apa, Rel?
+
+[long pause]
+
+[calm, teasing] Ketukannya tiga kali, jaraknya sama. Pasti kamu.
+
+[long pause]
+
+[calm] Kamu lagi. Ada yang lupa?
+
+[long pause]
+
+[dry, amused] Oke, itu lucu. Sedikit.
+
+[long pause]
+
+[calm, firm] Ini jam berapa, Rel? Pulang, sana.
+
+[long pause]
+
+[sleepy, soft] Rel, orang tidur itu nggak bisa buka pintu.
+
+[long pause]
+
+[calm] Rel, kamu berdiri di jalur pintunya.
+
+[long pause]
+
+[calm, teasing] Belum selesai nyapu. Kamu mau bantu?
+
+[long pause]
+
+[calm] Ya sudah. Lain kali bilang dari awal.
+
+[long pause]
+
+[dry, amused] Sampai. Nggak ada yang nyasar, bagus.
+
+[long pause]
+
+[calm] Caca niru semua omonganku. Sekarang aku harus ngomong yang bener terus.
+
+[long pause]
+
+[calm] Aku lagi nyusun kelereng menurut warna. Kurang satu yang hijau.
+
+[long pause]
+
+[calm, teasing] Boleh. Siap-siap kalah, ya.
+
+[long pause]
+
+[calm, teasing] Boleh, tapi aku kokinya. Kamu bagian daun.
+
+[long pause]
+
+[calm] Oke. Tapi aturannya yang benar, bukan aturan Dafa.
+
+[long pause]
+
+[calm] Tadi kamu ngetuk pintunya sudah benar. Nggak kayak Dafa.
+
+[long pause]
+
+[dry, amused] Dia teriak dari pagar. Ayamku sampai pindah kandang.
+
+[long pause]
+
+[dry, amused] Latihan. Sama Caca, lawan yang nggak pernah ngaku kalah.
+
+[long pause]
+
+[calm, pleased] Nah, rapi. Sekarang kita main.
+
+[long pause]
+
+[calm] Daunnya yang lebar. Itu ceritanya bayam.
+
+[long pause]
+
+[calm] Ngaduknya searah. Kalau nggak, rasanya pusing.
+
+[long pause]
+
+[calm, curious] Gimana? Jujur aja.
+```
+
+## Dafa: alasan utang dan ketuk rumah
+
+```text
+[calling out from inside the house, nervous] Siapa itu? Siapa?!
+
+[long pause]
+
+[calling out from inside the house] Kalau mau nagih, Dafanya nggak ada!
+
+[long pause]
+
+[relieved, cheeky] Oh, kamu, Rel! Kirain siapa. Aku nggak takut, kok.
+
+[long pause]
+
+[excited] Farel! Untung kamu. Aku lagi disuruh nyapu.
+
+[long pause]
+
+[startled] Kamu lagi! Kaget, tahu!
+
+[long pause]
+
+[laughs] Hahaha! Jantungku bisa pindah ke lutut, Rel!
+
+[long pause]
+
+[nervous] Rel, malam-malam jangan ngetuk. Aku kira apaan!
+
+[long pause]
+
+[nervous] Nggak ada orang! Eh, maksudnya, udah tidur!
+
+[long pause]
+
+[hurried] Rel, minggir! Nanti hidungmu kena pintu!
+
+[long pause]
+
+[disappointed] Aku masih dihukum. Dikit lagi, kok.
+
+[long pause]
+
+[disappointed] Yah! Padahal aku udah pakai sandal yang bagus.
+
+[long pause]
+
+[excited] Sampai! Aku duluan, kamu kedua!
+
+[long pause]
+
+[complaining] Mbak Mita ngaduin aku lagi. Padahal kali ini aku beneran nggak salah.
+
+[long pause]
+
+[laughs] Ibuku kalau kaget nyebut nama sayuran. Lucu banget.
+
+[long pause]
+
+[excited] Ayo! Aku penyerangnya, kamu penyerang cadangan!
+
+[long pause]
+
+[excited] Nah, ini baru seru! Yang paling gede punyaku!
+
+[long pause]
+
+[nervous] Rel, kalau ada anjing, kamu yang di depan, ya.
+
+[long pause]
+
+[cheeky] Nggak takut. Aku cuma lebih suka di belakang.
+
+[long pause]
+
+[cheeky] Aku tadi hampir nggak boleh keluar.
+
+[long pause]
+
+[cheeky] Aku bilang mau belajar sama kamu. Jadi kamu harus kelihatan pintar.
+
+[long pause]
+
+[excited] Satu! Karatan, tapi bunyinya pasti mantap.
+
+[long pause]
+
+[excited] Dua! Ini bekas susu. Semutnya masih ada.
+
+[long pause]
+
+[excited] Tiga! Cukup, Rel. Nanti aku bikin telepon-teleponan.
+```
+
+## Rangga: alasan utang dan ketuk rumah
+
+```text
+[calling out from inside the house] Siapa?
+
+[long pause]
+
+[calling out from inside the house] Bentar.
+
+[long pause]
+
+[relaxed] Rel. Ada apa?
+
+[long pause]
+
+[relaxed] Oh, kamu. Kirain siapa.
+
+[long pause]
+
+[relaxed] Apa lagi, Rel?
+
+[long pause]
+
+[laughs] Hahaha! Kamu lebih berisik dari si Dafa, Rel.
+
+[long pause]
+
+[soft] Udah malam, Rel. Ibuku capek. Besok aja.
+
+[long pause]
+
+[whispers] Besok, Rel. Ibuku udah tidur.
+
+[long pause]
+
+[short] Geser, Rel.
+
+[long pause]
+
+[relaxed] Aku bantu Ibu dulu. Nanti, ya.
+
+[long pause]
+
+[relaxed] Ya udah. Santai.
+
+[long pause]
+
+[relaxed] Nah, sampai.
+
+[long pause]
+
+[soft] Kalau main ke sini, ngetuknya pelan aja. Ibuku suka tiduran siang.
+
+[long pause]
+
+[amused] Sandalmu yang itu awet juga, ya.
+
+[long pause]
+
+[teasing] Ayo. Jangan nangis kalau kalah.
+
+[long pause]
+
+[relaxed] Yuk. Dafa pasti udah di sana.
+
+[long pause]
+
+[relaxed] Ibuku nanya kamu terus. Katanya kamu anaknya sopan.
+
+[long pause]
+
+[teasing] Aku bilang, belum lihat aja dia main bola.
+
+[long pause]
+
+[teasing] Kakimu yang pendek.
+```

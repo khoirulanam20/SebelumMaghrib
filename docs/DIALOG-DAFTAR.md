@@ -103,6 +103,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_05_05` | [nervous] Nih. Aku... aku ambil dari warung. | Pilihan: bayar, saat menyerahkan permen |
 | `farel_05_06` | [firm] Nggak. Itu warung Mbahku. | Pilihan: menolak |
 | `farel_05_07` | [curious] Jauh, nggak? | Sambil jalan ke markas |
+| `farel_05_08` | [whispers] [shocked] Tanggal tiga... itu kan hari aku pulang. | malam hari 4, malamAgen |
 
 ### Misi 6: Buku Utang Mbah
 
@@ -141,6 +142,9 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_06_31` | [firm] Nggak boleh. Kemarin aja Mas Yanto jadi malu. | Rangga minta dibacakan, kemarin Mas Yanto dipermalukan |
 | `farel_06_32` | [quietly] Itu... uang belanja istrinya, Mbah. | Melapor, membongkar Pak RT |
 | `farel_06_33` | [shouting] Lho, Mas! Jangan lari! | Mas Yanto lari dari pos ronda |
+| `farel_06_34` | [shocked] Dijual? | pagi hari 5, sepedaDijual |
+| `farel_06_35` | [hesitant, then determined] Semalam aku dengar, Mbah. Yang utang di warung... biar aku yang nagih. | pagi hari 5, sepedaDijual |
+| `farel_06_36` | [confident] Tiga orang aja? Bisa, Mbah. | hari 5, rakKosong |
 
 ### Misi 7: Rahasia Rangga
 
@@ -291,6 +295,7 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_03_13` | [warm] Gimana, Le? Warungnya aman? | Kembali ke warung |
 | `mbah_03_14` | [warm] Ibu yang beli gula tadi cerita ke Mbah. Uangnya kamu balikin, ya. | Kalau uang dikembalikan |
 | `mbah_03_15` | [thoughtful] Ibu yang beli gula bilang uangnya kurang lima ratus. Ya sudah... mungkin dia salah hitung. | Kalau uang disimpan |
+| `mbah_03_16` | [gently, kind] Bawa berasnya dulu. Yang kemarin belakangan aja. | hari 2, bukuWarung |
 
 ### Misi 4: Teman Pertama
 
@@ -304,6 +309,9 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 |---|---|---|
 | `mbah_05_01` | [thoughtful] Permennya kok tinggal sedikit, ya, Le? | Malamnya, kalau permen diambil |
 | `mbah_05_02` | [puzzled] Aneh, Le. Permennya berkurang, tapi ada uang lima ratus di bawah toples. | Malamnya, kalau permennya dibayar |
+| `mbah_05_03` | [tired, soft] Iya, Mas. Yang ngutang di warung juga belum pada bayar. | malam hari 4, malamAgen |
+| `mbah_05_04` | [worried, quiet] Kalau lewat? | malam hari 4, malamAgen |
+| `mbah_05_05` | [calm, firm] Tanah itu nggak dijual, Mas. | malam hari 4, malamAgen |
 
 ### Misi 6: Buku Utang Mbah
 
@@ -333,6 +341,12 @@ Elderly Javanese-Indonesian grandmother, about 68 years old, warm, slightly rasp
 | `mbah_06_22` | [softly] Tinggal satu. Besok aja, Le. | Menutup hari kedua menagih |
 | `mbah_06_27` | [casual] Mbah duluan. Nanti ambil bukunya di warung, ya. | Kabar pagi |
 | `mbah_06_28` | [softly] Berarti masih dua. Besok aja, Le. | Menutup hari kedua, Pak RT belum membayar |
+| `mbah_06_29` | [warm] Mbah di gudang belakang rumah. Habis sarapan ke sini, ya. | kabar pagi hari 5 (cerita.ts) |
+| `mbah_06_30` | [flat, holding back sadness] Besok ada yang mau lihat. | pagi hari 5, sepedaDijual |
+| `mbah_06_31` | [sad, with a small smile] Sepeda kan nggak bisa dimakan, Le. | pagi hari 5, sepedaDijual |
+| `mbah_06_32` | [warm, relenting] Ya sudah, kita coba. Yang mau lihat biar nunggu dulu. | pagi hari 5, sepedaDijual |
+| `mbah_06_33` | [warm, proud] Yang mau beli sudah Mbah tolak. Kamu lebih butuh, Le. | hari 5, sepedaBapak |
+| `mbah_06_34` | [thoughtful, soft] Padahal lampu jalan yang baru itu dia beli pakai uangnya sendiri. | hari 6, laporPergi |
 
 ### Misi 7: Rahasia Rangga
 
@@ -592,6 +606,7 @@ Indonesian village boy, about 10 years old, gentle and innocent voice, a little 
 | `rizky_04_21` | [excited, then disappointed] Eh, aku dapat! Aku menang! Yah, kecil banget. | Rizky menang lomba |
 | `rizky_04_22` | [quietly, thoughtful] Yang tadi itu... jangan-jangan dia. | Memandang kali sesudah lomba |
 | `rizky_04_23` | [softly, mysterious] Kapan-kapan kuceritain. | Menjawab Farel sesudah lomba |
+| `rizky_04_24` | [puzzled] Papannya udah bener lagi. Siapa yang benerin, ya? | hari 3, benteng |
 
 ### Misi 6: Buku Utang Mbah
 
@@ -908,6 +923,8 @@ Indonesian woman, about 38 years old, soft tired voice, humble, dignified, holdi
 
 | File | Teks | Situasi |
 |---|---|---|
+| `bu_tejo_03_01` | [friendly, soft] Beras setengah liter, Mbah. Sama telurnya satu. | Ibu pembeli, hari 2, bukuWarung |
+| `bu_tejo_03_02` | [embarrassed, quiet] Aduh, uangnya nggak sampai. Telurnya nggak jadi aja. | Ibu pembeli, hari 2, bukuWarung |
 | `bu_tejo_06_01` | [nervous] Eh... cucunya Mbah, ya? Duduk dulu, Nak. Maaf, berantakan. | Membuka pintu |
 | `bu_tejo_06_02` | [ashamed] Lima belas ribu, ya. Ibu ingat, kok. Ibu nggak lupa. | Farel menagih |
 | `bu_tejo_06_03` | [sad] Cucian lagi sepi. Orang-orang sekarang nyuci sendiri. | Menjelaskan keadaannya |
@@ -958,6 +975,8 @@ Indonesian man, about 55 years old, deep authoritative voice, formal and slightl
 | `pak_rt_01_02` | [warm] Itu Dafa. Anak-anak lagi main bola di lapangan. | Dafa lari membawa bola |
 | `pak_rt_01_03` | [warm, chuckles] Sana, ikut. Garamnya aman sama Bapak. | Menyuruh Farel ikut ke lapangan |
 | `pak_rt_01_04` | [mildly scolding] Lama sekali, Dek. Ibu sudah nunggu garamnya dari tadi. | Garamnya terlambat sampai |
+| `pak_rt_04_01` | [casual] Lampunya mati dari kemarin. Bapak ganti sendiri aja, Dek. | hari 3, gumam saat Farel lewat (game.ts) |
+| `pak_rt_04_02` | [friendly] Hati-hati lewat sini kalau malam, ya. Sebentar lagi terang lagi. | hari 3, disapa di bawah lampu (game.ts) |
 
 ### Misi 6: Buku Utang Mbah
 
@@ -971,6 +990,7 @@ Indonesian man, about 55 years old, deep authoritative voice, formal and slightl
 | `pak_rt_06_06` | [flustered] Nanti dulu, Dek. Bapak lagi ada urusan. | Menghindar di balai desa |
 | `pak_rt_06_07` | [ashamed] Uangnya kepakai nutup iuran warga, Dek. Banyak yang belum bayar. | Farel menolak suap |
 | `pak_rt_06_08` | [ashamed, defeated] Itu buat nutup iuran warga. Nih... uang belanja istri Bapak. | Farel membongkar utangnya |
+| `pak_rt_06_09` | [ashamed, admitting] Lampu jalan yang baru itu juga uang Bapak. Kasnya kosong. | hari 6, sst pilihan tolak |
 
 ### Misi 9: Siapa yang Merusak?
 
@@ -1039,6 +1059,7 @@ Indonesian man, about 28 years old, cheerful and laid-back voice, playful, fast 
 | `mas_yanto_01_03` | [cheerful] Lewat sawah, nyeberang kali, baru kampungnya. Tenang, aku hafal semua lubangnya. | Di atas motor, keluar dari pasar |
 | `mas_yanto_01_04` | [chuckles] Sekampung kenal semua. Kalau lagi nggak punya uang, larinya ya ke warung Mbahmu. | Di atas motor, di tengah sawah |
 | `mas_yanto_01_05` | [warm] Nah, ini kampungnya. Ingat, sebelum magrib harus udah pulang. Kalau Mbahmu nyari, sekampung ikut bangun. | Di atas motor, masuk kampung |
+| `mas_yanto_01_06` | [sighs] [casual, complaining] Tuh, batuk lagi motornya. Padahal baru diservis, mahal. | hari 1, ojek (kegiatan/perjalanan.ts) |
 
 ### Misi 6: Buku Utang Mbah
 
@@ -1164,6 +1185,7 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_06_03` | [happy] Pak RT muji-muji kamu, lho. Katanya sopan. | Ibu warga, suap ditolak |
 | `warga_06_04` | [disappointed] Kasihan Pak RT. Nggak usah begitu, Le. | Bapak warga, Pak RT dibongkar |
 | `warga_06_05` | [happy] Makasih, Le! Nih, kuenya bawa buat Mbah juga. | Ibu warga, ucapan Natal |
+| `warga_06_06` | [surprised, defending him] Lho, lampu jalan kemarin itu kan uangnya Pak RT sendiri. | Warga Balai 2, hari 6, sst pilihan bongkar |
 
 ### Misi 9: Siapa yang Merusak?
 
@@ -1396,6 +1418,34 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `farel_um_81` | [eager] Aku juga udah nungguin, Mas! Satu! | jajan:esKrim |
 | `farel_um_82` | [cautious, funny] Dua aja, Mas. Nanti jatuh, nangisnya di aku. | jajan:esKrim |
 | `farel_um_83` | [mock offended] Ih, Mbah! Aku jujur, tahu. | Makan malam, habis jaga warung |
+| `farel_um_84` | [calling out] Permisi! | ketuk rumah |
+| `farel_um_85` | [calling out] Permisi! Ada orang? | ketuk rumah |
+| `farel_um_86` | [friendly] Nggak ada apa-apa. Cuma mampir. | ketuk rumah |
+| `farel_um_87` | [giggles] Hehe, cuma mau nyapa. | ketuk rumah |
+| `farel_um_88` | [friendly] Aku lagi keliling aja, kok. | ketuk rumah |
+| `farel_um_89` | [amused] Nggak ada orang, ya? Aku ngomong sama pintu, dong. | ketuk rumah |
+| `farel_um_90` | [thoughtful] Sepi. Mungkin lagi di sawah semua. | ketuk rumah |
+| `farel_um_91` | [amused] Ya udah, pintu. Aku pamit, ya. | ketuk rumah |
+| `farel_um_92` | [thoughtful] Kayaknya rumah ini memang nggak ada isinya. | ketuk rumah |
+| `farel_um_93` | [apologetic] Iya. Maaf, ya. Aku pulang dulu. | ketuk rumah |
+| `farel_um_94` | [cheerful] Ya udah, aku main lagi, ya! | ketuk rumah |
+| `farel_um_95` | [excited] Mancing, yuk! | ketuk rumah |
+| `farel_um_96` | [excited] Main bola, yuk! | ketuk rumah |
+| `farel_um_97` | [excited] Main kelereng, yuk! | ketuk rumah |
+| `farel_um_98` | [excited] Main masak-masakan, yuk! | ketuk rumah |
+| `farel_um_99` | [excited] Cari kaleng, yuk! | ketuk rumah |
+| `farel_um_100` | [excited] Ke markas, yuk! | ketuk rumah |
+| `farel_um_101` | [friendly] Ke kolam. Bayar, terus ikannya dihitung. | ketuk rumah |
+| `farel_um_102` | [curious] Terus sandal kirinya ke mana? | ketuk rumah |
+| `farel_um_103` | [curious] Emang Dafa gimana? | ketuk rumah |
+| `farel_um_104` | [curious] Kamu kok bisa jago kelereng, sih? | ketuk rumah |
+| `farel_um_105` | [teasing] Katanya kamu nggak takut. | ketuk rumah |
+| `farel_um_106` | [curious] Terus kamu bilang apa? | ketuk rumah |
+| `farel_um_107` | [curious] Terus kamu jawab apa? | ketuk rumah |
+| `farel_um_108` | [out of breath] Jalanmu cepat banget, sih. | ketuk rumah |
+| `farel_um_109` | [cheerful] Mau. Sapunya mana? | ketuk rumah |
+| `farel_um_110` | [friendly] Oke. Nanti aku ke sini lagi. | ketuk rumah |
+| `farel_um_111` | [amused] Enak. Ada rasa tanahnya sedikit. | ketuk rumah |
 
 ### Dafa
 
@@ -1416,6 +1466,29 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `dafa_um_24` | [laughing] Santai! Besok gantian aku yang nabrak. | Farel minta maaf |
 | `dafa_um_25` | [shouting, joking] Woi! Tanda tangan dulu! | Farel pergi begitu saja |
 | `dafa_um_26` | {dafa}[sudden pain] Aduh! | Jatuh ditabrak |
+| `dafa_um_27` | {dafa}[calling out from inside the house, nervous] Siapa itu? Siapa?! | ketuk rumah |
+| `dafa_um_28` | {dafa}[calling out from inside the house] Kalau mau nagih, Dafanya nggak ada! | ketuk rumah |
+| `dafa_um_29` | {dafa}[relieved, cheeky] Oh, kamu, Rel! Kirain siapa. Aku nggak takut, kok. | ketuk rumah |
+| `dafa_um_30` | {dafa}[excited] Farel! Untung kamu. Aku lagi disuruh nyapu. | ketuk rumah |
+| `dafa_um_31` | {dafa}[startled] Kamu lagi! Kaget, tahu! | ketuk rumah |
+| `dafa_um_32` | {dafa}[laughs] Hahaha! Jantungku bisa pindah ke lutut, Rel! | ketuk rumah |
+| `dafa_um_33` | {dafa}[nervous] Rel, malam-malam jangan ngetuk. Aku kira apaan! | ketuk rumah |
+| `dafa_um_34` | {dafa}[nervous] Nggak ada orang! Eh, maksudnya, udah tidur! | ketuk rumah |
+| `dafa_um_35` | {dafa}[hurried] Rel, minggir! Nanti hidungmu kena pintu! | ketuk rumah |
+| `dafa_um_36` | {dafa}[disappointed] Aku masih dihukum. Dikit lagi, kok. | ketuk rumah |
+| `dafa_um_37` | {dafa}[disappointed] Yah! Padahal aku udah pakai sandal yang bagus. | ketuk rumah |
+| `dafa_um_38` | {dafa}[excited] Sampai! Aku duluan, kamu kedua! | ketuk rumah |
+| `dafa_um_39` | {dafa}[complaining] Mbak Mita ngaduin aku lagi. Padahal kali ini aku beneran nggak salah. | ketuk rumah |
+| `dafa_um_40` | {dafa}[laughs] Ibuku kalau kaget nyebut nama sayuran. Lucu banget. | ketuk rumah |
+| `dafa_um_41` | {dafa}[excited] Ayo! Aku penyerangnya, kamu penyerang cadangan! | ketuk rumah |
+| `dafa_um_42` | {dafa}[excited] Nah, ini baru seru! Yang paling gede punyaku! | ketuk rumah |
+| `dafa_um_43` | {dafa}[nervous] Rel, kalau ada anjing, kamu yang di depan, ya. | ketuk rumah |
+| `dafa_um_44` | {dafa}[cheeky] Nggak takut. Aku cuma lebih suka di belakang. | ketuk rumah |
+| `dafa_um_45` | {dafa}[cheeky] Aku tadi hampir nggak boleh keluar. | ketuk rumah |
+| `dafa_um_46` | {dafa}[cheeky] Aku bilang mau belajar sama kamu. Jadi kamu harus kelihatan pintar. | ketuk rumah |
+| `dafa_um_47` | {dafa}[excited] Satu! Karatan, tapi bunyinya pasti mantap. | ketuk rumah |
+| `dafa_um_48` | {dafa}[excited] Dua! Ini bekas susu. Semutnya masih ada. | ketuk rumah |
+| `dafa_um_49` | {dafa}[excited] Tiga! Cukup, Rel. Nanti aku bikin telepon-teleponan. | ketuk rumah |
 
 ### Nabila
 
@@ -1433,6 +1506,30 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `nabila_um_20` | [stern, then softer] Ya sudah. Aku catat, ya. Baru sekali. | Farel minta maaf |
 | `nabila_um_21` | [icy] Hebat. Nabrak, terus kabur. | Farel pergi begitu saja |
 | `nabila_um_22` | {nabila}[sudden pain] Aduh! | Jatuh ditabrak |
+| `nabila_um_23` | {nabila}[calling out from inside the house] Siapa? Sebentar. | ketuk rumah |
+| `nabila_um_24` | {nabila}[calling out from inside the house] Iya, aku dengar. Nggak usah keras-keras. | ketuk rumah |
+| `nabila_um_25` | {nabila}[calm] Oh, kamu. Ada apa, Rel? | ketuk rumah |
+| `nabila_um_26` | {nabila}[calm, teasing] Ketukannya tiga kali, jaraknya sama. Pasti kamu. | ketuk rumah |
+| `nabila_um_27` | {nabila}[calm] Kamu lagi. Ada yang lupa? | ketuk rumah |
+| `nabila_um_28` | {nabila}[dry, amused] Oke, itu lucu. Sedikit. | ketuk rumah |
+| `nabila_um_29` | {nabila}[calm, firm] Ini jam berapa, Rel? Pulang, sana. | ketuk rumah |
+| `nabila_um_30` | {nabila}[sleepy, soft] Rel, orang tidur itu nggak bisa buka pintu. | ketuk rumah |
+| `nabila_um_31` | {nabila}[calm] Rel, kamu berdiri di jalur pintunya. | ketuk rumah |
+| `nabila_um_32` | {nabila}[calm, teasing] Belum selesai nyapu. Kamu mau bantu? | ketuk rumah |
+| `nabila_um_33` | {nabila}[calm] Ya sudah. Lain kali bilang dari awal. | ketuk rumah |
+| `nabila_um_34` | {nabila}[dry, amused] Sampai. Nggak ada yang nyasar, bagus. | ketuk rumah |
+| `nabila_um_35` | {nabila}[calm] Caca niru semua omonganku. Sekarang aku harus ngomong yang bener terus. | ketuk rumah |
+| `nabila_um_36` | {nabila}[calm] Aku lagi nyusun kelereng menurut warna. Kurang satu yang hijau. | ketuk rumah |
+| `nabila_um_37` | {nabila}[calm, teasing] Boleh. Siap-siap kalah, ya. | ketuk rumah |
+| `nabila_um_38` | {nabila}[calm, teasing] Boleh, tapi aku kokinya. Kamu bagian daun. | ketuk rumah |
+| `nabila_um_39` | {nabila}[calm] Oke. Tapi aturannya yang benar, bukan aturan Dafa. | ketuk rumah |
+| `nabila_um_40` | {nabila}[calm] Tadi kamu ngetuk pintunya sudah benar. Nggak kayak Dafa. | ketuk rumah |
+| `nabila_um_41` | {nabila}[dry, amused] Dia teriak dari pagar. Ayamku sampai pindah kandang. | ketuk rumah |
+| `nabila_um_42` | {nabila}[dry, amused] Latihan. Sama Caca, lawan yang nggak pernah ngaku kalah. | ketuk rumah |
+| `nabila_um_43` | {nabila}[calm, pleased] Nah, rapi. Sekarang kita main. | ketuk rumah |
+| `nabila_um_44` | {nabila}[calm] Daunnya yang lebar. Itu ceritanya bayam. | ketuk rumah |
+| `nabila_um_45` | {nabila}[calm] Ngaduknya searah. Kalau nggak, rasanya pusing. | ketuk rumah |
+| `nabila_um_46` | {nabila}[calm, curious] Gimana? Jujur aja. | ketuk rumah |
 
 ### Rangga
 
@@ -1451,6 +1548,25 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `rangga_um_24` | [grudging] Ya udah. Tapi kamu utang satu gol sama aku. | Farel minta maaf |
 | `rangga_um_25` | [shouting] Woi! Jangan kabur! | Farel pergi begitu saja |
 | `rangga_um_26` | {rangga}[sudden pain] Aduh! | Jatuh ditabrak |
+| `rangga_um_27` | {rangga}[calling out from inside the house] Siapa? | ketuk rumah |
+| `rangga_um_28` | {rangga}[calling out from inside the house] Bentar. | ketuk rumah |
+| `rangga_um_29` | {rangga}[relaxed] Rel. Ada apa? | ketuk rumah |
+| `rangga_um_30` | {rangga}[relaxed] Oh, kamu. Kirain siapa. | ketuk rumah |
+| `rangga_um_31` | {rangga}[relaxed] Apa lagi, Rel? | ketuk rumah |
+| `rangga_um_32` | {rangga}[laughs] Hahaha! Kamu lebih berisik dari si Dafa, Rel. | ketuk rumah |
+| `rangga_um_33` | {rangga}[soft] Udah malam, Rel. Ibuku capek. Besok aja. | ketuk rumah |
+| `rangga_um_34` | {rangga}[whispers] Besok, Rel. Ibuku udah tidur. | ketuk rumah |
+| `rangga_um_35` | {rangga}[short] Geser, Rel. | ketuk rumah |
+| `rangga_um_36` | {rangga}[relaxed] Aku bantu Ibu dulu. Nanti, ya. | ketuk rumah |
+| `rangga_um_37` | {rangga}[relaxed] Ya udah. Santai. | ketuk rumah |
+| `rangga_um_38` | {rangga}[relaxed] Nah, sampai. | ketuk rumah |
+| `rangga_um_39` | {rangga}[soft] Kalau main ke sini, ngetuknya pelan aja. Ibuku suka tiduran siang. | ketuk rumah |
+| `rangga_um_40` | {rangga}[amused] Sandalmu yang itu awet juga, ya. | ketuk rumah |
+| `rangga_um_41` | {rangga}[teasing] Ayo. Jangan nangis kalau kalah. | ketuk rumah |
+| `rangga_um_42` | {rangga}[relaxed] Yuk. Dafa pasti udah di sana. | ketuk rumah |
+| `rangga_um_43` | {rangga}[relaxed] Ibuku nanya kamu terus. Katanya kamu anaknya sopan. | ketuk rumah |
+| `rangga_um_44` | {rangga}[teasing] Aku bilang, belum lihat aja dia main bola. | ketuk rumah |
+| `rangga_um_45` | {rangga}[teasing] Kakimu yang pendek. | ketuk rumah |
 
 ### Mas Yanto
 
@@ -1704,6 +1820,23 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `anak_um_90` | {anak}[disappointed] Yah... ya sudah, Bang. | Jaga warung |
 | `anak_um_91` | {anak}[impressed] Eh, iya. Makasih, Bang. Abang jujur. | Jaga warung |
 | `anak_um_92` | {anak}[let down] Ya sudah, besok aja. | Jaga warung |
+| `anak_um_93` | {anak}[calling out from inside the house] Sebentar! | ketuk rumah |
+| `anak_um_94` | {anak}[calling out from inside the house] Siapa, ya? | ketuk rumah |
+| `anak_um_95` | {anak}[calling out from inside the house] Iya, iya! Aku bukain! | ketuk rumah |
+| `anak_um_96` | {anak}[curious] Abang yang dari kota itu, ya? | ketuk rumah |
+| `anak_um_97` | {anak}[curious] Abang cucunya Mbah warung, kan? | ketuk rumah |
+| `anak_um_98` | {anak}[cheerful] Eh, Bang Farel! Ada apa? | ketuk rumah |
+| `anak_um_99` | {anak}[relieved] Bang Farel! Kirain Ibu udah pulang. | ketuk rumah |
+| `anak_um_100` | {anak}[lazy, cheerful] Aku lagi jaga rumah. Jaganya sambil tiduran. | ketuk rumah |
+| `anak_um_101` | {anak}[curious] Bang, di kota ada kunang-kunang, nggak? | ketuk rumah |
+| `anak_um_102` | {anak}[cheerful] Aku disuruh nyuci piring. Makanya aku senang ada tamu. | ketuk rumah |
+| `anak_um_103` | {anak}[surprised] Lho, Abang lagi? | ketuk rumah |
+| `anak_um_104` | {anak}[laughs] Hahaha! Abang iseng banget! | ketuk rumah |
+| `anak_um_105` | {anak}[laughs] Tiga kali, Bang! Dapat piring cantik! | ketuk rumah |
+| `anak_um_106` | {anak}[sleepy, soft] Udah malam, Bang. Nanti dimarahin Mbah, lho. | ketuk rumah |
+| `anak_um_107` | {anak}[sleepy, soft] Besok aja, Bang. Aku udah disuruh tidur. | ketuk rumah |
+| `anak_um_108` | {anak}[sleepy, soft] Besok aja, Bang. Udah pada tidur. | ketuk rumah |
+| `anak_um_109` | {anak}[hurried] Bang, geser dikit. Pintunya nggak bisa dibuka. | ketuk rumah |
 
 ### Mas Penjual
 
@@ -1721,6 +1854,27 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `rizky_um_22` | [gentle, kind] Santai aja, Rel. Beneran. | Farel minta maaf |
 | `rizky_um_23` | [confused, hurt] Lho, Rel? Kok ditinggal? | Farel pergi begitu saja |
 | `rizky_um_24` | {rizky}[sudden pain] Aduh! | Jatuh ditabrak |
+| `rizky_um_25` | {rizky}[calling out from inside the house] Rel, ya? Bentar! | ketuk rumah |
+| `rizky_um_26` | {rizky}[calling out from inside the house] Bentar, lagi pakai sandal! | ketuk rumah |
+| `rizky_um_27` | {rizky}[soft, happy] Rel! Pas banget, aku lagi nggak ngapa-ngapain. | ketuk rumah |
+| `rizky_um_28` | {rizky}[soft, happy] Eh, Farel! Main, yuk! | ketuk rumah |
+| `rizky_um_29` | {rizky}[soft, friendly] Lho, Rel? Ada yang ketinggalan? | ketuk rumah |
+| `rizky_um_30` | {rizky}[laughs] Hahaha! Rel, pintunya nanti copot! | ketuk rumah |
+| `rizky_um_31` | {rizky}[sleepy, soft] Udah malam, Rel. Besok aku tungguin, ya. | ketuk rumah |
+| `rizky_um_32` | {rizky}[sleepy, soft] Besok, Rel... aku udah ngantuk. | ketuk rumah |
+| `rizky_um_33` | {rizky}[hurried] Rel, geser dikit. Pintunya kena kamu. | ketuk rumah |
+| `rizky_um_34` | {rizky}[soft, apologetic] Aku disuruh jemur padi dulu. Nanti sore, ya. | ketuk rumah |
+| `rizky_um_35` | {rizky}[soft, friendly] Ya udah, nggak apa-apa. Lain kali, ya, Rel. | ketuk rumah |
+| `rizky_um_36` | {rizky}[soft, happy] Nah, sampai! | ketuk rumah |
+| `rizky_um_37` | {rizky}[soft, friendly] Lala dari tadi ngikutin aku terus. Ke kamar mandi aja ditungguin. | ketuk rumah |
+| `rizky_um_38` | {rizky}[soft, friendly] Ibuku tadi nanya, kamu suka pepes, nggak? | ketuk rumah |
+| `rizky_um_39` | {rizky}[soft, happy] Ayo! Umpannya udah aku siapin dari kemarin. | ketuk rumah |
+| `rizky_um_40` | {rizky}[soft, friendly] Ayo! Tapi nendangnya jangan kencang-kencang, ya. | ketuk rumah |
+| `rizky_um_41` | {rizky}[soft, friendly] Boleh. Aku kalah juga nggak apa-apa. | ketuk rumah |
+| `rizky_um_42` | {rizky}[curious] Rel, di kota kalau mau mancing ke mana? | ketuk rumah |
+| `rizky_um_43` | {rizky}[puzzled] Dihitung? Ikannya nggak malu? | ketuk rumah |
+| `rizky_um_44` | {rizky}[soft, friendly] Aku pernah nangkap sandal. Dua kali. Kanan semua. | ketuk rumah |
+| `rizky_um_45` | {rizky}[soft, friendly] Itu dia yang aku tunggu-tunggu. | ketuk rumah |
 
 ### Bu Tejo
 
@@ -1862,6 +2016,36 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `ibu_um_123` | {ibu}[doubtful, patient] Kok kurang kembaliannya? Coba hitung lagi. | Jaga warung |
 | `ibu_um_124` | {ibu}[impatient] Kelamaan. Besok saja, ya. | Jaga warung |
 | `ibu_um_125` | {ibu}[understanding] Ya sudah, besok saja. | Jaga warung |
+| `ibu_um_126` | {ibu}[calling out from inside the house] Iya, sebentar! | ketuk rumah |
+| `ibu_um_127` | {ibu}[calling out from inside the house] Siapa, ya? Sebentar! | ketuk rumah |
+| `ibu_um_128` | {ibu}[calling out from inside the house] Tunggu, kompornya Ibu matikan dulu! | ketuk rumah |
+| `ibu_um_129` | {ibu}[warm] Oh, ini cucunya Mbah yang dari kota itu, ya? | ketuk rumah |
+| `ibu_um_130` | {ibu}[warm] Eh, kamu yang tinggal di rumah Mbah, kan? | ketuk rumah |
+| `ibu_um_131` | {ibu}[warm] Eh, Farel. Ada perlu apa, Nak? | ketuk rumah |
+| `ibu_um_132` | {ibu}[warm] Lho, Farel. Ibu kira tukang kredit. | ketuk rumah |
+| `ibu_um_133` | {ibu}[warm] Farel, toh. Ketukannya sopan, Ibu suka. | ketuk rumah |
+| `ibu_um_134` | {ibu}[warm] Salam buat Mbahmu, ya. Bilang, sambalnya kemarin enak. | ketuk rumah |
+| `ibu_um_135` | {ibu}[warm] Ibu lagi masak sayur lodeh. Gosong sedikit, tapi jangan bilang-bilang. | ketuk rumah |
+| `ibu_um_136` | {ibu}[warm] Lho, kamu lagi? Ada yang ketinggalan? | ketuk rumah |
+| `ibu_um_137` | {ibu}[warm] Baru juga Ibu duduk, Nak. | ketuk rumah |
+| `ibu_um_138` | {ibu}[laughs] Hahaha! Kamu ini ngetes pintu Ibu, ya? | ketuk rumah |
+| `ibu_um_139` | {ibu}[laughs] Tiga kali! Besok Ibu pasang bel, khusus buat kamu. | ketuk rumah |
+| `ibu_um_140` | {ibu}[sleepy, soft] Lho, Nak, sudah malam. Nanti Mbahmu nyariin. | ketuk rumah |
+| `ibu_um_141` | {ibu}[warm] Besok lagi, ya, mainnya. Anak-anak sudah di rumah semua. | ketuk rumah |
+| `ibu_um_142` | {ibu}[sleepy, soft] Sudah malam, Nak. Besok saja, ya. | ketuk rumah |
+| `ibu_um_143` | {ibu}[sleepy, soft] Siapa, ya? Kami sudah tidur. Besok lagi, ya. | ketuk rumah |
+| `ibu_um_144` | {ibu}[hurried] Nak, geser sedikit. Pintunya mau dibuka. | ketuk rumah |
+| `ibu_um_145` | {ibu}[warm] Rizky lagi di kali, Nak. Dari pagi belum pulang. | ketuk rumah |
+| `ibu_um_146` | {ibu}[warm] Rizky di benteng bambu. Katanya lagi jaga, entah jaga apa. | ketuk rumah |
+| `ibu_um_147` | {ibu}[warm] Rizky lagi main, Nak. Coba cari di dekat kali. | ketuk rumah |
+| `ibu_um_148` | {ibu}[warm] Nyari Rizky? Sebentar, Ibu panggil. | ketuk rumah |
+| `ibu_um_149` | {ibu}[warm] Nabila di benteng bambu, Nak. Kelerengnya dibawa semua. | ketuk rumah |
+| `ibu_um_150` | {ibu}[warm] Nabila lagi keluar. Kalau ketemu, suruh pulang sebelum magrib, ya. | ketuk rumah |
+| `ibu_um_151` | {ibu}[warm] Nabila ada. Sebentar, Ibu panggil. | ketuk rumah |
+| `ibu_um_152` | {ibu}[startled] Eh, copot, copot! Oh, Farel. Dafa di lapangan, Nak. | ketuk rumah |
+| `ibu_um_153` | {ibu}[startled] Dafa? Aduh, terong! Ibu kira dia sama kamu. | ketuk rumah |
+| `ibu_um_154` | {ibu}[calling out] Dafa! Ada Farel! Sebentar, ya, Nak. | ketuk rumah |
+| `ibu_um_155` | {ibu}[tired, flat] Dafa lagi dihukum. Jangan tanya kenapa. | ketuk rumah |
 
 ### bapak
 
@@ -1977,9 +2161,51 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `bapak_um_108` | {bapak}[doubtful, patient] Kok kurang kembaliannya? Coba hitung lagi. | Jaga warung |
 | `bapak_um_109` | {bapak}[impatient] Kelamaan. Besok saja, ya. | Jaga warung |
 | `bapak_um_110` | {bapak}[understanding] Ya sudah, besok saja. | Jaga warung |
+| `bapak_um_111` | {bapak}[calling out from inside the house] Ya, sebentar! | ketuk rumah |
+| `bapak_um_112` | {bapak}[calling out from inside the house] Siapa itu? Tunggu, ya! | ketuk rumah |
+| `bapak_um_113` | {bapak}[calling out from inside the house] Sebentar, sarungnya dibetulkan dulu! | ketuk rumah |
+| `bapak_um_114` | {bapak}[warm] Oh, kamu cucunya Mbah, ya? Yang dari kota? | ketuk rumah |
+| `bapak_um_115` | {bapak}[warm] Kamu yang sering lewat naik sepeda itu, kan? | ketuk rumah |
+| `bapak_um_116` | {bapak}[warm] Eh, Farel. Ada apa, Le? | ketuk rumah |
+| `bapak_um_117` | {bapak}[warm] Lho, kirain Pak RT. Ada apa, Le? | ketuk rumah |
+| `bapak_um_118` | {bapak}[warm] Farel. Tumben mampir. | ketuk rumah |
+| `bapak_um_119` | {bapak}[warm] Salam buat Mbahmu. Kopi di warungnya paling pas. | ketuk rumah |
+| `bapak_um_120` | {bapak}[warm] Bapak lagi betulin radio. Dari tadi bunyinya cuma kresek. | ketuk rumah |
+| `bapak_um_121` | {bapak}[chuckles] Dulu bapakmu juga suka ngetuk pintu begini. Terus lari. | ketuk rumah |
+| `bapak_um_122` | {bapak}[warm] Lho, balik lagi? Ada yang lupa? | ketuk rumah |
+| `bapak_um_123` | {bapak}[warm] Kamu lagi. Kopi Bapak belum sempat diminum. | ketuk rumah |
+| `bapak_um_124` | {bapak}[laughs] Hahaha! Sudah, pintunya dibuka terus saja, ya? | ketuk rumah |
+| `bapak_um_125` | {bapak}[laughs] Tiga kali. Kalau sekali lagi, kamu Bapak suruh jaga pintu. | ketuk rumah |
+| `bapak_um_126` | {bapak}[sleepy, soft] Sudah malam, Le. Pulang dulu, ya. | ketuk rumah |
+| `bapak_um_127` | {bapak}[warm] Besok saja, Le. Kasihan Mbahmu kalau nunggu. | ketuk rumah |
+| `bapak_um_128` | {bapak}[sleepy, soft] Sudah malam, Le. Besok saja, ya. | ketuk rumah |
+| `bapak_um_129` | {bapak}[sleepy, soft] Besok saja, ya. Ini sudah pada tidur. | ketuk rumah |
+| `bapak_um_130` | {bapak}[hurried] Geser sedikit, Le. Pintunya mau dibuka. | ketuk rumah |
+| `bapak_um_131` | {bapak}[flat] Rizky di kali. | ketuk rumah |
+| `bapak_um_132` | {bapak}[warm] Di kebun bambu. Mainannya di situ. | ketuk rumah |
+| `bapak_um_133` | {bapak}[warm] Rizky keluar. Nanti juga pulang kalau lapar. | ketuk rumah |
+| `bapak_um_134` | {bapak}[warm] Sebentar. Bapak panggil. | ketuk rumah |
+| `bapak_um_135` | {bapak}[warm] Nabila di benteng, Le. Tadi pamitnya sampai jam lima. | ketuk rumah |
+| `bapak_um_136` | {bapak}[warm] Nabila lagi keluar, Le. | ketuk rumah |
+| `bapak_um_137` | {bapak}[warm] Ada, Le. Sebentar, Bapak panggil. | ketuk rumah |
+| `bapak_um_138` | {bapak}[grumpy] Di lapangan. Kalau ketemu, suruh pulang! | ketuk rumah |
+| `bapak_um_139` | {bapak}[grumpy] Nggak tahu. Anak itu nggak pernah pamit. | ketuk rumah |
+| `bapak_um_140` | {bapak}[calling out] Dafa! Temanmu, ini! | ketuk rumah |
+| `bapak_um_141` | {bapak}[firm] Dafa nggak boleh main hari ini. | ketuk rumah |
 
 ### Mbah Karso
 
 | File | Teks | Situasi |
 |---|---|---|
 | `mbah_karso_um_02` | [startled, elderly, kind] Walah, siapa ini? Pelan-pelan, Nak. | Ditabrak Farel |
+
+### Agen warung
+
+| File | Teks | Situasi |
+|---|---|---|
+| `agen_05_01` | [polite, uneasy] Barang yang bulan lalu belum lunas, Mbah. | Agen, malam hari 4, malamAgen |
+| `agen_05_02` | [reluctant, polite] Bos saya cuma kasih waktu sampai tanggal tiga Januari. | Agen, malam hari 4, malamAgen |
+| `agen_05_03` | [regretful, soft] Kirimannya dihentikan, Mbah. Maaf. | Agen, malam hari 4, malamAgen |
+| `agen_05_04` | [friendly, reassuring] Dikumpulin di kaleng ini aja, Mbah. Nanti saya ambil sekalian. | Agen, malam hari 4, malamAgen |
+| `agen_05_05` | [casual, as if just remembering] Oh iya. Ada yang nanya-nanya tanah di pinggir sawah. Harganya bagus, lho. | Agen, malam hari 4, malamAgen |
+| `agen_05_06` | [polite, leaving] Ya sudah. Mari, Mbah. | Agen, malam hari 4, malamAgen |
