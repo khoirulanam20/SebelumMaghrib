@@ -9,7 +9,8 @@ import type { Npc } from './game';
 import type { DuniaKeseharian } from './keseharian';
 import { DAGANGAN, Taburan, kotak, petasan, rakit, sapuLidi, silinder } from './kegiatan/benda';
 import { Pemeran, type P3 } from './pemeran';
-import { LETAK, TITIK_RONDA, type Tempat, type Tokoh } from './tokoh';
+import { LAMA_RONDA, POLA_RONDA, pukulKentongan, toa } from '../core/bunyiKampung';
+import { KENTONGAN, LETAK, TITIK_RONDA, type Tempat, type Tokoh } from './tokoh';
 
 // Isi keseharian: benda di tangan, dan daftar yang dikerjakan tokoh di tiap tempatnya.
 type Sisi = 'L' | 'R';
@@ -23,6 +24,8 @@ const ALAT = {
   lap: () => rakit([[kotak(0.13, 0.025, 0.1), 0xe8d9a8], [kotak(0.09, 0.09, 0.012, 0.01, -0.05, 0.04), 0xd8c48c]]),
   mangkuk: () => { const m = bendaHalus('mangkok', 'isi_biji'); m.geometry.scale(0.86, 0.86, 0.86); return m; },
   ketapel: () => rakit([[silinder(0.012, 0.012, 0.11, 0, 0.03), 0x7a4a2a], ...[-1, 1].map((s): Bagian[number] => [silinder(0.01, 0.009, 0.09, 0, 0.045).rotateZ(-s * 0.5).translate(0, 0.075, 0), 0x8a5a34]), [kotak(0.085, 0.006, 0.006, 0, 0.15), 0x2a2b2f]]),
+  pemukul: () => rakit([[silinder(0.016, 0.012, 0.3, 0, 0.1), 0x8a5a34]]),
+  mik: () => rakit([[silinder(0.016, 0.014, 0.15, 0, 0), 0x2a2b2f], [bola(0.028, 0, 0.085), 0x9aa2a8]]),
   obeng: () => rakit([[silinder(0.011, 0.011, 0.07, 0, 0.02), 0xf0b93a], [silinder(0.004, 0.004, 0.08, 0, -0.055), 0xb4bac0]]),
   butir: () => kelerengHalus(0.03, [[0, 0, 0, 0x3f8fd8]]),
   kelereng: () => kelerengHalus(0.03, ([[0, 0, 0x3f8fd8], [0.09, 0.03, 0xe2574c], [-0.08, 0.05, 0x59b36a], [0.02, 0.1, 0xf0b93a], [-0.04, -0.07, 0x9a63c4], [0.1, -0.06, 0xf08a3c]] as const).map(([x, z, w]) => [x, 0.03, z, w])),
@@ -70,7 +73,7 @@ export class Aktor {
 /** Satu hal yang dikerjakan. */
 export interface Laku {
   id: string; lama: [number, number]; klip?: NamaKlip; /** Jeda sebelum gerakan sekali jalan diulang (detik). */ sela?: number; mood?: Mood; /** Hadapnya, dari arah tempatnya. */ yaw?: number; /** Dikerjakan di titik ini: maju, kiri (m) dari tempatnya. */ ke?: [maju: number, kiri: number, hadap?: number];
-  /** Membelakangi tamu: berhenti kalau Farel mendekat. */ jauh?: boolean; /** Tidak menengok ke Farel. */ asyik?: boolean; boleh?(a: Aktor): boolean;
+  /** Membelakangi tamu: berhenti kalau Farel mendekat. */ jauh?: boolean; /** Tidak menengok ke Farel. */ asyik?: boolean; /** Dikerjakan begitu tiba, sekali saja. */ dulu?: boolean; boleh?(a: Aktor): boolean;
   /** Sebelum badannya digerakkan. */ saat?(a: Aktor, dt: number): void; /** Tujuan tangannya. */ R?(a: Aktor, v: THREE.Vector3): THREE.Vector3; L?(a: Aktor, v: THREE.Vector3): THREE.Vector3;
   /** Sikap tambahan di atas klipnya. */ pose?(a: Aktor, p: Float32Array): void; /** Sesudah badannya digerakkan: letak bendanya. */ benda?(a: Aktor, dt: number): void;
 }
@@ -136,6 +139,12 @@ const ngantuk: Laku = { id: 'ngantuk', lama: [11, 17], asyik: true, saat: (a) =>
 const jam: Laku = { id: 'jam', lama: [4, 6], pose: (a, p) => { const k = halus(a.u / 0.4) - halus((a.u - 2.6) / 0.5); tangan(p, 'L', [-0.2 - 0.62 * k, 0, 0.12 + 0.08 * k, -0.2 - 1.4 * k, -0.95 * k]); p[N.leher] = 0.12 * k; }, saat: (a) => { if (a.u < 2.6) lihatTangan('L')(a); else if (!a.ganti) { a.ganti = 1; a.pandang(0.5); } } };
 const belakang: Laku = { id: 'belakang', lama: [7, 11], saat: celingak(0.9, 2.8), pose: (_a, p) => { p[N.dada] = -0.07; tangan(p, 'L', [0.52, 0, 0.12, -0.15, -1.15]); tangan(p, 'R', [0.52, 0, 0.12, -0.15, -1.2]); } };
 const sorot: Laku = { id: 'sorot', lama: [6, 9], saat: (a) => { if (a.u < a.ganti) return; a.ganti = a.u + 2.6 + Math.random() * 1.5; a.hadap(a.n.yaw + (Math.random() < 0.5 ? -1 : 1) * (0.7 + Math.random() * 0.9)); } };
+/** Memukul kentongan di pos. Bunyinya dari sini, jadi selalu tepat dengan ayunannya. */
+const kentong: Laku = { id: 'kentong', lama: [LAMA_RONDA, LAMA_RONDA], asyik: true, dulu: true,
+  saat: (a, dt) => { a.lihatDi(U.set(KENTONGAN.x, KENTONGAN.y, KENTONGAN.z)); if (POLA_RONDA.some((t) => a.u >= t && a.u - dt < t)) pukulKentongan(KENTONGAN); },
+  R: (a, v) => { let d = 9; for (const t of POLA_RONDA) { const e = a.u - t; if (e > -0.22 && e < 0.3) d = Math.min(d, e < 0 ? -e / 0.22 : e / 0.3); } const s = Math.sin(a.yaw), c = Math.cos(a.yaw), m = 0.2 + 0.15 * halus(Math.min(1, d)); return v.set(KENTONGAN.x - s * m, KENTONGAN.y - 0.1 + 0.1 * halus(Math.min(1, d)), KENTONGAN.z - c * m); },
+  benda: (a) => { const b = a.pegang('pemukul', 'R', 1.15); b.position.y += 0.01; } };
+const umumkan: Laku = { id: 'umumkan', lama: [600, 600], asyik: true, saat: (a) => { if (!toa.jalan) celingak(0.6, 3)(a); }, R: (a, v) => (toa.jalan ? a.depan('R', 0.42, -0.34, 0.12, v) : a.depan('R', 0.5, -0.2, -0.45, v)), benda: (a) => { a.pegang('mik', 'R', toa.jalan ? -0.9 : -0.3); } };
 const tunjukJalan = sekali('tunjuk', 'tunjuk', 2.5, { saat: (a) => { if (!a.ganti) { a.ganti = 1; a.pandang(-0.2); } } });
 
 /** Yang dikerjakan di tiap tempat. Tempat lain memakai BIASA. */
@@ -145,7 +154,7 @@ const DI = new Map<Tempat, Laku[]>([
   [LETAK.markas.Rangga, [ketapel, siul, sekali('tertawa', 'tertawa', 0, { lama: [2.6, 4], mood: 'senang', saat: (a) => { a.m.lihat = 'Dafa'; } }), duduk]], [LETAK.markas.Dafa, [rakitPetasan, duduk, sekali('garuk', 'garuk', 3), lihat('lipat', 0.9, 'lipatTangan')]],
   [LETAK.halamanNabila, [jemur, sapu('sapu', [-0.3, 1.5, 0.7]), lihat('pinggang', 0.9, 'pinggang')]], [LETAK.benteng.Nabila, [tata, catat(), amati, lihat('pinggang', 0.9, 'pinggang')]], [LETAK.benteng.Rizky, [duduk, amati, sekali('garuk', 'garuk', 3), lihat('tengok', 1)]],
   [LETAK.ojek, [lapMotor, ngantuk, lihat('jalan', 1.2), sekali('lambai', 'lambai', 5, { mood: 'senang' }), menguap, sekali('jok', 'tepukJok', 2)]], [LETAK.balai, [catat(), jam, belakang, tunjukJalan]], [LETAK.pos, [belakang, jam, lihat('pinggang', 1, 'pinggang'), catat(), tunjukJalan]],
-  ...TITIK_RONDA.map((q): [Tempat, Laku[]] => [q, [sorot, jam]]),
+  ...TITIK_RONDA.map((q): [Tempat, Laku[]] => [q, q === LETAK.kentongan ? [kentong, jam, belakang] : [sorot, jam]]), [LETAK.toa, [umumkan, sekali('siap', 'angguk', 9, { lama: [1, 1.5] })]],
 ]);
 const BIASA = [lihat('tengok', 1), sekali('garuk', 'garuk', 3), lihat('pinggang', 0.9, 'pinggang')];
 export const lakuDi = (q: Tempat) => DI.get(q) ?? BIASA;

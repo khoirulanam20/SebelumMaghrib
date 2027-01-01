@@ -1,6 +1,6 @@
 # Daftar Dialog Chapter 1
 
-Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 519 kalimat.
+Semua dialog dari [CERITA.md](CERITA.md), dibagi per tokoh dan urut dari awal sampai akhir. Isinya 11 bagian dan 524 kalimat.
 
 Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke ElevenLabs ada di [DIALOG-ELEVENLABS.md](DIALOG-ELEVENLABS.md), dengan urutan kalimat yang sama.
 
@@ -17,11 +17,11 @@ Daftar ini untuk mencocokkan suara dengan game. Teks yang siap ditempel ke Eleve
 | Nabila | 32 | 1.664 |
 | Dafa | 38 | 1.921 |
 | Bu Tejo | 12 | 615 |
-| Pak RT | 22 | 1.084 |
+| Pak RT | 25 | 1.346 |
 | Mas Yanto | 19 | 1.106 |
 | Mbah Karso | 5 | 364 |
-| Pemeran tambahan | 89 | 4.499 |
-| **Total** | **519** | **25.555** |
+| Pemeran tambahan | 91 | 4.678 |
+| **Total** | **524** | **25.996** |
 
 Setiap kali dibuat ulang, karakternya dihitung lagi oleh ElevenLabs.
 
@@ -1013,6 +1013,9 @@ Indonesian man, about 55 years old, deep authoritative voice, formal and slightl
 | `pak_rt_um_02` | [suspicious] Hm. Mau ke mana kamu? | Menyapa, dekat geng |
 | `pak_rt_um_03` | [worried] Belum pulang juga? Mbahmu nyariin dari tadi. | Malam hari |
 | `pak_rt_um_04` | [friendly] Eh, Farel! Main ke mana hari ini? | Menyapa, siang dan sore |
+| `pak_rt_um_05` | [announcing, formal] Perhatian, perhatian. Bapak-bapak, Ibu-ibu, ini Pak RT. | Lewat toa musala, pagi hari 3 dan 7 |
+| `pak_rt_um_06` | [announcing, formal] Musim hujan sudah datang. Mari kita bersihkan selokan di depan rumah masing-masing. | Lewat toa musala |
+| `pak_rt_um_07` | [announcing, friendly] Sampahnya jangan dibuang ke kali, ya. Sekian, terima kasih. | Lewat toa musala, penutup |
 
 ---
 
@@ -1277,3 +1280,5 @@ Gunakan beberapa suara Indonesia yang berbeda dari Voice Library.
 | `warga_um_71` | [excited] Bang, adu layangan, yuk! Yang putus boleh diambil siapa aja. | Anak lapangan, mengajak adu layangan |
 | `warga_um_72` | [disappointed] Yah, putus! Kejar, Bang! | Anak lapangan, benangnya putus |
 | `warga_um_73` | [excited] Putus! Siapa cepat dia dapat! | Anak lapangan, benang Farel putus |
+| `warga_um_74` | [calling out loudly, sing-song street vendor] Sayuuur, sayur! Bayam, kangkung, tempe, Bu! | Ibu warga, Bu Wartini berkeliling menjual sayur |
+| `warga_um_75` | [calling out loudly, sing-song street vendor] Yur, sayuuur! Masih seger, Bu, baru dipetik! | Ibu warga, Bu Wartini berkeliling menjual sayur |

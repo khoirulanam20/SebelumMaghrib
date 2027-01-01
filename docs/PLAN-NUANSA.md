@@ -39,15 +39,15 @@ Semuanya kecil. **Saran: hanya nomor 4 sampai 7 yang boleh masuk sebelum rilis,*
 
 | No | Ide | Asal | Keadaan sekarang | Yang ditambahkan | Besarnya |
 |---|---|---|---|---|---|
-| 4 | Radio kampung | B7, C10 | Radio di markas bisa berbunyi. Radio di warung Mbah masih bisu | Radio warung berbunyi pelan dan makin jelas kalau didekati. Salam pendengar, kirim lagu, dan sandiwara menyusul karena perlu rekaman. Lagunya buatan sendiri | Kecil |
-| 5 | Penjual yang terdengar dari jauh | B1, C6 | Gerobak gulali, es lilin, bakso, dan lainnya sudah berjualan. Tukang sayur berkeliling jalan kaki. Belum ada bunyi khasnya | Lonceng es, kentongan bakso, dan seruan tukang sayur. Keranjang dan sepeda tukang sayur menyusul | Kecil |
-| 6 | Ronda malam | B6, C5 | Pos ronda sudah punya kentongan, termos, dan gelas kopi. Pak RT berkeliling membawa senter | Kentongan berbunyi waktu ronda, papan jadwal dari kapur, dan radio kecil | Kecil |
+| 4 | Radio kampung | B7, C10 | **Sudah dikerjakan.** Radio warung berbunyi pelan selama warung buka dan makin jelas kalau didekati. Lagunya dirakit langsung, jadi tidak berulang persis | Salam pendengar, kirim lagu, dan sandiwara menyusul karena perlu rekaman | Kecil |
+| 5 | Penjual yang terdengar dari jauh | B1, C6 | Gerobak gulali, es lilin, bakso, dan lainnya sudah berjualan. Tukang sayur berkeliling jalan kaki. **Bunyinya sudah dikerjakan:** lonceng es, kentongan bakso, dan seruan tukang sayur | Keranjang dan sepeda tukang sayur menyusul | Kecil |
+| 6 | Ronda malam | B6, C5 | Pos ronda sudah punya kentongan, termos, dan gelas kopi. Pak RT berkeliling membawa senter. **Kentongan sudah dikerjakan:** dipukul Pak RT di awal dan akhir ronda | Papan jadwal dari kapur, dan radio kecil | Kecil |
 | 7 | Iklan jadul di tembok | B15 | Belum ada | Lima lukisan iklan di tembok gang dan pasar: cat tembok, obat sakit kepala, sabun, kopi, dan jamu. Semua merek karangan. Rokok sebaiknya tidak dipakai, karena gamenya tentang anak | Kecil |
 | 8 | Jajan warung bernama karangan | A1 | Chiki berhadiah tazos, permen, dan kopi sudah ada | Nama dan bungkus yang lebih khas. Permen berhuruf yang dikumpulkan jadi kata menyusul bersama [Koleksi](PLAN-KOLEKSI.md) dan [Tazos](PLAN-TAZOS.md) | Kecil. Permen huruf sedang |
 | 9 | Kalender dan poster dinding | B9, C7 | Kalender ada di rumah dan warung. Poster bola ada di kamar | Kalender bergambar dari toko bangunan karangan, dan poster pahlawan di ruang tamu | Kecil |
 | 10 | Uang lama | A8 | Uang kertas Rp500, Rp1.000, dan Rp5.000 serta koin kecil sudah ada | Koin Rp500 bergambar melati dan Rp1.000 yang lusuh. Gambarnya dibuat sendiri, tidak meniru uang asli persis | Kecil |
 | 11 | Orang-orangan sawah dengan kaleng | C12 | Tiga orang-orangan sudah berdiri di sawah | Tali berkaleng yang bisa ditarik Farel. Bunyinya ramai. Burung yang terbang menyusul kalau burungnya sudah dibuat | Kecil |
-| 12 | Pengumuman dari toa musala | C4 | Toa sudah ada, tetapi hanya untuk azan | Panggilan kerja bakti, disambung ke side quest [Undangan Kerja Bakti](PLAN-SIDE-QUEST.md). Kabar lelayu menyusul dan dibuat dengan hormat. Perlu rekaman | Kecil |
+| 12 | Pengumuman dari toa musala | C4 | **Sudah dikerjakan.** Pagi hari 3 dan 7 Pak RT mengajak membersihkan selokan lewat toa, tanpa menjanjikan acara | Disambung ke side quest [Undangan Kerja Bakti](PLAN-SIDE-QUEST.md). Kabar lelayu menyusul dan dibuat dengan hormat. Perlu rekaman | Kecil |
 
 ## Prioritas 2: sesudah rilis
 

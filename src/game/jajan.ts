@@ -124,6 +124,8 @@ export class Penjaja {
   get sedangMakan() { return !!this.makanan; }
   /** Penjualnya ada dan sedang melayani. */
   buka(n: NamaJajan) { return pulangKampung(n) ? this.pulang.buka(n) : !this.orang[n].pergi; }
+  /** Penjualnya kalau ia sedang di tempat jualannya. */
+  penjual(n: NamaJajan) { return this.buka(n) && !(pulangKampung(n) && this.pulang.kosong(n)) ? this.orang[n] : null; }
   /** Titik beli di depan tiap gerobak. */
   titik(): TitikJajan[] {
     return NAMA.map((n) => ({ ...depanGerobak(GEROBAK[n]), r: 1.9, label: () => (this.makanan || (pulangKampung(n) && this.pulang.kosong(n)) ? null : !this.buka(n) ? `Gerobak ${JAJAN[n].nama} (tutup)` : `Beli ${JAJAN[n].nama} (${rupiah(PRICE[n])})`), use: () => this.beli(n) }));

@@ -512,6 +512,9 @@
  "Hm. Mau ke mana kamu?": "pak_rt_um_02",
  "Belum pulang juga? Mbahmu nyariin dari tadi.": "pak_rt_um_03",
  "Eh, Farel! Main ke mana hari ini?": "pak_rt_um_04",
+ "Perhatian, perhatian. Bapak-bapak, Ibu-ibu, ini Pak RT.": "pak_rt_um_05",
+ "Musim hujan sudah datang. Mari kita bersihkan selokan di depan rumah masing-masing.": "pak_rt_um_06",
+ "Sampahnya jangan dibuang ke kali, ya. Sekian, terima kasih.": "pak_rt_um_07",
  "Cucunya Mbah, ya? Ayo naik! Buat kamu, gratis.": "mas_yanto_01_01",
  "Anggap aja bayar utang. Eh... jangan bilang Mbah, ya.": "mas_yanto_01_02",
  "Lewat sawah, nyeberang kali, baru kampungnya. Tenang, aku hafal semua lubangnya.": "mas_yanto_01_03",
@@ -649,5 +652,7 @@
  "Kurang, Bang. Hitung lagi, deh.": "warga_um_70",
  "Bang, adu layangan, yuk! Yang putus boleh diambil siapa aja.": "warga_um_71",
  "Yah, putus! Kejar, Bang!": "warga_um_72",
- "Putus! Siapa cepat dia dapat!": "warga_um_73"
+ "Putus! Siapa cepat dia dapat!": "warga_um_73",
+ "Sayuuur, sayur! Bayam, kangkung, tempe, Bu!": "warga_um_74",
+ "Yur, sayuuur! Masih seger, Bu, baru dipetik!": "warga_um_75"
 }

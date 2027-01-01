@@ -7,7 +7,7 @@ import { dekatDi, titikPada } from '../world/jalur.ts';
 export const JADWAL = { Subuh: 4.5, Dzuhur: 11.9, Ashar: 15.2, Magrib: 17.75, Isya: 19.05 };
 /** Lompatan jam yang masih memicu adzan: main PS (0,5) dan naik angkot (0,25). */
 const LOMPATAN = 0.6;
-const TOA = { ...diTapak(TEMPAT.musala, 5.35, -3.3), y: 6.55 };
+export const TOA = { ...diTapak(TEMPAT.musala, 5.35, -3.3), y: 6.55 };
 const PINTU = { ...titikPada(SALURAN, PINTU_AIR), y: -0.6 };
 const naik = (a: number, b: number, v: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 /** Volume loop di sumber yang makin jauh, nol di `batas` supaya sumbernya bisa dilepas. */

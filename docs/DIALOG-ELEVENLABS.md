@@ -2043,3 +2043,21 @@ Direkam satu per satu, kodenya di DIALOG-DAFTAR.md.
 
 [softly, mysterious] Kapan-kapan kuceritain.
 ```
+
+## Pak RT: pengumuman toa musala
+
+```text
+[announcing, formal] Perhatian, perhatian. Bapak-bapak, Ibu-ibu, ini Pak RT.
+
+[announcing, formal] Musim hujan sudah datang. Mari kita bersihkan selokan di depan rumah masing-masing.
+
+[announcing, friendly] Sampahnya jangan dibuang ke kali, ya. Sekian, terima kasih.
+```
+
+## Ibu warga: Bu Wartini menjual sayur
+
+```text
+[calling out loudly, sing-song street vendor] Sayuuur, sayur! Bayam, kangkung, tempe, Bu!
+
+[calling out loudly, sing-song street vendor] Yur, sayuuur! Masih seger, Bu, baru dipetik!
+```

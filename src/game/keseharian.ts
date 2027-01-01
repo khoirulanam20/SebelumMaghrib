@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toa } from '../core/bunyiKampung';
 import { N, PANJANG } from '../actors/gerak';
 import type { Player } from '../actors/player';
 import { colliders, resolveCircle, type Collider } from '../world/collision';
@@ -59,7 +60,7 @@ export class Keseharian {
     for (const a of this.semua) {
       const { n } = a, q = d.letak(a.t); a.jarak = jarak(n, f); if (a.taburan && a.hidup && !a.laku) a.taburan.mesh.visible = false;
       if (!q || q.mancing || (a.t === 'Rizky' && n.tempel) || a.jarak > JAUH + (a.hidup ? 2 : 0) || !d.bebas(a.t)) { if (a.hidup) this.henti(a); this.tertinggal(a, dt); continue; }
-      if (a.tempat !== q) { if (a.hidup) this.henti(a); a.tempat = q; a.antre = []; }
+      if (a.tempat !== q) { if (a.hidup) this.henti(a); a.tempat = q; a.antre = lakuDi(q).filter((l) => l.dulu); }
       const di = jarak(n, q);
       if (!a.hidup) {
         const punya = !!a.rantauKu && n.rantau === a.rantauKu; if (n.ke || (di > 0.02 && !punya) || (q.motor && !n.tempel)) continue;
@@ -77,7 +78,7 @@ export class Keseharian {
   /** Kegiatan berikutnya: urutannya diacak, dan yang barusan tidak langsung diulang. */
   private pilih(a: Aktor) {
     if (this.oper.menunggu(a) || this.kelereng.menunggu(a)) { a.jeda = 0.4; return; } const daftar = lakuDi(a.tempat!);
-    if (!a.antre.length) { a.antre = [...daftar]; for (let i = a.antre.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a.antre[i], a.antre[j]] = [a.antre[j], a.antre[i]]; } if (a.antre.length > 1 && a.antre[a.antre.length - 1].id === a.lalu) a.antre.unshift(a.antre.pop()!); }
+    if (!a.antre.length) { a.antre = daftar.filter((l) => !l.dulu); for (let i = a.antre.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a.antre[i], a.antre[j]] = [a.antre[j], a.antre[i]]; } if (a.antre.length > 1 && a.antre[a.antre.length - 1].id === a.lalu) a.antre.unshift(a.antre.pop()!); }
     const l = a.antre.pop()!; a.jeda = 0.3; if (l.id === a.lalu || (l.jauh && a.jarak < 4) || (l.boleh && !l.boleh(a))) return; a.lalu = l.id;
     if (l.ke) { const q = a.tempat!, s = Math.sin(q.yaw), c = Math.cos(q.yaw), [m, k, h = 0] = l.ke; a.yawTuju = q.yaw + h; if (!this.jalan(a, { x: q.x + s * m + c * k, z: q.z + c * m - s * k })) return; a.laku = l; a.tahap = 'pergi'; return; }
     a.tahap = 'laku'; a.mulai(l);
@@ -98,7 +99,7 @@ export class Keseharian {
       const kaki = !!n.ke, kerja = !kaki && a.tahap === 'laku' && l && !a.sesi; a.w = kerja ? Math.min(1, a.w + dt * 3.5) : a.w; a.m.lihat = null;
       if (kerja) { l.saat?.(a, dt); if (l.klip && !berulang(l.klip) && !m.klip && (a.sela += dt) >= (l.sela ?? SANTAI)) { a.sela = 0; m.main(l.klip); } } else if (!kaki) a.sesi?.saat(a);
       if (a.jarak < DEKAT && !a.sesi && !kaki && !(kerja && l.asyik)) m.lihat = 'Farel';
-      m.update(dt, -1, this.titik, true, n.c.root.position, kaki || !!n.duduk || !!n.tempel);
+      m.update(dt, a.t === 'Pak RT' && kerja && toa.jalan ? Math.max(0, Math.sin(this.t * 17) * Math.sin(this.t * 5.3)) : -1, this.titik, true, n.c.root.position, kaki || !!n.duduk || !!n.tempel);
       if (!kerja) { if (!a.sesi) a.simpan(); continue; }
       if (l.pose) { const p = a.pose, w = a.w * a.w * (3 - 2 * a.w); p.fill(0); l.pose(a, p); for (let i = 0; i < PANJANG; i++) if (i < N.L || i > N.bR || i === N.bL || i === N.bR) p[i] *= w; n.c.lakon(p); }
       l.benda?.(a, dt);
@@ -107,10 +108,12 @@ export class Keseharian {
   }
   /** Pak RT membawa senter selama ronda, juga di perjalanan. */
   private ronda() {
-    const a = this.semua[6], { n } = a, h = this.d.s.hour, r = n.c.root, ya = h >= RONDA && !n.pergi && r.visible && !n.patuh && !n.dipegang && !n.tempel && a.jarak < JAUH && (a.hidup ? this.d.bebas('Pak RT') : !!n.jalan);
+    const a = this.semua[6], { n } = a, h = this.d.s.hour, r = n.c.root, ya = h >= RONDA && !n.pergi && r.visible && a.laku?.id !== 'kentong' && !n.patuh && !n.dipegang && !n.tempel && a.jarak < JAUH && (a.hidup ? this.d.bebas('Pak RT') : !!n.jalan);
     if (!ya) { if (this.nyala) { this.nyala = false; this.senter!.update(false, 0, 0, 0, 0, false); } return; } this.nyala = true; const y = r.rotation.y; (this.senter ??= new Senter(this.d.scene)).update(true, n.x, n.z, y, this.t, false);
     // tangannya mengikuti letak senter di peraga.ts, termasuk goyangnya
     const g = y + Math.sin(this.t * 0.9) * 0.35, s = Math.sin(g), c = Math.cos(g), v = this.genggam.set(n.x - 0.2 * c + 0.28 * s, r.position.y + 0.95, n.z + 0.2 * s + 0.28 * c); n.c.genggam('R'); n.c.raih('R', v, 1);
   }
+  /** Pak RT sedang di kentongan dan pukulannya dibunyikan dari gerakannya. */
+  get diKentongan() { const a = this.semua[6]; return a.hidup && a.tempat === LETAK.kentongan; }
   private genggam = new THREE.Vector3();
 }
