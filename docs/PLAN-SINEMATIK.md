@@ -2,7 +2,7 @@
 
 Dari permintaan pemilik, 1 Januari 2027. Gamenya dibuat mendekati suasana lukisan contoh, tetapi tetap 3D dan tokohnya tidak diubah. Layar memuat memakai foto asli dari game, supaya gambarnya sama dengan isinya.
 
-Status: **baru contoh foto.** Belum ada kode game yang diubah. Menunggu aba-aba.
+Status: **tahap 1 dan 2 sudah ada di game**, di cabang terpisah dan belum digabung. Tahap 3 dan seterusnya belum dikerjakan.
 
 ## Yang membuat lukisannya terasa sinematik
 
@@ -56,24 +56,50 @@ Contohnya belum dihemat dan belum layak masuk apa adanya.
 | Pendar lembut | Digabung dengan pendar yang sudah ada |
 | Latar buram | Setengah ukuran, hanya di cutscene, hanya di Sedang dan Tinggi |
 
+## Hasil tahap 1 dan 2
+
+Batas beban dari pemilik: tidak boleh lebih berat dari sebelumnya. Diukur bergantian dengan kode lama di PC yang sama, 1920 x 1080, sore hari di depan rumah. Angkanya waktu kartu grafis menggambar satu gambar, dalam milidetik.
+
+| Tingkat | Sebelum | Sesudah |
+|---|---|---|
+| Tinggi | 5,5 sampai 7,1 | 5,3 sampai 6,4 |
+| Sedang | 3,3 sampai 4,5 | 1,8 sampai 4,5 |
+| Rendah | 0,88 | 0,83 |
+| Irit | 0,61 | 0,57 |
+
+Di Tinggi dan Sedang angkanya goyang karena pekerjaan lain berjalan, jadi dianggap sama. Rendah dan Irit memakai waktu tercepat yang berulang. Di pinggir sungai dengan langit luas, semua tingkat juga setara.
+
+| Yang dihemat | Caranya |
+|---|---|
+| Langit | Digambar paling akhir, jadi yang tertutup rumah dan tanah tidak dihitung |
+| Awan | Dilukis sekali saat game dimuat, lalu dibaca satu kali tiap titik. Awan bulat dan serat lama tidak digambar lagi |
+| Kabut keemasan | Menumpang kabut yang sudah ada. Hanya di Sedang dan Tinggi |
+| Pendar lembut | Menumpang pendar lampu. Hanya di Sedang dan Tinggi |
+| Berkas matahari | 16 langkah, sebelumnya 20 |
+
+Semuanya bisa dimatikan di Setelan, baris Suasana sinematik. Di malam hari, saat mendung, dan di dalam rumah, olahan warnanya dikurangi supaya yang gelap tetap terbaca.
+
+Foto sebelum dan sesudah ada di `dist/foto-sinematik-game/`.
+
+Belum dicek: HP sungguhan, cutscene, dan kampung selain gang rumah, atap dekat jalan raya, dan dermaga.
+
 ## Tahapan
 
 | Tahap | Isi |
 |---|---|
-| 1 | Cahaya, warna, kabut keemasan, dan daun, untuk semua jam. Dicek pagi, siang, sore, senja, malam, mendung, dan di dalam rumah |
-| 2 | Awan tipis dan pendar lembut |
+| 1 (selesai) | Cahaya, warna, kabut keemasan, dan daun, untuk semua jam. Dicek pagi, siang, sore, senja, malam, mendung, dan di dalam rumah |
+| 2 (selesai) | Awan tipis dan pendar lembut |
 | 3 | Sudut gelap, dan latar buram saat cutscene jarak dekat |
 | 4 | Tekstur tembok, paving, kayu, dan daun untuk seluruh kampung |
 | 5 | Rumput, semak, daun gugur, dan ikatan bambu. Jumlahnya mengikuti tingkat grafis |
 | 6 | Ambil ulang enam foto layar memuat |
 
-Tahap 1 memberi perubahan paling besar dengan beban paling kecil. Hujan, malam, dan dalam rumah belum dicoba di contoh.
+Tahap 1 memberi perubahan paling besar dengan beban paling kecil. Hujan, malam, dan dalam rumah sudah dicek di game.
 
 ## Penjagaan
 
 - Bentuk tokoh, air sawah, dan air sungai tidak diubah.
-- Waktu menggambar di Tinggi naik paling banyak 1,5 milidetik di luar cutscene.
-- Irit dan Rendah tidak menjadi lebih berat.
+- Waktu menggambar di semua tingkat tidak boleh lebih berat dari sebelumnya.
 - Farel dan warga tetap jelas di tempat teduh.
 - Semua efek baru bisa dimatikan di Setelan.
 

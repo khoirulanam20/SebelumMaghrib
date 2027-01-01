@@ -12,7 +12,7 @@ export function aturSinar(emas: number, matahari: THREE.DirectionalLight) { kead
 
 /** Bahan gambar layar yang tidak ada di dunia, supaya shadernya ikut dibuat di siapShader.ts. */
 export const bahanLayar: THREE.Material[] = [];
-const LANGKAH = 20, TITIK = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const LANGKAH = 16, TITIK = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 export class Sinar {
   private a = this.sasaran(); private b = this.sasaran(); private quad = new FullScreenQuad(); private balik = new THREE.Matrix4();
   private tapak = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: TITIK,
