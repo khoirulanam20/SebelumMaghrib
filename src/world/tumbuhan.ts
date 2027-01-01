@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { KANVAS } from '../core/materials';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, rng, toon } from './builder';
-import { daftar } from '../render/kumpulan';
+import { daftar, samarDari } from '../render/kumpulan';
 import { colliders } from './collision';
 import { HOUSES, PUSAT, TEMPAT, keSaluran, keTapak, paddyCell, terrainHeight, tepiJalan, walkHeight } from './layout';
 
@@ -21,7 +21,7 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 export const angin = { value: 0 };
 /** Pola yang sudah dibentuk, dan keadaan saat sebuah pola sedang dibentuk. */
 const bentuk = new Map<string, { geo: THREE.BufferGeometry; mat: THREE.Material }[]>(), POHON = new Set(['palm', 'banana', 'tree', 'bamboo', 'pepaya', 'kamboja', 'beringin', 'mangga']);
-let pola = '', ringan = false, sudah = false, letak: THREE.Matrix4 | null = null;
+let pola = '', ringan = false, /** Versi untuk yang jauh sekali: batangnya segitiga, daunnya lebih sedikit tapi lebih lebar. */ samar = false, sudah = false, letak: THREE.Matrix4 | null = null;
 const ICO = [0, 1].map((d) => new THREE.IcosahedronGeometry(1, d).attributes.position.array as Float32Array);
 
 // ---------- tekstur ----------
@@ -128,16 +128,17 @@ class Jala {
   }
   /** Batang mengikuti deretan titik. `pita` memilih kulitnya: 0 kelapa, 1 kayu, 2 bambu. */
   tabung(pts: V3[], r0: number, r1: number, seg: number, c0: V3, c1: V3, g0 = 0, g1 = 0, pita = 1, skala = 1.6) {
-    if (sudah) return; if (ringan) seg = Math.max(3, Math.ceil(seg / 2));
+    if (sudah) return; if (ringan) seg = samar ? 3 : Math.max(3, Math.ceil(seg / 2));
+    const ruas = pts.length - 1, ambil = samar && ruas > 2 ? [0, Math.round(ruas / 2), ruas] : pts.map((_, i) => i); pts = ambil.map((i) => pts[i]);
     const ring: { p: V3; n: V3 }[][] = [], jarak: number[] = [0];
     pts.forEach((q, i) => {
       const a = pts[Math.max(i - 1, 0)], z = pts[Math.min(i + 1, pts.length - 1)], t = norm([z[0] - a[0], z[1] - a[1], z[2] - a[2]]);
-      const u = norm(cross(t, Math.abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), v = cross(t, u), r = r0 + ((r1 - r0) * i) / (pts.length - 1);
+      const u = norm(cross(t, Math.abs(t[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), v = cross(t, u), r = r0 + ((r1 - r0) * ambil[i]) / ruas;
       if (i) jarak.push(jarak[i - 1] + Math.hypot(q[0] - a[0], q[1] - a[1], q[2] - a[2]));
       ring.push(Array.from({ length: seg + 1 }, (_, k) => { const s = (k / seg) * 6.2832, n: V3 = [u[0] * Math.cos(s) + v[0] * Math.sin(s), u[1] * Math.cos(s) + v[1] * Math.sin(s), u[2] * Math.cos(s) + v[2] * Math.sin(s)]; return { p: add(q, n, r), n }; }));
     });
     for (let i = 0; i + 1 < pts.length; i++) {
-      const t0 = i / (pts.length - 1), t1 = (i + 1) / (pts.length - 1), ca = mix(c0, c1, t0), cb = mix(c0, c1, t1), ga = g0 + (g1 - g0) * t0 * t0, gb = g0 + (g1 - g0) * t1 * t1, u0 = jarak[i] / skala, u1 = jarak[i + 1] / skala;
+      const t0 = ambil[i] / ruas, t1 = ambil[i + 1] / ruas, ca = mix(c0, c1, t0), cb = mix(c0, c1, t1), ga = g0 + (g1 - g0) * t0 * t0, gb = g0 + (g1 - g0) * t1 * t1, u0 = jarak[i] / skala, u1 = jarak[i + 1] / skala;
       for (let k = 0; k < seg; k++) {
         const a = ring[i][k], b = ring[i][k + 1], c = ring[i + 1][k + 1], d = ring[i + 1][k], v0 = vPita(pita, k / seg), v1 = vPita(pita, (k + 1) / seg);
         this.tri(a.p, b.p, c.p, ca, ca, cb, ga, ga, gb, a.n, b.n, c.n, [u0, v0], [u0, v1], [u1, v1]); this.tri(a.p, c.p, d.p, ca, cb, cb, ga, gb, gb, a.n, c.n, d.n, [u0, v0], [u1, v1], [u1, v0]);
@@ -146,7 +147,7 @@ class Jala {
   }
   /** Gumpalan tak beraturan. Dengan `sel`, permukaannya ditumbuhi lembar daun sehingga tepinya tidak mulus. */
   gumpal(x: number, y: number, z: number, rad: number, sy: number, bawah: V3, atas: V3, seed: number, g = 0.5, detail = 1, setengah = false, sel?: Sel, rapat = 1) {
-    if (sudah) return; if (ringan) detail = 0;
+    if (sudah || (samar && rad < 0.22)) return; if (ringan) detail = 0;
     const s = ICO[detail], inti = sel ? 0.9 : 1, keliling = Math.max(1, Math.round(rad * 1.5)), v = (i: number) => {
       const d: V3 = [s[i], s[i + 1], s[i + 2]], f = inti * (1 + 0.2 * Math.sin(d[0] * 3.1 + seed) * Math.sin(d[1] * 2.7 + seed * 1.3) + 0.12 * Math.sin(d[2] * 4.3 + seed * 0.7));
       return { p: [x + d[0] * rad * f, y + d[1] * rad * f * sy, z + d[2] * rad * f] as V3, n: norm([d[0], d[1] / sy, d[2]]), c: mix(bawah, atas, Math.max(0, Math.min(1, d[1] * 0.62 + 0.5 + 0.12 * Math.sin(d[0] * 5 + seed)))), g: g * (0.6 + 0.4 * d[1]), kutub: Math.hypot(d[0], d[2]) < 0.01, uv: [(Math.atan2(d[2], d[0]) / 6.2832) * keliling + seed * 0.37, /* tidak dicerminkan: di bentuk kasar, titik atas dan bawahnya jadi bertemu di baris yang sama */ 1 - (3.1 + 0.8 * (d[1] * 0.5 + 0.5)) / 4] };
@@ -160,11 +161,11 @@ class Jala {
       this.tri(a.p, b.p, c.p, a.c, b.c, c.c, a.g, b.g, c.g, a.n, b.n, c.n, a.uv, b.uv, c.uv);
     }
     if (!sel || !this.daun) return;
-    const n = Math.round((7 + rad * 7) * rapat * (ringan ? 0.6 : 1)), r = rng(Math.round(seed * 31) + 7);
+    const n = Math.round((7 + rad * 7) * rapat * (samar ? 0.28 : ringan ? 0.6 : 1)), r = rng(Math.round(seed * 31) + 7);
     for (let i = 0; i < n; i++) {
       // lembar daun menyebar merata di permukaan, lebih jarang di sisi bawah
       const yy = 1 - ((i + 0.5) / n) * (setengah ? 1.25 : 1.75), rr = Math.sqrt(Math.max(0, 1 - yy * yy)), az = i * 2.39996 + seed, d: V3 = [Math.cos(az) * rr, yy, Math.sin(az) * rr];
-      const ukuran = rad * (0.62 + r() * 0.3) * (ringan ? 1.25 : 1), t = Math.max(0, Math.min(1, yy * 0.62 + 0.5));
+      const ukuran = rad * (0.62 + r() * 0.3) * (samar ? 1.75 : ringan ? 1.25 : 1), t = Math.max(0, Math.min(1, yy * 0.62 + 0.5));
       this.daun.kartu([x + d[0] * rad * 0.92, y + d[1] * rad * 0.92 * sy, z + d[2] * rad * 0.92], norm([d[0], d[1] + 0.35, d[2]]), ukuran, ukuran, sel, mix(bawah, atas, Math.max(0, t - 0.2)), mix(bawah, atas, Math.min(1, t + 0.25)), g, r() * 6.28);
     }
   }
@@ -185,7 +186,7 @@ class Jala {
   }
   /** Daun panjang yang melengkung turun dan terlipat di tulangnya: pelepah kelapa, daun pisang. Bentuknya dari atlas. */
   pelepah(P: V3, az: number, elev: number, L: number, lebar: number, turun: number, c0: V3, c1: V3, g0 = 0.3, lipat = 0.45, seg = 5, sel: Sel = 'kelapa') {
-    if (sudah) return; if (ringan) seg = Math.max(2, Math.ceil(seg / 2));
+    if (sudah) return; if (ringan) seg = samar ? 2 : Math.max(2, Math.ceil(seg / 2));
     const J = this.daun ?? this, dh: V3 = [Math.sin(az), 0, Math.cos(az)], sd: V3 = [Math.cos(az), 0, -Math.sin(az)], rib: V3[] = [], kiri: V3[] = [], kanan: V3[] = [];
     for (let k = 0; k <= seg; k++) {
       const t = k / seg, r = add(add(P, dh, L * t * Math.cos(elev)), [0, 1, 0], L * t * Math.sin(elev) - turun * t * t);
@@ -212,12 +213,13 @@ function tanam(b: Builder, j: Jala, x: number, z: number, rot = 0, skala = 1) {
   if (!bentuk.has(pola)) bentuk.set(pola, ([[j, 'kayu'], [j.daun, 'daun']] as const).flatMap(([jala, jenis]) => (jala?.p.length ? [{ geo: geo(jala), mat: bahan()[jenis] }] : [])));
   letak = m; return m;
 }
-/** Tumbuhan hanya punya `n` pola per jenis. Tiap pola dibentuk dua kali: lengkap, dan ringan untuk jarak jauh dan bayangan. */
+/** Tumbuhan hanya punya `n` pola per jenis. Tiap pola dibentuk tiga kali: lengkap, ringan untuk jarak jauh dan bayangan, dan samar untuk yang jauh sekali. */
 function berpola<A extends unknown[]>(jenis: string, n: number, fn: (b: Builder, x: number, z: number, seed: number, ...a: A) => void) {
   return (b: Builder, x: number, z: number, seed = 1, ...a: A) => {
-    const v = seed % n, isi = (r: boolean) => { ringan = r; pola = `${jenis}${v}${r ? '_ringan' : ''}`; sudah = bentuk.has(pola); letak = null; fn(b, x, z, v, ...a); ringan = sudah = false; const m = letak as THREE.Matrix4 | null; return m && bentuk.get(pola)!.map((q) => ({ ...q, m })); };
+    const v = seed % n, isi = (r: boolean, s = false) => { ringan = r; samar = s; pola = `${jenis}${v}${s ? '_samar' : r ? '_ringan' : ''}`; sudah = bentuk.has(pola); letak = null; fn(b, x, z, v, ...a); ringan = samar = sudah = false; const m = letak as THREE.Matrix4 | null; return m && bentuk.get(pola)!.map((q) => ({ ...q, m })); };
     const dekat = isi(false); if (!dekat?.length) return;
-    const jauh = isi(true)!, e = dekat[0].m.elements;
+    const jauh = isi(true)!, sama = isi(true, true)!, e = dekat[0].m.elements;
+    if (sama.length === jauh.length) jauh.forEach((q, i) => samarDari.set(q.geo, sama[i].geo));
     daftar('tumbuhan', e[12], e[14], POHON.has(jenis) ? 42 : 24, dekat, jauh, { bayang: jauh, kecil: !POHON.has(jenis) });
   };
 }

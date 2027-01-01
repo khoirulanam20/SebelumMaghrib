@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { material } from '../core/assets';
 import { nightMat, soft, softFrom } from '../core/materials';
-import { benda, type Benda } from '../render/kumpulan';
+import { benda, type Benda, type Letak } from '../render/kumpulan';
 import { colliders, type Collider } from './collision';
 import { lukisanRuang } from './isiRumah';
 import { HOUSES, TEMPAT } from './layout';
@@ -10,7 +10,6 @@ import { HOUSES, TEMPAT } from './layout';
 // Pintu rumah yang bisa terbuka, lampu tiap rumah, dan warung Mbah yang bisa ditutup.
 // Daun pintu dilepas dari model rumahnya, lalu dipasang lagi sebagai benda sendiri di BatchedMesh yang sama. Jadi bentuk dan warnanya persis, dan perintah gambarnya tidak bertambah.
 
-type Letak = [THREE.BatchedMesh, number];
 interface Pintu { daun: Letak[]; rumah: THREE.Matrix4; cx: number; h: number; /** 0 tertutup, 1 terbuka. */ k: number; tahan: number; lubang: THREE.Mesh | null }
 interface Lampu { kaca: Letak[]; k: number; tuju: number }
 
@@ -43,16 +42,15 @@ function petik(g: THREE.BufferGeometry, tiga: number[]) {
 function lepasDaun(rumah: Benda[]) {
   interface Daun { geo: THREE.BufferGeometry; pakai: { b: Benda; v: 'dekat' | 'jauh'; m: THREE.Matrix4; warna?: THREE.Color; asal: number }[] }
   const per = new Map<THREE.BatchedMesh, Map<number, Daun | null>>(), hasil = new Map<Benda, Letak[]>();
-  for (const b of rumah) for (const v of ['dekat', 'jauh'] as const) for (const [mesh, inst] of b.letak[v]) {
+  for (const b of rumah) for (const v of ['dekat', 'jauh'] as const) for (const [mesh, inst, versi] of b.letak[v]) {
     if (mesh.material === nightMat) continue;
     if (!per.has(mesh)) per.set(mesh, new Map());
     const id = mesh.getGeometryIdAt(inst), isi = per.get(mesh)!, p = b[v].find((q) => q.mat === mesh.material)!;
     if (!isi.has(id)) {
       const { cx, h } = ukuran(b.nama), tiga = cariDaun(p.geo, cx, h);
-      if (tiga.length) {
-        // segitiga daunnya di model dibuat gepeng, jadi tidak tergambar
-        const awal = mesh.getGeometryRangeAt(id)!.indexStart, idx = mesh.geometry.index!; for (const t of tiga) for (let k = 1; k < 3; k++) idx.setX(awal + t + k, idx.getX(awal + t)); idx.needsUpdate = true;
-      }
+      // segitiga daunnya di model dibuat gepeng, jadi tidak tergambar. Begitu juga di versi-versi ringannya
+      const bentuk = mesh.userData.bentuk as Map<number, THREE.BufferGeometry>, idx = mesh.geometry.index!;
+      if (tiga.length) for (const n of new Set(versi)) { const awal = mesh.getGeometryRangeAt(n)!.indexStart; for (const t of n === id ? tiga : cariDaun(bentuk.get(n)!, cx, h)) for (let k = 1; k < 3; k++) idx.setX(awal + t + k, idx.getX(awal + t)); idx.needsUpdate = true; }
       isi.set(id, tiga.length ? { geo: petik(p.geo, tiga), pakai: [] } : null);
     }
     isi.get(id)?.pakai.push({ b, v, m: p.m, warna: p.warna, asal: inst });
@@ -64,7 +62,7 @@ function lepasDaun(rumah: Benda[]) {
     for (const d of daun) {
       const id = mesh.addGeometry(d.geo);
       for (const { b, v, m, warna, asal } of d.pakai) {
-        const i = mesh.addInstance(id), l: Letak = [mesh, i]; mesh.setMatrixAt(i, m); if (warna) mesh.setColorAt(i, warna); mesh.setVisibleAt(i, mesh.getVisibleAt(asal));
+        const i = mesh.addInstance(id), l: Letak = [mesh, i, [id]]; mesh.setMatrixAt(i, m); if (warna) mesh.setColorAt(i, warna); mesh.setVisibleAt(i, mesh.getVisibleAt(asal));
         b.letak[v].push(l); if (!hasil.has(b)) hasil.set(b, []); hasil.get(b)!.push(l);
       }
     }
