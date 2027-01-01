@@ -39,17 +39,16 @@ export function tandaSepeda(g: G, x: number, y: number, s = 1) {
   g.moveTo(-4.2, 2); g.lineTo(-1.8, -2.4); g.lineTo(2.6, -2.4); g.lineTo(0, 2); g.closePath(); g.moveTo(0, 2); g.lineTo(-2.3, -4); g.moveTo(-3.6, -4); g.lineTo(-1, -4); g.moveTo(4.2, 2); g.lineTo(2.2, -4.6); g.lineTo(4, -4.8); g.stroke(); g.restore();
 }
 
-const ARAH: [string, number, number][] = [['U', 0, -1], ['T', 1, 0], ['S', 0, 1], ['B', -1, 0]];
-/** Huruf mata angin di sekeliling (x, y) pada jarak `r`. Petanya selalu menghadap utara. Utara merah. */
-export function hurufArah(g: G, x: number, y: number, r: number, besar: number) {
+/** Huruf U di utara (x, y), sejauh `r`. Petanya selalu menghadap utara. */
+export function hurufUtara(g: G, x: number, y: number, r: number, besar: number) {
   g.save(); g.font = `800 ${besar}px "Baloo 2"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = besar * 0.3; g.strokeStyle = '#fff6df';
-  for (const [t, dx, dy] of ARAH) { const a = x + dx * r, b = y + dy * r + besar * 0.06; g.strokeText(t, a, b); g.fillStyle = t === 'U' ? MERAH : TINTA; g.fillText(t, a, b); } g.restore();
+  const b = y - r + besar * 0.06; g.strokeText('U', x, b); g.fillStyle = MERAH; g.fillText('U', x, b); g.restore();
 }
-/** Mawar mata angin: bulatan dengan jarum utara merah. */
-function mawar(g: G, x: number, y: number, r: number) {
+/** Kompas: bulatan dengan jarum yang merah di utara. */
+function kompas(g: G, x: number, y: number, r: number) {
   g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#fff6dfee'; g.fill(); g.lineWidth = 3; g.strokeStyle = TINTA; g.stroke();
-  const j = r * 0.5, l = r * 0.14; for (const [, dx, dy] of ARAH) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo((dx - dy * s) * l, (dy + dx * s) * l); g.lineTo(dx * j, dy * j); g.closePath(); g.fillStyle = s > 0 ? (dy < 0 ? MERAH : TINTA) : dy < 0 ? '#f08a80' : '#b9a68c'; g.fill(); }
-  g.restore(); hurufArah(g, x, y, r * 0.72, r * 0.42);
+  g.translate(0, r * 0.2); for (const [dy, warna] of [[-1, MERAH], [1, '#b9a68c']] as const) { g.beginPath(); g.moveTo(-r * 0.19, 0); g.lineTo(0, dy * r * 0.56); g.lineTo(r * 0.19, 0); g.closePath(); g.fillStyle = warna; g.fill(); }
+  g.restore(); hurufUtara(g, x, y, r * 0.66, r * 0.48);
 }
 
 const ZOOM_MAKS = 9, W = TERRAIN.maxX - TERRAIN.minX, H = TERRAIN.maxZ - TERRAIN.minZ;
@@ -132,7 +131,7 @@ export class Peta {
     if (d.tujuan) tanda(g, this.px(d.tujuan), this.py(d.tujuan), 'tujuan', 1.25);
     if (d.penanda) tanda(g, this.px(d.penanda), this.py(d.penanda), 'penanda', 1.25);
     panah(g, this.px(d.pemain), this.py(d.pemain), d.pemain.yaw, 1.3);
-    mawar(g, xM, yM, rM);
+    kompas(g, xM, yM, rM);
     if (this.bidik) {
       const x = w / 2, y = h / 2; g.beginPath(); g.moveTo(x - 12, y); g.lineTo(x + 12, y); g.moveTo(x, y - 12); g.lineTo(x, y + 12);
       g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 2; g.strokeStyle = TINTA; g.stroke();

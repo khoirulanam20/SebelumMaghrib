@@ -6,7 +6,7 @@ import * as L from '../world/layout';
 import type { Input } from '../core/input';
 import { sfx, suaraDialog } from '../core/audio';
 import { ikuti, layar, tulisanInteraksi, tulisanTombol } from '../core/setelan';
-import { bangunanTerbuka, hurufArah, panah, tanda, tandaSepeda } from './peta';
+import { bangunanTerbuka, hurufUtara, panah, tanda, tandaSepeda } from './peta';
 
 export interface Choice { text: string; run?: () => void }
 type Line = [who: string, text: string];
@@ -287,10 +287,10 @@ export class Hud {
     const c = $<HTMLCanvasElement>('map'), R = Math.min(devicePixelRatio || 1, 2), g = c.getContext('2d')!, k = 1.35, T = L.TERRAIN; if (c.width !== Math.round(180 * R)) c.width = c.height = Math.round(180 * R);
     g.setTransform(R, 0, 0, R, 0, 0); g.fillStyle = '#86c653'; g.fillRect(0, 0, 180, 180);
     g.drawImage(this.base, 90 - (x - T.minX) * k, 90 - (z - T.minZ) * k, (this.base.width * k) / SKALA, (this.base.height * k) / SKALA);
-    g.save(); g.transform(k, 0, 0, k, 90 - x * k, 90 - z * k); bangunanTerbuka(g, tamat); g.restore(); hurufArah(g, 90, 90, layar.sentuh ? 77 : 79, layar.sentuh ? 21 : 17); // di HP petanya separuh lebih kecil
+    g.save(); g.transform(k, 0, 0, k, 90 - x * k, 90 - z * k); bangunanTerbuka(g, tamat); g.restore(); hurufUtara(g, 90, 90, layar.sentuh ? 77 : 79, layar.sentuh ? 21 : 17); // di HP petanya separuh lebih kecil
     for (const [p, jenis] of [[sepeda, 'sepeda'], [penanda, 'penanda'], [target, 'tujuan']] as const) if (p) {
       let dx = (p.x - x) * k, dz = (p.z - z) * k; const d = Math.hypot(dx, dz);
-      if (d > 60) { dx *= 60 / d; dz *= 60 / d; } // di dalam lingkaran huruf mata angin
+      if (d > 60) { dx *= 60 / d; dz *= 60 / d; } // di dalam huruf utara
       if (jenis === 'sepeda') tandaSepeda(g, 90 + dx, 90 + dz); else tanda(g, 90 + dx, 90 + dz, jenis);
     }
     panah(g, 90, 90, yaw);
