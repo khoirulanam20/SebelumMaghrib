@@ -1,3 +1,4 @@
+import { modeUji } from './core/modeUji'; // paling awal: di halaman tes, penyimpanan ditutup sebelum modul lain berjalan
 import '@fontsource/baloo-2/600.css';
 import '@fontsource/baloo-2/800.css';
 import * as THREE from 'three';
@@ -10,6 +11,7 @@ import { Efek } from './render/efek';
 import { Pantulan } from './render/air';
 import { KUALITAS, Penjaga, aturHemat, bacaTingkat, hemat, type Tingkat } from './render/kualitas';
 import { penghitungFps } from './ui/fps';
+import { tingkatUji, ujiPerforma } from './ui/ujiPerforma';
 
 const loading = document.getElementById('loading')!, bar = loading.querySelector('i')!;
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -37,7 +39,7 @@ if (import.meta.env.DEV && query.has('pratinjau')) {
 function start() {
   const game = new Game(canvas), culling = new Culling(game.scene, game.sky.sun, [game.player.char.root]);
   const pantulan = new Pantulan(renderer, game.scene, culling);
-  const efek = new Efek(renderer), uji = bacaTingkat(query.get('grafis')); let tingkat: Tingkat = 'sedang', penjaga: Penjaga | null = null, dipilih = '';
+  const efek = new Efek(renderer), uji = tingkatUji() ?? bacaTingkat(query.get('grafis')); let tingkat: Tingkat = 'sedang', penjaga: Penjaga | null = null, dipilih = '';
   const resize = () => {
     // ukuran canvas yang sebenarnya: di iPhone innerHeight masih memakai angka lama sesaat setelah HP diputar
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
@@ -68,5 +70,6 @@ function start() {
     if (query.get('ukur') === 'hp') void import('./dev/ukurHp').then((m) => m.ukurHp(game, renderer, culling, grafis, shaderGagal));
     else if (query.has('ukur') || query.get('occlusion') === 'lihat') void import('./dev/ukur').then((m) => m.ukur(game, renderer, culling, query));
   }
+  if (modeUji) ujiPerforma(game, renderer);
   loading.remove();
 }
