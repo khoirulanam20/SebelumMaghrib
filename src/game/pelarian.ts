@@ -103,7 +103,7 @@ export class Pelarian {
   // ---------- naik motor ----------
   private pasang(w: number) {
     const { motor, santai } = this.alat, n = this.alat.yanto() as Badan; this.susunMotor(); this.asli ??= salin(santai); this.w = w; this.ditaruh = false; this.diMana = null; this.tuntun = 0; this.t = this.d0 = this.v = this.geser = this.tengok = 0;
-    Object.assign(n, { pergi: false, ke: undefined, duduk: undefined, bicara: undefined, gerak: undefined, tempel: { g: motor, di: new THREE.Vector3(), yaw: 0, dudukan: santai } }); n.c.dudukan = santai;
+    Object.assign(n, { pergi: false, ke: undefined, duduk: undefined, bicara: undefined, gerak: undefined, tempel: { g: motor, di: new THREE.Vector3(), yaw: 0, dudukan: santai } }); n.c.dudukan = santai; n.c.lamaSambung = 0.3; n.c.sambungkan = 'sendi'; // dari pose sebelumnya, tidak berganti mendadak
   }
   /** Motor yang setang dan rodanya bergerak, menggantikan motor parkir yang satu bentuk. */
   private susunMotor() { const { motor } = this.alat; this.k ??= new Kendaraan('motor', 0x2b7a5c, null); this.k.mulai(); if (this.k.g.parent === motor) return; this.diam = motor.children.filter((c) => c.visible); for (const c of this.diam) c.visible = false; motor.add(this.k.g); motor.visible = true; }
