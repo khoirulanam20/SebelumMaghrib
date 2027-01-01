@@ -13,8 +13,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 # ---------- jadikan mesh ----------
 o = {}
 o['kepala'] = mesh('kepala', kepala, (-.32, -.24, .7), (.32, .29, 1.33), .007, 9000)
-o['batok'] = mesh('batok', batok, (-.27, -.25, .82), (.27, .33, 1.34), .01, 1600)
-o['rambut'], nada_rambut = gumpalan('rambut', HELAI, PUSAT, JARI)
+o['batok'] = mesh_rambut('batok', batok, garis_batok, 5200)
+o['rambut'], nada_rambut = gumpalan('rambut', HELAI, PUSAT, JARI, rapat=rapat)
 KOTAK_KAUS = ((-.3, -.15, .43), (.3, .15, .83), .005)
 o['kaus'], bagian_kaus = satukan('kaus', mesh('badan', kaus_badan, *KOTAK_KAUS, 4900), mesh('lengan', kaus_lengan, *KOTAK_KAUS, 2600))
 o['celana'] = mesh('celana', celana, (-.23, -.14, .21), (.23, .14, .53), .005, 5500)
@@ -69,7 +69,7 @@ semua = [v for k, v in o.items() if k != 'tas']
 KULIT_GELAP = (0.62, 0.36, 0.28)
 teduh(o['kepala'], semua, gelap=KULIT_GELAP, jarak=0.12, rata=14)
 teduh(o['kulit'], semua, gelap=KULIT_GELAP, jarak=0.09)
-teduh(o['batok'], [o['rambut']], jarak=0.05, gelap=(0.55, 0.5, 0.52), rata=2)
+teduh(o['batok'], [o['batok'], o['rambut']], jarak=0.05, gelap=(0.5, 0.45, 0.46), rata=2)
 teduh(o['rambut'], [o['rambut'], o['kepala']], jarak=0.05, gelap=(0.42, 0.37, 0.38), warna=lambda p: nada_rambut, rata=5, lantai=np.float32(.84))  # titik yang terkubur tidak membuat bercak
 teduh(o['kaus'], semua, lantai=tersembunyi(titik(o['kaus']), bagian_kaus, badan_bahu, lengan_bulat))
 teduh(o['celana'], semua)
@@ -105,6 +105,8 @@ teduh(o['sandal'], [o['sandal']], jarak=.04, rata=1)  # tanpa kakinya: sandal in
 netral(o['sandal'], krem_sandal)
 teduh(o['tas'], semua + [o['tas']], jarak=0.1)
 netral(o['tas'], netral_tas)
+
+pudar(o['batok'], garis_batok)
 
 # ---------- kerangka ----------
 rangka = kerangka('rangka', SENDI)

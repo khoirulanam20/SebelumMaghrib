@@ -7,7 +7,7 @@ import { soft, tepi } from '../core/materials';
 import type { Look, Pose } from './character';
 import { berayun, isiBerat } from './ayun';
 import { Rig, type Joint } from './rig';
-import { canvas, paintFace, shade, texture, type Bibir, type Mood } from './wardrobe';
+import { canvas, lukisGaris, paintFace, shade, texture, type Bibir, type Mood } from './wardrobe';
 
 // Warga dirakit dari bagian di warga.glb jadi SATU mesh dengan satu tekstur, supaya tiap orang cukup satu draw call.
 // Menambah bagian baru (misalnya kacamata untuk Raka): buat mesh-nya di warga.py, lalu sebut namanya di `Look.extras`.
@@ -15,18 +15,17 @@ import { canvas, paintFace, shade, texture, type Bibir, type Mood } from './ward
 /** Kotak di atlas 1024 x 1024: enam wajah di atas, baju dan bawahan di bawahnya, sisanya putih polos. */
 const SIZE = 1024, CELL = 340, FACE_ROWS = 2;
 type Box = [x: number, y: number, w: number, h: number];
-const SHIRT: Box = [0, 684, 680, 240], BOTTOM: Box = [686, 684, 338, 338], HAIR: Box = [0, 930, 400, 92], PLAIN: Box = [600, 970, 1, 1];
+const SHIRT: Box = [0, 684, 680, 240], BOTTOM: Box = [686, 684, 338, 338], HAIR: Box = [0, 930, 400, 92], GARIS: Box = [408, 932, 180, 86], PLAIN: Box = [600, 970, 1, 1];
 /** Rok dibungkus keliling badan; ujung kanan kotaknya mengulang bagian kiri supaya sambungannya tidak terlihat. */
 const WRAP = 1.12;
 
-interface Part { name: string; color?: number; second?: number; /** Warna sisi kanan badan. */ kanan?: number; box?: Box; wrap?: boolean; skin?: boolean; /** Yang di atas tinggi ini selalu tertutup, jadi tidak digambar. */ bawah?: number }
+interface Part { name: string; /** Memudar ke warna kulit di tepinya: alfanya 0 = kulit. */ pudar?: boolean; color?: number; second?: number; /** Warna sisi kanan badan. */ kanan?: number; box?: Box; wrap?: boolean; skin?: boolean; /** Yang di atas tinggi ini selalu tertutup, jadi tidak digambar. */ bawah?: number }
 const WHITE = 0xffffff, HAIR_PART = { pendek: 'pendek', bob: 'bob', kuncir: 'kuncir', cepak: 'cepak', topi: 'cepak', kerudung: 'kerudung' } as const;
 
 function partsOf(l: Look): Part[] {
   const list: Part[] = [{ name: l.style === 'kerudung' ? 'wajah' : 'kepala', skin: true, box: [0, 0, CELL, CELL] }], body = l.adult ? 'dewasa' : 'anak';
   if (l.style === 'kerudung') list.push({ name: 'kerudung', color: l.veil ?? l.shirt });
-  else if (l.style === 'pendek' || l.style === 'bob') list.push({ name: HAIR_PART[l.style], box: HAIR }, { name: 'alas_rambut', color: l.hair });
-  else list.push({ name: HAIR_PART[l.style], color: l.hair });
+  else { if (l.style === 'bob') list.push({ name: 'bob', box: HAIR }); list.push({ name: l.style === 'bob' ? 'alas_rambut' : HAIR_PART[l.style], box: GARIS, pudar: true }); }
   if (l.style === 'topi' && !l.extras?.some((e) => e.part.startsWith('topi'))) list.push({ name: 'topi', color: 0xc8402f, second: 0xa8301f });
   for (const e of l.extras ?? []) list.push({ name: e.part, color: e.color, second: e.second });
   const feet = l.feet ?? 0x6b4a35;
@@ -72,7 +71,7 @@ function assemble(parts: Part[], skeleton: THREE.Skeleton, adult: boolean) {
       let s = 0.5, t = 0.5; if (p.box && T) { s = T.getX(i) * 2.5 - 0.5; t = T.getY(i) * 2.5 - 0.5; if (p.wrap) s /= WRAP; } // lihat hemat.py
       uv.set([((x + s * w) / SIZE) * 65535, ((y + t * h) / SIZE) * 65535].map((u) => Math.max(0, Math.min(65535, u))), k * 2);
       const mix = C.getW(i), kanan = p.kanan !== undefined && q[0] < 0, utama = kanan ? a2 : a, kedua = kanan ? a2 : b, c = (u: number, base: 'r' | 'g' | 'b') => Math.min(65535, u * (kedua[base] + (utama[base] - kedua[base]) * mix) * 65535);
-      col.set([c(C.getX(i), 'r'), c(C.getY(i), 'g'), c(C.getZ(i), 'b'), p.skin ? 65535 : 0], k * 4);
+      col.set([c(C.getX(i), 'r'), c(C.getY(i), 'g'), c(C.getZ(i), 'b'), p.skin ? 65535 : p.pudar ? (1 - mix) * 65535 : 0], k * 4);
       ji.set([bones[J.getX(i)], bones[J.getY(i)], bones[J.getZ(i)], bones[J.getW(i)]], k * 4);
       jw.set([W.getX(i) * 255, W.getY(i) * 255, W.getZ(i) * 255, W.getW(i) * 255].map(Math.round), k * 4);
     }
@@ -155,6 +154,7 @@ function atlas(l: Look) {
     const q = g.createLinearGradient(0, HAIR[1] + HAIR[3], 0, HAIR[1]); for (const [t, a] of [[0, 0], [0.3, 0.02], [0.52, 0.13], [0.72, 0.03], [1, 0]]) q.addColorStop(t, `rgba(255,214,186,${a})`);
     g.fillStyle = q; g.fillRect(...HAIR);
   });
+  inBox(GARIS, hair, () => lukisGaris(g, ...GARIS, hair, skin));
   return { map: texture(c), wajah };
 }
 

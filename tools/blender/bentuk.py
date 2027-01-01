@@ -182,7 +182,7 @@ def satukan(nama, *isi):
     return o, np.array(B)
 
 
-def helaian(nama, daftar, baris=15, keliling=12):
+def helaian(nama, daftar, baris=15, keliling=12, rapat=None):
     """Helai rambut: tiap helai satu permukaan mulus. Hasil: objek dan nada warna per titik."""
     P, N, F, UV, C = [], [], [], [], []
     acak = np.random.default_rng(1)
@@ -202,6 +202,8 @@ def helaian(nama, daftar, baris=15, keliling=12):
         lengkung = 0.22 * r  # tepi helai turun mengikuti kepala
         c, s = np.cos(u), np.sin(u)
         g = pusat[:, None] + sisi[:, None] * (r[:, None] * c)[..., None] + nor[:, None] * (r[:, None] * tebal * np.sign(s) * np.abs(s) ** 1.15 - lengkung[:, None] * c * c)[..., None]
+        if rapat and jalan(1)[0][1] < -.02:  # poni saja; yang jatuh di samping dan belakang tetap menggantung
+            g = rapat(g, np.broadcast_to(ts[:, None], g.shape[:2]))
         du = np.roll(g, -1, 1) - np.roll(g, 1, 1)
         dt = np.gradient(g, axis=0)
         n = np.cross(dt, du)
@@ -245,7 +247,7 @@ def _jadi_rambut(nama, P, N, F, UV, C):
     return o, C
 
 
-def gumpalan(nama, daftar, pusat, jari, baris=14, atas=8, bawah=4):
+def gumpalan(nama, daftar, pusat, jari, baris=14, atas=8, bawah=4, rapat=None):
     """Rambut dari gumpalan yang membungkus kepala: punggungnya cembung halus dengan alur serat, sisi bawahnya rata, ujungnya lancip.
     jalan(t) = (arah dari pusat kepala, tinggi di atas kulit), atau titik lepas untuk jambul. Lebarnya tumbuh menjauhi pangkal seperti juring jeruk."""
     P, N, F, UV, C = [], [], [], [], []
@@ -275,6 +277,8 @@ def gumpalan(nama, daftar, pusat, jari, baris=14, atas=8, bawah=4):
             h = np.array([jalan(t)[1] for t in ts])[:, None, None]
             g = pusat + luar(k) * (jari + h)
         g = g + nor[:, None] * (r[:, None] * tebal * tinggi)[..., None]
+        if rapat and not lepas and jalan(1)[1] < .024:  # yang memang mencuat keluar dibiarkan
+            g = rapat(g, np.broadcast_to(ts[:, None], g.shape[:2]))
         n = np.cross(np.gradient(g, axis=0), np.roll(g, -1, 1) - np.roll(g, 1, 1))
         n = n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
         if (n[:, atas // 2] * nor).sum() < 0:

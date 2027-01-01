@@ -48,7 +48,7 @@ export class Pegangan {
     if (this.tampil !== mau) { this.aksi = -1; if (!boleh) this.w = 0; else this.w = Math.max(0, this.w - dt / KELUAR); if (this.w <= 0) { this.tampil = mau; this.buat(mau); } } else if (mau !== 'kosong') this.w = Math.min(1, this.w + dt / KELUAR);
     const n = this.tampil, w = halus(0, 1, this.w), nampak = n !== 'kosong' && this.w > 0.35; for (const [k, m] of Object.entries(this.benda)) m.visible = k === n && nampak;
     if (n !== 'senter' || !nampak || !this.menyala) this.cahaya?.padam(); if (n === 'kosong') return;
-    const k = p.char, r = k.root; r.updateWorldMatrix(true, false); const dunia = (v: THREE.Vector3) => r.localToWorld(v), pegangDi = n === 'senter' ? SENTER : PEGANG;
+    const k = p.char, r = k.root; r.updateWorldMatrix(true, false); const q = k.dudukan?.pinggul, turun = q ? q.y - 0.424 : 0, mundur = q ? q.z : 0, /* duduk: pinggulnya berpindah, jadi bendanya ikut */ dunia = (v: THREE.Vector3) => { v.y += turun; v.z += mundur; return r.localToWorld(v); }, pegangDi = n === 'senter' ? SENTER : PEGANG;
     if (this.aksi >= 0) this.aksi += dt / (n === 'jagung' ? TEBAR : LAMBUNG); const u = Math.min(1, this.aksi);
     if (n === 'jagung') {
       // kantongnya di kiri, tangan kanan mengambil dari situ lalu menebar
@@ -63,7 +63,7 @@ export class Pegangan {
       for (const s of ['R', 'L'] as const) { k.genggam(s, 0.6); k.raih(s, V.set(s === 'R' ? 0.05 : -0.05, -0.012, -0.004).applyQuaternion(m.quaternion).add(m.position), w, DEPAN); }
     } else {
       const goyang = n === 'kelereng' && u >= 0 ? Math.sin(Math.min(1, u * 4) * Math.PI) * 0.05 - (u > 0.85 ? Math.sin(((u - 0.85) / 0.15) * Math.PI) * 0.025 : 0) : 0;
-      campur(SAKU, pegangDi, w); V.y += goyang; if (n === 'permen' && u >= 0) V.lerp(r.worldToLocal(k.kepala(T)).add(DEPAN.set(-0.03, -0.05, 0.15)), Math.sin(u * Math.PI)); /* disuapkan */ DEPAN.set(Math.sin(r.rotation.y), n === 'senter' ? -0.16 : 0.25, Math.cos(r.rotation.y)).normalize(); k.genggam('R', n === 'kelereng' && u >= 0 && u < 0.88 ? 0.35 : 1); k.raih('R', dunia(V), w, n === 'senter' ? DEPAN : null); k.telapakTangan('R', W);
+      campur(SAKU, pegangDi, w); V.y += goyang; if (n === 'permen' && u >= 0) V.lerp(r.worldToLocal(k.kepala(T)).add(DEPAN.set(-0.03, -0.05 - turun, 0.15 - mundur)), Math.sin(u * Math.PI)); /* disuapkan */ DEPAN.set(Math.sin(r.rotation.y), n === 'senter' ? -0.16 : 0.25, Math.cos(r.rotation.y)).normalize(); k.genggam('R', n === 'kelereng' && u >= 0 && u < 0.88 ? 0.35 : 1); k.raih('R', dunia(V), w, n === 'senter' ? DEPAN : null); k.telapakTangan('R', W);
       if (n === 'kelereng') { const m = this.benda.kelereng!; W.y += 0.034; if (u >= 0) W.y += 4 * 0.42 * Math.max(0, (u - 0.1) / 0.9) * (1 - Math.max(0, (u - 0.1) / 0.9)); m.position.copy(W); if (u >= 0) m.rotation.x += dt * 14; }
       else if (n === 'permen') { const m = this.benda.permen!; m.position.copy(W); m.position.y += 0.012; m.rotation.y = r.rotation.y; if (u >= 0.5) m.visible = false; }
       else if (n === 'bel' || n === 'mobil') { const m = this.benda[n]!; m.position.copy(W); m.position.y += n === 'bel' ? 0.03 : 0.022; m.rotation.y = r.rotation.y + (n === 'mobil' ? 0.5 : 0); if (u >= 0) { m.position.y += Math.sin(u * 19) * 0.012 * (1 - u); m.rotation.z = Math.sin(u * 25) * 0.18 * (1 - u); } else m.rotation.z = 0; }

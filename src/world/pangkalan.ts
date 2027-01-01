@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { tempatDuduk } from './benda';
 import type { Builder } from './builder';
 import { HOUSES, diTapak } from './layout';
+import { TEBAL_KARUNG, karung } from './karung';
 import { batang } from './pusat';
 
-const BAMBU = [0xb8a068, 0xa58d57, 0xc4ae78, 0x96804c], KARUNG = [0xd8cbab, 0xc9b98f, 0xe2d8bd], TALI = 0x5a6f8f;
+const BAMBU = [0xb8a068, 0xa58d57, 0xc4ae78, 0x96804c];
 /** Bangku pangkalan: tengahnya, panjangnya, dan tinggi dudukannya. Duduknya menghadap jalan. */
 export const BANGKU = { x: -5.1, z: 8.28, w: 2.7, tinggi: 0.46 };
 
@@ -43,8 +44,8 @@ function samaran(b: Builder) {
     b.add(g, w, 0, 0.98, 0); for (const y of [0.42, 0.52, 1.5]) b.box(1.37, 0.03, 0.075, 0, y, 0, 0xd9b56a); b.collide(1.5, 0.12, 0, 0, 1.7);
   });
   b.at(-36.8, 0, -22.6, 0.4, () => {
-    const karung = (u: number, y: number, v: number, r: number, i: number) => { b.add(new THREE.SphereGeometry(0.5, 12, 8), KARUNG[i % 3], u, y + 0.19, v, [0, r, 0], [0.86, 0.4, 0.56]); b.add(new THREE.ConeGeometry(0.07, 0.16, 7), KARUNG[(i + 1) % 3], u + Math.cos(r) * 0.44, y + 0.2, v - Math.sin(r) * 0.44, [0, r, -1.4]); b.cyl(0.05, 0.05, 0.03, u + Math.cos(r) * 0.4, y + 0.18, v - Math.sin(r) * 0.4, TALI, 7, [0, r, -1.4]); };
-    karung(-0.42, 0, 0, 0.1, 0); karung(0.45, 0, 0.06, -0.15, 1); karung(0.02, 0, -0.5, 0.3, 2); karung(-0.2, 0.35, -0.1, 0.5, 1); karung(0.38, 0.34, -0.2, -0.3, 0); karung(0.06, 0.68, -0.16, 0.15, 2); b.collide(1.7, 1.1, 0, -0.18, 1.1);
+    const H = TEBAL_KARUNG; karung(b, 'beras', -0.44, 0, 0.06, 0.06); karung(b, 'pupuk', 0.47, 0, 0.1, -0.07, { ragam: 1 }); karung(b, 'goni', -0.4, 0, -0.45, -0.04, { ragam: 2 }); karung(b, 'beras', 0.5, 0, -0.42, 0.05, { ragam: 3 });
+    karung(b, 'goni', -0.24, H, -0.16, 0.16, { ragam: 1, miring: [0.02, -0.03] }); karung(b, 'beras', 0.56, H, -0.15, 1.5, { ragam: 2, miring: [-0.03, 0.03] }); karung(b, 'pupuk', 0.1, H * 2, -0.17, 0.1, { ragam: 3, miring: [0.02, 0.03] }); b.collide(1.7, 1.1, 0, -0.18, 1.1);
   });
   b.at(-28.2, 0, -20.4, 0.12, () => {
     for (const u of [-0.95, 0, 0.95]) batang(b, [u, 0, 0.03], [u, 1.42, 0.03], 0.03, BAMBU[3], 7); for (const y of [0.3, 0.8, 1.3]) batang(b, [-1.05, y, 0.045], [1.05, y, 0.045], 0.02, BAMBU[1], 6);

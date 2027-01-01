@@ -61,7 +61,7 @@ export function naikDuduk(u: number, a: Dudukan, b: Dudukan, tumpuan: (n: 'L' | 
 }
 
 /** Satu mainan yang sedang dipakai. */
-interface Kegiatan { /** Tempat berdiri yang aman, untuk simpanan. */ aman: P2; label(): string | null; tekan(): void; gerak(dt: number, i: Input | null): void; /** Dipanggil saat selesai atau terputus, misalnya karena pindah hari. */ lepas?(): void }
+interface Kegiatan { /** Tempat berdiri yang aman, untuk simpanan. */ aman: P2; label(): string | null; /** Tangannya sedang bebas. */ santai?(): boolean; tekan(): void; gerak(dt: number, i: Input | null): void; /** Dipanggil saat selesai atau terputus, misalnya karena pindah hari. */ lepas?(): void }
 interface Pilihan { d: number; label: string; use: () => void }
 interface Ayunan { pusat: { x: number; y: number; z: number; rot: number }; g: THREE.Group; sudut: number; laju: number; dipakai: boolean }
 interface Pompa { x: number; z: number; rot: number; g: THREE.Group; tuas: THREE.Object3D; isap: THREE.Object3D; ember: THREE.Group; air: THREE.Mesh; riak: THREE.Mesh; pancur: THREE.Mesh; isi: number; tuang: number; alir: number; dipakai: boolean; bunyi: Loop }
@@ -114,6 +114,8 @@ export class Mainan {
   /** Letak pemain untuk simpanan: tempat berdiri di dekat mainannya, bukan di atas ayunan atau perosotan. */
   get letak(): P2 { return this.aktif ? this.kini!.aman : this.p.pos; }
   get label() { return this.kini?.label() ?? null; }
+  /** Duduk tenang di bangku: tangannya bebas, jadi Roda Mainan dan benda di tangan tetap bisa dipakai. */
+  get santai() { return this.aktif && !!this.kini!.santai?.(); }
   tekan() { this.kini?.tekan(); }
   /** Turunkan Farel sekarang juga, misalnya karena adegan atau kegiatan misi dimulai. */
   berhenti() { if (this.aktif) this.turun(this.kini!.aman, this.p.yaw); }
@@ -190,7 +192,7 @@ export class Mainan {
     let tahap: 'dekat' | 'atas' | 'naik' | 'duduk' | 'bangun' | 'langkah' = r.diAtas ? 'atas' : 'dekat', u = 0, t = 0; const dari = keTapak({ ...r.tepi, rot: r.yaw }, this.p.pos.x, this.p.pos.z), putarDari = wrap(this.p.yaw - r.yaw);
     const tumpuan = (_: string, s: number, z: number) => new THREE.Vector3(s * 0.185, y + 0.03, Math.min(-0.03, z + 0.03));
     this.mulai({
-      aman: r.berdiri, label: () => (tahap === 'duduk' ? 'Berdiri' : null), tekan: () => { if (tahap === 'duduk') { tahap = 'bangun'; u = 1; } },
+      aman: r.berdiri, santai: () => tahap === 'duduk', label: () => (tahap === 'duduk' ? 'Berdiri' : null), tekan: () => { if (tahap === 'duduk') { tahap = 'bangun'; u = 1; } },
       gerak: (dt, i) => {
         t += dt;
         if (tahap === 'dekat') { const s = tuju(dt); if (s === null || this.gerakBaru(i)) return this.selesai(); if (s) { tahap = 'naik'; this.p.char.sambungkan = true; } return; }

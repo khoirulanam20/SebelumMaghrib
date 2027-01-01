@@ -16,13 +16,11 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
 # ---------- rambut ----------
-def cepak(p):
-    """Rambut pendek rapat dengan garis rambut di dahi dan cambang."""
-    d = elips(p, PUSAT, JARI - 0.006)
-    d = potong(d, elips(p, (0, -0.215, 0.965), (0.215, 0.23, 0.185)), 0.012)
-    d = potong(d, elips(p, (0, -0.2, 0.9), (0.4, 0.17, 0.14)), 0.012)
-    d = potong(d, elips(cermin(p), (0.24, 0.05, 0.94), (0.09, 0.056, 0.078)), 0.01)
-    return iris(d, 0.905 - p[..., Z] + 0.0 * p[..., Y], 0.02)
+_dahi = lambda q: np.minimum.reduce([elips(q, (0, -0.215, 0.965), (0.215, 0.23, 0.185)), elips(q, (0, -0.2, 0.9), (0.4, 0.17, 0.14)), elips(cermin(q), (0.24, 0.05, 0.94), (0.09, 0.056, 0.078)), garis_tengkuk(q) - .004])
+# cepak: rapat seperti habis dicukur. pendek: gumpalan berlapis dari pusaran. alas: bawahan untuk bob
+cepak, garis_cepak = pahat(_dahi, n=23, depan=.006, samping=.004, tebal=.026, lapis=(), alur=.0022)
+pendek, garis_pendek = pahat(lambda q: np.minimum.reduce([garis_muka(q) + .004, garis_kuping(q), garis_tengkuk(q)]), n=15, depan=.04, samping=.012)
+alas, garis_alas = pahat(lambda q: np.minimum.reduce([garis_muka(q), garis_kuping(q), q[..., Z] - .84]), n=17, depan=.016, samping=.006, tebal=.02, lapis=(), alur=.003)
 
 
 def turun(az, z1, lebar, keluar=0.0, dasar=0.004):
@@ -40,23 +38,16 @@ BOB = [turun(rad(a), .748 + .01 * (i % 3), .074, -.05 + .02 * (i % 2), .001 + .0
 BOB += [helai(rad(a0), rad(14), rad(a1), rad(t1), w, .014, .006 + .005 * (k % 2)) for k, (a0, a1, t1, w) in enumerate(
     [(-58, -66, 100, .05), (-38, -52, 90, .056), (-18, -36, 80, .058), (2, -14, 74, .058), (24, 14, 72, .056), (40, 40, 78, .056), (58, 62, 96, .052)])]
 BOB += [helai(rad(a - 4), rad(-6), rad(a), rad(64), .07, .002, -.006 + .003 * (i % 2)) for i, a in enumerate(range(60, 301, 30))]
-PENDEK = [helai(rad(a0), rad(12), rad(a1), rad(t1), w, .02, .006 + .005 * (k % 2)) for k, (a0, a1, t1, w) in enumerate(
-    [(-62, -68, 88, .056), (-42, -50, 72, .06), (-20, -34, 63, .062), (6, -14, 58, .064), (28, 12, 58, .062), (48, 40, 66, .06), (66, 66, 86, .056)])]
-PENDEK += [helai(rad(a), rad(16), rad(a + 4), rad(t), .066, .014, .003 + .005 * (i % 2)) for i, (a, t) in enumerate([(88, 96), (112, 108), (136, 122), (160, 132), (184, 134), (208, 132), (232, 122), (256, 108), (280, 96)])]
-PENDEK += [helai(rad(a - 14), rad(-8), rad(a + 6), rad(56), .066, .022, .013 + .004 * (i % 2)) for i, a in enumerate(range(0, 360, 45))]
+_sisir, garis_kuncir = pahat(lambda q: np.minimum.reduce([elips(q, (0, -0.215, 0.94), (0.255, 0.225, 0.215)), elips(cermin(q), (0.245, 0.05, 0.935), (0.09, 0.06, 0.085)), garis_tengkuk(q) + .01]), n=17, depan=.005, samping=.004, tebal=.03, lapis=(), alur=0)
 
 
 def kuncir(p):
     """Rambut disisir ke belakang dan digelung."""
-    d = elips(p, PUSAT, JARI + 0.002)
-    d = potong(d, elips(p, (0, -0.215, 0.94), (0.255, 0.225, 0.215)), 0.012)
-    d = potong(d, elips(cermin(p), (0.245, 0.05, 0.935), (0.09, 0.06, 0.085)), 0.01)
-    # alur sisiran menuju gelung
     g = V(0, 0.3, 1.09)
     q = p - g
     putar = np.arctan2(q[..., X], q[..., Z])
-    d = d + 0.0022 * np.cos(26 * putar) * smoothstep(0.05, 0.14, np.hypot(q[..., X], q[..., Z]))
-    ulir = np.arctan2(q[..., X], q[..., Z]) * 2 + np.linalg.norm(q, axis=-1) * 70
+    d = _sisir(p) + 0.0022 * np.cos(26 * putar) * smoothstep(0.05, 0.14, np.hypot(q[..., X], q[..., Z])) * smoothstep(.01, .05, garis_kuncir(p))  # alur sisiran menuju gelung
+    ulir = putar * 2 + np.linalg.norm(q, axis=-1) * 70
     return gabung(d, elips(p, g + V(0, 0.03, 0), (0.092, 0.075, 0.088)) - 0.003 * np.sin(ulir), 0.008)
 
 
@@ -145,17 +136,16 @@ o, alfa = {}, {}
 bagian = lambda n, *a: o.__setitem__(n, mesh(n, *a))
 bagian('kepala', kepala, (-.32, -.24, .7), (.32, .29, 1.33), .008, 3200)
 bagian('wajah', lambda p: gabung(tengkorak(p), elips(p, (0, -0.186, 0.957), (0.027, 0.02, 0.02)), 0.018), (-.25, -.24, .8), (.25, .29, 1.3), .008, 1800)
-bagian('cepak', cepak, (-.27, -.25, .8), (.27, .33, 1.34), .01, 1100)
-bagian('alas_rambut', batok, (-.27, -.25, .82), (.27, .33, 1.34), .012, 700)
-bagian('kuncir', kuncir, (-.27, -.25, .8), (.27, .42, 1.34), .008, 2600)
+GARIS = dict(cepak=garis_cepak, pendek=garis_pendek, alas_rambut=garis_alas, kuncir=lambda p: np.where(p[..., Y] > .25, .2, garis_kuncir(p)))
+for n, f, tri in (('cepak', cepak, 2000), ('pendek', pendek, 3900), ('alas_rambut', alas, 1500), ('kuncir', kuncir, 2600)):
+    o[n] = mesh_rambut(n, f, GARIS[n], tri, hi=(.28, .43, 1.36))
 bagian('kerudung', kerudung, (-.34, -.27, .49), (.34, .33, 1.34), .008, 2800)
 bagian('topi', topi, (-.27, -.42, .85), (.27, .33, 1.36), .0055, 1700)
 bagian('topi_balik', topi_balik, (-.27, -.25, .8), (.27, .47, 1.36), .0055, 1800)
 bagian('peci', peci, (-.25, -.2, 1.12), (.25, .32, 1.35), .008, 600)
 bagian('bando', bando, (-.28, -.05, .95), (.28, .16, 1.36), .005, 700)
 nada = {}
-for n, daftar in (('bob', BOB), ('pendek', PENDEK)):
-    o[n], nada[n] = helaian(n, daftar, baris=9, keliling=8)
+o['bob'], nada['bob'] = helaian('bob', BOB, baris=11, keliling=10, rapat=lambda g, t: rapat(g, t, .35))
 # badan anak
 nomor, tulang_jari, gelap_kain = {}, {}, {}
 
@@ -227,10 +217,10 @@ opsi = dict(sinar=48)
 teduh(o['kepala'], [o['kepala'], o['cepak'], o['anak_kaus']], gelap=KULIT_GELAP, jarak=.12, rata=6, **opsi)
 teduh(o['wajah'], [o['wajah'], o['kerudung']], gelap=KULIT_GELAP, jarak=.06, rata=6, **opsi)
 teduh(o['anak_kulit'], K, gelap=KULIT_GELAP, jarak=.09, rata=4, **opsi)
-for n in ('cepak', 'alas_rambut', 'kuncir'):
+for n in GARIS:
     teduh(o[n], [o[n]], gelap=RAMBUT_GELAP, jarak=.05, rata=2, **opsi)
-for n in ('bob', 'pendek'):
-    teduh(o[n], [o[n], o['kepala']], gelap=RAMBUT_GELAP, jarak=.05, rata=3, warna=lambda p, n=n: nada[n], **opsi)
+for n in ('bob',):
+    teduh(o[n], [o[n], o['kepala']], gelap=RAMBUT_GELAP, jarak=.05, rata=3, warna=lambda p, n=n: nada[n], lantai=np.float32(.84), **opsi)
 for n in ('kerudung', 'topi', 'topi_balik', 'peci', 'bando'):
     teduh(o[n], [o[n], o['kepala']], gelap=KAIN_GELAP, jarak=.09, rata=2, **opsi)
 teduh(o['anak_kaus'], K, gelap=KAIN_GELAP, rata=3, lantai=gelap_kain['anak_kaus'], **opsi)
@@ -259,6 +249,8 @@ def warna_kedua(n, f):
     a.data.foreach_set('color', c.ravel())
 
 
+for n, f in GARIS.items():
+    pudar(o[n], f)
 warna_kedua('anak_sepatu', warna_sepatu)
 warna_kedua('topi', lambda p: 1 - smoothstep(-.185, -.2, p[:, 1]) * smoothstep(1.2, 1.18, p[:, 2]))
 warna_kedua('topi_balik', lambda p: 1 - smoothstep(.29, .3, p[:, 1]))

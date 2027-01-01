@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { AYUN, AYUNAN, LUNCUR, PEROSOTAN, lintasan, tanggaZ, tempatDuduk } from './benda';
 import { Builder, rng } from './builder';
+import { TEBAL_KARUNG, karung } from './karung';
 import * as L from './layout';
 import { bamboo, beringin, kamboja, tree } from './tumbuhan';
 
@@ -79,7 +80,7 @@ function gedung(b: Builder, t: L.Tapak, g: Gaya) {
     b.sign(g.papan, Math.min(t.w * 0.62, 6.5), 0.62, 0, y0 + H - 0.52, zt + 0.13, g.bg, g.fg);
     // anak tangga
   });
-  for (const x of g.pintuDi ?? [0]) G.kotak('semen', 1.8, 0.13, 0.35, x, 0, t.d / 2 + 0.17);
+  for (const x of g.pintuDi ?? [0]) { G.kotak('semen', 1.8, 0.13, 0.35, x, 0, t.d / 2 + 0.17); L.catatLantai({ ...L.diTapak(t, x, t.d / 2 + 0.17), rot: t.rot }, 1.8, 0.35, 0.13, 'beton'); }
   return { G, y0, H, w, z0, z1, zc, zt: t.d / 2 - 0.22, teras };
 }
 /** Batang bulat dari titik a ke titik c. */
@@ -231,7 +232,7 @@ export function pusat(b: Builder) {
     k.G.kotak('seng', 2.6, 2.5, 0.1, 2, k.y0, k.z1 + 0.05, [0.75, 0.82, 0.8], 1.2);
     k.G.di(() => {
       const r = rng(5);
-      for (let i = 0; i < 9; i++) { const lay = Math.floor(i / 4); b.add(new THREE.SphereGeometry(0.34, 8, 6), i % 3 ? 0xe6dcc3 : 0xd9c9a0, -0.6 + (i % 4) * 0.62 + lay * 0.3, k.y0 + 0.16 + lay * 0.3, k.z1 + 0.75 + r() * 0.1, [0, r(), 0], [1, 0.42, 0.62]); }
+      for (let i = 0; i < 9; i++) { const lay = Math.floor(i / 4); karung(b, i % 3 ? 'pupuk' : 'goni', -0.55 + (i % 4) * 0.52 + (lay % 2) * 0.24, k.y0 + lay * TEBAL_KARUNG * 0.78, k.z1 + 0.68 + r() * 0.04, Math.PI / 2 + (r() - 0.5) * 0.14, { s: 0.78, ragam: i }); }
       b.box(0.5, 0.9, 0.4, 3.3, k.y0, k.z1 + 0.7, 0x4f7fc0); b.box(0.7, 0.05, 0.5, 3.3, k.y0 + 0.9, k.z1 + 0.7, 0x8d9299); b.collide(0.66, 0.46, 3.3, k.z1 + 0.7, 1.1); b.collide(2.7, 0.44, 0.48, k.z1 + 0.8, 0.9); // timbangan dan tumpukan karungnya
       bangku(b, -1.4, k.y0, k.z1 + 0.4, 0.85); // untuk yang menjaga, di antara pintu dan karung
     });

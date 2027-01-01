@@ -6,6 +6,7 @@ import { colliders } from './collision';
 import * as L from './layout';
 import * as P from './props';
 import { simpang } from './jalan';
+import { TIANG_LISTRIK } from './iklan';
 
 /** Letak isolator semua tiang, satu daftar per jalur kabel. */
 export const TIANG: { gantungan: THREE.Vector3[] }[][] = [];
@@ -18,10 +19,12 @@ export function kabel(b: Builder, a: THREE.Vector3, c: THREE.Vector3, sag: numbe
 }
 /** Isolator tiang jalan raya di sisi `s` (-1 atau 1). */
 const pasak = (t: Tegak, s: number) => { const r = t.rot + Math.PI / 2, u = s * P.KABEL.samping; return new THREE.Vector3(t.x + 0.14 * Math.cos(r) + u * Math.sin(r), P.KABEL.tinggi, t.z - 0.14 * Math.sin(r) + u * Math.cos(r)); };
+/** Arah dari tiang ke tepi jalan yang terdekat. */
+const hadapJalan = (q: Tegak) => { let a = q.rot + Math.PI / 2, dekat = Infinity; for (const k of [1, -1]) { const s = q.rot + (k * Math.PI) / 2, d = L.tepiJalan(q.x + Math.sin(s) * 1.5, q.z + Math.cos(s) * 1.5); if (d < dekat) { dekat = d; a = s; } } return a; };
 /** Deretan tiang beton dengan dua kabel dari isolator ke isolator, jadi tetap menempel di lengan tiang waktu jalannya menikung. */
 export function deretTiang(b: Builder, tiang: Tegak[]) {
   tiang.forEach((q, i) => {
-    b.at(q.x, 0, q.z, q.rot + Math.PI / 2, () => P.pole(b, 0, 0));
+    TIANG_LISTRIK.push({ x: q.x, z: q.z, hadap: hadapJalan(q), r: 0.14 }); b.at(q.x, 0, q.z, q.rot + Math.PI / 2, () => P.pole(b, 0, 0));
     const o = tiang[i - 1]; if (!o) return;
     const searah = Math.cos(q.rot - o.rot) < 0 ? -1 : 1; for (const s of [-1, 1]) kabel(b, pasak(o, s * searah), pasak(q, s), 0.5);
   });

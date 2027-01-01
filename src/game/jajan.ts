@@ -107,6 +107,7 @@ export interface DuniaJajan {
   terlihat: (q: P2) => boolean;
   /** Mengobrol sambil jalan, tanpa kotak dialog. */
   obrol: (nama: string, siapa: Lawan, giliran: Giliran[]) => void;
+  /** Duduk santai: tangannya bebas, jadi makannya jalan terus. */ santai?: () => boolean;
 }
 export interface TitikJajan extends P2 { r: number; label: () => string | null; use: () => void }
 
@@ -170,7 +171,7 @@ export class Penjaja {
   /** Dipanggil setelah pemain dan mainan bergerak. `bebas` false = tangannya dipakai hal lain, jadi jajanannya dianggap habis. */
   update(dt: number, bebas: boolean) {
     this.atur(); const m = this.makanan, p = this.d.player; if (!m) return;
-    if (!bebas || p.riding || p.aksi || p.kendali) return this.berhenti();
+    if (!bebas || p.riding || p.aksi || (p.kendali && !this.d.santai?.())) return this.berhenti();
     const { b } = m, n = b.gigit.length - m.awal, u = (m.t += dt) - SIAP, i = Math.floor(u / GIGIT), f = u / GIGIT - i, wadah = b.suap !== null;
     if (i >= n && u - n * GIGIT > SIAP) return this.berhenti();
     // satu gigitan: ambil dari wadah (kalau ada), naik ke mulut, lalu turun sambil mengunyah

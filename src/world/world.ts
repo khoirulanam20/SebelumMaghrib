@@ -287,7 +287,7 @@ export function buildWorld(scene: THREE.Scene) {
   b.model('krat', -19.2, 0.3, -40.9, 0.2); b.at(-19.2, 0, -40.9, 0.2, () => b.collide(0.48, 0.38, 0, 0, 0.7));
 
   // pasar kecamatan di timur
-  const ps = pasar(b, scene); iklanKampung(scene); iklanPasar(scene);
+  const ps = pasar(b, scene); iklanPasar(scene);
 
   // tiang listrik & kabel
   const tiang: { x: number; z: number; rot: number }[] = [];
@@ -299,7 +299,7 @@ export function buildWorld(scene: THREE.Scene) {
   }
   for (let x = 94; x < 335; x += 24) { tiang.push({ x, z: 5, rot: Math.PI / 2 }); if (x > L.CITY_X && x < 320) P.lampuTiang(b, x, 5, 0, -1); }
   { const h = tiang.reduce((a, q) => (Math.hypot(q.x - L.HALTE.x, q.z - L.HALTE.z) < Math.hypot(a.x - L.HALTE.x, a.z - L.HALTE.z) ? q : a)), s = Math.sin(L.HALTE.rot), c = Math.cos(L.HALTE.rot); P.lampuTiang(b, h.x, h.z, s, c); } // tiang terdekat dari halte kampung
-  deretTiang(b, tiang); listrik(b);
+  deretTiang(b, tiang); listrik(b); iklanKampung(scene, b);
 
   // tumbuhan: hindari jalan, bangunan, sawah, kali, lapangan
   const free = (x: number, z: number, m: number) => {

@@ -12,7 +12,7 @@ import { KREM } from '../world/bendaHalus';
 import { beriBerat, berayun, lentur } from './ayun';
 import { Rig } from './rig';
 import { bagianWarga, dudukMotor } from './villager';
-import { dandan, drawFace, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, type Bibir, type Mood, type Outfit } from './wardrobe';
+import { dandan, drawFace, drawGaris, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, type Bibir, type Mood, type Outfit } from './wardrobe';
 
 /** Sedikit merah dari dalam supaya sisi gelap kulit tetap hangat. */
 const HANGAT = 0x2a0d05;
@@ -55,6 +55,7 @@ export class Kid extends Rig {
     // topi dan peci menutup kepala, jadi rambut di bawahnya selalu yang pipih
     const gaya = topi ? 'cepak' : o.style, jabrik = gaya === 'jabrik', tex = <T extends THREE.Texture>(t: T) => { this.buang.push(t); return t; };
 
+    const garis = () => ({ map: tex(drawGaris(o)), emissive: HANGAT, emissiveMap: tex(drawGaris(o, true)) });
     const dasar = (nama: string, tampil: boolean, p: () => Bahan) => { const s = this.asli.get(nama)!; s.visible = tampil; if (tampil) s.material = this.bahan(p()); };
     dasar('kulit', true, () => ({ color: o.skin, emissive: HANGAT }));
     dasar('kaus', true, () => ({ map: tex(drawShirt(o)) })); paintSleeves(this.asli.get('kaus')!.material as THREE.Material, o);
@@ -62,13 +63,13 @@ export class Kid extends Rig {
     dasar('sandal', !o.shoes, () => ({ color: o.feet })); duaWarna(this.asli.get('sandal')!);
     dasar('tas', o.bag !== null, () => ({ color: o.bag! })); duaWarna(this.asli.get('tas')!);
     dasar('rambut', jabrik, () => ({ map: tex(drawHair(o)), shadowSide: THREE.BackSide }));
-    dasar('batok', jabrik || gaya === 'kribo', () => ({ color: o.hair }));
+    dasar('batok', jabrik || gaya === 'kribo', garis);
     for (const n of ['kaus', 'tas', 'rambut']) { const s = this.asli.get(n)!; if (s.visible) this.lenturkan(n, s); }
     const kepala = this.asli.get('kepala')!; kepala.visible = !kerudung; kepala.material = this.head; this.head.map = this.face('biasa', false); this.head.needsUpdate = true;
 
     if (kerudung) { this.pinjam('wajah', this.head); this.pinjam('kerudung', { color: KERUDUNG[aku.baju] ?? '#f0c3c0' }); }
-    else if (gaya === 'pendek' || gaya === 'bob' || gaya === 'kuncir') { this.pinjam(gaya === 'bob' ? 'bob' : 'pendek', { map: tex(drawHair(o)) }); this.pinjam('alas_rambut', { color: o.hair }); if (gaya === 'kuncir') { this.diKepala(ekor(), { color: o.hair }, 'ekor'); this.diKepala(new THREE.TorusGeometry(0.036, 0.015, 10, 20).rotateX(0.5).translate(0, 1.2, -0.252), { color: '#e8566f' }); } }
-    else if (gaya === 'cepak' || gaya === 'cepol') this.pinjam(gaya === 'cepol' ? 'kuncir' : 'cepak', { color: o.hair });
+    else if (gaya === 'pendek' || gaya === 'bob' || gaya === 'kuncir') { if (gaya === 'bob') this.pinjam('bob', { map: tex(drawHair(o)) }); this.pinjam(gaya === 'bob' ? 'alas_rambut' : 'pendek', garis()); if (gaya === 'kuncir') { this.diKepala(ekor(), { color: o.hair }, 'ekor'); this.diKepala(new THREE.TorusGeometry(0.036, 0.015, 10, 20).rotateX(0.5).translate(0, 1.2, -0.252), { color: '#e8566f' }); } }
+    else if (gaya === 'cepak' || gaya === 'cepol') this.pinjam(gaya === 'cepol' ? 'kuncir' : 'cepak', garis());
     else if (gaya === 'kribo') this.diKepala(ikal(this.asli.get('batok')!.geometry), { color: o.hair });
     if (o.skirt) this.pinjam('anak_rok', { map: tex(drawSkirt(o)) });
     if (o.shoes) this.pinjam('anak_sepatu', {}, o.feet, '#f4efe6');

@@ -1,34 +1,25 @@
 import * as THREE from 'three';
 import { KANVAS, soft } from '../core/materials';
 import type { Builder } from './builder';
-import { HOUSES, TEMPAT, diTapak } from './layout';
+import { FIELD, HOUSES, MELATI, TEMPAT, diTapak, padaJalan, type P2 } from './layout';
+import { batang } from './pusat';
 
-// Lukisan iklan lama di tembok gang dan pasar, dan papan jadwal ronda. Semua mereknya karangan. Satu gambar untuk semuanya, satu mesh untuk kampung dan satu untuk pasar.
+// Iklan lama dan papan jadwal ronda. Semua mereknya karangan. Tempatnya seperti di kampung sungguhan: spanduk kain di antara dua bambu, kertas yang dilem ke tiang listrik,
+// dan lukisan tembok hanya di tempat yang memang menjualnya. Satu gambar untuk semuanya, satu mesh untuk kampung dan satu untuk pasar.
 
 type G = CanvasRenderingContext2D;
-const LEBAR = 2048, TINGGI = 1024, SKALA = 0.75;
+const LEBAR = 2048, TINGGI = 1280, SKALA = 0.75;
 /** Kotak tiap gambar di kanvas: kiri, atas, lebar, tinggi. */
-const KOTAK = { kopi: [4, 4, 900, 500], cat: [912, 4, 900, 540], obat: [4, 552, 640, 400], sabun: [652, 552, 760, 228], jamu: [652, 788, 760, 228], ronda: [1420, 552, 620, 460] } as const;
+const KOTAK = { cat: [912, 4, 900, 540], obat: [4, 552, 640, 400], sabun: [652, 552, 760, 228], ronda: [1420, 552, 620, 460], kopiKain: [4, 1028, 860, 232], sedot: [880, 1028, 180, 244], servis: [1068, 1028, 180, 244], jamuKecil: [1256, 1028, 180, 244], sabunKecil: [1444, 1028, 180, 244] } as const;
 type Nama = keyof typeof KOTAK;
 let benih = 7; const acak = () => { benih = (benih * 16807) % 2147483647; return benih / 2147483647; };
 const isi = (g: G, w: string, f: () => void) => { g.fillStyle = w; g.beginPath(); f(); g.fill(); }, garis = (g: G, w: string, l: number, f: () => void) => { g.strokeStyle = w; g.lineWidth = l; g.beginPath(); f(); g.stroke(); };
-const segi = (g: G, ...q: number[]) => { for (let i = 0; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); g.closePath(); };
 /** Huruf kuas: bayangan tebal ke kanan bawah, garis tepi, lalu isinya. `m` = miring. */
 function huruf(g: G, t: string, x: number, y: number, b: number, w: string, { tepi, bayang, font = '"Baloo 2", sans-serif', maks = 9999, m = 0, tebal = 800, ganjal = 8 }: { tepi?: string; bayang?: string; font?: string; maks?: number; m?: number; tebal?: number | string; ganjal?: number } = {}) {
   g.save(); g.translate(x, y); g.transform(1, 0, m, 1, 0, 0); let k = b; do g.font = `${tebal} ${k}px ${font}`; while (g.measureText(t).width > maks && --k > 8); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   if (bayang) { g.fillStyle = bayang; for (let i = ganjal; i > 0; i--) g.fillText(t, i, i); } if (tepi) { g.strokeStyle = tepi; g.lineWidth = b * 0.11; g.strokeText(t, 0, 0); } g.fillStyle = w; g.fillText(t, 0, 0); g.restore();
 }
 const LUKIS: Record<Nama, (g: G, w: number, h: number) => void> = {
-  kopi: (g, w, h) => {
-    g.fillStyle = '#7a2a1c'; g.fillRect(0, 0, w, h); g.fillStyle = '#e9c98c'; g.fillRect(16, 16, w - 32, h - 32); g.fillStyle = '#8c3020'; g.fillRect(26, 26, w - 52, h - 52);
-    // jempol di lingkaran, di kirinya cangkir
-    isi(g, '#ecd3a0', () => g.arc(218, 232, 168, 0, 7)); garis(g, '#4a1c12', 7, () => g.arc(218, 232, 152, 0, 7));
-    g.lineJoin = 'round'; for (const b of [0, 1]) { g.beginPath(); g.moveTo(150, 318); g.lineTo(150, 226); g.quadraticCurveTo(196, 206, 204, 122); g.quadraticCurveTo(216, 96, 240, 116); g.quadraticCurveTo(252, 142, 238, 204); g.lineTo(296, 204); g.quadraticCurveTo(318, 212, 306, 234); g.quadraticCurveTo(318, 248, 304, 264); g.quadraticCurveTo(312, 282, 296, 294); g.quadraticCurveTo(298, 318, 272, 320); g.closePath(); if (b) { g.fillStyle = '#d99a6a'; g.fill(); } else { g.strokeStyle = '#4a1c12'; g.lineWidth = 14; g.stroke(); } }
-    for (const y of [234, 264, 293]) garis(g, '#4a1c12', 5, () => { g.moveTo(248, y); g.lineTo(304, y); }); garis(g, '#f0c49a', 6, () => { g.moveTo(214, 132); g.quadraticCurveTo(210, 180, 192, 212); }); isi(g, '#2c5a86', () => segi(g, 108, 216, 148, 216, 148, 330, 108, 330)); isi(g, '#f0e2bd', () => g.arc(128, 306, 7, 0, 7));
-    huruf(g, 'KOPI', 626, 112, 132, '#f6deA4', { bayang: '#3a130c', maks: 440, ganjal: 10 }); huruf(g, 'JEMPOL', 626, 232, 158, '#f2b62e', { bayang: '#3a130c', tepi: '#3a130c', maks: 470, ganjal: 12 });
-    huruf(g, 'Hitam, kental, bikin melek', 626, 334, 50, '#f6e6c0', { font: 'Georgia, serif', tebal: 'italic 700', maks: 450 });
-    g.fillStyle = '#e9c98c'; g.fillRect(26, h - 96, w - 52, 70); huruf(g, 'SESEDUH · SEJEMPOL · SEMANGAT', w / 2, h - 58, 46, '#6a2016', { maks: w - 120 });
-  },
   cat: (g, w, h) => {
     g.fillStyle = '#2b5f93'; g.fillRect(0, 0, w, h); const P = ['#c8402e', '#dc8a2c', '#e6c63c', '#4f9550', '#3a86b4', '#7a558e'];
     P.forEach((q, i) => isi(g, q, () => { const y = 322 + i * 24; g.moveTo(0, y); g.bezierCurveTo(250, y - 90, 420, y + 70, 610, y - 40); g.lineTo(610, y - 16); g.bezierCurveTo(420, y + 94, 250, y - 66, 0, y + 24); }));
@@ -51,14 +42,16 @@ const LUKIS: Record<Nama, (g: G, w: number, h: number) => void> = {
     g.save(); g.translate(148, 104); g.rotate(-0.12); isi(g, '#b86a7c', () => g.roundRect(-72, -32, 148, 78, 24)); isi(g, '#eda6b2', () => g.roundRect(-76, -40, 148, 74, 24)); garis(g, '#b86a7c', 4, () => g.roundRect(-62, -28, 120, 50, 16)); huruf(g, 'WANGI', -2, -1, 34, '#a04a60'); g.restore();
     huruf(g, 'SABUN KINCLONG', 486, 84, 92, '#fff6dc', { bayang: '#174a48', tepi: '#174a48', maks: 470, ganjal: 7 }); huruf(g, 'busanya melimpah, dakinya pindah rumah', w / 2 + 20, h - 24, 34, '#9a3040', { font: 'Georgia, serif', tebal: 'italic 700', maks: w - 80 });
   },
-  jamu: (g, w, h) => {
-    g.fillStyle = '#d8a63a'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f5f3a'; g.fillRect(0, 0, w, 14); g.fillRect(0, h - 48, w, 48);
-    // botol jamu, kunyit, dan daun
-    for (const [a, q] of [[-0.9, '#3a7a44'], [-0.4, '#4f8f4e'], [0.5, '#3a7a44'], [1, '#4f8f4e']] as const) { g.save(); g.translate(104, 168); g.rotate(a); isi(g, q, () => { g.moveTo(0, 0); g.quadraticCurveTo(-26, -66, 0, -128); g.quadraticCurveTo(26, -66, 0, 0); }); garis(g, '#24502e', 3, () => { g.moveTo(0, 0); g.lineTo(0, -112); }); g.restore(); }
-    isi(g, '#7a3a1a', () => { g.moveTo(76, 176); g.lineTo(76, 92); g.quadraticCurveTo(76, 74, 92, 66); g.lineTo(92, 36); g.lineTo(116, 36); g.lineTo(116, 66); g.quadraticCurveTo(132, 74, 132, 92); g.lineTo(132, 176); }); isi(g, '#e9d9b0', () => g.rect(90, 24, 28, 14)); isi(g, '#f0e2bd', () => g.rect(76, 102, 56, 50)); huruf(g, 'JAMU', 104, 128, 22, '#7a2a1c');
-    for (const [x, y, a] of [[178, 160, 0.3], [206, 142, -0.5], [34, 164, -0.2]]) { g.save(); g.translate(x, y); g.rotate(a); isi(g, '#8a4a18', () => g.ellipse(0, 2, 27, 14, 0, 0, 7)); isi(g, '#d07a20', () => g.ellipse(0, 0, 26, 12, 0, 0, 7)); for (const k of [-12, 0, 12]) garis(g, '#8a4a18', 2, () => { g.moveTo(k, -10); g.lineTo(k, 10); }); g.restore(); }
-    huruf(g, 'JAMU MBOK SEGER', 480, 82, 88, '#8c2a1c', { bayang: '#7a5414', tepi: '#f6e6b4', maks: 500, ganjal: 6 }); huruf(g, 'PEGAL LINU · MASUK ANGIN', 480, 148, 36, '#24502e', { maks: 480 }); huruf(g, 'diminum pahit, badan gesit', w / 2, h - 23, 34, '#f6e6b4', { font: 'Georgia, serif', tebal: 'italic 700', maks: w - 80 });
+  kopiKain: (g, w, h) => {
+    g.fillStyle = '#8c3020'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2b62e'; g.fillRect(0, 0, w, 12); g.fillRect(0, h - 50, w, 50);
+    for (const k of [0, 1, 2]) garis(g, 'rgba(246,222,164,.75)', 6, () => { const x = 84 + k * 30; g.moveTo(x, 70); g.bezierCurveTo(x - 16, 54, x + 16, 42, x, 22); }); isi(g, '#f6e6c0', () => { g.moveTo(48, 82); g.lineTo(184, 82); g.quadraticCurveTo(178, 158, 138, 160); g.lineTo(94, 160); g.quadraticCurveTo(54, 158, 48, 82); }); garis(g, '#f6e6c0', 12, () => g.arc(186, 112, 22, -1.3, 1.5)); isi(g, '#3a130c', () => g.ellipse(116, 84, 62, 9, 0, 0, 7)); isi(g, '#f6e6c0', () => g.ellipse(116, 168, 84, 8, 0, 0, 7));
+    huruf(g, 'KOPI JEMPOL', 540, 96, 118, '#fff3cf', { bayang: '#3a130c', tepi: '#3a130c', maks: 590, ganjal: 8 }); huruf(g, 'Hitam, kental, bikin melek. Ada di Warung Mbah!', w / 2, h - 23, 36, '#6a2016', { font: 'Georgia, serif', tebal: 'italic 700', maks: w - 70 });
   },
+  // kertas kecil di tiang listrik
+  sedot: (g, w, h) => { g.fillStyle = '#f2cf2e'; g.fillRect(0, 0, w, h); huruf(g, 'SEDOT', w / 2, 46, 56, '#1c1a18', { font: 'Arial Black, Arial, sans-serif', maks: 164 }); huruf(g, 'WC', w / 2, 110, 86, '#c0281e', { font: 'Arial Black, Arial, sans-serif', maks: 150 }); huruf(g, 'MAMPET? PENUH?', w / 2, 168, 24, '#1c1a18', { maks: 166 }); g.fillStyle = '#1c1a18'; g.fillRect(0, 188, w, 56); huruf(g, 'LANGSUNG DATANG', w / 2, 216, 24, '#f2cf2e', { maks: 168 }); },
+  servis: (g, w, h) => { g.fillStyle = '#f1eee4'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d5fa8'; g.fillRect(0, 0, w, 58); huruf(g, 'SERVIS', w / 2, 31, 44, '#ffffff', { font: 'Arial Black, Arial, sans-serif', maks: 160 }); isi(g, '#33414f', () => g.roundRect(38, 84, 104, 74, 8)); isi(g, '#a9cbd8', () => g.roundRect(46, 92, 66, 58, 10)); for (const y of [104, 122]) isi(g, '#f1eee4', () => g.arc(127, y, 6, 0, 7)); garis(g, '#33414f', 4, () => { g.moveTo(66, 66); g.lineTo(88, 84); g.lineTo(112, 64); }); huruf(g, 'TV · RADIO · TAPE', w / 2, 182, 24, '#c0281e', { maks: 166 }); huruf(g, 'bisa dipanggil ke rumah', w / 2, 212, 20, '#33414f', { maks: 164 }); },
+  jamuKecil: (g, w, h) => { g.fillStyle = '#d8a63a'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f5f3a'; g.fillRect(0, 0, w, 12); g.fillRect(0, h - 46, w, 46); huruf(g, 'JAMU', w / 2, 50, 60, '#8c2a1c', { tepi: '#f6e6b4', maks: 150 }); huruf(g, 'MBOK SEGER', w / 2, 102, 34, '#8c2a1c', { maks: 164 }); isi(g, '#7a3a1a', () => { g.moveTo(68, 192); g.lineTo(68, 148); g.lineTo(82, 138); g.lineTo(82, 124); g.lineTo(98, 124); g.lineTo(98, 138); g.lineTo(112, 148); g.lineTo(112, 192); }); isi(g, '#f0e2bd', () => g.rect(68, 156, 44, 26)); huruf(g, 'PEGAL LINU', w / 2, h - 22, 28, '#f6e6b4', { maks: 160 }); },
+  sabunKecil: (g, w, h) => { g.fillStyle = '#3f8a86'; g.fillRect(0, 0, w, h); for (const [x, y, r] of [[28, 34, 16], [150, 30, 20], [156, 190, 15], [26, 176, 20]]) garis(g, '#eaf6f0', 3, () => g.arc(x, y, r, 0, 7)); isi(g, '#eda6b2', () => g.roundRect(44, 38, 92, 50, 18)); garis(g, '#b86a7c', 3, () => g.roundRect(54, 46, 72, 34, 12)); huruf(g, 'SABUN', w / 2, 116, 42, '#fff6dc', { maks: 150 }); huruf(g, 'KINCLONG', w / 2, 158, 44, '#fff6dc', { bayang: '#174a48', maks: 160, ganjal: 3 }); g.fillStyle = '#f0e6cc'; g.fillRect(0, h - 40, w, 40); huruf(g, 'busa melimpah', w / 2, h - 19, 24, '#9a3040', { maks: 160 }); },
   // papan tulis di pos ronda, bukan iklan: kapur putih dan kuning
   ronda: (g, w, h) => {
     g.fillStyle = '#2b332e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) { const x = acak() * w, y = acak() * h; g.save(); g.translate(x, y); g.rotate(-0.3 + acak() * 0.3); g.fillStyle = `rgba(214,222,212,${0.015 + acak() * 0.03})`; g.fillRect(-90, -12, 120 + acak() * 130, 18 + acak() * 26); g.restore(); }
@@ -80,21 +73,50 @@ function tua(g: G, w: number, h: number) {
   for (let i = 0; i < 5; i++) { let x = acak() * w, y = acak() * h * 0.5; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) g.lineTo((x += (acak() - 0.5) * 26), (y += 8 + acak() * 16)); g.stroke(); }
   g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
 }
+/** Kain spanduk: warnanya pudar sedikit dan kusut, tetapi tidak berlubang. */
+function kusam(g: G, w: number, h: number) {
+  g.fillStyle = 'rgba(238,226,200,.13)'; g.fillRect(0, 0, w, h); for (let i = 0; i < 14; i++) { const x = (i + acak()) * w / 14, l = 14 + acak() * 30, c = g.createLinearGradient(x, 0, x + l, 0), q = acak() < 0.5 ? '40,30,24' : '255,250,236'; c.addColorStop(0, `rgba(${q},0)`); c.addColorStop(0.5, `rgba(${q},.13)`); c.addColorStop(1, `rgba(${q},0)`); g.fillStyle = c; g.fillRect(x, 0, l, h); }
+}
+const KAIN: Nama[] = ['sabun', 'kopiKain'];
 let bahan: THREE.Material | null = null;
 function bahannya() {
   if (bahan) return bahan; const c = document.createElement('canvas'); c.width = LEBAR * SKALA; c.height = TINGGI * SKALA; const g = c.getContext('2d', KANVAS)!; g.scale(SKALA, SKALA); g.lineCap = 'round';
-  for (const n of Object.keys(KOTAK) as Nama[]) { const [x, y, w, h] = KOTAK[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); LUKIS[n](g, w, h); if (n !== 'ronda') tua(g, w, h); g.restore(); }
+  for (const n of Object.keys(KOTAK) as Nama[]) { const [x, y, w, h] = KOTAK[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); LUKIS[n](g, w, h); if (KAIN.includes(n)) kusam(g, w, h); else if (n !== 'ronda') tua(g, w, h); g.restore(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (bahan = soft({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 }
-/** Satu gambar: titik tengahnya di dunia, arah hadapnya, dan lebarnya dalam meter. Tingginya mengikuti gambarnya. */
+/** Satu gambar datar: titik tengahnya di dunia, arah hadapnya, dan lebarnya dalam meter. Tingginya mengikuti gambarnya. */
 type Tempel = [nama: Nama, x: number, y: number, z: number, hadap: number, lebar: number];
 const TEMBOK = (i: number, sisi: number, v: number): { x: number; z: number; yaw: number } => { const h = HOUSES[i], q = diTapak(h, sisi, v); return { ...q, yaw: h.rot + Math.sign(sisi) * Math.PI / 2 }; };
 /** Celah dari temboknya (m). */
 const CELAH = 0.006;
-function pasang(scene: THREE.Scene, daftar: Tempel[]) {
+/** Lembaran yang boleh melengkung. `di(p, q)`: p dari kiri ke kanan dan q dari bawah ke atas, 0 sampai 1. */
+interface Lembar { nama: Nama; ruas: number; di(p: number, q: number): THREE.Vector3; arah(p: number): { x: number; z: number }; /** Kain juga terlihat dari belakang, dan tulisannya ikut dicetak di sana. */ bolak?: boolean }
+const datar = ([nama, x, y, z, a, l]: Tempel): Lembar => { const t = (l * KOTAK[nama][3]) / KOTAK[nama][2], s = Math.sin(a), c = Math.cos(a); return { nama, ruas: 1, di: (p, q) => new THREE.Vector3(x + c * (p - 0.5) * l, y + (q - 0.5) * t, z - s * (p - 0.5) * l), arah: () => ({ x: s, z: c }) }; };
+function pasang(scene: THREE.Scene, daftar: Lembar[]) {
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
-  for (const [n, x, y, z, a, l] of daftar) { const [kx, ky, kw, kh] = KOTAK[n], t = (l * kh) / kw, s = Math.sin(a), c = Math.cos(a), k = pos.length / 3; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(x + (c * p * l) / 2, y + (q * t) / 2, z - (s * p * l) / 2); nor.push(s, 0, c); uv.push((kx + 1 + ((p + 1) / 2) * (kw - 2)) / LEBAR, 1 - (ky + 1 + ((1 - q) / 2) * (kh - 2)) / TINGGI); } idx.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+  for (const d of daftar) for (const m of d.bolak ? [1, -1] : [1]) {
+    const [kx, ky, kw, kh] = KOTAK[d.nama], k = pos.length / 3;
+    for (let i = 0; i <= d.ruas; i++) for (const q of [0, 1]) { const p = i / d.ruas, u = m > 0 ? p : 1 - p, v = d.di(u, q), n = d.arah(u), c = d.bolak ? 0.004 * m : 0; pos.push(v.x + n.x * c, v.y, v.z + n.z * c); nor.push(n.x * m, 0, n.z * m); uv.push((kx + 1 + p * (kw - 2)) / LEBAR, 1 - (ky + 1 + (1 - q) * (kh - 2)) / TINGGI); }
+    for (let i = 0; i < d.ruas; i++) { const a = k + i * 2; idx.push(a, a + 2, a + 3, a, a + 3, a + 1); }
+  }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const m = new THREE.Mesh(g, bahannya()); m.receiveShadow = true; m.name = 'iklan'; scene.add(m);
+}
+/** Spanduk kain di antara dua tiang bambu, keempat sudutnya diikat tali. `bawah` = tinggi tepi bawah kainnya (m). Dari depan, `kiri` ada di sebelah kiri. */
+function spanduk(b: Builder, nama: Nama, kiri: P2, kanan: P2, bawah: number, lebar: number): Lembar {
+  const t = (lebar * KOTAK[nama][3]) / KOTAK[nama][2], jarak = Math.hypot(kanan.x - kiri.x, kanan.z - kiri.z), ux = (kanan.x - kiri.x) / jarak, uz = (kanan.z - kiri.z) / jarak, mx = (kiri.x + kanan.x) / 2, mz = (kiri.z + kanan.z) / 2, n = { x: -uz, z: ux };
+  const di = (p: number, q: number) => { const e = Math.sin(p * Math.PI), g = Math.sin(p * 15.5 + q * 1.3) * 0.022 * e + e * 0.05; return new THREE.Vector3(mx + ux * (p - 0.5) * lebar + n.x * g, bawah + q * t - e * 0.1, mz + uz * (p - 0.5) * lebar + n.z * g); };
+  for (const [s, q] of [[0, kiri], [1, kanan]] as const) {
+    b.cyl(0.05, 0.036, bawah + t + 0.45, q.x, 0, q.z, 0xc2a257, 8); for (let y = 0.45; y < bawah + t + 0.3; y += 0.46) b.cyl(0.053, 0.053, 0.022, q.x, y, q.z, 0x9c7f3f, 8); b.at(q.x, 0, q.z, 0, () => b.collide(0.12, 0.12, 0, 0, 2.6));
+    for (const v of [0, 1]) { const a = di(s, v), y = a.y + (v ? 0.12 : -0.08); batang(b, [a.x, a.y, a.z], [q.x, y, q.z], 0.007, 0xe6dfcc, 4); b.cyl(0.05, 0.05, 0.05, q.x, y - 0.025, q.z, 0xe6dfcc, 8); }
+  }
+  return { nama, ruas: 20, bolak: true, di, arah: () => n };
+}
+/** Tiang listrik yang sudah berdiri, didaftarkan oleh pembuatnya. */
+export const TIANG_LISTRIK: (P2 & { /** Arah ke jalannya. */ hadap: number; /** Jari-jari pangkal tiangnya (m). */ r: number })[] = [];
+/** Kertas yang dilem melingkari tiang listrik. */
+function diTiang(nama: Nama, t: P2 & { r: number }, hadap: number, y: number, lebar = 0.3): Lembar {
+  const r = t.r - 0.0055 * y + 0.006, l = lebar / r, h = (lebar * KOTAK[nama][3]) / KOTAK[nama][2], arah = (p: number) => { const a = hadap + (p - 0.5) * l; return { x: Math.sin(a), z: Math.cos(a) }; };
+  return { nama, ruas: 8, arah, di: (p, q) => { const a = arah(p); return new THREE.Vector3(t.x + a.x * r, y + (q - 0.5) * h, t.z + a.z * r); } };
 }
 /** Papan tulis di pagar belakang pos ronda, dan radio kecil di tikarnya. Koordinat pos ronda. */
 const PAPAN = { y: 1.62, z: -1.075, w: 1.24, h: 0.92 };
@@ -108,8 +130,15 @@ export function posRonda(b: Builder) {
     for (const x of [0.032, 0.084]) b.cyl(0.016, 0.014, 0.012, x, 0.055, 0.0445, 0x3a3532, 14, [Math.PI / 2, 0, 0]); for (const s of [-1, 1]) b.box(0.01, 0.035, 0.012, s * 0.1, 0.156, 0, 0x2a2422); b.box(0.21, 0.01, 0.014, 0, 0.187, 0, 0x2a2422); b.cyl(0.0022, 0.0016, 0.3, 0.155, 0.285, -0.025, 0xcfd5d6, 6, [0, 0, -0.35]); b.cyl(0.005, 0.005, 0.012, 0.104, 0.15, -0.025, 0x8d9095, 8);
   });
 }
-export function iklanKampung(scene: THREE.Scene) {
-  const rumah = (n: Nama, i: number, s: number, v: number, y: number, l: number): Tempel => { const q = TEMBOK(i, s * (3.1 + CELAH), v); return [n, q.x, y, q.z, q.yaw, l]; }, pos = TEMPAT.pos, p = diTapak(pos, 0, PAPAN.z + 0.004);
-  pasang(scene, [rumah('kopi', 3, -1, -0.95, 1.62, 3.3), ['sabun', -30.9, 0.5, -31.446, Math.PI, 2.45], ['jamu', -21.8, 0.5, -31.446, Math.PI, 2.45], ['ronda', p.x, PAPAN.y, p.z, pos.rot, PAPAN.w]]);
+/** Dipanggil sesudah semua tiang listrik berdiri. */
+export function iklanKampung(scene: THREE.Scene, b: Builder) {
+  const pos = TEMPAT.pos, p = diTapak(pos, 0, PAPAN.z + 0.004), h = MELATI.lebar / 2, jamu = TEMBOK(7, HOUSES[7].w / 2 + CELAH, -2.4), lap = FIELD.z - FIELD.hd - 2.6;
+  const KERTAS: Nama[][] = [['sedot', 'sabunKecil'], ['servis'], ['jamuKecil', 'sedot'], ['sabunKecil'], ['servis', 'jamuKecil']];
+  pasang(scene, [
+    datar(['ronda', p.x, PAPAN.y, p.z, pos.rot, PAPAN.w]), datar(['jamuKecil', jamu.x, 1.72, jamu.z, jamu.yaw, 1]), // Warga 7: rumah Bu Painem, penjual jamu gendong
+    spanduk(b, 'sabun', padaJalan(MELATI, 24, -h - 0.55), padaJalan(MELATI, 24, h + 1.3), 3.15, 4.3), spanduk(b, 'kopiKain', { x: FIELD.x + 10, z: lap }, { x: FIELD.x + 5, z: lap }, 2.0, 4.2),
+    // tidak semua tiang ditempeli, dan kertasnya menghadap orang yang lewat
+    ...TIANG_LISTRIK.filter((_, i) => i % 3 !== 2).flatMap((t, i) => KERTAS[i % KERTAS.length].map((n, k) => diTiang(n, t, t.hadap + (k ? -1.25 : 0.55), 1.52 + ((i * 7) % 4) * 0.07 + k * 0.12))),
+  ]);
 }
-export function iklanPasar(scene: THREE.Scene) { pasang(scene, [['cat', 233 - CELAH, 1.55, 12.7, -Math.PI / 2, 4], ['obat', 246.29, 1.55, -16, -Math.PI / 2, 2.6]]); }
+export function iklanPasar(scene: THREE.Scene) { pasang(scene, [datar(['cat', 233 - CELAH, 1.55, 12.7, -Math.PI / 2, 4]), datar(['obat', 246.29, 1.55, -16, -Math.PI / 2, 2.6])]); }

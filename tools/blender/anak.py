@@ -1,5 +1,6 @@
 """Bentuk tokoh anak: dipakai Budi (budi.py) dan warga (warga.py)."""
 from bentuk import *  # noqa: F401,F403
+from bentuk import _gradien  # noqa: F401
 
 X, Y, Z = 0, 1, 2
 cermin = lambda p: np.concatenate([np.abs(p[..., :1]), p[..., 1:]], -1)
@@ -75,15 +76,6 @@ def jambul(a, b, c, w):
 
 rnd = np.random.default_rng(7)
 HELAI = []
-# lapis bawah: tepi rambut. Belakang sampai tengkuk, samping di atas telinga, cambang di depannya
-for i, az in enumerate(range(112, 249, 17)):
-    s = az if az <= 180 else az - 360
-    HELAI.append(sapu(s, np.interp(abs(s), [108, 124, 142, 180], [117, 133, 148, 151]) - 4 * (i % 2), .062, .003 * (i % 2), .008, rnd.uniform(-.03, .03)))
-for s in (-1, 1):
-    HELAI += [sapu(s * 64, 110, .05, .001, .004, s * .07), sapu(s * 76, 120, .046, .005, .006, s * .05), sapu(s * 88, 102, .05, .001, .014, s * .04), sapu(s * 101, 105, .054, .005, .012)]
-# poni: menyapu ke samping dari pusaran, satu ujung besar di tengah dahi
-HELAI += [sapu(-50, 97, .056, .006, .012, -.11), sapu(-29, 86, .06, .003, .012, -.13), sapu(-5, 90, .064, .009, .012, -.08),
-          sapu(18, 80, .056, .003, .012, .02), sapu(38, 88, .056, .008, .012, .07), sapu(54, 98, .05, .003, .012, .08)]
 # lapis luar: hanya di samping dan belakang, ujungnya mencuat keluar dari siluet
 for az, th, k in [(-72, 80, .034), (-97, 88, .04), (-124, 96, .034), (-154, 104, .022), (176, 99, .018), (146, 104, .022), (118, 95, .034), (93, 88, .04), (70, 79, .034)]:
     HELAI.append(sapu(az, th, .058, .016, k, .05 if az > 0 else -.05))
@@ -94,11 +86,110 @@ HELAI += [jambul((.05, .03, 1.285), (.045, .03, 1.375), (-.03, .015, 1.392), .03
           jambul((.02, .05, 1.285), (-.03, .05, 1.345), (-.115, .03, 1.335), .03)]
 
 
-def batok(p):
-    """Alas rambut di bawah helai, supaya kulit kepala tidak mengintip."""
-    d = elips(p, PUSAT, JARI - 0.008)
-    d = potong(d, elips(p, (0, -0.215, 0.93), (0.29, 0.232, 0.232)), 0.012)
-    return potong(d, elips(cermin(p), (0.24, 0.07, 0.945), (0.09, 0.062, 0.075)), 0.01)
+def rapat(g, t, sisa=.28):
+    """Ujung helai turun sampai menempel ke kulit kepala. `t` 0 = pangkal, 1 = ujung; `sisa` = bagian jaraknya yang tertinggal di ujung."""
+    w = smoothstep(.35, .95, t) * (1 - sisa)
+    arah = g - V(0, .03, 1.03)
+    arah = arah / np.linalg.norm(arah, axis=-1, keepdims=True)
+    awal = tengkorak(g)
+    mau = np.where(awal > 0, awal * (1 - w) + .0075 * w, awal)
+    for _ in range(4):
+        g = g - arah * (tengkorak(g) - mau)[..., None]
+    return g
+
+
+# Rambut pahat: satu massa yang tumbuh dari kulit kepala. Di garis rambut tebalnya nol dan warnanya memudar ke warna kulit (lukisGaris di wardrobe.ts), jadi tidak ada tepi yang menempel.
+_A = np.cross(PUSARAN, V(0, 1, 0))
+_A /= np.linalg.norm(_A)
+_B = np.cross(PUSARAN, _A)
+
+
+def _kulit(p):
+    """Titik di kulit kepala tepat di bawah p."""
+    for _ in range(2):
+        k = p - V(0, .03, 1.03)
+        p = p - k / np.maximum(np.linalg.norm(k, axis=-1, keepdims=True), 1e-6) * tengkorak(p)[..., None]
+    return p
+
+
+def _gumpal(s, n, benih):
+    """Gumpalan ke-k di sekeliling pusaran: punggung bulat, alur sempit, dan acak tetap tiap gumpal."""
+    k = np.floor(s * n).astype(int) % n
+    f = s * n - np.floor(s * n)
+    return 1 - np.abs(2 * f - 1) ** 2.2, np.random.default_rng(benih).uniform(-1, 1, n)[k]
+
+
+def pahat(lubang, n=17, depan=.02, samping=.008, tebal=.034, lapis=((.07, .06, .012), (.15, .07, .011)), alur=.01, putar=.35):
+    """`lubang(q)` = jarak dari garis rambut, positif di dalam rambut. Hasil: bentuk dan jarak ke garis rambut yang sudah berujung helai.
+    `depan`, `samping` = panjang ujung helai; `lapis` = (mulai, panjang ujung, tinggi) tiap undakan di atasnya."""
+    def ukur(p):
+        q = _kulit(p)
+        m = (q - PUSAT) / JARI
+        m /= np.maximum(np.linalg.norm(m, axis=-1, keepdims=True), 1e-6)
+        jauh = np.arccos(np.clip(m @ PUSARAN, -1, 1))
+        s = (np.arctan2(m @ _B, m @ _A) + putar * jauh) / (2 * np.pi)
+        muka = smoothstep(.1, -.1, q[..., Y])
+        g, a = _gumpal(s, n, 3)
+        j = lubang(q) + (samping + (depan - samping) * muka) * (g - .6 + .35 * a)
+        return q, s, jauh, j, g
+
+    def bentuk(p):
+        q, s, jauh, j, g = ukur(p)
+        t = .0035 * smoothstep(0, .016, j) + (tebal - .0035) * (.55 * smoothstep(.006, .05, j) + .45 * smoothstep(.04, .2, j)) + np.minimum(j, 0) * .35
+        h, _ = _gumpal(s + .5 / n, n, 5)
+        pusat = smoothstep(.12, .5, jauh)
+        t = t + alur * (g - .7) * smoothstep(.008, .05, j) * pusat
+        for i, (mulai, ujung, tinggi) in enumerate(lapis):
+            c, a = (h, _gumpal(s + .5 / n, n, 11)[1]) if i % 2 == 0 else (g, _gumpal(s, n, 13)[1])
+            t = t + tinggi * (smoothstep(0, .014, j - mulai + ujung * (c - .6 + .4 * a)) * pusat + 1 - pusat)
+        return (tengkorak(p) - t) * .75
+    return bentuk, lambda p: ukur(p)[3]
+
+
+def mesh_rambut(nama, bentuk, garis, segitiga, lo=(-.28, -.27, .8), hi=(.28, .35, 1.36), res=.0055, simpan=None):
+    """Mesh rambut tanpa bagian yang terkubur di kepala. UV: u = keliling (0 depan, 1 belakang), v = jarak dari garis rambut (0,6 = 5 cm). Alfa warnanya dipasang lewat pudar()."""
+    ob = mesh(nama, bentuk, lo, hi, res, 10 ** 9)
+    b = bmesh.new()
+    b.from_mesh(ob.data)
+    c = np.array([f.calc_center_median() for f in b.faces], np.float32)
+    buang = (garis(c) < -.008) & (tengkorak(c) < .004)
+    b.faces.ensure_lookup_table()
+    bmesh.ops.delete(b, geom=[b.faces[i] for i in np.nonzero(buang)[0]], context='FACES')
+    b.to_mesh(ob.data)
+    b.free()
+    tri = sum(len(f.vertices) - 2 for f in ob.data.polygons)
+    if tri > segitiga:
+        m = ob.modifiers.new('hemat', 'DECIMATE')
+        m.ratio = segitiga / tri
+        ob.data = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        ob.modifiers.clear()
+    p = titik(ob)
+    n = _gradien(bentuk, p, res * .6)
+    ob.data.polygons.foreach_set('use_smooth', [True] * len(ob.data.polygons))
+    ob.data.normals_split_custom_set_from_vertices(n.tolist())
+    j = garis(p)
+    u, w = np.abs(np.arctan2(p[:, 0], -(p[:, 1] - .04))) / np.pi, np.where(j < .05, j / .05 * .6, .6 + (j - .05) / .25 * .4)
+    vi = np.empty(len(ob.data.loops), np.int32)
+    ob.data.loops.foreach_get('vertex_index', vi)
+    ob.data.uv_layers.new(name='UVMap').data.foreach_set('uv', np.clip(np.stack([u, w], -1), 0, 1).astype(np.float32)[vi].ravel())
+    print(f'BENTUK {nama}: {sum(len(f.vertices) - 2 for f in ob.data.polygons)} segitiga tampak')
+    return ob
+
+
+def pudar(ob, garis):
+    """Alfa warna titik: 0 = kulit, 1 = rambut. Dipakai untuk rona hangat kulitnya."""
+    a = ob.data.color_attributes['Color']
+    c = np.empty(len(a.data) * 4, np.float32)
+    a.data.foreach_get('color', c)
+    c[3::4] = smoothstep(0, .02, garis(titik(ob)))
+    a.data.foreach_set('color', c)
+
+
+garis_muka = lambda q: elips(q, (0, -0.215, 0.93), (0.29, 0.232, 0.232))
+garis_kuping = lambda q: elips(cermin(q), (0.24, 0.07, 0.945), (0.09, 0.062, 0.075))
+# tengkuk: naik di belakang telinga; cambang berhenti di tengah telinga
+garis_tengkuk = lambda q: np.minimum(q[..., Z] - .9 - .075 * smoothstep(.1, .185, np.abs(q[..., X])), q[..., Z] - .985 + .2 * smoothstep(.03, .07, q[..., Y]))
+batok, garis_batok = pahat(lambda q: np.minimum.reduce([garis_muka(q) + .012, garis_kuping(q), garis_tengkuk(q)]), n=19, depan=.05, samping=.016)
 
 
 # ---------- kaus ----------

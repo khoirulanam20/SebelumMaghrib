@@ -207,6 +207,17 @@ export function drawSkirt(o: Outfit) {
   const t = texture(c); t.wrapS = THREE.RepeatWrapping; return t;
 }
 
+/** Rambut pahat: dari garis rambut (bawah) warnanya tumbuh dari warna kulit lewat helai-helai halus, lalu serat dan kilau. `v` 0,6 = 5 cm dari garis rambut, lihat mesh_rambut() di anak.py. */
+export function lukisGaris(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, hair: string, skin: string) {
+  const acak = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }, L = Math.max(1, w / 380), bening = (c: string) => c.slice(0, 7) + '00';
+  g.fillStyle = hair; g.fillRect(x, y, w, h);
+  const q = g.createLinearGradient(0, y + h, 0, y); for (const [t, a] of [[0.3, 0], [0.62, 0.03], [0.76, 0.13], [0.88, 0.03], [1, 0]]) q.addColorStop(t, `rgba(255,214,186,${a})`); g.fillStyle = q; g.fillRect(x, y, w, h);
+  for (let i = 0, n = Math.round(w / L / 2.2); i < n; i++) { const gelap = i % 3 > 0, a = gelap ? 0.16 : 0.045, c = gelap ? '18,7,7' : '255,214,186', p = (0.3 + 0.4 * acak(i, 2)) * h, a0 = y + (acak(i, 3) * 1.2 - 0.3) * h, s = g.createLinearGradient(0, a0, 0, a0 + p); s.addColorStop(0, `rgba(${c},0)`); s.addColorStop(0.5, `rgba(${c},${a})`); s.addColorStop(1, `rgba(${c},0)`); g.fillStyle = s; g.fillRect(x + acak(i, 1) * w, a0, L * (1 + 2 * acak(i, 4)), p); }
+  for (let i = 0; i * L < w; i++) { const a = 0.02 + 0.09 * acak(i, 7) * (0.5 + 0.5 * acak(Math.floor(i / 5), 8)), b = a + 0.07 + 0.08 * acak(i, 9), s = g.createLinearGradient(0, y + h * (1 - a), 0, y + h * (1 - b)); s.addColorStop(0, skin); s.addColorStop(1, bening(skin)); g.fillStyle = s; g.fillRect(x + i * L, y + h * (1 - b), L + 0.5, h * b + 4); }
+}
+/** Gambar untuk rambut pahat Farel. `rona` = hanya bagian yang berupa kulit, untuk rona hangatnya. */
+export function drawGaris(o: Pick<Outfit, 'hair' | 'skin'>, rona = false) { const [c, g] = canvas(512, 256); if (rona) lukisGaris(g, 0, 0, 512, 256, '#000000', '#ffffff'); else lukisGaris(g, 0, 0, 512, 256, o.hair, o.skin); return texture(c); }
+
 /** Serat rambut searah helai: pangkalnya gelap, kilaunya melingkar di sekitar ubun-ubun, dan ujungnya sedikit lebih terang. */
 export function drawHair(o: Outfit) {
   const S = 512, [c, g] = canvas(S, S); g.fillStyle = o.hair; g.fillRect(0, 0, S, S);
