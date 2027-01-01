@@ -241,6 +241,10 @@ function gutterHeight(x: number, z: number) {
 
 /** Lubang selokan yang terbuka, tempat roda bisa terperosok. */
 export const diSelokan = (x: number, z: number) => (gutterHeight(x, z) ?? 0) < 0;
+/** Jarak ke tengah selokan (m), Infinity di luar ujung-ujungnya dan di bawah penutupnya. */
+export function keSelokan(x: number, z: number) { const s = dekatDi(MELATI, x, z).s; if (s < SELOKAN.dari || s > SELOKAN.sampai || TUTUP.some(([t, w]) => Math.abs(s - t) < w)) return Infinity; const p = padaJalan(MELATI, s, SELOKAN.tengah); return Math.hypot(p.x - x, p.z - z); }
+/** Muka air selokan. Sedikit di atas air diam yang ikut di model gang (kampung.glb, y -0,27), jadi yang itu tertutup seluruhnya. */
+export const AIR_SELOKAN = -0.26;
 /** Tengah selokan terdekat, arah gangnya, dan arah ke tengah jalan. */
 export function tengahSelokan(x: number, z: number) { const p = padaJalan(MELATI, dekatDi(MELATI, x, z).s, SELOKAN.tengah); return { x: p.x, z: p.z, yaw: Math.atan2(-p.nz, p.nx), nx: -p.nx, nz: -p.nz }; }
 /** Punggung polisi tidur, seukuran modelnya di Blender; null = tidak di atasnya. */

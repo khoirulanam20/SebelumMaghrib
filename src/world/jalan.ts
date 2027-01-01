@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LANGIT_AIR, seragamAir } from '../render/air';
+import { LANGIT_AIR, seragamAir, tanpaPantul } from '../render/air';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { gangPaving, soft } from '../core/materials';
 import type { Builder } from './builder';
@@ -138,8 +138,7 @@ function melati(b: Builder) {
   }
 }
 
-/** Muka air selokan. Sedikit di atas air diam yang ikut di model gang (kampung.glb, y -0,27), jadi yang itu tertutup seluruhnya. */
-const MUKA_AIR = -0.26;
+const MUKA_AIR = L.AIR_SELOKAN;
 /**
  * Air selokan dari ujung ke ujung dalam satu mesh, jadi tidak ada sambungan warna dan cukup satu kali gambar.
  * Tepinya naik sedikit di kedua dinding sebagai garis lumut. Tidak tembus pandang: kedalamannya hanya dilukis.
@@ -154,7 +153,7 @@ export function airSelokan(waktu: { value: number }) {
   mat.onBeforeCompile = (s) => {
     s.uniforms.uWaktu = waktu; seragamAir(s);
     s.vertexShader = 'varying vec3 vW; varying vec2 vS;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.)).xyz; vS = uv;');
-    s.fragmentShader = `varying vec3 vW; varying vec2 vS; uniform float uWaktu; ${LANGIT_AIR}
+    s.fragmentShader = `varying vec3 vW; varying vec2 vS; uniform float uWaktu; uniform sampler2D tPantul; uniform mat4 mPantul; uniform float yPantul; uniform float kPantul; ${LANGIT_AIR}
       float acak(vec2 p) { p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
       float derau(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(acak(i), acak(i + vec2(1., 0.)), f.x), mix(acak(i + vec2(0., 1.)), acak(i + 1.), f.x), f.y); }
       ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
@@ -168,7 +167,7 @@ export function airSelokan(waktu: { value: number }) {
         // mengalir pelan ke arah kali; dua lapis dengan laju berbeda supaya polanya tidak bergeser kaku
         vec2 q = vec2(vS.x + uWaktu * .2, vS.y), r = vec2(vS.x + uWaktu * .34, vS.y + .03 * sin(vS.x * 1.7 + uWaktu * .5));
         float keruh = derau(q * vec2(1.3, 5.)), arus = derau(r * vec2(3.1, 19.) + 17.), dasar = derau(vS * vec2(2.3, 6.) + 60.);
-        vec3 c = mix(vec3(.075, .078, .026), vec3(.215, .2, .085), keruh * .65 + dasar * .35);
+        vec3 c = mix(vec3(.028, .075, .062), vec3(.085, .165, .125), keruh * .6 + dasar * .4);
         c *= mix(1., .62 + .76 * arus, halus);
         // dangkal di tepi: lumut dasar membayang
         c = mix(lumut * 1.25, c, smoothstep(.0, .05 + .07 * dasar, tepi));
@@ -179,13 +178,15 @@ export function airSelokan(waktu: { value: number }) {
         vec2 gx = dFdx(vW.xz), gy = dFdy(vW.xz); float luas = gx.x * gy.y - gx.y * gy.x; vec2 lintang = (vec2(gy.y, -gy.x) * dFdx(vS.y) + vec2(-gx.y, gx.x) * dFdy(vS.y)) / (abs(luas) < 1e-9 ? 1e-9 : luas);
         vec3 R = reflect(-V, N); R.y = abs(R.y); float ke = dot(R.xz, lintang), sampai = (${((l - d) / 2).toFixed(3)} - vS.y * sign(ke)) * R.y / max(abs(ke), .001);
         cermin = mix(vec3(.075, .07, .045) * (surya + bot) * (1. - .75 * malam), langitAir(R), smoothstep(.2, .34, sampai)); kilat = kilauAir(R, .975) * .6 * halus;
-        pantul = .09 + .6 * pow(1. - max(dot(N, V), 0.), 3.);
+        pantul = .2 + .62 * pow(1. - max(dot(N, V), 0.), 2.6);
+        // pantulan sungguhan: dinding, pagar, dan rumah di atasnya
+        if (kPantul > 0. && abs(vW.y - yPantul) < .02) { vec4 p = mPantul * vec4(vW, 1.); vec3 asli = texture2D(tPantul, clamp(p.xy / p.w + N.xz * .22, .002, .998)).rgb * vec3(.62, .8, .76); /* ikut warna airnya, dan langit tetap tampak di puncak riaknya */ cermin = mix(cermin, mix(asli, langitAir(R), .16 + .5 * smoothstep(.55, .85, arus) * halus), kPantul); pantul = mix(pantul, .2 + .6 * pow(1. - max(dot(N, V), 0.), 2.4), kPantul); }
         // buih sabun: benang tipis yang hanyut dan meliuk, bergerombol di beberapa tempat
         vec2 h = q * vec2(5., 15.) + 1.6 * vec2(arus, keruh);
         float benang = 1. - smoothstep(.02, .1, abs(derau(h + 90.) - .5)), kumpul = smoothstep(.55, .8, derau(q * vec2(1.1, 3.) + 30.));
-        c = mix(c, vec3(.5, .49, .4), benang * kumpul * .5 * halus);
-        pantul *= 1. - benang * kumpul * .8 * halus; diffuseColor.rgb = c;
+        c = mix(c, vec3(.5, .49, .4), benang * kumpul * .28 * halus);
+        pantul *= 1. - benang * kumpul * .5 * halus; diffuseColor.rgb = c;
       }`).replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, cermin, pantul) + kilat;\n#include <opaque_fragment>');
   };
-  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.name = 'air selokan'; return m;
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.name = 'air selokan'; tanpaPantul.push(m); return m;
 }
