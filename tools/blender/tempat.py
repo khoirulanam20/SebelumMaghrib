@@ -720,15 +720,36 @@ def pompa(r):
     r.putaran((.35, .36, .3), (.35, .37, .3), [(0, .165, '#8fc3cc'), (1, .165, '#8fc3cc')], 12)
 
 
+def ban_bekas(r, y, putaran, w, nk=56):
+    """Satu ban rebah, satu permukaan utuh: kembangnya bagian dari karetnya, jadi tidak ada yang menembus atau bercelah."""
+    # penampang dari bibir dalam, lewat dinding atas, telapak, dinding bawah, kembali ke bibir: (jari-jari, tinggi, telapak?)
+    pr = [(.168, .05, 0), (.19, .09, 0), (.25, .118, 0), (.32, .115, 0), (.368, .095, 0), (.386, .078, 1), (.388, 0, 1), (.386, -.078, 1), (.368, -.095, 0), (.32, -.115, 0), (.25, -.118, 0), (.19, -.09, 0), (.168, -.05, 0), (.176, 0, 0)]
+    m, P, N, C, F = len(pr), [], [], [], []
+    w = W(w)
+    for k in range(nk):
+        a = k / nk * 6.283185 + putaran
+        tonjol = (k // 2) % 2
+        for j, (q, t, tl) in enumerate(pr):
+            (q0, t0, _), (q1, t1, _) = pr[j - 1], pr[(j + 1) % m]
+            n = unit(V((t0 - t1) * np.cos(a), q1 - q0, (t0 - t1) * np.sin(a)))
+            q = q + (.015 * tonjol if tl else 0)
+            P.append((np.cos(a) * q, y + t, np.sin(a) * q))
+            N.append(n)
+            C.append(w * ((1.12 if tonjol else .5) if tl else .62 if j in (0, 12, 13) else 1.0))
+    for k in range(nk):
+        for j in range(m):
+            f = (k * m + j, k * m + (j + 1) % m, ((k + 1) % nk) * m + (j + 1) % m, ((k + 1) % nk) * m + j)
+            p = [np.array(P[i]) for i in f]
+            F.append(f if np.cross(p[1] - p[0], p[3] - p[0]) @ sum(np.array(N[i]) for i in f) > 0 else f[::-1])
+    r.muka(P, F, N, np.zeros((len(P), 2)), np.array(C), 'polos')
+
+
 def tong_ban(r):
     for i in range(2):
-        t = np.linspace(0, 6.28318, 21)
-        r.pipa([(np.cos(a) * .27, .13 + i * .24, np.sin(a) * .27) for a in t], .125, 9, w=['#38393c', '#434447'][i])
-        for a in t[:-1]:
-            r.kotak((np.cos(a) * .392, .13 + i * .24, np.sin(a) * .392), (.02, .15, .05), 'polos', '#2b2c2f', .004, putar((0, 1, 0), -a))
+        ban_bekas(r, .121 + i * .242, i * .13, ['#38393c', '#434447'][i])
     r.putaran((0, .3, 0), (0, .34, 0), [(0, .2, '#2b2622'), (1, .2, '#2b2622')], 12)
     for i, c in enumerate(('#d8463c', '#e8e4d8', '#f0b93a', '#6fa8d6')):
-        r.kotak((np.cos(i * 1.7) * .1, .37, np.sin(i * 1.7) * .1), (.12, .06, .09), 'polos', c, .01, putar((.3, 1, .2), i * 1.3))
+        r.kotak((np.cos(i * 1.7) * .062, .37, np.sin(i * 1.7) * .062), (.1, .06, .075), 'polos', c, .01, putar((.3, 1, .2), i * 1.3))
 
 
 def toren(r):

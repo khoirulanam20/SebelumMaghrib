@@ -147,13 +147,16 @@ class Jala {
   /** Gumpalan tak beraturan. Dengan `sel`, permukaannya ditumbuhi lembar daun sehingga tepinya tidak mulus. */
   gumpal(x: number, y: number, z: number, rad: number, sy: number, bawah: V3, atas: V3, seed: number, g = 0.5, detail = 1, setengah = false, sel?: Sel, rapat = 1) {
     if (sudah) return; if (ringan) detail = 0;
-    const s = ICO[detail], inti = sel ? 0.9 : 1, v = (i: number) => {
+    const s = ICO[detail], inti = sel ? 0.9 : 1, keliling = Math.max(1, Math.round(rad * 1.5)), v = (i: number) => {
       const d: V3 = [s[i], s[i + 1], s[i + 2]], f = inti * (1 + 0.2 * Math.sin(d[0] * 3.1 + seed) * Math.sin(d[1] * 2.7 + seed * 1.3) + 0.12 * Math.sin(d[2] * 4.3 + seed * 0.7));
-      return { p: [x + d[0] * rad * f, y + d[1] * rad * f * sy, z + d[2] * rad * f] as V3, n: norm([d[0], d[1] / sy, d[2]]), c: mix(bawah, atas, Math.max(0, Math.min(1, d[1] * 0.62 + 0.5 + 0.12 * Math.sin(d[0] * 5 + seed)))), g: g * (0.6 + 0.4 * d[1]), uv: [(Math.atan2(d[2], d[0]) / 6.2832) * Math.max(1, Math.round(rad * 1.5)) + seed * 0.37, vPita(3, d[1] * 0.5 + 0.5)] };
+      return { p: [x + d[0] * rad * f, y + d[1] * rad * f * sy, z + d[2] * rad * f] as V3, n: norm([d[0], d[1] / sy, d[2]]), c: mix(bawah, atas, Math.max(0, Math.min(1, d[1] * 0.62 + 0.5 + 0.12 * Math.sin(d[0] * 5 + seed)))), g: g * (0.6 + 0.4 * d[1]), kutub: Math.hypot(d[0], d[2]) < 0.01, uv: [(Math.atan2(d[2], d[0]) / 6.2832) * keliling + seed * 0.37, /* tidak dicerminkan: di bentuk kasar, titik atas dan bawahnya jadi bertemu di baris yang sama */ 1 - (3.1 + 0.8 * (d[1] * 0.5 + 0.5)) / 4] };
     };
     for (let i = 0; i < s.length; i += 9) {
       if (setengah && s[i + 1] < -0.25 && s[i + 4] < -0.25 && s[i + 7] < -0.25) continue;
-      const a = v(i), b = v(i + 3), c = v(i + 6);
+      const a = v(i), b = v(i + 3), c = v(i + 6), tiga = [a, b, c], acu = tiga.find((q) => !q.kutub)!;
+      // segitiga yang melewati garis putar penuh (+180 ke -180 derajat) jangan sampai memeras satu keliling gambar jadi garis-garis tegak
+      for (const q of tiga) { const beda = q.uv[0] - acu.uv[0]; if (Math.abs(beda) > keliling / 2) q.uv[0] -= Math.sign(beda) * keliling; }
+      for (const q of tiga) if (q.kutub) q.uv[0] = tiga.reduce((n, o) => n + (o === q ? 0 : o.uv[0]), 0) / 2;
       this.tri(a.p, b.p, c.p, a.c, b.c, c.c, a.g, b.g, c.g, a.n, b.n, c.n, a.uv, b.uv, c.uv);
     }
     if (!sel || !this.daun) return;

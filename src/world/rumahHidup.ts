@@ -4,6 +4,7 @@ import { material } from '../core/assets';
 import { nightMat, soft, softFrom } from '../core/materials';
 import { benda, type Benda } from '../render/kumpulan';
 import { colliders, type Collider } from './collision';
+import { lukisanRuang } from './isiRumah';
 import { HOUSES, TEMPAT } from './layout';
 
 // Pintu rumah yang bisa terbuka, lampu tiap rumah, dan warung Mbah yang bisa ditutup.
@@ -70,13 +71,9 @@ function lepasDaun(rumah: Benda[]) {
   }
   return hasil;
 }
-/** Isi rumah yang terlihat dari pintu yang terbuka: ruangan remang dan lantainya, dilukis di bidang datar. */
-function bentukLubang() {
-  const isi: [number[], number][] = [[[-0.455, 0.06, 0.455, 0.06, 0.455, 1, -0.455, 1], 0x4a3526], [[-0.3, 0.3, 0.455, 0.3, 0.455, 1, -0.3, 1], 0x6b4d36], [[-0.455, 0.06, 0.455, 0.06, 0.455, 0.3, -0.3, 0.3], 0x9a7a58]], pos: number[] = [], w: number[] = [];
-  isi.forEach(([q, c], i) => { C.set(c); for (const k of [0, 1, 2, 0, 2, 3]) { const y = q[k * 2 + 1], r = y === 1 ? 0.45 : 1; pos.push(q[k * 2], y, i * 0.0008); w.push(C.r * r, C.g * r, C.b * r); } });
-  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('color', new THREE.Float32BufferAttribute(w, 3));
-}
-const SIANG = new THREE.Color(0.42, 0.4, 0.4), GELAP = new THREE.Color(0.1, 0.1, 0.14), HANGAT = new THREE.Color(4.2, 3.1, 1.9);
+/** Bidang lukisan isi rumah (isiRumah.ts), dari lantai sampai ambang atas. */
+const bentukLubang = () => new THREE.PlaneGeometry(0.91, 1).translate(0, 0.5, 0);
+const SIANG = new THREE.Color(0.62, 0.58, 0.55), GELAP = new THREE.Color(0.05, 0.05, 0.075), HANGAT = new THREE.Color(1.5, 1.2, 0.8);
 
 // ---------- warung ----------
 /** Bukaan di atas meja warung, dalam koordinat bangunannya. `u0` sampai `u1` ditutup papan, sisanya (jalan keluar masuk) ditutup daun pintu. */
@@ -148,7 +145,7 @@ export class RumahHidup {
     if (p.k > 0) M.multiply(R.makeRotationY(halus(p.k) * PINTU.sudut).setPosition(x, 0, z)).multiply(R.makeTranslation(-x, 0, -z));
     for (const [m, n] of p.daun) m.setMatrixAt(n, M);
     if (p.k > 0 && !p.lubang) {
-      const l = this.kolam.pop() ?? new THREE.Mesh((this.bentuk ??= bentukLubang()), new THREE.MeshBasicMaterial({ vertexColors: true })); p.lubang = l; l.scale.y = p.h;
+      const l = this.kolam.pop() ?? new THREE.Mesh((this.bentuk ??= bentukLubang()), new THREE.MeshBasicMaterial({ map: lukisanRuang() })); p.lubang = l; l.scale.y = p.h;
       l.position.set(p.cx, PINTU.y, PINTU.z + 0.004).applyMatrix4(p.rumah); l.quaternion.setFromRotationMatrix(p.rumah); l.visible = true; if (!l.parent) this.scene.add(l);
     }
     if (p.lubang) { (p.lubang.material as THREE.MeshBasicMaterial).color.copy(GELAP).lerp(HANGAT, this.lampuRumah[i].k).lerp(SIANG, 1 - malam); if (p.k === 0) { p.lubang.visible = false; this.kolam.push(p.lubang); p.lubang = null; } }

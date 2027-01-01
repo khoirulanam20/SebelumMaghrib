@@ -216,7 +216,7 @@ const sDari = (x: number) => dekatDi(MELATI, x, POTONGAN.z).s;
 /** Bagian Gang Melati yang lurus, dalam jarak dari awal gang. */
 export const LURUS = { dari: sDari(POTONGAN.x1), sampai: sDari(POTONGAN.x0) };
 /** Selokan di sisi kanan Gang Melati: dari `dari` sampai `sampai` sepanjang gang, `dalam`..`luar` meter dari garis tengah. */
-export const SELOKAN = { dari: 10, sampai: MELATI.panjang - 8, dalam: MELATI.lebar / 2, luar: MELATI.lebar / 2 + 1, tengah: MELATI.lebar / 2 + 0.5 };
+export const SELOKAN = { /** Tepat di depan umpak gapura; dari situ airnya lewat bawah tanah. */ dari: 7.35, sampai: MELATI.panjang - 11, dalam: MELATI.lebar / 2, luar: MELATI.lebar / 2 + 1, tengah: MELATI.lebar / 2 + 0.5 };
 /** Penutup selokan: jembatan ke rumah, papan semen, dan jalan yang menyeberang. [jarak sepanjang gang, setengah lebar]. */
 export const TUTUP: [number, number][] = [...POTONGAN.jembatan.map((x): [number, number] => [sDari(x), 1.2]), ...POTONGAN.papan.map(([x, w]): [number, number] => [sDari(x), w / 2])];
 const diKanan = (x: number, z: number, batas: number) => { const q = dekatDi(MELATI, x, z), p = padaJalan(MELATI, q.s); return q.jarak < batas && (x - p.x) * p.nx + (z - p.z) * p.nz > 0 ? q.s : null; };
@@ -227,14 +227,40 @@ for (const j of JALUR) if (j !== MELATI && j !== DESA) for (const k of [0, j.x.l
   if (s.jarak < 2.5 && diKanan(j.x[m], j.z[m], 12) !== null) TUTUP.push([s.s, j.lebar / 2 + 0.5]);
 }
 for (const h of [...HOUSES, TEMPAT.musala]) { const p = diTapak(h, 0, h.d / 2 + 0.6), s = diKanan(p.x, p.z, 14); if (s !== null && !diLurus(s)) TUTUP.push([s, 1.2]); }
+/** Saluran dari pintu air di kali, melingkari desa di utara dan barat, lalu ke sawah selatan. */
+export const SALURAN = buatJalur('saluran', { lebar: D.lebar_saluran, jenis: 'air', titik: D.saluran });
+/**
+ * Lanjutan selokan di kedua ujung gang, lebarnya sama. Airnya masuk dari saluran irigasi di barat, menyusuri jalan desa ke Gang Melati,
+ * lewat gorong-gorong di bawah jalan desa, lalu keluar ke sawah di seberangnya. Garis tengahnya searah dengan Gang Melati: dari hilir ke hulu.
+ */
+export const PARIT: { jalur: Jalur; tutup: [number, number][] }[] = (() => {
+  const titik = (q: P2) => [q.x, q.z], parit = (nama: string, t: number[][], lurus?: [number, number][]) => buatJalur(nama, { lebar: 1, jenis: 'air', titik: t, lurus }, 0.5);
+  const timur = MULUT[0], barat = MULUT[1], g = (s: number) => titik(padaJalan(MELATI, s, SELOKAN.tengah)), tepi = (s: number, jauh: number, sisi: number) => titik(padaJalan(DESA, s, sisi * jauh));
+  const sT = dekatDi(DESA, 15.2, 4).s, mulut = tepi(sT, 4.5, -timur.sisi);
+  // menyusuri tepi jalan desa sampai bertemu saluran irigasi
+  const b: number[][] = [g(SELOKAN.sampai), g(SELOKAN.sampai + 1), /* lewat belakang pohon di pojok */ [-80.7, -5.3]], sB = dekatDi(DESA, -84, 2).s, arah = Math.sign(dekatDi(DESA, -95, 4).s - sB);
+  for (let s = sB; b.length < 30; s += arah * 3) { const q = tepi(s, 4.75, barat.sisi), d = dekatDi(SALURAN, q[0], q[1]); if (d.jarak < 3.5) { b.push([d.x + (q[0] - d.x) * 0.3, d.z + (q[1] - d.z) * 0.3]); break; } b.push(q); }
+  const P = [{ jalur: parit('paritSawah', [[17.3, 15], [16.3, 12.4], mulut]), tutup: [] as [number, number][] }, { jalur: parit('paritBarat', b, [[0, 1]]), tutup: [[20, 1.2]] as [number, number][] }];
+  for (const h of HOUSES) { const q = diTapak(h, 0, h.d / 2 + 1.5), d = dekatDi(P[1].jalur, q.x, q.z); if (d.jarak < 9 && d.s > 3) P[1].tutup.push([d.s, 1.2]); }
+  return P;
+})();
+const KOTAK_PARIT = PARIT.map(({ jalur: j }) => [Math.min(...j.x) - 1, Math.max(...j.x) + 1, Math.min(...j.z) - 1, Math.max(...j.z) + 1]);
+/** Titik di dalam salah satu lanjutan selokan: jarak dari garis tengahnya, dan apakah di bawah penutup. */
+function parit(x: number, z: number, jauh = 0.5) {
+  for (let i = 0; i < PARIT.length; i++) {
+    const [x0, x1, z0, z1] = KOTAK_PARIT[i]; if (x < x0 || x > x1 || z < z0 || z > z1) continue; const { jalur: j, tutup } = PARIT[i], q = dekatDi(j, x, z);
+    if (q.jarak < jauh && q.s > 0.001 && q.s < j.panjang - 0.001) return { jalur: j, s: q.s, jarak: q.jarak, tertutup: tutup.some(([t, w]) => Math.abs(q.s - t) < w) };
+  }
+  return null;
+}
 const melati = (j: Jalur) => j === MELATI;
 function selokan(x: number, z: number) { const q = diJalan(x, z, melati); return q && q.sisi > SELOKAN.dalam && q.sisi < SELOKAN.luar && q.s > SELOKAN.dari && q.s < SELOKAN.sampai ? q : null; }
 /** Tanah yang dilubangi untuk selokan. */
-export const inGutter = (x: number, z: number, tepi = 0) => { const q = selokan(x, z); return !!q && q.sisi > SELOKAN.dalam + tepi && q.sisi < SELOKAN.luar - tepi; };
+export const inGutter = (x: number, z: number, tepi = 0) => { const q = selokan(x, z); if (q) return q.sisi > SELOKAN.dalam + tepi && q.sisi < SELOKAN.luar - tepi; return !!parit(x, z, 0.5 - tepi); };
 /** Jarak ke tepi Gang Melati, 8 kalau jauh. */
 export const tepiMelati = (x: number, z: number) => { const q = diJalan(x, z, melati); return q ? q.jarak - MELATI.lebar / 2 : JANGKAU; };
 function gutterHeight(x: number, z: number) {
-  const q = selokan(x, z); if (!q) return null;
+  const q = selokan(x, z); if (!q) { const p = parit(x, z); return p && (p.tertutup ? 0.14 : p.jarak < 0.3 ? -0.28 : 0.1); }
   if (TUTUP.some(([s, w]) => Math.abs(q.s - s) < w)) return 0.14;
   return Math.abs(q.sisi - SELOKAN.tengah) < 0.3 ? -0.28 : 0.1;
 }
@@ -242,11 +268,11 @@ function gutterHeight(x: number, z: number) {
 /** Lubang selokan yang terbuka, tempat roda bisa terperosok. */
 export const diSelokan = (x: number, z: number) => (gutterHeight(x, z) ?? 0) < 0;
 /** Jarak ke tengah selokan (m), Infinity di luar ujung-ujungnya dan di bawah penutupnya. */
-export function keSelokan(x: number, z: number) { const s = dekatDi(MELATI, x, z).s; if (s < SELOKAN.dari || s > SELOKAN.sampai || TUTUP.some(([t, w]) => Math.abs(s - t) < w)) return Infinity; const p = padaJalan(MELATI, s, SELOKAN.tengah); return Math.hypot(p.x - x, p.z - z); }
+export function keSelokan(x: number, z: number) { const q = parit(x, z, 1.4); if (q) return q.tertutup ? Infinity : q.jarak; const s = dekatDi(MELATI, x, z).s; if (s < SELOKAN.dari || s > SELOKAN.sampai || TUTUP.some(([t, w]) => Math.abs(s - t) < w)) return Infinity; const p = padaJalan(MELATI, s, SELOKAN.tengah); return Math.hypot(p.x - x, p.z - z); }
 /** Muka air selokan. Sedikit di atas air diam yang ikut di model gang (kampung.glb, y -0,27), jadi yang itu tertutup seluruhnya. */
 export const AIR_SELOKAN = -0.26;
 /** Tengah selokan terdekat, arah gangnya, dan arah ke tengah jalan. */
-export function tengahSelokan(x: number, z: number) { const p = padaJalan(MELATI, dekatDi(MELATI, x, z).s, SELOKAN.tengah); return { x: p.x, z: p.z, yaw: Math.atan2(-p.nz, p.nx), nx: -p.nx, nz: -p.nz }; }
+export function tengahSelokan(x: number, z: number) { const q = parit(x, z, 1.4), t = q && padaJalan(q.jalur, q.s); if (t) return { x: t.x, z: t.z, yaw: Math.atan2(-t.nz, t.nx), nx: -t.nx, nz: -t.nz }; const p = padaJalan(MELATI, dekatDi(MELATI, x, z).s, SELOKAN.tengah); return { x: p.x, z: p.z, yaw: Math.atan2(-p.nz, p.nx), nx: -p.nx, nz: -p.nz }; }
 /** Punggung polisi tidur, seukuran modelnya di Blender; null = tidak di atasnya. */
 function polisiTidur(x: number, z: number) {
   if (Math.abs(z - POTONGAN.z) > 1.75) return null;
@@ -316,8 +342,6 @@ export const PETAK_BERAIR: { i: number; j: number; titik: P2[] }[] = [];
 }
 
 // ---------- saluran irigasi ----------
-/** Saluran dari pintu air di kali, melingkari desa di utara dan barat, lalu ke sawah selatan. */
-export const SALURAN = buatJalur('saluran', { lebar: D.lebar_saluran, jenis: 'air', titik: D.saluran });
 const sx0 = Math.min(...SALURAN.x) - 3, sx1 = Math.max(...SALURAN.x) + 3, sz0 = Math.min(...SALURAN.z) - 3, sz1 = Math.max(...SALURAN.z) + 3;
 const ruasAir = new Map<number, number[]>();
 for (let i = 1; i < SALURAN.x.length; i++) for (let cx = Math.floor((Math.min(SALURAN.x[i - 1], SALURAN.x[i]) - 3) / PETAK); cx <= Math.floor((Math.max(SALURAN.x[i - 1], SALURAN.x[i]) + 3) / PETAK); cx++)

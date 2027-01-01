@@ -752,13 +752,35 @@ def meteran(r):
 KAIN = ['#e7bf55', '#d98a94', '#7fa9c9', '#f0ece0', '#7fb08c']
 
 
-def kaus_jemur(r, x, y, c, s=1.0):
-    bentuk = [(-.12, 0), (-.3, -.09), (-.24, -.22), (-.17, -.17), (-.17, -.55), (.17, -.55), (.17, -.17), (.24, -.22), (.3, -.09), (.12, 0), (.05, -.04), (-.05, -.04)]
+def kaus_jemur(r, x, y, c, s=1.0, f=0.0):
+    """Kaus di tali: bergelombang, tebal dua sisi, dengan kerah, garis, dan jahitan bawah."""
+    # (turun, setengah lebar, ikut lengan)
+    baris = [(0, .12), (-.03, .18), (-.07, .26), (-.1, .3), (-.15, .285), (-.2, .265), (-.204, .172), (-.27, .17), (-.271, .17), (-.37, .172), (-.371, .172), (-.46, .176), (-.535, .18), (-.55, .18)]
+    n = 21
     c = W(c)
-    P = [(x + a * s, y + b * s, .03 * np.sin(a * 18) * (-b * 2)) for a, b in bentuk]
-    N = [unit(V(-.5 * np.cos(a * 18) * (-b * 2), .1, 1)) for a, b in bentuk]
-    C = np.array([c * (.86 + .14 * np.cos(a * 18)) for a, b in bentuk])
-    r.muka(P, [(0, 1, 2, 3), (6, 7, 8, 9), (3, 4, 5, 6), (0, 3, 11), (11, 3, 6, 10), (10, 6, 9)], N, np.zeros((12, 2)), C, 'daun', False)
+    P, N, C, F = [], [], [], []
+    for d, l in baris:
+        kuat = .3 + .7 * min(1, -d / .4)
+        for k in range(n):
+            a = (k / (n - 1) * 2 - 1) * l
+            q = a * 33 + f + d * 3
+            leher = (.05 + d * .8) * max(0, 1 - (a / .075) ** 2) if d > -.06 else 0
+            P.append((x + a * s, y + (d - leher + .006 * np.sin(q) * kuat) * s, .026 * np.sin(q) * kuat))
+            N.append(unit(V(-.85 * np.cos(q) * kuat, .1, 1)))
+            t = c * (.84 + .2 * np.sin(q + .8))
+            if d > -.035 and abs(a) < .1 or d < -.53:
+                t = t * .72
+            if -.3705 < d < -.2705:
+                t = t * .55 + .42
+            C.append(np.clip(t, 0, 1))
+    for j in range(len(baris) - 1):
+        for k in range(n - 1):
+            F.append((j * n + k, (j + 1) * n + k, (j + 1) * n + k + 1, j * n + k + 1))
+    P, N, C = np.array(P), np.array(N), np.array(C)
+    if r.jauh:
+        return
+    r.muka(P + N * .004, F, N, np.zeros((len(P), 2)), C, 'polos', False)
+    r.muka(P - N * .004, [q[::-1] for q in F], -N, np.zeros((len(P), 2)), C * .78, 'polos', False)
     for a in (-.1, .1):
         r.kotak((x + a * s, y + .005, 0), (.018, .06, .03), 'polos', '#d9b45c', .003)
 
@@ -771,7 +793,7 @@ def jemuran(r, L=2.6):
     for z in (0, .26):
         r.pipa([(q * L / 2, 1.74 - .08 * (1 - q * q), z) for q in t], .007, 4, w='#5a6f8f', ao=False)
     for i, x in enumerate((-.85, -.2, .42, .95)):
-        kaus_jemur(r, x, 1.74 - .08 * (1 - (x / (L / 2)) ** 2), KAIN[i], .95 if i % 2 else 1.1)
+        kaus_jemur(r, x, 1.74 - .08 * (1 - (x / (L / 2)) ** 2), KAIN[i], .95 if i % 2 else 1.1, i * 1.9)
 
 
 def pagar_bambu(r, L=2.4, seed=0):

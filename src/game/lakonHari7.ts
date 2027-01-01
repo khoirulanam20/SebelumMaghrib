@@ -17,7 +17,7 @@ const tutup = (t: number): P3 => { const k = Math.max(0, Math.min(1, (t - 1.7) /
 
 // ---------- rumah di gang tembus ----------
 const t3 = (u: number, y: number, v: number): P3 => { const p = dt(u, v); return [p.x, y, p.z]; };
-const EMBER_LIHAT = t3(1.45, 0.45, 2.92), BERAS = t3(-0.2, 0.6, 1.2), LEPAS = dt(SANDAL.farel.u, SANDAL.farel.v), DEPAN_BANGKU = dt(-1.44, 2.27), PANGKU = (t = 0): P3 => t3(-1.44 + Math.sin(t) * 0.002, 0.93, 2.32);
+const EMBER_LIHAT = t3(1.45, 0.45, 2.92), BERAS = t3(-0.2, 0.6, 1.2), LEPAS = dt(SANDAL.farel.u, SANDAL.farel.v), DEPAN_BANGKU = dt(-1.44, 2.27), PANGKU = (t = 0): P3 => t3(-1.44 + Math.sin(t) * 0.002, 0.9, 2.1), /** Tangan kanan dan kiri di tepi buku di pangkuannya. */ KANAN = (t = 0): P3 => t3(-1.515 + Math.sin(t) * 0.002, 0.9, 2.1), KIRI = (t = 0): P3 => t3(-1.365 + Math.sin(t) * 0.002, 0.9, 2.1);
 const PINTU: Tempat = { ...dt(-0.12, 2.3), yaw: H.rot }, OBROL = dt(-0.35, 2.75), JALUR_MASUK = dt(-0.08, 1.7), TEPI = dt(0.3, 3.25), IBU_TEPI = dt(-0.32, 2.72);
 const wajahFarel: Kamera = { dari: t3(-0.72, 1.18, 3.75), ke: t3(-0.8, 1.16, 3.6), lihat: 'Farel', naik: -0.1, fov: 36, lama: 6 }, wajahIbu: Kamera = { dari: t3(-2.75, 1.42, 3.5), ke: t3(-2.6, 1.4, 3.42), lihat: 'Bu Tejo', naik: -0.16, fov: 34, lama: 6 };
 const berdua: Kamera = { dari: t3(0.55, 1.5, 5.6), ke: t3(0.35, 1.46, 5.3), lihat: t3(-0.95, 1.05, 2.3), fov: 38, lama: 6 };
@@ -49,12 +49,12 @@ const CABANG: Record<string, Babak[]> = {
   ],
   lunas: [
     { lama: 2.7, kamera: { dari: t3(-2.5, 1.6, 4), ke: t3(-2.4, 1.56, 3.85), lihat: t3(-1.3, 0.98, 2.2), fov: 36, lama: 4 },
-      isyarat: [{ siapa: 'Farel', bawaKiri: 'bukuTerbuka', raihKiri: (t) => PANGKU(t), bawa: 'pulpen', raih: (t) => t3(-1.52 + 0.1 * Math.max(0, Math.min(1, (t - 1.2) / 0.8)), 0.965, 2.34), lihat: PANGKU(), klip: 'tunduk' }, { t: 1.1, siapa: 'Bu Tejo', klip: 'merendah', raih: () => t3(-1.02, 1.02, 2.5), lihat: PANGKU(), mood: 'kaget' }, { t: 2.3, siapa: 'Bu Tejo', raih: null, klip: null }] },
+      isyarat: [{ siapa: 'Farel', bawaKiri: 'bukuTerbuka', raihKiri: KIRI, bawa: 'pulpen', raih: (t) => t3(-1.52 + 0.1 * Math.max(0, Math.min(1, (t - 1.2) / 0.8)), 0.945, 2.12), lihat: PANGKU(), klip: 'tunduk' }, { t: 1.1, siapa: 'Bu Tejo', klip: 'merendah', raih: () => t3(-1.02, 1.02, 2.5), lihat: PANGKU(), mood: 'kaget' }, { t: 2.3, siapa: 'Bu Tejo', raih: null, klip: null }] },
     { siapa: 'Farel', teks: 'Aku tulis lunas aja, Bu. Biar aku yang urus.', jeda: 0.3, kamera: wajahFarel, isyarat: [{ siapa: 'Farel', raih: null, bawa: null, klip: null, lihat: 'Bu Tejo' }] },
     { siapa: 'Bu Tejo', teks: 'Lunas? Jangan, Nak... nanti kamu yang kena marah.', jeda: 0.5, kamera: wajahIbu, isyarat: [{ siapa: 'Bu Tejo', mood: 'sedih', lihat: 'Farel' }] }, ...pamit(),
   ],
   tagih: [
-    { siapa: 'Farel', teks: 'Maaf, Bu. Kata Mbah harus dibayar.', jeda: 0.4, kamera: wajahFarel, isyarat: [{ siapa: 'Farel', lihat: 'Bu Tejo', mood: 'malu' }] },
+    { siapa: 'Farel', teks: 'Maaf, Bu. Kata Mbah harus dibayar.', jeda: 0.4, kamera: wajahFarel, isyarat: [{ siapa: 'Farel', bawa: null, raih: null, bawaKiri: 'bukuUtang', raihKiri: KIRI, lihat: 'Bu Tejo', mood: 'malu' }] },
     // masuk mengambil uangnya; yang terlihat cuma pintunya
     { lama: 6.2, kamera: { ...berdua, lama: 7 }, isyarat: [{ siapa: 'Bu Tejo', lihat: null, klip: 'angguk', mood: 'sedih' }, { t: 0.8, siapa: 'Bu Tejo', ke: JALUR_MASUK, laju: 1.1 }, { t: 1.9, siapa: 'Bu Tejo', ke: DALAM, laju: 1.1 }, { t: 1.5, siapa: 'Farel', lihat: BERAS }, { t: 3.4, siapa: 'Farel', lihat: PANGKU() }, { t: 4, siapa: 'Bu Tejo', bawa: 'tujuhRibu', ke: PINTU, laju: 1.1 }, { t: 5.2, siapa: 'Bu Tejo', ke: dt(-0.78, 2.72), laju: 1.1, hadap: DEPAN_BANGKU }, { t: 5, siapa: 'Farel', lihat: 'Bu Tejo' }] },
     { siapa: 'Bu Tejo', teks: 'Ini... tinggal ini. Ambil aja.', jeda: 1, kamera: { dari: t3(-2.75, 1.5, 4.0), ke: t3(-2.6, 1.46, 3.85), lihat: t3(-1.05, 1.08, 2.45), fov: 40, lama: 5 },
@@ -66,7 +66,7 @@ const DUDUK: Babak[] = [
   { siapa: 'Bu Tejo', teks: 'Eh... cucunya Mbah, ya? Duduk dulu, Nak. Maaf, berantakan.', jeda: 0.2, kamera: { dari: t3(0.95, 1.4, 4.9), ke: t3(0.85, 1.4, 4.75), lihat: 'Bu Tejo', naik: -0.14, fov: 36, lama: 5 }, isyarat: [{ siapa: 'Bu Tejo', lihat: 'Farel' }, { t: 2, siapa: 'Bu Tejo', klip: 'bicaraC', lihat: t3(-1.8, 0.8, 1.7) }] },
   { lama: 5.4, acara: [[1.75, 'tejoLepasSandal'], [4.05, 'tejoDuduk']], kamera: { dari: t3(1.5, 1.7, 6.3), ke: t3(0.75, 1.55, 5.75), lihat: t3(-0.3, 0.8, 3.1), lihatKe: t3(-0.95, 1, 2.3), fov: 42, fovKe: 38, lama: 5.4 },
     isyarat: [...LEPAS_ALAS, { t: 1.2, siapa: 'Farel', klip: 'pakaiSandal' }, { t: 2.05, siapa: 'Farel', ke: DEPAN_BANGKU, laju: 1.35, hadap: dt(-1.44, 6) }, { t: 0.6, siapa: 'Bu Tejo', klip: 'lapTangan', lihat: 'Farel' }, { t: 2.4, siapa: 'Bu Tejo', ke: OBROL, laju: 0.9, hadap: DEPAN_BANGKU }, { t: 4.6, siapa: 'Farel', lihat: 'Bu Tejo' }] },
-  { lama: 1.9, kamera: berdua, isyarat: [{ siapa: 'Bu Tejo', hadap: DEPAN_BANGKU }, { t: 0.2, siapa: 'Farel', bawa: 'bukuUtang', raih: (t) => PANGKU(t), lihat: PANGKU() }, { t: 1.1, siapa: 'Bu Tejo', klip: null, lihat: PANGKU() }] },
+  { lama: 1.9, kamera: berdua, isyarat: [{ siapa: 'Bu Tejo', hadap: DEPAN_BANGKU }, { t: 0.2, siapa: 'Farel', bawa: 'bukuUtang', raih: KANAN, raihKiri: KIRI, lihat: PANGKU() }, { t: 1.1, siapa: 'Bu Tejo', klip: null, lihat: PANGKU() }] },
   { siapa: 'Bu Tejo', teks: 'Lima belas ribu, ya. Ibu ingat, kok. Ibu nggak lupa.', jeda: 0.5, kamera: { dari: t3(-3.3, 1.6, 2.8), ke: t3(-3.15, 1.56, 2.8), lihat: t3(-0.75, 1.05, 2.4), fov: 38, lama: 6 }, isyarat: [{ siapa: 'Bu Tejo', lihat: 'Farel', mood: 'malu' }, { t: 0.4, siapa: 'Farel', lihat: 'Bu Tejo' }] },
   // dari belakang bahunya ke dalam rumah: berasnya tinggal selapis
   { siapa: 'Bu Tejo', teks: 'Cucian lagi sepi. Orang-orang sekarang nyuci sendiri.', jeda: 0.7, kamera: wajahIbu, isyarat: [{ siapa: 'Bu Tejo', lihat: 'Farel', mood: 'sedih' }, { t: 1.7, siapa: 'Bu Tejo', lihat: BERAS }] },

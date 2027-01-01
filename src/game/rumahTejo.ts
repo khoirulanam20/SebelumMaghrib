@@ -7,6 +7,7 @@ import { soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
 import { TEMPAT_DUDUK, type TempatDuduk } from '../world/benda';
 import { Hujan } from '../world/hujan';
+import { lukisanBeras } from '../world/isiRumah';
 import { HOUSES, diTapak, walkHeight, type P2 } from '../world/layout';
 import { Kain } from './kain';
 import { tangkapan } from './kegiatan/tangkap';
@@ -48,9 +49,8 @@ export class RumahTejo {
     const v = (x: number, y: number) => new THREE.Vector2(x, y); // bak cucian
     r.tambah(new THREE.LatheGeometry([v(0.001, 0), v(0.25, 0), v(0.33, 0.24), v(0.355, 0.245), v(0.35, 0.26), v(0.318, 0.25), v(0.24, 0.015), v(0.001, 0.015)], 28), (x, y, z, c) => { c.set(Math.hypot(x, z) < 0.24 + 0.33 * y - 0.004 && y < 0.245 ? 0x2f6f9c : 0x4a97c8); }, [EMBER.u, EMBER.y, EMBER.v]);
     mesh(r.jadi());
-    // yang terlihat dari pintu yang terbuka, dibuat gepeng di muka lukisan ruangannya: tempat beras dengan jendela kaca, tinggal selapis
-    const q = new Rakit(); q.kotak(0.34, 0.05, 0.02, -0.2, 0.36, 1.226, 0x7a5638); q.kotak(0.27, 0.4, 0.02, -0.2, 0.585, 1.228, 0xe6dcc0); q.kotak(0.29, 0.045, 0.024, -0.2, 0.805, 1.229, 0xc0503f); q.kotak(0.17, 0.27, 0.004, -0.2, 0.585, 1.2395, 0x55606a); q.kotak(0.17, 0.03, 0.004, -0.2, 0.465, 1.2415, 0xfbf8ee); q.kotak(0.17, 0.003, 0.004, -0.2, 0.6, 1.2412, 0x9aa4a8);
-    q.kotak(0.06, 0.09, 0.015, 0.1, 0.375, 1.226, 0x8fb7c9); this.dalam = mesh(q.jadi()); this.dalam.visible = false; this.dalam.castShadow = false;
+    // di muka lukisan ruangannya (isiRumah.ts): tempat beras dengan jendela kaca, tinggal selapis
+    this.dalam = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.54), new THREE.MeshBasicMaterial({ map: lukisanBeras(), alphaTest: 0.5, color: new THREE.Color(0.66, 0.62, 0.58) })); this.dalam.position.set(-0.2, 0.62, 1.226); g.add(this.dalam); this.dalam.visible = false; this.dalam.castShadow = false;
     // sandal Farel (kiri dan kanan) dan sepasang yang beda warna
     const kiri = this.a.farel.char.bentukSandal(), sandal = (warna: number | null, kanan: boolean, induk: THREE.Object3D) => { const b = kiri.clone(); if (warna !== null) { const c = b.attributes.color as THREE.BufferAttribute, w = new THREE.Color(warna), a = new THREE.Color(this.a.farel.char.outfit.feet); for (let i = 0; i < c.count; i++) c.setXYZ(i, Math.min(1, (c.getX(i) / Math.max(0.03, a.r)) * w.r), Math.min(1, (c.getY(i) / Math.max(0.03, a.g)) * w.g), Math.min(1, (c.getZ(i) / Math.max(0.03, a.b)) * w.b)); } const m = mesh(b, induk); m.scale.x = kanan ? -1 : 1; m.position.x = kanan ? -0.075 : 0.075; return m; };
     const F = new THREE.Group(), R = new THREE.Group(); F.position.set(SANDAL.farel.u, walkHeight(di(SANDAL.farel.u, SANDAL.farel.v).x, di(SANDAL.farel.u, SANDAL.farel.v).z) + 0.022, SANDAL.farel.v); F.rotation.y = Math.PI + 0.06;
@@ -125,6 +125,8 @@ export class RumahTejo {
     else if (y.gigit === 1) { const q = di(...KELILING[y.w]); ke = q; y.lari -= dt; v = y.lari > 0 ? 3.1 : 1.3; if (Math.hypot(q.x - r.position.x, q.z - r.position.z) < 0.5) y.w = (y.w + 1) % KELILING.length; }
     if (y.gigit === 1 && y.lari < -10 && celana.st === 'ayam') { y.gigit = -1; const q = uv({ x: r.position.x - Math.sin(r.rotation.y) * 0.5, z: r.position.z - Math.cos(r.rotation.y) * 0.5 }); this.layang(celana, q.u, q.v, 0.7, 0.2); hewan('ayam_ribut', r.position, 0.7, 5); } // bosan, celananya ditinggal
     if (ke) { const a = Math.atan2(ke.x - r.position.x, ke.z - r.position.z); r.rotation.y += wrap(a - r.rotation.y) * Math.min(1, dt * 7); r.position.x += Math.sin(r.rotation.y) * v * dt; r.position.z += Math.cos(r.rotation.y) * v * dt; r.position.y = walkHeight(r.position.x, r.position.z); }
+    // ayamnya menyingkir dari badan Farel, tidak pernah menembusnya
+    { const dx = r.position.x - p.x, dz = r.position.z - p.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-3 && Math.abs(r.position.y - p.y) < 0.9) { r.position.x = p.x + (dx / d) * 0.5; r.position.z = p.z + (dz / d) * 0.5; r.position.y = walkHeight(r.position.x, r.position.z); } }
     if (y.gigit === 1 && celana.st === 'ayam') { celana.ke.copy(r.position); celana.ke.y += 0.4; const e = halus(celana.u); celana.k.mesh.position.lerpVectors(celana.dari, celana.ke, e); celana.k.mesh.rotation.set(0, r.rotation.y, 0); }
     const l = v ? Math.sin(y.t * (v > 2 ? 22 : 12)) * 0.6 : 0, patuk = v ? 0 : Math.max(0, Math.sin(y.t * 1.3)) * Math.abs(Math.sin(y.t * 7)); c.j.kakiL.set(l); c.j.kakiR.set(-l); c.j.badan.set(v ? 0.1 : patuk * 0.45); c.j.kepala.set(v ? Math.sin(y.t * 18) * 0.1 : patuk * 0.7);
   }

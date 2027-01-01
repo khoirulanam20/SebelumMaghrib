@@ -84,6 +84,8 @@ export class Fishes {
 const jarak2 = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z);
 /** Ayam mendatangi jagung sejauh ini (meter). */
 const DATANG = 16;
+/** Jarak terdekat badan ayam ke badan Farel atau ke garis tengah sepedanya (m). */
+const RUANG_AYAM = 0.5, AY = new THREE.Vector3();
 type KeadaanAyam = 'bebas' | 'digendong' | 'pulang';
 interface Ayam { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; /** Kandang aslinya. `hx`/`hz` boleh dipindah sementara oleh pekerjaan ayam hilang. */ ax: number; az: number; peck: number; jago: boolean; bunyi: number; kabur: number; w: number; patuk: number; k: KeadaanAyam; rute: P2[]; i: number; macet: number; /** Dipanggil jagung: pulangnya berlari. */ buru?: boolean }
 export class Chickens {
@@ -165,7 +167,7 @@ export class Chickens {
       else if (d < CURIGA && p.speed < LAJU_KAGET && c.w > 0) c.t = Math.max(c.t, 1.3);
       else { c.t -= dt; if (c.t < 0) { c.t = 2 + Math.random() * 3; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 4 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; if (jauhDariRumah(q, { x: c.hx, z: c.hz })) this.pulangkan(c); } if (c.t < 1.2) v = 0.6; }
       const nx = q.x + Math.sin(c.dir) * v * dt, nz = q.z + Math.cos(c.dir) * v * dt; if (c.k === 'pulang' || walkHeight(nx, nz) > -0.45 || walkHeight(q.x, q.z) <= -0.45) { q.x = nx; q.z = nz; } else c.dir += 2; // tidak masuk kali
-      resolveCircle(q, 0.2);
+      resolveCircle(q, 0.2); this.beriJalan(c, p);
       c.g.rotation.y += wrap(c.dir - c.g.rotation.y) * Math.min(1, dt * 9); q.y = walkHeight(q.x, q.z) + (v > 2 ? Math.abs(Math.sin(t * 18)) * 0.13 : 0);
       if (!c.c.near(d)) continue;
       // mematuk saat diam, mengangguk saat berjalan. Selama diintai, kepalanya yang terangkat berarti ia sedang waspada
@@ -174,6 +176,13 @@ export class Chickens {
       c.c.j.badan.set(c.peck * 0.42 + (v > 2 ? 0.12 : 0)); c.c.j.kepala.set(c.peck * 1.15 + (v ? Math.sin(t * 18 + c.hx) * 0.1 : 0) - (tengok ? 0.15 : 0), tengok);
       c.c.j.kakiL.set(step - c.peck * 0.42); c.c.j.kakiR.set(-step - c.peck * 0.42);
     }
+  }
+  /** Farel dan ayam tidak pernah menempati tempat yang sama. Ayamnya yang menyingkir; kalau di belakangnya tembok, Farel tertahan selagi ia menyelinap ke samping. */
+  private beriJalan(c: Ayam, p: Player) {
+    const q = c.g.position; if (Math.abs(q.y - p.pos.y) > 0.9) return; const s = Math.sin(p.yaw), k = Math.cos(p.yaw), l = p.riding ? Math.max(-0.8, Math.min(0.8, (q.x - p.pos.x) * s + (q.z - p.pos.z) * k)) : 0, x = p.pos.x + s * l, z = p.pos.z + k * l, d = Math.hypot(q.x - x, q.z - z); if (d >= RUANG_AYAM) return;
+    const a = d > 0.02 ? Math.atan2(q.x - x, q.z - z) : p.yaw + 1.2; let muat = false; for (const b of [0, 0.35, -0.35, 0.7, -0.7]) { AY.set(x + Math.sin(a + b) * RUANG_AYAM, q.y, z + Math.cos(a + b) * RUANG_AYAM); resolveCircle(AY, 0.2); if ((muat = Math.hypot(AY.x - x, AY.z - z) > RUANG_AYAM * 0.93 && Math.hypot(AY.x - q.x, AY.z - q.z) < 0.3)) break; }
+    if (muat) { q.x = AY.x; q.z = AY.z; c.dir = Math.atan2(q.x - x, q.z - z); c.t = Math.max(c.t, 1.4); return; }
+    c.dir = a + (c.i % 2 ? -1.5 : 1.5); c.t = Math.max(c.t, 1.4); if (p.kendali) return; const mundur = RUANG_AYAM - d; AY.set(p.pos.x - Math.sin(a) * mundur, p.pos.y, p.pos.z - Math.cos(a) * mundur); resolveCircle(AY, 0.22); p.pos.x = AY.x; p.pos.z = AY.z;
   }
   /** Satu langkah di rute pulangnya. Yang tersangkut atau jauh dari pemain langsung sampai, asal tidak terlihat. */
   private berjalanPulang(c: Ayam, dt: number, d: number): number {

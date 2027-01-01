@@ -113,7 +113,7 @@ function melati(b: Builder) {
       g.setAttribute('uv', new THREE.Float32BufferAttribute(tex, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(banyak * 3).fill(1), 3)); b.shape(g, 'paving', q.k.x, q.k.z);
       // kanstinnya ikut melengkung sampai ke tepi aspal
       kanstin(buatJalur('sudut', { lebar: 0, jenis: 'paving', titik: luarnya }, 0.2), q.o, 0);
-      if (q.o > 0) { const ujung = m.arah > 0 ? S.dari - 0.3 : S.sampai + 0.3; kanstin(buatJalur('tepi', { lebar: 0, jenis: 'paving', titik: Array.from({ length: 8 }, (_, i) => { const p = L.padaJalan(j, ujung + ((q.sa - ujung) * i) / 7, h); return [p.x, p.z]; }) }, 0.5), q.o, 1); }
+      if (q.o > 0) { const ujung = m.arah > 0 ? S.dari - 0.3 : S.sampai; kanstin(buatJalur('tepi', { lebar: 0, jenis: 'paving', titik: Array.from({ length: 8 }, (_, i) => { const p = L.padaJalan(j, ujung + ((q.sa - ujung) * i) / 7, h); return [p.x, p.z]; }) }, 0.5), q.o, 1); }
     }
     // pembatas semen rata di antara paving dan aspal
     const [p, r] = m.sisi > 0 ? [L.TEPI_ASPAL - 0.12, L.TEPI_ASPAL + 0.14] : [-L.TEPI_ASPAL - 0.14, -L.TEPI_ASPAL + 0.12];
@@ -125,17 +125,28 @@ function melati(b: Builder) {
     tekstur(b, 'semen', j, a, c, 1, [[d, 0.03], [d, 0.11], [d + 0.2, 0.11], [d + 0.2, -0.42], [l - 0.2, -0.42], [l - 0.2, 0.11], [l, 0.11], [l, -0.08]], uvSemen, (s, k) => (k === 3 ? 0.6 : 0.9 + 0.12 * Math.sin(Math.floor(s) * 12.9898)));
     // tanah berpetak 1 m tidak bisa dilubangi persis di lengkungan, jadi tepi luarnya ditutup bahu tanah.
     // Bahu ini digambar world.ts dengan bahan dan warna tanah yang sama, supaya tidak terlihat sebagai pita tersendiri.
-    BAHU.push(pita(j, a - 1.5, c + 1.5, 1, [[l - 0.03, 0.012], [l + 0.7, 0.012], [l + 1.4, 0.012]], () => [0, 0]));
+    BAHU.push(pita(j, a - 1.5, c === S.sampai ? c : c + 1.5, 1, [[l - 0.03, 0.012], [l + 0.7, 0.012], [l + 1.4, 0.012]], () => [0, 0]));
   }
-  for (const [s, arah] of [[S.dari, -1], [S.sampai, 1]]) {
-    // ujung selokan: dinding penutup dan tambalan tanah
-    balok(b, L.padaJalan(j, s + arah * 0.1, S.tengah), 1, 0.6, 0.2, -0.49, 0.95);
-    BAHU.push(pita(j, Math.min(s, s + arah * 1.5), Math.max(s, s + arah * 1.5), 0.5, [[S.dalam - 0.1, 0.012], [S.tengah, 0.012], [S.luar, 0.012]], () => [0, 0]));
+  // ujung timur masuk gorong-gorong di bawah jalan desa: dinding penutup, lubangnya yang gelap, dan tambalan tanah
+  gorong(b, j, S.dari, -1, S.tengah); BAHU.push(pita(j, S.dari - 1.5, S.dari, 0.5, [[S.dalam - 0.1, 0.012], [S.tengah, 0.012], [S.luar, 0.012]], () => [0, 0]));
+  // lanjutannya sampai ke sawah dan ke saluran irigasi
+  for (const { jalur: q, tutup } of L.PARIT) {
+    tekstur(b, 'semen', q, 0, q.panjang, 0.5, [[-0.5, -0.08], [-0.5, 0.11], [-0.3, 0.11], [-0.3, -0.42], [0.3, -0.42], [0.3, 0.11], [0.5, 0.11], [0.5, -0.08]], uvSemen, (s, k) => (k === 3 ? 0.6 : 0.9 + 0.12 * Math.sin(Math.floor(s) * 12.9898)));
+    // bahu tanahnya turun mengikuti pematang dan tebing saluran di ujungnya
+    for (const arah of [-1, 1]) BAHU.push(pita(q, 0, q.panjang, 0.5, (s) => { const p = L.padaJalan(q, s), y = (o: number): Titik => [o, Math.min(0.012, L.terrainHeight(p.x + p.nx * o, p.z + p.nz * o) + 0.012)]; return arah < 0 ? [y(-1.9), y(-1.2), y(-0.47)] : [y(0.47), y(1.2), y(1.9)]; }, () => [0, 0]));
+    for (const [s, w] of tutup) balok(b, L.padaJalan(q, s), 1.14, 0.12, w * 2, 0.04, 1.05);
   }
+  { const q = L.PARIT[0].jalur, u = L.padaJalan(q, q.panjang), luar = buatJalur('mulut', { lebar: 0, jenis: 'paving', titik: [[u.x, u.z], [u.x + u.ax * 1.5, u.z + u.az * 1.5]] }, 0.5); gorong(b, q, q.panjang, 1, 0); BAHU.push(pita(luar, 0, 1.5, 0.5, [[-1.9, 0.012], [0, 0.012], [1.9, 0.012]], () => [0, 0])); }
   for (const [s, w] of L.TUTUP) {
     if (s > LR.dari && s < LR.sampai) continue;
     balok(b, L.padaJalan(j, s, S.tengah), 1.14, 0.12, w * 2, 0.04, w > 1 ? 1.05 : 0.95);
   }
+}
+
+/** Mulut gorong-gorong: dinding semen di ujung selokan dengan lubang gelap tempat airnya masuk. `arah` = ke luar selokan. */
+function gorong(b: Builder, j: Jalur, s: number, arah: number, sisi: number) {
+  const p = L.padaJalan(j, s, sisi), di = (d: number) => ({ x: p.x + p.ax * arah * d, z: p.z + p.az * arah * d, rot: p.rot });
+  balok(b, di(0.12), 1.16, 0.66, 0.24, -0.49, 1); balok(b, di(-0.012), 0.5, 0.25, 0.03, -0.32, 0.06); balok(b, di(-0.02), 0.6, 0.05, 0.05, -0.07, 0.8);
 }
 
 const MUKA_AIR = L.AIR_SELOKAN;
@@ -148,6 +159,7 @@ export function airSelokan(waktu: { value: number }) {
   // ruas dan langkahnya sama dengan dinding semen di melati(), supaya tepinya menempel juga di lengkungan. uv = (jarak sepanjang gang, sisi)
   for (const [a, c] of [[S.dari, LR.dari], [LR.dari, LR.sampai], [LR.sampai, S.sampai]])
     potong(a, c, (s0, s1) => bagian.push(pita(L.MELATI, s0, s1, 1, [[d, atas], [d, MUKA_AIR], [l, MUKA_AIR], [l, atas]], (s, sisi) => [s, sisi - S.tengah])), L.MELATI);
+  for (const { jalur: q } of L.PARIT) bagian.push(pita(q, 0, q.panjang, 0.5, [[-0.295, atas], [-0.295, MUKA_AIR], [0.295, MUKA_AIR], [0.295, atas]], (s, sisi) => [s, sisi]));
   const g = mergeGeometries(bagian); g.deleteAttribute('color');
   const mat = soft({ color: 0xffffff });
   mat.onBeforeCompile = (s) => {

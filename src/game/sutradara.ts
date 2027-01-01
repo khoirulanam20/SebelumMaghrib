@@ -87,7 +87,7 @@ export class Benda {
   buang() { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); }
 }
 
-const ATAS = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), GX = new THREE.Vector3(), GY = new THREE.Vector3(), GZ = new THREE.Vector3(), BUKU_Q = new THREE.Quaternion(), BUKU_K = new THREE.Quaternion(), BUKU_E = new THREE.Euler(), BALIK = new THREE.Quaternion(0, 1, 0, 0);
+const ATAS = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), GX = new THREE.Vector3(), GY = new THREE.Vector3(), GZ = new THREE.Vector3(), BUKU_Q = new THREE.Quaternion(), BUKU_K = new THREE.Quaternion(), BUKU_E = new THREE.Euler(), BALIK = new THREE.Quaternion(0, 1, 0, 0), /** Kemiringan buku yang dipegang di pangkuan (radian). */ MIRING_BUKU = 0.55;
 
 interface Alat { scene: THREE.Scene; camera: THREE.PerspectiveCamera; hud: Hud; input: Input; farel: Player; orang(n: string): Orang | undefined; tamu(n: string, look: Look, di: P2, yaw: number): Orang; /** `langsung` = adegannya dilewati. */ acara(n: Acara, langsung: boolean): void }
 
@@ -237,7 +237,7 @@ export class Sutradara {
     for (const q of this.bawaan.values()) {
       const { m: b, apa, n, sisi } = q, r = this.main.get(n)!.rig, y = r.root.rotation.y; q.t += dt; b.visible = r.root.visible; // orangnya belum terlihat, misalnya masih di dalam angkot
       if (apa === 'gimbot') { r.genggam('L', 0.6); r.genggam('R', 0.6); continue; } // letaknya sudah diatur sebelum tangannya
-      if (apa === 'bukuUtang' || apa === 'bukuTerbuka') { r.telapakTangan(sisi, b.position); r.genggam(sisi, 0.85); this.pegangBuku(r, sisi, b, dt); }
+      if (apa === 'bukuUtang' || apa === 'bukuTerbuka') { r.telapakTangan(sisi, b.position); r.genggam(sisi, 0.85); this.pegangBuku(r, sisi, b, dt, this.main.get(n)!); }
       else pegangBenda(b, r, sisi, apa, this.umur + sisi.charCodeAt(0), dt);
       if (apa === 'bulu') b.position.y += 0.035;
       if (apa === 'ikan') { const g = Math.sin(this.umur * 19) * 0.14; b.position.add(W.set(0.01, -0.03, 0.035).applyAxisAngle(ATAS, y)); b.rotation.set(-1.35 + g, y + 0.6, g, 'YXZ'); }
@@ -245,7 +245,12 @@ export class Sutradara {
     }
   }
   /** Buku digenggam di tepi bawahnya. Di depan badan ia berdiri menghadap ke depan; selama lengannya menggantung ia rata dengan paha dan menjulur ke depan, jadi tidak menembus lengannya. */
-  private pegangBuku(r: Rig, sisi: 'L' | 'R', b: THREE.Object3D, dt: number) {
+  private pegangBuku(r: Rig, sisi: 'L' | 'R', b: THREE.Object3D, dt: number, m: Pemeran) {
+    // tangannya sedang dituntun ke satu titik: bukunya rebah miring menghadap pembacanya, dipegang di tepi kiri dan kanannya
+    const kanan = m.raih * +!!m.raihKe, kiri = m.raihKiri * +!!m.tujuKiri, u = sisi === 'R' ? kanan : kiri, berdua = kanan > 0.5 && kiri > 0.5 && ![...this.bawaan.values()].some((o) => o.m !== b && this.main.get(o.n) === m); if (u > 0.5) {
+      const maju = V.set(Math.sin(r.root.rotation.y), 0, Math.cos(r.root.rotation.y)), y = GY.copy(maju).multiplyScalar(Math.cos(MIRING_BUKU)).addScaledVector(ATAS, Math.sin(MIRING_BUKU)), z = GZ.copy(ATAS).multiplyScalar(Math.cos(MIRING_BUKU)).addScaledVector(maju, -Math.sin(MIRING_BUKU)), x = GX.crossVectors(y, z); M4.makeBasis(x, y, z); putarHalus(b, r, sisi, BUKU_Q.setFromRotationMatrix(M4), dt);
+      if (berdua) b.position.add(r.telapakTangan(sisi === 'R' ? 'L' : 'R', W)).multiplyScalar(0.5); else b.position.addScaledVector(x, sisi === 'R' ? -0.06 : 0.06); b.position.addScaledVector(y, -0.06); r.genggam(sisi, 0.6); if (berdua) r.genggam(sisi === 'R' ? 'L' : 'R', 0.6); return;
+    }
     const maju = r.arahGenggam(sisi, V), lengan = r.arahLengan(sisi, W), w = halus((-lengan.y - 0.35) / 0.4); BUKU_K.setFromEuler(BUKU_E.set(0.25, r.root.rotation.y, 0.15));
     const tebal = GX.crossVectors(maju, lengan).normalize(), atas = GY.copy(maju).addScaledVector(lengan, 0.25).normalize(), x = GZ.crossVectors(atas, tebal).normalize(); M4.makeBasis(x, atas, tebal); BUKU_Q.setFromRotationMatrix(M4);
     // sampulnya memilih sisi yang paling dekat, jadi tidak pernah berbalik

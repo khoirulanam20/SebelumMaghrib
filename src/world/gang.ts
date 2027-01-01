@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Builder } from './builder';
-import { BUDI, HOUSES, JALUR, LURUS, MULUT, MELATI, POTONGAN, SELOKAN, TEMPAT, TUTUP, diTapak, padaJalan, tepiJalan, tertutup, type HouseDef } from './layout';
+import { BUDI, inGutter, HOUSES, JALUR, LURUS, MULUT, MELATI, POTONGAN, SELOKAN, TEMPAT, TUTUP, diTapak, padaJalan, tepiJalan, tertutup, type HouseDef } from './layout';
 import { terdekat } from './jalur.ts';
 import { pompa, tempatDuduk } from './benda';
 import * as P from './props';
@@ -77,7 +77,7 @@ function kaveling(b: Builder) {
       let ujung: ReturnType<typeof padaJalan> | null = null;
       for (let k = 0; k < n; k++) {
         const a = padaJalan(j, r.s + arah * (1.4 + k * L), sisi), c = padaJalan(j, r.s + arah * (1.4 + (k + 1) * L), sisi), x = (a.x + c.x) / 2, z = (a.z + c.z) / 2;
-        if (simpang(j, x, z, 1) || simpang(j, c.x, c.z, 0.6) || tertutup(x, z, 0.5) || tertutup(c.x, c.z, 0.3)) break;
+        if (simpang(j, x, z, 1) || simpang(j, c.x, c.z, 0.6) || tertutup(x, z, 0.5) || tertutup(c.x, c.z, 0.3) || [a, c, { x, z }].some((q) => inGutter(q.x, q.z, -0.3))) break; // selokannya membelok memotong garis pagar
         if (jenis === 1) {
           const rot = -Math.atan2(c.z - a.z, c.x - a.x);
           b.prop(k % 2 ? 'tembok2' : 'tembok', x, 0, z, rot); b.at(x, 0, z, rot, () => b.collide(L, 0.26, 0, 0, 1.05)); liar(b, a.x, a.z, c.x, c.z, 0.22); ujung = c;

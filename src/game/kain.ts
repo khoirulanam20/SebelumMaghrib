@@ -4,12 +4,14 @@ import { KAIN, type NamaKain } from './tejoAturan';
 
 // Selembar jemuran: bidang kecil yang lekuknya dihitung sendiri, jadi bisa menggantung, terbang, jatuh, tersangkut, dan terlipat tanpa berganti benda.
 export type Rupa = 'gantung' | 'terbang' | 'tanah' | 'sangkut' | 'kepala' | 'punggung' | 'lipat';
-const N = 9, PETAK = 128, BARIS = 4, KOLOM = 4;
+const N = 15, PETAK = 128, TAJAM = 2, BARIS = 4, KOLOM = 4;
+/** Banyaknya lipatan tegak di selembar kain yang digantung (radian selebar kainnya). */
+const LIPAT = 17;
 const halus = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 
 /** Semua kain di satu gambar. Di luar bentuk bajunya tembus pandang. */
 function gambar() {
-  const c = document.createElement('canvas'); c.width = PETAK * KOLOM; c.height = PETAK * BARIS; const g = c.getContext('2d', KANVAS)!;
+  const c = document.createElement('canvas'); c.width = PETAK * KOLOM * TAJAM; c.height = PETAK * BARIS * TAJAM; const g = c.getContext('2d', KANVAS)!; g.scale(TAJAM, TAJAM);
   const baju = (x: number, y: number, lengan: number, leher = 0.13) => { g.beginPath(); const p = (u: number, v: number) => g.lineTo(x + u * PETAK, y + v * PETAK); p(0.5 - leher - 0.04, 0.03); p(0.5 - leher, 0.03); p(0.5, 0.03 + leher * 0.7); p(0.5 + leher, 0.03); p(0.5 + leher + 0.04, 0.03); p(0.98, 0.2); p(0.98 - 0.03, 0.2 + lengan); p(0.79, 0.2 + lengan * 0.92); p(0.79, 0.97); p(0.21, 0.97); p(0.21, 0.2 + lengan * 0.92); p(0.05, 0.2 + lengan); p(0.02, 0.2); g.closePath(); g.fill(); g.save(); g.clip(); };
   const kotak = (x: number, y: number, a = 0.02, b = 0.02) => { g.beginPath(); g.rect(x + a * PETAK, y + b * PETAK, PETAK * (1 - 2 * a), PETAK * (1 - 2 * b)); g.fill(); g.save(); g.clip(); };
   KAIN.forEach(({ n }, i) => {
@@ -31,6 +33,14 @@ function gambar() {
     if (n === 'lap') { g.fillStyle = '#e39a5a'; kotak(x, y); g.fillStyle = '#fff2dc'; for (let k = 0; k < 5; k++) g.fillRect(x, y + P * (0.08 + k * 0.19), P, P * 0.05); }
     if (n === 'singlet') { g.fillStyle = '#f3f1ea'; g.beginPath(); for (const [u, v] of [[0.26, 0.02], [0.36, 0.02], [0.42, 0.24], [0.58, 0.24], [0.64, 0.02], [0.74, 0.02], [0.8, 0.32], [0.86, 0.38], [0.86, 0.98], [0.14, 0.98], [0.14, 0.38], [0.2, 0.32]]) g.lineTo(x + u * P, y + v * P); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = '#b9b5a8'; g.fillRect(x, y + P * 0.93, P, P * 0.05); }
     g.restore();
+  });
+  // serat tenun, jahitan tepi, dan bayangan lipatannya dilukis di atas warnanya, hanya di dalam bentuk kainnya
+  g.globalCompositeOperation = 'source-atop';
+  KAIN.forEach((_, i) => {
+    const x = (i % KOLOM) * PETAK, y = Math.floor(i / KOLOM) * PETAK, P = PETAK; g.save(); g.beginPath(); g.rect(x, y, P, P); g.clip();
+    for (let k = 0; k < P; k += 2) { g.fillStyle = k % 4 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.035)'; g.fillRect(x + k, y, 1, P); g.fillRect(x, y + k, P, 1); }
+    const l = g.createLinearGradient(x, 0, x + P, 0); for (let k = 0; k <= 48; k++) { const a = k / 48 - 0.5, b = Math.sin(a * LIPAT + i * 1.7 + 0.9) * 0.75 + Math.sin(a * 31 + i) * 0.25; l.addColorStop(k / 48, b < 0 ? `rgba(20,14,30,${(-b * 0.3).toFixed(3)})` : `rgba(255,252,240,${(b * 0.2).toFixed(3)})`); } g.fillStyle = l; g.fillRect(x, y, P, P);
+    for (const [v, t] of [[0.045, 0.5], [0.945, 1]]) { g.fillStyle = `rgba(0,0,0,${0.16 * t})`; g.fillRect(x, y + P * v, P, 1); g.fillStyle = 'rgba(255,255,255,.22)'; for (let k = 2; k < P; k += 5) g.fillRect(x + k, y + P * v + 1.5, 2.6, 0.8); } g.restore();
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
@@ -59,9 +69,9 @@ export class Kain {
     this.k = Math.min(1, this.k + dt / this.lama); const e = halus(this.k), p = this.mesh.geometry.attributes.position as THREE.BufferAttribute, o = p.array as Float32Array, f = t * 1.0 + this.fase;
     for (let j = 0, q = 0; j < N; j++) for (let i = 0; i < N; i++, q += 3) {
       const a = i / (N - 1) - 0.5, b = j / (N - 1), kr = Math.sin(a * 9 + this.fase) * Math.cos(b * 7 + this.fase * 2); let x = a * d.w, y = 0, z = (b - 0.5) * d.h;
-      if (r === 'gantung') { const g = (0.03 + angin * 0.28) * b; x *= 1 - 0.05 * b; y = -b * d.h * (1 - 0.18 * angin * b); z = Math.sin(f * (2 + angin * 5) + b * 2.4 + a * 3) * g + angin * 0.3 * b * b * d.h; }
+      if (r === 'gantung') { const g = (0.03 + angin * 0.28) * b; x *= 1 - 0.05 * b; y = -b * d.h * (1 - 0.18 * angin * b); z = Math.sin(f * (2 + angin * 5) + b * 2.4 + a * 3) * g + angin * 0.3 * b * b * d.h; const l = Math.sin(a * LIPAT + this.fase + b * 0.7) * (0.35 + 0.65 * b); z += l * 0.032; y += l * 0.008 * b; }
       else if (r === 'terbang') { y = Math.sin(f * 9 + a * 5 + b * 4) * 0.09 + Math.sin(f * 6.1 - a * 7) * 0.05; z *= 0.86; }
-      else if (r === 'tanah') y = 0.02 + 0.03 * (1 + kr) + angin * 0.07 * Math.max(0, Math.sin(f * 6 + a * 4)) * b;
+      else if (r === 'tanah') y = 0.02 + 0.03 * (1 + kr) + 0.012 * (1 + Math.sin(a * LIPAT + this.fase + b * 4)) + angin * 0.07 * Math.max(0, Math.sin(f * 6 + a * 4)) * b;
       else if (r === 'sangkut') { const j2 = Math.hypot(x, z); y = 0.03 + 0.02 * kr - Math.max(0, j2 - 0.12) * 0.95; x *= 0.82; z *= 0.82; }
       else if (r === 'kepala' || r === 'punggung') { const [ra, tu, besar] = r === 'kepala' ? [0.3, 1, 1.8] : [0.09, 0.95, 1]; x *= besar; z *= besar; const j2 = Math.hypot(x, z) || 1, l = Math.min(j2, ra * 1.15), s = l / j2; y = -Math.pow(l / (ra * 1.15), 3) * ra * 0.75 - Math.max(0, j2 - l) * tu; const m = 1 + Math.max(0, j2 - l) * 0.25 + 0.05 * kr; x *= s * m; z *= s * m; }
       else { const u = Math.abs(a * 2), v = Math.abs(b * 2 - 1); x = a * 0.29; z = (b - 0.5) * 0.23; y = 0.034 * (1 - u ** 5) * (1 - v ** 5) + 0.003 * kr; }
