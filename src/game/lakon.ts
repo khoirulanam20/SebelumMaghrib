@@ -87,7 +87,7 @@ export const LAKON: Record<string, Lakon> = {
     ],
   },
   garam: {
-    farel: { di: ANTAR, hadap: RT }, pemeran: { 'Pak RT': { ...RT, yaw: RTY }, Dafa: { ...dr(1.7, -10), yaw: 0 } }, langsung: true, sepi: true, tinggal: ['Dafa'], awal: [{ siapa: 'Farel', klip: 'terengah', mood: 'kaget' }, { siapa: 'Pak RT', lihat: 'Farel', mood: 'biasa' }],
+    farel: { di: ANTAR, hadap: RT }, pemeran: { 'Pak RT': { ...RT, yaw: RTY }, Dafa: { ...dr(1.7, -10), yaw: 0 } }, langsung: true, sambil: true, sepi: true, tinggal: ['Dafa'], awal: [{ siapa: 'Farel', klip: 'terengah', mood: 'kaget' }, { siapa: 'Pak RT', lihat: 'Farel', mood: 'biasa' }],
     babak: [
       { lama: 1.7, kamera: { dari: r3(0.55, 1.15, 2.5), ke: r3(0.55, 1.1, 2.25), lihat: r3(0.42, 0.92, 0), fov: 40, lama: 2 } },
       { siapa: 'Farel', teks: 'Permisi, Pak. Ini... garam dari Mbah.', lama: 3.2, jeda: 0.2, kamera: { dari: r3(0.2, 1.2, -1.45), ke: r3(0.22, 1.15, -1.3), lihat: r3(0.62, 0.98, 0), fov: 40, fovKe: 37, lama: 3.6 },

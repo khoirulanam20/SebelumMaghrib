@@ -6,7 +6,7 @@ import { newState, type GameState } from './state';
 import type { Panduan } from './pemandu';
 import { SAMPINGAN, letakTemuan } from './sampingan';
 import { geser } from './timbangan';
-import { SEHARI_HARI, type Tempat, type Tokoh } from './tokoh';
+import { SEHARI_HARI, aturSembunyi, type Tempat, type Tokoh } from './tokoh';
 
 // Aturan misi, tanpa Three.js dan tanpa tampilan. Menambah misi = menambah satu isian di cerita.ts.
 // Nama misi dan langkah tersimpan di kaleng pemain: jangan diganti tanpa memindahkan simpanan lama di simpan.ts.
@@ -195,6 +195,7 @@ export const tawaran = (s: GameState, t: Tokoh) => Object.keys(MISI).find((id) =
 
 /** Tempat tokoh sekarang; null = sudah pulang atau tidak ada di luar. Misi yang berjalan menang atas kebiasaan sehari-hari. */
 export function letakTokoh(s: GameState, t: Tokoh): Tempat | null {
+  if (t === 'Mas Yanto') aturSembunyi(s);
   for (const id of aktif(s)) { const l = langkah(s, id)!.letak; if (l && t in l) return l[t]!; }
   return (!dibutuhkan(s, t) && letakTemuan(s, t)) || SEHARI_HARI[t](s);
 }

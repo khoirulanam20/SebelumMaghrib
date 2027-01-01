@@ -22,7 +22,7 @@ export class Letih {
     else if (this.apa === 'terengah' && (!lelah || !diam)) this.henti();
     if (!this.apa && !lelah && panas && this.sejakUsap > TIAP_USAP) {
       this.apa = 'usap'; this.t = this.sejakUsap = 0; m.raihKe = 1;
-      m.tuju = (v) => { const u = Math.min(1, this.t / USAP), r = p.char.root; p.char.kepala(v); return v.add(new THREE.Vector3(-0.09 + 0.17 * Math.min(1, Math.max(0, (u - 0.35) / 0.4)), 0.075, 0.12).multiplyScalar(r.scale.x).applyAxisAngle(THREE.Object3D.DEFAULT_UP, r.rotation.y)); };
+      m.tuju = (v) => { const u = Math.min(1, this.t / USAP), r = p.char.root; p.char.kepala(v); return v.add(new THREE.Vector3(-0.15 + 0.17 * Math.min(1, Math.max(0, (u - 0.35) / 0.4)), 0.09, 0.235).multiplyScalar(r.scale.x).applyAxisAngle(THREE.Object3D.DEFAULT_UP, r.rotation.y)); };
     }
     if (this.apa === 'usap') { this.t += dt; if (this.t > USAP * 0.8) m.raihKe = 0; if (this.t > USAP) this.henti(); }
     if (!this.apa && (this.surut -= dt) <= 0) return;

@@ -239,10 +239,10 @@ export const radio = {
   },
 };
 /** Nada pendek berurutan, dibuat langsung tanpa rekaman. */
-function nada(daftar: number[], tipe: OscillatorType, vol: number, jarak: number) {
-  if (!ctx || dijeda || ctx.state !== 'running') return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), akhir = t + daftar.length * jarak; o.type = tipe; g.gain.setValueAtTime(0, t);
-  daftar.forEach((f, i) => { const a = t + i * jarak; o.frequency.setValueAtTime(f, a); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(vol, a + 0.02); g.gain.linearRampToValueAtTime(0, a + jarak * 0.95); });
-  o.connect(g).connect(gerbang.efek); o.start(t); o.stop(akhir + 0.05); o.onended = () => g.disconnect();
+function nada(daftar: number[], tipe: OscillatorType, vol: number, jarak: number, menu = false) {
+  if (!ctx || (dijeda && !menu) || ctx.state !== 'running') return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), akhir = t + daftar.length * jarak; o.type = tipe; g.gain.setValueAtTime(0, t);
+  daftar.forEach((f, i) => { const a = t + i * jarak; o.frequency.setValueAtTime(f, a); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(vol, a + Math.min(0.02, jarak * 0.2)); g.gain.linearRampToValueAtTime(0, a + jarak * 0.95); });
+  o.connect(g).connect(menu ? efek : gerbang.efek); o.start(t); o.stop(akhir + 0.05); o.onended = () => g.disconnect();
 }
 /** Satu dentang logam: nada dasar dan dua nada atas yang tidak selaras, lalu meluruh. */
 function dentang(f: number, vol: number, mulai: number) {
@@ -250,6 +250,7 @@ function dentang(f: number, vol: number, mulai: number) {
   for (const [k, v, lama] of [[1, 1, 1.3], [2.76, 0.5, 0.7], [5.4, 0.22, 0.28]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0004, t + lama); o.connect(g).connect(gerbang.efek); o.start(t); o.stop(t + lama + 0.02); o.onended = () => g.disconnect(); }
 }
 export const sfx = {
+  /** Bunyi gimbot, juga selama dunia dijeda. */ gimbot: (daftar: number[], jarak: number) => nada(daftar, 'square', 0.045, jarak, true),
   blip: () => { mainkan('klik', { menu: true, vol: 0.3 }); },
   /** Selembar kertas dibalik. Terdengar juga selama dunia dijeda. */
   kertas: () => { mainkan('langkah_rumput_jalan', { menu: true, vol: 0.55, laju: 1.9 + Math.random() * 0.3 }); },

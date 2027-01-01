@@ -54,7 +54,7 @@ export interface Babak {
 }
 export interface Lakon {
   /** Farel berjalan sendiri ke `di` kalau sudah dekat. */ farel: { /** Kosong = tetap di tempatnya. */ di?: P2; hadap: P2; /** Titik yang dilewati dulu supaya tidak menembus benda di depannya. */ lewat?: (dari: P2) => P2[]; /** Posenya diatur dari luar, misalnya terduduk atau di ranjang: tidak dipindah dan tidak diputar. */ diam?: boolean }; pemeran: Record<string, P2 & { yaw: number }>; /** Anak tambahan yang pulang sendiri setelah tidak terlihat. */ tamu?: Record<string, { look: Look; di: P2; yaw: number }>;
-  /** Keadaan sejak gambar pertama. */ awal?: Isyarat[]; babak: Babak[]; /** Farel mulai dengan sandal kiri terlepas. */ sandal?: boolean; /** Semua orang langsung di tempatnya, tidak berjalan ke sana. */ langsung?: boolean; /** Jalan raya dikosongkan. */ sepi?: boolean; /** Kamera langsung berganti di akhir, tidak meluncur ke belakang Farel. */ potong?: boolean;
+  /** Keadaan sejak gambar pertama. */ awal?: Isyarat[]; babak: Babak[]; /** Farel mulai dengan sandal kiri terlepas. */ sandal?: boolean; /** Semua orang langsung di tempatnya, tidak berjalan ke sana. */ langsung?: boolean; /** Bidikan pertama sudah berjalan selagi Farel menuju tempatnya. */ sambil?: boolean; /** Jalan raya dikosongkan. */ sepi?: boolean; /** Kamera langsung berganti di akhir, tidak meluncur ke belakang Farel. */ potong?: boolean;
   /** Kelanjutan sesudah pilihan, menurut nama opsinya di cerita.ts. */ cabang?: Record<string, Babak[]>; /** Radio tua berbunyi selama adegan. */ radio?: boolean; /** Menyambung adegan sebelumnya: petunjuk tombolnya tidak ditampilkan lagi. */ lanjutan?: boolean; /** Tanpa tabrakan, karena adegannya di dalam warung dan bangunannya satu balok padat. */ tembus?: boolean; /** Tidak kembali ke tempat semula sesudah adegan. */ tinggal?: string[];
 }
 
@@ -109,7 +109,7 @@ export class Sutradara {
 
   /** Farel berjalan ke tempatnya dulu sambil diikuti kamera dari belakang, baru adegannya mulai. Dipakai cerita yang mulai karena Farel mendekat. */
   datang(l: Lakon, usai: (jawab?: string) => void, opsi: [string, string][] = []) {
-    const p = this.a.farel.pos, di = l.farel.di, jauh = di ? Math.hypot(di.x - p.x, di.z - p.z) : 0; if (!di || l.farel.diam || l.babak[0]?.gelap || jauh < 0.9 || jauh > 16) return this.mulai(l, usai, opsi);
+    const p = this.a.farel.pos, di = l.farel.di, jauh = di ? Math.hypot(di.x - p.x, di.z - p.z) : 0; if (!di || l.sambil || l.farel.diam || l.babak[0]?.gelap || jauh < 0.9 || jauh > 16) return this.mulai(l, usai, opsi);
     const dari = { x: p.x, z: p.z }, r = (l.farel.lewat?.(dari) ?? rutePindah(dari, di, (q) => resolveCircle(q, 0.3)).slice(1, -1)).filter((q) => Math.hypot(q.x - di.x, q.z - di.z) > 0.7), titik = [dari, ...r, di], panjang = titik.slice(1).reduce((a, q, i) => a + Math.hypot(q.x - titik[i].x, q.z - titik[i].z), 0);
     const laju = batas(panjang / 3, 1.9, 4.2), lama = panjang / laju;
     this.mulai({ farel: { hadap: l.farel.hadap }, pemeran: {}, tembus: l.tembus, sepi: l.sepi, lanjutan: true, babak: [{ sampai: true, kamera: { ikut: true, dari: [0, 0, 0], lihat: 'Farel', fov: 46, lama: lama + 1, geser: 1 } }] }, () => this.mulai(l, usai, opsi));
@@ -118,9 +118,9 @@ export class Sutradara {
   /** `opsi` = [nama, tulisan] untuk babak `pilih`. */
   mulai(l: Lakon, usai: (jawab?: string) => void, opsi: [string, string][] = []) {
     l = { ...l }; /* yang mengikuti keadaan dibaca sekali saja */ this.bersihkan(); const { farel: p, hud, camera } = this.a; Object.assign(this, { l, usai, opsi, jawab: undefined, gelisah: false, farelKe: null, farelHadap: null, aktif: true, i: -1, tahan: 0, tertahan: true, kam: null, umur: 0, lepas: 1 });
-    hud.lakon(true, !l.lanjutan); if (p.riding) p.toggleBike(); const tetap = !!(l.sandal || l.langsung), F = { di: l.farel.di ?? { x: p.pos.x, z: p.pos.z }, hadap: l.farel.hadap }, jauh = Math.hypot(F.di.x - p.pos.x, F.di.z - p.pos.z); this.farelHadap = Math.atan2(F.hadap.x - F.di.x, F.hadap.z - F.di.z);
+    hud.lakon(true, !l.lanjutan); if (p.riding) p.toggleBike(); const tetap = !!(l.sandal || (l.langsung && !l.sambil)), F = { di: l.farel.di ?? { x: p.pos.x, z: p.pos.z }, hadap: l.farel.hadap }, jauh = Math.hypot(F.di.x - p.pos.x, F.di.z - p.pos.z); this.farelHadap = Math.atan2(F.hadap.x - F.di.x, F.hadap.z - F.di.z);
     if (l.farel.diam) this.farelHadap = null;
-    else if (!tetap && jauh < BERJALAN) { if (jauh > 0.15) { const r = l.farel.lewat?.({ x: p.pos.x, z: p.pos.z }) ?? bukaanWarung(p.pos, F.di) ?? [], titik: P2[] = [p.pos, ...r, F.di], panjang = titik.slice(1).reduce((a, q, i) => a + Math.hypot(q.x - titik[i].x, q.z - titik[i].z), 0); this.jalanFarel(F.di, batas(panjang / 1.7, 1.4, 3.1), r); } }
+    else if (!tetap && jauh < BERJALAN) { if (jauh > 0.15) { const r = l.farel.lewat?.({ x: p.pos.x, z: p.pos.z }) ?? bukaanWarung(p.pos, F.di) ?? (l.sambil ? rutePindah({ x: p.pos.x, z: p.pos.z }, F.di, (q) => resolveCircle(q, 0.3)).slice(1, -1).filter((q) => Math.hypot(q.x - F.di.x, q.z - F.di.z) > 0.7) : []), titik: P2[] = [p.pos, ...r, F.di], panjang = titik.slice(1).reduce((a, q, i) => a + Math.hypot(q.x - titik[i].x, q.z - titik[i].z), 0); this.jalanFarel(F.di, batas(panjang / 1.7, 1.4, 3.1), r); } }
     else { p.teleport(F.di.x, F.di.z); p.yaw = this.farelHadap; p.char.root.rotation.y = p.yaw; p.char.root.position.copy(p.pos); }
     if (l.sandal) p.char.sandalSebelah(true); this.benda = new Benda(this.a.scene, p);
     for (const [n, q] of Object.entries(l.tamu ?? {})) this.a.tamu(n, q.look, q.di, q.yaw);
@@ -308,7 +308,7 @@ export class Sutradara {
     for (const [n, m] of this.main) {
       m.main(null); m.lihat = null; m.raihKe = 0; m.tujuKiri = null; m.rig.usaiEkspresi(); const o = m.orang as (Orang & { laju?: number }) | null, q = this.letak.get(n); if (!o || !q) continue;
       // pulang ke tempatnya: berjalan kalau adegannya ditonton, langsung kalau dilewati
-      o.patuh = q.patuh; o.laju = q.laju; o.mundur = false; if (this.l.tinggal?.includes(n)) continue; o.ke = undefined; if (dilewati) { o.x = q.x; o.z = q.z; o.yaw = q.yaw; } else if (Math.hypot(o.x - q.x, o.z - q.z) > 0.15) o.ke = { x: q.x, z: q.z }; else o.yaw = q.yaw;
+      o.patuh = q.patuh; o.mundur = false; if (this.l.tinggal?.includes(n) && o.ke && (o.laju ?? 0) > 3) continue; /* yang sedang lari keluar meneruskan larinya */ o.laju = q.laju; if (this.l.tinggal?.includes(n)) continue; o.ke = undefined; if (dilewati) { o.x = q.x; o.z = q.z; o.yaw = q.yaw; } else if (Math.hypot(o.x - q.x, o.z - q.z) > 0.15) o.ke = { x: q.x, z: q.z }; else o.yaw = q.yaw;
     }
     for (const m of this.main.values()) m.merem = false; this.benda!.pemegang = null; this.benda!.pakai(); for (const [k, b] of [...this.bawaan]) this.lepasBarang(k, b); input.yaw = p.yaw + Math.PI; input.pitch = 0.3;
     if (this.l.potong || (dilewati && this.l.farel.diam)) this.lepas = 1; else this.mulaiLuncur();

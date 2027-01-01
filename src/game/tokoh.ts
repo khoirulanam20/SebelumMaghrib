@@ -59,8 +59,8 @@ export const LETAK = {
   // ---------- hari 5 dan 6 ----------
   /** Sama dengan `ojek`, tetapi milik misi: selama memakai ini ia tidak menarik penumpang. */
   mangkal: { ...ojek, yaw: Math.atan2(jalanOjek.x - ojek.x, jalanOjek.z - ojek.z), motor: true },
-  depanGudang: hadap(diTapak(G, 0.8, 2.3), G), rizkyLatihan: hadap({ x: -33.2, z: -33 }, PLACES.belajar), /** Menonton di tepi gang. */ rizkyBelajar: hadap({ x: -21.3, z: -32.5 }, { x: -19.9, z: -34.3 }),
-  yantoPos: { ...diTapak(TEMPAT.pos, -1.9, 2.75), yaw: TEMPAT.pos.rot }, yantoJemuran: hadap(diTapak(HOUSES[16], -4.45, -1), diTapak(HOUSES[16], -6.4, -1)),
+  depanGudang: hadap(diTapak(G, 0.8, 2.3), G), rizkyLatihan: hadap({ x: -33.2, z: -33 }, PLACES.belajar), /** Menonton di tepi gang. */ rizkyBelajar: hadap({ x: -23.6, z: -32.4 }, { x: -19.9, z: -34.3 }),
+  yantoPos: { ...diTapak(TEMPAT.pos, -1.9, 2.75), yaw: TEMPAT.pos.rot }, /** Tempat sembunyinya kali ini, dan tempat ia keluar: diisi `aturSembunyi`. */ yantoJemuran: hadap(diTapak(HOUSES[16], -4.45, -1), diTapak(HOUSES[16], -6.4, -1)), yantoKeluar: { ...PLACES.jemuran, yaw: 0 },
   /** Yang hadir di pangkalan saat Mas Yanto ditagih. */
   pangkalan: { 'Mas Yanto': hadap({ x: -7.2, z: 6 }, { x: -9.2, z: 4.8 }), Rangga: hadap({ x: -9.6, z: 6.4 }, { x: -7.2, z: 6 }), Dafa: hadap({ x: -10.5, z: 5.9 }, { x: -7.2, z: 6 }) },
   bapakPangkalan: [{ ...hadap({ x: -4.3, z: 8.18 }, { x: -5.1, z: 6 }), duduk: 0.46 }, { ...hadap({ x: -5.35, z: 8.18 }, { x: -5.1, z: 6 }), duduk: 0.46 }],
@@ -109,3 +109,16 @@ export const SEHARI_HARI: Record<Tokoh, (s: GameState) => Tempat | null> = {
     return s.hour >= RONDA ? TITIK_RONDA[Math.floor((s.hour - RONDA) / 0.4) % TITIK_RONDA.length] : s.hour >= 8.5 && s.hour < 15 ? LETAK.balai : LETAK.pos;
   },
 };
+/** Tempat Mas Yanto bersembunyi di hari 5, diacak tiap kali ia lari. Yang tidak dipakai jadi pengecoh. */
+export type NamaSembunyi = 'sprei' | 'karung' | 'belakang' | 'samping';
+export const SEMBUNYI: Record<NamaSembunyi, { di: Tempat; keluar: P2; /** Sisa jalannya dari mulut gang tembus. */ jalan: P2[] }> = {
+  sprei: { di: { ...LETAK.yantoJemuran }, keluar: { ...PLACES.jemuran }, jalan: [{ x: -37.5, z: -20.6 }, { x: -34.95, z: -20.3 }, { x: -34.2, z: -20.05 }, { x: -33.7, z: -19.3 }, { x: -32.43, z: -19.1 }] },
+  karung: { di: hadap({ x: -36.8, z: -23.55 }, { x: -36.8, z: -20 }), keluar: { x: -38.3, z: -22.6 }, jalan: [{ x: -38.6, z: -20.8 }, { x: -38.4, z: -23.2 }, { x: -36.8, z: -23.55 }] },
+  belakang: { di: hadap({ x: -27.6, z: -30 }, { x: -36, z: -30 }), keluar: { x: -34.2, z: -29.4 }, jalan: [{ x: -38.4, z: -21 }, { x: -35.4, z: -25.4 }, { x: -34.4, z: -29.2 }, { x: -32.5, z: -30 }, { x: -27.6, z: -30 }] },
+  samping: { di: hadap({ x: -28.9, z: -14.6 }, { x: -28.9, z: -20 }), keluar: { x: -29.3, z: -18.6 }, jalan: [{ x: -37.5, z: -21 }, { x: -34.5, z: -21.4 }, { x: -30.6, z: -21.3 }, { x: -29.4, z: -19 }, { x: -28.9, z: -14.6 }] },
+};
+export const NAMA_SEMBUNYI = Object.keys(SEMBUNYI) as NamaSembunyi[], KUNCI_SEMBUNYI = 'utangYanto.sembunyi';
+export const sembunyi = (s: GameState): NamaSembunyi => { const n = s.pilih[KUNCI_SEMBUNYI] as NamaSembunyi; return n in SEMBUNYI ? n : 'sprei'; };
+/** Letaknya disamakan dengan simpanan. Objeknya tetap sama, jadi adegan dan petanya ikut. */
+export function aturSembunyi(s: GameState) { const q = SEMBUNYI[sembunyi(s)]; if (LETAK.yantoJemuran.x === q.di.x && LETAK.yantoJemuran.z === q.di.z) return; Object.assign(LETAK.yantoJemuran, q.di); Object.assign(LETAK.yantoKeluar, q.keluar); }
+export function acakSembunyi(s: GameState, acak = Math.random) { s.pilih[KUNCI_SEMBUNYI] = NAMA_SEMBUNYI[Math.floor(acak() * NAMA_SEMBUNYI.length)]; aturSembunyi(s); }

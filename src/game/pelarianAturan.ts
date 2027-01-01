@@ -1,4 +1,5 @@
 import { DESA, JALUR, MELATI, PLACES, TEMPAT, diTapak, padaJalan, type P2 } from '../world/layout';
+import { NAMA_SEMBUNYI, SEMBUNYI, type NamaSembunyi } from './tokoh';
 
 // Aturan kejar-kejaran dengan motor Mas Yanto: jalurnya, lajunya, dan tempat sembunyinya. Tanpa Three.js, supaya bisa diuji.
 export interface Titik extends P2 { yaw: number }
@@ -66,11 +67,14 @@ export const babakUlang = (d: number) => [...ZONA].reverse().find((z) => z <= d 
 /** Sisa jalan (m) saat bensinnya habis dan motornya mulai batuk. */
 export const SISA_BATUK = 26;
 export interface Perintah { /** Baru ditagih: tancap gas. */ gas?: boolean; batuk?: boolean; /** Pengali laju sesudah berkali-kali lolos. */ lambat?: number; /** Laju tetap (m/detik), dipakai sebelum ia kabur. */ laju?: number }
-/** Laju motor waktu kabur (m/detik), sesudah baru ditagih, dan waktu batuk. Tidak melihat jarak Farel: yang mengejar menang karena mengebut dan karena tikungan, bukan karena ditunggu. Farel mengayuh 6,7 dan mengebut 9. */
-export const LAJU_KABUR = 8.1, LAJU_GAS = 10, LAJU_BATUK = 5;
+/** Laju motor sesudah baru ditagih atau baru kabur, dan waktu batuk (m/detik). */
+export const LAJU_GAS = 10, LAJU_BATUK = 5;
+/** Rubber band: [jarak Farel di belakang (m), laju motor]. Dekat = ngebut, jauh = mengendur. Farel mengayuh 6,7 dan mengebut 9: yang mengayuh biasa tetap melihat motornya, yang mengebut bisa memepet, yang berhenti kehilangan. Laju Farel sendiri tidak pernah diubah. */
+export const KARET: [number, number][] = [[4, 8.3], [12, 7.6], [20, 6.6], [32, 5.8]];
+export function lajuKaret(selisih: number) { const i = KARET.findIndex(([m]) => selisih < m); if (i < 1) return KARET[i < 0 ? KARET.length - 1 : 0][1]; const [a, v] = KARET[i - 1], [b, w] = KARET[i]; return v + ((w - v) * (selisih - a)) / (b - a); }
 /** Laju motor yang dituju (m/detik). Tidak pernah nol, jadi motornya selalu sampai. */
-export function lajuKabur(q: Perintah & { tajam: number; sisa: number }) {
-  const v = q.laju ?? (q.batuk ? LAJU_BATUK : q.gas ? LAJU_GAS : LAJU_KABUR) * (q.lambat ?? 1);
+export function lajuKabur(q: Perintah & { tajam: number; sisa: number; selisih: number }) {
+  const v = q.laju ?? (q.batuk ? LAJU_BATUK : q.gas ? LAJU_GAS : lajuKaret(q.selisih)) * (q.lambat ?? 1);
   return Math.max(0.5, Math.min(v, Math.sqrt(6.8 / Math.max(q.tajam, 0.03)), Math.sqrt(2 * 1.8 * Math.max(0, q.sisa)) + 0.5));
 }
 /** Menggeser motor ke samping kalau Farel ada di depannya: ke kiri dan ke kanan (m), di gang lalu di jalan desa. */
@@ -86,21 +90,19 @@ export const RINTANGAN: (Titik & { apa: 'ember' | 'bangku' })[] = ([['ember', 27
   .concat(([['bangku', 24, 1.15], ['ember', 47, -1.1], ['bangku', 70, 1.15], ['ember', 88, 1.1]] as const).map(([apa, m, kiri]) => ({ apa, ...diJalur(JALUR_KABUR.dekat(RUMPUT[4]).s + m, kiri) })));
 export const AYAM_LEWAT: { dari: P2; ke: P2 }[] = [[D_BELAJAR + 50, 1.5, -0.9], [D_BELAJAR + 51.4, 1.4, -0.8], [JALUR_KABUR.dekat(RUMPUT[4]).s + 34, 1.4, -1.4], [JALUR_KABUR.dekat(RUMPUT[4]).s + 35.2, 1.3, -1.3], [JALUR_KABUR.dekat(RUMPUT[4]).s + 58, -1.4, 1.4]].map(([m, a, b]) => ({ dari: diJalur(m, a), ke: diJalur(m + 0.6, b) }));
 
-/** Tinggi lantai pos ronda, dan kepala Mas Yanto saat berbaring di sana. */
-export const LANTAI = 0.68, KEPALA_TIDUR = { ...diTapak(TEMPAT.pos, 0.62, 0.4), y: LANTAI + 0.14 };
 /** Warga yang sedang lewat di sekitar pos ronda dipindah dulu selama adegannya. */
 export const SEPI = { x: MOGOK.x - 2, z: MOGOK.z, r: 13 };
-/** Mas Yanto berlari dari pos ronda, masuk gang tembus, lalu ke balik jemuran Warga 16. */
-export const LARI = new Lintasan([
-  ...([[-1.3, 2.5], [-0.4, 3.3], [2.4, 3.6]] as const).map(([u, v]) => diTapak(TEMPAT.pos, u, v)), padaJalan(DESA, 95.5, 0.6), ...deret(0, 15, 3).map((s) => padaJalan(TEMBUS, TEMBUS.panjang - s)), { x: -37.5, z: -20.6 }, { x: -34.95, z: -20.3 }, { x: -34.2, z: -20.05 }, { x: -33.7, z: -19.3 }, { x: -32.43, z: -19.1 },
-], 2);
+/** Mas Yanto berlari dari pos ronda, masuk gang tembus, lalu ke salah satu tempat sembunyinya. */
+export const LARI = Object.fromEntries(NAMA_SEMBUNYI.map((n) => [n, new Lintasan([
+  ...([[-1.9, 2.75], [-0.9, 3.25], [2.4, 3.6]] as const).map(([u, v]) => diTapak(TEMPAT.pos, u, v)), padaJalan(DESA, 95.5, 0.6), ...deret(0, 15, 3).map((s) => padaJalan(TEMBUS, TEMBUS.panjang - s)), ...SEMBUNYI[n].jalan,
+], 2)])) as Record<NamaSembunyi, Lintasan>;
 
 // ---------- jemuran ----------
 /** Tempat yang bisa diintip di sekitar Warga 16. Yang bergerak hanya spreinya. */
-export type NamaIntip = 'sprei' | 'karung' | 'pagar';
+export type NamaIntip = NamaSembunyi | 'pagar';
 /** Tengah tali spreinya. */
 export const SPREI: Titik = { x: -32.5, z: -19.77, yaw: 0.05 };
-export const INTIP: Record<NamaIntip, P2> = { sprei: { x: -32.5, z: -20.2 }, karung: { x: -36.8, z: -22.6 }, pagar: { x: -28.2, z: -20.4 } };
+export const INTIP: Record<NamaIntip, P2> = { sprei: { x: -32.5, z: -20.2 }, karung: { x: -36.8, z: -23.1 }, belakang: { x: -29.1, z: -30 }, samping: { x: -28.8, z: -15 }, pagar: { x: -28.2, z: -20.4 } };
 export const JAUH_INTIP = 1.9;
 /** Yang bisa diintip dari `q`, kecuali yang sudah kosong. */
 export function intipan(q: P2, sudah: ReadonlySet<NamaIntip>): NamaIntip | null { let n: NamaIntip | null = null, d = JAUH_INTIP; for (const k of Object.keys(INTIP) as NamaIntip[]) { const l = Math.hypot(INTIP[k].x - q.x, INTIP[k].z - q.z); if (l < d && !sudah.has(k)) { d = l; n = k; } } return n; }

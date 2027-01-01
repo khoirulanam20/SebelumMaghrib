@@ -140,6 +140,7 @@ Indonesian boy, about 10 years old, soft and slightly shy voice, city accent, na
 | `farel_06_30` | Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah. | Pak RT, pilihan: tolak suap |
 | `farel_06_31` | [firm] Nggak boleh. Kemarin aja Mas Yanto jadi malu. | Rangga minta dibacakan, kemarin Mas Yanto dipermalukan |
 | `farel_06_32` | [quietly] Itu... uang belanja istrinya, Mbah. | Melapor, membongkar Pak RT |
+| `farel_06_33` | [shouting] Lho, Mas! Jangan lari! | Mas Yanto lari dari pos ronda |
 
 ### Misi 7: Rahasia Rangga
 
@@ -1052,6 +1053,8 @@ Indonesian man, about 28 years old, cheerful and laid-back voice, playful, fast 
 | `mas_yanto_06_11` | [nervous, hurried] Waduh! Kapan-kapan, ya! | Ditagih, lalu tancap gas |
 | `mas_yanto_06_12` | [shouting, playful] Besok! Sumpah, besok! | Ditagih kedua kali |
 | `mas_yanto_06_13` | [panicked] Lho, lho... kok motornya batuk-batuk? | Ditagih ketiga kali, motornya hampir mogok |
+| `mas_yanto_06_14` | [panicked, hurried] Titip motorku, Rel! Besok aja, ya! | Meninggalkan motornya di pos ronda |
+| `mas_yanto_06_15` | [whispers] Nggak ada orang di sini. Cuma kucing. Meong. | Ketahuan bersembunyi, bukan di jemuran |
 
 ### Misi 11: Keliling Sekali Lagi
 

@@ -123,6 +123,8 @@ function melati(b: Builder) {
     // selokan: dinding dan dasar; airnya di airSelokan()
     const d = S.dalam, l = S.luar;
     tekstur(b, 'semen', j, a, c, 1, [[d, 0.03], [d, 0.11], [d + 0.2, 0.11], [d + 0.2, -0.42], [l - 0.2, -0.42], [l - 0.2, 0.11], [l, 0.11], [l, -0.08]], uvSemen, (s, k) => (k === 3 ? 0.6 : 0.9 + 0.12 * Math.sin(Math.floor(s) * 12.9898)));
+    // nat di sambungannya dengan selokan lurus dari model: tanpa ini langit terlihat lewat celahnya
+    for (const o of [d + 0.1, l - 0.1]) balok(b, L.padaJalan(j, c === LR.dari ? c - 0.006 : a + 0.006, o), 0.198, 0.52, 0.056, -0.411, 0.8);
     // tanah berpetak 1 m tidak bisa dilubangi persis di lengkungan, jadi tepi luarnya ditutup bahu tanah.
     // Bahu ini digambar world.ts dengan bahan dan warna tanah yang sama, supaya tidak terlihat sebagai pita tersendiri.
     BAHU.push(pita(j, a - 1.5, c === S.sampai ? c : c + 1.5, 1, [[l - 0.03, 0.012], [l + 0.7, 0.012], [l + 1.4, 0.012]], () => [0, 0]));

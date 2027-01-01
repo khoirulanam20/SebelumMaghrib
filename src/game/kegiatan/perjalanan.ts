@@ -132,8 +132,9 @@ export const dikejar: Buat = (d, usai) => {
         jeda = 1.5; patuk++; hewan('ayam_ribut', q, 1, 4); sfx.guncang(1.2); bulu.lempar(q.x, q.y + 0.5, q.z, yaw, 9, 1.6, walkHeight(q.x, q.z)); p.vel.x += (dx / l) * 4.5; p.vel.z += (dz / l) * 4.5;
         d.hud.toast(['Aduh! Dipatuk!', 'Lagi?!', 'Betismu merah semua!'][Math.min(patuk - 1, 2)], 1.4);
       }
-      if (!pulang && (t > 11 || l > 15)) { pulang = t; d.hud.toast(patuk ? 'Ayamnya bosan sendiri. Bajumu penuh bulu.' : 'Ayamnya nyerah! Tapi bulunya nempel semua.', 3.2); }
-      if (pulang && t > pulang + 2.4) { if (d.s.tenaga < CAPEK) { d.s.tenaga = Math.min(d.s.tenaga, 0.06); d.s.lelah = true; } usai(); } // berhenti sebentar mengatur napas
+      const diBalai = Math.hypot(p.pos.x - PLACES.balai.x, p.pos.z - PLACES.balai.z) < 6; // sudah di depan Pak RT: ayamnya tidak berani lagi
+      if (!pulang && (t > 11 || l > 15 || diBalai)) { pulang = t; d.hud.toast(patuk ? 'Ayamnya bosan sendiri. Bajumu penuh bulu.' : 'Ayamnya nyerah! Tapi bulunya nempel semua.', 3.2); }
+      if (pulang && (diBalai || t > pulang + 2.4)) { if (d.s.tenaga < CAPEK) { d.s.tenaga = Math.min(d.s.tenaga, 0.06); d.s.lelah = true; } usai(); } // berhenti sebentar mengatur napas
     },
     akhir(dt) { if (babak < 3) aku.update(dt, -1, titik, true, q); else if (t < 1) { aku.update(dt, -1, titik, false, q); p.char.usaiEkspresi(); } },
     kamera(c, lihat) {
@@ -142,7 +143,16 @@ export const dikejar: Buat = (d, usai) => {
       else { tempat(c, P0, yaw0 + (babak ? 0.55 : 0.3), babak ? 1.5 : 2.3 - u * 0.12, 1.02); lihat.set(kepala.x, kepala.y - 0.16, kepala.z); }
       return true;
     },
-    tutup() { if (babak < 3) d.hud.lakon(false); p.char.usaiEkspresi(); c.root.removeFromParent(); bulu.buang(); },
+    tutup() {
+      if (babak < 3) d.hud.lakon(false); p.char.usaiEkspresi(); let w = 0; const sudut = Math.atan2(q.x - p.pos.x, q.z - p.pos.z);
+      d.titip({ // ayamnya berjalan menjauh, baru hilang sesudah tidak terlihat
+        update(dt) {
+          w += dt; bulu.update(dt); q.x += Math.sin(yaw) * 2.2 * dt; q.z += Math.cos(yaw) * 2.2 * dt; resolveCircle(q, 0.2); const a = Math.hypot(rumah.x - q.x, rumah.z - q.z) > 1.5 && w < 12 ? Math.atan2(rumah.x - q.x, rumah.z - q.z) : sudut; yaw += wrap(a - yaw) * Math.min(1, dt * 4);
+          q.y = walkHeight(q.x, q.z); c.root.rotation.y = yaw; c.near(4); const ayun = Math.sin(w * 15) * 0.6; c.j.kakiL.set(ayun); c.j.kakiR.set(-ayun); c.j.badan.set(0.05); c.j.kepala.set(0.1); return w < 2 || d.terlihat({ x: q.x, z: q.z });
+        },
+        buang() { c.root.removeFromParent(); bulu.buang(); },
+      });
+    },
   };
 };
 

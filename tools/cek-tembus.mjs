@@ -3,6 +3,8 @@
 import { M, THREE, TOKOH, bagian } from './tokoh-uji.mjs';
 
 const h0 = process.argv.indexOf('--hanya'), HANYA = h0 < 0 ? null : process.argv[h0 + 1].split(','), BATAS = 12, RINCI = process.argv.includes('--rinci'), pilih = process.argv.indexOf('--siapa'), SIAPA = pilih < 0 ? ['Farel', 'Rangga', 'Nabila', 'Yanto', 'Mbah'] : process.argv[pilih + 1].split(','), larik = new Float32Array(M.PANJANG);
+/** --toleh: kepalanya juga menoleh sejauh yang bisa terjadi di adegan. */
+const TOLEH = process.argv.includes('--toleh') ? [-1.35, 1.35] : [0]; for (const s of SIAPA) TOKOH[s] ??= () => new M.Villager(M.WARGA[s]);
 const LENGAN = /^(siku|jempol|telunjuk|jari)[LR]$/, BADAN = /^(dada|pinggul|leher)$/, SEL = 0.04, kunci = (x, y, z) => ((x / SEL + 99) | 0) * 1e6 + ((y / SEL + 99) | 0) * 1e3 + ((z / SEL + 99) | 0);
 /** Titik permukaan badan beserta arah luarnya, disimpan per kotak kecil. */
 function kulitLuar(b) {
@@ -34,11 +36,11 @@ function tembus(b) {
 }
 const hasil = [];
 for (const siapa of SIAPA) {
-  for (const [nama, k] of Object.entries(M.KLIP)) { if (HANYA && !HANYA.includes(nama)) continue;
+  for (const [nama, k] of Object.entries(M.KLIP)) for (const toleh of TOLEH) { if (HANYA && !HANYA.includes(nama)) continue;
     let paling = { dalam: 0, di: '', jumlah: 0 }, t0 = 0; const n = k.kunci.length < 3 ? 1 : 8;
-    for (let i = 0; i < n; i++) { const o = TOKOH[siapa](), t = (k.lama * (i + 0.5)) / n; o.t = 0.5; o.update(0.02, 'diam'); larik.fill(0); M.ambil(k, t, larik); o.lakon(larik); const r = tembus(bagian(o.root)); if (r.dalam > paling.dalam) { paling = r; t0 = t; } }
-    hasil.push({ siapa, nama, ...paling, t: t0 });
+    for (let i = 0; i < n; i++) { const o = TOKOH[siapa](), t = (k.lama * (i + 0.5)) / n; o.t = 0.5; o.update(0.02, 'diam'); larik.fill(0); M.ambil(k, t, larik); larik[M.N.leher + 1] += toleh * 0.62; larik[M.N.dada + 1] += toleh * 0.22; o.lakon(larik); const r = tembus(bagian(o.root)); if (r.dalam > paling.dalam) { paling = r; t0 = t; } }
+    hasil.push({ siapa, nama: toleh ? `${nama} menoleh ${toleh}` : nama, ...paling, t: t0 });
   }
-  for (const [nama, f] of Object.entries(M.POSE_UJI)) { const o = TOKOH[siapa](); o.t = 0.5; const r = f(o) ?? o.root; hasil.push({ siapa, nama: 'pose ' + nama, ...tembus(bagian(r)), t: 0 }); }
+  if (!HANYA) for (const [nama, f] of Object.entries(M.POSE_UJI)) { const o = TOKOH[siapa](); o.t = 0.5; const r = f(o) ?? o.root; hasil.push({ siapa, nama: 'pose ' + nama, ...tembus(bagian(r)), t: 0 }); }
 }
 for (const s of SIAPA) { const h = hasil.filter((x) => x.siapa === s), buruk = h.filter((x) => x.dalam > BATAS).sort((a, b) => b.dalam - a.dalam); console.log(`${s}: ${buruk.length} dari ${h.length} gerakan masuk lebih dari ${BATAS} mm, terdalam ${Math.max(...h.map((x) => x.dalam)).toFixed(0)} mm`); if (RINCI) for (const x of buruk) console.log(`  ${x.nama.padEnd(18)} ${x.dalam.toFixed(0).padStart(3)} mm  ${String(x.jumlah).padStart(4)} titik  ${x.di}  (detik ${x.t.toFixed(2)})`); }

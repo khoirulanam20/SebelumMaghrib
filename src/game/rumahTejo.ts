@@ -17,7 +17,7 @@ import { EMBER, H, IKAN, KAIN, KOTOR_JATUH, NOMOR_TEJO, SANDAL, TALI, TANDA_IKAN
 
 // Rumah di gang tembus: tali jemuran, embernya, sandal di undakan, isi rumah yang terlihat dari pintu, dan Farel yang duduk di bangku terasnya.
 // Baru dirakit saat ceritanya sampai ke sana, dan tidak dihitung kalau Farel jauh.
-export type AcaraTejo = 'tejoKetuk' | 'tejoAngin' | 'tejoPintuBuka' | 'tejoPintuTutup' | 'tejoLepasSandal' | 'tejoDuduk' | 'tejoBangun' | 'tejoSandalKanan' | 'tejoSandalKiri' | 'tejoRanggaPergi';
+export type AcaraTejo = 'tejoKetuk' | 'tejoAngin' | 'tejoPintuBuka' | 'tejoPintuTutup' | 'tejoLepasSandal' | 'tejoDuduk' | 'tejoBangun' | 'tejoSandalKanan' | 'tejoSandalKiri';
 export type Pemegang = 'farel' | 'bu';
 type St = 'tali' | 'terbang' | 'jatuh' | 'ayam' | 'kepala' | 'ember' | Pemegang;
 interface Helai { k: Kain; st: St; dari: THREE.Vector3; ke: THREE.Vector3; yaw: number; /** 0..1 menuju tempatnya. Negatif = menunggu. */ u: number; lama: number; tinggi: number; /** Sudah berapa kali terangkat lagi. */ lagi: number; urut: number; /** 0..1, terlihat di kainnya. */ basah: number; kotor: number }
@@ -153,7 +153,7 @@ export class RumahTejo {
   acara(n: AcaraTejo, langsung: boolean) {
     if (!this.g) this.rakit();
     if (n === 'tejoKetuk' && !langsung) sfx.ketuk(); if (n === 'tejoAngin') { Object.assign(this.badai, { t: 0, w: 0, gel: 0, sejak: 0 }); this.lepaskan(0, langsung); } if (n === 'tejoPintuBuka') this.pintuTahan = true; if (n === 'tejoPintuTutup') this.pintuTahan = false;
-    if (n === 'tejoLepasSandal') this.alas(false, false); if (n === 'tejoSandalKanan') this.alas(true, false); if (n === 'tejoSandalKiri') this.alas(true, true); if (n === 'tejoDuduk') this.duduki(1, langsung); if (n === 'tejoBangun') this.duduki(-1, langsung); if (n === 'tejoRanggaPergi') this.a.pamitkan('Rangga Jeriken');
+    if (n === 'tejoLepasSandal') this.alas(false, false); if (n === 'tejoSandalKanan') this.alas(true, false); if (n === 'tejoSandalKiri') this.alas(true, true); if (n === 'tejoDuduk') this.duduki(1, langsung); if (n === 'tejoBangun') this.duduki(-1, langsung);
   }
   /** Naik dan redanya selalu perlahan, juga sesudah kegiatannya selesai atau ditinggal. */
   private turunHujan(dt: number) {

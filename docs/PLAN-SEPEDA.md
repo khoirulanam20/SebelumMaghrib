@@ -34,11 +34,11 @@ Lima sifat, ditampilkan sebagai batang di bengkel, tanpa angka:
 |---|---|
 | **Kecepatan** | Laju paling tinggi di jalan lurus |
 | **Tarikan** | Cepat atau lambatnya sampai ke laju itu, dan kuat tidaknya menanjak |
-| **Kelincahan** | Tajamnya belokan |
+| **Handling** (di kode: kelincahan) | Tajamnya belokan, cengkeraman ban, dan cepatnya setang menurut |
 | **Ketahanan** | Tidak mudah oleng di tanah, sawah, dan jalan berlubang |
 | **Rem** | Pendek atau panjangnya jarak berhenti |
 
-| Sepeda | Bentuk | Kecepatan | Tarikan | Kelincahan | Ketahanan | Rem |
+| Sepeda | Bentuk | Kecepatan | Tarikan | Handling | Ketahanan | Rem |
 |---|---|---|---|---|---|---|
 | **Farel** | Mini tua berkeranjang | ●●○○○ | ●●○○○ | ●●●○○ | ●●○○○ | ●○○○○ |
 | **Rangga** | BMX merah | ●●●○○ | ●●●●○ | ●●●●● | ●●●○○ | ●●●○○ |
@@ -57,10 +57,10 @@ Permintaan pemilik (31 Desember 2026): ukuran sepeda dibuat beragam. Sekarang se
 
 | Ukuran | Dipakai untuk | Yang terasa |
 |---|---|---|
-| **Kecil** (roda 16 inci) | Sepeda anak kecil di kampung | Tarikan dan kelincahan naik satu, kecepatan turun satu. Lutut Farel terangkat tinggi |
+| **Kecil** (roda 16 inci) | Sepeda anak kecil di kampung | Tarikan dan handling naik satu, kecepatan turun satu. Lutut Farel terangkat tinggi |
 | **Sedang** (20 inci) | Mini Farel dan Nabila, BMX Rangga | Patokan, tanpa tambahan |
-| **Besar** (24 inci) | Gunung Dafa | Kecepatan naik satu, kelincahan turun satu |
-| **Dewasa** (26 inci) | Jengki Rizky dan Pak RT | Kecepatan dan ketahanan naik satu, tarikan dan kelincahan turun satu. Farel berjinjit waktu berhenti |
+| **Besar** (24 inci) | Gunung Dafa | Kecepatan naik satu, handling turun satu |
+| **Dewasa** (26 inci) | Jengki Rizky dan Pak RT | Kecepatan dan ketahanan naik satu, tarikan dan handling turun satu. Farel berjinjit waktu berhenti |
 
 - Batang spek di tabel atas **sudah termasuk** pengaruh ukurannya.
 - Ukuran melekat pada rangka, jadi tidak bisa diganti di bengkel. Mau yang lebih besar berarti ganti sepeda.
@@ -96,7 +96,7 @@ Permintaan pemilik (31 Desember 2026): sepeda yang punya keranjang bisa menyimpa
 | **Barang besar** | Satu galon, ember, atau paket besar muat di keranjang dan memakai seluruh tempatnya. Tanpa keranjang, Farel harus membawanya jalan kaki |
 
 - **Isinya terlihat:** ikan, plastik jajan, atau paketnya benar-benar tampak di keranjang.
-- **Makin penuh, makin berat.** Keranjang penuh mengurangi kelincahan satu.
+- **Makin penuh, makin berat.** Keranjang penuh mengurangi handling satu.
 - **Kalau jatuh,** sebagian isinya tercecer di jalan dan bisa dipungut lagi. Tidak ada yang hilang.
 - **Barang penting** seperti senter dan titipan misi tetap di tas, supaya misi tidak macet waktu sepedanya ditinggal.
 - **Berganti sepeda:** isi keranjang tetap di sepeda lamanya. Isinya bisa diambil di rumah Mbah.
@@ -177,9 +177,9 @@ Setiap part punya tiga tingkat. Satu bulatan di batang spek terbagi dua, jadi na
 | **Pelek** | Ringan | Tarikan | Ketahanan | Rp1.200 | Rp2.500 | Rp4.500 |
 | | Palang tiga | Ketahanan | Tarikan | Rp1.200 | Rp2.500 | Rp4.500 |
 | **Rem** | | Rem | Tidak ada | Rp500 | Rp1.200 | Rp2.500 |
-| **Setang** | BMX | Kelincahan | Kecepatan | Rp1.000 | Rp2.000 | Rp4.000 |
-| | Menunduk | Kecepatan | Kelincahan | Rp1.000 | Rp2.000 | Rp4.000 |
-| **Pedal** | | Kelincahan | Tidak ada | Rp500 | Rp1.200 | Rp2.500 |
+| **Setang** | BMX | Handling | Kecepatan | Rp1.000 | Rp2.000 | Rp4.000 |
+| | Menunduk | Kecepatan | Handling | Rp1.000 | Rp2.000 | Rp4.000 |
+| **Pedal** | | Handling | Tidak ada | Rp500 | Rp1.200 | Rp2.500 |
 | **Sadel** | Empuk | Tenaga Farel lebih awet | Tidak ada | Rp500 | Rp1.200 | Rp2.500 |
 
 - **Khusus sepeda gunung dan jengki:** gir bersusun yang bisa oper gigi, Rp5.000. Kecepatan dan tarikan naik satu, tanpa penurunan.
@@ -218,7 +218,7 @@ Tidak memengaruhi spek. Harganya Rp100 sampai Rp800.
 |---|---|
 | **Cat rangka** | Dua belas warna, polos atau dua warna |
 | **Warna bagian** | Pelek, ban bergaris putih, sadel, dan pegangan setang |
-| **Stiker** | Nama Farel, nomor balap, petir, api, dan stiker hadiah chiki |
+| **Stiker** | Nama Farel, nomor balap, petir, api, dan gambar tempel dari bengkel |
 | **Setang** | Rumbai, pita, atau bendera kecil di belakang |
 | **Jari-jari** | Manik-manik warna, atau gelas plastik yang berbunyi seperti motor |
 
@@ -228,7 +228,7 @@ Sebagian hiasan tidak dijual, tetapi menjadi hadiah balap dan side quest.
 
 Dibeli langsung dengan part terpasang. Spek-nya sudah diatur penjual, dan part-nya tetap bisa diganti.
 
-| Sepeda | Bentuk dan ukuran | Kecepatan | Tarikan | Kelincahan | Ketahanan | Rem | Sudah terpasang | Harga |
+| Sepeda | Bentuk dan ukuran | Kecepatan | Tarikan | Handling | Ketahanan | Rem | Sudah terpasang | Harga |
 |---|---|---|---|---|---|---|---|---|
 | **Jengki bekas** | Jengki, dewasa | ●●●●○ | ●○○○○ | ●●○○○ | ●●●○○ | ●●○○○ | Boncengan duduk | Rp6.000 |
 | **BMX bekas** | BMX, sedang | ●●○○○ | ●●●●○ | ●●●●○ | ●●○○○ | ●●○○○ | Jalu | Rp8.000 |
@@ -300,7 +300,7 @@ Tulisan tombolnya berubah dari "Pinjam" menjadi **"Ambil sepeda Rangga"**, supay
 | **2. Misi pengenalan** | Gudang, memompa, belajar, mengejar Mas Yanto | Pemain baru bisa bersepeda tanpa membaca petunjuk panjang |
 | **3. Keranjang dan boncengan** | Menyimpan dan memindahkan barang, membonceng duduk dan berdiri, dibonceng teman | Barang tetap ada sesudah disimpan dan dibuka lagi, dan yang dibonceng tidak menembus sepeda di setiap bentuk |
 | **4. Tokoh bersepeda** | Rangga, Nabila, Rizky, Dafa, Pak RT, parkir, dan pulang | Tidak menabrak orang, selokan, atau kendaraan selama satu hari penuh |
-| **5. Bengkel** | Penjaga, part, tempelan, hiasan, sepeda jadi | Setiap part terasa bedanya, bukan hanya angkanya |
+| **5. Bengkel** | Penjaga, part, tempelan, hiasan, sepeda jadi, dan **kesehatan sepeda** (bagian I) | Setiap part terasa bedanya, bukan hanya angkanya |
 | **6. Mengambil sepeda orang** | Saksi, pemilik yang mengejar dan mengambil kembali, mengklaim di bengkel | Pemain bisa menebak sendiri kenapa ia ketahuan |
 
 Tahap 1 dan 2 sebaiknya dikerjakan bersama hari 5. Tahap 4 memakai jadwal dari [PLAN-DESA-HIDUP.md](PLAN-DESA-HIDUP.md), yang sudah ada di game.
@@ -316,3 +316,57 @@ Disetujui 31 Desember 2026:
 3. **Sifat sepeda ditentukan part-nya,** yang bertingkat menurut harga dan bisa dipilih satu per satu.
 4. **Ukuran sepeda tidak bisa diganti** di bengkel.
 5. **Harga sepeda jadi sampai Rp20.000** dicoba dulu, lalu disesuaikan dengan pendapatan pemain.
+
+## I. Kesehatan sepeda
+
+Permintaan pemilik (1 Januari 2027). Baru rencana, dikerjakan bersama varian sepeda dan bengkel. Angkanya usulan.
+
+Handling sudah ada di statistik sejak tahap 1 dengan nama "kelincahan". Di layar namanya menjadi **Handling**. Kesehatan ditambahkan sebagai batang sendiri, terpisah dari lima sifat, karena naik turun selama dipakai.
+
+### Yang mengurangi
+
+Kesehatan penuh bernilai 100.
+
+| Kejadian | Berkurang |
+|---|---|
+| Menabrak pelan (tembok, pagar, orang) | 3 |
+| Menabrak kencang | 8 |
+| Jatuh dari sepeda | 12 |
+| Masuk selokan atau sungai | 15 |
+| Terpental di lubang | 1 |
+| Ditabrak kendaraan | 30 |
+
+- Sepeda dengan **ketahanan** tinggi berkurang lebih sedikit: dari 1,3 kali di satu bulatan sampai 0,6 kali di lima bulatan.
+- Mengayuh biasa tidak mengurangi apa pun. Pemain tidak dihukum karena bermain.
+- Satu tabrakan dihitung sekali, walaupun sepedanya masih menempel di tembok.
+
+### Yang terasa
+
+| Kesehatan | Keadaan | Pengaruh |
+|---|---|---|
+| 100 sampai 60 | Sehat | Tidak ada |
+| 60 sampai 30 | Mulai rusak | Handling turun setengah bulatan, rantai berbunyi |
+| 30 sampai 1 | Rusak | Handling turun satu setengah bulatan, rem turun setengah, roda depan oleng dan berdecit |
+| 0 | Mogok | Tidak bisa dinaiki. Hanya bisa dituntun |
+
+Kecepatan tidak ikut turun, sesuai keputusan pemilik bahwa laju sepeda harus konsisten.
+
+### Membetulkannya
+
+- **Hanya di bengkel pasar**, dengan sepedanya dibawa. Kalau mogok, dituntun sampai ke sana.
+- Ongkosnya menurut kerusakan: Rp100 untuk tiap 10 angka, paling mahal Rp1.000 dari nol.
+- Kalau uangnya kurang, Bang Togar mencatatnya sebagai utang, satu kali. Jadi pemain tidak pernah buntu.
+- Kalau mogok saat bengkel tutup, sepeda bisa dituntun pulang dan dibawa besoknya.
+- Ban kempis dan rantai kering tetap bisa dibetulkan sendiri di rumah, seperti di bagian B. Itu perawatan, bukan kerusakan.
+
+### Yang harus dijaga
+
+- Misi yang memakai sepeda (mengejar Mas Yanto, nganter garam) tidak boleh buntu. Selama misinya berjalan, kesehatan berhenti di 10.
+- Sepeda teman yang dirusak dikembalikan dalam keadaan rusak: pemiliknya kesal dan honor turun sedikit.
+- Batangnya muncul di layar hanya saat naik sepeda, di dekat tenaga Farel, dan berkedip di bawah 30.
+- Simpanan lama dimulai dengan kesehatan penuh.
+
+### Yang perlu diputuskan pemilik
+
+1. Ongkos bengkel paling mahal Rp1.000, dan boleh utang satu kali. Setuju?
+2. Selama misi utama sepedanya tidak bisa mogok. Setuju?

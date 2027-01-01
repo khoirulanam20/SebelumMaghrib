@@ -1,42 +1,31 @@
 import { PLACES, TEMPAT, diTapak, walkHeight, type P2 } from '../world/layout';
-import { KEPALA_TIDUR, MOGOK, SPREI, kejaran } from './pelarianAturan';
+import { MOGOK, SPREI, kejaran } from './pelarianAturan';
 import type { Babak, Lakon, P3 } from './sutradara';
 import { LETAK } from './tokoh';
 
-// Hari 5, adegan G sampai J: lagi tidur, cuma jemuran, empat ribu, dan setor ke Mbah. Motor, sprei, dan kalengnya digerakkan pelarian.ts lewat `acara`.
+// Hari 5, adegan G sampai J: motor ditinggal, cuma jemuran, empat ribu, dan setor ke Mbah. Motor, sprei, dan kalengnya digerakkan pelarian.ts lewat `acara`.
 const t3 = (x: number, y: number, z: number): P3 => [x, walkHeight(x, z) + y, z];
 
 // ---------- G. pos ronda ----------
-const POS = TEMPAT.pos, dp = (u: number, v: number) => diTapak(POS, u, v), p3 = (u: number, y: number, v: number): P3 => { const q = dp(u, v); return [q.x, y, q.z]; };
-const DATANG = dp(1.3, 4.5), DEKAT = dp(0.4, 3.6), TEPI = dp(0.45, 1.8), KEPALA: P3 = [KEPALA_TIDUR.x, KEPALA_TIDUR.y, KEPALA_TIDUR.z], TANGKI: P3 = [MOGOK.x + Math.sin(MOGOK.yaw) * 0.22, 0.86, MOGOK.z + Math.cos(MOGOK.yaw) * 0.22], GANG: P2 = { x: -42, z: -4 };
+const DATANG = diTapak(TEMPAT.pos, 1.3, 4.5), TANGKI: P3 = [MOGOK.x + Math.sin(MOGOK.yaw) * 0.22, 0.86, MOGOK.z + Math.cos(MOGOK.yaw) * 0.22], GANG: P2 = { x: -42, z: -4 };
 /** Jarak titik ke garis dari `a` ke `b`. */
 const keGaris = (q: P2, a: P2, b: P2) => { const x = b.x - a.x, z = b.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * x + (q.z - a.z) * z) / (x * x + z * z || 1))); return Math.hypot(a.x + x * t - q.x, a.z + z * t - q.z); };
-/** Farel mendekat dari sisi mana saja, jadi letaknya dibaca saat adegannya dimulai: ia memutari motornya, tidak menembus sepedanya, dan tidak menutupi kameranya. */
-const letakFarel = () => {
-  const f = kejaran.farel ?? DATANG, b = kejaran.sepeda, ban = b && ([-0.7, 0.7].map((m) => ({ x: b.x + Math.sin(b.yaw) * m, z: b.z + Math.cos(b.yaw) * m })) as [P2, P2]), kosong = (q: P2) => !ban || keGaris(q, ...ban) > 0.75;
-  let dekat = DEKAT; if (!kosong(dekat)) { let m = Infinity; for (let x = -32.4; x <= -29.9; x += 0.25) for (let z = -1.4; z <= 0.8; z += 0.25) { const l = Math.hypot(x - DEKAT.x, z - DEKAT.z); if (l < m && kosong({ x, z })) { m = l; dekat = { x, z }; } } }
-  const putar: P2 | null = f.z > MOGOK.z + 0.35 && f.x > dekat.x + 0.3 ? { x: -30.75, z: 0.55 } : f.x > MOGOK.x + 0.4 ? { x: MOGOK.x - 0.1, z: MOGOK.z - 1.35 } : null;
-  const halang = (k: P2) => Math.min(keGaris(f, k, MOGOK), putar ? keGaris(putar, k, MOGOK) : 9, ban ? Math.min(...ban.map((q) => keGaris(q, k, MOGOK))) : 9), kanan = halang({ x: -26.55, z: 1.3 }) >= halang({ x: -26.5, z: -1.15 });
-  return { dekat, putar, kanan };
+/** Farel berhenti di mana saja, jadi kameranya memilih sisi yang tidak tertutup Farel dan sepedanya. */
+const kameraMotor = () => {
+  const f = kejaran.farel ?? DATANG, b = kejaran.sepeda, halang = (k: P2) => Math.min(keGaris(f, k, MOGOK), ...(b ? [-0.7, 0, 0.7].map((m) => keGaris({ x: b.x + Math.sin(b.yaw) * m, z: b.z + Math.cos(b.yaw) * m }, k, MOGOK)) : []));
+  return halang({ x: -26.55, z: 1.3 }) >= halang({ x: -26.5, z: -1.15 }) ? 1.3 : -1.15;
 };
 const goyang = (t: number): P3 => [TANGKI[0] + Math.sin(t * 13) * 0.035, TANGKI[1], TANGKI[2] + Math.sin(t * 13) * 0.02];
-const tidur = (): Babak[] => { const { dekat, putar, kanan } = letakFarel(), z = kanan ? 1.3 : -1.15; return [
-  { siapa: 'Mas Yanto', teks: 'Yah... bensinnya habis.', jeda: 0.35, lama: putar ? 3 : 2.4, acara: [[0, 'yantoMogok']], kamera: { dari: t3(-26.55, 1.15, z), ke: t3(-26.75, 1.15, z - Math.sign(z) * 0.1), lihat: 'Mas Yanto', naik: -0.12, fov: 38, lama: 3 },
-    isyarat: [{ siapa: 'Mas Yanto', mood: 'sedih', lihat: TANGKI, raih: goyang }, ...(putar ? [{ siapa: 'Farel', ke: putar, laju: 1.9 }] : []), { siapa: 'Farel', lihat: 'Mas Yanto' }, { t: 1.7, siapa: 'Mas Yanto', raih: null }] },
-  // dari dalam pos: ia melihat Farel, turun dari motor, berlari, melompat naik ke lantainya, lalu berbaring
-  { lama: 3.5, acara: [[0.3, 'yantoTurun']], kamera: { dari: p3(1.35, 1.7, -0.8), ke: p3(1.3, 1.62, -0.7), lihat: p3(-1.4, 0.95, 2.4), lihatKe: p3(-0.3, 0.85, 1.4), fov: 54, lama: 3 },
-    isyarat: [{ siapa: 'Mas Yanto', mood: 'kaget', lihat: null, klip: null, raih: null }, { siapa: 'Farel', ke: dekat, laju: 2, klip: null, lihat: null }, { t: 2.2, siapa: 'Mas Yanto', klip: 'tidurDatar' as const, merem: true }] },
-  { siapa: 'Mas Yanto', teks: 'Hhhh... Mas Yanto lagi tidur...', jeda: 0.3, kamera: { dari: p3(-0.55, 2.12, -0.5), ke: p3(-0.4, 2.02, -0.35), lihat: p3(0.25, 0.8, 0.95), fov: 54, lama: 4 }, isyarat: [{ siapa: 'Farel', ke: TEPI, laju: 1.6, hadap: KEPALA_TIDUR, lihat: KEPALA }, { siapa: 'Mas Yanto', mood: 'biasa', klip: 'tidurDatar', merem: true }, { t: 1.6, siapa: 'Farel', klip: 'pinggang', mood: 'kesal' }] },
-  // satu matanya mengintip, lalu cepat-cepat terpejam lagi
-  { lama: 2.7, acara: [[0.8, 'yantoMelek']], kamera: { dari: p3(1.42, 1.2, 0.95), ke: p3(1.34, 1.16, 0.9), lihat: KEPALA, fov: 34, fovKe: 30, lama: 2.8 }, isyarat: [{ siapa: 'Farel', bawa: 'bukuUtang', klip: 'pamer' }, { siapa: 'Mas Yanto', klip: 'tidurDatar' }, { t: 1.05, siapa: 'Mas Yanto', merem: false, mood: 'kaget' }, { t: 1.85, siapa: 'Mas Yanto', merem: true, mood: 'biasa' }] },
-  // Farel menunduk mencari halamannya. Yang terdengar hanya sandal yang menjauh
-  { lama: 2.3, acara: [[0, 'yantoHilang']], kamera: { dari: p3(1.5, 1.42, 0.75), ke: p3(1.42, 1.4, 0.82), lihat: p3(0.45, 1.05, 1.75), fov: 42, lama: 2.4 }, isyarat: [{ siapa: 'Mas Yanto', klip: null, merem: false, mood: 'biasa' }, { siapa: 'Farel', klip: 'amati', bawa: 'bukuTerbuka', lihat: p3(0.4, 0.6, 1.3) }] },
-  { lama: 1.3, kamera: { dari: p3(1.35, 1.62, 3.2), ke: p3(1.25, 1.58, 3.05), lihat: p3(0.1, 0.85, 0.9), fov: 44, lama: 1.5 }, isyarat: [{ siapa: 'Farel', klip: null, lihat: KEPALA }, { t: 0.35, siapa: 'Farel', klip: 'kaget', mood: 'kaget' }] },
+/** Motornya mati, ditaruh begitu saja, lalu orangnya lari ke gang kecil. */
+const tinggal = (): Babak[] => { const z = kameraMotor(); return [
+  { siapa: 'Mas Yanto', teks: 'Yah... bensinnya habis.', jeda: 0.25, lama: 2.2, acara: [[0, 'yantoMogok']], kamera: { dari: t3(-26.55, 1.15, z), ke: t3(-26.75, 1.15, z - Math.sign(z) * 0.1), lihat: 'Mas Yanto', naik: -0.12, fov: 38, lama: 2.8 },
+    isyarat: [{ siapa: 'Mas Yanto', mood: 'sedih', lihat: TANGKI, raih: goyang }, { siapa: 'Farel', lihat: 'Mas Yanto' }, { t: 1.6, siapa: 'Mas Yanto', raih: null, lihat: 'Farel', mood: 'kaget' }] },
+  { siapa: 'Mas Yanto', teks: 'Titip motorku, Rel! Besok aja, ya!', jeda: 0, lama: 2.2, acara: [[0.1, 'yantoTurun']], kamera: { dari: t3(-26.2, 1.5, z * 1.9), ke: t3(-26.4, 1.5, z * 1.8), lihat: 'Mas Yanto', naik: -0.3, fov: 46, lama: 2.6 }, isyarat: [{ siapa: 'Mas Yanto', klip: null, raih: null }, { t: 1.1, siapa: 'Mas Yanto', klip: 'rentang' }] },
   // punggungnya berbelok masuk ke gang kecil
-  { lama: 2.6, kamera: { dari: t3(-29.2, 1.65, 1.45), ke: t3(-29.4, 1.62, 1.35), lihat: 'Mas Yanto', naik: -0.35, fov: 38, fovKe: 34, lama: 2.8 }, isyarat: [{ siapa: 'Farel', bawa: null, mood: 'kesal', lihat: 'Mas Yanto', hadap: GANG }, { t: 0.7, siapa: 'Farel', klip: 'tunjuk' }] },
+  { siapa: 'Farel', teks: 'Lho, Mas! Jangan lari!', jeda: 0.6, lama: 3, acara: [[0, 'yantoHilang']], kamera: { dari: t3(-29.2, 1.65, 1.45), ke: t3(-29.4, 1.62, 1.35), lihat: 'Mas Yanto', naik: -0.35, fov: 42, fovKe: 34, lama: 3.2 }, isyarat: [{ siapa: 'Mas Yanto', klip: null, mood: 'biasa', lihat: null }, { siapa: 'Farel', mood: 'kesal', lihat: 'Mas Yanto', hadap: GANG }, { t: 0.7, siapa: 'Farel', klip: 'tunjuk' }] },
 ]; };
-const lagiTidur: Lakon = {
-  get farel() { return { di: kejaran.farel ?? DATANG, hadap: MOGOK }; }, get babak() { return tidur(); },
+const motorDitinggal: Lakon = {
+  get farel() { return { di: kejaran.farel ?? DATANG, hadap: MOGOK }; }, get babak() { return tinggal(); },
   sepi: true, tinggal: ['Mas Yanto'], pemeran: { 'Mas Yanto': LETAK.yantoPos },
 };
 
@@ -52,6 +41,20 @@ const cumaJemuran: Lakon = {
     // ia keluar lewat ujung jemurannya, lalu memandu dari titik itu juga
     { lama: 2.5, kamera: { dari: [-31.6, 1.65, -23.2], ke: [-31.7, 1.66, -23.4], lihat: 'Mas Yanto', naik: -0.2, fov: 46, lama: 2.6 }, isyarat: [{ siapa: 'Mas Yanto', ke: { x: -33.72, z: -19.32 }, laju: 1.8, klip: null, lihat: null }, { siapa: 'Farel', klip: null, lihat: 'Mas Yanto' }, { t: 0.75, siapa: 'Mas Yanto', ke: { x: -34.25, z: -20.1 }, laju: 1.8 }, { t: 1.3, siapa: 'Mas Yanto', ke: { x: J.x, z: J.z }, laju: 1.8 }, { t: 1.2, siapa: 'Farel', hadap: J }] },
   ],
+};
+
+/** Ketemu di tempat lain: karung, belakang rumah, atau samping rumah. Kameranya memakai arah Farel datang, yang pasti tidak terhalang tembok. */
+const cumaKucing: Lakon = {
+  get farel() { return { hadap: S }; }, langsung: true, tinggal: ['Mas Yanto'], pemeran: { 'Mas Yanto': S }, awal: [{ siapa: 'Mas Yanto', klip: 'jongkok', mood: 'kaget' }],
+  get babak(): Babak[] {
+    const f = kejaran.farel ?? LETAK.yantoKeluar, l = Math.hypot(f.x - S.x, f.z - S.z) || 1, u = { x: (f.x - S.x) / l, z: (f.z - S.z) / l }, k = (m: number, kiri: number, y: number): P3 => t3(S.x + u.x * m - u.z * kiri, y, S.z + u.z * m + u.x * kiri), K = LETAK.yantoKeluar;
+    return [
+      { siapa: 'Mas Yanto', teks: 'Nggak ada orang di sini. Cuma kucing. Meong.', jeda: 0.4, kamera: { dari: k(l + 1.1, 0.55, 1.45), ke: k(l + 0.8, 0.5, 1.4), lihat: [S.x, 0.75, S.z], fov: 46, fovKe: 40, lama: 4.6 }, isyarat: [{ siapa: 'Mas Yanto', klip: 'jongkok' }, { siapa: 'Farel', lihat: 'Mas Yanto', mood: 'kaget' }, { t: 1.6, siapa: 'Farel', klip: 'pinggang', mood: 'senang' }] },
+      { siapa: 'Mas Yanto', teks: 'Uangnya di kaleng, di bawah bangku pangkalan. Ayo, ke sana.', jeda: 0.1, kamera: { dari: k(l + 0.35, -0.45, 1.35), ke: k(l + 0.2, -0.42, 1.35), lihat: 'Mas Yanto', naik: -0.15, fov: 46, lama: 4.6 }, isyarat: [{ siapa: 'Mas Yanto', klip: null, lihat: 'Farel', mood: 'malu', hadap: f }, { t: 0.5, siapa: 'Mas Yanto', klip: 'tunduk' }, { t: 1.9, siapa: 'Mas Yanto', klip: 'rentang' }, { siapa: 'Farel', klip: null }, { t: 2.4, siapa: 'Farel', klip: 'angguk' }, { t: 2.8, siapa: 'Mas Yanto', klip: null }] },
+      // ia berdiri dan keluar dari tempatnya, lalu memandu dari titik itu juga
+      { lama: Math.max(1.6, Math.hypot(K.x - S.x, K.z - S.z) / 2.1 + 0.3), kamera: { dari: k(l + 1.3, 0.6, 1.7), lihat: 'Mas Yanto', naik: -0.25, fov: 50, lama: 2.6 }, isyarat: [{ siapa: 'Mas Yanto', ke: K, laju: 2.1, klip: null, lihat: null }, { siapa: 'Farel', klip: null, lihat: 'Mas Yanto', hadap: K }] },
+    ];
+  },
 };
 
 // ---------- I. pangkalan ----------
@@ -107,4 +110,4 @@ const setor = (akhir: string, malu: boolean): Lakon => ({
   ],
 });
 
-export const HARI5_YANTO: Record<string, Lakon> = { lagiTidur, cumaJemuran, empatRibu, setorYanto: setor('Pas. Orangnya masih ketawa, kan?', false), setorYantoMalu: setor('Suaramu kedengaran sampai sini, Le.', true) };
+export const HARI5_YANTO: Record<string, Lakon> = { lagiTidur: motorDitinggal, cumaJemuran, cumaKucing, empatRibu, setorYanto: setor('Pas. Orangnya masih ketawa, kan?', false), setorYantoMalu: setor('Suaramu kedengaran sampai sini, Le.', true) };

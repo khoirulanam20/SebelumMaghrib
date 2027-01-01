@@ -1590,6 +1590,14 @@ Ini, Mbah. Empat ribu.
 [shouting, playful] Besok! Sumpah, besok!
 
 [panicked] Lho, lho... kok motornya batuk-batuk?
+
+[long pause]
+
+[panicked, hurried] Titip motorku, Rel! Besok aja, ya!
+
+[long pause]
+
+[whispers] Nggak ada orang di sini. Cuma kucing. Meong.
 ```
 
 ## Rangga: tambahan hari 5 dan 6
@@ -1654,6 +1662,10 @@ Maaf, Pak. Uangnya aku kembalikan. Aku nggak mau bohong sama Mbah.
 [firm] Nggak boleh. Kemarin aja Mas Yanto jadi malu.
 
 [quietly] Itu... uang belanja istrinya, Mbah.
+
+[long pause]
+
+[shouting] Lho, Mas! Jangan lari!
 ```
 
 ## Pak RT: tambahan cerita Pak RT

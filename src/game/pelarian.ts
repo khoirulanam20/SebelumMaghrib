@@ -8,17 +8,17 @@ import { Loop, sfx } from '../core/audio';
 import { soft } from '../core/materials';
 import { DESA, TEMPAT, diTapak, walkHeight, type P2 } from '../world/layout';
 import { dekatDi } from '../world/jalur';
-import { bersihkan, rakit, silinder } from './kegiatan/benda';
+import { bersihkan } from './kegiatan/benda';
 import { BENDA_UTANG } from './kegiatan/bendaUtang';
 import type { Orang } from './kegiatan/jenis';
-import { JALUR_KABUR, LANTAI, LARI, Lintasan, MOGOK, SABAR, SISA_BATUK, SPREI, lajuKabur, selisihKabur, sisiMenyisih, type Perintah, type Titik } from './pelarianAturan';
+import { JALUR_KABUR, LARI, Lintasan, MOGOK, SABAR, SISA_BATUK, SPREI, lajuKabur, selisihKabur, sisiMenyisih, type Perintah, type Titik } from './pelarianAturan';
 import type { Acara } from './sutradara';
-import { LETAK } from './tokoh';
+import { LETAK, type NamaSembunyi } from './tokoh';
 
-export interface AlatPelarian { scene: THREE.Scene; /** Motor Mas Yanto. */ motor: THREE.Object3D; /** Cara duduknya di motor itu. */ santai: Dudukan; /** Langkah misi Mas Yanto sekarang. */ langkah(): string | undefined; /** Persinggahan yang dituju Mas Yanto selama memandu Farel, dan sudah berapa lama ia berhenti di sana. */ menuntun(): { ke: number; diam: number } | null; yanto(): Orang; jarakFarel(q: P2): number; terlihat(q: P2): boolean; /** Kendaraan berhenti untuk titik ini. */ pejalan(q: P2): void; lengang(q: P2): boolean }
+export interface AlatPelarian { scene: THREE.Scene; /** Motor Mas Yanto. */ motor: THREE.Object3D; /** Cara duduknya di motor itu. */ santai: Dudukan; /** Langkah misi Mas Yanto sekarang. */ langkah(): string | undefined; /** Tempat sembunyinya kali ini. */ sembunyi(): NamaSembunyi; /** Persinggahan yang dituju Mas Yanto selama memandu Farel, dan sudah berapa lama ia berhenti di sana. */ menuntun(): { ke: number; diam: number } | null; yanto(): Orang; jarakFarel(q: P2): number; terlihat(q: P2): boolean; /** Kendaraan berhenti untuk titik ini. */ pejalan(q: P2): void; lengang(q: P2): boolean }
 type Badan = Orang & { gerak?: { pose: Pose; laju: number } };
 const batas = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), halus = (t: number) => { const k = batas(t, 0, 1); return k * k * (3 - 2 * k); }, dekati = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt)), beda = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), LEHER = new THREE.Vector3(...MOTOR.leher), GAGANG = new THREE.Vector3(...MOTOR.arahGagang);
+const V = new THREE.Vector3(), LEHER = new THREE.Vector3(...MOTOR.leher), GAGANG = new THREE.Vector3(...MOTOR.arahGagang);
 const salin = (d: Dudukan): Dudukan => ({ ...d, pinggul: d.pinggul.clone(), telapak: { L: d.telapak.L.clone(), R: d.telapak.R.clone() }, pegang: { L: d.pegang.L.clone(), R: d.pegang.R.clone() }, gagang: d.gagang?.clone() });
 const MANGKAL = LETAK.mangkal, S0 = dekatDi(DESA, MANGKAL.x, MANGKAL.z).s, GAS = 3.4, REM = 6;
 /** Dari tempat mangkal menyeberang ke lajur kiri, lalu ke timur. */
@@ -27,8 +27,8 @@ const KE_TIMUR = (() => {
   const di = (t: number, k: 'x' | 'z') => { const u = 1 - t; return u ** 3 * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t ** 3 * p[3][k]; };
   return new Lintasan([...Array.from({ length: 40 }, (_, i) => ({ x: di(i / 40, 'x'), z: di(i / 40, 'z') })), ...Array.from({ length: 150 }, (_, i) => diJalanRaya(S0 + 8 + i * 2, -1.4))], 2);
 })();
-/** Lantai pos ronda, tempat ia turun dari motor, tempat ia melompat naik, dan tempat ia berbaring (kakinya). */
-const POS = TEMPAT.pos, TURUN = diTapak(POS, -1.9, 2.75), LOMPAT = diTapak(POS, -0.75, 1.95), KAKI = diTapak(POS, -0.74, 0.4), ARAH_BARING = Math.atan2(-Math.cos(POS.rot), Math.sin(POS.rot));
+/** Tempat ia berdiri sesudah turun dari motor di pos ronda. */
+const TURUN = diTapak(TEMPAT.pos, -1.9, 2.75);
 /** Spreinya sudah disingkirkan. */
 const LEPAS = 99, SAMPING = 0.6, KALENG = { x: -6.1, z: 8.2 };
 
@@ -36,10 +36,10 @@ const LEPAS = 99, SAMPING = 0.6, KALENG = { x: -6.1, z: 8.2 };
 export class Pelarian {
   /** Motornya terlihat walaupun tidak ada yang mendudukinya. */ ditaruh = false;
   /** Farel berdiri di depan motornya terlalu lama. */ mendesak = false;
-  private mode: 'kabur' | 'kejar' | 'habis' | 'tidur' | 'lari' | null = null; private t = 0; private d0 = 0; private v = 0; private w = 1; private geser = 0; private halang = 0; private tengok = 0; private q: Titik = { x: 0, z: 0, yaw: 0 }; private r: Titik = { x: 0, z: 0, yaw: 0 };
+  private mode: 'kabur' | 'kejar' | 'habis' | 'turun' | 'lari' | null = null; private t = 0; private d0 = 0; private v = 0; private w = 1; private geser = 0; private halang = 0; private tengok = 0; private q: Titik = { x: 0, z: 0, yaw: 0 }; private r: Titik = { x: 0, z: 0, yaw: 0 };
   private farel: P2 | null = null; private mau: Perintah = {}; private selisih = 0; private oleng = 0;
   private k: Kendaraan | null = null; private diam: THREE.Object3D[] = []; private asli: Dudukan | null = null; private mesin = new Loop('motor', { ref: 5 });
-  private topi: THREE.Mesh | null = null; private melek = 0; private sandal = 0; private sisa = 0;
+  private sandal = 0; private sisa = 0;
   private sprei: THREE.Mesh | null = null; private kain: THREE.Mesh | null = null; private jatuhT = -1; private kaleng: THREE.Mesh | null = null; private diambil = false;
   private tuntun = 0; private diMana: 'mogok' | 'tuntun' | 'pangkalan' | null = null;
   constructor(private alat: AlatPelarian) {}
@@ -58,14 +58,15 @@ export class Pelarian {
   acara(n: Acara, langsung: boolean) {
     const o = this.alat.yanto();
     if (n === 'yantoMogok' && this.mode !== 'habis') { this.batal(); if (!langsung) { this.pasang(0.65); this.mode = 'habis'; this.d0 = JALUR_KABUR.panjang; this.letak(this.titik(this.d0), 0, 0); } } // dari simpanan: motornya sudah mati di sana
-    if (n === 'yantoTurun') { this.batal(); this.taruhMotor(MOGOK); this.mode = 'tidur'; Object.assign(o, { x: MOGOK.x, z: MOGOK.z, pergi: false, ke: undefined }); this.t = langsung ? 9 : 0; this.melek = 0; }
-    if (n === 'yantoMelek') this.melek = 1;
+    if (n === 'yantoTurun') { this.batal(); this.taruhMotor(MOGOK); this.mode = 'turun'; Object.assign(o, { x: MOGOK.x, z: MOGOK.z, pergi: false, ke: undefined }); this.t = langsung ? 9 : 0; }
     if (n === 'yantoHilang') { this.batal(); this.taruhMotor(MOGOK); o.pergi = langsung; if (!langsung) { this.mode = 'lari'; this.d0 = this.sisa = 0; this.sandal = 3.4; } }
     if (n === 'spreiJatuh') this.jatuhT = langsung ? LEPAS : 0; if (n === 'spreiLepas') this.jatuhT = LEPAS;
     if (n === 'kalengAmbil') this.diambil = true; if (n === 'kalengTaruh') this.diambil = false;
   }
   /** Mas Yanto datang dari timur gang, dari tempat terdekat yang tidak terlihat. */
   mulai(farel: P2) { this.ulang([18, 12, 6].find((d) => { const q = JALUR_KABUR.di(d); return !this.alat.terlihat(q) && Math.hypot(q.x - farel.x, q.z - farel.z) > 22; }) ?? 0); this.farel = farel; this.v = 6; }
+  /** Cutscene menyalipnya dilewati: ia sudah sejauh `di`, di balik pergantian kamera. */
+  lompati(di: number, v: number) { this.d0 = di; this.v = v; this.letak(this.titik(di), 0); }
   /** Kejarannya dimulai dari meter `di`. */
   ulang(di: number) { this.batal(); this.pasang(1); this.d0 = di; this.v = 0; this.mode = 'kejar'; this.t = this.halang = this.oleng = 0; this.mau = {}; this.letak(this.titik(di), 0); }
   /** Dipanggil kegiatannya tiap frame. */
@@ -73,21 +74,21 @@ export class Pelarian {
   /** Kaget ditagih: motornya oleng sebentar. */
   goyang() { this.oleng = 1; }
   batal() {
-    this.lepas(); const n = this.alat.yanto() as Badan; if (this.mode === 'tidur' || this.mode === 'lari') { n.c.root.rotation.set(0, n.yaw, 0); n.gerak = undefined; } if (this.aktif && this.mode !== 'kabur') n.pergi = true;
-    if (this.mode === 'kabur') n.pergi = true; this.mode = null; this.t = this.v = this.geser = 0; this.farel = null; this.mendesak = false; this.oleng = 0; this.sandal = 0; if (this.topi) this.topi.visible = false;
+    this.lepas(); const n = this.alat.yanto() as Badan; if (this.mode === 'turun' || this.mode === 'lari') { n.c.root.rotation.set(0, n.yaw, 0); n.gerak = undefined; } if (this.aktif && this.mode !== 'kabur') n.pergi = true;
+    if (this.mode === 'kabur') n.pergi = true; this.mode = null; this.t = this.v = this.geser = 0; this.farel = null; this.mendesak = false; this.oleng = 0; this.sandal = 0;
   }
 
   /** Dipanggil tiap frame sesudah warga digerakkan. */
   update(dt: number) {
     this.susunan(dt); if (this.sandal > 0) this.menjauh(dt); if (!this.mode) return; this.t += dt; const d = this.alat, m = this.mode;
-    if (m === 'tidur') return this.tidur(dt); if (m === 'lari') return this.berlari(dt);
+    if (m === 'turun') return this.turun(dt); if (m === 'lari') return this.berlari(dt);
     if (m === 'kabur') {
       this.w = halus(this.t / 0.7); if (this.t < 0.8) return this.letak(KE_TIMUR.di(0, this.q), dt); this.gas(dt, this.d0 < 9 ? 5 : 11); this.d0 += this.v * dt; this.letak(KE_TIMUR.di(this.d0, this.q), dt); d.pejalan(this.q);
       const l = d.jarakFarel(this.q); if (l > 210 || (l > 60 && !d.terlihat(this.q)) || this.d0 > KE_TIMUR.panjang - 6) this.batal(); return;
     }
     if (m === 'habis') { this.v = 0; this.w = dekati(this.w, 0.65, 3, dt); this.tengok = Math.sin(this.t * 0.9) * 0.8; return this.letak(this.titik(this.d0), dt, 0); }
     // dikejar
-    const L = JALUR_KABUR.panjang, sisa = L - this.d0, { batuk } = this.mau; this.selisih = this.farel ? selisihKabur(this.farel, this.d0) : 0; let ke = lajuKabur({ ...this.mau, tajam: JALUR_KABUR.tajam(this.d0, 3 + this.v * 0.6), sisa });
+    const L = JALUR_KABUR.panjang, sisa = L - this.d0, { batuk } = this.mau; this.selisih = this.farel ? selisihKabur(this.farel, this.d0) : 0; let ke = lajuKabur({ ...this.mau, tajam: JALUR_KABUR.tajam(this.d0, 3 + this.v * 0.6), sisa, selisih: this.selisih });
     const sendat = batuk ? 0.5 + 0.5 * Math.sin(this.t * 7) : 1; if (batuk) ke *= 0.72 + 0.28 * sendat; this.oleng = Math.max(0, this.oleng - dt / 1.5);
     this.menyisih(dt); const diDepan = this.terhalang(1.6 + (this.v * this.v) / (2 * REM)); if (diDepan) { ke = 0; if (this.halang === 0) sfx.honk({ x: this.q.x, y: 1, z: this.q.z }, true); if (this.v < 0.3) this.halang += dt; } else this.halang = Math.max(0, this.halang - dt * 2);
     this.mendesak = this.halang > SABAR; this.gas(dt, ke); this.d0 = Math.min(L, this.d0 + this.v * dt); this.tengok = this.mau.laju ? 1 : this.selisih > 22 || this.oleng > 0 ? 1 : this.t % 6 < 1 ? 0.9 : 0; this.letak(this.titik(this.d0), dt, batuk ? 0.3 + 0.7 * sendat : 1); d.pejalan(this.q);
@@ -134,23 +135,16 @@ export class Pelarian {
     const r = n.c.root; n.ke = undefined; r.visible = true; r.position.copy(g.position); r.rotation.set(0, q.yaw, k.g.children[0].rotation.z + oleng); Object.assign(n, { x: q.x, z: q.z, yaw: q.yaw });
   }
 
-  // ---------- pura-pura tidur ----------
-  private tidur(dt: number) {
-    const n = this.alat.yanto() as Badan, r = n.c.root, t = this.t, turun = 0.55, lari = 1.2, lompat = 1.6, baring = 2.3, arah = Math.atan2(LOMPAT.x - TURUN.x, LOMPAT.z - TURUN.z); for (const b of [turun, lari, lompat]) if (t >= b && t - dt < b) { n.c.lamaSambung = 0.3; n.c.sambungkan = 'sendi'; }
-    if (t < turun) { const u = halus(t / turun), a = Math.atan2(TURUN.x - MOGOK.x, TURUN.z - MOGOK.z); n.x = MOGOK.x + (TURUN.x - MOGOK.x) * u; n.z = MOGOK.z + (TURUN.z - MOGOK.z) * u; n.gerak = { pose: u > 0.1 && u < 0.9 ? 'jalan' : 'diam', laju: 1.6 }; r.position.set(n.x, walkHeight(n.x, n.z) + Math.sin(Math.PI * u) * 0.16, n.z); r.rotation.set(0, MOGOK.yaw + beda(a, MOGOK.yaw) * u, 0); }
-    else if (t < lari) { const u = (t - turun) / (lari - turun); n.x = TURUN.x + (LOMPAT.x - TURUN.x) * u; n.z = TURUN.z + (LOMPAT.z - TURUN.z) * u; n.gerak = { pose: 'lari', laju: 4 }; r.position.set(n.x, walkHeight(n.x, n.z), n.z); r.rotation.set(0, arah, 0); }
-    else {
-      const u = batas((t - lari) / (lompat - lari), 0, 1), b = halus((t - lompat) / (baring - lompat)); n.gerak = { pose: u < 1 ? 'udara' : 'diam', laju: 0 }; n.x = LOMPAT.x + (KAKI.x - LOMPAT.x) * u; n.z = LOMPAT.z + (KAKI.z - LOMPAT.z) * u;
-      r.position.set(n.x, LANTAI * u + Math.sin(Math.PI * u) * 0.25 + 0.11 * b, n.z); r.quaternion.setFromAxisAngle(Y, arah + beda(ARAH_BARING, arah) * halus(u)).multiply(Q.setFromAxisAngle(X, (-Math.PI / 2) * b));
-    }
-    n.yaw = ARAH_BARING; this.topi ??= this.buatTopi(); this.topi.visible = t > lompat && !n.pergi;
-    // capingnya menutup muka, lalu melorot ke ubun-ubun saat ia mengintip
-    const m = (this.geser = dekati(this.geser, this.melek, 9, dt)); n.c.kepala(V); W.set(0, 0, 1).applyAxisAngle(Y, ARAH_BARING); this.topi.position.copy(V).addScaledVector(Y, 0.15 - m * 0.07 + Math.sin(t * 1.9) * 0.006).addScaledVector(W, -0.02 - m * 0.2); this.topi.quaternion.setFromAxisAngle(Y, ARAH_BARING).multiply(Q.setFromAxisAngle(X, -m * 0.95));
+  // ---------- motornya ditinggal ----------
+  private turun(dt: number) {
+    const n = this.alat.yanto() as Badan, r = n.c.root, t = this.t, lama = 0.55; if (t - dt <= 0) { n.c.lamaSambung = 0.3; n.c.sambungkan = 'sendi'; }
+    const u = halus(t / lama), a = Math.atan2(TURUN.x - MOGOK.x, TURUN.z - MOGOK.z), f = this.farel ?? null; n.x = MOGOK.x + (TURUN.x - MOGOK.x) * u; n.z = MOGOK.z + (TURUN.z - MOGOK.z) * u; n.gerak = { pose: u > 0.1 && u < 0.9 ? 'jalan' : 'diam', laju: 1.6 };
+    const ke = t < lama || !f ? MOGOK.yaw + beda(a, MOGOK.yaw) * u : r.rotation.y + beda(Math.atan2(f.x - n.x, f.z - n.z), r.rotation.y) * Math.min(1, dt * 7); r.position.set(n.x, walkHeight(n.x, n.z) + Math.sin(Math.PI * u) * 0.16, n.z); r.rotation.set(0, ke, 0); n.yaw = ke;
   }
-  private buatTopi() { const m = rakit([[new THREE.ConeGeometry(0.21, 0.12, 20, 1), 0xd9bb7a], [silinder(0.212, 0.212, 0.012, 0, -0.06, 0, 20), 0xb08e4f], [silinder(0.02, 0.02, 0.02, 0, 0.062, 0, 8), 0x8a6a3a]]); this.alat.scene.add(m); return m; }
   /** Lari ke balik jemuran. Sampai di sana ia tinggal di situ, jadi tidak pernah hilang di tengah jalan. */
   private berlari(dt: number) {
-    const n = this.alat.yanto() as Badan, L = LARI.panjang; this.d0 = Math.min(L, this.d0 + (L - this.d0 < 4 ? 2 : 4.3) * dt); const q = LARI.di(this.d0, this.q), y = n.c.root.rotation.y; Object.assign(n, { x: q.x, z: q.z, yaw: q.yaw, pergi: false, ke: undefined, gerak: { pose: L - this.d0 < 4 ? 'jalan' : 'lari', laju: L - this.d0 < 4 ? 2 : 4.3 } });
+    const n = this.alat.yanto() as Badan, jalur = LARI[this.alat.sembunyi()], L = jalur.panjang; this.d0 = Math.min(L, this.d0 + (L - this.d0 < 4 ? 2 : 4.3) * dt); if (this.d0 > 14 && !this.alat.terlihat(jalur.di(this.d0, this.q)) && !this.alat.terlihat(LETAK.yantoJemuran)) { const S = LETAK.yantoJemuran; n.gerak = undefined; this.mode = null; Object.assign(n, S, { pergi: false, ke: undefined }); n.c.root.position.set(S.x, walkHeight(S.x, S.z), S.z); n.c.root.rotation.set(0, S.yaw, 0); return; } // sudah di luar pandangan: yang mengikutinya tidak ikut sampai ke tempatnya
+    const q = jalur.di(this.d0, this.q), y = n.c.root.rotation.y; Object.assign(n, { x: q.x, z: q.z, yaw: q.yaw, pergi: false, ke: undefined, gerak: { pose: L - this.d0 < 4 ? 'jalan' : 'lari', laju: L - this.d0 < 4 ? 2 : 4.3 } });
     n.c.root.position.set(q.x, walkHeight(q.x, q.z), q.z); n.c.root.rotation.set(0, y + beda(q.yaw, y) * Math.min(1, dt * 9), 0); if (this.d0 < L - 0.05) return;
     const S = LETAK.yantoJemuran, l = Math.hypot(S.x - q.x, S.z - q.z), u = Math.min(1, ((this.sisa += dt) * 1.5) / (l || 1)); n.x = q.x + (S.x - q.x) * u; n.z = q.z + (S.z - q.z) * u; n.c.root.position.set(n.x, walkHeight(n.x, n.z), n.z); if (u < 1) return; n.gerak = undefined; this.mode = null; Object.assign(n, S);
   }
@@ -182,7 +176,7 @@ export class Pelarian {
     if (l === 'jemuran' ? this.jatuhT >= 0 : !ada && this.jatuhT < 0) return this.buangKain();
     if (!this.sprei) { this.sprei = buatSprei(); this.sprei.position.set(SPREI.x, 1.72, SPREI.z); this.sprei.rotation.y = SPREI.yaw; this.alat.scene.add(this.sprei); this.jatuhT = -1; }
     const m = this.sprei; if (this.alat.jarakFarel(SPREI) > 60) return;
-    this.t2 += dt; const p = m.geometry.attributes.position, t = this.t2, dorong = 0.5 + 0.5 * Math.sin(t * 0.9);
+    this.t2 += dt; const p = m.geometry.attributes.position, t = this.t2, dorong = this.alat.sembunyi() === 'sprei' ? 0.5 + 0.5 * Math.sin(t * 0.9) : 0; // kain yang mendorong dari belakang hanya kalau ada orangnya
     if (this.jatuhT >= LEPAS) { this.melorot(dt, ada); return; }
     if (this.jatuhT < 0) { for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = -p.getY(i); p.setZ(i, y * (0.05 * Math.sin(t * 2.1 + x * 3.1) + 0.03 * Math.sin(t * 5.3 + x * 6)) + 0.16 * dorong * Math.exp(-((x - Math.sin(t * 0.7) * 0.3) ** 2) * 7) * Math.sin(Math.min(1, y / 1.3) * Math.PI)); } p.needsUpdate = true; return; }
     // talinya turun, kainnya menutupi kepala dan badannya

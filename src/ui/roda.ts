@@ -6,7 +6,7 @@ import { el } from './elemen';
 import { IKON } from './hud';
 import { gambar } from './tas';
 
-// Tampilan Roda Mainan: delapan bagian, dan keterangannya di tengah. Dibuka selama tombolnya ditahan.
+// Tampilan Roda Mainan: sepuluh bagian, dan keterangannya di tengah. Dibuka selama tombolnya ditahan.
 const DALAM = 88, LUAR = 188, SELA = 0.035;
 const titik = (r: number, a: number) => `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
 const potong = (i: number, n: number) => { const l = (2 * Math.PI) / n, a = (i - 0.5) * l + SELA, b = (i + 0.5) * l - SELA, k = SELA * (LUAR / DALAM - 1); return `M${titik(DALAM, a + k)}A${DALAM} ${DALAM} 0 0 1 ${titik(DALAM, b - k)}L${titik(LUAR, b)}A${LUAR} ${LUAR} 0 0 0 ${titik(LUAR, a)}Z`; };

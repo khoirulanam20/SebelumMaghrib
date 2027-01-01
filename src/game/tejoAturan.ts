@@ -15,7 +15,7 @@ export const SANDAL = { farel: { u: 0.32, v: 4.08 }, rangga: { u: -0.16, v: 4.12
 /** Ikan yang ditinggalkan Farel di tepi teras, dan tandanya di `s.hariIni`. */
 export const IKAN = { u: 2.12, v: 3.06 }, TANDA_IKAN = 'ikanTeras';
 /** Rangga pulang membawa air: tempat berhentinya, dan perginya. */
-export const RANGGA_LIHAT: Tempat = hadap(dt(-4.8, 10.9), dt(0, 3.5)), RANGGA_PERGI = dt(-6.7, 17);
+export const RANGGA_LIHAT: Tempat = hadap(dt(-4.8, 10.9), dt(0, 3.5)), RANGGA_PERGI = dt(-6.7, 17), /** Ujung larinya, jauh di timur. */ RANGGA_KABUR: P2 = { x: -8, z: -5.9 };
 export type NamaKain = 'kaosBola' | 'sarung' | 'handuk' | 'kemeja' | 'celana' | 'batik' | 'daster' | 'kaosKecil' | 'taplak' | 'jarik' | 'sprei' | 'rok' | 'bantal' | 'kerudung' | 'lap' | 'singlet';
 /** Ukuran, tempat jatuhnya, dan tinggi yang disangkutinya (semak, batu). `gel` = embusan ke berapa yang melepasnya: 0 sudah di cutscene. `lagi` = terangkat lagi tepat sebelum tertangkap. `dua` = di tali belakang. `kepala` = menutupi muka Farel, `ayam` = dibawa lari ayam. */
 export const KAIN: { n: NamaKain; w: number; h: number; gel: 0 | 1 | 2 | 3; ke: [u: number, v: number]; y?: number; lagi?: [u: number, v: number][]; dua?: boolean; kepala?: boolean; ayam?: boolean }[] = [

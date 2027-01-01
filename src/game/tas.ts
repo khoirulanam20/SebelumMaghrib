@@ -2,6 +2,7 @@ import { PERMEN_TOPLES, bukuDibawa, hasilMarkas, permenTitipan } from './cerita'
 import { catatanLayangan, sebutan } from './layangAturan';
 import { belDiSepeda, bertanda } from './sampingan';
 import type { GameState } from './state';
+import { gimbotNyala } from './roda';
 
 // Isi tas Farel dan aturan muatnya. Tanpa Three.js.
 
@@ -44,9 +45,9 @@ export function muat(s: GameState, apa: keyof typeof SEKOTAK | 'bekal' | 'mainan
 
 export type Kelompok = 'semua' | 'makanan' | 'tangkapan' | 'mainan' | 'penting';
 export const KELOMPOK: Record<Kelompok, string> = { semua: 'Semua', makanan: 'Makanan', tangkapan: 'Tangkapan', mainan: 'Mainan', penting: 'Penting' };
-export type Gambar = 'ikan' | 'yuyu' | 'kelereng' | 'mobil' | 'garam' | 'jagung' | 'senter' | 'permen' | 'umpan' | 'chiki' | 'tazos' | 'kertas' | 'gelasan' | 'lem' | 'bambu' | 'layangan' | 'bukuUtang' | 'bel' | 'joran' | JajanTas;
+export type Gambar = 'ikan' | 'yuyu' | 'kelereng' | 'mobil' | 'garam' | 'jagung' | 'senter' | 'permen' | 'umpan' | 'chiki' | 'tazos' | 'kertas' | 'gelasan' | 'lem' | 'bambu' | 'layangan' | 'bukuUtang' | 'bel' | 'joran' | 'gimbot' | JajanTas;
 /** `simpan` = jajanan di tangan masuk tas. */
-export type Aksi = 'makan' | 'simpan' | 'lepas' | 'buang' | 'buka' | 'baca' | 'pasang' | 'bunyi';
+export type Aksi = 'makan' | 'simpan' | 'lepas' | 'buang' | 'buka' | 'baca' | 'pasang' | 'bunyi' | 'main';
 export interface Barang { id: string; nama: string; jumlah: number; gambar: Gambar; kelompok: Exclude<Kelompok, 'semua'>; kata: string; aksi: [Aksi, string][]; /** Untuk bekal: urutannya di tas. */ ke?: number }
 
 const JAJAN: Record<JajanTas, [nama: string, kata: string]> = {
@@ -67,6 +68,7 @@ export function isiTas(s: GameState, tangan: string | null, air: boolean, sepeda
   if (s.chiki) b.push({ id: 'chiki', nama: 'Chiki berhadiah', jumlah: s.chiki, gambar: 'chiki', kelompok: 'makanan', kata: 'Digoyang bunyinya klotak. Pasti ada tazosnya.', aksi: tangan ? [] : [['buka', 'Buka satu']] });
   if (s.ikan) b.push({ id: 'ikan', nama: 'Ikan', jumlah: s.ikan.length, gambar: 'ikan', kelompok: 'tangkapan', kata: rinciIkan(s), aksi: [air ? ['lepas', 'Lepas ke kali'] : ['buang', 'Buang satu']] });
   if (s.kepiting) b.push({ id: 'yuyu', nama: 'Yuyu', jumlah: s.kepiting, gambar: 'yuyu', kelompok: 'tangkapan', kata: s.kepiting > 5 ? 'Rame banget di dalam. Jangan taruh tangan sembarangan.' : 'Capitnya kecil, tapi galak.', aksi: [['lepas', 'Lepas satu']] });
+  b.push({ id: 'gimbot', nama: 'Gimbot', jumlah: 1, gambar: 'gimbot', kelompok: 'mainan', kata: gimbotNyala(s) ? 'Baterai baru dari Mbah. Isinya dua game.' : 'Baterainya habis di jalan. Padahal tadi hampir menang.', aksi: gimbotNyala(s) && !tangan ? [['main', 'Main']] : [] });
   if (s.kelereng) b.push({ id: 'kelereng', nama: 'Kelereng', jumlah: s.kelereng, gambar: 'kelereng', kelompok: 'mainan', kata: 'Bunyinya ketahuan tiap kali lari.', aksi: [] });
   if (s.jagung) b.push({ id: 'jagung', nama: 'Jagung', jumlah: s.jagung, gambar: 'jagung', kelompok: 'mainan', kata: 'Ayam sekampung langsung kenal aku.', aksi: [['buang', 'Buang segenggam']] });
   if (s.umpan) b.push({ id: 'umpan', nama: 'Umpan pelet', jumlah: s.umpan, gambar: 'umpan', kelompok: 'mainan', kata: 'Baunya aneh, tapi ikan besar suka. Kepakai sendiri kalau mancing.', aksi: [] });

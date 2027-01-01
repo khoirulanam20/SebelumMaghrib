@@ -4,7 +4,7 @@ import type { GameState } from './state';
 import { ANAK, IBU } from './sepiAturan';
 import { KETUK_TEJO, DALAM, DEPAN_TEJO, TERAS, dt } from './tejoAturan';
 import { MOGOK } from './pelarianAturan';
-import { BUBAR_BOLA, LETAK, WARUNG_BUKA } from './tokoh';
+import { BUBAR_BOLA, LETAK, WARUNG_BUKA, KUNCI_SEMBUNYI, acakSembunyi, sembunyi } from './tokoh';
 import { TUGAS_MANCING, bagianMancing } from './mancingAturan';
 import { DEKAT_MEJA_MBAH, TEBARAN, kurangJagung, pernahJagung, sarapanBeres, terimaJagung, tertebar } from './mengajar';
 
@@ -151,15 +151,15 @@ export const MISI: Record<string, Misi> = {
       belajar: { sampai: YANTO_PULANG, tugas: () => 'Belajar naik sepeda di depan rumah', di: () => PLACES.belajar, letak: { Rizky: LETAK.rizkyBelajar, 'Mas Yanto': null }, kegiatan: { nama: 'belajar', r: 9 } },
       // ditutup di tengah kejaran = mulai lagi dari gang ini
       kejar: { sampai: YANTO_PULANG, tugas: () => 'Kejar Mas Yanto!', di: () => PLACES.belajar, letak: { Rizky: LETAK.rizkyBelajar, 'Mas Yanto': null, 'Pak RT': null }, kegiatan: { nama: 'kejar', r: 18 } },
-      lagiTidur: { tugas: () => 'Kejar Mas Yanto!', di: () => PLACES.pakRt, letak: { 'Mas Yanto': LETAK.yantoPos, 'Pak RT': null }, tiba: { r: Infinity, adegan: 'lagiTidur', kata: [] } },
-      jemuran: { sampai: YANTO_PULANG, tugas: () => 'Cari Mas Yanto di dekat gang kecil', di: () => PLACES.jemuran, samar: ARAH_LARI, letak: { 'Mas Yanto': LETAK.yantoJemuran, 'Pak RT': null }, kegiatan: { nama: 'jemuran', r: 16 } },
-      ketahuan: { tugas: () => 'Cari Mas Yanto di dekat gang kecil', di: () => PLACES.jemuran, samar: ARAH_LARI, letak: { 'Mas Yanto': LETAK.yantoJemuran, 'Pak RT': null }, tiba: { r: Infinity, adegan: 'cumaJemuran', kata: [] } },
+      lagiTidur: { masuk: acakSembunyi, tugas: () => 'Kejar Mas Yanto!', di: () => PLACES.pakRt, letak: { 'Mas Yanto': LETAK.yantoPos, 'Pak RT': null }, tiba: { r: Infinity, adegan: 'lagiTidur', kata: [] } },
+      jemuran: { sampai: YANTO_PULANG, tugas: () => 'Cari Mas Yanto di dekat gang kecil', di: () => PLACES.jemuran, samar: ARAH_LARI, letak: { 'Mas Yanto': LETAK.yantoJemuran, 'Pak RT': null }, kegiatan: { nama: 'jemuran', r: 26 } },
+      ketahuan: { tugas: () => 'Cari Mas Yanto di dekat gang kecil', di: () => PLACES.jemuran, samar: ARAH_LARI, letak: { 'Mas Yanto': LETAK.yantoJemuran, 'Pak RT': null }, tiba: { r: Infinity, adegan: (s) => (sembunyi(s) === 'sprei' ? 'cumaJemuran' : 'cumaKucing'), kata: [] } },
       pangkalan: {
         sampai: YANTO_PULANG, tugas: () => 'Ikuti Mas Yanto ke pangkalan', di: () => LETAK.pangkalan['Mas Yanto'], letak: LETAK.pangkalan, warga: BAPAK_PANGKALAN,
-        pandu: { siapa: 'Mas Yanto', dari: PLACES.jemuran, ke: LETAK.pangkalan['Mas Yanto'], bahu: 3, singgah: SINGGAH, kata: [[2, 'Mas Yanto', 'Aku tuh mau bayar dari kemarin. Cuma kakiku jalan sendiri.']] },
+        pandu: { siapa: 'Mas Yanto', dari: LETAK.yantoKeluar, ke: LETAK.pangkalan['Mas Yanto'], bahu: 3, singgah: SINGGAH, kata: [[2, 'Mas Yanto', 'Aku tuh mau bayar dari kemarin. Cuma kakiku jalan sendiri.']] },
         tiba: { r: 6, adegan: 'empatRibu', kata: [], pilih: { tanya: ['Farel', 'Tagihnya gimana, ya?'], opsi: { baik: { teks: 'Tagih baik-baik', bobot: 3 }, malu: { teks: 'Baca keras-keras', bobot: -5 } } } },
       },
-      setor: { sampai: TUTUP, tugas: () => 'Setor uangnya ke Mbah', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung }, tiba: { r: 7, adegan: (s) => (hasilYanto(s) === 'malu' ? 'setorYantoMalu' : 'setorYanto'), kata: [] } },
+      setor: { masuk: (s) => void delete s.pilih[KUNCI_SEMBUNYI], sampai: TUTUP, tugas: () => 'Setor uangnya ke Mbah', di: () => PLACES.warung, perlu: 'Mbah', letak: { Mbah: LETAK.warung }, tiba: { r: 7, adegan: (s) => (hasilYanto(s) === 'malu' ? 'setorYantoMalu' : 'setorYanto'), kata: [] } },
     },
   },
   utangPakRt: {

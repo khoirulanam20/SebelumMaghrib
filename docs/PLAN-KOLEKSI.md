@@ -39,7 +39,7 @@ Lima saja, dan semuanya punya halaman di Buku Tulis. Koleksi yang hanya dipajang
 | **Ikan dan hewan kecil** | 12, di luar enam Hewan Omongan Warga | Mancing, menangkap di sawah dan selokan | Dijual, dimasak Mbah, digambar Farel | Mancing sudah ada |
 | **Bagian sepeda** | Mengikuti [plan sepeda](PLAN-SEPEDA.md) | Bengkel, balapan, side quest | Sepeda makin cepat dan khas | Sebagian di plan |
 
-**Disimpan untuk nanti:** tutup botol, perangko, dan stiker. Terlalu banyak koleksi membuat semuanya terasa sama.
+**Koleksi stiker tidak dibuat** (diputuskan pemilik 1 Januari 2027): diganti Tazos, yang bukunya didapat di [misi hari 2](PLAN-TAZOS.md). **Disimpan untuk nanti:** tutup botol dan perangko. Terlalu banyak koleksi membuat semuanya terasa sama.
 
 ## 3. Sesudah tamat: isi RDR2 versi kampung
 

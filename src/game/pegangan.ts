@@ -15,7 +15,7 @@ import type { Pegang } from './roda';
 const KELUAR = 0.4, TEBAR = 0.75, LAMBUNG = 0.62;
 /** Jagung habis dipatuk setelah selama ini, dan ayam dari sejauh ini datang. */
 const HABIS = 9;
-const V = new THREE.Vector3(), W = new THREE.Vector3(), T = new THREE.Vector3(), DEPAN = new THREE.Vector3();
+const V = new THREE.Vector3(), W = new THREE.Vector3(), T = new THREE.Vector3(), DEPAN = new THREE.Vector3(), ATAS = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4();
 const campur = (a: readonly number[], b: readonly number[], u: number) => V.set(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u);
 /** Letak tangan di koordinat badan Farel: x = kirinya, y = atas, z = depannya. Agak ke samping, supaya terlihat dari kamera di belakangnya. */
 const SAKU = [-0.17, 0.5, -0.1], PEGANG = [-0.31, 0.62, 0.17], SENTER = [-0.27, 0.58, 0.19], KANTONG = [0.31, 0.56, 0.13], AYUN = [-0.2, 0.7, 0.32];
@@ -30,7 +30,7 @@ export class Pegangan {
     if (n === 'kosong' || n === 'senter' || n === 'bekal' || n === 'bukuUtang') return null;
     return (this.benda[n] ??= (() => {
       const m = n === 'kelereng' ? kelerengHalus(0.027, [[0, 0, 0, 0x3f8fd8]])
-        : n === 'permen' ? DAGANGAN.permen() : n === 'bel' || n === 'mobil' ? bentuk(n) as THREE.Object3D : kantongJagung();
+        : n === 'permen' ? DAGANGAN.permen() : n === 'bel' || n === 'mobil' || n === 'gimbot' ? bentuk(n) as THREE.Object3D : kantongJagung();
       m.castShadow = true; this.scene.add(m); return m;
     })());
   }
@@ -57,6 +57,10 @@ export class Pegangan {
         const ambil = halus(0, 0.3, u) * (1 - halus(0.3, 0.6, u)), ayun = halus(0.3, 0.6, u) * (1 - halus(0.75, 1, u)), kuat = Math.max(ambil, ayun); campur([KANTONG[0] - 0.06, KANTONG[1] + 0.05, KANTONG[2] + 0.02], AYUN, halus(0.3, 0.6, u));
         k.genggam('R', u < 0.55 ? 1 : 0); k.raih('R', dunia(V), Math.min(1, kuat * 1.4)); if (u > 0.52 && !this.lempar) { this.lempar = true; this.tebar(k.telapakTangan('R', W)); }
       }
+    } else if (n === 'gimbot') {
+      // di depan dada dengan layar menghadap wajah, dipegang dua tangan
+      const m = this.benda.gimbot!, dari = V.set(SAKU[0], SAKU[1], SAKU[2]).clone(), ke = new THREE.Vector3(0, 0.63, 0.24); m.position.copy(dunia(dari.lerp(ke, w))); k.kepala(T); M4.lookAt(T, m.position, ATAS); m.quaternion.setFromRotationMatrix(M4); DEPAN.set(0, 0, 1).applyQuaternion(m.quaternion);
+      for (const s of ['R', 'L'] as const) { k.genggam(s, 0.6); k.raih(s, V.set(s === 'R' ? 0.05 : -0.05, -0.012, -0.004).applyQuaternion(m.quaternion).add(m.position), w, DEPAN); }
     } else {
       const goyang = n === 'kelereng' && u >= 0 ? Math.sin(Math.min(1, u * 4) * Math.PI) * 0.05 - (u > 0.85 ? Math.sin(((u - 0.85) / 0.15) * Math.PI) * 0.025 : 0) : 0;
       campur(SAKU, pegangDi, w); V.y += goyang; if (n === 'permen' && u >= 0) V.lerp(r.worldToLocal(k.kepala(T)).add(DEPAN.set(-0.03, -0.05, 0.15)), Math.sin(u * Math.PI)); /* disuapkan */ DEPAN.set(Math.sin(r.rotation.y), n === 'senter' ? -0.16 : 0.25, Math.cos(r.rotation.y)).normalize(); k.genggam('R', n === 'kelereng' && u >= 0 && u < 0.88 ? 0.35 : 1); k.raih('R', dunia(V), w, n === 'senter' ? DEPAN : null); k.telapakTangan('R', W);
