@@ -18,7 +18,7 @@ import { SapuWarga } from './sapuWarga';
 import type { GameState } from './state';
 import { TETANGGA, ambang, depan, perhentian, type DataWarga, type Tujuan } from './tetanggaTempat';
 import type { Tempat } from './tokoh';
-import { watakDari, type Watak } from './warga';
+import { orangDari, watakDari, type Watak } from './warga';
 import { TINGKAH, bisaDuduk, gayaObrol } from './watak';
 
 // Warga biasa: rumahnya, tujuannya hari ini, dan pertemuannya dengan orang lain.
@@ -58,6 +58,14 @@ export class Tetangga {
     n.c.sikap = TINGKAH[watak]; if (w.gilir?.alat) w.alat = new AlatWarga(w.gilir.alat); return w;
   }
   /** Anak yang sedang main bola: jadwalnya tetap di sini, badannya digerakkan bolaWarga.ts. */ readonly bermain = new Set<Npc>();
+  private milik(nama: string) { return this.w.find((q) => orangDari(q.kunci)?.nama === nama); }
+  /** Orang ini sedang di dalam rumahnya dan belum akan keluar. */
+  diRumah(nama: string) {
+    const w = this.milik(nama); if (!w) return !this.boleh.has(nama) && !this.nantinya.has(nama);
+    return !w.jaga && !w.gilir && w.tahap === 'rumah' && !!w.n.pergi && !w.n.luar && !w.n.bukaan && !w.n.dipegang && this.waktuRumah(w);
+  }
+  /** Badan warga yang selalu ada, juga selagi di dalam rumahnya. */
+  badanTetap(nama: string) { const w = this.milik(nama); return w && !w.jaga && !w.gilir ? w.n : undefined; }
   /** Sudah sampai di lapangan menurut jadwalnya, dan tidak sedang dipakai yang lain. */
   diLapangan(n: Npc) { const w = this.w.find((q) => q.n === n); return !!w && w.tahap === 'di' && !!w.kini?.nama.endsWith('lapangan') && !this.d.sibuk(n); }
   orang(nama: DataWarga['nama']) { return this.w.find((w) => w.data.nama === nama)!.n; }

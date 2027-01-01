@@ -13,8 +13,10 @@ import type { GameState } from './state';
 import type { Tetangga } from './tetangga';
 
 // Anak-anak yang sedang di lapangan bermain sendiri, dan sesekali mengajak Farel. Jadwal datang dan pulangnya tetap di tetangga.ts.
+/** Rizky dan Nabila ikut kalau sedang diajak ke lapangan. */
+const PEMAIN_BOLA = ['Rangga', 'Dafa', 'Rizky', 'Nabila'] as const; type PemainBola = (typeof PEMAIN_BOLA)[number];
 export interface DuniaBola {
-  s: GameState; ball: Ball; farel: Player; tetangga: Tetangga; orang(): Npc[]; tokoh(t: 'Rangga' | 'Dafa'): Npc; /** Tokoh cerita sedang tidak dipakai apa pun. */ bebas(t: 'Rangga' | 'Dafa'): boolean; namaWarga(n: Npc): string;
+  s: GameState; ball: Ball; farel: Player; tetangga: Tetangga; orang(): Npc[]; tokoh(t: PemainBola): Npc; /** Tokoh cerita sedang tidak dipakai apa pun. */ bebas(t: PemainBola): boolean; namaWarga(n: Npc): string;
   /** Dunia luar sedang berjalan biasa, dan bolanya tidak dipakai kegiatan. */ boleh(): boolean; /** Farel sedang bebas, jadi boleh diajak. */ luang(): boolean; ucap(n: Npc, teks: string): void;
 }
 /** Watak yang terlihat saat main: Kevin suka mencuri bola, Davin tidak mau berhenti, dan Adit tenang saja. */
@@ -33,7 +35,7 @@ export class BolaWarga {
   private di(n: Npc) { return !n.pergi && luarLapangan(n) < 2; }
   /** Yang bisa diajak main sekarang, selain penjaga gawang bambu. */
   pemain(): Pemain[] {
-    const { d } = this; return [...(['Rangga', 'Dafa'] as const).filter((t) => this.di(d.tokoh(t)) && d.bebas(t)).map((t) => ({ nama: t as string, n: d.tokoh(t) })), ...d.orang().filter((n) => n.sapa === 'anak' && this.di(n) && d.tetangga.diLapangan(n)).map((n) => ({ nama: d.namaWarga(n), n }))];
+    const { d } = this; return [...PEMAIN_BOLA.filter((t) => this.di(d.tokoh(t)) && d.bebas(t)).map((t) => ({ nama: t as string, n: d.tokoh(t) })), ...d.orang().filter((n) => n.sapa === 'anak' && this.di(n) && d.tetangga.diLapangan(n)).map((n) => ({ nama: d.namaWarga(n), n }))];
   }
   /** Dipanggil saat permainannya dimulai: semua anak dilepas dulu. */
   serahkan() { const q = this.pemain(); this.bubar(); return q; }

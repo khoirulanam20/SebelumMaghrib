@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'rolldown';
 
 const AKAR = fileURLToPath(new URL('..', import.meta.url)).replace(/\\/g, '/');
-const MODUL = { U: 'core/ucapan', P: 'game/pilihan', K: 'game/kalimat', W: 'game/warga', T: 'game/watak', B: 'game/tabrakOrang', J: 'game/kataJaga', A: 'game/warungAturan', N: 'game/bantuanAturan', O: 'game/suaraOrang' };
+const MODUL = { U: 'core/ucapan', P: 'game/pilihan', K: 'game/kalimat', W: 'game/warga', T: 'game/watak', B: 'game/tabrakOrang', J: 'game/kataJaga', A: 'game/warungAturan', N: 'game/bantuanAturan', O: 'game/suaraOrang', Q: 'game/ketukAturan' };
 async function muat() {
   const { output } = await build({ input: 'x', write: false, logLevel: 'silent', plugins: [{ name: 'x', resolveId: (i) => (i === 'x' ? '\0x' : null), load: (i) => (i === '\0x' ? Object.entries(MODUL).map(([n, f]) => `import * as ${n} from '${AKAR}src/${f}.ts';`).join('') + `export { ${Object.keys(MODUL)} };` : null) }], output: { format: 'esm' } });
   return import(`data:text/javascript;base64,${Buffer.from(output[0].code).toString('base64')}`);
 }
 /** Ucapan yang disusun dari tabel: kalimat ke tempat asalnya. */
-function tersusun({ P, K, W, T, B, J, A, N, O }) {
+function tersusun({ P, K, W, T, B, J, A, N, O, Q }) {
   const a = new Map(), isi = (dari, ...t) => { for (const q of t) if (q) a.set(q.split('‖')[0], a.get(q.split('‖')[0]) ?? dari); };
   isi('pilihan.ts', ...P.SEMUA_PILIHAN()); for (const [n, q] of Object.entries(K.SENDIRI)) isi(`SENDIRI ${n}`, ...Object.values(q));
   const orang = [...new Set([...W.SEMUA_WARGA.flatMap((o) => [o.nama, o.panggilan]), ...Object.values(T.PENJUAL), 'Mbah', 'Mbah Karso', 'Warga 0'])];
@@ -28,13 +28,14 @@ function tersusun({ P, K, W, T, B, J, A, N, O }) {
   }
   for (const h of W.HUNIAN) if (typeof h.no === 'number' && !h.kosong) isi('salah rumah', O.ber(O.suaraRumah(h.no), N.SALAH_RUMAH));
   for (const s of ['ibu', 'bapak', 'anak']) for (const m of N.MATA_ANGIN) isi('tanya jalan', N.kataArah(s, m, false), N.kataArah(s, m, true));
+  isi('ketuk rumah', ...Q.SEMUA_KETUK());
   return a;
 }
 // ---------- ucapan yang ditulis langsung ----------
 const S = `'((?:[^'\\\\]|\\\\.)*)'`, DALAM = '(?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*?';
 const POLA = [`\\bteks: ${S}`, `\\bgumam\\(${DALAM}, ${S}`, `\\b(?:kata|bilang|aku|jawab)\\((?:[^,()']+, |'[^']*', )?${S}`, `\\bask\\((?:[A-Za-z.]+|'[^']+'), ${S}`, `\\[(?:'[A-Z][^']*'|O|nama|N), ${S}\\]`, `\\b(?:kata|tegur|maaf|tawar|minta|pas|salah|benar): ${S}`].map((p) => new RegExp(p, 'g'));
 /** Hanya tulisan: layar, catatan barang, dan papan. */
-const BUKAN = /^(dev\/|render\/|world\/iklan|game\/(tas|tazosAturan|ajar|peraga|lakon\w*|kegiatan\/(aduTazos|kelereng|layang|gendongAyam)|kalimat|watak|tabrakOrang|bantuan|bantuanAturan|kataJaga)\.ts$)/;
+const BUKAN = /^(dev\/|render\/|world\/iklan|game\/(tas|tazosAturan|ajar|peraga|lakon\w*|kegiatan\/(aduTazos|kelereng|layang|gendongAyam)|kalimat|watak|tabrakOrang|bantuan|bantuanAturan|kataJaga|ketukAturan)\.ts$)/;
 const TULISAN = new Set(['Mengangguk pelan', 'Nggak mau', 'Tagih baik-baik', 'Baca keras-keras', 'Tolak uangnya', 'Terima uangnya', 'Bongkar di depan warga', 'Minta kelonggaran ke Mbah', 'Tulis sudah lunas', 'Harus dibayar sekarang', 'Diam saja', 'Mengaku', 'Tagihnya gimana, ya?', 'Uangnya diapain, ya?', 'Aku bilang apa, ya?', 'Mbah sudah ke warung. Habis sarapan nyusul, ya.', 'Rizky ngajak mancing. Katanya ada ikan gede.', 'Mbah Karso kehilangan kacamata.']);
 function tertulis() {
   const a = new Map(), semua = new Set(); for (const f of readdirSync(`${AKAR}src`, { recursive: true }).map((q) => q.replace(/\\/g, '/')).filter((q) => q.endsWith('.ts'))) {
