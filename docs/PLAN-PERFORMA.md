@@ -2,7 +2,7 @@
 
 Tujuan: game bisa dimainkan lancar di banyak perangkat, dan tenaga yang dipakai benar-benar terlihat di layar.
 
-Status, 1 Januari 2027: **tahap 0 dan 1 selesai di cabang kerja, belum digabung ke game utama.** Tahap 2 sampai 5 masih usulan. Melanjutkan [PLAN-GRAFIS.md](PLAN-GRAFIS.md) dan [PLAN-OCCLUSION.md](PLAN-OCCLUSION.md).
+Status, 1 Januari 2027: **tahap 0 dan 1 selesai dan sudah digabung, belum di-push dan belum dicoba di HP.** Tahap 2 sampai 5 masih usulan. Melanjutkan [PLAN-GRAFIS.md](PLAN-GRAFIS.md) dan [PLAN-OCCLUSION.md](PLAN-OCCLUSION.md).
 
 ## Kesimpulan
 
