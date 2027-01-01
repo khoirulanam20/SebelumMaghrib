@@ -25,6 +25,8 @@ const di = (p: P2, dx: number, dz: number): P2 => ({ x: p.x + dx, z: p.z + dz })
 
 const L = PLACES.lapangan, M = TEMPAT.markas, B = TEMPAT.benteng, G = TEMPAT.gudang;
 const halte = dekatDi(DESA, HALTE.x, HALTE.z).s, ojek = padaJalan(DESA, halte + 6.5, 4.3), jalanOjek = padaJalan(DESA, halte + 8, 0);
+/** Kentongan di tiang depan pos ronda, setinggi tempat memukulnya. */
+export const KENTONGAN = { ...diTapak(TEMPAT.pos, 1.6, 1.53), y: 1.72 };
 const OJEK_PASAR = { x: 259.6, z: -6.3 };
 export const LETAK = {
   halaman: { ...PLACES.ibu, yaw: 0 }, teras: { ...DENAH_MBAH.bangku, yaw: 0, duduk: 0.42 },
@@ -37,7 +39,7 @@ export const LETAK = {
   ojek: { ...ojek, yaw: Math.atan2(jalanOjek.x - ojek.x, jalanOjek.z - ojek.z), motor: true },
   /** Hari 1 ia mangkal di depan gerbang pasar. */
   ojekPasar: { ...OJEK_PASAR, yaw: Math.atan2(-1.5, -OJEK_PASAR.z), motor: true },
-  balai: { ...PLACES.balai, yaw: 0 }, pos: { ...PLACES.pakRt, yaw: TEMPAT.pos.rot },
+  balai: { ...PLACES.balai, yaw: 0 }, pos: { ...PLACES.pakRt, yaw: TEMPAT.pos.rot }, kentongan: hadap(diTapak(TEMPAT.pos, 1.78, 2.06), KENTONGAN), /** Di samping serambi musala, memegang mikrofon toanya. */ toa: { ...diTapak(TEMPAT.musala, 2.3, 5.9), yaw: TEMPAT.musala.rot },
   mancing: { ...DERMAGA.rizky, yaw: Math.PI / 2, mancing: true },
   /** Berdiri di dermaga, sesudah mancing. */
   dermaga: { ...di(PLACES.mancing, 0.4, 1.6), yaw: 1.4 },
@@ -73,8 +75,10 @@ export const LETAK = {
   halamanNabila: { ...diTapak(HOUSES[13], 1.5, HOUSES[13].d / 2 + 2.1), yaw: HOUSES[13].rot + 0.6 },
 } satisfies Record<string, Tempat | Tempat[] | Partial<Record<Tokoh, Tempat>>>;
 
-/** Titik ronda Pak RT di Gang Melati, didatangi bergiliran. */
-export const TITIK_RONDA: Tempat[] = [0.12, 0.45, 0.8, 0.45].map((u) => { const { x, z } = padaJalan(MELATI, MELATI.panjang * u, 0.9); return { x, z, yaw: 0 }; });
+/** Titik ronda Pak RT: memukul kentongan di pos, berkeliling di Gang Melati, lalu memukulnya lagi sebelum pulang. */
+export const TITIK_RONDA: Tempat[] = [LETAK.kentongan, ...[0.45, 0.8, 0.45].map((u) => { const { x, z } = padaJalan(MELATI, MELATI.panjang * u, 0.9); return { x, z, yaw: 0 }; }), LETAK.kentongan];
+/** Pagi-pagi Pak RT di musala mengumumkan bersih selokan lewat toa. Bukan undangan: kerja baktinya side quest sendiri. */
+export const diToa = (s: GameState) => (s.day === 3 || s.day === 7) && s.hour >= 6.4 && s.hour < 8.5;
 
 /** Jam pagi saat semua orang keluar rumah, dan jam mereka pulang. */
 export const KELUAR = 5.5, PULANG = 17.75, BUBAR = 22;
@@ -106,7 +110,7 @@ export const SEHARI_HARI: Record<Tokoh, (s: GameState) => Tempat | null> = {
   'Pak RT': (s) => {
     if (s.tamat.turunBus === s.day) return siang(s) ? LETAK.balai : null;
     if (s.hour < KELUAR || s.hour >= RONDA_SELESAI) return null;
-    return s.hour >= RONDA ? TITIK_RONDA[Math.floor((s.hour - RONDA) / 0.4) % TITIK_RONDA.length] : s.hour >= 8.5 && s.hour < 15 ? LETAK.balai : LETAK.pos;
+    return s.hour >= RONDA ? TITIK_RONDA[Math.floor((s.hour - RONDA) / 0.4) % TITIK_RONDA.length] : diToa(s) ? LETAK.toa : s.hour >= 8.5 && s.hour < 15 ? LETAK.balai : LETAK.pos;
   },
 };
 /** Tempat Mas Yanto bersembunyi di hari 5, diacak tiap kali ia lari. Yang tidak dipakai jadi pengecoh. */

@@ -70,9 +70,11 @@ export async function muatSuara() {
   await Promise.all([0, 1, 2].map(async () => { for (let n; (n = nama.shift()); ) await muat(n); }));
 }
 
-const halus = (p: AudioParam, v: number, tempo = 0.06) => p.setTargetAtTime(v, ctx!.currentTime, tempo);
-function pemosisi(ref: number, turun = 1) { const p = ctx!.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = turun; return p; }
-function letakkan(p: PannerNode, q: Titik) { p.positionX.value = q.x; p.positionY.value = q.y; p.positionZ.value = q.z; }
+export const halus = (p: AudioParam, v: number, tempo = 0.06) => p.setTargetAtTime(v, ctx!.currentTime, tempo);
+export function pemosisi(ref: number, turun = 1) { const p = ctx!.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = turun; return p; }
+/** Simpul untuk bunyi yang dirakit di berkas lain (bunyiKampung.ts), atau null selagi belum siap atau dijeda. */
+export const alatBunyi = () => (ctx && !dijeda && ctx.state === 'running' ? { ctx, efek: gerbang.efek, suasana: gerbang.suasana } : null);
+export function letakkan(p: PannerNode, q: Titik) { p.positionX.value = q.x; p.positionY.value = q.y; p.positionZ.value = q.z; }
 /** Telinga pemain. `yaw` = arah kamera dari input: kamera melihat ke -(sin yaw, cos yaw). */
 export function pendengar(q: Titik, yaw: number) {
   if (!ctx) return; const l = ctx.listener;
@@ -80,7 +82,7 @@ export function pendengar(q: Titik, yaw: number) {
   l.positionX.value = q.x; l.positionY.value = q.y + 1.1; l.positionZ.value = q.z; l.forwardX.value = -Math.sin(yaw); l.forwardY.value = 0; l.forwardZ.value = -Math.cos(yaw);
 }
 /** Bisukan suara dunia selama menu terbuka. */
-export function jedaDunia(ya: boolean) { dijeda = ya; if (ctx) for (const g of Object.values(gerbang)) halus(g.gain, ya ? 0 : 1, 0.05); adzan.sesuaikan(); suaraDialog.sesuaikan(); }
+export function jedaDunia(ya: boolean) { dijeda = ya; if (ctx) for (const g of Object.values(gerbang)) halus(g.gain, ya ? 0 : 1, 0.05); adzan.sesuaikan(); suaraDialog.sesuaikan(); for (const q of SERUAN) q.sesuaikan(); }
 
 export interface Opsi { pos?: Titik; vol?: number; laju?: number; /** Jarak (m) saat volumenya penuh. */ ref?: number; bus?: Bus; /** Bunyi menu: tetap terdengar saat jeda. */ menu?: boolean; selesai?: () => void }
 /** Bunyikan suara pendek sekali, memilih variasi yang berbeda dari sebelumnya. Mengembalikan false kalau belum siap. */
@@ -193,6 +195,30 @@ export const suaraDialog = {
   },
 };
 
+/** Corong pengeras suara: sempit, sedikit pecah, dan memantul di kampung. */
+function corong(dari: AudioNode) {
+  const c = ctx!, hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), w = c.createWaveShaper(), gema = c.createDelay(1), balik = c.createGain(), ke = c.createGain(); hp.type = 'highpass'; hp.frequency.value = 480; lp.type = 'lowpass'; lp.frequency.value = 3000;
+  w.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh(((i - 128) / 128) * 3) * 0.6); gema.delayTime.value = 0.19; balik.gain.value = 0.26; dari.connect(hp).connect(lp).connect(w).connect(ke); w.connect(gema).connect(balik).connect(gema); balik.connect(ke); return ke;
+}
+const SERUAN = new Set<Seruan>();
+/** Rekaman yang terdengar dari satu titik di dunia, misalnya seruan penjual dan toa. Mengikuti volume dialog, tetapi tidak memotong dialog yang sedang berjalan. */
+export class Seruan {
+  jalan = false; private s: AudioBufferSourceNode | null = null; private g: GainNode | null = null; private p: PannerNode | null = null; private no = 0; private vol = 1;
+  constructor(private o: { ref: number; turun: number; toa?: boolean }) { SERUAN.add(this); }
+  /** `usai` dipanggil kalau rekamannya habis, bukan kalau dihentikan. */
+  ucap(teks: string, pos: Titik, usai?: () => void) {
+    const kode = (REKAMAN as Record<string, string>)[teks]; if (!kode || !ctx || this.jalan) return; this.jalan = true; const no = ++this.no;
+    void suaraDialog.muat(kode).then((b) => {
+      if (no !== this.no) return; if (!b) { this.jalan = false; usai?.(); return; } const s = (this.s = ctx!.createBufferSource()), g = (this.g = ctx!.createGain()), p = (this.p = pemosisi(this.o.ref, this.o.turun)); s.buffer = b; g.gain.value = 0; letakkan(p, pos); (this.o.toa ? corong(s) : s).connect(g).connect(p).connect(suaraDialog.g!);
+      s.onended = () => { setTimeout(() => p.disconnect(), 900); if (this.s === s) { this.s = null; this.jalan = false; usai?.(); } }; this.sesuaikan(); s.start();
+    });
+  }
+  atur(vol: number, pos?: Titik) { this.vol = vol; if (!this.s) return; if (pos) letakkan(this.p!, pos); halus(this.g!.gain, vol, 0.12); }
+  /** Selama jeda rekamannya berhenti di tempat, lalu diteruskan. */
+  sesuaikan() { if (this.s) { this.s.playbackRate.value = dijeda ? 0 : 1; halus(this.g!.gain, dijeda ? 0 : this.vol, 0.03); } }
+  henti() { this.no++; this.jalan = false; const { s, g } = this; this.s = null; if (s && ctx) { halus(g!.gain, 0, 0.08); s.stop(ctx.currentTime + 0.4); } }
+}
+
 type Alas = 'paving' | 'aspal' | 'keramik' | 'tanah' | 'rumput' | 'lumpur' | 'air';
 const PIJAK: Record<Permukaan, [Alas, number, number]> = { // suara, volume, nada
   aspal: ['aspal', 0.75, 1], paving: ['paving', 0.8, 1], beton: ['paving', 0.8, 1.1], keramik: ['keramik', 0.7, 1], tanah: ['tanah', 0.8, 1], rumput: ['rumput', 0.6, 1], lumpur: ['lumpur', 0.9, 1], air: ['air', 0.9, 1],
@@ -245,9 +271,9 @@ function nada(daftar: number[], tipe: OscillatorType, vol: number, jarak: number
   o.connect(g).connect(menu ? efek : gerbang.efek); o.start(t); o.stop(akhir + 0.05); o.onended = () => g.disconnect();
 }
 /** Satu dentang logam: nada dasar dan dua nada atas yang tidak selaras, lalu meluruh. */
-function dentang(f: number, vol: number, mulai: number) {
+export function dentang(f: number, vol: number, mulai: number, ke: AudioNode = gerbang?.efek) {
   if (!ctx || dijeda || ctx.state !== 'running') return; const t = ctx.currentTime + mulai;
-  for (const [k, v, lama] of [[1, 1, 1.3], [2.76, 0.5, 0.7], [5.4, 0.22, 0.28]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0004, t + lama); o.connect(g).connect(gerbang.efek); o.start(t); o.stop(t + lama + 0.02); o.onended = () => g.disconnect(); }
+  for (const [k, v, lama] of [[1, 1, 1.3], [2.76, 0.5, 0.7], [5.4, 0.22, 0.28]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0004, t + lama); o.connect(g).connect(ke); o.start(t); o.stop(t + lama + 0.02); o.onended = () => g.disconnect(); }
 }
 export const sfx = {
   /** Bunyi gimbot, juga selama dunia dijeda. */ gimbot: (daftar: number[], jarak: number) => nada(daftar, 'square', 0.045, jarak, true),

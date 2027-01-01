@@ -138,9 +138,9 @@ export class Hud {
   /** Tutup dialog tanpa membaca sisanya. Kelanjutan ceritanya tetap jalan. */
   lewatiKalimat() { if (this.lines.length) { this.lines.length = 1; this.clicked = true; } }
   /** Ucapan yang lewat begitu saja: tampil di bawah layar tanpa menghentikan permainan. */
-  gumam(siapa: string | null, teks = '', detik = 3.5) {
+  gumam(siapa: string | null, teks = '', detik = 3.5, /** Suaranya dibunyikan sendiri, misalnya lewat toa. */ bisu = false) {
     const g = $('gumam'); if (siapa === null) { g.classList.remove('on'); this.gumamT = 0; $('hud').style.removeProperty('--tinggi-gumam'); return; }
-    g.children[0].textContent = siapa; g.children[1].textContent = this.isi(teks); g.classList.add('on'); this.gumamT = detik; $('hud').style.setProperty('--tinggi-gumam', `${g.offsetHeight + 10}px`); suaraDialog.ucap(teks); // petunjuk dan tanda honor naik ke atasnya
+    g.children[0].textContent = siapa; g.children[1].textContent = this.isi(teks); g.classList.add('on'); this.gumamT = detik; $('hud').style.setProperty('--tinggi-gumam', `${g.offsetHeight + 10}px`); if (!bisu) suaraDialog.ucap(teks); // petunjuk dan tanda honor naik ke atasnya
   }
   private gumamT = 0;
   /** Batang kemajuan kegiatan, 0..1. null = sembunyikan. */

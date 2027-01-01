@@ -61,6 +61,8 @@ export class Tetangga {
   /** Sudah sampai di lapangan menurut jadwalnya, dan tidak sedang dipakai yang lain. */
   diLapangan(n: Npc) { const w = this.w.find((q) => q.n === n); return !!w && w.tahap === 'di' && !!w.kini?.nama.endsWith('lapangan') && !this.d.sibuk(n); }
   orang(nama: DataWarga['nama']) { return this.w.find((w) => w.data.nama === nama)!.n; }
+  /** Orangnya kalau ia sedang berkeliling menurut gilirannya, belum pulang, dan tidak sedang dipakai. */
+  berkeliling(kunci: string) { const w = this.w.find((q) => q.gilir?.kunci === kunci); return w && !w.n.pergi && w.kini && (w.tahap === 'jalan' || w.tahap === 'di') && !this.d.sibuk(w.n) ? w.n : null; }
   private acak(w: Warga, apa = '') { return giliran(`${this.d.s.day}.${w.data.nama}.${w.urut}${apa}`); }
   private waktuRumah(w: Warga) { const j = this.d.s.hour; if (w.gilir) { const q = this.boleh.has(w.kunci) ? sesiKini(this.d.s.day, j, w.kunci, this.d.libur()) : null; if (q) w.sesi = q; return !q; } if (w.jaga) return !this.boleh.has(w.kunci) || !bertugas(w.jaga, j); if (w.hari !== this.d.s.day) { w.hari = this.d.s.day; const u = giliran(`${w.hari}.${w.data.nama}.jam`); w.keluar = w.data.keluar + u * 0.3; w.pulang = w.data.pulang - u * 0.15 - TINGKAH[w.watak].cepat; } return j < w.keluar || j >= w.pulang || !this.boleh.has(w.data.nama) || !this.nantinya.has(w.data.nama); }
   private bisa(q: Tujuan) { const j = this.d.s.hour; return (!q.jam || (j >= q.jam[0] && j < q.jam[1])) && (!q.warung || this.d.warungBuka()) && (!q.hari || q.hari(this.d.s.day)) && (!q.jajan || this.d.jualan(q.jajan)); }
