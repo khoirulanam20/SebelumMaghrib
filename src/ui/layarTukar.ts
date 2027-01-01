@@ -12,7 +12,7 @@ export class LayarTukar implements LayarDunia {
   private akar = el('section'); private isi: [Tazos[], Tazos[]]; private ke: [number, number] = [0, 0]; private baris = 0; private selesai = false;
   constructor(private s: GameState, private teman: TemanTazos, private usai: (dapat: Tazos | null) => void) {
     this.isi = [dobel(s).map(([q]) => q), bawaan(s, teman)]; const baru = this.isi[1].findIndex((q) => !punyaTazos(s, q.id)); if (baru > 0) this.ke[1] = baru;
-    this.akar.id = 'tukar'; this.akar.className = 'selingan'; this.akar.setAttribute('role', 'dialog'); this.akar.setAttribute('aria-label', `Tukar tazos sama ${teman}`); document.body.append(this.akar); addEventListener('keydown', this.tekan, true); this.segarkan();
+    this.akar.id = 'tukar'; this.akar.className = 'selingan'; this.akar.setAttribute('role', 'dialog'); this.akar.setAttribute('aria-label', `Tukar keping gambar sama ${teman}`); document.body.append(this.akar); addEventListener('keydown', this.tekan, true); this.segarkan();
   }
   buang() { removeEventListener('keydown', this.tekan, true); this.akar.remove(); }
   update() { return !this.selesai; }

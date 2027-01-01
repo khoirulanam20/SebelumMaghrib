@@ -3,6 +3,7 @@ import { model } from '../core/assets';
 import { KANVAS, kacaRuang, soft, softFrom } from '../core/materials';
 import { pakaiCollider, type Collider } from './collision';
 import { TEMPAT_DUDUK } from './benda';
+import { GambarDinding } from './gambarDinding';
 import { KamarMbah } from './kamarMbah';
 import { dindingKamar } from './kamarMbahLetak';
 import { RANJANG, UKURAN, rakitPuskesmas } from './puskesmas';
@@ -76,7 +77,7 @@ const LATAR = new THREE.Color(0x2a1c14), SIANG = new THREE.Color(0xfff4de), LANG
 export class Ruang {
   aktif: NamaRuang | null = null; /** Perabot tidak disembunyikan walau kameranya dekat, untuk adegan di meja makan. */ utuh = false;
   /** Tudung saji di meja makan rumah Mbah, dengan titik nol di tengah alasnya. */ tudung: THREE.Mesh | null = null;
-  /** Kamar di belakang ruang tengah rumah Mbah. */ kamarMbah: KamarMbah;
+  /** Kamar di belakang ruang tengah rumah Mbah. */ kamarMbah: KamarMbah; /** Kalender dan poster di ruang tengah. */ readonly dinding: GambarDinding;
   readonly akar = new THREE.Group(); private hemi = new THREE.HemisphereLight(0xffffff, 0xc9ab84, 1.6); private lampu = new THREE.DirectionalLight(0xffffff, 1.5);
   private bagian: Record<NamaRuang, Bagian[]>; private collider: Record<NamaRuang, Collider[]>; private latar: THREE.Scene['background'] = null; private sandal: THREE.Object3D | undefined;
 
@@ -84,7 +85,7 @@ export class Ruang {
     this.collider = { rumah: colliderRuang('rumah'), musala: colliderRuang('musala'), puskesmas: colliderRuang('puskesmas') };
     for (const n of ['rumah', 'musala'] as const) for (const { atas, ...c } of this.collider[n]) if (atas !== undefined) TEMPAT_DUDUK.push({ x: c.x, z: c.z, rot: c.rot, hw: c.hw, hd: c.hd, atas, depan: c.hd, sandar: false, ruang: n });
     this.bagian = { rumah: this.susun('rumah', ['inti', 'utara', 'selatan', 'barat', 'timur', 'sekat', 'langit']), musala: this.susun('musala', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']), puskesmas: this.susun('puskesmas', ['inti', 'utara', 'selatan', 'barat', 'timur', 'langit']) };
-    this.kamarMbah = new KamarMbah(this.akar, this.bagian.rumah.find((b) => b.sisi === 'utara' && !b.isi)!.root); this.tudung = this.pisah('rumah', 'utara', TUDUNG); const l = this.lampu, k = l.shadow; l.castShadow = true; k.mapSize.set(1024, 1024); k.bias = -0.0008; k.normalBias = 0.03; k.radius = 3;
+    this.kamarMbah = new KamarMbah(this.akar, this.bagian.rumah.find((b) => b.sisi === 'utara' && !b.isi)!.root); this.dinding = new GambarDinding(this.bagian.rumah.find((b) => b.sisi === 'utara' && !b.isi)!.root, this.bagian.rumah.find((b) => b.sisi === 'sekat')!.root, LAYER_RUANG); this.tudung = this.pisah('rumah', 'utara', TUDUNG); const l = this.lampu, k = l.shadow; l.castShadow = true; k.mapSize.set(1024, 1024); k.bias = -0.0008; k.normalBias = 0.03; k.radius = 3;
     Object.assign(k.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 0.5, far: 20 }); k.camera.layers.set(LAYER_BAYANGAN_RUANG);
     for (const o of [this.akar, this.hemi, l, l.target]) o.layers.set(LAYER_RUANG);
     this.akar.add(this.hemi, l, l.target); this.akar.visible = false; scene.add(this.akar);

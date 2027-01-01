@@ -9,6 +9,7 @@ import { simpang } from './jalan';
 import { TIANG, kabel } from './listrik';
 import { bush, rumpun, tree } from './tumbuhan';
 import { tambahanMbah } from './kamarMbah';
+import { posRonda } from './iklan';
 
 /** Tempat parkir sepeda milik warga. Diisi saat kampung dibangun; sepedanya sendiri dibuat di actors/player.ts. */
 export const SEPEDA_WARGA: { x: number; z: number; yaw: number; /** Kunci di SEPEDA_RUMAH (game/spekSepeda.ts). */ rumah: string }[] = [];
@@ -169,11 +170,11 @@ function places(b: Builder) {
     b.collide(5, 0.9, 0, -2.3, 1.3); b.collide(7.1, 5.8, 0, -0.55, 4.6, 3);
     tempatDuduk(b, 1.7, 0.4, -2, 2.5, 0.665, { depan: 0.17 }); b.collide(0.7, 0.4, 2.45, 2.45, 1); b.at(3.55, 0, 0.3, Math.PI / 2, () => tempatDuduk(b, 1.7, 0.4, 0, 0, 0.465, { sandar: true, depan: 0.17 }));
     b.occlude(6.2, 0.04, 0, -2.87, 3); for (const s of [-1, 1]) b.occlude(0.04, 4.2, s * 3.17, -0.7, 3);
-    b.sign('RENTAL PS JAYA', 4.3, 0.78, 0, 3.95, 2.08, '#f6edd2', '#24548a');
-    b.at(2.45, 0.2, 2.45, -0.25, () => b.sign('PS 1000/JAM', 0.5, 0.2, 0, 0.7, 0.03, '#33413a', '#f4ecd2'));
+    b.sign('RENTAL GIM JAYA', 4.3, 0.78, 0, 3.95, 2.08, '#f6edd2', '#24548a');
+    b.at(2.45, 0.2, 2.45, -0.25, () => b.sign('GIM 1000/JAM', 0.5, 0.2, 0, 0.7, 0.03, '#33413a', '#f4ecd2'));
   });
   b.prop('pos_ronda', P.x, 0, P.z, P.rot);
-  b.at(P.x, 0, P.z, P.rot, () => { b.collide(3.2, 2.5, 0, 0, 1.2); b.collide(4, 3.5, 0, 0, 3.4, 2.4); b.sign('POS RONDA', 1.5, 0.34, 0, 2.36, 1.24, '#f3e4c0', '#6b3f22'); });
+  b.at(P.x, 0, P.z, P.rot, () => { b.collide(3.2, 2.5, 0, 0, 1.2); b.collide(4, 3.5, 0, 0, 3.4, 2.4); b.sign('POS RONDA', 1.5, 0.34, 0, 2.36, 1.24, '#f3e4c0', '#6b3f22'); posRonda(b); });
   b.prop('musala', M.x, 0, M.z, M.rot);
   b.at(M.x, 0, M.z, M.rot, () => {
     b.collide(7.4, 5.8, 0, -1, 5); b.collide(9.8, 9.8, 0, 0, 4.6, 3.1); b.collide(4, 4, 0, 0, 8, 4.6);

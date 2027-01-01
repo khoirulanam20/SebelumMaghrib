@@ -16,6 +16,8 @@ import { bahanAir, tanpaPantul } from '../render/air';
 import { BAHU, airSelokan, balok, jalan, pijakTepi, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
 import { pasar, tanahPasar } from './pasar';
+import { iklanKampung, iklanPasar } from './iklan';
+import { CAGAK, ORANG_SAWAH } from './orangSawah';
 import { Gedung, batang, gapura, pusat } from './pusat';
 import { benteng, markas, dermaga } from './tempat';
 import { gudang } from './gudang';
@@ -283,7 +285,7 @@ export function buildWorld(scene: THREE.Scene) {
   b.model('krat', -19.2, 0.3, -40.9, 0.2); b.at(-19.2, 0, -40.9, 0.2, () => b.collide(0.48, 0.38, 0, 0, 0.7));
 
   // pasar kecamatan di timur
-  const ps = pasar(b, scene);
+  const ps = pasar(b, scene); iklanKampung(scene); iklanPasar(scene);
 
   // tiang listrik & kabel
   const tiang: { x: number; z: number; rot: number }[] = [];
@@ -364,7 +366,7 @@ export function buildWorld(scene: THREE.Scene) {
   scatter(scene, [6, 0.95, 0.055, 0.34], gold, [0xe9c653, 0xdcb545, 0xf2d56b], 0.16);
   // gubuk & orang-orangan sawah
   b.at(121, 0, 22, 0, () => P.gubuk(b));
-  for (const [x, z] of [[118, -30], [150, 40], [36, 50]]) { b.cyl(0.06, 0.06, 2, x, -0.3, z, 0x8a5a35, 5); b.box(1.5, 0.1, 0.1, x, 1.2, z, 0x8a5a35); b.box(0.7, 0.8, 0.25, x, 0.7, z, 0xe8534f); b.blob(0.24, x, 1.75, z, 0xf0d9a4); b.cyl(0.5, 0.02, 0.35, x, 1.85, z, 0xd9b45c, 9); b.at(x, 0, z, 0, () => b.collide(0.7, 0.25, 0, 0, 2)); }
+  for (const { x, z, rot, jarak } of ORANG_SAWAH) b.at(x, 0, z, rot, () => { b.collide(0.7, 0.25, 0, 0, 2); b.collide(0.06, 0.06, 0, jarak - CAGAK.mundur, 0.8); }); // digambar di orangSawah.ts
 
   gerobakJajan(b); const luar = duniaLuar(b, scene, { ...tanah, air: water, airSawah: pw });
   pijakTepi(); b.finish(scene);

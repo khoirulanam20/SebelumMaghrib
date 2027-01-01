@@ -9,11 +9,11 @@ import { KOTAK, muat, terpakai } from './tas';
 export type NamaBarang = 'esLilin' | 'permen' | 'kelereng' | 'umpan' | 'jagung' | 'kopi' | 'teh' | 'mi' | 'gula' | 'garam' | 'tepung' | 'kecap' | 'sabun' | 'obatNyamuk' | 'telur' | 'beras' | 'minyak' | 'kerupuk' | 'chiki' | 'kertas' | 'gelasan' | 'lem' | 'layangan';
 interface Data { nama: string; /** Yang diucapkan saat dihitung, kalau lebih pendek dari namanya. */ sebut?: string; harga: number; /** Banyaknya di rak saat penuh. */ stok: number; /** Bagian stok yang habis dibeli warga sampai sore. */ laris?: number; /** Di dalam kresek, yang berat merusak yang rapuh di bawahnya. */ sifat?: 'berat' | 'rapuh' }
 export const BARANG: Record<NamaBarang, Data> = {
-  esLilin: { nama: 'Es lilin', harga: PRICE.esLilin, stok: 6, laris: 0.5 }, permen: { nama: 'Permen', harga: 50, stok: 60, laris: 0.3 }, kelereng: { nama: 'Kelereng', harga: PRICE.kelereng, stok: 12, laris: 0.2 }, umpan: { nama: 'Umpan pelet', harga: 100, stok: 6, laris: 0.2 }, jagung: { nama: 'Jagung', harga: PRICE.jagung, stok: 20 },
-  kopi: { nama: 'Kopi', harga: 300, stok: 12, laris: 0.5 }, teh: { nama: 'Teh', harga: 400, stok: 6, laris: 0.35 }, mi: { nama: 'Mi instan', sebut: 'Mi', harga: 350, stok: 12, laris: 0.5 }, gula: { nama: 'Gula', harga: 2500, stok: 6, laris: 0.3, sifat: 'berat' }, garam: { nama: 'Garam', harga: 500, stok: 6, laris: 0.2, sifat: 'berat' },
+  esLilin: { nama: 'Es lilin', harga: PRICE.esLilin, stok: 6, laris: 0.5 }, permen: { nama: 'Permen Aksara', sebut: 'Permen', harga: 50, stok: 60, laris: 0.3 }, kelereng: { nama: 'Kelereng', harga: PRICE.kelereng, stok: 12, laris: 0.2 }, umpan: { nama: 'Umpan pelet', harga: 100, stok: 6, laris: 0.2 }, jagung: { nama: 'Jagung', harga: PRICE.jagung, stok: 20 },
+  kopi: { nama: 'Kopi Jempol', sebut: 'Kopi', harga: 300, stok: 12, laris: 0.5 }, teh: { nama: 'Teh', harga: 400, stok: 6, laris: 0.35 }, mi: { nama: 'Mi instan', sebut: 'Mi', harga: 350, stok: 12, laris: 0.5 }, gula: { nama: 'Gula', harga: 2500, stok: 6, laris: 0.3, sifat: 'berat' }, garam: { nama: 'Garam', harga: 500, stok: 6, laris: 0.2, sifat: 'berat' },
   tepung: { nama: 'Tepung', harga: 1000, stok: 6, laris: 0.3, sifat: 'berat' }, kecap: { nama: 'Kecap', harga: 750, stok: 6, laris: 0.2, sifat: 'berat' }, sabun: { nama: 'Sabun', harga: 500, stok: 8, laris: 0.3 }, obatNyamuk: { nama: 'Obat nyamuk', harga: 400, stok: 6, laris: 0.3 },
   telur: { nama: 'Telur', harga: 150, stok: 30, laris: 0.5, sifat: 'rapuh' }, beras: { nama: 'Beras', harga: 1000, stok: 6, laris: 0.3, sifat: 'berat' }, minyak: { nama: 'Minyak', harga: 1200, stok: 6, laris: 0.4, sifat: 'berat' }, kerupuk: { nama: 'Kerupuk', harga: 100, stok: 8, laris: 0.4, sifat: 'rapuh' },
-  chiki: { nama: 'Chiki berhadiah', harga: 200, stok: 63, laris: 0.3 }, kertas: { nama: 'Kertas layangan', harga: 100, stok: 7, laris: 0.2 }, gelasan: { nama: 'Benang gelasan', harga: 300, stok: 5, laris: 0.2 }, lem: { nama: 'Lem dan karet', harga: 100, stok: 3, laris: 0.3 }, layangan: { nama: 'Layang-layang', harga: 500, stok: 2 },
+  chiki: { nama: 'Kriuk berhadiah', harga: 200, stok: 63, laris: 0.3 }, kertas: { nama: 'Kertas layangan', harga: 100, stok: 7, laris: 0.2 }, gelasan: { nama: 'Benang gelasan', harga: 300, stok: 5, laris: 0.2 }, lem: { nama: 'Lem dan karet', harga: 100, stok: 3, laris: 0.3 }, layangan: { nama: 'Layang-layang', harga: 500, stok: 2 },
 };
 export const NAMA_BARANG = Object.keys(BARANG) as NamaBarang[];
 /** Yang dilayani saat jaga warung. Jajan dan mainan yang digantung tidak pernah dipesan, jadi tidak perlu bisa dibidik. */
@@ -35,7 +35,7 @@ export type Jual = (typeof DIJUAL)[number];
 /** Isi satu kali beli, dan keterangannya. */
 export const ISI: Record<Jual, [isi: number, satuan: string, kata: string]> = {
   jagung: [1, 'genggam', 'Buat ayam. Sekali tabur, langsung dikerubungi.'], kelereng: [5, 'butir', 'Lima butir. Buat taruhan sama Nabila.'], esLilin: [1, 'batang', 'Dingin. Habis ini larinya lebih kencang.'], umpan: [5, 'butir', 'Lima butir. Ikan yang besar lebih suka ini.'], permen: [1, 'butir', 'Manis. Enak dibawa buat bagi-bagi.'],
-  chiki: [1, 'bungkus', 'Di dalamnya ada tazos. Gambarnya belum ketahuan.'],
+  chiki: [1, 'bungkus', 'Di dalamnya ada keping gambar, entah yang mana.'],
   kertas: [1, 'lembar', 'Kertas minyak. Selembar jadi satu layangan.'], gelasan: [1, 'gulung', 'Benangnya tajam. Buat nerbangin, dan buat ngadu.'], lem: [1, 'botol', 'Sama karetnya sekalian. Buat bikin layangan.'], layangan: [1, 'buah', 'Tinggal terbang. Tapi buatan sendiri bisa lebih jago.'],
 };
 /** Kelereng, jagung, umpan, dan perlengkapan layangan baru ditawarkan sesudah Farel tahu gunanya. */

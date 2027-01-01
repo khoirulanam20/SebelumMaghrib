@@ -17,7 +17,7 @@ import { geser, tindakan } from '../timbangan';
 import { TETANGGA_LAMA } from '../warga';
 import { BARANG, DILAYANI, NAMA_BARANG, PECAHAN, daftar, masukkan, mulaiJaga, pecah, periksaKresek, selesaiJaga, selisih, sesuaikan, stok, susunGiliran, terjual, ucapan, type CatatanJaga, type DiKresek, type NamaBarang, type Pesanan } from '../warungAturan';
 import { LETAK } from '../tokoh';
-import { koinHalus, uangHalus } from '../../world/bendaHalus';
+import { koinHalus, koinMelati, uangHalus } from '../../world/bendaHalus';
 import { DAGANGAN, bersihkan, kotak, rakit, silinder } from './benda';
 import type { Buat, Dunia, Orang } from './jenis';
 
@@ -46,8 +46,8 @@ interface Tamu { q: Pesanan; o: Orang; /** Titik yang belum dilewati. */ rute: P
 interface Sasaran { di: THREE.Vector3; r: number; label: string | null; /** Tulisan kecil di bawah titik bidik. */ catatan?: string; barang?: NamaBarang; aksi?: () => void }
 interface Lempar { m: THREE.Object3D; t: number; lama: number; /** Dibawa tangan kiri Farel, bukan melayang sendiri. */ tangan: boolean; dari: THREE.Vector3; ke: (v: THREE.Vector3) => THREE.Vector3; usai?: () => void }
 
-const bentukUang = (n: number) => (n === 50 ? koinHalus(0.024, 0xc4c9ce) : n === 100 ? koinHalus(0.031, 0xd8b45c) : n === 500 ? DAGANGAN.uang() : n === 1000 ? DAGANGAN.seribu() : uangHalus([5000]));
-const lembaran = (n: number) => { const g = new THREE.Group(), p = pecah(n).slice(0, 6), kertas = p.filter((k) => k >= 500), logam = p.filter((k) => k < 500); if (kertas.length) g.add(uangHalus(...kertas.map((k, i): [number, number] => [k, (i - (kertas.length - 1) / 2) * 0.22]))); logam.forEach((k, i) => { const m = bentukUang(k); if (kertas.length) { m.rotation.x = Math.PI / 2; m.position.set(-0.02 + i * 0.02, 0.012 + i * 0.006, 0.0035 + i * 0.0032); } else m.position.set(i * 0.025, 0, 0.004 + i * 0.003); g.add(m); }); g.userData.kertas = !!kertas.length; return g; };
+const bentukUang = (n: number) => (n === 50 ? koinHalus(0.024, 0xc4c9ce) : n === 100 ? koinHalus(0.031, 0xd8b45c) : n === 500 ? koinMelati(0.034) : n === 1000 ? DAGANGAN.seribu() : uangHalus([5000]));
+const lembaran = (n: number) => { const g = new THREE.Group(), p = pecah(n).slice(0, 6), kertas = p.filter((k) => k > 500), logam = p.filter((k) => k <= 500); if (kertas.length) g.add(uangHalus(...kertas.map((k, i): [number, number] => [k, (i - (kertas.length - 1) / 2) * 0.22]))); logam.forEach((k, i) => { const m = bentukUang(k); if (kertas.length) { m.rotation.x = Math.PI / 2; m.position.set(-0.02 + i * 0.02, 0.012 + i * 0.006, 0.0035 + i * 0.0032); } else m.position.set(i * 0.025, 0, 0.004 + i * 0.003); g.add(m); }); g.userData.kertas = !!kertas.length; return g; };
 const buangUang = (g: THREE.Object3D | null) => { if (!g) return; g.removeFromParent(); g.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); };
 const kalengUang = () => rakit([[silinder(0.095, 0.095, 0.13, 0, 0.065, 0, 20), 0xc8322a], [silinder(0.097, 0.097, 0.045, 0, 0.065, 0, 20), 0xf3e4c0], [silinder(0.086, 0.086, 0.004, 0, 0.13, 0, 20), 0x3a2418], [kotak(0.09, 0.05, 0.004, 0.01, 0.135, 0.01).rotateX(0.3), 0x4f9a63], [kotak(0.08, 0.05, 0.004, -0.02, 0.13, -0.02).rotateX(-0.25), 0x4a7db5]]);
 /** Tangan Farel dari matanya sendiri: jari dan jempolnya melingkari benda setebal `r` di titik nolnya. */
@@ -76,7 +76,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
   let main = true, tamat = 0, t = 0, jeda = 0.8, ke = 0, tangan: { n: NamaBarang; rusak: boolean; m: THREE.Object3D } | null = null, uang: { t: Tamu; m: THREE.Object3D } | null = null, kembali: number[] = [], sasaran: Sasaran | null = null, naik = 0, kirim: THREE.Object3D | null = null, tadiTanya = false;
   let kresek: { isi: DiKresek[]; m: THREE.Object3D; kantong: THREE.Mesh; b: THREE.Object3D[] } | null = null; const tamu: Tamu[] = []; let terbang: Lempar[] = [];
   const lengan = new THREE.Group(), jepit = tanganFarel(0.004), cekal = tanganFarel(0.036), kiri = new THREE.Group(), kaleng = kalengUang(), pecahan = PECAHAN.map((n) => bentukUang(n)), genggam = new THREE.Group(); lengan.add(genggam, jepit, cekal); { const m = tanganFarel(0.006, 0.9); m.scale.x = -1; kiri.add(m); } kiri.visible = false; scene.add(lengan, kiri, kaleng, ...pecahan);
-  titik(KALENG, kaleng.position); kaleng.rotation.y = W.rot; pecahan.forEach((m, i) => { titik(JAJAR(i), m.position); m.rotation.set(i < 2 ? 0.5 : -0.75, W.rot + (i < 2 ? 0 : Math.PI), 0, 'YXZ'); m.scale.setScalar(1.25); });
+  titik(KALENG, kaleng.position); kaleng.rotation.y = W.rot; pecahan.forEach((m, i) => { titik(JAJAR(i), m.position); m.rotation.set(i < 3 ? 0.5 : -0.75, W.rot + (i < 3 ? 0 : Math.PI), 0, 'YXZ'); m.scale.setScalar(1.25); });
   const layarnya = el('section'), bidik = el('i'), catatan = el('p'), langkah = el('b'); layarnya.id = 'jaga'; layarnya.append(bidik, catatan, langkah); document.body.append(layarnya);
   p.teleport(BERDIRI.x, BERDIRI.z); p.kendali = () => {}; p.yaw = W.rot; p.char.root.visible = false; input.yaw = W.rot + Math.PI; input.pitch = 0.24;
   const mbah = misi ? undefined : d.orang('Mbah'), mMbah = mbah ? new Pemeran('Mbah', mbah.c, mbah) : null, duduk = mbah as (Orang & { duduk?: number }) | undefined;
@@ -266,7 +266,7 @@ function buat(d: Dunia, misi: boolean, usai: (hasil?: string) => void) {
     },
   };
   /** Uang kembalian yang sudah diambil, dikipaskan di tangan. */
-  function uangHitung() { const jumlah = kembali.length, lama = genggam.userData.uang as THREE.Object3D | undefined; if ((genggam.userData.n ?? 0) === jumlah) return; genggam.userData.n = jumlah; buangUang(lama ?? null); genggam.userData.uang = undefined; if (!jumlah) return; const g = new THREE.Group(); kembali.slice(-7).forEach((n, i, a) => { const m = bentukUang(n); m.position.set((i - a.length / 2) * 0.022, 0.012, i * 0.004); m.rotation.set(n < 500 ? 1.2 : -0.3, 0, (a.length / 2 - i) * 0.18); g.add(m); }); genggam.userData.uang = g; genggam.add(g); }
+  function uangHitung() { const jumlah = kembali.length, lama = genggam.userData.uang as THREE.Object3D | undefined; if ((genggam.userData.n ?? 0) === jumlah) return; genggam.userData.n = jumlah; buangUang(lama ?? null); genggam.userData.uang = undefined; if (!jumlah) return; const g = new THREE.Group(); kembali.slice(-7).forEach((n, i, a) => { const m = bentukUang(n); m.position.set((i - a.length / 2) * 0.022, 0.012, i * 0.004); m.rotation.set(n <= 500 ? 1.2 : -0.3, 0, (a.length / 2 - i) * 0.18); g.add(m); }); genggam.userData.uang = g; genggam.add(g); }
 }
 /** Misi hari 2: tiga pembeli yang sama seperti ceritanya, lebih mudah, dan tidak ada yang kehabisan sabar. */
 export const jaga: Buat = (d, usai) => buat(d, true, usai);

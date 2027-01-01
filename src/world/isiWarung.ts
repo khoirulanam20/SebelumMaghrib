@@ -3,6 +3,7 @@ import { indeksRingan, pasangVersi, sambung } from '../render/versi';
 import { bendaHalus, bentuk as halus, type BendaHalus } from './bendaHalus';
 import { KANVAS, cahaya, soft } from '../core/materials';
 import { NAMA_BARANG, type NamaBarang } from '../game/warungAturan';
+import { bulanKalender, lukisKalender } from './kalender';
 import { TEMPAT, diTapak } from './layout';
 
 // Dagangan dan perabot di dalam warung Mbah. Semuanya satu geometri dan satu gambar label, jadi raknya yang penuh cukup digambar sekali.
@@ -14,7 +15,7 @@ const W = TEMPAT.warung;
 const JAUH = 31;
 
 // ---------- label ----------
-const PETAK = 128, KOLOM = 8, BARIS = 4;
+const PETAK = 128, KOLOM = 8, BARIS = 7;
 type Lukis = (g: CanvasRenderingContext2D) => void;
 /** Tulisan yang mengecil sendiri supaya muat selebar `w`. */
 const tulis = (g: CanvasRenderingContext2D, t: string, y: number, besar: number, warna: string, w = 112, tepi?: string) => {
@@ -33,19 +34,21 @@ const LABEL = {
   kecap: (g) => { latar(g, '#f2c23c', '#d8322c', 92); bulat(g, 64, 44, 30, '#3a1c12'); bulat(g, 56, 36, 7, '#8a5a35'); tulis(g, 'KECAP', 80, 26, '#7a1c18'); tulis(g, 'CAP KENDIL', 110, 20, '#fff6df'); },
   sabun: (g) => { latar(g, '#e98aa8', '#fff0f4', 82); for (const [x, y, r] of [[36, 40, 16], [70, 30, 11], [92, 50, 15], [58, 58, 9]]) { bulat(g, x, y, r, '#fff6fa'); bulat(g, x - r / 4, y - r / 4, r / 2, '#f6b8cb'); } tulis(g, 'SABUN MELATI', 104, 20, '#a83a60'); },
   sabunHijau: (g) => { latar(g, '#7cc08a', '#f0fff0', 82); for (const [x, y, r] of [[36, 40, 16], [70, 30, 11], [92, 50, 15], [58, 58, 9]]) { bulat(g, x, y, r, '#f6fff6'); bulat(g, x - r / 4, y - r / 4, r / 2, '#b8e4c0'); } tulis(g, 'SABUN SIRIH', 104, 20, '#2a6a3c'); },
-  kopi: (g) => { latar(g, '#4a2818', '#d8322c', 96); bulat(g, 64, 48, 32, '#f3e4c0'); for (const s of [-1, 1]) { bulat(g, 64 + s * 13, 48, 17, '#6b3a20', 0.62); garis(g, '#3a1c12', 3, () => { g.moveTo(64 + s * 13, 34); g.quadraticCurveTo(58 + s * 13, 48, 64 + s * 13, 62); }); } tulis(g, 'KOPI', 112, 28, '#fff6df'); },
+  kopi: (g) => { latar(g, '#4a2818', '#d8322c', 96); tulis(g, 'KOPI', 20, 26, '#f7c93e', 112, '#2a1410'); g.save(); g.translate(64, 62); g.lineJoin = 'round'; bulat(g, 0, 0, 31, '#f3e4c0'); g.fillStyle = '#e8b083'; g.strokeStyle = '#5a2c18'; g.lineWidth = 3; g.beginPath(); g.moveTo(-15, 22); g.lineTo(-15, -2); g.quadraticCurveTo(-5, -6, -4, -24); g.quadraticCurveTo(6, -28, 6, -14); g.lineTo(5, -4); g.lineTo(17, -4); g.quadraticCurveTo(22, 2, 17, 7); g.quadraticCurveTo(20, 12, 15, 15); g.quadraticCurveTo(16, 22, 9, 22); g.closePath(); g.fill(); g.stroke(); g.beginPath(); for (const y of [7, 15]) { g.moveTo(4, y); g.lineTo(16, y); } g.stroke(); g.fillStyle = '#2f6fb0'; g.fillRect(-24, -4, 10, 28); g.restore(); tulis(g, 'JEMPOL', 112, 28, '#fff6df'); },
   teh: (g) => { latar(g, '#2f7a46', '#f2c23c', 90); bulat(g, 64, 48, 32, '#f3e4c0'); g.fillStyle = '#3f9a56'; for (const a of [-0.7, 0, 0.7]) { g.save(); g.translate(64, 70); g.rotate(a); g.beginPath(); g.ellipse(0, -22, 8, 21, 0, 0, 7); g.fill(); g.restore(); } tulis(g, 'TEH', 109, 30, '#1c4a2a'); },
   garam: (g) => { latar(g, '#2f7fc0', '#ffffff', 60); garis(g, '#ffffff', 5, () => { for (let i = 0; i < 4; i++) { g.moveTo(4 + i * 32, 42); g.quadraticCurveTo(20 + i * 32, 22, 36 + i * 32, 42); } }); tulis(g, 'GARAM', 84, 32, '#1f4f8a'); tulis(g, 'CAP OMBAK', 112, 16, '#d8322c'); },
   tepung: (g) => { latar(g, '#f7f4ea', '#3a74b8', 92); bulat(g, 64, 50, 30, '#d9e8f4'); garis(g, '#d9a23c', 4, () => { g.moveTo(64, 78); g.lineTo(64, 34); }); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) bulat(g, 64 + s * 8, 36 + i * 10, 7, '#e8b84a', 0.7); tulis(g, 'TEPUNG', 111, 26, '#ffffff'); },
   beras: (g) => { latar(g, '#f3ead0', '#c8452f', 94); garis(g, '#6a9a3c', 5, () => { g.moveTo(40, 86); g.quadraticCurveTo(50, 40, 88, 22); }); for (let i = 0; i < 6; i++) bulat(g, 52 + i * 8, 52 - i * 6, 7, '#e0b040', 0.6); tulis(g, 'BERAS', 112, 28, '#fff6df'); },
   obatNyamuk: (g) => { latar(g, '#1f6a45', '#f2c23c', 98); garis(g, '#e8f4d8', 7, () => { for (let a = 0; a < 17; a += 0.2) { const r = 5 + a * 2.1; g.lineTo(64 + Math.cos(a) * r, 50 + Math.sin(a) * r); } }); bulat(g, 101, 50, 5, '#f0582c'); tulis(g, 'OBAT NYAMUK', 113, 18, '#1c4a2a'); },
-  chikiMerah: (g) => { latar(g, '#e2362c'); bulat(g, 64, 66, 40, '#f7c93e'); for (const [x, y] of [[50, 58], [74, 54], [62, 76], [84, 74], [44, 78]]) { bulat(g, x, y, 11, '#e88a2c'); bulat(g, x - 3, y - 3, 4, '#ffd89a'); } tulis(g, 'KRIUK', 22, 30, '#ffffff', 112, '#7a1410'); tulis(g, 'BERHADIAH!', 113, 19, '#f7e03e', 118, '#7a1410'); },
-  chikiBiru: (g) => { latar(g, '#2a62b8'); bulat(g, 64, 66, 40, '#fff0b0'); g.fillStyle = '#e8a03c'; for (const [x, y] of [[44, 60], [70, 52], [60, 80], [86, 72]]) { g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 14, y + 10); g.lineTo(x - 14, y + 10); g.fill(); } tulis(g, 'JAGUNGKU', 22, 26, '#ffffff', 112, '#142f60'); tulis(g, 'BERHADIAH!', 113, 19, '#f7e03e', 118, '#142f60'); },
-  chikiHijau: (g) => { latar(g, '#3f9a3c'); bulat(g, 64, 66, 40, '#f6e6b0'); for (const [x, y] of [[48, 56], [76, 58], [62, 78]]) { garis(g, '#e0a040', 7, () => g.arc(x, y, 10, 0, 7)); } tulis(g, 'CINCIN', 22, 28, '#ffffff', 112, '#1c4a1a'); tulis(g, 'BERHADIAH!', 113, 19, '#f7e03e', 118, '#1c4a1a'); },
+  chikiMerah: (g) => { latar(g, '#e2362c'); bulat(g, 64, 66, 40, '#f7c93e'); for (const [x, y] of [[50, 58], [74, 54], [62, 76], [84, 74], [44, 78]]) { bulat(g, x, y, 11, '#e88a2c'); bulat(g, x - 3, y - 3, 4, '#ffd89a'); } g.save(); g.translate(0, 8); g.rotate(-0.07); tulis(g, 'KRIUK', 16, 33, '#ffffff', 112, '#7a1410'); g.restore(); tulis(g, 'BALADO', 97, 14, '#ffffff', 100, '#7a1410'); tulis(g, 'BERHADIAH!', 113, 19, '#f7e03e', 118, '#7a1410'); },
+  chikiBiru: (g) => { latar(g, '#2a62b8'); bulat(g, 64, 66, 40, '#fff0b0'); g.fillStyle = '#e8a03c'; for (const [x, y] of [[44, 60], [70, 52], [60, 80], [86, 72]]) { g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 14, y + 10); g.lineTo(x - 14, y + 10); g.fill(); } g.save(); g.translate(0, 8); g.rotate(-0.07); tulis(g, 'KRIUK', 16, 33, '#ffffff', 112, '#142f60'); g.restore(); tulis(g, 'JAGUNG', 97, 14, '#ffffff', 100, '#142f60'); tulis(g, 'BERHADIAH!', 113, 19, '#f7e03e', 118, '#142f60'); },
+  chikiHijau: (g) => { latar(g, '#3f9a3c'); bulat(g, 64, 66, 40, '#f6e6b0'); for (const [x, y] of [[48, 56], [76, 58], [62, 78]]) { garis(g, '#e0a040', 7, () => g.arc(x, y, 10, 0, 7)); } g.save(); g.translate(0, 8); g.rotate(-0.07); tulis(g, 'KRIUK', 16, 33, '#ffffff', 112, '#1c4a1a'); g.restore(); tulis(g, 'KEJU', 97, 14, '#ffffff', 100, '#1c4a1a'); tulis(g, 'BERHADIAH!', 113, 19, '#f7e03e', 118, '#1c4a1a'); },
   umpan: (g) => { latar(g, '#3f8f5a', '#2a6a42', 92); bulat(g, 58, 50, 24, '#dfeaf0', 1.4); g.fillStyle = '#dfeaf0'; g.beginPath(); g.moveTo(84, 50); g.lineTo(110, 32); g.lineTo(110, 68); g.fill(); bulat(g, 42, 45, 4, '#221815'); tulis(g, 'PELET', 111, 28, '#fff6df'); },
   gelasan: (g) => { latar(g, '#f2e4c0', '#c23b6a', 92); garis(g, '#c23b6a', 3, () => { for (let i = 0; i < 9; i++) { g.moveTo(36, 20 + i * 8); g.lineTo(92, 26 + i * 8); } }); tulis(g, 'GELASAN', 111, 24, '#fff6df'); },
   lem: (g) => { latar(g, '#f7c93e', '#ffffff', 60); tulis(g, 'LEM', 34, 40, '#1f4f8a'); tulis(g, 'KERTAS', 92, 26, '#d8322c'); },
-  kalender: (g) => { latar(g, '#fbf6e6', '#fbf6e6'); g.fillStyle = '#7fb8d8'; g.fillRect(6, 6, 116, 46); g.fillStyle = '#5a9a4a'; g.beginPath(); g.moveTo(6, 52); g.lineTo(44, 18); g.lineTo(70, 40); g.lineTo(92, 24); g.lineTo(122, 52); g.fill(); tulis(g, 'DESEMBER 2003', 62, 13, '#c8322a'); for (let b = 0; b < 5; b++) for (let k = 0; k < 7; k++) { g.fillStyle = k ? '#3a2a22' : '#d8322c'; g.fillRect(12 + k * 15.5, 74 + b * 10.5, 9, 6); } },
+  /** Pita huruf di bungkus permen, tiga baris: putih, biru, merah muda. */
+  huruf: (g) => { ['#faf3e2', '#7cc0e8', '#f3b6c4'].forEach((w, i) => { g.fillStyle = w; g.fillRect(0, i * 42, 128, 44); g.fillStyle = '#c8322a'; g.fillRect(0, i * 42, 128, 4); g.fillRect(0, i * 42 + 38, 128, 4); g.textAlign = 'center'; g.textBaseline = 'middle'; [...['AKSARA', 'FMBTRL', 'NDGSUP'][i]].forEach((h, k) => { g.save(); g.translate(11 + k * 21.3, i * 42 + 22); g.scale(0.62, 1); g.font = '800 34px "Baloo 2", sans-serif'; g.fillStyle = k % 2 ? '#1f4f8a' : '#c8322a'; g.fillText(h, 0, 0); g.restore(); }); }); },
+  aksara: (g) => { latar(g, '#fff6df'); for (const [y, w] of [[0, '#c8322a'], [118, '#1f4f8a']] as const) { g.fillStyle = w; g.fillRect(0, y, 128, 10); } tulis(g, 'PERMEN', 32, 26, '#1f4f8a'); [...'AKSARA'].forEach((h, k) => { g.fillStyle = ['#c8322a', '#2f8a54', '#e8893c', '#2f6fb0', '#8a4aa0', '#c8322a'][k]; g.beginPath(); g.roundRect(5 + k * 20, 50 + (k % 2) * 4, 18, 34, 5); g.fill(); g.font = '800 25px "Baloo 2", sans-serif'; g.fillStyle = '#ffffff'; g.fillText(h, 14 + k * 20, 69 + (k % 2) * 4); }); tulis(g, 'SATU BUTIR SATU HURUF', 105, 15, '#3a241b', 118); },
   esLilin: (g) => { latar(g, '#ffffff', '#e8f6fa'); tulis(g, 'ES LILIN', 44, 34, '#d8322c'); (['#f08fb0', '#8ac84a', '#f2b632'] as const).forEach((w, i) => { g.fillStyle = w; g.fillRect(34 + i * 24, 70, 14, 40); bulat(g, 41 + i * 24, 70, 7, w); }); },
   radio: (g) => { latar(g, '#5a3a26'); g.fillStyle = '#d9b98a'; g.fillRect(8, 34, 60, 84); g.fillStyle = '#8a6844'; for (let i = 0; i < 9; i++) g.fillRect(12, 40 + i * 9, 52, 3); g.fillStyle = '#f3e4c0'; g.fillRect(8, 10, 112, 18); g.fillStyle = '#c8322a'; g.fillRect(58, 8, 3, 22); bulat(g, 96, 62, 18, '#2a211c'); bulat(g, 96, 62, 11, '#c9cfd0'); bulat(g, 96, 100, 10, '#2a211c'); },
   rokok: (g) => { latar(g, '#ded6c6', '#cfc6b4', 100); g.fillStyle = '#6b6258'; for (let i = 0; i < 6; i++) g.fillRect(20, 34 + i * 10, 88 - (i % 3) * 14, 4); },
@@ -53,13 +56,15 @@ const LABEL = {
   uang: (g) => { latar(g, '#c8322a', '#8a1c18', 100); bulat(g, 64, 54, 36, '#f3e4c0'); bulat(g, 64, 54, 26, '#d8a25c'); for (const [x, y] of [[54, 46], [72, 44], [64, 60], [78, 60], [52, 62]]) bulat(g, x, y, 3, '#8a5a35'); tulis(g, 'BISKUIT', 113, 22, '#f7e0a0'); },
   gosok: (g) => { latar(g, '#2f7fc0', '#f2c23c', 88); garis(g, '#ffffff', 9, () => { for (const [x, y] of [[40, 34], [64, 52], [90, 32]]) { g.moveTo(x - 12, y); g.lineTo(x + 12, y); g.moveTo(x, y - 12); g.lineTo(x, y + 12); } }); tulis(g, 'CUCI BERSIH', 109, 20, '#1f4f8a'); },
 } satisfies Record<string, Lukis>;
-type Label = keyof typeof LABEL;
-const URUT = Object.keys(LABEL) as Label[];
+/** Kalender memakai kotak 256 x 320 sendiri di bawah petak-petaknya, karena angkanya kecil. */
+type Label = keyof typeof LABEL | 'kalender';
+const URUT = Object.keys(LABEL) as (keyof typeof LABEL)[];
 /** Titik (a, b) di dalam petak label, 0..1 dari kiri bawah. Tepinya disisihkan supaya warnanya tidak bocor dari petak sebelah. */
-const uvLabel = (l: Label, a: number, b: number): [number, number] => { const i = URUT.indexOf(l), s = 0.03, k = (v: number) => (l === 'polos' ? 0.5 : s + v * (1 - 2 * s)); return [((i % KOLOM) + k(a)) / KOLOM, 1 - (Math.floor(i / KOLOM) + 1 - k(b)) / BARIS]; };
+const uvLabel = (l: Label, a: number, b: number): [number, number] => { if (l === 'kalender') return [(1 + a * 254) / 1024, 1 - (513 + (1 - b) * 318) / 896]; const i = URUT.indexOf(l), s = 0.03, k = (v: number) => (l === 'polos' ? 0.5 : s + v * (1 - 2 * s)); return [((i % KOLOM) + k(a)) / KOLOM, 1 - (Math.floor(i / KOLOM) + 1 - k(b)) / BARIS]; };
+const kalenderDi = (g: CanvasRenderingContext2D, b: number) => { g.save(); g.translate(0, 512); lukisKalender(g, b); g.restore(); };
 function lukisLabel() {
   const c = document.createElement('canvas'); c.width = PETAK * KOLOM; c.height = PETAK * BARIS; const g = c.getContext('2d', KANVAS)!;
-  URUT.forEach((l, i) => { g.save(); g.translate((i % KOLOM) * PETAK, Math.floor(i / KOLOM) * PETAK); g.beginPath(); g.rect(0, 0, PETAK, PETAK); g.clip(); (LABEL[l] as Lukis)(g); g.restore(); });
+  URUT.forEach((l, i) => { g.save(); g.translate((i % KOLOM) * PETAK, Math.floor(i / KOLOM) * PETAK); g.beginPath(); g.rect(0, 0, PETAK, PETAK); g.clip(); (LABEL[l] as Lukis)(g); g.restore(); }); kalenderDi(g, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
@@ -125,7 +130,7 @@ const BENTUK: Record<NamaBarang, (t: Tukang, i: number) => void> = {
   }),
   chiki: (t, i) => { const [l, w] = CHIKI[(RENCENG[i][0] * 2) % 3]; t.bantal(0.155, 0.176, 0.05, w, l, [3, 1]); },
   esLilin: (t, i) => { t.tabung(0.02, 0.02, 0.13, 0, 0, 0, ES[i % 3], 10); t.bola(0.02, 0, 0.13, 0, ES[i % 3], [1, 1, 1], 8); t.tabung(0.007, 0.016, 0.035, 0, 0.145, 0, 0xf6dfe8, 6); },
-  permen: (t) => [[-0.028, 0.02], [0.026, 0.024], [0, 0.055]].forEach(([x, y], i) => { t.bola(0.021, x, y, 0, PERMEN[i], [1.25, 1, 1], 8); for (const s of [-1, 1]) t.bentuk(new THREE.ConeGeometry(0.015, 0.02, 6).rotateZ(s * 1.57).translate(x + s * 0.034, y, 0), PERMEN[i]); }),
+  permen: (t) => [[-0.028, 0.02], [0.026, 0.024], [0, 0.055]].forEach(([x, y], i) => { t.bola(0.021, x, y, 0, PERMEN[i], [1.25, 1, 1], 8); for (const s of [-1, 1]) t.bentuk(new THREE.ConeGeometry(0.015, 0.02, 6).rotateZ(s * 1.57).translate(x + s * 0.034, y, 0), PERMEN[i]); const g = new THREE.CylinderGeometry(0.0216, 0.0216, 0.019, 12, 1, true), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setY(k, (2 - i + u.getY(k)) / 3); t.bentuk(g.rotateZ(1.57).translate(x, y, 0), 0xffffff, 'huruf', true); }),
   kelereng: (t, i) => [[-0.03, 0, 0.02], [0.03, 0, 0.022], [0, 0, -0.03], [0.004, 0.036, 0.002]].forEach(([x, y, z], k) => t.bola(0.022, x, y + 0.022, z, KELERENG[(i + k) % 5], [1, 1, 1], 9)),
   umpan: (t) => { t.benda('kaleng_umpan'); t.lengkung(0.0501, 0.062, 0, 0.0075, 0, 'umpan', 2.2); },
   jagung: (t, i) => { for (let k = 0; k < 6; k++) { const a = k * 2.4 + i, r = 0.018 * k ** 0.5; t.bola(0.017, Math.cos(a) * r * 1.6, 0.012 + (k ? 0 : 0.012), Math.sin(a) * r * 1.6, (i + k) % 4 ? 0xf0c33a : 0xf9dc74, [1, 0.8, 1.2], 5); } },
@@ -182,6 +187,7 @@ function pajangan(t: Tukang) {
   t.di(TERMOS[0], TERMOS[1], TERMOS[2], 0, () => { t.kotak(0.4, 0.035, 0.3, 0, 0.32, 0, 0xa87b4e); for (const x of [-0.16, 0.16]) for (const z of [-0.11, 0.11]) t.kotak(0.035, 0.32, 0.035, x, 0, z, 0x7d5a3a); t.kotak(0.36, 0.3, 0.26, 0, 0.355, 0, 0xf4f6f6, 'esLilin'); t.kotak(0.375, 0.05, 0.275, 0, 0.64, 0, 0x2f7fc0); t.kotak(0.32, 0.004, 0.22, 0, 0.6905, 0, 0xcfe6f0); t.bentuk(new THREE.BoxGeometry(0.035, 0.3, 0.27).rotateZ(0.2).translate(0.245, 0.15, 0.02), 0x2f7fc0); });
   const karung = (r: number, h: number, isi: number, label?: Label) => { t.bentuk(new THREE.LatheGeometry([[0, 0], [r * 0.9, 0], [r * 1.06, h * 0.2], [r, h * 0.7], [r * 0.9, h * 0.93], [r * 1.02, h], [r * 0.98, h * 1.05], [r * 0.84, h * 0.97]].map(([x, y]) => new THREE.Vector2(x, y)), 16), 0xd9c49a); t.bentuk(new THREE.CircleGeometry(r * 0.9, 16).rotateX(-Math.PI / 2).translate(0, h * 0.92, 0), isi); if (label) t.lengkung(r * 1.045, h * 0.42, 0, h * 0.24, 0, label, 1.3); };
   t.di(...KARUNG, 0, () => karung(0.21, 0.46, 0xd9a52a)); t.di(-2.32, 0.18, -1.3, 0.9, () => { karung(0.25, 0.56, 0xf7f2e4, 'beras'); t.bola(0.17, 0, 0.5, 0, 0xfaf6ea, [1, 0.35, 1], 10); }); t.di(-2.3, 0.18, -0.72, 1.3, () => karung(0.23, 0.5, 0xf7f2e4, 'beras'));
+  t.lengkung(0.1312, 0.15, 0.98, MEJA + 0.06, 1.08, 'aksara', 1.5); // label toples permen, toplesnya di game/peraga.ts
   // kalender dan kipas di dinding samping, tempat duduk Mbah, kabel lampu, dan gantungan kresek
   t.di(-2.645, 1.42, 0.05, Math.PI / 2, () => { t.kotak(0.4, 0.5, 0.012, 0, 0, 0, 0xfbf6e6, 'kalender'); t.kotak(0.42, 0.025, 0.02, 0, 0.5, 0.004, 0xc8322a); });
   t.di(...KIPAS, -Math.PI / 2, () => { t.kotak(0.06, 0.1, 0.12, 0, -0.05, -0.1, 0x7d868b); t.bola(0.045, 0, 0, -0.03, 0x4a8a78, [1, 1, 1.2], 8); for (const z of [0.0, 0.065]) t.bentuk(new THREE.TorusGeometry(0.16, 0.005, 5, 22).translate(0, 0, z), 0xdfe6e4); for (let i = 0; i < 6; i++) t.bentuk(new THREE.BoxGeometry(0.32, 0.004, 0.004).rotateZ((i * Math.PI) / 6).translate(0, 0, 0.066), 0xdfe6e4); });
@@ -199,6 +205,11 @@ export const TALI_KRESEK = 0.285;
 export const bentukKresek = () => (kresek ??= bendaHalus('kresek')).clone();
 export const gembung = (n: number) => ({ xz: 0.82 + Math.min(8, n) * 0.055, y: 0.8 + Math.min(8, n) * 0.035 });
 
+let bahan: THREE.MeshToonMaterial | null = null;
+const bahannya = () => (bahan ??= soft({ map: lukisLabel(), vertexColors: true, side: THREE.FrontSide }));
+/** Bungkus Kriuk, atau dua sachet Kopi Jempol, untuk di tangan. Alasnya di titik nol. */
+export function bungkusWarung(n: 'chiki' | 'kopi') { const t = new Tukang(); if (n === 'chiki') t.bantal(0.13, 0.15, 0.042, 0xe2362c, 'chikiMerah'); else [-0.02, 0.024].forEach((x, i) => t.di(x, 0, i * 0.009, 0, () => t.bantal(0.056, 0.1, 0.009, 0x4a2818, 'kopi', [3, 1]))); const m = new THREE.Mesh(t.jadi(), bahannya()); m.castShadow = true; return m; }
+
 /** [jarak dari kamera, galat] dalam meter. Di depan mejanya selalu lengkap. */
 const TAHAP: [number, number][] = [[6.5, 0.004], [14, 0.01]];
 export class IsiWarung {
@@ -207,7 +218,7 @@ export class IsiWarung {
   private ada = {} as Record<NamaBarang, number>; private satuan = new Map<string, THREE.BufferGeometry>(); private terangkat: THREE.Mesh; private angkatN: NamaBarang | null = null; private naik = 0; private t = 0;
   /** Barang yang sedang di tangan atau di kresek, belum dihitung laku. */ readonly diambil: Partial<Record<NamaBarang, number>> = {};
   constructor(scene: THREE.Scene) {
-    const t = new Tukang(); this.mat = soft({ map: lukisLabel(), vertexColors: true, side: THREE.FrontSide }); pajangan(t);
+    const t = new Tukang(); this.mat = bahannya(); pajangan(t);
     for (const n of NAMA_BARANG) { this.rentang[n] = []; if (n === 'permen') continue; LETAK[n].forEach(([u, y, v], i) => { const awal = t.idx.length; t.di(u, y, v, miring(n, i), () => BENTUK[n](t, i)); this.rentang[n].push([[awal, t.idx.length]]); }); }
     const geo = t.jadi(), versi = this.ringankan(geo); this.asli = geo.index!.array.slice(); this.g.position.set(W.x, 0, W.z); this.g.rotation.y = W.rot; scene.add(this.g);
     this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.receiveShadow = true; this.g.add(this.mesh); pasangVersi(this.mesh, versi);
@@ -235,6 +246,8 @@ export class IsiWarung {
   titik(n: NamaBarang, ke: THREE.Vector3) { const l = LETAK[n], [u, y, v] = l[Math.min(l.length - 1, this.depan(n))], q = diTapak(W, u, v); return ke.set(q.x, y + TINGGI[n] / 2, q.z); }
   /** Angkat sedikit barang ini, atau turunkan semuanya kalau null. */
   angkat(n: NamaBarang | null) { if (n === this.angkatN) return; this.angkatN = n; this.naik = 0; this.t = 0; }
+  private bulan = 0; /** Lembar kalendernya disobek waktu bulannya berganti. */
+  tanggal(hari: number) { const b = bulanKalender(hari); if (b === this.bulan) return; this.bulan = b; const m = this.mat.map!; kalenderDi((m.image as HTMLCanvasElement).getContext('2d')!, b); m.needsUpdate = true; }
   /** `sisa` = banyaknya tiap barang di rak sekarang. */
   update(dt: number, mata: THREE.Vector3, sisa: (n: NamaBarang) => number) {
     this.g.visible = Math.hypot(mata.x - W.x, mata.z - W.z) < JAUH; if (!this.g.visible) return; this.t += dt; this.baling.rotation.z -= dt * 14;

@@ -1,0 +1,19 @@
+// Kalender dinding hadiah toko bangunan, sama di rumah Mbah dan di warung. Hari pertama cerita = Minggu, 21 Desember 2003.
+type G = CanvasRenderingContext2D;
+/** 0 = Desember 2003, 1 = Januari 2004. */
+export const bulanKalender = (hari: number) => (hari < 12 ? 0 : 1);
+/** Nama, banyak hari, hari tanggal 1 (0 = Minggu), pasaran tanggal 1 (0 = Legi), dan tanggal merah selain Minggu. */
+const BULAN = [['DESEMBER 2003', 31, 1, 0, [25]], ['JANUARI 2004', 31, 4, 1, [1, 22]]] as const, PASARAN = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'], HARI = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+/** Dilukis di kotak 256 x 320. `b` = bulannya. */
+export function lukisKalender(g: G, b: number) {
+  const [nama, n, awal, pasar, merah] = BULAN[b], tulis = (t: string, x: number, y: number, k: number, w: string, maks = 240) => { g.font = `800 ${k}px "Baloo 2", sans-serif`; g.fillStyle = w; g.fillText(t, x, y, maks); }; g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.fillStyle = '#f8f1de'; g.fillRect(0, 0, 256, 320); g.fillStyle = '#b3262a'; g.fillRect(0, 0, 256, 34); tulis('TB. SUMBER KOKOH', 128, 13, 20, '#fff3cf'); tulis('Semen · Cat · Paku · Genteng      Jl. Pasar Sukamaju', 128, 27, 9.5, '#ffe0a8');
+  // gambarnya: gunung dan sawah di bulan Desember, pantai di bulan Januari
+  g.save(); g.beginPath(); g.rect(8, 40, 240, 106); g.clip(); const l = g.createLinearGradient(0, 40, 0, 110); l.addColorStop(0, b ? '#4fa6d8' : '#f2a65a'); l.addColorStop(1, b ? '#d8f0f4' : '#ffe9b8'); g.fillStyle = l; g.fillRect(8, 40, 240, 106); g.fillStyle = b ? '#fff6d0' : '#fff2b0'; g.beginPath(); g.arc(b ? 206 : 128, b ? 60 : 86, 12, 0, 7); g.fill();
+  const bukit = (w: string, q: number[]) => { g.fillStyle = w; g.beginPath(); g.moveTo(8, 146); for (let i = 0; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); g.lineTo(248, 146); g.fill(); };
+  if (!b) { bukit('#5b7fa6', [8, 104, 66, 58, 76, 62, 116, 104, 150, 92, 186, 62, 196, 60, 248, 106]); bukit('#4f8a4a', [8, 106, 60, 98, 130, 108, 200, 98, 248, 108]); for (let i = 0; i < 5; i++) { g.strokeStyle = i % 2 ? '#8fc060' : '#b8d874'; g.lineWidth = 5; g.beginPath(); g.moveTo(8, 112 + i * 9); g.quadraticCurveTo(128, 122 + i * 8, 248, 110 + i * 9); g.stroke(); } g.fillStyle = '#7a4a2a'; g.fillRect(40, 108, 20, 12); g.fillStyle = '#b8502c'; g.beginPath(); g.moveTo(34, 109); g.lineTo(50, 98); g.lineTo(66, 109); g.fill(); }
+  else { g.fillStyle = '#2f8fb0'; g.fillRect(8, 98, 240, 30); g.strokeStyle = '#e8fbff'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.beginPath(); for (let x = 8; x < 250; x += 4) g.lineTo(x, 104 + i * 8 + Math.sin(x * 0.12 + i) * 1.6); g.stroke(); } bukit('#f0d898', [8, 124, 90, 130, 170, 124, 248, 132]); g.strokeStyle = '#7a5532'; g.lineWidth = 5; g.beginPath(); g.moveTo(44, 142); g.quadraticCurveTo(50, 100, 70, 72); g.stroke(); g.strokeStyle = '#3f8a46'; g.lineWidth = 5; for (const a of [-2.9, -2.3, -0.2, 0.4, -1.2]) { g.beginPath(); g.moveTo(70, 72); g.quadraticCurveTo(70 + Math.cos(a) * 20, 62 + Math.sin(a) * 14, 70 + Math.cos(a) * 34, 76 + Math.sin(a) * 16); g.stroke(); } g.fillStyle = '#f4efe0'; g.beginPath(); g.moveTo(160, 72); g.lineTo(160, 100); g.lineTo(184, 100); g.fill(); g.fillStyle = '#a8442c'; g.fillRect(150, 102, 38, 5); }
+  g.restore(); g.strokeStyle = '#7a5532'; g.lineWidth = 1.5; g.strokeRect(8, 40, 240, 106); tulis(nama, 128, 161, 22, '#b3262a');
+  HARI.forEach((h, k) => tulis(h, 24 + k * 34.6, 178, 10, k ? '#2c3f6e' : '#c8322a'));
+  for (let t = 1; t <= n; t++) { const k = (awal + t - 1) % 7, y = 194 + Math.floor((awal + t - 1) / 7) * 24, x = 24 + k * 34.6, m = !k || (merah as readonly number[]).includes(t); tulis(String(t), x, y, 17, m ? '#c8322a' : '#2b2426'); tulis(PASARAN[(pasar + t - 1) % 5], x, y + 10.5, 6.5, m ? '#c8322a' : '#6b625a'); } g.restore();
+}

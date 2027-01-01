@@ -139,7 +139,7 @@ export interface Npc extends Pejalan { /** Tempat resminya, selama ia berjalan-j
   /** Warga biasa yang bisa disapa. */ sapa?: 'ibu' | 'bapak' | 'anak'; /** Nama tetapnya, untuk yang di luar tujuh warga lama. */ kunci?: string; }
 /** Jam warga biasa keluar rumah dan pulang. */
 /** Tulisan tombol yang berarti membeli sesuatu: harus turun dari sepeda dulu. */
-const BELANJA = /^(Beli|Jual|Jajan|Lihat mainan|Main PS|Main ding dong)/;
+const BELANJA = /^(Beli|Jual|Jajan|Lihat mainan|Main gim|Main ding dong)/;
 const WARGA_KELUAR = 5.5, WARGA_PULANG = 17.9;
 /** Lama tulisan "Turun dari..." terlihat sejak mulai naik (detik). */
 const KENDARA = 5;
@@ -358,7 +358,7 @@ export class Game implements Tuan {
     add(KASUR, 1, () => 'Tidur sampai besok', () => h.ask('Rumah', belumBeres(s).length ? 'Urusan hari ini belum selesai, jadi besok dilanjutkan lagi. Tetap tidur?' : 'Tidur sampai besok pagi?', [{ text: 'Tidur', run: () => this.tidur() }, { text: 'Nanti dulu' }]), 'rumah');
     this.spots.push({ ...DEKAT_MEJA, r: 1, ruang: 'rumah', misi: () => true, label: () => { const m = waktuMakan(s); return m && !this.pandu && !this.cari ? NAMA_MAKAN[m] : null; }, use: () => this.makan() });
     add(PLACES.gudang, 2.2, () => (gudangTerkunci(s) ? 'Buka gudang' : null), () => h.gumam('Mbah', 'Itu isinya barang lama, Le.', 3.5));
-    add(PLACES.rental, 1.9, () => (this.tetangga.dijaga('rental') ? `Main PS 30 menit (${rupiah(PRICE.ps)})` : this.s.hour > 20.5 ? 'Rental PS (sudah tutup)' : 'Rental PS (belum buka)'), () => !this.tetangga.dijaga('rental') ? h.toast('Yang jaga rental lagi nggak ada.') : this.pay(PRICE.ps, () => h.fade('Main PS... satu ronde lagi... satu ronde lagi...', () => { s.hour += 0.5; h.toast('Menang 3-2 lawan anak gang sebelah!'); })));
+    add(PLACES.rental, 1.9, () => (this.tetangga.dijaga('rental') ? `Main gim 30 menit (${rupiah(PRICE.ps)})` : this.s.hour > 20.5 ? 'Rental Gim (sudah tutup)' : 'Rental Gim (belum buka)'), () => !this.tetangga.dijaga('rental') ? h.toast('Yang jaga rental lagi nggak ada.') : this.pay(PRICE.ps, () => h.fade('Main gim... satu ronde lagi... satu ronde lagi...', () => { s.hour += 0.5; h.toast('Menang 3-2 lawan anak gang sebelah!'); })));
     add(PLACES.mancing, 3.2, () => ('temanPertama' in s.tamat && !this.temuan.membawaIkan ? 'Mancing' : null), () => { if (!this.penuh('ikan')) this.mulaiGiat('', 'pancing'); });
     for (const f of FISHING) add(f, 3, () => 'Nangkep ikan', () => this.fish());
     const ride = (to: P2, name: string) => () => {
@@ -1070,7 +1070,7 @@ export class Game implements Tuan {
     this.laluLintas(dt);
     if (!p.kendali && !this.sutradara.tembus && (!this.giat || this.giat.k.bebas)) { resolveCircle(p.pos, 0.3, Infinity); /* bangku diurus player.ts */ if (!p.aksi || p.aksi.tahap === 'rem') this.tahanMotor(); }
     const mainBola = this.hud.started && !this.sutradara.aktif && !this.hud.blocking && !this.hud.busyFade && (!this.giat || !!this.giat.k.bebas); if (this.sutradara.aktif || this.hud.busyFade) this.ball.sandalBalik(); this.ball.update(dt, p, mainBola, this.input); this.pelempar.update(dt, p.pos, mainBola && (!this.giat || !!this.giat.k.bola) && !this.pandu); this.crabs.update(dt, p); this.fishes.update(dt, this.t, p); this.chickens.update(dt, p, this.t, this.s.hour); this.cats.update(dt, p, this.t); this.world.update(dt, this.camera.position);
-    this.pemancing.update(dt, this.sutradara.aktif); this.keseharian.update(dt); this.reaksi.update(dt); this.tetangga.update(dt); this.bolaWarga.update(dt); this.jajan.pulang.update(dt); this.pulangRusdi.update(dt); this.aturWarung(); this.updateNpcs(dt); this.jajan.pulang.akhir(dt); this.pulangRusdi.akhir(dt); this.ojek?.update(dt); this.pelarian.update(dt); this.isiGudang.update(dt, this.s); this.rumahTejo.update(dt); this.sky.mendung = this.rumahTejo.mendung; this.natal.atur(suasanaNatal(this.s)); this.tamuNatal.update(dt, suasanaNatal(this.s)); this.rumahHidup.update(dt, this.sky.malam, this.camera.position); this.isiWarung.update(dt, this.camera.position, this.sisaBarang);
+    this.pemancing.update(dt, this.sutradara.aktif); this.keseharian.update(dt); this.reaksi.update(dt); this.tetangga.update(dt); this.bolaWarga.update(dt); this.jajan.pulang.update(dt); this.pulangRusdi.update(dt); this.aturWarung(); this.updateNpcs(dt); this.jajan.pulang.akhir(dt); this.pulangRusdi.akhir(dt); this.ojek?.update(dt); this.pelarian.update(dt); this.isiGudang.update(dt, this.s); this.rumahTejo.update(dt); this.sky.mendung = this.rumahTejo.mendung; this.natal.atur(suasanaNatal(this.s)); this.tamuNatal.update(dt, suasanaNatal(this.s)); this.rumahHidup.update(dt, this.sky.malam, this.camera.position); this.isiWarung.update(dt, this.camera.position, this.sisaBarang); this.isiWarung.tanggal(this.s.day); this.ruang.dinding.tanggal(this.s.day);
   }
   private pulangRusdi!: PulangRusdi; private sisaBarang = (n: NamaBarang) => stok(this.s, n);
 

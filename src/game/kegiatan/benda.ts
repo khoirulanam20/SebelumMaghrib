@@ -4,7 +4,8 @@ import { soft } from '../../core/materials';
 import type { Player } from '../../actors/player';
 import type { Kid } from '../../actors/kid';
 import { walkHeight } from '../../world/layout';
-import { bendaHalus, uangHalus } from '../../world/bendaHalus';
+import { bendaHalus, koinMelati, permenAksara, uangHalus } from '../../world/bendaHalus';
+import { bungkusWarung } from '../../world/isiWarung';
 
 const bahan = soft({ vertexColors: true });
 /** Rakit benda kecil dari beberapa bentuk berwarna jadi satu mesh. */
@@ -31,16 +32,16 @@ export const garam = () => bendaHalus('garam');
 const bungkus = (w: number, h: number, d: number, warna: number, pita: number): [THREE.BufferGeometry, number][] => [[kotak(w, h, d), warna], [kotak(w * 1.01, h * 0.34, d * 1.04, 0, h * 0.12), pita]];
 /** Barang dagangan di warung Mbah, uang, dan alat tulisnya. Semuanya dipegang di titik nol. */
 export const DAGANGAN = {
-  permen: () => bendaHalus('permen'),
+  permen: permenAksara,
   kerupuk: () => rakit([[new THREE.TorusGeometry(0.048, 0.017, 6, 16).translate(0, 0.05, 0), 0xf6ead0], [new THREE.TorusGeometry(0.02, 0.013, 6, 12).translate(0.012, 0.055, 0.006), 0xfaf1dc], [kotak(0.07, 0.014, 0.018, 0, 0.05), 0xf6ead0]]),
   obatNyamuk: () => rakit([...bungkus(0.125, 0.125, 0.022, 0x2f8a54, 0xf2c23c).map(([g, w]): [THREE.BufferGeometry, number] => [g.translate(0, 0.05, 0), w]), [new THREE.TorusGeometry(0.03, 0.005, 6, 18).translate(0, 0.03, 0.013), 0xf4f0e0]]),
   teh: () => rakit(bungkus(0.085, 0.11, 0.045, 0x2f7a46, 0xd8322c).map(([g, w]) => [g.translate(0, 0.035, 0), w])),
-  kopi: () => rakit([-0.02, 0.024].flatMap((x, i) => bungkus(0.05, 0.1, 0.007, 0x5a3320, 0xd8322c).map(([g, w]): [THREE.BufferGeometry, number] => [g.rotateZ(-x * 6).translate(x, 0.05, i * 0.009), w]))),
+  kopi: () => bungkusWarung('kopi'),
   tepung: () => rakit(bungkus(0.1, 0.15, 0.06, 0xf4f4ee, 0x2f7fc0).map(([g, w]) => [g.translate(0, 0.05, 0), w])),
   gula: () => bendaHalus('gula'),
   toples: () => bendaHalus('toples'),
   senter: () => bendaHalus('senter'),
-  uang: () => uangHalus([500]), seribu: () => uangHalus([1000]), tigaRibu: () => uangHalus([1000, -0.35], [1000], [1000, 0.35]),
+  uang: () => koinMelati(0.03, true), seribu: () => uangHalus([1000]), tigaRibu: () => uangHalus([1000, -0.35], [1000], [1000, 0.35]),
   pulpen: () => bendaHalus('pulpen'),
 };
 /** Plastik kecil berisi jagung. Ikatannya di titik nol. */

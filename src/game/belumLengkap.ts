@@ -25,7 +25,7 @@ export function belumLengkap(s: GameState): Bagian[] {
 
   const peta = TEMPAT_PETA.filter(([, , misi]) => misi), tahu = peta.filter(([, , misi]) => misi! in s.tamat).length;
   tambah('Tempat', `${tahu} tempat baru di petaku`, [tahu < peta.length && 'Masih ada tempat yang belum kutahu.']);
-  if (adaTazos(s)) { const n = jenisTazos(s); tambah('Tazos', `${n} dari ${TAZOS.length} gambar`, [n < TAZOS.length && 'Dari chiki, tukar, atau adu.']); }
+  if (adaTazos(s)) { const n = jenisTazos(s); tambah('Keping gambar', `${n} dari ${TAZOS.length} gambar`, [n < TAZOS.length && 'Dari Kriuk, tukar, atau adu.']); }
   if (sepedaFarelAda(s)) tambah('Sepeda', 'Sepeda Bapak, sekarang punyaku', [!bertanda(s, 'belKuno') && 'Belnya belum ada.']);
 
   const pernah: [boolean, boolean, string][] = [

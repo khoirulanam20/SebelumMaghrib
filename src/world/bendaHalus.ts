@@ -51,6 +51,26 @@ function uangKertas(g: G2, x: number, nilai: string, tua: string, muda: string) 
   g.fillStyle = tua; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${nilai.length > 3 ? 19 : 24}px Georgia, serif`; for (const q of [38, 162]) g.fillText(nilai, q, 34); g.font = '700 9px Georgia, serif'; for (const q of [38, 162]) g.fillText('RUPIAH', q, 55); for (const q of [38, 162]) for (let i = 0; i < 6; i++) { g.save(); g.translate(q, 72); g.rotate(i * 1.047); garis(g, tua, 1.3, () => g.ellipse(0, -5, 2.6, 5, 0, 0, 7)); g.restore(); }
   g.restore(); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
 }
+/** Lembar yang sudah lama berpindah tangan: kusam, berlipat, dan bernoda. */
+function lusuh(g: G2, x: number) {
+  g.save(); g.translate(x, 404); g.beginPath(); g.rect(0, 0, 200, 98); g.clip(); g.fillStyle = 'rgba(150,116,70,.26)'; g.fillRect(0, 0, 200, 98);
+  for (const [a, b, r, w] of [[24, 84, 20, .2], [176, 18, 24, .18], [122, 74, 15, .13], [64, 20, 12, .12]]) { const c = g.createRadialGradient(a, b, r * 0.3, a, b, r); c.addColorStop(0, `rgba(96,64,30,${w})`); c.addColorStop(0.85, `rgba(96,64,30,${w * 1.5})`); c.addColorStop(1, 'rgba(96,64,30,0)'); g.fillStyle = c; g.fillRect(0, 0, 200, 98); }
+  const lipat = (...q: number[]) => { for (const [w, l, d] of [['rgba(60,44,30,.5)', 1.6, 0], ['rgba(255,250,232,.75)', 1.1, 1.4]] as const) garis(g, w, l, () => { for (let i = 0; i < q.length; i += 2) g.lineTo(q[i] + d, q[i + 1] + d * 0.6); }); };
+  lipat(101, 0, 99, 34, 102, 70, 100, 98); lipat(0, 50, 46, 48, 110, 51, 200, 49); lipat(51, 0, 50, 98); lipat(150, 0, 152, 98); lipat(0, 18, 22, 0); lipat(178, 98, 200, 74); lipat(60, 62, 78, 88, 74, 98); lipat(118, 0, 132, 26, 150, 34);
+  for (const [a, b, c] of [[0, 30, 5], [200, 62, 6], [70, 0, 5], [140, 98, 6], [0, 0, 8], [200, 98, 8]]) isi(g, '#8c7a5c', () => g.arc(a, b, c * 0.7, 0, 7)); g.restore();
+}
+/** Muka koin lima ratus: setangkai melati, angkanya di bawah. Lukisan sendiri. */
+function melati(g: G2) {
+  g.save(); g.translate(657, 447); isi(g, '#c6cbce', () => g.arc(0, 0, 41, 0, 7)); const c = g.createRadialGradient(-12, -14, 4, 0, 0, 40); c.addColorStop(0, '#eef1f2'); c.addColorStop(1, '#b9bfc3'); g.fillStyle = c; g.beginPath(); g.arc(0, 0, 38, 0, 7); g.fill();
+  for (let i = 0; i < 40; i++) isi(g, '#8f979c', () => g.arc(Math.cos(i * 0.157) * 36.5, Math.sin(i * 0.157) * 36.5, 0.9, 0, 7)); g.lineWidth = 1.6;
+  garis(g, '#6d767c', 2.2, () => { g.moveTo(-4, -4); g.quadraticCurveTo(-20, 0, -26, 10); g.moveTo(0, -8); g.quadraticCurveTo(16, -12, 22, -22); });
+  const helai = (x: number, y: number, a: number, p: number, l: number, w: string) => { g.save(); g.translate(x, y); g.rotate(a); isi(g, w, () => { g.moveTo(0, 0); g.quadraticCurveTo(l, -p * 0.5, 0, -p); g.quadraticCurveTo(-l, -p * 0.5, 0, 0); }); garis(g, '#5f686e', 1.3, () => { g.moveTo(0, 0); g.quadraticCurveTo(l, -p * 0.5, 0, -p); g.quadraticCurveTo(-l, -p * 0.5, 0, 0); }); g.restore(); };
+  helai(-14, 0, -2.1, 18, 7, '#98a1a6'); helai(-20, 5, -0.9, 15, 6, '#98a1a6'); helai(12, -12, 1.9, 17, 6, '#98a1a6'); for (let i = 0; i < 6; i++) helai(-1, -9, i * 1.047 + 0.2, 19, 8.5, '#fbfcfc'); isi(g, '#7d868b', () => g.arc(-1, -9, 3, 0, 7)); helai(21, -20, 0.5, 11, 5, '#fbfcfc');
+  g.fillStyle = '#4c555b'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 18px Georgia, serif'; g.fillText('500', 1, 22); g.font = '700 6px Georgia, serif'; g.fillText('RUPIAH', 1, 32); g.restore();
+}
+/** Pita bungkus Permen Aksara, tiga warna. Hurufnya melingkari permennya. */
+const PITA = [[704, 454, '#faf3e2', 'AKSA'], [838, 454, '#7cc0e8', 'RMBT'], [704, 483, '#f3b6c4', 'NGDU']] as const;
+function pitaHuruf(g: G2) { g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [x, y, w, h] of PITA) { g.fillStyle = w; g.fillRect(x, y, 132, 27); g.fillStyle = '#c8322a'; g.fillRect(x, y, 132, 2.5); g.fillRect(x, y + 24.5, 132, 2.5); g.font = '800 21px "Baloo 2", sans-serif'; [...h].forEach((q, i) => { g.fillStyle = i % 2 ? '#1f4f8a' : '#c8322a'; g.fillText(q, x + 17 + i * 33, y + 15); }); } g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
 /** Permen berbungkus warna-warni yang bertumpuk di dalam toples. */
 function isiToples(g: G2) {
   g.save(); g.beginPath(); g.rect(562, 346, 136, 54); g.clip(); g.fillStyle = '#c98a94'; g.fillRect(562, 346, 136, 54); const W = ['#f3b6c4', '#e2574c', '#f2c84a', '#8fd0e8', '#faf3e2', '#9bd07c'];
@@ -75,9 +95,10 @@ function lukis() {
   isi(g, '#f0e2bd', () => g.roundRect(34, 184, 124, 84, 5)); garis(g, '#a8763e', 1.6, () => g.roundRect(39, 189, 114, 74, 3)); g.textAlign = 'center'; g.fillStyle = '#3a2c50'; g.font = '700 25px "Comic Sans MS", cursive'; g.fillText('Buku', 96, 219); g.fillText('Utang', 96, 245); garis(g, '#3a2c50', 1.6, () => { g.moveTo(62, 253); g.quadraticCurveTo(96, 249, 130, 254); }); g.textAlign = 'left';
   halaman(g, 202, true); halaman(g, 382, false);
   g.fillStyle = '#fff'; g.fillRect(596, 124, 100, 102); for (let i = 0; i < 22; i++) { g.fillStyle = i % 2 ? 'rgba(150,112,66,.34)' : 'rgba(150,112,66,.1)'; g.fillRect(596, 130 + i * 4.1, 100, 1.7); }
-  uangKertas(g, 4, '500', '#3d8250', '#cfe3c4'); uangKertas(g, 208, '1000', '#3a6a9e', '#c9dcea'); uangKertas(g, 412, '5000', '#94582c', '#ecd6b4'); layarGimbot(g); isiToples(g);
+  uangKertas(g, 4, '500', '#3d8250', '#cfe3c4'); uangKertas(g, 208, '1000', '#3a6a9e', '#c9dcea'); uangKertas(g, 412, '5000', '#94582c', '#ecd6b4'); lusuh(g, 208); layarGimbot(g); isiToples(g);
   // biji jagung
   g.fillStyle = '#c98a22'; g.fillRect(702, 130, 314, 320); for (let i = 0; i < 1500; i++) { const x = 706 + acak() * 306, y = 134 + acak() * 312, a = acak() * 3.1; isi(g, '#a86d18', () => g.ellipse(x + 1, y + 1.5, 7, 5.4, a, 0, 7)); isi(g, ['#f4c93f', '#f8d658', '#ecb52f'][i % 3], () => g.ellipse(x, y, 6.6, 5, a, 0, 7)); isi(g, 'rgba(255,246,200,.75)', () => g.ellipse(x - 1.5, y - 1.6, 2, 1.4, a, 0, 7)); }
+  g.fillStyle = '#fff'; g.fillRect(702, 450, 322, 62); melati(g); pitaHuruf(g);
   const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 let gambar: THREE.Texture | null = null, bahan: THREE.Material | null = null; const jadi = new Map<string, THREE.BufferGeometry>();
@@ -101,6 +122,13 @@ export function uangHalus(...isi: [nilai: number, putar?: number][]) {
 }
 /** Uang logam, rebah di titik nol. */
 export const koinHalus = (r: number, warna: number) => jaring(warnai(bentuk('koin').clone().scale(r / 0.031, 1, r / 0.031), warna));
+/** Koin lima ratus bergambar melati. `tegak` = berdiri dijepit jari, seperti selembar uang. */
+export function koinMelati(r: number, tegak = false) {
+  const muka = [1, -1].map((s) => { const g = new THREE.CircleGeometry(0.0285, 26).rotateX((-s * Math.PI) / 2).translate(0, s * 0.0027, 0), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (657 + (u.getX(i) - 0.5) * 78) / 1024, (447 - (u.getY(i) - 0.5) * 78) / 512); return g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(u.count * 3).fill(1), 3)); });
+  const k = r / 0.031, g = mergeGeometries([warnai(bentuk('koin').clone(), 0xc4c9ce), ...muka]).scale(k, 1, k); if (tegak) g.rotateX(Math.PI / 2).translate(0, 0.034 + r * 0.55, 0); return jaring(g);
+}
+/** Tiga Permen Aksara di genggaman: bungkus polosnya dari model, pita hurufnya dipasang di sini. */
+export const permenAksara = () => jaring(mergeGeometries([bentuk('permen').clone(), ...([[0.012, 0.066, 0.024, 1.15], [0.022, 0.032, 0, 1.4], [0.004, 0.066, -0.012, 2.3]] as const).map(([x, y, z, a], i) => { const g = new THREE.CylinderGeometry(0.0143, 0.0143, 0.02, 20, 1, true), u = g.attributes.uv, [px, py] = PITA[i]; for (let k = 0; k < u.count; k++) u.setXY(k, (px + u.getX(k) * 132) / 1024, (py + (1 - u.getY(k)) * 27) / 512); return g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(u.count * 3).fill(1), 3)).rotateZ(-Math.PI / 2 - a).translate(x, y, z); })]));
 /** Joran bambu 2,6 m, pangkalnya di titik nol. `gagang` = warna lilitan talinya. */
 export const joranHalus = (gagang: number) => jaring(mergeGeometries([bentuk('joran').clone(), warnai(bentuk('joran_gagang').clone(), gagang)]));
 let pusar: THREE.Texture | null = null, kaca: THREE.Material | null = null;
