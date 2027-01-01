@@ -18,6 +18,23 @@ Status: **baru contoh foto.** Belum ada kode game yang diubah. Menunggu aba-aba.
 
 Foto contoh ada di `dist/foto-sinematik/`, skripnya `dist/alat/sinemaku.txt`.
 
+## Detail benda dan tanaman
+
+Contoh kedua, masih di depan rumah. Tekstur dibuat dengan AI, lalu ditempel ke benda 3D yang sudah ada. Bentuk rumahnya tidak berubah.
+
+| Bagian | Di contoh | Belum dicoba |
+|---|---|---|
+| Tembok | Cat mengelupas, bata terlihat, percikan tanah di kaki tembok | Tembok biru, merah, dan bata |
+| Jalan paving | Warna tiap balok berbeda, ada lumut di sela | Aspal, tanah lapangan |
+| Kayu | Serat, mata kayu, dan retak halus | Anyaman bambu |
+| Daun mangga | Daun satu per satu dengan tulang daun | Pohon lain |
+| Rumput | 589 rumpun di halaman dan sela trotoar | Tepi sungai, sawah, kebun. Di contoh belum bergoyang |
+| Daun gugur | 260 helai di jalan | Tertiup angin |
+
+Lanjutannya: tanah tepi sungai bergradasi, tali pengikat di pagar dan dermaga bambu, senar pancing, dan bukit dengan pohon.
+
+Beban detailnya sekitar 0,5 milidetik dan 6 ribu segitiga di adegan ini, di luar beban cahaya di bawah. Ukuran unduhan tekstur contohnya sekitar 0,8 MB.
+
 ## Beratnya
 
 Diukur di PC (RTX 3050, 1920 x 1080, tingkat Tinggi), sambil pekerjaan lain berjalan, jadi angkanya kasar.
@@ -46,7 +63,9 @@ Contohnya belum dihemat dan belum layak masuk apa adanya.
 | 1 | Cahaya, warna, kabut keemasan, dan daun, untuk semua jam. Dicek pagi, siang, sore, senja, malam, mendung, dan di dalam rumah |
 | 2 | Awan tipis dan pendar lembut |
 | 3 | Sudut gelap, dan latar buram saat cutscene jarak dekat |
-| 4 | Ambil ulang enam foto layar memuat |
+| 4 | Tekstur tembok, paving, kayu, dan daun untuk seluruh kampung |
+| 5 | Rumput, semak, daun gugur, dan ikatan bambu. Jumlahnya mengikuti tingkat grafis |
+| 6 | Ambil ulang enam foto layar memuat |
 
 Tahap 1 memberi perubahan paling besar dengan beban paling kecil. Hujan, malam, dan dalam rumah belum dicoba di contoh.
 
@@ -63,3 +82,4 @@ Tahap 1 memberi perubahan paling besar dengan beban paling kecil. Hujan, malam, 
 1. Suasananya cocok, atau terlalu kuning?
 2. Awannya diganti yang tipis, atau tetap yang bulat?
 3. Dikerjakan sebelum rilis?
+4. Ombak sungai: di lukisan airnya lebih bergelombang. Tetap seperti sekarang, atau dicoba dulu di contoh?
