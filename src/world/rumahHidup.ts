@@ -62,7 +62,7 @@ function lepasDaun(rumah: Benda[]) {
     for (const d of daun) {
       const id = mesh.addGeometry(d.geo);
       for (const { b, v, m, warna, asal } of d.pakai) {
-        const i = mesh.addInstance(id), l: Letak = [mesh, i, [id]]; mesh.setMatrixAt(i, m); if (warna) mesh.setColorAt(i, warna); mesh.setVisibleAt(i, mesh.getVisibleAt(asal));
+        const i = mesh.addInstance(id), l: Letak = [mesh, i, [id], m]; mesh.setMatrixAt(i, m); if (warna) mesh.setColorAt(i, warna); mesh.setVisibleAt(i, mesh.getVisibleAt(asal));
         b.letak[v].push(l); if (!hasil.has(b)) hasil.set(b, []); hasil.get(b)!.push(l);
       }
     }

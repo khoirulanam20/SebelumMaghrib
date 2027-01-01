@@ -220,7 +220,7 @@ def putar(sumbu, sudut):
 
 
 # warna rata-rata tekstur, untuk versi jauh
-RATA = {'kayu': '#a56d41', 'genteng': '#ededed', 'semen': '#ada694', 'ubin': '#d3c6a6', 'seng': '#a3a5a2', 'anyaman': '#cfaa6c', 'plester': '#e6d8b6'}
+RATA = {'kayu': '#a66d42', 'genteng': '#ededed', 'semen': '#b1aa9a', 'ubin': '#d7c9a9', 'seng': '#a5a09c', 'anyaman': '#c3a068', 'plester': '#e8dab9'}
 
 
 class Rakit:
@@ -231,6 +231,8 @@ class Rakit:
         self.ringan, self.jauh = ringan or jauh, jauh
         self.P, self.N, self.T, self.C, self.F, self.B, self.A = [], [], [], [], [], [], []
         self.n, self.R, self.O = 0, np.eye(3), np.zeros(3)
+        self.tetap = {'seng'}  # bahan yang dari jauh pun tetap bertekstur: tanpa itu karat dan nodanya lenyap saat modelnya berganti
+        self.bisu = False  # acaknya tetap jalan, bentuknya tidak dicatat
 
     def pada(self, pos, fn, ry=0.0, rot=None):
         R, O = self.R, self.O
@@ -239,11 +241,21 @@ class Rakit:
         fn()
         self.R, self.O = R, O
 
+    def ganti_jauh(self, lengkap, ringkas):
+        """Versi jauh memakai bentuk `ringkas`. Yang lengkap tetap dijalankan tanpa dicatat, supaya angka acak untuk bentuk sesudahnya tidak bergeser."""
+        self.bisu = True
+        lengkap()
+        self.bisu, simpan = False, acak.bit_generator.state
+        ringkas()
+        acak.bit_generator.state = simpan
+
     def muka(self, P, F, N, T, C, mat, ao=True):
+        if self.bisu:
+            return
         if self.jauh:
             if mat == 'daun':
                 return
-            if mat in RATA:
+            if mat in RATA and mat not in self.tetap:
                 C, mat = np.asarray(C, float) * warna(RATA[mat]), 'polos'
         P, N = np.asarray(P, float), np.asarray(N, float)
         self.P.append(P @ self.R.T + self.O)
@@ -306,6 +318,30 @@ class Rakit:
         if rot is not None:
             P, N = P @ rot.T, N @ rot.T
         self.muka(P + c, F, N, T, W(w), mat)
+
+    def tipis(self, c, s, w=1.0, mat='kayu', muka=2):
+        """Bilah untuk versi jauh. muka 1 = hanya sisi depannya (+z), 2 = depan dan belakang, 3 = prisma segitiga tegak, untuk jeruji yang dilihat dari semua sisi."""
+        (x, y, z), (a, b, d) = c, (q / 2 for q in s)
+        if muka == 3:
+            k = [(x + a * 1.25 * np.sin(t), z + d * 1.25 * np.cos(t)) for t in (0, 2.0944, 4.1888)]
+            for i in range(3):
+                (x0, z0), (x1, z1) = k[i], k[(i + 1) % 3]
+                n = unit(V((x0 + x1) / 2 - x, 0, (z0 + z1) / 2 - z))
+                self.muka([(x0, y - b, z0), (x1, y - b, z1), (x1, y + b, z1), (x0, y + b, z0)], [(0, 1, 2, 3)], [n] * 4, np.zeros((4, 2)), W(w), mat)
+            return
+        for t in ((1, -1) if muka == 2 else (1,)):
+            self.muka([(x - t * a, y - b, z + t * d), (x + t * a, y - b, z + t * d), (x + t * a, y + b, z + t * d), (x - t * a, y + b, z + t * d)], [(0, 1, 2, 3)], [(0, 0, t)] * 4, np.zeros((4, 2)), W(w), mat)
+
+    def helai(self, p, arah, panjang, lebar, w):
+        """Satu daun untuk versi jauh: layang-layang dua sisi."""
+        p, arah = np.asarray(p, float), unit(np.asarray(arah, float))
+        sisi = unit(np.cross((0, 1, 0), arah + V(1e-4, 0, 0)))
+        q = [p, p + arah * panjang * .45 + sisi * lebar, p + arah * panjang, p + arah * panjang * .45 - sisi * lebar]
+        n = unit(np.cross(arah, sisi))
+        n = unit((n if n[1] >= 0 else -n) + V(0, .4, 0))
+        hadap = np.cross(q[1] - q[0], q[2] - q[0]) @ n > 0
+        for t in (1, -1):
+            self.muka(q, [(0, 1, 2, 3) if hadap == (t > 0) else (3, 2, 1, 0)], [n * t] * 4, np.zeros((4, 2)), W(w), 'polos', False)
 
     def balok(self, a, b, tebal, lebar, mat='kayu', w=1.0, atas=(0, 1, 0), tumpul=.012):
         """Balok dari titik a ke b. tebal searah `atas`, lebar tegak lurusnya."""
@@ -684,6 +720,8 @@ HIJAU = ['#4f9a45', '#63ad4b', '#3e8740', '#7bbb55']
 
 def pot(r, jenis=0, cat='#d4574a', s=1.0, kasar=False):
     """Kaleng bekas berisi tanaman. jenis 0 = lidah mertua, 1 = rimbun, 2 = daun lebar. kasar = untuk jarak jauh: daunnya dua ruas dan tidak semuanya."""
+    if r.jauh and not r.bisu:
+        return r.ganti_jauh(lambda: pot(r, jenis, cat, s), lambda: pot_jauh(r, jenis, cat, s))
     R, H = .125 * s, .27 * s
     c, logam = W(cat), W('#c9c6b8')
     krem = W('#f0e6cc')
@@ -720,7 +758,27 @@ def pot(r, jenis=0, cat='#d4574a', s=1.0, kasar=False):
             r.daun((np.cos(t) * .07 * s, tinggi - .01, np.sin(t) * .07 * s), (np.cos(t) * .85, .75 - .4 * (1 - i / 13), np.sin(t) * .85), a.uniform(.26, .38) * s, .055 * s, .5, HIJAU[i % 4], ruas(8))
 
 
+def pot_jauh(r, jenis, cat, s):
+    """Pot di teras rumah yang jauh: kaleng empat sisi dan beberapa helai daun, di tempat yang sama dengan yang lengkap."""
+    R, H, n = .125 * s, .27 * s, 4
+    for y0, y1, w in ((0, .33, cat), (.33, .72, '#f0e6cc'), (.72, 1, cat)):
+        for i in range(n):
+            k = [(np.sin(t) * R * 1.12, np.cos(t) * R * 1.12) for t in (i / n * 6.2832, (i + 1) / n * 6.2832)]
+            tengah = V(k[0][0] + k[1][0], 0, k[0][1] + k[1][1])
+            r.muka([(k[0][0], y0 * H, k[0][1]), (k[1][0], y0 * H, k[1][1]), (k[1][0], y1 * H, k[1][1]), (k[0][0], y1 * H, k[0][1])], [(0, 1, 2, 3)], [unit(tengah)] * 4, np.zeros((4, 2)), W(w) * .97, 'polos', False)
+    for i in range(6):
+        t, h = i * 2.4, W(HIJAU[i % 3]) * .86
+        if jenis == 0:
+            r.helai((np.cos(t) * R * .4, H * .9, np.sin(t) * R * .4), (np.cos(t) * (.12 + .12 * (i % 3)), 1, np.sin(t) * (.12 + .12 * (i % 3))), (.36 + .04 * (i % 2)) * s, .04 * s, h)
+        elif jenis == 1:
+            r.helai((np.cos(t) * R * .3, H * .98 + .03 * (i % 3) * s, np.sin(t) * R * .3), (np.cos(t) * .8, .8, np.sin(t) * .8), .26 * s, .085 * s, h)
+        else:
+            r.helai((np.cos(t) * .05 * s, H + (.08 + .045 * i) * s, np.sin(t) * .05 * s), (np.cos(t) * .85, .5, np.sin(t) * .85), .31 * s, .085 * s, h)
+
+
 def bangku(r, w=1.35):
+    if r.jauh and not r.bisu:
+        return r.ganti_jauh(lambda: bangku(r, w), lambda: bangku_jauh(r, w))
     for s in (-1, 1):
         x = s * (w / 2 - .04)
         r.kotak((x, .21, .2), (.07, .42, .07), 'kayu', .8)
@@ -736,8 +794,37 @@ def bangku(r, w=1.35):
         r.kotak((-w / 2 + .16 + i * (w - .32) / 8, .68, -.205), (.055, .3, .025), 'kayu', .86, .006)
 
 
+def bangku_jauh(r, w):
+    r.kotak((0, .435, .01), (w, .035, .44), 'kayu', .98)
+    for s in (-1, 1):
+        x = s * (w / 2 - .04)
+        r.tipis((x, .31, .2), (.07, .62, .07), .8, muka=3)
+        r.tipis((x, .43, -.2), (.07, .86, .06), .8, muka=3)
+        r.kotak((x, .63, .01), (.08, .075, .5), 'kayu', .88)
+    for y in (.52, .85):
+        r.tipis((0, y, -.205), (w - .06, .07, .045), .92, muka=1)
+    for i in range(9):
+        r.tipis((-w / 2 + .16 + i * (w - .32) / 8, .68, -.205), (.055, .3, .025), .86, muka=1)
+
+
+def sangkar_jauh(r):
+    b, R = '#c98f3e', .16
+    for i in range(6):
+        t = i * 1.0472
+        for m in (1, -1):
+            a, c, n = V(np.cos(t) * R, -.58, np.sin(t) * R), V(-np.sin(t), 0, np.cos(t)) * .009, V(np.cos(t), 0, np.sin(t)) * m
+            atas = V(np.cos(t) * .03, -.11, np.sin(t) * .03)
+            bahu = a * V(1, 0, 1) + V(0, -.27, 0)
+            f = [(0, 3, 2, 1), (3, 4, 2)]
+            r.muka([a - c, a + c, bahu + c, bahu - c, atas], f if m > 0 else [q[::-1] for q in f], [n] * 5, np.zeros((5, 2)), W(b), 'polos', False)
+    r.putaran((0, -.63, 0), (0, -.55, 0), [(0, R * 1.1), (1, R * 1.1)], 6, w='#b0752f', paksa=True)
+    r.putaran((-.07, -.4, 0), (.1, -.35, 0), [(0, .01), (.55, .05), (1, .012)], 4, w='#96836f', ujung=False, paksa=True)
+
+
 def sangkar(r):
     """Sangkar burung, titik nol di kait atas."""
+    if r.jauh:
+        return r.ganti_jauh(lambda: None, lambda: sangkar_jauh(r))
     b = '#c98f3e'
     r.pipa([(0, 0, 0), (0, -.1, 0)], .006, 5, w='#6d5a44')
     R, H = .16, .36
@@ -755,6 +842,8 @@ def sangkar(r):
 
 def meteran(r):
     r.kotak((0, 0, .06), (.2, .32, .12), 'polos', '#5d676b', .025)
+    if r.jauh:
+        return r.ganti_jauh(lambda: None, lambda: r.tipis((0, .05, .065), (.12, .12, .13), '#b3beb9', 'polos', 1))
     r.putaran((0, .05, .11), (0, .05, .145), [(0, .07, '#8a9599'), (.8, .07, '#8a9599'), (1, .06, '#dfe6e4')], 14)
     r.kotak((0, .05, .147), (.06, .018, .004), 'polos', '#c0392b', .001)
     r.kotak((0, -.1, .125), (.1, .05, .012), 'polos', '#d9d4c2', .004)
@@ -788,12 +877,35 @@ def kaus_jemur(r, x, y, c, s=1.0, f=0.0):
         for k in range(n - 1):
             F.append((j * n + k, (j + 1) * n + k, (j + 1) * n + k + 1, j * n + k + 1))
     P, N, C = np.array(P), np.array(N), np.array(C)
-    if r.jauh:
+    if r.jauh:  # badan dan kedua lengannya: enam titik di tiap sisi
+        q = [(x + a * s, y + b * s, 0) for a, b in ((-.11, 0), (.11, 0), (.3, -.1), (.265, -.2), (.175, -.17), (.18, -.55), (-.18, -.55), (-.175, -.17), (-.265, -.2), (-.3, -.1))]
+        f = [(0, 7, 6, 5, 4, 1), (1, 4, 3, 2), (0, 9, 8, 7)]
+        for t, k in ((1, .86), (-1, .67)):
+            r.muka([(a, b, t * .012) for a, b, _ in q], f if t > 0 else [m[::-1] for m in f], [(0, .1, t)] * len(q), np.zeros((len(q), 2)), c * k, 'polos', False)
+            r.muka([(x + a * .175 * s, y + b * s, t * .014) for a, b in ((-t, -.37), (t, -.37), (t, -.27), (-t, -.27))], [(0, 1, 2, 3)], [(0, .1, t)] * 4, np.zeros((4, 2)), np.clip((c * .84 * .55 + .42) * (1 if t > 0 else .78), 0, 1), 'polos', False)
         return
     r.muka(P + N * .004, F, N, np.zeros((len(P), 2)), C, 'polos', False)
     r.muka(P - N * .004, [q[::-1] for q in F], -N, np.zeros((len(P), 2)), C * .78, 'polos', False)
     for a in (-.1, .1):
         r.kotak((x + a * s, y + .005, 0), (.018, .06, .03), 'polos', '#d9b45c', .003)
+
+
+def jemuran_jauh(r, L=2.6):
+    b = W('#c9a45c')
+    for s in (-1, 1):
+        r.tipis((s * (L / 2 + .02), .925, 0), (.06, 1.85, .06), b, 'polos', 3)
+        for m in (1, -1):  # palang atas, searah z
+            x = s * L / 2 + m * .018
+            r.muka([(x, 1.7, -m * -.32), (x, 1.7, -m * .32), (x, 1.74, -m * .32), (x, 1.74, -m * -.32)], [(0, 1, 2, 3)], [(m, 0, 0)] * 4, np.zeros((4, 2)), b, 'polos', False)
+    for z in (0, .26):
+        for i in range(4):
+            u, v = (-1 + i * .5), (-.5 + i * .5)
+            p, q = (u * L / 2, 1.74 - .08 * (1 - u * u)), (v * L / 2, 1.74 - .08 * (1 - v * v))
+            for m in (1, -1):
+                k = [(p[0], p[1] - .008, z), (q[0], q[1] - .008, z), (q[0], q[1] + .008, z), (p[0], p[1] + .008, z)]
+                r.muka(k, [(0, 1, 2, 3)[::m]], [(0, 0, m)] * 4, np.zeros((4, 2)), W('#5a6f8f'), 'polos', False)
+    for i, x in enumerate((-.85, -.2, .42, .95)):
+        kaus_jemur(r, x, 1.74 - .08 * (1 - (x / (L / 2)) ** 2), KAIN[i], .95 if i % 2 else 1.1, i * 1.9)
 
 
 def jemuran(r, L=2.6):

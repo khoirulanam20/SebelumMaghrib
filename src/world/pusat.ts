@@ -54,7 +54,7 @@ export class Gedung {
 interface Gaya {
   dinding: string; cat?: V3; lis: number; atap?: number; pintu: number; papan: string; bg: string; fg: string;
   /** Dalam teras depan. */
-  teras?: number; tinggi?: number; pintuDi?: number[]; jendelaDi?: number[]; atapTinggi?: number;
+  teras?: number; tinggi?: number; pintuDi?: number[]; jendelaDi?: number[]; /** Jendela kayu seperti di rumah warga, menyala saat malam. */ jendelaKayu?: boolean; atapTinggi?: number;
 }
 /** Bangunan desa umum: lantai ubin, badan bertembok, teras bertiang, atap limas, dan papan nama. Mengembalikan ukuran pentingnya. */
 function gedung(b: Builder, t: L.Tapak, g: Gaya) {
@@ -71,7 +71,7 @@ function gedung(b: Builder, t: L.Tapak, g: Gaya) {
       b.box(1.3, 2.25, 0.08, x, y0, zf - 0.02, 0xf3ead6); b.box(1.05, 2.1, 0.1, x, y0, zf, g.pintu); b.box(0.018, 2.06, 0.02, x, y0 + 0.02, zf + 0.045, gelap); // dua daun pintu berpanel
       for (const s of [-0.26, 0.26]) for (const [y, h] of [[0.16, 0.72], [1.16, 0.8]]) { b.box(0.37, h, 0.02, x + s, y0 + y, zf + 0.045, gelap); b.box(0.29, h - 0.08, 0.03, x + s, y0 + y + 0.04, zf + 0.05, terang); }
       b.box(0.06, 0.16, 0.06, x + 0.38, y0 + 1, zf + 0.06, 0xd9b45c); }
-    for (const x of jendela) { b.box(1.7, 1.3, 0.08, x, y0 + 1.05, zf - 0.02, 0xf3ead6); b.box(1.5, 1.1, 0.1, x, y0 + 1.15, zf, KACA); b.box(0.06, 1.1, 0.12, x, y0 + 1.15, zf, 0xf3ead6); b.box(1.5, 0.06, 0.12, x, y0 + 1.67, zf, 0xf3ead6); b.box(1.9, 0.07, 0.2, x, y0 + 0.99, zf + 0.03, 0xe3d8c0); for (const s of [-0.56, -0.37, -0.19, 0.19, 0.37, 0.56]) b.box(0.022, 1.1, 0.022, x + s, y0 + 1.15, zf + 0.07, 0xe9e2d2); } // ambang dan teralis
+    if (g.jendelaKayu) for (const x of jendela) b.prop('jendela', x, y0 + 1.66, z1 + 0.005); else for (const x of jendela) { b.box(1.7, 1.3, 0.08, x, y0 + 1.05, zf - 0.02, 0xf3ead6); b.box(1.5, 1.1, 0.1, x, y0 + 1.15, zf, KACA); b.box(0.06, 1.1, 0.12, x, y0 + 1.15, zf, 0xf3ead6); b.box(1.5, 0.06, 0.12, x, y0 + 1.67, zf, 0xf3ead6); b.box(1.9, 0.07, 0.2, x, y0 + 0.99, zf + 0.03, 0xe3d8c0); for (const s of [-0.56, -0.37, -0.19, 0.19, 0.37, 0.56]) b.box(0.022, 1.1, 0.022, x + s, y0 + 1.15, zf + 0.07, 0xe9e2d2); } // ambang dan teralis
     // tiang teras dan balok di atasnya
     const n = Math.max(2, Math.round(t.w / 2.8)), zt = t.d / 2 - 0.22;
     for (let i = 0; i <= n; i++) { const x = -t.w / 2 + 0.22 + (i / n) * (t.w - 0.44); b.box(0.2, H, 0.2, x, y0, zt, 0xf3ead6); b.box(0.3, 0.5, 0.3, x, y0, zt, g.lis); b.box(0.35, 0.05, 0.35, x, y0 + 0.5, zt, 0xe3d8c0); b.box(0.28, 0.08, 0.28, x, y0 + H - 0.32, zt, 0xe3d8c0); b.collide(0.2, 0.2, x, zt, H); }
@@ -149,7 +149,7 @@ export function pusat(b: Builder) {
 
   // --- balai desa: pendopo terbuka di depan, kantor di belakang ---
   {
-    const t = P.balai, k = gedung(b, t, { dinding: 'tembok', cat: [1, 0.97, 0.88], lis: 0x7a4a2c, pintu: 0x6b4226, papan: 'BALAI DESA SUKAMAJU', bg: '#7a4a2c', fg: '#f6e7b8', teras: 3.4, atapTinggi: 1.5, atap: 0xa84e30 });
+    const t = P.balai, k = gedung(b, t, { dinding: 'tembok', cat: [1, 0.97, 0.88], lis: 0x7a4a2c, pintu: 0x6b4226, papan: 'BALAI DESA SUKAMAJU', bg: '#7a4a2c', fg: '#f6e7b8', jendelaKayu: true, teras: 3.4, atapTinggi: 1.5, atap: 0xa84e30 });
     // atap tumpang di tengah seperti joglo
     k.G.atap(t.w * 0.55, t.d * 0.55, 1.9, 0.9, k.y0 + k.H + 1.05, 0, 0xb5502f);
     k.G.kotak('kayu', t.w * 0.5, 0.75, t.d * 0.5, 0, k.y0 + k.H + 0.45, 0, [0.8, 0.7, 0.6]);

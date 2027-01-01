@@ -1,3 +1,4 @@
+import { mulutSuap } from './makan';
 import { arahTangan } from '../actors/pegangBenda';
 import { bendaHalus } from '../world/bendaHalus';
 import * as THREE from 'three';
@@ -156,7 +157,7 @@ export class Penjaja {
   private telan(k: number) { const m = this.makanan!, n = m.b.gigit.length, baru = Math.min(k, n - m.awal) - m.telan; if (baru > 0) { m.telan += baru; telan(this.d.s, m.n, baru / n); } }
   /** `habis` = sisanya dianggap sudah dimakan. */
   private berhenti(habis = true) {
-    const m = this.makanan; if (!m) return; if (habis) this.telan(99); this.makanan = null; this.d.player.char.mood = null;
+    const m = this.makanan; if (!m) return; if (habis) this.telan(99); this.makanan = null; this.d.player.char.mood = this.d.player.char.suapan = null;
     for (const g of [m.b.kanan, m.b.kiri]) { g.removeFromParent(); g.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); }
   }
   /** Buka atau tutup gerobak menurut jam. Yang sedang terlihat pemain menunggu sampai tidak dilihat, kecuali `langsung`. */
@@ -171,7 +172,7 @@ export class Penjaja {
     const { b } = m, n = b.gigit.length - m.awal, u = (m.t += dt) - SIAP, i = Math.floor(u / GIGIT), f = u / GIGIT - i, wadah = b.suap !== null;
     if (i >= n && u - n * GIGIT > SIAP) return this.berhenti();
     // satu gigitan: ambil dari wadah (kalau ada), naik ke mulut, lalu turun sambil mengunyah
-    const masuk = halus(0, SIAP, m.t) * (1 - halus(0, SIAP, u - n * GIGIT)), naik = i < 0 || i >= n ? 0 : halus(0.18, 0.45, f) * (1 - halus(0.6, 0.85, f)), habis = i < 0 ? 0 : i + (f > 0.52 ? 1 : 0); this.telan(habis);
+    const masuk = halus(0, SIAP, m.t) * (1 - halus(0, SIAP, u - n * GIGIT)), naik = i < 0 || i >= n ? 0 : halus(0.18, 0.45, f) * (1 - halus(0.6, 0.85, f)), habis = i < 0 ? 0 : i + (f > 0.52 ? 1 : 0); this.telan(habis); p.char.suapan = i < 0 ? 0 : i >= n ? mulutSuap(0, u, true) : mulutSuap(f, u, i > 0);
     const ambil = wadah && i >= 0 && i < n ? i + (f > 0.12 ? 1 : 0) : habis;
     b.gigit.forEach((g, k) => { g.visible = k - m.awal >= (wadah ? ambil : habis); }); if (b.suap) b.suap.visible = i >= 0 && i < n && f > 0.12 && f < 0.52;
     // jajanan yang masih panjang dipegang lebih rendah supaya ujungnya yang sampai di mulut

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { benda, type Benda } from '../render/kumpulan';
 import { indeksRingan, pasangVersi, sambung } from '../render/versi';
 import { bendaHalus, bentuk as halus, type BendaHalus } from './bendaHalus';
 import { KANVAS, cahaya, soft } from '../core/materials';
@@ -10,8 +11,8 @@ import { TEMPAT, diTapak } from './layout';
 
 type V3 = [number, number, number];
 const W = TEMPAT.warung;
-/** Lebih jauh dari ini yang tampak bangunan versi jauh, yang raknya sudah berisi kotak polos. Sama dengan LOD_FAR di builder.ts. */
-const JAUH = 31;
+/** Bangunannya. Selama yang tampak versi jauhnya, raknya sudah berisi kotak polos dan isi ini tidak digambar. */
+let rumah: Benda | undefined;
 
 // ---------- label ----------
 const PETAK = 128, KOLOM = 8, BARIS = 4;
@@ -237,7 +238,7 @@ export class IsiWarung {
   angkat(n: NamaBarang | null) { if (n === this.angkatN) return; this.angkatN = n; this.naik = 0; this.t = 0; }
   /** `sisa` = banyaknya tiap barang di rak sekarang. */
   update(dt: number, mata: THREE.Vector3, sisa: (n: NamaBarang) => number) {
-    this.g.visible = Math.hypot(mata.x - W.x, mata.z - W.z) < JAUH; if (!this.g.visible) return; this.t += dt; this.baling.rotation.z -= dt * 14;
+    this.g.visible = (rumah ??= benda.find((b) => b.nama === 'warung'))?.tampil === 'dekat'; if (!this.g.visible) return; this.t += dt; this.baling.rotation.z -= dt * 14;
     let ubah = false; for (const n of NAMA_BARANG) {
       const penuh = this.rentang[n].length, baru = Math.min(penuh, Math.max(0, sisa(n) - (this.diambil[n] ?? 0) - (n === this.angkatN && n !== 'jagung' ? 1 : 0))), lama = this.ada[n] ?? penuh; this.ada[n] = baru; if (baru === lama) continue; ubah = true;
       const idx = this.mesh.geometry.index!; for (let i = Math.min(lama, baru); i < Math.max(lama, baru); i++) { for (const [a, b] of this.rentang[n][i]) for (let k = a; k < b; k++) idx.setX(k, i < baru ? this.asli[k] : 0); }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Pose } from './character';
+import type { Bibir } from './wardrobe';
 import { N } from './gerak';
 import { hemat } from '../render/kualitas';
 import { walkHeight } from '../world/layout';
@@ -97,6 +98,7 @@ export class Rig {
   /** Diisi saat naik sepeda: tangan dan kaki mengikuti setang dan pedal. */
   dudukan: Dudukan | null = null;
   protected dewasa = false; protected jari: Jari | null = null; /** Tokohnya jauh dari kamera. */ protected far = false; private mau = { L: { b: 'santai' as BentukTangan, k: 0 }, R: { b: 'santai' as BentukTangan, k: 0 } };
+  /** Mulutnya selama makan atau jajan, diisi yang mengatur suapannya. null = tidak sedang makan. */ suapan: Bibir | null = null;
   /** Gerakan adegan dipasang di atas pose frame ini. */ protected dilakonkan = false;
   /** Ayunan tas, rambut, dan ujung kainnya. */ protected ayun = new Ayun();
   protected stride = 1; protected armOut = 0;
