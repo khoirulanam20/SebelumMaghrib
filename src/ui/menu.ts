@@ -12,6 +12,7 @@ import { sfx, suaraDialog } from '../core/audio';
 import type { P2 } from '../world/layout';
 import { Peta, type DataPeta } from './peta';
 import { NAMA_TINGKAT, hemat, type Tingkat } from '../render/kualitas';
+import { bukaUji } from '../core/modeUji';
 
 /** Yang dibutuhkan menu dari game. */
 export interface Tuan {
@@ -90,7 +91,7 @@ export class Menu {
       this.tanya(aman ? 'Progres gagal disimpan. Tetap keluar?' : 'Yang sedang berjalan belum tersimpan. Kamu akan kembali ke simpanan terakhir. Tetap keluar?', 'Keluar', () => location.reload(), ini);
     };
     const lanjut = () => this.g.lanjut();
-    const h = el('section', 'buku kecil', el('h2', '', 'Istirahat Dulu'), el('div', 'daftar', tombol('Lanjut', lanjut, 'pokok'), tombol('Peta', () => this.peta(ini)), tombol('Buku Tulis', () => this.buku(ini)), tombol('Cermin', () => this.cermin(this.g.s.aku, (a) => { this.g.gantiAku(a); ini(); }, ['Batal', ini])), s, tombol('Setelan', () => this.setelan(ini)), tombol('Keluar ke Menu', keluar)), kabar);
+    const h = el('section', 'buku kecil', el('h2', '', 'Istirahat Dulu'), el('div', 'daftar', tombol('Lanjut', lanjut, 'pokok'), tombol('Peta', () => this.peta(ini)), tombol('Buku Tulis', () => this.buku(ini)), tombol('Cermin', () => this.cermin(this.g.s.aku, (a) => { this.g.gantiAku(a); ini(); }, ['Batal', ini])), s, tombol('Setelan', () => this.setelan(ini, true)), tombol('Keluar ke Menu', keluar)), kabar);
     h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Jeda'); this.tampil(h, lanjut);
   }
 
@@ -160,7 +161,9 @@ export class Menu {
     this.tampil(this.halaman(mode === 'baru' ? 'Main Baru' : 'Pilih Kaleng', balik, el('p', '', mode === 'baru' ? 'Pilih kaleng biskuit untuk menyimpan ceritamu.' : 'Buka kaleng untuk melanjutkan ceritanya.'), rak), balik);
   }
 
-  private setelan(balik: () => void) {
+  /** `main` = dibuka dari tengah permainan. */
+  private setelan(balik: () => void, main = false) {
+    const ini = () => this.setelan(balik, main);
     const baris = (nama: string, isi: HTMLElement) => el('div', 'atur', el('span', '', nama), isi);
     const kabar = el('p', 'kabar'); kabar.setAttribute('role', 'status');
     const coba = () => { kabar.textContent = 'Memuat suara Mbah...'; void suaraDialog.coba().then((t) => (kabar.textContent = t)); };
@@ -194,11 +197,15 @@ export class Menu {
       semua.set(a, b); kotak.append(baris(NAMA_AKSI[a], b));
     }
     segarkan();
-    const ulang = () => this.tanya('Kembalikan semua setelan ke awal? Progres ceritamu tidak terpengaruh.', 'Kembalikan', () => { ubah({ ...BAWAAN, tombol: { ...BAWAAN.tombol } }); this.setelan(balik); }, () => this.setelan(balik));
+    const ulang = () => this.tanya('Kembalikan semua setelan ke awal? Progres ceritamu tidak terpengaruh.', 'Kembalikan', () => { ubah({ ...BAWAAN, tombol: { ...BAWAAN.tombol } }); ini(); }, ini);
+    // tesnya memuat ulang halaman, jadi progres yang sedang dimainkan disimpan dulu
+    const uji = tombol('Mulai', () => (!main ? bukaUji(hemat.tingkat) : this.tanya('Progresmu disimpan dulu, lalu game dimuat ulang untuk tes satu menit. Sesudahnya kamu di menu awal, pilih Lanjutkan.', 'Simpan dan mulai', () => (this.g.simpan() ? bukaUji(hemat.tingkat) : this.tanya('Progres gagal disimpan, jadi tesnya tidak dimulai. Coba lagi?', 'Coba lagi', () => uji.click(), ini)), ini)));
+    uji.disabled = main && !this.g.aman;
     this.tampil(this.halaman('Setelan', balik, el('div', 'gulung',
       el('h3', '', 'Suara'), geser('Volume utama', 'volume', 0, 1), geser('Efek suara', 'efek', 0, 1), geser('Suasana dan adzan', 'suasana', 0, 1), geser('Suara dialog', 'dialog', 0, 1), baris('Coba suara dialog', el('div', 'pilih', tombol('Putar suara Mbah', coba))),
       el('h3', '', 'Tampilan'), barisGrafis, artiGrafis, pilih('Ketajaman gambar', 'ketajaman', [['otomatis', 'Otomatis'], [1, '100%'], [0.85, '85%'], [0.7, '70%']]), pilih('Target FPS', 'targetFps', [[60, '60'], [120, '120']]), el('p', 'arti', 'Ketajaman otomatis mengecilkan gambar sedikit kalau FPS di bawah target. Target bukan batas.'),
       pilih('Ukuran teks', 'teks', UKURAN_TEKS.map((v, i) => [v, ['Normal', 'Besar', 'Sangat besar'][i]])), pilih('HUD', 'hud', [['lengkap', 'Lengkap'], ['minimal', 'Minimal']]), pilih('Peta kecil', 'petaKecil', [[true, 'Tampil'], [false, 'Sembunyi']]), pilih('Tampilkan FPS', 'fps', [[true, 'Ya'], [false, 'Tidak']]),
+      baris('Uji performa', el('div', 'pilih', uji)), el('p', 'arti', uji.disabled ? 'Selesaikan dulu yang sedang berjalan supaya bisa dimulai.' : 'Tes satu menit: seberapa lancar gamenya di perangkat ini.'),
       el('h3', '', 'Kamera'), geser('Kecepatan', 'sensitivitas', 0.2, 3), pilih('Atas-bawah', 'balikY', [[false, 'Biasa'], [true, 'Terbalik']]),
       el('h3', 'hanya-tombol', 'Tombol'), el('h3', 'hanya-sentuh', 'Kontrol'), el('ul', 'hanya-sentuh', ...['Geser jempol kiri untuk jalan. Dorong sampai tepi untuk lari.', 'Geser sisi kanan layar untuk memutar kamera.', 'Tombol A untuk yang tertulis di sampingnya, tombol B untuk lompat.', 'Ketuk layar untuk lanjut, tahan untuk melewati dialog atau adegan.', 'Ketuk peta kecil untuk membukanya, dan ketuk tugas untuk membuka Buku Tulis.'].map((t) => el('li', '', t))), kotak, tombol('Kembalikan semua ke awal', ulang)), kabar), balik);
   }
