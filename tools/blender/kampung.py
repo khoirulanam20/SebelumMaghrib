@@ -249,7 +249,12 @@ else:
     buat('tembok2', tembok_rendah, 3.0, .95, 1)
     buat('tembok_ujung', pilar_tembok)
     for i, (j, c, s) in enumerate(((0, '#5b97c4', 1.2), (1, '#d4574a', 1.1), (2, '#e3b13e', 1.35))):
+        acaknya = acak.bit_generator.state
         buat(f'pot{i + 1}', pot, j, c, s)
+        acak.bit_generator.state = acaknya  # daunnya tumbuh di tempat yang sama
+        buat(f'pot{i + 1}_jauh', pot, j, c, s, kasar=True)
+    buat('ban_jauh', tong_ban, kasar=True)
+    buat('toren_jauh', toren, kasar=True, ringan=True)
 
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format='GLB', export_animations=False, export_yup=True, export_image_format='JPEG', export_jpeg_quality=88,
                           export_vertex_color='ACTIVE', export_all_vertex_colors=False,

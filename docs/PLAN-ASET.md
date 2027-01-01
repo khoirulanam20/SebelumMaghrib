@@ -137,6 +137,12 @@ Tiap tahap berakhir dengan foto sebelum dan sesudah untuk kamu nilai.
 ### 3. Prioritas B
 - Yuyu, ikan, motor, becak, helm, sepeda teman, barang warung barisan depan, perabot bulat.
 
+**Status 1 Januari 2027: sebagian besar selesai, menunggu dinilai.**
+- Dibuat ulang: yuyu, nila, ikan mas, wader, botol kecap dan minyak, kaleng umpan, kerupuk, stoples di meja, radio, krat botol, drum, galon, pot (juga di teras rumah), toren.
+- Dirapikan: motor (garpu, lencana, dan karet gagang tidak lagi menembus; lekukannya gelap) dan helm.
+- Versi jauh baru: pot, toren, ban. Yuyu dan ikan tidak punya, karena sudah hilang di 16 dan 30 m.
+- Tidak diubah: becak, sepeda teman, dan ban dari dekat, karena sudah halus. Bak plastik di rak dan plastik gula masih bentuk lama.
+
 ### 4. Fisika benda lepas
 - Nomor 4 dan 5: bola, kelereng, tazos, dan ayunan tas serta rambut.
 

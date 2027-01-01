@@ -6,7 +6,8 @@ import { soft } from '../core/materials';
 // Benda kecil halus dari tools/blender/benda.py. Gambarnya (ayam jago, sampul, tulisan tangan) dilukis di satu kanvas untuk semuanya.
 
 export type BendaHalus = 'mangkok' | 'piring' | 'isi_bakso' | 'pentol' | 'isi_biji' | 'sendok' | 'buku_utang' | 'buku_terbuka' | 'tas_terbuka' | 'isi_tas'
-  | 'uang' | 'uang_lipat' | 'koin' | 'gelas' | 'gimbot' | 'senter' | 'joran' | 'joran_gagang' | 'garam' | 'gula' | 'kresek' | 'pulpen' | 'toples' | 'petasan' | 'permen';
+  | 'uang' | 'uang_lipat' | 'koin' | 'gelas' | 'gimbot' | 'senter' | 'joran' | 'joran_gagang' | 'garam' | 'gula' | 'kresek' | 'pulpen' | 'toples' | 'petasan' | 'permen'
+  | 'yuyu' | 'ikan_nila' | 'ikan_mas' | 'ikan_wader' | 'botol_kecap' | 'botol_minyak' | 'kaleng_umpan' | 'stoples_tutup' | 'kue' | 'nastar' | 'radio' | 'kerupuk';
 type G2 = CanvasRenderingContext2D;
 const garis = (g: G2, w: string, l: number, f: () => void) => { g.strokeStyle = w; g.lineWidth = l; g.beginPath(); f(); g.stroke(); };
 const isi = (g: G2, w: string, f: () => void) => { g.fillStyle = w; g.beginPath(); f(); g.fill(); };
@@ -81,8 +82,8 @@ function lukis() {
 }
 let gambar: THREE.Texture | null = null, bahan: THREE.Material | null = null; const jadi = new Map<string, THREE.BufferGeometry>();
 const bahannya = () => (bahan ??= soft({ map: (gambar ??= lukis()), vertexColors: true }));
-/** Bentuk dalam meter dan bilangan biasa: model aslinya dipadatkan (lihat hemat.py), jadi tidak bisa langsung digeser. */
-function bentuk(n: BendaHalus) {
+/** Bentuk dalam meter dan bilangan biasa: model aslinya dipadatkan (lihat hemat.py), jadi tidak bisa langsung digeser. Dipakai bersama: salin dulu kalau mau diubah. */
+export function bentuk(n: BendaHalus) {
   let g = jadi.get(n); if (g) return g; const m = model('benda', n) as unknown as THREE.Mesh, a = m.geometry.attributes, k = a.position.count, b = (ambil: (v: number) => number[], s: number) => new THREE.BufferAttribute(new Float32Array(Array.from({ length: k }, (_, v) => ambil(v)).flat()), s);
   g = new THREE.BufferGeometry(); g.setAttribute('position', b((v) => [a.position.getX(v), a.position.getY(v), a.position.getZ(v)], 3)); g.setAttribute('normal', b((v) => [a.normal.getX(v), a.normal.getY(v), a.normal.getZ(v)], 3)); g.setAttribute('color', b((v) => [a.color.getX(v), a.color.getY(v), a.color.getZ(v)], 3)); g.setAttribute('uv', b((v) => [a.uv.getX(v) * 2.5 - 0.5, a.uv.getY(v) * 2.5 - 0.5], 2));
   g.setIndex(m.geometry.index!.clone()); m.updateMatrix(); g.applyMatrix4(m.matrix); jadi.set(n, g); return g;

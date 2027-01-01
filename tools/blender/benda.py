@@ -384,6 +384,268 @@ for i, (x, y, z, w, t) in enumerate([(.012, -.024, .066, '#faf3e2', 1.15), (.022
     bungkusan.append([q[0] @ R.T + V(x, y, z), q[1], q[2], np.clip(q[3], 0, 1), q[4] @ R.T])
 simpan('permen', *bungkusan, jarak=.012)
 
+# ---------- yuyu dan ikan ----------
+G = lambda x, y, z: V(x, -z, y)  # sumbu game (y atas, z depan) ke sumbu Blender
+lunak = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+campur = lambda a, b, t: a + (b - a) * np.asarray(t)[..., None]
+
+
+def batang(titik_, r, sisi, warna, gerak=(0, 0)):
+    """Pipa tanpa tutup, ujungnya runcing. `gerak` = fase dan bobot untuk bahanGerak() di game, dititipkan di UV."""
+    q = pipa([G(*p) for p in titik_], np.array(r), sisi, warna)
+    n = len(titik_) * sisi
+    q = [q[0][:n], [f for f in q[1] if max(f) < n], q[2][:n].astype(float), q[3][:n], q[4][:n]]
+    q[2][:] = 0
+    if gerak[0] is not None and len(np.shape(gerak[1])):
+        q[2][:] = np.stack([np.full(n, gerak[0] / 10 * 1024), np.repeat(gerak[1], sisi) * 512], -1)
+    return q
+
+
+def tenang(q):
+    q[2] = np.zeros((len(q[0]), 2))
+    return q
+
+
+def yuyu():
+    tua, cokelat, tepi, perut = W('#3f2b1d'), W('#7c5233'), W('#ad7c42'), W('#dcc8a2')
+    # cangkang: lebar di depan, bergerigi di bahu, beralur di punggung, bawahnya rata
+    nk = 20
+    a = np.arange(nk) / nk * 2 * np.pi
+    sx, sz = np.cos(a), np.sin(a)
+    gerigi = 1 + .035 * np.maximum(0, np.cos(a * nk / 2)) * (sz > .1) * (np.abs(sx) > .45)
+    baris = [(0, -.052), (.88, -.036), (.985, -.008), (1, .012), (.93, .047), (.76, .074), (.5, .09), (.24, .095), (0, .096)]
+    P, C = [], []
+    for s, h in baris:
+        x = sx * s * (gerigi if .9 < s else 1)
+        z = sz * s * (gerigi if .9 < s else 1)
+        alur = .0085 * np.exp(-((np.abs(x) - .4) ** 2) * 50) * (1 - np.abs(z)) * (h > .06) + .004 * np.exp(-(z + .25) ** 2 * 40) * (h > .06)
+        alis = .016 * np.exp(-((np.abs(x) - .36) ** 2) * 60) * lunak(.55, .95, z) * (h > 0)  # kelopak di atas mata
+        P.append(np.stack([x * (1 + .2 * z) * .205, -z * .15, .14 + h - alur + alis], -1))
+        t = np.full(nk, s)
+        c = campur(np.broadcast_to(tua, (nk, 3)), cokelat, lunak(.05, .75, t)) if h > 0 else np.broadcast_to(perut, (nk, 3)) * 1.0
+        if h > 0:
+            c = campur(c, tepi, lunak(.8, 1, t) * .6) * (1 + .1 * np.sin(x * 31 + 1) * np.sin(z * 27))[:, None]
+            c = c * (1 - 9 * alur)[:, None]
+        C.append(c)
+    kulit = kisi(np.array(P), V(1, 1, 1), tutup=True)
+    kulit[3] = np.clip(np.concatenate(C), 0, 1)
+    isi = [tenang(kulit)]
+    for s in (-1, 1):
+        isi.append(batang([(s * .074, .165, .118), (s * .081, .195, .134), (s * .086, .222, .142)], [.015, .0115, .0125], 6, tepi))
+        isi.append(tenang(gumpal(G(s * .087, .234, .144), (.0215, .0215, .0225), W('#17110e'), 2, 6, 8)))
+        isi.append(tenang(gumpal(G(s * .083 + .006, .2475, .158), (.006, .004, .0055), W('#fff8ea'), 2, 3, 4)))
+        # capit kanan lebih besar, seperti yuyu jantan
+        k = 1.25 if s > 0 else .9
+        x, z = s * .235, .2
+        isi.append(batang([(s * .14, .12, .07), (s * .19, .122, .1), (s * .24, .12, .114), (s * .254, .1205, .15), (x, .122, z - .005)], np.array([.024, .03, .036, .037, .026]) * k, 6, lambda p: campur(np.broadcast_to(cokelat, p.shape), tua, .35 * (np.sin(p[:, 0] * 90) > .6))))
+
+        def warna_capit(p):
+            q = lunak(z + .05 * k, z + .13 * k, -p[:, 1])
+            return campur(campur(np.broadcast_to(cokelat, p.shape), tepi, .2 + .7 * (p[:, 2] < .115)), W('#f3dcae'), q)
+        # telapak capit menyambung ke jari bawah, lalu jari atas yang bergerak
+        isi.append(batang([(x, .122, z - .03 * k), (x, .122, z - .012 * k), (x, .1215, z + .02 * k), (x, .119, z + .055 * k), (x - s * .004, .108, z + .09 * k), (x - s * .012, .1, z + .125 * k), (x - s * .024, .106, z + .156 * k), (x - s * .03, .115, z + .176 * k)], np.array([.014, .038, .052, .047, .026, .0175, .0115, .002]) * k, 7, warna_capit))
+        isi.append(batang([(x, .138, z + .045 * k), (x - s * .002, .157, z + .075 * k), (x - s * .01, .163, z + .112 * k), (x - s * .022, .15, z + .15 * k), (x - s * .029, .131, z + .174 * k)], np.array([.02, .021, .0165, .0105, .002]) * k, 6, warna_capit))
+        # empat kaki beruas; ujungnya yang bergerak paling jauh
+        for q in range(4):
+            b = (q - 1.3) * .36
+            ux, uz, z0, j = np.cos(b) * s, -np.sin(b), .06 - q * .05, .85 if q == 3 else 1
+            di = lambda d, y: (s * .15 + ux * d * j, y, z0 + uz * d * j)
+            jalur = [(-.02, .12), (.03, .148), (.084, .184), (.1, .182), (.114, .166), (.153, .104), (.172, .058), (.19, .012)]
+            isi.append(batang([di(*p) for p in jalur], [.016, .021, .0175, .0165, .0155, .0115, .0085, .002], 5,
+                              lambda p: campur(campur(np.broadcast_to(cokelat, p.shape), tua, .5 * np.exp(-((p[:, 2] - .178) / .014) ** 2)), tepi * 1.05, lunak(.1, .05, p[:, 2])),
+                              (q * 1.7 + (3.14 if s > 0 else 0), [min(1, max(0, d) * j / .2) for d, _ in jalur])))
+    return isi
+
+
+simpan('yuyu', *yuyu(), jarak=.06)
+
+
+def sirip(dasar, ujung, warna, tebal=.0032, geser=None, lipat=.5):
+    """Selaput tipis dari garis `dasar` ke garis `ujung` (z, y), menipis ke tepinya, dengan jari-jari sirip yang berselang terang dan gelap."""
+    d, u = np.array(dasar, float), np.array(ujung, float)
+    n = len(d)
+    P, C = [], []
+    for i in range(n):
+        tepi = u[i] + (d[i] - u[i]) * (.07 if i % 2 else 0)  # tepinya bergerigi halus
+        m = d[i] + (tepi - d[i]) * lipat
+        k = .84 if i % 2 else 1.08
+        P.append([G(tebal, d[i][1], d[i][0]), G(tebal * .7, m[1], m[0]), G(.0006, tepi[1], tepi[0]), G(-.0006, tepi[1], tepi[0]), G(-tebal * .7, m[1], m[0]), G(-tebal, d[i][1], d[i][0])])
+        C += [warna * k * f for f in (.8, 1, 1.12, 1.12, 1, .8)]
+    q = kisi(np.array(P), V(1, 1, 1))
+    q[3] = np.clip(np.array(C), 0, 1)
+    if (q[4][:, 0] * q[0][:, 0]).sum() < 0:
+        q[4] = -q[4]
+        q[1] = arahkan(q[0], q[1], q[4])
+    if geser is not None:
+        R, t = geser
+        q[0], q[4] = q[0] @ R.T + t, q[4] @ R.T
+    return tenang(q)
+
+
+def ikan(jenis, sx, sy, sz, atas, bawah, warna_sirip, punggung, perut_):
+    """Badan meruncing ke pangkal ekor, tutup insang timbul, bibir, dan sirip yang tumbuh dari badannya."""
+    A, B, S = W(atas), W(bawah), W(warna_sirip)
+    PK = dict(nila=.27, mas=.3, wader=.3)[jenis]  # tinggi pangkal ekor
+    u = np.array([-.93, -.86, -.76, -.64, -.52, -.4, -.28, -.16, -.04, .08, .2, .31, .41, .485, .52, .6, .69, .78, .86, .92, .955, .975, .97])
+    ta = np.array(lengkung([(*p, 0) for p in punggung], 8))
+    tb = np.array(lengkung([(*p, 0) for p in perut_], 8))
+    nk = 16
+    a = np.arange(nk) / nk * 2 * np.pi
+    P, C = [], []
+    for i, v in enumerate(u):
+        h1, h0 = np.interp(v, ta[:, 0], ta[:, 1]), np.interp(v, tb[:, 0], tb[:, 1])
+        w = np.sqrt(np.clip(1 - np.abs(v) ** 2.3, .03, 1)) * (1 - .42 * lunak(-.1, -.9, v))
+        if i >= 19:  # bibir lalu rongga mulut
+            f = [0, 1.12, .72, .0][i - 19] if i > 19 else 1
+            h1, h0, w = (.03 + .15 * f, .03 - .15 * f, .3 * f) if i > 19 else (h1, h0, w)
+        w *= 1 + .07 * lunak(.48, .56, v) * lunak(.95, .6, v)  # tutup insang sedikit timbul
+        y = np.sin(a)
+        yy = np.where(y > 0, y * abs(h1), y * abs(h0)) if i < 20 else (h1 + h0) / 2 + y * (h1 - h0) / 2
+        x = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .88 * w
+        lekuk = .075 * (1 - y ** 2) * np.exp(-((v - .5) / .07) ** 2)
+        z = v - lekuk
+        P.append(np.stack([x * sx, -z * sz, yy * sy], -1))
+        t = lunak(-.45, .6, yy)
+        c = campur(np.broadcast_to(B, (nk, 3)), A, t)
+        sisik = 1 + .05 * (((np.arange(nk) + i) % 2) * 2 - 1) * (v < .48) * (np.abs(y) < .95)
+        if jenis == 'nila':
+            sisik = sisik * (1 - .24 * lunak(.1, .9, np.cos(v * 19)) * lunak(-.8, .1, yy) * (v < .45))
+        if jenis == 'wader':
+            c = campur(c, W('#3f4c48'), .55 * np.exp(-((yy - .12) / .16) ** 2) * (v < .5))
+        if jenis == 'mas':
+            c = campur(c, W('#fbf2e2'), lunak(.35, .8, np.sin(v * 5.2 + 1.2) + .55 * np.sin(np.cos(a) * 2.2 + y * 2.4)) * .95 * (v < .8))
+        if 13 == i:
+            sisik = sisik * .66  # celah insang
+        c = c * sisik[:, None]
+        if i == 20:
+            c = campur(c, W('#e9b9a0'), .45)
+        if i > 20:
+            c = np.broadcast_to(W('#5a2c26'), (nk, 3)) * (1 if i == 21 else .6)
+        C.append(c)
+    badan = kisi(np.array(P), V(1, 1, 1), tutup=True)
+    badan[3] = np.clip(np.concatenate(C), 0, 1)
+    isi = [tenang(badan)]
+    Y = lambda v, ke=1: (np.interp(v, ta[:, 0], ta[:, 1]) if ke > 0 else np.interp(v, tb[:, 0], tb[:, 1])) * sy
+    garis_ = lambda q, n: np.array(lengkung([(*p, 0) for p in q], n))[:, :2]
+    # ekor bercabang
+    n = 11
+    t = np.linspace(-1, 1, n)
+    isi.append(sirip([(-.88 * sz, q * PK * .8 * sy) for q in t], [(-sz * (1.16 + .2 * abs(q) ** 1.5), q * sy * 1.08) for q in t], S, .0045))
+    # punggung: berduri di depan, membulat di belakang
+    n = 11
+    v = np.linspace(.3, -.62, n)
+    naik = np.array(lengkung([(0, .06, 0), (.12, .4, 0), (.35, .46, 0), (.7, .4, 0), (.92, .36, 0), (1, .1, 0)], 5))
+    tinggi = np.interp(np.linspace(0, 1, n), naik[:, 0], naik[:, 1]) * dict(nila=1.05, mas=.9, wader=.85)[jenis]
+    isi.append(sirip([(q * sz, Y(q) - .06 * sy) for q in v], [((q - .16 * h / .4) * sz, Y(q) + h * sy) for q, h in zip(v, tinggi)], S))
+    # dubur
+    v = np.linspace(-.3, -.64, 6)
+    isi.append(sirip([(q * sz, Y(q, -1) + .06 * sy) for q in v], [((q - .13) * sz, Y(q, -1) - h * sy) for q, h in zip(v, (.12, .36, .36, .3, .24, .08))], S))
+    for s in (-1, 1):
+        # perut dan dada: sepasang, miring ke luar
+        b = s * .5
+        R = np.array([[np.cos(b), 0, -np.sin(b)], [0, 1, 0], [np.sin(b), 0, np.cos(b)]])
+        isi.append(sirip([(q * sz, .05 * sy) for q in np.linspace(.2, .06, 5)], [((q - .2) * sz, -h * sy) for q, h in zip(np.linspace(.2, .06, 5), (.3, .36, .3, .22, .1))], S, .0028, (R, G(s * sx * .28, Y(.13, -1), 0))))
+        b = s * .62
+        Rz = np.array([[np.cos(b), np.sin(b), 0], [-np.sin(b), np.cos(b), 0], [0, 0, 1]])
+        m = np.linspace(-1, 1, 7)
+        isi.append(sirip([(.02 * sz, q * .07 * sy) for q in m], [((-.1 - .26 * np.sqrt(max(0, 1 - q * q * .8))) * sz, (q * .2 - .1) * sy) for q in m], S * 1.05, .003, (Rz, G(s * sx * .86, -.3 * sy, .37 * sz))))
+        # mata: putih, hitam, dan kilau kecil
+        r = sy * dict(nila=.16, mas=.16, wader=.2)[jenis]
+        v0, y0 = .71, .2 * sy
+        pr = [(1.16, -.3, A * .55), (1.1, .1, A * .7), (.97, .22, W('#f4ecd4')), (.66, .42, W('#f0dfb4')), (.6, .45, W('#17120f')), (.3, .55, W('#17120f')), (0, .58, W('#17120f'))]
+        q = putaran([(p[0] * r, p[1] * r) for p in pr], 12, np.array([p[2] for p in pr]))
+        k = np.array([[0, 0, s], [0, 1, 0], [-s, 0, 0]], float)
+        lebar_ = sx * np.sqrt(1 - .71 ** 2.3) * 1.05 * .93
+        # bidang mata mengikuti pipi yang menyempit ke moncong
+        b = s * .42
+        kz = np.array([[np.cos(b), np.sin(b), 0], [-np.sin(b), np.cos(b), 0], [0, 0, 1]])
+        M = kz @ k
+        mata = G(s * lebar_, y0, v0 * sz)
+        isi.append(tenang([q[0] @ M.T + mata, q[1], q[2], q[3], q[4] @ M.T]))
+        isi.append(tenang(gumpal(mata + M @ V(.2 * r, .0, .56 * r) + V(0, 0, .22 * r), (r * .17, r * .17, r * .17), W('#ffffff'), 1, 3, 5)))
+    return isi
+
+
+simpan('ikan_nila', *ikan('nila', .052, .118, .23, '#4f5f50', '#d3d3bb', '#84766a', [(-1, .27), (-.84, .27), (-.5, .66), (-.1, 1.02), (.25, 1.08), (.55, .86), (.8, .42), (.95, .16)], [(-1, -.25), (-.84, -.26), (-.5, -.62), (-.1, -.92), (.25, -.96), (.55, -.76), (.8, -.42), (.95, -.14)]), jarak=.05)
+simpan('ikan_mas', *ikan('mas', .068, .105, .25, '#d9601c', '#fac888', '#ee9440', [(-1, .3), (-.84, .31), (-.5, .7), (-.1, .98), (.25, 1.0), (.55, .8), (.8, .46), (.95, .18)], [(-1, -.28), (-.84, -.3), (-.5, -.66), (-.1, -.94), (.25, -.98), (.55, -.8), (.8, -.46), (.95, -.15)]), jarak=.05)
+simpan('ikan_wader', *ikan('wader', .032, .056, .17, '#5d7068', '#eef2ee', '#cdb76c', [(-1, .3), (-.84, .31), (-.5, .62), (-.1, .9), (.25, .96), (.55, .84), (.8, .5), (.95, .2)], [(-1, -.28), (-.84, -.3), (-.5, -.6), (-.1, -.88), (.25, -.94), (.55, -.8), (.8, -.48), (.95, -.17)]), jarak=.03)
+
+# ---------- dagangan warung: alasnya di titik nol ----------
+KECAP, MINYAK = W('#3b1d12'), W('#f0b22a')
+pb = [(0, .004), (.03, .004), (.036, 0), (.0415, .0022), (.0445, .009), (.0445, .02), (.0438, .024), (.0438, .146), (.0445, .15), (.0445, .166), (.042, .182), (.034, .199), (.0235, .212), (.0185, .223), (.0178, .243), (.0205, .2455), (.0205, .249)]
+cb = [KECAP] * 7 + [KECAP * 1.15] * 5 + [KECAP * 1.5] * 2 + [KECAP] * 3
+pc = [(.0205, .2495), (.0222, .251), (.0222, .262), (.0222, .2705), (.0205, .2745), (.014, .2752), (0, .2752)]
+simpan('botol_kecap', putaran(pb, 14, np.array(cb)), putaran(pc, 14, np.array([W('#b8271f')] * 2 + [W('#dd3a30')] * 5)), jarak=.03)
+pm = [(0, .006), (.03, .006), (.04, 0), (.049, .004), (.052, .013), (.052, .04), (.0495, .046), (.0495, .05), (.052, .056), (.052, .078), (.0495, .084), (.0495, .088), (.052, .094), (.052, .158), (.05, .176), (.043, .197), (.031, .215), (.0225, .227), (.02, .236), (.02, .25)]
+cm = [MINYAK * .8] * 4 + [MINYAK] * 2 + [MINYAK * .86] * 2 + [MINYAK] * 2 + [MINYAK * .86] * 2 + [MINYAK * 1.04] * 3 + [W('#f6cf62')] * 2 + [W('#f8e4ac')] * 3
+pn = [(.0215, .2515), (.0243, .253), (.0243, .2715), (.0225, .2765), (.015, .2772), (0, .2772)]
+simpan('botol_minyak', putaran(pm, 14, np.clip(np.array(cm), 0, 1)), putaran(pn, 14, W('#f6f5ee')), jarak=.03)
+# kaleng umpan: bibir timbul atas bawah, tutup cekung. Labelnya ditempel di game
+SENG_ = W('#cdd4d6')
+pk_ = [(0, .003), (.045, .003), (.0475, 0), (.051, .0012), (.051, .0035), (.0492, .0055), (.0492, .0715), (.0512, .0735), (.0518, .078), (.0505, .0815), (.048, .0812), (.0462, .0772), (.0445, .0765), (.03, .077), (0, .0772)]
+simpan('kaleng_umpan', putaran(pk_, 18, np.array([SENG_ * .8] * 5 + [W('#3f8f5a')] * 2 + [SENG_] * 8)), jarak=.02)
+# tutup stoples, putih supaya bisa diwarnai: tepinya beralur, atasnya cembung
+al = np.linspace(0, 2 * np.pi, 37)
+ring = lambda R, z, g=0.0: np.stack([R * (1 + g * np.cos(al * 18)) * np.cos(al), R * (1 + g * np.cos(al * 18)) * np.sin(al), np.full(37, z)], -1)
+simpan('stoples_tutup', kisi(np.array([ring(.088, 0), ring(.0985, .0008, .004), ring(.1, .003, .008), ring(.1, .0235, .008), ring(.0975, .0278, .002), ring(.089, .03), ring(.083, .0285), ring(.05, .0305), ring(0, .0315)]), V(.97, .97, .97)), jarak=.03)
+KUE = W('#c9914c')
+simpan('kue', putaran([(0, -.006), (.03, -.006), (.0352, -.004), (.0365, .0005), (.034, .0052), (.026, .0068), (.012, .0074), (0, .0076)], 12, np.array([KUE * .8] * 2 + [KUE * .86] * 2 + [KUE, KUE * 1.08, KUE * 1.1, KUE * 1.1])), *[gumpal((np.cos(i * 2.4) * .0068 * (i + 1) ** .8, np.sin(i * 2.4) * .0068 * (i + 1) ** .8, .0062), (.0036, .0036, .0026), W('#4e2c1a'), i, 3, 4) for i in range(4)], jarak=.01)
+simpan('nastar', putaran([(0, -.019), (.013, -.0185), (.0205, -.011), (.0238, .001), (.0205, .013), (.012, .0195), (0, .0215)], 11, np.array([W('#7f4a26')] * 2 + [W('#945a30')] + [W('#a86a3a')] * 2 + [W('#b87a44')] * 2)), gumpal((0, 0, .0215), (.0042, .0042, .0032), W('#3f2416'), 1, 3, 5), jarak=.012)
+
+
+def radio():
+    """Radio kayu Mbah: kisi pengeras suara, jendela gelombang, dua kenop, gagang, dan antena. Lebar .26, tinggi .17, tebal .09."""
+    KAYU, KREM_, HITAM_ = W('#6b4329'), W('#ead3a2'), W('#2b211b')
+    dm = lambda p: [p[0] @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]).T, p[1], p[2], p[3], p[4] @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]).T]  # (x, tinggi, maju) ke sumbu Blender
+    isi = [dm(tegak(sudut_bulat(-.13, .13, .006, .17, (.017, .017, .012, .012)), -.045, .043, KAYU, .005, 0)),
+           dm(tegak(sudut_bulat(-.118, .118, .015, .158, (.01,) * 4), .0425, .0465, HITAM_, .0012, 0)),
+           dm(tegak(sudut_bulat(-.112, .022, .02, .116, (.006,) * 4), .046, .0485, KREM_, .0008, 0)),
+           dm(tegak(sudut_bulat(-.112, .112, .124, .152, (.005,) * 4), .046, .0485, W('#f6e9c8'), .0008, 0)),
+           dm(pipa([(.003, .121, .049), (.003, .155, .049)], .002, 4, W('#cf342a')))]
+    for i in range(8):
+        y = .0285 + i * .0113
+        isi.append(dm(pipa([(-.105, y, .0484), (.015, y, .0484)], .0024, 4, W('#8e6a42'))))
+    for i in range(9):
+        isi.append(dm(pipa([(-.1 + i * .025, .128, .0484), (-.1 + i * .025, .138 if i % 2 else .145, .0484)], .0008, 3, W('#5b4630'))))
+    for x, y, r in ((.068, .086, .025), (.068, .038, .0155)):
+        isi.append(dm([(q := putaran([(r * 1.14, .046), (r * 1.14, .0495), (r, .0505), (r, .058), (r * .88, .0605), (r * .5, .0598), (0, .0598)], 12, np.array([W('#c9b27a')] * 2 + [HITAM_ * 1.3] * 3 + [W('#c9cfd0')] * 2)))[0] + V(x, y, 0), *q[1:]]))
+        isi.append(dm(pipa([(x, y + r * .35, .06), (x, y + r * .85, .06)], .0014, 4, W('#f6efe0'))))
+    for s in (-1, 1):
+        isi.append(tenang(gumpal(G(s * .09, .17, 0), (.011, .011, .008), W('#c9cfd0'), 1, 5, 8)))
+        isi.append(dm(pipa([(s * .09, .006, -.035), (s * .09, .006, .035)], .006, 6, HITAM_)))
+    t = np.linspace(0, np.pi, 13)
+    isi.append(pipa([G(np.cos(q) * .09, .168 + np.sin(q) ** .8 * .087, 0) for q in t], .0072, 7, HITAM_))
+    d = V(np.sin(.5), 0, np.cos(.5))
+    for a_, b_, r in ((0, .12, .0042), (.12, .23, .0032), (.23, .335, .0022)):
+        isi.append(pipa([G(.11, .16, -.03) + d * a_, G(.11, .16, -.03) + d * b_], r, 6, W('#cfd5d6')))
+    isi.append(tenang(gumpal(G(.11, .16, -.03) + d * .337, (.0052, .0052, .0052), W('#e4e8e8'), 1, 5, 7)))
+    for q in isi:
+        q[2] = np.full((len(q[0]), 2), (1020., 508.))
+    return isi
+
+
+simpan('radio', *radio(), jarak=.03)
+
+
+def kerupuk():
+    """Tiga kerupuk putih bergelombang di dalam plastik yang diikat."""
+    isi = []
+    for k, (x, y, z) in enumerate(((-.032, .053, 0), (.034, .068, .018), (.001, .122, .006))):
+        a, b = np.arange(12) / 11 * 2 * np.pi, np.arange(5) / 5 * 2 * np.pi
+        P = np.array([[G(x + np.cos(p) * (.031 + .0175 * np.cos(q) * (1 + .1 * np.sin(p * 7 + k))), y + np.sin(p) * (.031 + .0175 * np.cos(q) * (1 + .1 * np.sin(p * 7 + k))), z + .0115 * np.sin(q) + .004 * np.sin(p * 5 + k)) for q in b] for p in a])
+        q = kisi(P, lambda T: W('#f8edd2') * (1 + .05 * derau(T * 230))[:, None], tutup=True)
+        isi.append([q[0], q[1], q[2], np.clip(q[3], 0, 1), q[4]])
+    a = np.linspace(0, 2 * np.pi, 13)
+    lk = lambda r, z, g=0.0: np.stack([r * (1 + g * np.sin(a * 5)) * np.cos(a), r * .8 * (1 + g * np.sin(a * 5)) * np.sin(a), np.full(13, z)], -1)
+    isi.append(kisi(np.array([lk(.05, .15, .03), lk(.04, .17, .08), lk(.022, .187, .14), lk(.012, .204, .16), lk(.024, .227, .16), lk(.037, .246, .14)]), W('#eef3f4'), hadap=None))
+    isi.append(kisi(np.array([lk(.036, .2458, .14), lk(.022, .226, .16), lk(.008, .21, .16)]), W('#d5dde0')))
+    for h in (.202,):
+        isi.append(pipa([(.0135 * np.cos(t), .0115 * np.sin(t), h) for t in np.linspace(0, 2 * np.pi, 9)[:-1]], .0021, 3, W('#d8322c'), tutup=True))
+    return isi
+
+
+simpan('kerupuk', *kerupuk(), jarak=.03)
+
 # ---------- simpan ----------
 bahan = bpy.data.materials.new('benda')
 for o in semua:

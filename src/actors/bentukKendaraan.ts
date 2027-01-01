@@ -345,8 +345,9 @@ export function bentukMotor(warna: number, { standar = false, ragam = 0 } = {}):
 
   // --- setang (bagian 2): garpu, spatbor depan, batok lampu, dan spion ---
   r.bagian = 2;
-  for (const s of [1, -1]) { r.ruas([s * 0.078, R, zf], [s * 0.076, 0.54, 0.523], 0.027, BESI, 8); r.ruas([s * 0.076, 0.54, 0.523], [s * 0.072, 0.78, 0.43], 0.019, KROM, 7); r.silinder(0.02, 0.02, 0.02, [s * 0.11, R, zf], KROM, [0, 0, PI / 2], 8); }
-  spatbor(zf, 0.5, 2.75, 0.078, c); r.lonjong([[0.5, 0.79, 0.1, 0.03], [0.38, 0.82, 0.1, 0.03]], HITAM, { ruas: 2, seg: 8 });
+  // batangnya sedikit di depan sayap, jadi tidak menembus saat setang dibelokkan
+  for (const s of [1, -1]) { r.ruas([s * 0.078, R, zf], [s * 0.076, 0.54, 0.542], 0.027, BESI, 10); r.ruas([s * 0.076, 0.54, 0.542], [s * 0.072, 0.785, 0.49], 0.019, KROM, 10); r.silinder(0.02, 0.02, 0.02, [s * 0.11, R, zf], KROM, [0, 0, PI / 2], 8); }
+  spatbor(zf, 0.5, 2.75, 0.078, c); r.lonjong([[0.5, 0.79, 0.1, 0.03], [0.38, 0.82, 0.1, 0.03]], HITAM, { ruas: 3, seg: 12 });
   // batok: bulat telur melebar ke setang
   r.tambah(kisi(14, 8, (i, k) => { const a = (i / 14) * PI * 2, q = (k / 8) * PI, [u, v] = [Math.sin(q), Math.cos(q)], maju = Math.cos(a) * u; return [Math.sin(a) * u * 0.165 * (1 - 0.18 * maju), 0.985 + v * (0.102 - 0.02 * Math.max(0, -maju)) - 0.03 * maju, 0.385 + maju * (maju > 0 ? 0.13 : 0.1)]; }), c);
   r.lampuKaca(bening, (x, y, h) => [x, 0.95 + y * 0.97 + h * 0.2, 0.487 - y * 0.22 - (x / 0.1) ** 2 * 0.02 + h], 0.1, 0.072, [0, 0, 1], { dasar: 0.034, H: 0.056, n: 2.6 });
@@ -356,10 +357,12 @@ export function bentukMotor(warna: number, { standar = false, ragam = 0 } = {}):
     for (let i = 0; i <= 8; i++) r.ruas(di(i / 8, i % 2 ? 0.86 : 0.76), di(i / 8, 0.97), i % 2 ? 0.0011 : 0.0017, i > 6 ? 0xd8402f : HITAM, 3); r.ruas(f(0, 0.012, 0.025), di(0.3, 0.8, 0.0255), 0.0018, 0xd8402f, 4); r.bola(0.006, ...f(0, 0.012, 0.024), HITAM, [1, 0.6, 1], [0, 0, 0], 6); for (const [x, w] of [[-0.028, 0x3fae5c], [0.028, 0xf0922e]]) r.bola(0.0045, ...f(x, 0.023, 0.0235), w, [1, 0.6, 1], [0, 0, 0], 6);
     // kabel rem, kabel spidometer, dan kabel gas; lalu kotak sakelar di pangkal gagang
     r.pipa([[-0.205, 1.028, 0.366], [-0.2, 0.99, 0.43], [-0.15, 0.9, 0.485], [-0.112, 0.78, 0.492], [-0.106, 0.56, 0.55], [-0.1, 0.33, 0.61]], 0.0048, HITAM, 16, 5); r.pipa([[0.06, 0.905, 0.42], [0.115, 0.84, 0.475], [0.108, 0.66, 0.51], [0.1, 0.42, 0.59], [0.085, 0.31, 0.618]], 0.0048, HITAM, 14, 5); r.pipa([[-0.235, 1.03, 0.3], [-0.2, 1.0, 0.335], [-0.14, 0.965, 0.37]], 0.0048, HITAM, 6, 5);
-    r.lapis = LAPIS.tetap; for (const s of [1, -1]) r.bola(1, s * 0.226, 1.038, 0.306, HITAM, [0.026, 0.021, 0.022], [0, s * 0.7, 0], 8);
+    r.lapis = LAPIS.tetap;
   }
   for (const s of [1, -1]) {
-    r.pipa([[s * 0.1, 1.0, 0.37], [s * 0.19, 1.035, 0.345], [s * 0.26, 1.035, 0.275], [s * 0.345, 1.022, 0.2]], 0.016, KROM, 9, 7); r.ruas([s * 0.245, 1.036, 0.288], [s * 0.35, 1.021, 0.196], 0.025, KARET, 8); r.bola(0.028, s * 0.358, 1.02, 0.19, KARET, [1, 1, 1], [0, 0, 0], 8);
+    // karet gagang mengikuti lengkung pipanya, jadi kromnya tidak menembus
+    const stang: V3[] = [[s * 0.1, 1.0, 0.37], [s * 0.19, 1.035, 0.345], [s * 0.26, 1.035, 0.275], [s * 0.345, 1.022, 0.2]], lengkung = new THREE.CatmullRomCurve3(stang.map((p) => new THREE.Vector3(...p))), di = (u: number) => lengkung.getPoint(u).toArray() as V3;
+    r.pipa(stang, 0.016, KROM, 9, 8); r.pipa([0.62, 0.72, 0.82, 0.92, 1].map(di), 0.025, KARET, 6, 10); r.bola(0.0275, ...di(0.62), KARET, [1, 1, 1], [0, 0, 0], 10); r.pipa([0.47, 0.54, 0.6].map(di), 0.022, HITAM, 3, 10); r.bola(0.0222, ...di(0.47), HITAM, [1, 1, 1], [0, 0, 0], 10); r.bola(0.028, s * 0.35, 1.0205, 0.196, KARET, [1, 1, 1], [0, 0, 0], 10);
     r.pipa([[s * 0.2, 1.03, 0.365], [s * 0.28, 1.02, 0.325], [s * 0.35, 1.01, 0.255]], 0.008, KROM, 5, 5); r.bantal((x, y, h) => [s * 0.128 + x, 0.955 + y, 0.455 + h], 0.036, 0.026, 0.026, 0xf0922e, [0, 0, 1], { n: 2.6, seg: 12, alas: 0.05 });
     r.pipa([[s * 0.2, 1.045, 0.335], [s * 0.225, 1.13, 0.345], [s * 0.28, 1.21, 0.325]], 0.0085, HITAM, 6, 5); r.bola(1, s * 0.3, 1.235, 0.322, HITAM, [0.072, 0.05, 0.026], [0, 0, 0], 12); r.bantal((x, y, h) => [s * 0.3 + x, 1.235 + y, 0.298 - h], 0.06, 0.04, 0.006, 0xb4cdd3, [0, 0, -1], { n: 2.4, seg: 12 });
   }
@@ -373,7 +376,10 @@ export function bentukMotor(warna: number, { standar = false, ragam = 0 } = {}):
   // bibir tepinya memakai baris yang sama dengan lembarannya, jadi tidak ada gerigi
   for (const s of [1, -1]) r.tambah(kisi(NK, 6, (i, k) => { const [x, y, z] = pelindung(s, i / NK, 1, -0.008), q = (k / 6) * PI * 2; return [x + s * 0.003 + Math.cos(q) * 0.0115, y, z + Math.sin(q) * 0.0125]; }), sayap);
   // muka berwarna di tengah: menonjol dengan tepi tegak yang masuk ke lembarannya
-  r.tambah(kisi(12, NK, (i, k) => { const u = jepit((i - 1) / 5 - 1, -1, 1), tepi = i === 0 || i === 12 || k === 0 || k === NK, t = 0.02 + (jepit(k - 1, 0, NK - 2) / (NK - 2)) * 0.8, e = 1 - Math.abs(u) ** 3; return pelindung(u, t, 0.62 - 0.25 * (t - 0.02) / 0.8, tepi ? -0.014 : 0.012 + 0.02 * e * Math.sin(Math.min(1, (t - 0.02) / 0.7 + 0.15) * PI) ** 0.4); }, [0, 0, 1]), c); r.bantal((x, y, h) => { const p = pelindung(0, 0.32, 1, 0.024); return [x, p[1] + y, p[2] + h]; }, 0.032, 0.022, 0.008, KROM, [0, 0, 1], { n: 2, seg: 10 });
+  const tengah = (u: number, t: number, h = 0) => pelindung(u, t, 0.62 - 0.25 * (t - 0.02) / 0.8, h + 0.014 + 0.014 * (1 - Math.abs(u) ** 3) * Math.max(0, Math.sin(Math.min(1, (t - 0.02) / 0.7 + 0.15) * PI)) ** 0.4);
+  r.tambah(kisi(14, NK + 4, (i, k) => { const u = jepit((i - 1) / 6 - 1, -1, 1), t = 0.02 + (jepit(k - 1, 0, NK + 2) / (NK + 2)) * 0.8; return tengah(u, t, i === 0 || i === 14 || k === 0 || k === NK + 4 ? -0.034 : 0); }, [0, 0, 1]), c);
+  // lencana mengikuti lengkung mukanya
+  r.bantal((x, y, h) => tengah(x / 0.12, 0.32 - y / 0.54, h + 0.001), 0.032, 0.022, 0.008, KROM, [0, 0, 1], { n: 2, seg: 16 });
   // punggung rangka yang melandai, lalu bodi samping yang melancip ke belakang
   r.lonjong([[0.38, 0.74, 0.06, 0.08], [0.28, 0.61, 0.065, 0.075], [0.12, 0.525, 0.075, 0.075], [-0.06, 0.56, 0.1, 0.09]], c, { n: 3, ruas: 8 });
   r.lonjong([[0.02, 0.56, 0.085, 0.09], [-0.16, 0.615, 0.132, 0.115], [-0.42, 0.665, 0.138, 0.1], [-0.68, 0.74, 0.105, 0.075], [-0.86, 0.8, 0.07, 0.05]], c, { n: 3, ruas: 9, seg: 12 });
@@ -411,7 +417,16 @@ export function bentukMotor(warna: number, { standar = false, ragam = 0 } = {}):
     r.tambah(new THREE.TorusGeometry(R - 0.09, 0.013, 5, 24), KROM, [0, R, z], [0, PI / 2, 0], [1, 1, 1.9]); r.silinder(0.05, 0.05, 0.1, [0, R, z], 0xa4a9ae, [0, 0, PI / 2], 12); r.silinder(0.02, 0.02, 0.2, [0, R, z], BESI, [0, 0, PI / 2], 7);
     for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2, s = i % 2 ? 1 : -1, e = a + (i % 4 < 2 ? 0.5 : -0.5), p: V3 = [s * 0.036, R + Math.cos(e) * 0.046, z + Math.sin(e) * 0.046], q: V3 = [0, R + Math.cos(a) * 0.197, z + Math.sin(a) * 0.197], d = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), l = d.length(), w = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); r.tambah(new THREE.CylinderGeometry(0.0038, 0.0038, l, 3, 1, true), 0xd2d7db, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [w.x, w.y, w.z]); }
   }
-  return { geo: r.jadi(), kaca: bening.jadi() };
+  const geo = r.jadi(); teduhMotor(geo); return { geo, kaca: bening.jadi() };
+}
+/** Gelap di lekukan badan motor: sisi bawah, balik sayap, mesin, dan celah di bawah jok. */
+function teduhMotor(g: THREE.BufferGeometry) {
+  const { position: p, normal: n, color: c, bagian: b } = g.attributes, turun = (v: number, a: number, b: number) => 1 - halus(v, a, b);
+  for (let i = 0; i < p.count; i++) {
+    if (b.getX(i) !== 1) continue; const x = Math.abs(p.getX(i)), y = p.getY(i), z = p.getZ(i);
+    let k = 1 - 0.3 * Math.max(0, -n.getY(i)) * turun(y, 0.4, 0.95); k *= 1 - 0.28 * Math.max(0, -n.getZ(i)) * halus(z, 0.12, 0.25) * turun(y, 0.6, 0.85); k *= 1 - 0.35 * turun(x, 0.05, 0.13) * turun(y, 0.46, 0.56) * turun(Math.abs(z), 0.3, 0.62); k *= 1 - 0.3 * Math.exp(-(((y - 0.705 + 0.14 * (z + 0.3)) / 0.02) ** 2)) * halus(-z, 0.02, 0.15) * turun(x, 0.12, 0.155);
+    c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k);
+  }
 }
 
 // ---------- helm ----------
@@ -424,15 +439,15 @@ export function bentukHelm(P: V3, warna: number) {
   const tepi = (a: number) => { const q = Math.abs(a); return 0.1 - 0.25 * halus(q, 0.86, 1.3) - 0.015 * halus(q, 1.6, 3.1); };
   const di = (a: number, t: number, k = 1): V3 => { const f = t * Math.acos(tepi(a) / ay), s = Math.sin(f), l = (f > PI / 2 ? 1 - (1 - s) * 0.3 : s) * k; return [P[0] + Math.sin(a) * ax * l, P[1] + Math.cos(f) * ay * k, P[2] + Math.cos(a) * az * l]; };
   // arah kolomnya dirapatkan di pelipis, tempat tepinya turun tajam
-  const SUDUT = [0, 0.4, 0.75, 0.92, 1.05, 1.18, 1.32, 1.6, 2.0, 2.4, 2.8, PI], arah = [...SUDUT.slice(1, -1).map((a) => -a).reverse(), ...SUDUT], semua = [...arah, arah[0] + PI * 2], putar = (a: number) => (a > PI ? a - PI * 2 : a), n = semua.length - 1;
-  r.tambah(kisi(n, 8, (i, k) => di(putar(semua[i]), k / 8)), warna); r.tambah(kisi(n, 4, (i, k) => di(putar(semua[i]), 0.45 + (0.55 * k) / 4, 0.955), [0, -1, 0]), karet);
+  const SUDUT = [0, 0.25, 0.5, 0.72, 0.86, 0.96, 1.05, 1.14, 1.23, 1.33, 1.5, 1.75, 2.05, 2.35, 2.7, PI], arah = [...SUDUT.slice(1, -1).map((a) => -a).reverse(), ...SUDUT], semua = [...arah, arah[0] + PI * 2], putar = (a: number) => (a > PI ? a - PI * 2 : a), n = semua.length - 1;
+  r.tambah(kisi(n, 11, (i, k) => di(putar(semua[i]), k / 11)), warna); r.tambah(kisi(n, 4, (i, k) => di(putar(semua[i]), 0.45 + (0.55 * k) / 4, 0.955), [0, -1, 0]), karet);
   // dua garis dari dahi ke belakang
-  for (const s of [-1, 1]) r.tambah(kisi(1, 12, (i, k) => { const t = campur(-1.2, 1.5, k / 12), x = s * 0.03 + (i - 0.5) * 0.022; return [P[0] + x, P[1] + Math.cos(t) * ay * 1.006 - 0.002, P[2] - Math.sin(t) * az * 1.008]; }, [0, 1, 0]), garis.getHex());
-  r.tambah(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arah.map((a) => new THREE.Vector3(...di(a, 1, 0.985))), true), 44, 0.0115, 5, true), karet);
+  for (const s of [-1, 1]) r.tambah(kisi(1, 20, (i, k) => { const t = campur(-1.2, 1.5, k / 20), x = s * 0.03 + (i - 0.5) * 0.022; return [P[0] + x, P[1] + Math.cos(t) * ay * 1.006 - 0.002, P[2] - Math.sin(t) * az * 1.008]; }, [0, 1, 0]), garis.getHex());
+  r.tambah(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arah.map((a) => new THREE.Vector3(...di(a, 1, 0.985))), true), 64, 0.0115, 7, true), karet);
   // pet pendek yang melengkung mengikuti dahi
   const pet = (u: number, v: number, y: number): V3 => { const a = (u - 0.5) * 1.9, q = di(a, 0.97), maju = 0.095 * Math.max(0, Math.cos((u - 0.5) * PI)) ** 0.7 * v; return [q[0] + Math.sin(a) * maju * 0.6, q[1] + 0.012 + y - maju * 0.22, q[2] + maju]; };
-  r.tambah(kisi(10, 2, (i, k) => pet(i / 10, k / 2, 0.008), [0, 1, 0]), warna); r.tambah(kisi(10, 1, (i, k) => pet(i / 10, k, -0.006), [0, -1, 0]), karet); r.tambah(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 11 }, (_, i) => new THREE.Vector3(...pet(i / 10, 1, 0.001)))), 14, 0.009, 5), warna);
-  for (const s of [-1, 1]) { const q = di(s, 0.86); r.bola(0.017, ...q, KROM, [1, 1, 1], [0, 0, 0], 6); }
+  r.tambah(kisi(16, 2, (i, k) => pet(i / 16, k / 2, 0.008), [0, 1, 0]), warna); r.tambah(kisi(16, 1, (i, k) => pet(i / 16, k, -0.006), [0, -1, 0]), karet); r.tambah(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 17 }, (_, i) => new THREE.Vector3(...pet(i / 16, 1, 0.001)))), 22, 0.009, 7), warna);
+  for (const s of [-1, 1]) { const q = di(s, 0.86); r.bola(0.017, ...q, KROM, [1, 1, 1], [0, 0, 0], 10); }
   r.pipa([-1, -0.75, -0.4, 0, 0.4, 0.75, 1].map((q): V3 => [P[0] + q * 0.232, P[1] - 0.13 - 0.085 * (1 - q * q), P[2] + 0.05 + 0.075 * (1 - q * q)]), 0.0095, karet, 14, 4);
   return r.jadi();
 }
