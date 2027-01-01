@@ -16,6 +16,7 @@
     "cek-seberang": "node tools/cek-seberang.mjs"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@fontsource/baloo-2": "^6.0.1",
     "three": "^0.188.0"
   },
