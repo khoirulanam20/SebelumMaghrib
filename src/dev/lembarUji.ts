@@ -36,7 +36,7 @@ export const POSE_UJI: Record<string, Uji> = {
   menendang: klip(KLIP.tendang, 0.13),
   menyapu: (k) => {
     k.update(0.02, 'diam'); larik.fill(0); larik[N.dada] = 0.5; larik[N.dada + 1] = -0.25; larik[N.jongkok] = 0.14; k.lakon(larik); k.root.updateMatrixWorld(true); const o = new THREE.Group(), b = batang(), t = dewasa(k) ? 1 : 0.76;
-    const tangan = k.root.localToWorld(new THREE.Vector3(-0.2, 0.58 * t, 0.36 * t)), arah = new THREE.Vector3(-0.35, -0.85, 0.5).normalize(); k.genggam('R'); k.raih('R', tangan, 1, arah); k.raih('L', k.root.localToWorld(W.set(0.2, 0.62 * t, -0.06)), 1);
+    const tangan = k.root.localToWorld(new THREE.Vector3(-0.2, 0.58 * t, 0.43 * t)), arah = new THREE.Vector3(-0.35, -0.85, 0.5).normalize(); k.genggam('R'); k.raih('R', tangan, 1, arah); k.raih('L', k.root.localToWorld(W.set(0.2, 0.62 * t, -0.06)), 1);
     k.telapakTangan('R', b.position); b.quaternion.setFromUnitVectors(V.set(0, -1, 0), arah); k.root.updateMatrixWorld(true); o.add(k.root, b); return o;
   },
   makan: (k) => { duduk(k); k.genggam('R'); k.raih('R', k.mulut(V).add(W.set(-0.04, -0.03, 0.05)), 1); },
