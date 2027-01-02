@@ -227,6 +227,13 @@ export class Tetangga {
     const { n } = w; w.simpan = n.jalan ?? null; n.jalan = undefined; w.sx = n.x; w.sz = n.z; w.lawan = l; w.tahap = 'obrol'; w.t = lama; w.k = kedua; w.kt = kedua ? 0.7 : 0.35; if (!n.duduk) n.yaw = arah(n, l.n);
   }
 
+  /** Diisi obrolanLewat.ts: yang percakapannya sedang terdengar. */ dengar: { /** Kerasnya suara, atau -1. */ keras(n: Npc): number; /** Sedang gilirannya bicara; null = bukan bagian dari percakapan itu. */ giliran(n: Npc): boolean | null } | null = null;
+  mengobrol(a: Npc, b: Npc) { const w = this.w.find((q) => q.n === a); return !!w && w.tahap === 'obrol' && w.lawan?.n === b && w.lawan.tahap === 'obrol' && !this.d.sibuk(a) && !this.d.sibuk(b); }
+  /** Dua orang yang baru mulai mengobrol di dekat `p`. */
+  pasangan(p: P2, r: number): [{ n: Npc; kunci: string }, { n: Npc; kunci: string }] | null { for (const w of this.w) { const l = w.lawan; if (w.tahap === 'obrol' && l && w.i < l.i && w.t > 1.5 && kuadrat(w.n, p) < r * r && this.d.terlihat(w.n) && this.mengobrol(w.n, l.n)) return [{ n: w.n, kunci: w.kunci }, { n: l.n, kunci: l.kunci }]; } return null; }
+  /** Mereka belum berpisah sebelum kalimatnya selesai. */
+  tahanObrol(a: Npc, b: Npc, lama: number) { for (const w of this.w) if (w.n === a || w.n === b) { w.t = Math.max(w.t, lama); w.kt = 0; } }
+
   // ---------- badan ----------
   private diam(w: Warga) { if (w.pudar > 0) { w.pudar = 0; w.m.main(null); w.n.c.usaiEkspresi(); } w.sapu.simpan(); }
   /** Sesudah semua badan digerakkan: tangan, kepala, dan wajah. */
@@ -239,7 +246,7 @@ export class Tetangga {
       if (!this.d.terlihat(n)) continue; // jauh atau di belakang kamera: cukup posisinya
       const menyapu = w.tahap === 'di' && !!w.kini?.sapu; if (menyapu || w.sapu.dipegang) w.sapu.update(dt, n, menyapu); if (menyapu) { if (w.pudar > 0) { w.pudar = 0; n.c.usaiEkspresi(); } continue; }
       if (n.c.sedangJatuh) continue; if (kerja) { w.pudar = 0.8; if (w.tegur <= 0) this.gerakkan(w, dt); } else if ((w.pudar -= dt) <= 0) { m.main(null); n.c.usaiEkspresi(); continue; }
-      const g = w.lawan ? gayaObrol(w.watak, w.lawan.watak, w.k) : null; m.mood = this.d.marah(w.kunci) ? 'kesal' : g?.mood ?? TINGKAH[w.watak].mood; m.lihat = !kerja ? null : w.lawan ? 'lawan' : w.toleh > 0 || w.tegur > 0 ? 'Farel' : null; m.update(dt, -1, w.titik, kerja, n.c.root.position, !!n.duduk || !badan);
+      const g = w.lawan ? gayaObrol(w.watak, w.lawan.watak, w.k) : null; m.mood = this.d.marah(w.kunci) ? 'kesal' : g?.mood ?? TINGKAH[w.watak].mood; m.lihat = !kerja ? null : w.lawan ? 'lawan' : w.toleh > 0 || w.tegur > 0 ? 'Farel' : null; m.update(dt, w.lawan && this.dengar ? this.dengar.keras(n) : -1, w.titik, kerja, n.c.root.position, !!n.duduk || !badan);
     }
   }
   /** Yang membawa alat: gerakan tangan kirinya, kepala, dan wajah dulu, lalu alatnya. */
@@ -253,7 +260,7 @@ export class Tetangga {
   private wajah(w: Warga, dt: number, bergerak: boolean) {
     const { n, m } = w, tegur = w.tegur > 0; if (bergerak || tegur) { w.pudar = 0.8; if (!tegur) this.gerakkan(w, dt); } else if (w.pudar > 0 && (w.pudar -= dt) <= 0) m.main(null);
     const g = w.lawan ? gayaObrol(w.watak, w.lawan.watak, w.k) : null, terhalang = w.watak === 'pemarah' && (n.hadang ?? 0) > 0.8; m.mood = terhalang || this.d.marah(w.kunci) ? 'kesal' : g?.mood ?? TINGKAH[w.watak].mood; m.lihat = w.lawan ? 'lawan' : w.toleh > 0 || tegur || terhalang ? 'Farel' : null;
-    if (w.pudar > 0 || m.lihat) { w.wajahnya = true; m.update(dt, -1, w.titik, w.pudar > 0, n.c.root.position, !!n.duduk || w.tahap === 'jalan'); } else if (w.wajahnya) { w.wajahnya = false; n.c.usaiEkspresi(); }
+    if (w.pudar > 0 || m.lihat) { w.wajahnya = true; m.update(dt, w.lawan && this.dengar ? this.dengar.keras(n) : -1, w.titik, w.pudar > 0, n.c.root.position, !!n.duduk || w.tahap === 'jalan'); } else if (w.wajahnya) { w.wajahnya = false; n.c.usaiEkspresi(); }
   }
   /** Farel mendekat: ada yang melambai, ada yang tertawa sendiri, ada yang pura-pura tidak lihat. */
   private lirik(w: Warga, dt: number) {
@@ -264,6 +271,7 @@ export class Tetangga {
   }
   private gerakkan(w: Warga, dt: number) {
     if ((w.kt -= dt) > 0) return; const { m } = w; w.k++;
+    const dengar = w.lawan ? this.dengar?.giliran(w.n) ?? null : null; if (dengar !== null) { const q: NamaKlip = dengar ? BICARA[(w.k + w.i) % 5] : 'angguk'; m.main(w.n.duduk && !bisaDuduk(q) ? null : q); w.kt = dengar ? 1.8 : 2.4; return; } // percakapannya sedang terdengar
     if (w.lawan) { // bergantian bicara dan mengangguk, sesekali tertawa
       const g = gayaObrol(w.watak, w.lawan.watak, w.k)?.klip; if (g) { m.main(w.t < 0.8 || (w.n.duduk && !bisaDuduk(g)) ? null : g); w.kt = 2; return; }
       const bicara = w.k % 2 === 1, k: NamaKlip = bicara ? BICARA[(w.k + w.i) % 5] : (w.k + w.i) % 3 ? 'angguk' : 'tertawa'; m.main(w.t < 0.8 ? null : k); w.kt = 2; return;

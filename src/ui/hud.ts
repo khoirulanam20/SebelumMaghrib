@@ -144,6 +144,7 @@ export class Hud {
     g.children[0].textContent = siapa; g.children[1].textContent = this.isi(tampil(teks)); g.classList.add('on'); this.gumamT = detik; $('hud').style.setProperty('--tinggi-gumam', `${g.offsetHeight + 10}px`); if (!bisu) suaraDialog.ucap(teks); // petunjuk dan tanda honor naik ke atasnya
   }
   private gumamT = 0;
+  /** Masih ada ucapan lewat yang tampil. */ get bergumam() { return this.gumamT > 0; }
   /** Batang kemajuan kegiatan, 0..1. null = sembunyikan. */
   /** Bilah tenaga atau kemajuan. `tipis` = hanya bilahnya, di tepi bawah layar, supaya yang di tengah tetap terlihat. */
   /** Ukuran kegiatan (0..1): lingkaran berikon di dekat perut dan tenaga. `true` = garis tipis di bawah, untuk kuatnya lemparan dan tendangan. */

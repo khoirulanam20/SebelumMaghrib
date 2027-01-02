@@ -113,6 +113,7 @@ import { Ketuk } from './ketuk';
 import { KetukPintuan } from './ketukPintuan';
 import { KetukTamu } from './ketukTamu';
 import { Berbagi } from './berbagi';
+import { ObrolanLewat } from './obrolanLewat';
 import { AjakMain } from './ajakMain';
 import { rumahDikenal, teman, type Teman } from './ketukAturan';
 import { hiasRumahTeman } from '../world/hiasRumahTeman';
@@ -588,7 +589,7 @@ export class Game implements Tuan {
       terputus: () => !!this.ruang.aktif || this.sutradara.aktif || this.hud.busyFade, gelap: (teks, fn) => this.hud.fade(teks, fn), titik,
     });
     this.pasangKetukLanjut();
-    this.pasangBerbagi();
+    this.pasangBerbagi(); this.obrolanLewat = new ObrolanLewat({ s, hud: this.hud, farel: this.player.pos, tetangga: this.tetangga });
   }
   /** Ketuk rumah tahap 4 dan 5: teman yang mengetuk rumah Mbah, dan pekerjaan kecil dari balik pintu. */
   private pasangKetukLanjut() {
@@ -597,7 +598,7 @@ export class Game implements Tuan {
     this.pintuan = new KetukPintuan({ ...umum, scene: this.scene, ketuk: this.ketuk, tetangga: this.tetangga, tambah: (look, di, yaw, kunci) => { const n = this.npc(look, di, yaw); n.kunci = kunci; return n; }, lepas: (n) => { this.npcs = this.npcs.filter((q) => q !== n); n.pergi = true; n.c.buang(); }, kirim: (n, ke, laju) => this.kirim(n, ke, ke, laju), siapPintu: (i) => this.siapPintu(i), pintu: (i) => this.rumahHidup.buka(i), main: (k, usai) => this.mainkan(k, usai),
       terlihat: (q) => !this.ruang.aktif && !this.hud.busyFade && this.terlihat(q), sibuk: () => !!this.giat || this.sutradara.aktif || this.hud.busyFade || !!this.ruang.aktif, senang: () => this.senangkan('berbagi'), titik: (q) => void this.spots.push(Object.defineProperties({ ruang: null } as unknown as Spot, Object.getOwnPropertyDescriptors(q))) });
   }
-  private berbagi!: Berbagi;
+  private berbagi!: Berbagi; private obrolanLewat!: ObrolanLewat;
   /** Berbagi jajan dengan teman dan warga yang di dekat Farel. */
   private pasangBerbagi() {
     const { s } = this; this.berbagi = new Berbagi({ s, hud: this.hud, player: this.player, sapaan: this.sapaan, jajan: this.jajan, tetangga: this.tetangga, teman: (t) => { const n = this.tokoh[t]; return KENAL_TOKOH[t](s) && this.leluasa(t) && !obrolan(s, t) && !tawaran(s, t) && !n.tempel && !n.ke && !this.ketuk.punya(n) && !this.ajak.punya(n) && !this.tamuKetuk.punya(n) ? n : null; },
@@ -1079,7 +1080,7 @@ export class Game implements Tuan {
     if (!this.pandu && !this.sutradara.aktif) this.penggiring = null; const giring = this.pandu?.p.bola ? this.pandu.p.siapa : this.penggiring;
     if (giring) { const n = this.tokoh[giring], y = n.c.root.rotation.y, l = 0.5 + Math.sin(this.t * 7) * 0.07; this.ball.giring(n.x + Math.sin(y) * l, n.z + Math.cos(y) * l); }
     this.penabrak.update(dt, bebas && !hud.blocking && !hud.busyFade && !this.cari && !this.ruang.aktif && !this.sutradara.aktif);
-    this.berbagi.update(dt, free && !this.giat && !hud.blocking && !main && !this.ruang.aktif);
+    this.berbagi.update(dt, free && !this.giat && !hud.blocking && !main && !this.ruang.aktif); this.obrolanLewat.update(dt, free && !this.giat && !hud.blocking && !hud.busyFade && !this.ruang.aktif && !this.sapaan.aktif && !this.pandu);
     this.tamuKetuk.update(dt); this.pintuan.update(dt, free && !this.giat && !hud.blocking && !main && !this.ruang.aktif);
     if (this.giat) this.ketuk.tahan(0.9); this.ketuk.update(dt); this.ajak.update(dt, free && !this.giat && !hud.blocking && !main && !this.cari);
     this.malamMbah.update(dt); if (!this.ruang.aktif) { this.selingan.update(dt, free && !this.giat && !hud.blocking, !!this.giat || main, !this.pandu && !this.cari && !hud.busyFade && !this.sapaan.aktif); this.temuan.update(dt, free && !this.giat && !hud.blocking && !main && !this.cari && !this.pandu && !hud.busyFade); this.bantuan.update(dt, free && !this.giat && !hud.blocking && !main && !this.cari && !this.pandu); this.duniaLuar(dt); } else { this.traffic.senyap(); if (this.sutradara.aktif || this.sutradara.sibuk) this.updateNpcs(dt); /* selama gerakan adegannya memudar badannya tetap diperbarui; tanpa itu sisanya menumpuk dan badannya melengkung */ else this.jalanTerus(dt); }
