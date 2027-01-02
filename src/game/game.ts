@@ -112,6 +112,7 @@ import { Bantuan } from './bantuan';
 import { Ketuk } from './ketuk';
 import { KetukPintuan } from './ketukPintuan';
 import { KetukTamu } from './ketukTamu';
+import { Berbagi } from './berbagi';
 import { AjakMain } from './ajakMain';
 import { rumahDikenal, teman, type Teman } from './ketukAturan';
 import { hiasRumahTeman } from '../world/hiasRumahTeman';
@@ -587,6 +588,7 @@ export class Game implements Tuan {
       terputus: () => !!this.ruang.aktif || this.sutradara.aktif || this.hud.busyFade, gelap: (teks, fn) => this.hud.fade(teks, fn), titik,
     });
     this.pasangKetukLanjut();
+    this.pasangBerbagi();
   }
   /** Ketuk rumah tahap 4 dan 5: teman yang mengetuk rumah Mbah, dan pekerjaan kecil dari balik pintu. */
   private pasangKetukLanjut() {
@@ -594,6 +596,12 @@ export class Game implements Tuan {
     this.tamuKetuk = new KetukTamu({ ...umum, ajak: this.ajak, orang: (t) => this.tokoh[t], dalam: () => this.ruang.aktif === 'rumah', sibuk: () => !!this.giat || !!this.meja || !!this.kamar || !!this.cari || !!this.pandu || this.sutradara.aktif || this.hud.blocking || this.hud.busyFade || !this.hud.started, cerita: () => berjalan(s).some((id) => MISI[id].bab && !menungguHari(s, id)) });
     this.pintuan = new KetukPintuan({ ...umum, scene: this.scene, ketuk: this.ketuk, tetangga: this.tetangga, tambah: (look, di, yaw, kunci) => { const n = this.npc(look, di, yaw); n.kunci = kunci; return n; }, lepas: (n) => { this.npcs = this.npcs.filter((q) => q !== n); n.pergi = true; n.c.buang(); }, kirim: (n, ke, laju) => this.kirim(n, ke, ke, laju), siapPintu: (i) => this.siapPintu(i), pintu: (i) => this.rumahHidup.buka(i), main: (k, usai) => this.mainkan(k, usai),
       terlihat: (q) => !this.ruang.aktif && !this.hud.busyFade && this.terlihat(q), sibuk: () => !!this.giat || this.sutradara.aktif || this.hud.busyFade || !!this.ruang.aktif, senang: () => this.senangkan('berbagi'), titik: (q) => void this.spots.push(Object.defineProperties({ ruang: null } as unknown as Spot, Object.getOwnPropertyDescriptors(q))) });
+  }
+  private berbagi!: Berbagi;
+  /** Berbagi jajan dengan teman dan warga yang di dekat Farel. */
+  private pasangBerbagi() {
+    const { s } = this; this.berbagi = new Berbagi({ s, hud: this.hud, player: this.player, sapaan: this.sapaan, jajan: this.jajan, tetangga: this.tetangga, teman: (t) => { const n = this.tokoh[t]; return KENAL_TOKOH[t](s) && this.leluasa(t) && !obrolan(s, t) && !tawaran(s, t) && !n.tempel && !n.ke && !this.ketuk.punya(n) && !this.ajak.punya(n) && !this.tamuKetuk.punya(n) ? n : null; },
+      main: (k, usai) => this.mainkan(k, usai), nanti: (fn) => void this.nanti.push({ t: 0, fn }), senang: () => this.senangkan('berbagi'), periksa: () => this.periksa(), titik: (q) => void this.spots.push(Object.defineProperties({ ruang: null } as unknown as Spot, Object.getOwnPropertyDescriptors(q))) });
   }
   /** Semua yang sedang keluar karena diketuk atau diajak kembali ke kesehariannya. */ private batalKetuk() { this.ketuk.batal(); this.ajak.batal(); this.tamuKetuk.batal(); this.pintuan.batal(); }
   private mainkan(buat: Buat, usai: (hasil?: string) => void) { if (this.giat) return; this.hud.prompt(null); this.mainan.berhenti(); this.giat = { id: '', k: buat(this.dunia, (h) => { this.tutupGiat(); usai(h); }) }; }
@@ -1071,6 +1079,7 @@ export class Game implements Tuan {
     if (!this.pandu && !this.sutradara.aktif) this.penggiring = null; const giring = this.pandu?.p.bola ? this.pandu.p.siapa : this.penggiring;
     if (giring) { const n = this.tokoh[giring], y = n.c.root.rotation.y, l = 0.5 + Math.sin(this.t * 7) * 0.07; this.ball.giring(n.x + Math.sin(y) * l, n.z + Math.cos(y) * l); }
     this.penabrak.update(dt, bebas && !hud.blocking && !hud.busyFade && !this.cari && !this.ruang.aktif && !this.sutradara.aktif);
+    this.berbagi.update(dt, free && !this.giat && !hud.blocking && !main && !this.ruang.aktif);
     this.tamuKetuk.update(dt); this.pintuan.update(dt, free && !this.giat && !hud.blocking && !main && !this.ruang.aktif);
     if (this.giat) this.ketuk.tahan(0.9); this.ketuk.update(dt); this.ajak.update(dt, free && !this.giat && !hud.blocking && !main && !this.cari);
     this.malamMbah.update(dt); if (!this.ruang.aktif) { this.selingan.update(dt, free && !this.giat && !hud.blocking, !!this.giat || main, !this.pandu && !this.cari && !hud.busyFade && !this.sapaan.aktif); this.temuan.update(dt, free && !this.giat && !hud.blocking && !main && !this.cari && !this.pandu && !hud.busyFade); this.bantuan.update(dt, free && !this.giat && !hud.blocking && !main && !this.cari && !this.pandu); this.duniaLuar(dt); } else { this.traffic.senyap(); if (this.sutradara.aktif || this.sutradara.sibuk) this.updateNpcs(dt); /* selama gerakan adegannya memudar badannya tetap diperbarui; tanpa itu sisanya menumpuk dan badannya melengkung */ else this.jalanTerus(dt); }

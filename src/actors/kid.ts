@@ -88,8 +88,6 @@ export class Kid extends Rig {
   /** Dibonceng motor; dipanggil setelah `update`. */
   /** Duduk mengangkang di belakang pengendara: pahanya di luar jok, tangan memegang pinggang orang di depan. */
   dibonceng() { dudukMotor(this.j, true); for (const [n, s] of [['L', 1], ['R', -1]] as const) { this.j[`paha${n}`].set(-1.12, 0, s * 0.52); this.j[`lutut${n}`].set(1.2); } this.body.position.set(0, 0, 0); this.body.quaternion.identity(); }
-  /** Pose satu lengan, dipanggil setelah `update`. */
-  lengan(n: 'L' | 'R', x: number, z: number, siku: number, dalam = 0) { const s = n === 'L' ? 1 : -1; this.j['lengan' + n].set(x, 0, z * s); this.j['siku' + n].set(siku, 0, dalam * s); }
   /** Letak telapak tangan di dunia, sesudah semua sendi diatur. */
   telapak(n: 'L' | 'R', v: THREE.Vector3) { const b = this.tulang.get('siku' + n)!; b.updateWorldMatrix(true, false); return v.set(n === 'L' ? 0.028 : -0.028, -0.215, 0.04).applyMatrix4(b.matrixWorld); }
   /** Bentuk sandal kirinya, sama persis dengan yang di kaki. Alasnya 2 cm di bawah titik nol, ujungnya ke +z. */

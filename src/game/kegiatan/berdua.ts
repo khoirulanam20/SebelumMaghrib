@@ -18,7 +18,7 @@ export class Berdua {
   readonly aku: Pemeran; readonly dia: Pemeran; /** Sudah berdiri berhadapan. */ sampai = false; private sabar = 0; private maju = false;
   private kata: { siapa: Siapa; t: number; lama: number; teks: string } | null = null;
   /** `nama` = tulisan namanya di bawah layar. `sisi` = tangan yang dipakai orang itu. */
-  constructor(private d: Dunia, readonly n: Orang & { duduk?: number }, private nama: string, private sisi: 'L' | 'R' = 'R') { this.aku = new Pemeran('Farel', d.player.char, null); this.dia = new Pemeran('dia', n.c, n); this.aku.mood = this.dia.mood = 'senang'; this.aku.lihat = 'dia'; this.dia.lihat = 'Farel'; n.patuh = true; n.ke = undefined; d.player.kendali = (dt) => this.jalan(dt); }
+  constructor(private d: Dunia, readonly n: Orang & { duduk?: number }, private nama: string, private sisi: 'L' | 'R' = 'R', private sisiFarel: 'L' | 'R' = 'R') { this.aku = new Pemeran('Farel', d.player.char, null); this.dia = new Pemeran('dia', n.c, n); this.aku.mood = this.dia.mood = 'senang'; this.aku.lihat = 'dia'; this.dia.lihat = 'Farel'; n.patuh = true; n.ke = undefined; d.player.kendali = (dt) => this.jalan(dt); }
   get bicara() { return !!this.kata; }
   badan(s: Siapa) { return s === 'Farel' ? this.aku : this.dia; }
   ucap(siapa: Siapa, teks: string | null, klip: NamaKlip | null = null, mood: Mood = 'senang') {
@@ -35,7 +35,7 @@ export class Berdua {
   }
   /** Tempat bertemunya kedua tangan. */
   tengah(v: THREE.Vector3) { const p = this.d.player.pos, { n } = this; return v.set((p.x + n.x) / 2, p.y + 0.74, (p.z + n.z) / 2); }
-  tangan(s: Siapa) { return s === 'Farel' ? 'R' : this.sisi; }
+  tangan(s: Siapa) { return s === 'Farel' ? this.sisiFarel : this.sisi; }
   telapak(s: Siapa, v: THREE.Vector3) { return this.badan(s).rig.telapakTangan(this.tangan(s), v); }
   /** Tangannya menuju titik ini; null = ditarik lagi. */
   raih(s: Siapa, ke: ((v: THREE.Vector3) => THREE.Vector3) | null) { const m = this.badan(s); if (this.tangan(s) === 'L') m.tujuKiri = ke; else { if (ke) m.tuju = ke; m.raihKe = ke ? 1 : 0; } }

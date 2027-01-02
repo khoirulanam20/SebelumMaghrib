@@ -79,6 +79,8 @@ export class Tetangga {
   akanKeluar(kunci: string, jam: number) { const { day, hour } = this.d.s, a = this.d.libur(); for (let j = hour; j <= jam; j += 0.1) if (sesiKini(day, j, kunci, a)) return true; return false; }
   /** Anak yang paling dekat dan sedang tidak apa-apa. */
   anakDekat(p: P2, r: number): Npc | null { let n: Npc | null = null, l = r * r; for (const w of this.w) { const q = kuadrat(w.n, p); if (q < l && !w.paksa && w.data.sapa === 'anak' && this.bebas(w) && !this.d.sibuk(w.n) && !diJalanRaya(w.n).di) { l = q; n = w.n; } } return n; }
+  /** Warga paling dekat yang bisa ditawari sesuatu: sedang berdiri santai, tangannya kosong, dan tidak dipakai yang lain. */
+  dekat(p: P2, r: number): { n: Npc; kunci: string } | null { let a: { n: Npc; kunci: string } | null = null, l = r * r; for (const w of this.w) { const q = kuadrat(w.n, p); if (q < l && !w.paksa && !w.alat && !w.n.duduk && !w.n.tempel && this.bebas(w) && !this.d.sibuk(w.n) && !diJalanRaya(w.n).di) { l = q; a = { n: w.n, kunci: w.kunci }; } } return a; }
   namaAnak(n: Npc) { return this.w.find((w) => w.n === n)!.kunci; }
   /** Datang ke `q` dan tinggal di sana, atau kembali ke kebiasaannya kalau null. */
   suruh(n: Npc, q: Tujuan | null) { const w = this.w.find((o) => o.n === n); if (!w) return; if (!q && !w.paksa) return; w.paksa = q; if (n.pergi) return; this.d.berhenti(n); n.ke = undefined; n.duduk = undefined; w.lawan = null; w.simpan = null; w.ujung = null; w.henti = []; if (q) w.kini = null; w.tahap = 'pilih'; w.t = 0.2; }

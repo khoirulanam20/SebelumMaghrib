@@ -6,6 +6,7 @@ import { sfx } from '../core/audio';
 import { KANVAS, soft } from '../core/materials';
 import { Rakit } from '../core/rakit';
 import type { Player } from '../actors/player';
+import type { Rig } from '../actors/rig';
 import type { Look, Pose } from '../actors/character';
 import type { Villager } from '../actors/villager';
 import { WARGA } from '../actors/warga';
@@ -100,6 +101,15 @@ const GIGIT = 1.5, SIAP = 0.45;
 const halus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const campur = (a: Lengan, b: Lengan, t: number) => a.map((v, i) => v + (b[i] - v) * t) as Lengan;
 
+/** Satu porsi yang sedang dimakan seseorang. */
+export interface Santapan { b: Benda; n: NamaJajan; t: number; awal: number; /** Gigitan yang sudah ditelan. */ telan: number; /** Hanya sebanyak ini gigitan; kosong = sampai habis. */ porsi?: number; /** Letak bendanya sebelum pindah ke tangan yang ini, supaya tidak meloncat. */ dari?: Letak2 }
+type Letak2 = { kanan: [THREE.Vector3, THREE.Quaternion]; kiri: [THREE.Vector3, THREE.Quaternion] };
+export const namaJajan = (n: NamaJajan) => JAJAN[n].nama;
+export function buatSantapan(n: NamaJajan, sisa = 1): Santapan { const b = BUAT[n](); return { b, n, t: 0, awal: Math.min(b.gigit.length - 1, Math.round((1 - sisa) * b.gigit.length)), telan: 0 }; }
+/** Bendanya pindah ke badan orang ini tanpa bergeser, lalu ikut tangannya begitu ia mulai makan. */
+export function pindahKe(k: Rig, m: Santapan, porsi?: number) { k.root.updateWorldMatrix(true, false); for (const g of [m.b.kanan, m.b.kiri]) k.root.attach(g); m.dari = { kanan: [m.b.kanan.position.clone(), m.b.kanan.quaternion.clone()], kiri: [m.b.kiri.position.clone(), m.b.kiri.quaternion.clone()] }; m.t = m.telan = 0; m.porsi = porsi; }
+export function buangSantapan(m: Santapan) { for (const g of [m.b.kanan, m.b.kiri]) { g.removeFromParent(); g.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); } }
+
 type Penjual = Npc; const pulangKampung = (n: NamaJajan): n is Kampung => (KAMPUNG as NamaJajan[]).includes(n);
 /** Yang diperlukan dari game.ts. */
 export interface DuniaJajan {
@@ -115,7 +125,7 @@ export interface TitikJajan extends P2 { r: number; label: () => string | null; 
 
 export class Penjaja {
   readonly pulang: PedagangPulang; private orang = {} as Record<NamaJajan, Penjual>; private terpal = {} as Record<NamaJajan, THREE.Group>;
-  private makanan: { b: Benda; t: number; n: NamaJajan; awal: number; /** Gigitan yang sudah ditelan. */ telan: number } | null = null; private v = new THREE.Vector3();
+  private makanan: Santapan | null = null;
   constructor(private d: DuniaJajan) {
     const kain = soft({ color: 0x2f6aa8, side: THREE.DoubleSide });
     for (const n of NAMA) {
@@ -146,10 +156,17 @@ export class Penjaja {
   }
   /** Farel memegang dan memakannya. Efeknya mulai terasa sejak gigitan pertama. `sisa` = bagian yang belum dimakan kalau diambil dari tas. */
   makan(n: NamaJajan, sisa = 1) {
-    this.berhenti(); const { player: p, hud } = this.d, b = BUAT[n](), j = JAJAN[n];
-    const awal = Math.min(b.gigit.length - 1, Math.round((1 - sisa) * b.gigit.length)); this.makanan = { b, t: 0, n, awal, telan: 0 }; p.char.root.add(b.kanan, b.kiri); p.char.mood = 'senang';
-    p.boost = Math.max(p.boost, j.segar * sisa); hud.toast(j.efek);
+    this.berhenti(); const m = (this.makanan = buatSantapan(n, sisa)), p = this.d.player; p.char.root.add(m.b.kanan, m.b.kiri); p.char.mood = 'senang'; this.efek(n, sisa);
   }
+  private efek(n: NamaJajan, sisa: number) { const { player: p, hud } = this.d; p.boost = Math.max(p.boost, JAJAN[n].segar * sisa); hud.toast(JAJAN[n].efek); }
+  /** Jajanan di tangan yang masih cukup untuk dibagi dua sesudah gigitan yang sekarang. */
+  get bisaBagi() { const m = this.makanan; return m && m.b.gigit.length - m.awal - Math.max(0, Math.ceil((m.t - SIAP) / GIGIT)) >= 2 ? m.n : null; }
+  /** Jajanannya dipegang kegiatan berbagi, belum dianggap habis. */
+  ambilAlih() { const m = this.makanan; this.makanan = null; return m; }
+  /** Farel menghabiskan gigitannya dulu. true = tangannya sudah turun dari mulut. */
+  tahan(m: Santapan, dt: number) { m.t += dt; const r = gerakMakan(this.d.player.char, m); this.telan(r.habis, m); return r.diam; }
+  /** Farel meneruskan makan jajanan yang sama. `baru` = bukan dari tangannya sendiri tadi, jadi efeknya baru mulai. */
+  lanjut(m: Santapan, baru: boolean) { this.berhenti(); pindahKe(this.d.player.char, m); this.makanan = m; this.d.player.char.mood = 'senang'; if (baru) this.efek(m.n, 1 - m.awal / m.b.gigit.length); }
   /** Jajanan yang sedang dipegang. */
   get tangan() { return this.makanan?.n ?? null; }
   /** Sembunyikan jajanannya selama tangan dipakai membuka tas. */
@@ -160,11 +177,11 @@ export class Penjaja {
     const n = m.b.gigit.length, sisa = Math.max(1, n - m.awal - Math.max(0, Math.round((m.t - SIAP) / GIGIT))) / n; s.bekal.push({ n: m.n, sisa }); p.boost = Math.max(0, p.boost - JAJAN[m.n].segar * sisa); this.berhenti(false); return true;
   }
   /** Isi perut dan tenaganya masuk sedikit demi sedikit, sampai `k` gigitan. */
-  private telan(k: number) { const m = this.makanan!, n = m.b.gigit.length, baru = Math.min(k, n - m.awal) - m.telan; if (baru > 0) { m.telan += baru; telan(this.d.s, m.n, baru / n); } }
+  private telan(k: number, m = this.makanan!) { const n = m.b.gigit.length, baru = Math.min(k, n - m.awal) - m.telan; if (baru > 0) { m.telan += baru; telan(this.d.s, m.n, baru / n); } }
   /** `habis` = sisanya dianggap sudah dimakan. */
   private berhenti(habis = true) {
     const m = this.makanan; if (!m) return; if (habis) this.telan(99); this.makanan = null; this.d.player.char.mood = this.d.player.char.suapan = null;
-    for (const g of [m.b.kanan, m.b.kiri]) { g.removeFromParent(); g.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); }
+    buangSantapan(m);
   }
   /** Buka atau tutup gerobak menurut jam. Yang sedang terlihat pemain menunggu sampai tidak dilihat, kecuali `langsung`. */
   atur(langsung = false) {
@@ -175,18 +192,23 @@ export class Penjaja {
   update(dt: number, bebas: boolean) {
     this.atur(); const m = this.makanan, p = this.d.player; if (!m) return;
     if (!bebas || p.riding || p.aksi || (p.kendali && !this.d.santai?.())) return this.berhenti();
-    const { b } = m, n = b.gigit.length - m.awal, u = (m.t += dt) - SIAP, i = Math.floor(u / GIGIT), f = u / GIGIT - i, wadah = b.suap !== null;
-    if (i >= n && u - n * GIGIT > SIAP) return this.berhenti();
+    m.t += dt; const r = gerakMakan(p.char, m); if (r.selesai) return this.berhenti(); this.telan(r.habis);
+  }
+}
+
+/** Memasang lengan, mulut, dan jajanannya untuk saat `m.t`. Dipanggil sesudah badannya digerakkan. `kuat` < 1 = tangannya sedang turun. */
+export function gerakMakan(k: Rig, m: Santapan, kuat = 1): { habis: number; selesai: boolean; /** Tidak sedang menyuap. */ diam: boolean } {
+    const { b } = m, n = m.porsi ?? b.gigit.length - m.awal, u = m.t - SIAP, i = Math.floor(u / GIGIT), f = u / GIGIT - i, wadah = b.suap !== null, selesai = i >= n && u - n * GIGIT > SIAP;
     // satu gigitan: ambil dari wadah (kalau ada), naik ke mulut, lalu turun sambil mengunyah
-    const masuk = halus(0, SIAP, m.t) * (1 - halus(0, SIAP, u - n * GIGIT)), naik = i < 0 || i >= n ? 0 : halus(0.18, 0.45, f) * (1 - halus(0.6, 0.85, f)), habis = i < 0 ? 0 : i + (f > 0.52 ? 1 : 0); this.telan(habis); p.char.suapan = i < 0 ? 0 : i >= n ? mulutSuap(0, u, true) : mulutSuap(f, u, i > 0);
+    const masuk = kuat * halus(0, SIAP, m.t) * (1 - halus(0, SIAP, u - n * GIGIT)), naik = i < 0 || i >= n ? 0 : halus(0.18, 0.45, f) * (1 - halus(0.6, 0.85, f)), habis = i < 0 ? 0 : Math.min(n, i + (f > 0.52 ? 1 : 0)); k.suapan = i < 0 ? 0 : i >= n ? mulutSuap(0, u, true) : mulutSuap(f, u, i > 0);
     const ambil = wadah && i >= 0 && i < n ? i + (f > 0.12 ? 1 : 0) : habis;
     b.gigit.forEach((g, k) => { g.visible = k - m.awal >= (wadah ? ambil : habis); }); if (b.suap) b.suap.visible = i >= 0 && i < n && f > 0.12 && f < 0.52;
     // jajanan yang masih panjang dipegang lebih rendah supaya ujungnya yang sampai di mulut
     const tinggi = wadah ? 0.7 : 0.5 + 0.35 * (Math.max(0, i) / n);
-    p.char.lengan('R', ...campur(TURUN, campur(wadah ? AMBIL : DEPAN, MULUT, naik * tinggi), masuk)); if (wadah) p.char.lengan('L', ...campur(TURUN, WADAH, masuk));
-    const k = p.char, r = k.root, taruh = (g: THREE.Group, sisi: 'L' | 'R') => { r.worldToLocal(k.telapakTangan(sisi, this.v)); g.position.copy(this.v); };
+    k.lengan('R', ...campur(TURUN, campur(wadah ? AMBIL : DEPAN, MULUT, naik * tinggi), masuk)); if (wadah) k.lengan('L', ...campur(TURUN, WADAH, masuk));
+    const r = k.root, taruh = (g: THREE.Group, sisi: 'L' | 'R') => { r.worldToLocal(k.telapakTangan(sisi, TELAPAK)); g.position.copy(TELAPAK); };
     // ujung yang digigit sampai di bibir, dan batangnya searah genggaman
-    r.updateMatrixWorld(true); const ujung = Math.max(0.08, ...b.gigit.filter((g) => !wadah && g.visible).map(puncak), wadah ? 0.115 : 0), bibir = r.worldToLocal(k.mulut(this.v)), arah = ARAH.set(wadah ? 0.22 : 0.3, 0.62, -0.72).normalize(), w = naik * masuk;
+    r.updateMatrixWorld(true); const ujung = Math.max(0.08, ...b.gigit.filter((g) => !wadah && g.visible).map(puncak), wadah ? 0.115 : 0), bibir = r.worldToLocal(k.mulut(TELAPAK)), arah = ARAH.set(wadah ? 0.22 : 0.3, 0.62, -0.72).normalize(), w = naik * masuk;
     if (w > 0) k.raih('R', r.localToWorld(bibir.addScaledVector(arah, -ujung * 0.94)), w, ke(r, arah));
     if (wadah) {
       k.genggam('L', 0.5); k.genggam('R', 0.9); taruh(b.kiri, 'L'); taruh(b.kanan, 'R'); b.kanan.rotation.set(2.8 + (-0.86 - 2.8) * w, 0, -0.35 + 0.13 * w);
@@ -194,10 +216,11 @@ export class Penjaja {
       k.genggam('R', 0.95); taruh(b.kanan, 'R'); arahTangan(k, 'R', Q1).premultiply(Q2.copy(r.getWorldQuaternion(Q2)).invert()); // di depan dada batangnya sedikit ditegakkan, di mulut mengarah ke bibir
       const g = GAGANG.set(0, 1, 0).applyQuaternion(Q1), tuju = TUJU.set(0, 1, 0).lerp(g, 0.35).normalize().lerp(arah, w).normalize(); b.kanan.quaternion.copy(Q2.setFromUnitVectors(g, tuju)).multiply(Q1);
     }
-  }
+    if (m.dari) { const w = halus(0, SIAP, m.t); b.kiri.quaternion.identity(); for (const s of ['kanan', 'kiri'] as const) { const g = b[s], [p, q] = m.dari[s]; g.position.lerpVectors(p, TELAPAK.copy(g.position), w); g.quaternion.copy(Q1.copy(q).slerp(Q2.copy(g.quaternion), w)); } if (w >= 1) m.dari = undefined; }
+    return { habis, selesai, diam: i < 0 || i >= n || f < 0.1 || f > 0.86 };
 }
 
-const ARAH = new THREE.Vector3(), GAGANG = new THREE.Vector3(), TUJU = new THREE.Vector3(), DUNIA = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion();
+const TELAPAK = new THREE.Vector3(), ARAH = new THREE.Vector3(), GAGANG = new THREE.Vector3(), TUJU = new THREE.Vector3(), DUNIA = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion();
 const ke = (r: THREE.Object3D, v: THREE.Vector3) => DUNIA.copy(v).applyQuaternion(r.getWorldQuaternion(Q2));
 /** Tinggi ujung atas satu gigitan dari genggamannya. */
 const puncak = (m: THREE.Mesh) => { m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); return m.position.y + m.geometry.boundingBox!.max.y; };

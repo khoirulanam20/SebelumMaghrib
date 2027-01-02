@@ -226,6 +226,8 @@ export class Rig {
   /** Langsung ke bentuk yang diminta, tanpa menunggu jarinya bergerak. */
   jariLangsung() { this.gerakJari(9); }
   private gerakJari(dt: number) { const kasar = jariKasar(this.far); for (const n of ['L', 'R'] as const) { const m = this.mau[n]; this.jari?.atur(n, m.b, m.k, dt, kasar, this.dewasa); m.b = 'santai'; m.k = 0; } }
+  /** Pose satu lengan, dipanggil setelah `update`. */
+  lengan(n: 'L' | 'R', x: number, z: number, siku: number, dalam = 0) { const s = n === 'L' ? 1 : -1; this.j['lengan' + n].set(x, 0, z * s); this.j['siku' + n].set(siku, 0, dalam * s); }
   /** Arahkan genggaman satu tangan ke titik di dunia sebanyak `w` (0..1). `gagang` = arah bendanya di dunia, dari kelingking ke jempol. Panggil paling akhir. */
   raih(n: 'L' | 'R', titik: THREE.Vector3, w: number, gagang?: THREE.Vector3 | null) {
     if (w <= 0.004) return; const { j } = this, u = (this.acuan ??= this.ukurSendi()), s = n === 'L' ? 1 : -1, atas = j['lengan' + n], bawah = j['siku' + n], lama = [atas.kini.clone(), bawah.kini.clone()];
