@@ -31,7 +31,7 @@ export class Pegangan {
     return (this.benda[n] ??= (() => {
       const m = n === 'kelereng' ? kelerengHalus(0.027, [[0, 0, 0, 0x3f8fd8]])
         : n === 'permen' ? DAGANGAN.permen() : n === 'bel' || n === 'mobil' || n === 'gimbot' ? bentuk(n) as THREE.Object3D : kantongJagung();
-      m.castShadow = true; this.scene.add(m); return m;
+      m.castShadow = true; m.traverse((o) => { o.layers.mask = this.p.char.root.layers.mask; }); /* terlihat juga di dalam rumah, seperti badannya */ this.scene.add(m); return m;
     })());
   }
   /** Ayam yang bisa datang ke jagungnya. */
