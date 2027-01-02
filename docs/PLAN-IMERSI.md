@@ -46,7 +46,7 @@ Syarat semua butir: tidak menambah beban yang terasa. Caranya selalu sama, jumla
 | 21 | Bunyi langkah berbeda di genangan dan rumput kering | Rekaman langkah di air sudah ada |
 | 22 | Tonggeret siang hari, jangkrik dan kodok lebih ramai sesudah hujan | Jangkrik dan kodok sudah ada, tinggal diatur |
 | 23 | Suara dari dalam rumah: piring, TV, orang mengobrol samar, bayi menangis | Rekaman baru, pendek |
-| 24 | Angin di telinga saat sepeda melaju kencang | Pemilik dulu mematikan bunyi angin, jadi ini ditanyakan dulu |
+| 24 | Angin di telinga saat sepeda melaju kencang | **Tidak dikerjakan.** Pemilik memutuskan 2 Januari 2027: bunyi angin tetap mati |
 | 25 | Napas Farel terengah sesudah berlari lama | Rekaman baru dengan suara Farel |
 
 ## E. Tokoh
