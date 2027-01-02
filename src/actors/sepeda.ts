@@ -198,7 +198,12 @@ export interface Gowes { laju: number; kayuh: boolean; ngebut: boolean; setir: n
 /** Bagian yang sama dipakai bersama oleh semua sepeda dengan gaya dan ukuran yang sama. Yang belum pernah dinaiki hanya menyimpan `diam`; bagian lainnya dibuat lagi saat dinaiki. */
 interface Bagian { rangka: THREE.BufferGeometry; setang: THREE.BufferGeometry; roda: THREE.BufferGeometry }
 const bagian = new Map<string, { diam?: THREE.BufferGeometry; rinci?: Bagian }>(), bentang = new Map<string, Bentang>(), rantaiMata = new Map<UkuranRoda, THREE.BufferGeometry>(), HAMPA = new THREE.BufferGeometry();
-const rakit = (gaya: Gaya, u: Bentang): Bagian => ({ rangka: rangka(gaya, u), setang: setang(gaya, u).applyMatrix4(u.balik), roda: roda(gaya, u.roda) });
+/** Debu tanah di bagian bawah, ditulis ke warna titiknya: tidak menambah gambar. Atasnya tetap bersih, supaya warna sepedanya mudah dikenali. */
+const TANAH = new THREE.Color(0xa58a66);
+function berdebu(g: THREE.BufferGeometry, kadar: (x: number, y: number, z: number) => number) {
+  const p = g.attributes.position, c = g.attributes.color, w = new THREE.Color(); for (let i = 0; i < p.count; i++) { const k = kadar(p.getX(i), p.getY(i), p.getZ(i)); if (k > 0) { w.fromBufferAttribute(c, i).lerp(TANAH, k); c.setXYZ(i, w.r, w.g, w.b); } } return g;
+}
+const rakit = (gaya: Gaya, u: Bentang): Bagian => ({ rangka: berdebu(rangka(gaya, u), (_x, y, z) => (0.46 + 0.1 * Math.sin(z * 17) * Math.sin(y * 23 + 1)) * (1 - THREE.MathUtils.smoothstep(y, 0.14, 0.42))), setang: setang(gaya, u).applyMatrix4(u.balik), roda: berdebu(roda(gaya, u.roda), (_x, y, z) => { const a = Math.atan2(y, z); return Math.hypot(y, z) > u.roda - 0.07 ? 0.3 + 0.1 * Math.sin(a * 5 + 1) * Math.sin(a * 2) : 0.14; }) });
 let umum: { mat: THREE.Material; engkol: THREE.BufferGeometry; pedal: THREE.BufferGeometry; standar: THREE.BufferGeometry } | null = null;
 function mata(u: Bentang, kasar = false) { const r = new Besi(); if (kasar) { r.kotak(0.014, 0.012, (u.rantai.panjang / u.mata) * 0.96, 0, 0, 0, 0xffffff); return r.jadi(); } for (const s of [1, -1]) r.kotak(0.003, 0.012, (u.rantai.panjang / u.mata) * 0.92, s * 0.0055, 0, 0, 0xffffff); r.kotak(0.009, 0.007, 0.007, 0, 0, 0, 0xb0b0b0); return r.jadi(); }
 

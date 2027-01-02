@@ -14,7 +14,7 @@ const halus = THREE.MathUtils.smoothstep, campur = THREE.MathUtils.lerp, jepit =
 const PELAPIS = new THREE.Color(0xa9a49a), DEBU = new THREE.Color(0xa58a66), KACA0 = new THREE.Color(0x2c434d), KACA1 = new THREE.Color(0x9cc4cf), KARAT0 = new THREE.Color(0x6b3a20), KARAT1 = new THREE.Color(0x9c5a30);
 export const HITAM = 0x2a2c31, KROM = 0xccd2d7, KARET = 0x2a2b2f, BESI = 0x8d9298, GELAP = 0x1c1d20;
 /** Cat bodi: sedikit lebih gelap ke bawah, dan berdebu tanah di dekat roda. */
-const cat = (warna: number, tinggi = 1.3): Cat => { const w = new THREE.Color(warna); return (x, y, z, c) => { const d = 0.36 + 0.12 * Math.sin(z * 5.3 + x * 3) * Math.sin(z * 2.1 + 1); c.copy(w).multiplyScalar(0.88 + 0.12 * Math.min(1, y / tinggi)).lerp(DEBU, d * (1 - halus(y, 0.24, 0.24 + tinggi * 0.4))); }; };
+const cat = (warna: number, tinggi = 1.3): Cat => { const w = new THREE.Color(warna); return (x, y, z, c) => { const d = 0.52 + 0.14 * Math.sin(z * 5.3 + x * 3) * Math.sin(z * 2.1 + 1); c.copy(w).multiplyScalar(0.88 + 0.12 * Math.min(1, y / tinggi)).lerp(DEBU, d * (1 - halus(y, 0.26, 0.26 + tinggi * 0.58))); }; };
 export const tua = (warna: number, k: number) => new THREE.Color(warna).multiplyScalar(k).getHex();
 
 // ---------- tulisan ----------

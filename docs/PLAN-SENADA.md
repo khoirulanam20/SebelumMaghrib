@@ -1,6 +1,6 @@
 # Plan: Semua Aset Senada
 
-Dari permintaan pemilik, 2 Januari 2027, sesudah menilai trailer v4. Status per 2 Januari 2027 malam: **benda, bangunan, dan alam sudah dikerjakan. Yang belum: debu di kendaraan, kain jemuran yang melambai, atap gedung umum, dan bagian tokoh.** Rinciannya di kolom Status tiap tabel. Dikerjakan sebelum gelombang 5, bersama [Detail benda](PLAN-DETAIL-BENDA.md). Kalau keduanya berbeda, yang berlaku dokumen ini.
+Dari permintaan pemilik, 2 Januari 2027, sesudah menilai trailer v4. Status per 2 Januari 2027 malam: **benda, bangunan, dan alam sudah dikerjakan. Tokoh dan debu di kendaraan juga sudah. Yang belum: kain jemuran yang melambai dan atap gedung umum.** Rinciannya di kolom Status tiap tabel. Dikerjakan sebelum gelombang 5, bersama [Detail benda](PLAN-DETAIL-BENDA.md). Kalau keduanya berbeda, yang berlaku dokumen ini.
 
 ## Kesimpulan
 
@@ -53,14 +53,14 @@ Aset baru, termasuk gambar AI, dibandingkan berdampingan dengan rumah acuan sebe
 | Gunung | | Setengah | Lerengnya lurus saat sore, perlu lekuk | |
 | Langit dan awan | | Senada | Tidak ada | |
 | Farel, warga, hewan | | Senada | Tidak ada | |
-| Angkot, motor, mobil, becak, sepeda | | Setengah | Debu di bagian bawah | Warna saja |
+| Angkot, motor, mobil, becak, sepeda | | Sudah | Debu di bagian bawah | Warna saja |
 | Barang warung, dagangan, benda di tangan | | Setengah | Warnanya diredam sedikit | Warna saja |
 | Isi rumah Mbah dan musala | | Senada | Tidak ada | |
 | Poster dan spanduk | | Setengah | Kertas pudar, tepi sobek | Warna saja |
 
 ## Cek benda satu per satu
 
-Dilihat dari dekat di game, 2 Januari 2027, atas permintaan pemilik. Contoh tahap 0 sudah digabung ke 5180. Sesudah itu **semuanya sudah dikerjakan, kecuali dua baris: kain jemuran yang melambai dan debu di kendaraan**. Kolom "Yang terlihat sekarang" adalah keadaan sebelum dikerjakan.
+Dilihat dari dekat di game, 2 Januari 2027, atas permintaan pemilik. Contoh tahap 0 sudah digabung ke 5180. Sesudah itu **semuanya sudah dikerjakan, kecuali satu baris: kain jemuran yang melambai**. Kolom "Yang terlihat sekarang" adalah keadaan sebelum dikerjakan.
 
 | Benda | Perlu? | Yang terlihat sekarang | Yang dilakukan |
 |---|---|---|---|
@@ -123,7 +123,7 @@ Diperbarui 2 Januari 2027 malam. Semuanya tanpa tekstur baru, tanpa bahan baru, 
 | Gunung | Sudah | Saat pagi dan sore, lereng kiri dan kanan alurnya dibedakan terangnya |
 | Barang warung dan dagangan pasar | Sudah | Warnanya diredam sedikit dan dihangatkan. Benda di tangan tokoh tidak disentuh |
 | Poster dan spanduk | Sudah | Kertas pudar dan sobek di tepi, tulisannya terbaca. Kain spanduk berdebu di tepi bawah |
-| Angkot, motor, mobil, becak, sepeda | **Belum** | Debu di bagian bawah. Bentuknya ada di `src/actors`, yang sedang dikerjakan bersama bagian tokoh. Bannya saja yang sudah berdebu |
+| Angkot, motor, mobil, becak, sepeda | Sudah | Debu tanah di bagian bawah bodi, rangka, dan ban. Bagian atasnya bersih, supaya warna tiap sepeda tetap mudah dikenali |
 | Kain jemuran melambai | **Belum** | Lihat Detail benda bagian C |
 | Tokoh | **Belum** | Lihat bagian di bawah |
 
