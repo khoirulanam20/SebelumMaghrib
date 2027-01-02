@@ -2,7 +2,7 @@
 
 ## Gelombang sebelum rilis (1 Januari 2027)
 
-Pemilik ingin semua plan dikerjakan sebelum rilis, dibagi per gelombang supaya bisa paralel. **Status: gelombang 1 sampai 4 selesai dibuat dan diuji di PC. Gelombang 5 menunggu aba-aba.** Kalau berbeda dengan bagian lama di bawah, yang dipakai bagian ini.
+Pemilik ingin semua plan dikerjakan sebelum rilis, dibagi per gelombang supaya bisa paralel. **Status: gelombang 1 sampai 4 selesai dibuat dan diuji di PC. Gelombang 5: cerita (kecuali Atap Bu Tejo) dan warga selesai, grafis dan penghitung pemain belum. Keadaan terakhirnya di [SERAH-TERIMA](SERAH-TERIMA.md).** Kalau berbeda dengan bagian lama di bawah, yang dipakai bagian ini.
 
 Paling banyak empat pekerjaan sekaligus, karena memori komputernya terbatas. Satu gelombang digabung dan diuji dulu, baru gelombang berikutnya mulai.
 
