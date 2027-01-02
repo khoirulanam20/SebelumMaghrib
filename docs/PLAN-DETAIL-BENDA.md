@@ -2,6 +2,8 @@
 
 Status, 1 Januari 2027: **usulan, belum ada yang dikerjakan.** Permintaan pemilik untuk dikerjakan besok. Bagian teksturnya memperluas tahap 4 di [Sinematik](PLAN-SINEMATIK.md), jadi keduanya dikerjakan sekali jalan.
 
+> Diperbarui 2 Januari 2027: cara menempel tekstur, batas beban, dan urutannya sekarang mengikuti [Semua aset senada](PLAN-SENADA.md). Gubuk sawah masuk daftar. Kamar mandi dan adegan peralihan tetap di sini.
+
 ## Kesimpulan
 
 - **Sebabnya satu.** Rumah warga sudah bertekstur karena modelnya dari Blender. Benda yang kamu sebut dirakit dari kotak dan tabung di dalam kode, dan cara merakitnya hanya menyimpan warna, tanpa tekstur.
