@@ -27,9 +27,9 @@ export class ObrolanLewat {
   /** `bebas` = tidak ada dialog, kegiatan, atau adegan. */
   update(dt: number, bebas: boolean) {
     const { d, k } = this; this.T += dt; if (!bebas || suaraDialog.sisa() !== null) { if (k) this.henti(); return; } // orang yang bicara ke Farel didahulukan
-    if (!k) { if ((this.jeda -= dt) > 0 || d.hud.bergumam) return; this.jeda = 0.5; const q = d.tetangga.pasangan(d.farel, DENGAR.mulai), i = q && pilihObrolanWarga(d.s, q[0].kunci, q[1].kunci); if (!q || !i) return; sudahDengar(d.s, i.i); this.k = { i: i.i, o: i.balik ? [q[1], q[0]] : q, g: 0, t: 0, bicara: false, rekaman: false, lama: 0 }; this.ucap(); return; }
+    if (!k) { if ((this.jeda -= dt) > 0 || d.hud.bergumam) return; this.jeda = 0.5; const q = d.tetangga.pasangan(d.farel, DENGAR.mulai), i = q && pilihObrolanWarga(d.s, q[0].kunci, q[1].kunci); if (!q || !i) return; this.k = { i: i.i, o: i.balik ? [q[1], q[0]] : q, g: 0, t: 0, bicara: false, rekaman: false, lama: 0 }; this.ucap(); return; }
     const { n } = k.o[k.g], l = jarak(n, d.farel); if (l > DENGAR.henti || !d.tetangga.mengobrol(k.o[0].n, k.o[1].n)) return this.henti(); k.t += dt;
     if (k.bicara) { this.suara.atur(1, { x: n.x, y: walkHeight(n.x, n.z) + 1.2, z: n.z }); if (k.rekaman ? !this.suara.jalan || k.t > PALING_LAMA : k.t > k.lama) { k.bicara = false; k.t = 0; } return; }
-    if (k.t < JEDA) return; if (k.g === 1) return this.henti(); k.g = 1; this.ucap();
+    if (k.t < JEDA) return; if (k.g === 1) return this.henti(); k.g = 1; sudahDengar(d.s, k.i); this.ucap(); // yang terpotong di tengah boleh terdengar lagi nanti
   }
 }

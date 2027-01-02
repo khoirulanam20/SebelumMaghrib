@@ -1,6 +1,6 @@
 # Plan: ketuk rumah, ajak main, dan teman yang datang
 
-**Status: usulan, belum ada yang dikerjakan.** (1 Januari 2027)
+**Status: tahap 1 sampai 5 sudah dibuat.** Tahap 4 dan 5 selesai 2 Januari 2027. Tiap rumah baru punya satu obrolan khas.
 
 Permintaan pemilik: Farel bisa mengetuk rumah siapa saja dan mengobrol, tahu rumah temannya yang mana, mengajak teman main dari rumahnya, dan kadang temannya yang datang. Dari sini side quest bisa dimulai.
 
