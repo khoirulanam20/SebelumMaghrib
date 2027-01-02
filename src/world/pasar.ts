@@ -94,12 +94,13 @@ function seng(b: Builder, w: number, x: number, z0: number, y0: number, z1: numb
 }
 /** Terpal yang melendut di antara empat ikatan. Tepi depan di (z0, y0), belakang di (z1, y1). */
 function terpal(b: Builder, w: number, x: number, z0: number, y0: number, z1: number, y1: number, warna: Terpal, belang = false) {
-  const nx = belang ? 10 : 8, nz = 4, y = (u: number, t: number) => y0 + (y1 - y0) * t - 0.2 * (4 * t * (1 - t)) * (0.45 + 0.55 * Math.abs(Math.sin(u * Math.PI * 2))) - 0.05 * Math.sin(u * Math.PI * 4) ** 2 * (1 - t);
-  // jumlah petaknya tetap; dua lajur dan satu baris dipersempit menjadi jahitan sambungan dan kelim tepi depan
-  const e = 0.04 / w, us = belang ? Array.from({ length: nx + 1 }, (_, i) => i / nx) : [0, 1 / 6, 1 / 3 - e / 2, 1 / 3 + e / 2, 1 / 2, 2 / 3 - e / 2, 2 / 3 + e / 2, 5 / 6, 1], ts = [0, 0.07 / Math.abs(z1 - z0), 1 / 3, 2 / 3, 1];
+  const nx = belang ? 10 : 5, nz = 4, y = (u: number, t: number) => y0 + (y1 - y0) * t - 0.2 * (4 * t * (1 - t)) * (0.45 + 0.55 * Math.abs(Math.sin(u * Math.PI * 2))) - 0.05 * Math.sin(u * Math.PI * 4) ** 2 * (1 - t);
+  // terpal polos: satu lajur sempit di tengah menjadi jahitan sambungan dan baris depan menjadi kelim, dengan petak lebih sedikit dari sebelumnya.
+  // Terpal belang tidak diubah, karena garis warna tambahan menahan peringanan bentuknya dari jauh
+  const e = 0.04 / w, us = belang ? Array.from({ length: nx + 1 }, (_, i) => i / nx) : [0, 1 / 4, 1 / 2 - e / 2, 1 / 2 + e / 2, 3 / 4, 1], ts = belang ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.07 / Math.abs(z1 - z0), 1 / 3, 2 / 3, 1];
   const pos: number[][] = [[], [], []];
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-    const p = (a: number, c: number, d = 0): V3 => [x - w / 2 + us[a] * w, y(us[a], ts[c]) - d, z0 + (z1 - z0) * ts[c]], [A, B, C, D] = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], ke = pos[j === 0 || (!belang && (i === 2 || i === 5)) ? 2 : belang ? i % 2 : 0], d = (v: V3): V3 => [v[0], v[1] - 0.012, v[2]];
+    const p = (a: number, c: number, d = 0): V3 => [x - w / 2 + us[a] * w, y(us[a], ts[c]) - d, z0 + (z1 - z0) * ts[c]], [A, B, C, D] = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], ke = pos[belang ? i % 2 : j === 0 || i === 2 ? 2 : 0], d = (v: V3): V3 => [v[0], v[1] - 0.012, v[2]];
     if (z1 < z0) ke.push(...A, ...B, ...C, ...A, ...C, ...D, ...d(A), ...d(C), ...d(B), ...d(A), ...d(D), ...d(C)); else ke.push(...A, ...C, ...B, ...A, ...D, ...C, ...d(A), ...d(B), ...d(C), ...d(A), ...d(C), ...d(D));
   }
   // terpal lama: warnanya pudar tidak rata dan bernoda

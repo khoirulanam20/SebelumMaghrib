@@ -107,7 +107,7 @@ Diperbarui 2 Januari 2027 malam. Semuanya tanpa tekstur baru, tanpa bahan baru, 
 | Gudang Mbah, halte, pos ojek, warnet | Sudah | Papan kayu, besi cat tua, papan nama pudar |
 | Gubuk sawah | Sudah | Dibentuk ulang di Blender |
 | Balai desa, SD, TK, puskesmas, KUD | Sebagian | Tiang, pintu, lis, dan bangku sudah berkulit. **Atapnya belum** memakai genteng rumah warga |
-| Pasar | Sudah | Los dan kios berpapan kayu, payung dan terpal pudar, terpal berjahit dan berkelim |
+| Pasar | Sudah | Los dan kios berpapan kayu, payung dan terpal pudar, terpal polos berjahit di tengah dan berkelim di tepi depan |
 | Ayunan, perosotan, tiang | Sudah | Besi cat pudar dan berkarat |
 | Gerobak, meja, bangku | Sudah | Kayu dicat dan besi tua |
 | Tiang listrik, lampu, telepon umum | Sudah | Besi berkarat di kaki dan sambungan |
