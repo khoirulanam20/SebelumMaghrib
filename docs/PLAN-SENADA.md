@@ -1,6 +1,6 @@
 # Plan: Semua Aset Senada
 
-Dari permintaan pemilik, 2 Januari 2027, sesudah menilai trailer v4. Status: **analisa dan usulan, belum ada yang dikerjakan.** Dikerjakan sebelum gelombang 5, bersama [Detail benda](PLAN-DETAIL-BENDA.md). Kalau keduanya berbeda, yang berlaku dokumen ini.
+Dari permintaan pemilik, 2 Januari 2027, sesudah menilai trailer v4. Status: **contoh tahap 0 sudah ada di 5180, sisanya belum dikerjakan.** Dikerjakan sebelum gelombang 5, bersama [Detail benda](PLAN-DETAIL-BENDA.md). Kalau keduanya berbeda, yang berlaku dokumen ini.
 
 ## Kesimpulan
 
@@ -57,6 +57,48 @@ Aset baru, termasuk gambar AI, dibandingkan berdampingan dengan rumah acuan sebe
 | Barang warung, dagangan, benda di tangan | | Setengah | Warnanya diredam sedikit | Warna saja |
 | Isi rumah Mbah dan musala | | Senada | Tidak ada | |
 | Poster dan spanduk | | Setengah | Kertas pudar, tepi sobek | Warna saja |
+
+## Cek benda satu per satu
+
+Dilihat dari dekat di game, 2 Januari 2027, atas permintaan pemilik. Contoh tahap 0 sudah digabung ke 5180. Semua yang di bawah ini **belum dikerjakan**.
+
+| Benda | Perlu? | Yang terlihat sekarang | Yang dilakukan |
+|---|---|---|---|
+| Telepon umum | Sangat perlu | Kotak biru polos, dan tiangnya polos | Besi cat berkarat, stiker sobek, coretan |
+| Pompa air | Sangat perlu | Hijau mulus seperti plastik. Baknya sudah bagus | Cat mengelupas di tuas dan leher, karat dan lumut di pancuran |
+| Tiang besi: lampu, bendera, penyangga toren | Sangat perlu | Abu-abu polos | Besi berkarat di kaki dan sambungan |
+| Papan nama | Sangat perlu | Bersih seperti stiker baru | Cat tangan pudar, sama seperti warnet |
+| Bangku teras, SD, dan balai | Perlu | Cokelat polos | Serat kayu, tepi aus |
+| Tumpukan ban | Perlu | Hitam rata | Alur ban dan debu |
+| Tiang, pintu, dan lis SD, balai, TK, puskesmas | Perlu | Polos di samping dinding yang bertekstur | Sama seperti warnet |
+| Toren | Perlu sedikit | Badannya sudah bergaris | Noda air, debu di atas, rangka berkarat |
+| Pot | Perlu sedikit | Catnya bersih | Cat terkelupas, tanah di kaki |
+| Pagar, gawang, dan tiang bambu | Perlu sedikit | Kuning rata | Ruas dan warna tiap bambu dibedakan |
+| Jemuran, termasuk yang dipakai Nabila | Perlu, gerakannya dulu | Baju diam dan kaku | Kain melambai dan berlipat, lihat Detail benda bagian C |
+| Spanduk | Sudah cocok | Kainnya kusut dan warnanya pudar | Cukup debu di tepi bawah |
+| Tiang listrik gang | Sudah cocok | Sudah bertekstur semen | Tidak ada |
+| Sepeda, motor, becak, angkot | Cukup debu | Bersih dan halus seperti tokohnya | Debu di bawah. Tekstur kasar membuat rangkanya ramai dan warna sepedanya susah dikenali |
+
+Benda dari Blender (pompa, telepon, toren, ban, pot, jemuran) memakai bahan polos yang sama. Kulit bertekstur dari tahap 0 bisa dipasang saat game dimuat, jadi modelnya tidak perlu dibuat ulang dan unduhannya tidak bertambah.
+
+## Cahaya siang
+
+Difoto di gang dan jalan desa pukul 7.00, 9.30, 12.00, dan 14.30.
+
+| Yang dilihat | Nilai |
+|---|---|
+| Pagi pukul 7 | Bagus. Bayangan panjang, warnanya hangat |
+| Arah dan bentuk bayangan | Bagus, bergeser mengikuti matahari |
+| Pukul 9 sampai 15 | **Kurang.** Kuat cahayanya sama persis selama enam jam, dan warnanya hampir sama. Yang berubah hanya arah bayangan |
+| Tanah dan paving siang | **Kurang.** Terlalu pucat, coraknya hilang |
+| Dinding di bawah atap | **Kurang.** Gelap dan dingin, padahal tanah terang di depannya seharusnya memantulkan cahaya hangat |
+
+Usulannya, semua hanya mengganti angka atau warna sehingga tidak menambah gambar:
+
+1. Warna dan kuat cahaya dibedakan: pukul 9 masih hangat, 12 putih dan keras, 15 mulai kuning.
+2. Terang tanah dan paving diturunkan sedikit saat siang.
+3. Cahaya pantulan hangat dari tanah ke dinding di bawah atap.
+4. Bayangan awan yang bergeser pelan di tanah. Ini perlu satu pembacaan gambar tambahan di bahan tanah, jadi diukur dulu.
 
 ## Tekstur baru dari ElevenLabs
 
