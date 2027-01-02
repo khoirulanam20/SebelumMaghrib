@@ -47,7 +47,7 @@ export interface Obrolan {
   efek?: (s: GameState) => void;
 }
 /** Yang dimainkan sendiri oleh pemain, di game/kegiatan. */
-export type NamaKegiatan = 'ojek' | 'dikejar' | 'tendang' | 'latihan' | 'tanding' | 'sapu' | 'ayam' | 'jaga' | 'jagaRutin' | 'pancing' | 'kelereng' | 'permen' | 'betulkan' | 'belajar' | 'kejar' | 'jemuran' | 'cariSepi' | 'siMbah' | 'pungutJemuran';
+export type NamaKegiatan = 'ojek' | 'dikejar' | 'tendang' | 'latihan' | 'tanding' | 'sapu' | 'ayam' | 'jaga' | 'jagaRutin' | 'pancing' | 'kelereng' | 'permen' | 'betulkan' | 'belajar' | 'kejar' | 'jemuran' | 'cariSepi' | 'siMbah' | 'pungutJemuran' | 'cariKeping' | 'ajarKeping';
 export interface Langkah {
   /** Hanya bisa dikerjakan sampai jam ini, dan alasannya. Setelahnya menunggu besok pagi. */
   sampai?: [jam: number, alasan: string];

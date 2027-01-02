@@ -6,7 +6,7 @@ Dibaca dari isi game pada 1 Januari 2027. Yang ditulis "baru rencana" belum bisa
 
 | Hal | Jumlah |
 |---|---|
-| Misi utama | 8, untuk hari 1 sampai 7 |
+| Misi utama | 9, untuk hari 1 sampai 7 |
 | Side quest sekali jalan | 2 sudah jadi, 8 baru rencana |
 | Bantuan warga yang muncul berulang | 6 jenis |
 | Kerja tetap | 1, jaga warung |
@@ -27,6 +27,7 @@ Uang jajan hanya turun kalau misi utama hari itu sudah selesai.
 | 1 | Turun dari Bus | Naik ojek Mas Yanto ke rumah Mbah. Antar garam ke Pak RT sambil dikejar ayam | Rp1.000. Gimbot menyala lagi |
 | 1 | Anak Kota | Ikuti Dafa ke lapangan, sandal terbang, kenalan dengan Rangga, lalu main bola 2 lawan 2 | Main bola kapan saja. Rasa senang mulai dihitung |
 | 2 | Pagi di Rumah Mbah | Sarapan, menyapu, memberi makan ayam, lalu jaga warung | Upah Rp1.000, sisa jagung, kerja jaga warung terbuka. Sorenya Mbah memberi senter |
+| 2 | Keping Gambar yang Hilang | Mencari buku keping gambar Dafa: gang, selokan, ayam, lalu lapangan. Ditutup adu keping pertama | Buku koleksi dan empat keping. Tukar dan adu keping gambar terbuka |
 | 3 | Teman Pertama | Belajar mancing dengan Rizky, lalu main kelereng dengan Nabila di benteng | Ikan dan kelereng yang didapat. Mancing, kelereng, dan layangan terbuka |
 | 4 | Markas Kebun Bambu | Rangga menantang Farel mengambil permen dari warung Mbah | Tidak ada uang atau barang. Markas terbuka |
 | 5 | Buku Utang Mbah: Mas Yanto | Menagih Rp4.000. Mas Yanto kabur, Farel belajar naik sepeda, lalu mengejar dan mencarinya | Sepeda Bapak |

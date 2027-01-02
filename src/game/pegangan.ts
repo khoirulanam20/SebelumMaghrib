@@ -27,7 +27,7 @@ export class Pegangan {
   constructor(private scene: THREE.Scene, private p: Player, private ayam: Chickens) {}
 
   private buat(n: Pegang): THREE.Object3D | null {
-    if (n === 'kosong' || n === 'senter' || n === 'bekal' || n === 'bukuUtang') return null;
+    if (n === 'kosong' || n === 'senter' || n === 'bekal' || n === 'bukuUtang' || n === 'bukuKeping') return null;
     return (this.benda[n] ??= (() => {
       const m = n === 'kelereng' ? kelerengHalus(0.027, [[0, 0, 0, 0x3f8fd8]])
         : n === 'permen' ? DAGANGAN.permen() : n === 'bel' || n === 'mobil' || n === 'gimbot' ? bentuk(n) as THREE.Object3D : kantongJagung();

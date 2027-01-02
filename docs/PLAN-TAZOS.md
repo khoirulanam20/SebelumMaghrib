@@ -2,7 +2,7 @@
 
 Permintaan pemilik (1 Januari 2027): koleksi stiker diganti koleksi keping gambar, dan buku koleksinya didapat lewat misi utama di hari ke-2.
 
-**Status: baru plan, menunggu persetujuan.**
+**Status: sudah dikerjakan (2 Januari 2027).** Tiga hal di bagian terakhir memakai usulan di plan ini dan masih bisa diubah.
 
 ## Keputusan yang diusulkan
 

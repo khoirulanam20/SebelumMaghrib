@@ -3,6 +3,7 @@ import { WARGA } from '../actors/warga';
 import { PLACES, PUSAT, TEMPAT, diTapak, walkHeight, type P2 } from '../world/layout';
 import { MENGAJAR } from './lakonMengajar';
 import { HARI2 } from './lakonHari2';
+import { KEPING_LAKON } from './lakonKeping';
 import { HARI3 } from './lakonHari3';
 import { HARI4 } from './lakonHari4';
 import { HARI5_SEPEDA } from './lakonHari5Sepeda';
@@ -42,7 +43,7 @@ const MAIN = di(0, 4.6);
 export const TITIK_BOLA = { balaiDari: dr(1.5, -5), balaiKe: dr(1.05, -0.62), rangga: di(0.2, -2.15) };
 
 export const LAKON: Record<string, Lakon> = {
-  ...HARI2, ...MENGAJAR, ...HARI3, ...HARI4, ...HARI5_SEPEDA, ...HARI5_YANTO, ...HARI6, ...AGEN_WARUNG, ...SAMPINGAN_LAKON, ...HARI7,
+  ...HARI2, ...KEPING_LAKON, ...MENGAJAR, ...HARI3, ...HARI4, ...HARI5_SEPEDA, ...HARI5_YANTO, ...HARI6, ...AGEN_WARUNG, ...SAMPINGAN_LAKON, ...HARI7,
   pembuka: {
     farel: { di: TURUN, hadap: H }, langsung: true, sepi: true, pemeran: {}, tamu: { Kernet: { look: WARGA.kernet, di: dj(21, 2.7), yaw: 0 } },
     awal: [{ siapa: 'Farel', tampak: false, klip: 'mainGimbot', bawa: 'gimbot' }, { siapa: 'Kernet', klip: 'kernet', mood: 'senang' }],

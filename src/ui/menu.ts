@@ -124,9 +124,9 @@ export class Menu {
     };
   }
 
-  /** Buku Tulis (bukuTulis.ts). `balik` = menu jeda, atau yang memasukkan bukunya lagi ke tas. */
-  buku(balik: () => void = () => this.g.lanjut()) {
-    this.dibuka = performance.now(); const b = new BukuTulis(this.g, balik);
+  /** Buku Tulis (bukuTulis.ts). `balik` = menu jeda, atau yang memasukkan bukunya lagi ke tas. `bab` = halaman yang langsung terbuka. */
+  buku(balik: () => void = () => this.g.lanjut(), bab?: string) {
+    this.dibuka = performance.now(); const b = new BukuTulis(this.g, balik, bab);
     this.tampil(b.akar, balik, b.fokus); this.khusus = (e) => b.tekan(e);
   }
 

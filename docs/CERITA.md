@@ -102,6 +102,16 @@ Farel menyapu halaman, memberi makan ayam, lalu menjaga warung sebentar. Pembeli
 - **Belajar:** rutinitas pagi, dan bahwa warga mengingat perbuatan kecil.
 - **Petunjuk:** Mbah cepat-cepat menutup buku utangnya saat Farel datang.
 
+#### Keping Gambar yang Hilang (hari 2)
+Siangnya Dafa berlari ke warung: tasnya terbuka dan buku keping gambarnya jatuh. Farel ikut mencari jejaknya, satu di pinggir gang, satu di tepi selokan, dan satu di paruh ayam. Bukunya tergeletak di lapangan dengan satu keping emas di dalamnya.
+
+| Pilihan | Akibat | Bobot |
+|---|---|---|
+| Kembalikan utuh | Dafa memberi buku kosong, tiga keping, dan satu yang langka | +3 |
+| Simpan yang emas | Farel punya kepingnya. Besoknya Dafa bertanya lagi, dan Farel masih bisa mengaku (+2) | −3 |
+
+- **Belajar:** mengadu, menukar, dan mengoleksi keping gambar.
+
 #### 4. Teman Pertama (hari 3)
 Rizky mengajari Farel memancing. Nabila menunjukkan benteng kayunya di belakang rumah Mbah. Mereka main kelereng sampai sore, dan Rizky meminta maaf karena diam saja di lapangan.
 

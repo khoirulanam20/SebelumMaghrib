@@ -151,6 +151,8 @@ export class Chickens {
     j.badan.set(-0.06 + Math.sin(t * 23) * 0.03 * r); j.kepala.set(Math.sin(t * 1.3) * 0.1, Math.sin(t * 0.7) * 0.5); j.kakiL.set(0.5 + Math.sin(t * 17) * 0.35 * r); j.kakiR.set(0.5 - Math.sin(t * 17) * 0.35 * r);
     if ((c.bunyi -= dt) < 0) { c.bunyi = 4 + Math.random() * 5; hewan(c.jago ? 'jago' : 'babon', di, 0.4, 2.5); }
   }
+  /** Ujung paruhnya: letak dan arah barang yang sedang dipatuk. */
+  paruh(i: number, v: THREE.Vector3, q: THREE.Quaternion) { const c = this.list[i], b = c.c.j.kepala.bone, y = c.g.rotation.y; b.updateWorldMatrix(true, false); b.getWorldPosition(v); v.x += Math.sin(y) * 0.13; v.z += Math.cos(y) * 0.13; v.y += 0.05; q.copy(c.g.quaternion); }
   /** Diturunkan di mana saja. Kalau jauh dari kandangnya, ia berjalan pulang sendiri. */
   turunkan(i: number, x: number, z: number) { const c = this.list[i], q = c.g.position; q.set(x, walkHeight(x, z), z); resolveCircle(q, 0.2); c.k = 'bebas'; c.t = 1.5; c.w = 0; c.patuk = PATUK; this.pulangkan(c); }
   private pulangkan(c: Ayam) { const q = c.g.position, h = { x: c.hx, z: c.hz }; if (!jauhDariRumah(q, h)) return; c.k = 'pulang'; c.rute = rutePindah({ x: q.x, z: q.z }, h, (p) => resolveCircle(p, 0.25)); c.i = 0; c.macet = 0; }

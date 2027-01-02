@@ -11,6 +11,7 @@ import { LayarTas } from '../ui/tas';
 import { belSetang, joranRizky } from './bendaSampingan';
 import { DAGANGAN, garam, gimbot, kantongJagung } from './kegiatan/benda';
 import { tangkapan } from './kegiatan/tangkap';
+import { BENDA_KEPING } from './bendaKeping';
 import { bentukJajan, type Penjaja } from './jajan';
 import { Pemeran } from './pemeran';
 import type { GameState } from './state';
@@ -30,7 +31,7 @@ const halus = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k *
 export function bentuk(n: Gambar): THREE.Object3D {
   const g = new THREE.Group(), isi = (geo: THREE.BufferGeometry, c: number, p: V3) => { const m = new THREE.Mesh(geo, soft({ color: c })); m.position.set(...p); m.castShadow = true; g.add(m); };
   if (n === 'ikan' || n === 'yuyu') { const m = tangkapan(n, 0.5), k = m.geometry.boundingBox!.getSize(new THREE.Vector3()), u = (n === 'ikan' ? 0.2 : 0.13) / Math.max(k.x, k.y, k.z); m.scale.setScalar(u); if (n === 'ikan') m.rotation.set(-1.1, 0.5, 0); g.add(m); }
-  else if (n === 'garam') g.add(garam()); else if (n === 'bukuUtang') g.add(BENDA_UTANG.bukuUtang());
+  else if (n === 'garam') g.add(garam()); else if (n === 'bukuUtang') g.add(BENDA_UTANG.bukuUtang()); else if (n === 'bukuKeping') g.add(BENDA_KEPING.bukuKepingFarel());
   else if (n === 'kelereng') g.add(kelerengHalus(0.015, [[0, 0, 0, 0x4d9fd0], [0.03, 0.004, 0.012, 0xd9584c], [-0.028, 0.002, 0.014, 0x5fae62], [0.004, 0.026, 0.01, 0xf7c93e]]));
   else if (n === 'gimbot') g.add(gimbot());
   else if (n === 'bel') { const m = belSetang(); m.scale.setScalar(1.5); g.add(m); } else if (n === 'joran') { const m = joranRizky(); m.scale.setScalar(0.16); m.position.y = -0.1; g.add(m); }
@@ -48,7 +49,7 @@ export function bentuk(n: Gambar): THREE.Object3D {
   return g;
 }
 
-export interface DuniaTas { scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; player: Player; jajan: Penjaja; /** Arah kali dari Farel kalau airnya dekat. */ air: { x: number; z: number } | null; periksa(): void; /** Sobek sebungkus chiki sesudah tasnya tertutup. */ chiki(): void; /** Baca buku utang sesudah tasnya tertutup. */ baca(): void; /** Main gimbot sesudah tasnya tertutup. */ gimbot(): void; /** Sepeda Farel terjangkau. */ sepeda: boolean; pasangBel(): void }
+export interface DuniaTas { scene: THREE.Scene; camera: THREE.PerspectiveCamera; s: GameState; player: Player; jajan: Penjaja; /** Arah kali dari Farel kalau airnya dekat. */ air: { x: number; z: number } | null; periksa(): void; /** Sobek sebungkus chiki sesudah tasnya tertutup. */ chiki(): void; /** Baca buku utang sesudah tasnya tertutup. */ baca(apa: 'utang' | 'keping'): void; /** Main gimbot sesudah tasnya tertutup. */ gimbot(): void; /** Sepeda Farel terjangkau. */ sepeda: boolean; pasangBel(): void }
 export class BukaTas {
   private t = 0; private menutup = false; private aku: Pemeran; private tas: THREE.Group; private layarnya: LayarTas; private barang: THREE.Object3D | null = null; private pilihan: Barang | null = null; private angkat = 0;
   /** Barang yang sedang dikeluarkan: turun ke tanah, lalu yuyu berjalan pergi dan ikan berenang. */
@@ -77,7 +78,7 @@ export class BukaTas {
     if (a === 'simpan') { if (jajan.simpan()) sfx.coin(); this.pilihan = null; return this.layarnya.segarkan(); }
     if (a === 'makan' && b.id === 'permen') { keluarkan(s, b); mainkan('klik', { menu: true, vol: 0.3, laju: 1.5 }); return this.layarnya.segarkan(); }
     if (a === 'main') { this.nanti = () => this.d.gimbot(); return this.tutup(); }
-    if (a === 'baca') { this.nanti = () => this.d.baca(); return this.tutup(); }
+    if (a === 'baca') { this.nanti = () => this.d.baca(b.id === 'bukuKeping' ? 'keping' : 'utang'); return this.tutup(); }
     if (a === 'bunyi') return sfx.belKuno(); if (a === 'pasang') { this.d.pasangBel(); this.pilihan = null; return this.layarnya.segarkan(); }
     if (a === 'buka') { this.nanti = () => this.d.chiki(); return this.tutup(); }
     if (a === 'makan') { const q = s.bekal[b.ke!]; keluarkan(s, b); this.nanti = () => jajan.makan(q.n, q.sisa); this.d.periksa(); return this.tutup(); }

@@ -17,6 +17,7 @@ import { DAGANGAN, garam, gimbot, helaiBulu, petasan, sandal } from './kegiatan/
 import { BENDA_UTANG } from './kegiatan/bendaUtang';
 import { BENDA_SAMPINGAN } from './bendaSampingan';
 import type { AcaraSampingan } from './temuan';
+import { BENDA_KEPING } from './bendaKeping';
 import { letakPipih, pegangBenda, putarHalus } from '../actors/pegangBenda';
 import { tangkapan, kantongBerisi } from './kegiatan/tangkap';
 import { bukaanWarung, rutePindah } from './pindah';
@@ -31,6 +32,7 @@ export interface Kamera {
 }
 export interface Isyarat {
   /** Detik sejak babak dimulai. */ t?: number; siapa: string | string[];
+  /** Tempat barang yang diambil sebelum sampai di tangan: di tanah, atau di mulut tas. */ dari?: P3;
   /** null = berhenti dan berdiri biasa. */ klip?: NamaKlip | null; mood?: Mood; /** null = lihat ke depan. */ lihat?: Titik | null;
   ke?: P2; laju?: number; /** Melangkah mundur, tetap menghadap ke depan. */ mundur?: boolean; hadap?: P2;
   /** Tangan kanan menuju sandal, lalu memegangnya, lalu melepasnya. */ tangan?: 'raih' | 'pegang' | 'lepas';
@@ -39,13 +41,13 @@ export interface Isyarat {
   /** Berjabat tangan kanan dengan orang ini; null = dilepas. Dipasang di keduanya. */ jabat?: string | null;
   /** Tangan menyentuh orang ini: dua tangan di pipi, atau tangan kanan mengusap kepala. null = ditarik lagi. */ sentuh?: { siapa: string; di: 'pipi' | 'kepala' } | null; /** Terlihat atau tidak. */ tampak?: boolean;
 }
-const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi, /** Kresek belanjaan yang berisi gula. */ kresekGula: () => { const m = bentukKresek(), g = gembung(1), isi = DAGANGAN.gula(); m.scale.set(g.xz, g.y, g.xz); isi.position.y = 0.075; m.add(isi); return m; }, ...BENDA_UTANG, ...BENDA_SAMPINGAN };
+const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi, /** Kresek belanjaan yang berisi gula. */ kresekGula: () => { const m = bentukKresek(), g = gembung(1), isi = DAGANGAN.gula(); m.scale.set(g.xz, g.y, g.xz); isi.position.y = 0.075; m.add(isi); return m; }, ...BENDA_UTANG, ...BENDA_SAMPINGAN, ...BENDA_KEPING };
 export type Bawaan = keyof typeof BARANG;
 interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** Tempatnya sebelum berpindah tangan. */ dari: THREE.Vector3 | null; /** Dan putarannya. */ dariQ: THREE.Quaternion | null; t: number }
 /** Lama barang berpindah tangan dan masuk saku (detik). */
 const PINDAH = 0.32, SAKU = 0.45;
 /** Kejadian di dunia yang diatur game.ts selama adegan. */
-export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'turunKasur' | 'bangun' | 'malamTurun' | 'malamBangun' | 'terasLihat' | 'terasDengar' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | 'pulas' | 'rebah' | 'taruhSendok' | AcaraGudang | AcaraSampingan | AcaraTejo;
+export type Acara = 'angkotDatang' | 'angkotPergi' | 'cabutBulu' | 'bolaKeFarel' | 'bolaDigiring' | 'bolaDiRangga' | 'bolaDigulirkan' | 'plester' | 'kePuskesmas' | 'dariPuskesmas' | 'tidur' | 'selimut' | 'dudukDiKasur' | 'turunKasur' | 'bangun' | 'malamTurun' | 'malamBangun' | 'terasLihat' | 'terasDengar' | 'bukuBuka' | 'bukuTutup' | 'bukuSelip' | 'bukuHilang' | 'sore' | 'tudungBuka' | 'mulaiSuap' | 'yantoKabur' | 'yantoMogok' | 'yantoTurun' | 'yantoMelek' | 'yantoHilang' | 'spreiJatuh' | 'spreiLepas' | 'kalengAmbil' | 'kalengTaruh' | 'bukuAmbil' | 'warungTutup' | 'selimuti' | 'pulas' | 'rebah' | 'taruhSendok' | 'bukuKepingAmbil' | 'bukuKepingEmas' | AcaraGudang | AcaraSampingan | AcaraTejo;
 export interface Babak {
   siapa?: string; teks?: string; /** Yang mulutnya ikut bergerak kalau `siapa` bukan satu tokoh. */ mulut?: string[];
   /** Paling sebentar (detik). */ lama?: number; /** Jeda sesudah kalimatnya selesai. Negatif = babak berikutnya menyela. */ jeda?: number;
@@ -154,7 +156,7 @@ export class Sutradara {
       if (n === 'Farel' && q.hadap) this.farelHadap = Math.atan2(q.hadap.x - this.a.farel.pos.x, q.hadap.z - this.a.farel.pos.z);
       if (n === 'Farel' && q.ke) { const p = this.a.farel.pos, v = q.laju ?? 1.3, r = bukaanWarung(p, q.ke) ?? [], l = [p, ...r, q.ke].reduce((a, t, i, s) => (i ? a + Math.hypot(t.x - s[i - 1].x, t.z - s[i - 1].z) : 0), 0); /* keluar masuk warung lewat bukaannya */ const lama = menyusul && !langsung ? this.farelKe : null; if (lama) { /* belum sampai di titik sebelumnya: titik itu tetap dilewati, tidak memotong pagar */ const s = [...lama.lewat, lama.di, ...r], w = Math.min(3, Math.max(v, lama.laju) * 1.5), j = [p, ...s, q.ke].reduce((a, t, i, u) => (i ? a + Math.hypot(t.x - u[i - 1].x, t.z - u[i - 1].z) : 0), 0); this.jalanFarel(q.ke, w, s, Math.max(4.5, j / w + 1.5)); } else this.jalanFarel(q.ke, v, r, Math.max(4.5, l / v + 1.5)); if (langsung) this.farelSampai(); }
       if (q.tepuk !== undefined) { const lawan = q.tepuk && this.main.get(q.tepuk); m.raihKe = lawan ? 1 : 0; if (lawan) m.tuju = (v) => { lawan.rig.bahu(this.sisiDekat(m.rig, lawan.rig), v); v.y += 0.05 + Math.max(0, Math.sin(this.t * 9)) * 0.05; return v; }; }
-      for (const [apa, sisi] of [[q.bawa, 'R'], [q.bawaKiri, 'L']] as const) if (apa !== undefined) { const k = n + sisi, lama = this.bawaan.get(k); if (lama) this.lepasBarang(k, lama, !langsung); if (apa) this.ambilBarang(k, m, apa, n, sisi, !!q.raih); }
+      for (const [apa, sisi] of [[q.bawa, 'R'], [q.bawaKiri, 'L']] as const) if (apa !== undefined) { const k = n + sisi, lama = this.bawaan.get(k); if (lama) this.lepasBarang(k, lama, !langsung); if (apa) { this.ambilBarang(k, m, apa, n, sisi, !!q.raih); if (q.dari && !langsung) { const b = this.bawaan.get(k)!; b.dari = new THREE.Vector3(...q.dari); b.dariQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, m.rig.root.rotation.y + Math.PI, 0, 'YXZ')); } } }
       if (q.sambut) { const { dari, sisi } = q.sambut, ke = (v: THREE.Vector3) => { const b = [...this.bawaan.values()].find((o) => o.n === dari); return b ? v.copy(b.m.position).add(W.set(0, -0.055, 0)) : m.rig.telapakTangan(sisi, v); }; if (sisi === 'R') { m.tuju = ke; m.raihKe = 1; } else m.tujuKiri = ke; }
       if (q.sentuh !== undefined) this.sentuh(m, q.sentuh); if (q.jabat !== undefined) this.jabat(m, q.jabat);
       if (q.tampak !== undefined) m.rig.root.visible = q.tampak;
@@ -245,7 +247,7 @@ export class Sutradara {
     for (const q of this.bawaan.values()) {
       const { m: b, apa, n, sisi } = q, r = this.main.get(n)!.rig, y = r.root.rotation.y; q.t += dt; b.visible = r.root.visible; // orangnya belum terlihat, misalnya masih di dalam angkot
       if (apa === 'gimbot') { r.genggam('L', 0.6); r.genggam('R', 0.6); continue; } // letaknya sudah diatur sebelum tangannya
-      if (apa === 'bukuUtang' || apa === 'bukuTerbuka') { r.telapakTangan(sisi, b.position); r.genggam(sisi, 0.85); this.pegangBuku(r, sisi, b, dt, this.main.get(n)!); }
+      if (apa.startsWith('buku')) { r.telapakTangan(sisi, b.position); r.genggam(sisi, 0.85); this.pegangBuku(r, sisi, b, dt, this.main.get(n)!); }
       else pegangBenda(b, r, sisi, apa, this.umur + sisi.charCodeAt(0), dt);
       if (apa === 'bulu') b.position.y += 0.035;
       if (apa === 'ikan') { const g = Math.sin(this.umur * 19) * 0.14; b.position.add(W.set(0.01, -0.03, 0.035).applyAxisAngle(ATAS, y)); b.rotation.set(-1.35 + g, y + 0.6, g, 'YXZ'); }

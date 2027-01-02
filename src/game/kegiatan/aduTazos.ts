@@ -6,7 +6,8 @@ import { wrap } from '../../actors/player';
 import { walkHeight } from '../../world/layout';
 import { kanvasTazos } from '../../ui/gambarTazos';
 import { Pemeran, type Titik } from '../pemeran';
-import { AduTepuk, PAS, tepukanLawan, terima, type TemanTazos } from '../tazosAturan';
+import { punyaGaco } from '../kepingAturan';
+import { AduTepuk, BERAT_GACO, PAS, tepukanLawan, terima, type TemanTazos } from '../tazosAturan';
 import { duniaLepas, siapkanFisika } from '../fisika';
 import type { Buat, Orang } from './jenis';
 
@@ -16,9 +17,9 @@ const R = 0.052, TEBAL = 0.011, MELESET = 0.16, HANTAM = 0.13, TERBANG = 0.75;
 const HAMBUR = 0.9, KUMPUL = 0.38, LANGKAH = HAMBUR * 60;
 const MENANG: Record<TemanTazos, string> = { Rizky: 'Tanganku tadi licin, bekas umpan.', Nabila: 'Sekali lagi. Aku belum serius.', Dafa: 'Itu angin! Anginnya bantuin kamu!' }, KALAH: Record<TemanTazos, string> = { Rizky: 'Hore! Biasanya aku yang kalah.', Nabila: 'Makanya, bidik dulu baru tepuk.', Dafa: 'Tuh kan! Tepukan maut!' };
 interface Keping { m: THREE.Mesh; dari: THREE.Vector3; ke: THREE.Vector3; putar: number; putarKe: number; q0: number; q1: number; tinggi: number }
-/** Tepuk tazos: tumpukan ditepuk bergantian, yang terbalik jadi milik yang menepuk. Taruhannya sudah keluar dari koleksi Farel. */
-export const aduTazos = (teman: TemanTazos, taruhan: { farel: string[]; lawan: string[] }): Buat => (d, usai) => {
-  const p = d.player, h = d.hud, o = d.orang(teman)! as Orang & { laju?: number }, T = tulisanTombol, main = new AduTepuk(taruhan, Math.random() < 0.6 ? 0 : 1); if (p.riding) p.toggleBike(); void siapkanFisika();
+/** Tepuk keping gambar: tumpukan ditepuk bergantian, yang terbalik jadi milik yang menepuk. Taruhannya sudah keluar dari koleksi Farel. `latihan` = semua kepingnya pinjaman dan balik ke yang punya. */
+export const aduTazos = (teman: TemanTazos, taruhan: { farel: string[]; lawan: string[] }, latihan = false): Buat => (d, usai) => {
+  const p = d.player, h = d.hud, o = d.orang(teman)! as Orang & { laju?: number }, T = tulisanTombol, main = new AduTepuk(taruhan, latihan || Math.random() < 0.6 ? 0 : 1, punyaGaco(d.s) ? BERAT_GACO : 1), bawa = (id: string[]) => { if (!latihan) terima(d.s, ...id); }; if (p.riding) p.toggleBike(); void siapkanFisika();
   const l = Math.hypot(o.x - p.pos.x, o.z - p.pos.z) || 1, ux = (o.x - p.pos.x) / l, uz = (o.z - p.pos.z) / l, C = { x: (o.x + p.pos.x) / 2, z: (o.z + p.pos.z) / 2 }, y0 = walkHeight(C.x, C.z) + 0.012, yaw0 = Math.atan2(ux, uz), semula = { x: p.pos.x, z: p.pos.z };
   o.patuh = true; o.ke = { x: C.x + ux * 0.58, z: C.z + uz * 0.58 }; o.laju = 1.2; const aku = new Pemeran('Farel', p.char, null), dia = new Pemeran(teman, o.c, o);
   const bentuk = new THREE.CylinderGeometry(R, R, TEBAL, 26), tepi = soft({ color: 0xf4f0e4 }), kulit = new Map<string, THREE.Material>(), bahan = (id: string) => { let m = kulit.get(id); if (!m) { const t = new THREE.CanvasTexture(kanvasTazos(id, 256)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; kulit.set(id, (m = soft({ map: t }))); } return m; };
@@ -65,11 +66,11 @@ export const aduTazos = (teman: TemanTazos, taruhan: { farel: string[]; lawan: s
     tumpukLama.forEach((q, i) => { const g = semua.get(q)!; g.dari.copy(g.m.position); g.q0 = g.m.rotation.y; g.tinggi = 0.1 + k * 0.28 * (0.6 + Math.random() * 0.5); g.putar = 0; if (hasil![i]) { const n = main.dapat[siapa].length - dapat + hasil!.slice(0, i).filter(Boolean).length, s = siapa ? 1 : -1; g.ke.set(C.x + ux * s * 0.2 + sisi.x * (0.24 + n * 0.115), y0 + TEBAL * (0.5 + n * 0.2), C.z + uz * s * 0.2 + sisi.z * (0.24 + n * 0.115)); g.putarKe = Math.PI * 3; g.q1 = yaw0 + Math.PI; } else { diTumpuk(sisa++, g.ke); g.putarKe = Math.random() < 0.5 ? 0 : Math.PI * 2; g.q1 = g.q0 + (Math.random() - 0.5) * 3; } });
     if (dapat) siapa ? h.toast(`${teman} dapat ${dapat}`, 1.4) : (sfx.coin(), h.toast(dapat > 1 ? `Dapat ${dapat} sekaligus!` : 'Dapat satu!', 1.4)); else if (!siapa) h.toast(m > 0.75 ? 'Meleset' : k > PAS + 0.12 ? 'Kekencangan, cuma berhamburan' : k < PAS - 0.25 ? 'Kurang kencang' : 'Nggak ada yang terbalik', 1.4);
   };
-  const tamat = () => { beres = true; fase = 'usai'; h.prompt(null); petunjuk(false); terima(d.s, ...main.pulang); const u = main.dapat[0].length - taruhan.farel.length + main.tumpuk.filter((q) => !q.punya).length; hasilnya = u > 0 ? 'menang' : u < 0 ? 'kalah' : 'seri'; u > 0 ? sfx.win() : u < 0 ? sfx.fail() : sfx.coin(); aku.main(u > 0 ? 'jingkrak' : u < 0 ? 'murung' : 'angguk'); dia.main(u < 0 ? 'jingkrak' : u > 0 ? 'geleng' : 'angguk'); h.toast(u > 0 ? `Menang! Bawa pulang ${u} keping ${teman}` : u < 0 ? `Kalah. ${-u} kepingmu jadi punya ${teman}` : 'Seri. Kepingnya balik ke yang punya', 3.2); if (u) h.gumam(teman, (u > 0 ? MENANG : KALAH)[teman], 3); usaiT = 2.2; };
+  const tamat = () => { beres = true; fase = 'usai'; h.prompt(null); petunjuk(false); bawa(main.pulang); const u = main.dapat[0].length - taruhan.farel.length + main.tumpuk.filter((q) => !q.punya).length; hasilnya = u > 0 ? 'menang' : u < 0 ? 'kalah' : 'seri'; u > 0 ? sfx.win() : u < 0 ? sfx.fail() : sfx.coin(); aku.main(u > 0 ? 'jingkrak' : u < 0 ? 'murung' : 'angguk'); dia.main(u < 0 ? 'jingkrak' : u > 0 ? 'geleng' : 'angguk'); h.toast(latihan ? (u > 0 ? 'Menang! Kepingnya balik dulu ke Dafa, ini masih latihan' : 'Sudah bisa caranya. Kepingnya balik ke Dafa') : u > 0 ? `Menang! Bawa pulang ${u} keping ${teman}` : u < 0 ? `Kalah. ${-u} kepingmu jadi punya ${teman}` : 'Seri. Kepingnya balik ke yang punya', 3.2); if (u) h.gumam(teman, (u > 0 ? MENANG : KALAH)[teman], 3); usaiT = 2.2; };
   let hasilnya = 'seri'; const kepala = (q: Titik, v: THREE.Vector3) => (typeof q !== 'string' ? v.set(...q) : (q === 'Farel' ? p.char : o.c).kepala(v)), tengah: Titik = [C.x, y0, C.z];
   return {
     bebas: false, terus: true, fov: 44,
-    get berhenti() { return beres ? null : () => { beres = true; fase = 'usai'; hasilnya = 'kalah'; h.prompt(null); petunjuk(false); terima(d.s, ...main.dapat[0]); h.toast(`Kamu menyerah. Taruhannya jadi punya ${teman}`, 2.8); sfx.fail(); aku.main('murung'); dia.main('jingkrak'); usaiT = 1.6; }; },
+    get berhenti() { return beres ? null : () => { beres = true; fase = 'usai'; hasilnya = 'kalah'; h.prompt(null); petunjuk(false); bawa(main.dapat[0]); h.toast(latihan ? 'Cukup dulu latihannya' : `Kamu menyerah. Taruhannya jadi punya ${teman}`, 2.8); sfx.fail(); aku.main('murung'); dia.main('jingkrak'); usaiT = 1.6; }; },
     update(dt) {
       t += dt; umur += dt; const g = d.input.yaw - yaw; yaw = d.input.yaw; if (fase === 'usai') { if (usaiT > 0 && (usaiT -= dt) <= 0) usai(hasilnya); return; }
       petunjuk(!siapa && fase === 'bidik' && main.ke < 2);
@@ -97,7 +98,7 @@ export const aduTazos = (teman: TemanTazos, taruhan: { farel: string[]; lawan: s
     },
     kamera(c, lihat, dt) { const u = Math.min(1, dt * 5); c.position.lerp(KAM.set(C.x - ux * 0.7 + sisi.x * 0.92, y0 + 1.16, C.z - uz * 0.7 + sisi.z * 0.92), u); lihat.lerp(KAM.set(C.x + ux * 0.1 + sisi.x * 0.08, y0 + (innerHeight < 480 ? 0.02 : 0.1), C.z + uz * 0.1 + sisi.z * 0.08), u); return true; },
     tutup() {
-      if (!beres) terima(d.s, ...taruhan.farel); // berhenti di tengah: taruhannya kembali
+      if (!beres) bawa(taruhan.farel); // berhenti di tengah: taruhannya kembali
       h.ukur(null); h.prompt(null); petunjuk(false); p.char.usaiEkspresi(); o.c.usaiEkspresi(); Object.assign(o, { patuh: false, ke: undefined, laju: undefined }); p.teleport(semula.x, semula.z); p.yaw = yaw0; d.input.yaw = yaw0 + Math.PI; d.luncur();
       for (const { m } of semua.values()) m.removeFromParent(); for (const m of [bidikan, kuat]) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose(); } bentuk.dispose(); tepi.dispose(); for (const m of kulit.values()) { (m as THREE.MeshToonMaterial).map?.dispose(); m.dispose(); }
     },

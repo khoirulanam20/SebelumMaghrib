@@ -98,6 +98,8 @@ function bacaState(d: Record<string, unknown>): GameState {
   awal.perut = Math.min(1, awal.perut); awal.tenaga = Math.min(1, awal.tenaga); awal.senang = Math.min(1, awal.senang);
   awal.penentuan = PENENTUAN.find((q) => q === d.penentuan) ?? '';
   if ((d.misi as Record<string, unknown> | undefined)?.utangYanto === 'yantoLewat') d.misi = { ...(d.misi as object), utangYanto: 'kejar' }; // adegan itu sudah menjadi awal kejarannya
+  // dari sebelum ada misi keping gambar: yang sudah lewat hari 2 langsung punya bukunya
+  { const m = (d.misi ?? {}) as Record<string, unknown>; if (!('kepingHilang' in awal.tamat) && !('kepingHilang' in m) && ('temanPertama' in awal.tamat || 'temanPertama' in m || ('pagiMbah' in awal.tamat && awal.day > awal.tamat.pagiMbah))) awal.tamat.kepingHilang = awal.tamat.pagiMbah ?? 2; }
   // langkah yang sudah tidak ada: ulangi misinya dari awal, daripada kalengnya tidak bisa dibuka
   for (const [id, l] of isi(d.misi)) if (Object.hasOwn(MISI, id) && !(id in awal.tamat)) awal.misi[id] = typeof l === 'string' && Object.hasOwn(MISI[id].langkah, l) ? l : Object.keys(MISI[id].langkah)[0];
   segarkan(awal);

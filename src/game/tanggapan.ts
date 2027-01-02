@@ -1,3 +1,4 @@
+import { punyaGaco } from './kepingAturan';
 import type { Player } from '../actors/player';
 import { FIELD, PLACES, type P2 } from '../world/layout';
 import type { Ball } from './bola';
@@ -37,6 +38,9 @@ const REAKSI: Reaksi[] = [
   { nama: 'rtMenegur', siapa: 'Pak RT', r: 7, diam: true, kalau: (s) => 'turunBus' in s.tamat && s.hour >= JAM.khawatir && !berizin(s), kata: () => [{ siapa: 'Pak RT', teks: 'Belum pulang juga? Mbahmu nyariin dari tadi.', klip: 'tunjuk' }, { siapa: 'Farel', klip: 'tunduk', mood: 'sedih' }] },
   { nama: 'rizkyMemanggil', siapa: 'Rizky', r: 5.5, kalau: (s, n) => sesudah(s, 'temanPertama') && s.hour < 15 && (di(n, LETAK.mancing) || di(n, LETAK.depanRumah)), kata: (_, n) => [{ siapa: 'Rizky', teks: di(n, LETAK.depanRumah) ? RIZKY_PAGI : 'Rel! Mancing, yuk!', mood: 'senang' }] },
   // sesudah hari 5 dan 6: orangnya sendiri mengingat cara Farel menagih
+  // sesudah Dafa memberi gaco besi, yang lain ikut tahu
+  { nama: 'rizkyJuara', siapa: 'Rizky', r: 5.8, kalau: (s) => punyaGaco(s) && s.hour < 17, kata: () => [{ siapa: 'Rizky', teks: 'Juara keping gambar lewat!', klip: 'sorak', mood: 'senang' }] },
+  { nama: 'nabilaJuara', siapa: 'Nabila', r: 5.8, kalau: (s) => punyaGaco(s) && s.hour < 17, kata: () => [{ siapa: 'Nabila', teks: 'Itu yang koleksinya lengkap. Lawan aku, dong!', klip: 'tunjuk', mood: 'senang' }] },
   { nama: 'yantoMenyapa', siapa: 'Mas Yanto', r: 6, kalau: (s) => sesudah(s, 'utangYanto') && hasilYanto(s) === 'baik', kata: (s) => [{ siapa: 'Mas Yanto', teks: kataAcak(s, 'yanto'), klip: 'lambai', mood: 'senang' }] },
   { nama: 'yantoBuangMuka', siapa: 'Mas Yanto', r: 6, diam: true, kalau: (s) => sesudah(s, 'utangYanto') && hasilYanto(s) === 'malu', kata: () => YANTO_KESAL },
   { nama: 'dafaMenyoraki', siapa: 'Dafa', r: 5.8, kalau: kemarinMalu, kata: () => [{ siapa: 'Dafa', klip: 'sorak', mood: 'senang' }] },

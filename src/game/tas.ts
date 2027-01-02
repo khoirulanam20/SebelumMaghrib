@@ -3,6 +3,8 @@ import { catatanLayangan, sebutan } from './layangAturan';
 import { belDiSepeda, bertanda } from './sampingan';
 import type { GameState } from './state';
 import { gimbotNyala } from './roda';
+import { punyaGaco } from './kepingAturan';
+import { jenisTazos, punyaBuku, TAZOS } from './tazosAturan';
 
 // Isi tas Farel dan aturan muatnya. Tanpa Three.js.
 
@@ -45,7 +47,7 @@ export function muat(s: GameState, apa: keyof typeof SEKOTAK | 'bekal' | 'mainan
 
 export type Kelompok = 'semua' | 'makanan' | 'tangkapan' | 'mainan' | 'penting';
 export const KELOMPOK: Record<Kelompok, string> = { semua: 'Semua', makanan: 'Makanan', tangkapan: 'Tangkapan', mainan: 'Mainan', penting: 'Penting' };
-export type Gambar = 'ikan' | 'yuyu' | 'kelereng' | 'mobil' | 'garam' | 'jagung' | 'senter' | 'permen' | 'umpan' | 'chiki' | 'tazos' | 'kertas' | 'gelasan' | 'lem' | 'bambu' | 'layangan' | 'bukuUtang' | 'bel' | 'joran' | 'gimbot' | JajanTas;
+export type Gambar = 'ikan' | 'yuyu' | 'kelereng' | 'mobil' | 'garam' | 'jagung' | 'senter' | 'permen' | 'umpan' | 'chiki' | 'tazos' | 'kertas' | 'gelasan' | 'lem' | 'bambu' | 'layangan' | 'bukuUtang' | 'bukuKeping' | 'bel' | 'joran' | 'gimbot' | JajanTas;
 /** `simpan` = jajanan di tangan masuk tas. */
 export type Aksi = 'makan' | 'simpan' | 'lepas' | 'buang' | 'buka' | 'baca' | 'pasang' | 'bunyi' | 'main';
 export interface Barang { id: string; nama: string; jumlah: number; gambar: Gambar; kelompok: Exclude<Kelompok, 'semua'>; kata: string; aksi: [Aksi, string][]; /** Untuk bekal: urutannya di tas. */ ke?: number }
@@ -72,7 +74,8 @@ export function isiTas(s: GameState, tangan: string | null, air: boolean, sepeda
   if (s.kelereng) b.push({ id: 'kelereng', nama: 'Kelereng', jumlah: s.kelereng, gambar: 'kelereng', kelompok: 'mainan', kata: 'Bunyinya ketahuan tiap kali lari.', aksi: [] });
   if (s.jagung) b.push({ id: 'jagung', nama: 'Jagung', jumlah: s.jagung, gambar: 'jagung', kelompok: 'mainan', kata: 'Ayam sekampung langsung kenal aku.', aksi: [['buang', 'Buang segenggam']] });
   if (s.umpan) b.push({ id: 'umpan', nama: 'Umpan pelet', jumlah: s.umpan, gambar: 'umpan', kelompok: 'mainan', kata: 'Baunya aneh, tapi ikan besar suka. Kepakai sendiri kalau mancing.', aksi: [] });
-  { const n = Object.values(s.tazos).reduce((a, q) => a + q, 0); if (n) b.push({ id: 'tazos', nama: 'Keping gambar', jumlah: n, gambar: 'tazos', kelompok: 'mainan', kata: 'Di saku depan, diikat karet. Koleksinya kucatat di Buku Tulis.', aksi: [] }); }
+  { const n = Object.values(s.tazos).reduce((a, q) => a + q, 0); if (n) b.push({ id: 'tazos', nama: 'Keping gambar', jumlah: n, gambar: 'tazos', kelompok: 'mainan', kata: punyaGaco(s) ? 'Diikat karet bareng gaco besi dari Dafa.' : 'Diikat karet biar nggak berceceran.', aksi: [] }); }
+  if (punyaBuku(s)) b.push({ id: 'bukuKeping', nama: 'Buku koleksi', jumlah: 1, gambar: 'bukuKeping', kelompok: 'mainan', kata: jenisTazos(s) === TAZOS.length ? 'Dari Dafa. Semua halamannya sudah terisi.' : 'Dari Dafa. Halamannya masih ada yang kosong.', aksi: [['baca', 'Buka']] });
   if (s.kertas) b.push({ id: 'kertas', nama: 'Kertas layangan', jumlah: s.kertas, gambar: 'kertas', kelompok: 'mainan', kata: 'Digulung biar nggak kusut.', aksi: [] });
   if (s.gelasan) b.push({ id: 'gelasan', nama: 'Benang gelasan', jumlah: s.gelasan, gambar: 'gelasan', kelompok: 'mainan', kata: 'Tajam. Pegangnya jangan sembarangan.', aksi: [] });
   if (s.lem) b.push({ id: 'lem', nama: 'Lem dan karet', jumlah: s.lem, gambar: 'lem', kelompok: 'mainan', kata: 'Tutupnya sudah lengket duluan.', aksi: [] });

@@ -4,7 +4,7 @@ import { MISI, berjalan, kabarPagi, menungguHari } from './misi';
 import { SAMPINGAN, bertanda, terdengar } from './sampingan';
 import { sepedaFarelAda } from './spekSepeda';
 import type { GameState } from './state';
-import { TAZOS, adaTazos, jenisTazos } from './tazosAturan';
+import { TAZOS, punyaBuku, jenisTazos } from './tazosAturan';
 
 // Yang sudah dan belum dikerjakan Farel, untuk Buku Tulis. Tanpa Three.js.
 // Hanya menghitung isi yang sudah ada di game. Yang belum terbuka tidak disebut namanya dan tidak diberi jumlah.
@@ -25,7 +25,7 @@ export function belumLengkap(s: GameState): Bagian[] {
 
   const peta = TEMPAT_PETA.filter(([, , misi]) => misi), tahu = peta.filter(([, , misi]) => misi! in s.tamat).length;
   tambah('Tempat', `${tahu} tempat baru di petaku`, [tahu < peta.length && 'Masih ada tempat yang belum kutahu.']);
-  if (adaTazos(s)) { const n = jenisTazos(s); tambah('Keping gambar', `${n} dari ${TAZOS.length} gambar`, [n < TAZOS.length && 'Dari Kriuk, tukar, atau adu.']); }
+  if (punyaBuku(s)) { const n = jenisTazos(s); tambah('Keping gambar', `${n} dari ${TAZOS.length} gambar`, [n < TAZOS.length && 'Dari Kriuk, tukar, atau adu.']); }
   if (sepedaFarelAda(s)) tambah('Sepeda', 'Sepeda Bapak, sekarang punyaku', [!bertanda(s, 'belKuno') && 'Belnya belum ada.']);
 
   const pernah: [boolean, boolean, string][] = [

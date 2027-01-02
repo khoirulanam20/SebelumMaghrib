@@ -1,5 +1,6 @@
 import type { Bab, Langkah, Misi } from './misi';
 import { PLACES } from '../world/layout';
+import { BUKU_JATUH, DAFA, KEPING, terimaBuku } from './kepingAturan';
 import type { GameState } from './state';
 import { ANAK, IBU } from './sepiAturan';
 import { KETUK_TEJO, DALAM, DEPAN_TEJO, TERAS, dt } from './tejoAturan';
@@ -27,7 +28,7 @@ export const bukuDibawa = (s: GameState) => ('utangYanto' in s.misi && s.misi.ut
 export const mbahDiGudang = (s: GameState) => ['pagiGudang', 'keGudang', 'betulkan', 'punyaKamu'].includes(s.misi.utangYanto);
 /** Gudangnya terkunci. Di hari Mas Yanto kabur Mbah membukanya dua kali: pagi waktu sepedanya mau dijual, dan waktu sepedanya diberikan. */
 export const gudangTerkunci = (s: GameState) => !('utangYanto' in s.tamat) && (!('utangYanto' in s.misi) || ['rakKosong', 'dadah', 'kalah'].includes(s.misi.utangYanto));
-const TUTUP: [number, string] = [16.5, 'Warungnya sebentar lagi tutup.'], YANTO_PULANG: [number, string] = [17, 'Mas Yanto sudah nggak kelihatan.'], BALAI_TUTUP: [number, string] = [16, 'Balai desanya sebentar lagi tutup.'];
+const KEPING_SORE: [number, string] = [17, 'Besok aja, udah mau Magrib.'], TUTUP: [number, string] = [16.5, 'Warungnya sebentar lagi tutup.'], YANTO_PULANG: [number, string] = [17, 'Mas Yanto sudah nggak kelihatan.'], BALAI_TUTUP: [number, string] = [16, 'Balai desanya sebentar lagi tutup.'];
 /** Arah larinya Mas Yanto dari pos ronda. Ia dicari sendiri di sekitar situ, dan titiknya hanya muncul kalau Farel sudah pergi jauh. */
 const ARAH_LARI: Langkah['samar'] = { di: { x: -40, z: -9 }, r: 45 };
 /** Mas Yanto di sebelah kiri motornya: mengambilnya di pos ronda, memutarnya di depan pangkalan, lalu memundurkannya ke tempat mangkal.  Tempat memutarnya di luar aspal, jadi tidak menunggu kendaraan. */
@@ -93,8 +94,27 @@ export const MISI: Record<string, Misi> = {
       },
     },
   },
+  kepingHilang: {
+    judul: 'Keping Gambar yang Hilang', kabar: { dari: 'Dafa' }, bab: 'liburan', hari: 2, buka: (s) => 'pagiMbah' in s.tamat, gambar: 'kelereng',
+    catatan: (s) => (s.pilih['kepingHilang.keLapangan'] === 'simpan' ? 'Buku keping gambar Dafa ketemu. Yang emas kusimpan. Dia nyarinya lama banget, aku diam aja.' : 'Nyari keping gambar Dafa sampai ngejar ayam. Bukunya ketemu, lengkap. Aku dikasih buku sendiri!'),
+    langkah: {
+      panik: { sampai: KEPING_SORE, tugas: () => 'Dafa lari-lari ke warung. Samperin', di: () => PLACES.warung, perlu: 'Dafa', letak: { Dafa: DAFA.datang }, tiba: { r: 14, adegan: 'dafaPanik', kata: [] } },
+      satu: { sampai: KEPING_SORE, tugas: () => 'Cari keping gambar di pinggir gang', di: () => KEPING.satu.di, perlu: 'Dafa', letak: { Dafa: DAFA.satu }, kegiatan: { nama: 'cariKeping', r: 18 } },
+      selokan: { sampai: KEPING_SORE, tugas: () => 'Cari di tepi selokan', di: () => KEPING.selokan.di, perlu: 'Dafa', letak: { Dafa: DAFA.selokan }, kegiatan: { nama: 'cariKeping', r: 18 } },
+      keAyam: { sampai: KEPING_SORE, tugas: () => 'Ikuti Dafa menyusuri gang', di: () => DAFA.ayam, perlu: 'Dafa', letak: { Dafa: DAFA.ayam },
+        pandu: { siapa: 'Dafa', dari: DAFA.selokan, ke: DAFA.ayam, kata: [[0.8, 'Dafa', 'Harusnya masih ada lagi.'], [0.5, 'Farel', 'Kamu punya berapa, sih?'], [0.4, 'Dafa', 'Banyak. Kukumpulin dari kelas satu.']] }, tiba: { r: 8, gumam: true, kata: [['Dafa', 'Lho, itu yang dipatuk ayam!']] } },
+      ayam: { sampai: KEPING_SORE, tugas: () => 'Kejar ayam yang membawa keping gambar', di: () => KEPING.ayam.di, perlu: 'Dafa', letak: { Dafa: DAFA.ayam }, kegiatan: { nama: 'cariKeping', r: 12 } },
+      keLapangan: {
+        sampai: KEPING_SORE, tugas: () => 'Ikuti Dafa ke lapangan', di: () => BUKU_JATUH, perlu: 'Dafa', letak: { Dafa: DAFA.lapangan },
+        pandu: { siapa: 'Dafa', dari: DAFA.ayam, ke: DAFA.lapangan, kata: [[0.8, 'Dafa', 'Tadi aku sempat main di lapangan.'], [0.5, 'Farel', 'Berarti bukunya di sana.']] },
+        tiba: { r: 9, adegan: 'bukuKeping', kata: [], pilih: { tanya: ['Farel', 'Wah... yang emas.'], opsi: { kembalikan: { teks: 'Kembalikan semuanya', bobot: 3, efek: (s) => terimaBuku(s, true) }, simpan: { teks: 'Simpan yang emas', bobot: -3, efek: (s) => terimaBuku(s, false) } } } },
+      },
+      keWarung: { sampai: KEPING_SORE, tugas: () => 'Balik ke warung bareng Dafa', di: () => DAFA.teras, perlu: 'Dafa', letak: { Dafa: DAFA.teras }, pandu: { siapa: 'Dafa', dari: DAFA.dariBuku, ke: DAFA.teras, kata: [[1, 'Dafa', 'Sini, aku ajarin cara ngadunya.']] }, tiba: { r: 7, gumam: true, kata: [['Dafa', 'Pakai punyaku dulu. Kalah juga nggak apa-apa.']] } },
+      adu: { sampai: KEPING_SORE, tugas: () => 'Adu keping gambar di depan warung', di: () => DAFA.teras, perlu: 'Dafa', letak: { Dafa: DAFA.teras }, kegiatan: { nama: 'ajarKeping', r: 2 } },
+    },
+  },
   temanPertama: {
-    judul: 'Teman Pertama', kabar: { dari: 'Mbah', saat: 'sarapan', kata: 'Di kali ada anak seumuranmu, Le. Suka mancing sendirian. Sana, samperin.' }, bab: 'liburan', hari: 3, buka: (s) => 'pagiMbah' in s.tamat, gambar: 'kelereng',
+    judul: 'Teman Pertama', kabar: { dari: 'Mbah', saat: 'sarapan', kata: 'Di kali ada anak seumuranmu, Le. Suka mancing sendirian. Sana, samperin.' }, bab: 'liburan', hari: 3, buka: (s) => 'kepingHilang' in s.tamat, gambar: 'kelereng',
     catatan: 'Dapat ikan, dapat teman. Namanya Rizky sama Nabila. Mereka punya benteng, dan ada huruf R di tiangnya. Rizky kira itu buat dia.',
     langkah: {
       rizky: { sampai: [17, 'Rizky sudah pulang.'], tugas: () => 'Ada anak mancing di kali. Samperin', di: () => 'Rizky', letak: { Rizky: LETAK.mancing, Nabila: LETAK.susunKelereng }, tiba: { r: 5, adegan: 'rizkyDiKali', kata: [] } },

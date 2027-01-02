@@ -1446,6 +1446,20 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `farel_um_109` | [cheerful] Mau. Sapunya mana? | ketuk rumah |
 | `farel_um_110` | [friendly] Oke. Nanti aku ke sini lagi. | ketuk rumah |
 | `farel_um_111` | [amused] Enak. Ada rasa tanahnya sedikit. | ketuk rumah |
+| `farel_um_112` | [calm, reassuring] Tenang. Kita cari bareng. | misi keping gambar, hari 2 |
+| `farel_um_113` | [pleased] Nah, ini satu! | misi keping gambar, hari 2 |
+| `farel_um_114` | [pleased, amused] Dapat! Basah sedikit, sih. | misi keping gambar, hari 2 |
+| `farel_um_115` | [curious] Kamu punya berapa, sih? | misi keping gambar, hari 2 |
+| `farel_um_116` | [shouting, amused] Woi, ayam! Itu bukan jagung! | misi keping gambar, hari 2 |
+| `farel_um_117` | [relieved] Nah, dilepas juga. | misi keping gambar, hari 2 |
+| `farel_um_118` | [thinking] Berarti bukunya di sana. | misi keping gambar, hari 2 |
+| `farel_um_119` | [awed, whispering] Wah... yang emas. | misi keping gambar, hari 2 |
+| `farel_um_120` | [calling out, excited] Daf! Ketemu! | misi keping gambar, hari 2 |
+| `farel_um_121` | [surprised, happy] Buat aku? Beneran? | misi keping gambar, hari 2 |
+| `farel_um_122` | [nervous, lying] Mungkin jatuhnya di tempat lain. | misi keping gambar, hari 2 |
+| `farel_um_123` | [guilty, soft] Daf... yang emas ada di aku. Maaf. | keping gambar, sesudahnya |
+| `farel_um_124` | [nervous, lying] Nggak lihat, Daf. | keping gambar, sesudahnya |
+| `farel_um_125` | [amazed] Berat banget! | keping gambar, sesudahnya |
 
 ### Dafa
 
@@ -1489,6 +1503,33 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `dafa_um_47` | {dafa}[excited] Satu! Karatan, tapi bunyinya pasti mantap. | ketuk rumah |
 | `dafa_um_48` | {dafa}[excited] Dua! Ini bekas susu. Semutnya masih ada. | ketuk rumah |
 | `dafa_um_49` | {dafa}[excited] Tiga! Cukup, Rel. Nanti aku bikin telepon-teleponan. | ketuk rumah |
+| `dafa_um_50` | [panicked, out of breath] Rel! Kamu lihat buku keping gambarku nggak? | misi keping gambar, hari 2 |
+| `dafa_um_51` | [worried] Tasku kebuka. Pasti jatuh di jalan. | misi keping gambar, hari 2 |
+| `dafa_um_52` | [urgent] Tadi aku lewat gang ini. Ayo! | misi keping gambar, hari 2 |
+| `dafa_um_53` | [focused] Kamu lihat pinggirnya, aku lihat depannya. | misi keping gambar, hari 2 |
+| `dafa_um_54` | [focused] Lihat selokannya juga, Rel. | misi keping gambar, hari 2 |
+| `dafa_um_55` | [excited, relieved] Itu punyaku! Berarti benar lewat sini. | misi keping gambar, hari 2 |
+| `dafa_um_56` | [nervous] Pelan-pelan, nanti jatuh ke bawah! | misi keping gambar, hari 2 |
+| `dafa_um_57` | [worried] Harusnya masih ada lagi. | misi keping gambar, hari 2 |
+| `dafa_um_58` | [proud] Banyak. Kukumpulin dari kelas satu. | misi keping gambar, hari 2 |
+| `dafa_um_59` | [shocked] Lho, itu yang dipatuk ayam! | misi keping gambar, hari 2 |
+| `dafa_um_60` | [panicked, shouting] Kejar, Rel! Jangan sampai ditelan! | misi keping gambar, hari 2 |
+| `dafa_um_61` | [remembering] Tadi aku sempat main di lapangan. | misi keping gambar, hari 2 |
+| `dafa_um_62` | [focused] Kamu sebelah situ, aku sebelah sini. | misi keping gambar, hari 2 |
+| `dafa_um_63` | [eager] Mana? Mana? | misi keping gambar, hari 2 |
+| `dafa_um_64` | [overjoyed] Lengkap! Makasih, Rel! | misi keping gambar, hari 2 |
+| `dafa_um_65` | [warm, generous] Ini, aku punya buku satu lagi. Buat kamu. | misi keping gambar, hari 2 |
+| `dafa_um_66` | [warm, proud] Yang ini jarang ada. Ambil, buat kamu. | misi keping gambar, hari 2 |
+| `dafa_um_67` | [puzzled, worried] Lho... yang emas kok nggak ada, ya? | misi keping gambar, hari 2 |
+| `dafa_um_68` | [resigned] Ya udah. Yang penting bukunya ketemu. | misi keping gambar, hari 2 |
+| `dafa_um_69` | [cheerful] Sini, aku ajarin cara ngadunya. | misi keping gambar, hari 2 |
+| `dafa_um_70` | [friendly] Pakai punyaku dulu. Kalah juga nggak apa-apa. | misi keping gambar, hari 2 |
+| `dafa_um_71` | [casual] Besok aja, udah mau Magrib. | misi keping gambar, hari 2 |
+| `dafa_um_72` | [hesitant, sad] Rel, halaman yang emas masih kosong. Kamu beneran nggak lihat? | keping gambar, sesudahnya |
+| `dafa_um_73` | [relieved, sincere] Kukira hilang beneran. Makasih udah jujur. | keping gambar, sesudahnya |
+| `dafa_um_74` | [disappointed] Oh. Ya udah, nanti kucari lagi. | keping gambar, sesudahnya |
+| `dafa_um_75` | [amazed] Dua puluh? Lengkap semua? | keping gambar, sesudahnya |
+| `dafa_um_76` | [proud, solemn] Nih, gaco besi. Kamu yang pantas pegang. | keping gambar, sesudahnya |
 
 ### Nabila
 
@@ -1530,6 +1571,7 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `nabila_um_44` | {nabila}[calm] Daunnya yang lebar. Itu ceritanya bayam. | ketuk rumah |
 | `nabila_um_45` | {nabila}[calm] Ngaduknya searah. Kalau nggak, rasanya pusing. | ketuk rumah |
 | `nabila_um_46` | {nabila}[calm, curious] Gimana? Jujur aja. | ketuk rumah |
+| `nabila_um_47` | [challenging, playful] Itu yang koleksinya lengkap. Lawan aku, dong! | keping gambar, sesudahnya |
 
 ### Rangga
 
@@ -2223,6 +2265,7 @@ Kalimatnya sama dengan `anak`, diucapkan anak perempuan. Game memakainya untuk a
 | `rizky_um_43` | {rizky}[puzzled] Dihitung? Ikannya nggak malu? | ketuk rumah |
 | `rizky_um_44` | {rizky}[soft, friendly] Aku pernah nangkap sandal. Dua kali. Kanan semua. | ketuk rumah |
 | `rizky_um_45` | {rizky}[soft, friendly] Itu dia yang aku tunggu-tunggu. | ketuk rumah |
+| `rizky_um_46` | [cheering, playful] Juara keping gambar lewat! | keping gambar, sesudahnya |
 
 ### Bu Tejo
 

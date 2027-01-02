@@ -35,6 +35,8 @@ export const punyaTazos = (s: GameState, id: string) => s.tazos[id] ?? 0;
 const tambah = (s: GameState, id: string, n = 1) => { const k = punyaTazos(s, id) + n; if (k > 0) s.tazos[id] = k; else delete s.tazos[id]; };
 export const jenisTazos = (s: GameState) => TAZOS.filter((q) => punyaTazos(s, q.id)).length;
 const kurang = (s: GameState) => TAZOS.filter((q) => !punyaTazos(s, q.id));
+/** Buku koleksinya, dari Dafa. Sebelum itu kepingnya cuma di saku: belum ada yang mau tukar atau adu. */
+export const punyaBuku = (s: GameState) => 'kepingHilang' in s.tamat || ['keWarung', 'adu'].includes(s.misi.kepingHilang);
 export const adaTazos = (s: GameState) => jenisTazos(s) > 0 || punyaTazos(s, EMAS.id) > 0;
 /** Yang lebih dari satu, dan berapa lebihnya. Yang paling banyak di depan. */
 export const dobel = (s: GameState): [Tazos, number][] => TAZOS.flatMap((q): [Tazos, number][] => (punyaTazos(s, q.id) > 1 ? [[q, punyaTazos(s, q.id) - 1]] : [])).sort((a, b) => b[1] - a[1]);
@@ -93,16 +95,19 @@ export const PAS = 0.78;
 /** Peluang tiap keping terbalik. `meleset` = 0 tepat di tengah sampai 1 di luar tumpukan. */
 export function peluangBalik(meleset: number, tenaga: number) { const tepat = Math.max(0, 1 - meleset) ** 1.3, kuat = tenaga <= PAS ? (tenaga / PAS) ** 1.6 : Math.max(0, 1 - ((tenaga - PAS) / (1 - PAS)) * 0.7); return meleset >= 1 ? 0 : 0.04 + 0.62 * tepat * kuat; }
 export const tepuk = (meleset: number, tenaga: number, tumpukan: string[], acak: () => number) => { const p = peluangBalik(meleset, tenaga); return tumpukan.map(() => acak() < p); };
+/** Gaco besi dari Dafa: peluang membaliknya dikali sekian. */
+export const BERAT_GACO = 1.3;
 /** Seberapa jauh bidikan dan tenaga tiap teman dari yang pas. */
 const LIHAI: Record<TemanTazos, [meleset: number, tenaga: number]> = { Rizky: [0.62, 0.42], Nabila: [0.42, 0.26], Dafa: [0.55, 0.5] };
 export const tepukanLawan = (t: TemanTazos, acak: () => number) => ({ meleset: acak() * LIHAI[t][0], tenaga: Math.max(0.2, Math.min(1, PAS + (acak() - 0.6) * LIHAI[t][1])) });
 /** Satu permainan: bergantian menepuk tumpukan sampai habis, atau sampai GILIRAN kali. 0 = Farel, 1 = lawannya. */
 export class AduTepuk {
   tumpuk: { id: string; punya: 0 | 1 }[]; dapat: [string[], string[]] = [[], []]; ke = 0;
-  constructor(taruhan: { farel: string[]; lawan: string[] }, public giliran: 0 | 1) { this.tumpuk = taruhan.farel.flatMap((id, i) => [{ id, punya: 0 as const }, { id: taruhan.lawan[i], punya: 1 as const }]); }
+  /** `gaco` = pengali peluang Farel: gaco besi lebih berat. */
+  constructor(taruhan: { farel: string[]; lawan: string[] }, public giliran: 0 | 1, private gaco = 1) { this.tumpuk = taruhan.farel.flatMap((id, i) => [{ id, punya: 0 as const }, { id: taruhan.lawan[i], punya: 1 as const }]); }
   get selesai() { return !this.tumpuk.length || this.ke >= GILIRAN; }
   /** Satu tepukan. Mengembalikan keping mana saja yang terbalik, menurut urutan tumpukan sebelumnya. */
-  pukul(meleset: number, tenaga: number, acak: () => number): boolean[] { const b = tepuk(meleset, tenaga, this.tumpuk.map((q) => q.id), acak); b.forEach((v, i) => { if (v) this.dapat[this.giliran].push(this.tumpuk[i].id); }); this.tumpuk = this.tumpuk.filter((_, i) => !b[i]); this.ke++; this.giliran = this.giliran ? 0 : 1; return b; }
+  pukul(meleset: number, tenaga: number, acak: () => number): boolean[] { const b = tepuk(meleset, tenaga, this.tumpuk.map((q) => q.id), this.giliran ? acak : () => acak() / this.gaco); b.forEach((v, i) => { if (v) this.dapat[this.giliran].push(this.tumpuk[i].id); }); this.tumpuk = this.tumpuk.filter((_, i) => !b[i]); this.ke++; this.giliran = this.giliran ? 0 : 1; return b; }
   /** Yang dibawa pulang Farel: yang dimenangkan, dan taruhannya sendiri yang masih tertinggal di tumpukan. */
   get pulang() { return [...this.dapat[0], ...this.tumpuk.filter((q) => !q.punya).map((q) => q.id)]; }
 }

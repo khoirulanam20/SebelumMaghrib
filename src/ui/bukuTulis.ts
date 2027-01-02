@@ -44,12 +44,12 @@ export class BukuTulis {
   readonly akar: HTMLElement; private kertas = el('div', 'kertas'); private penanda = el('div', 'penanda-buku'); private nomor = el('p', 'nomor'); private mundur: HTMLButtonElement; private maju: HTMLButtonElement;
   private lembar: Lembar[] = []; private luas = ''; private i = 0; private gerak: Animation | null = null; private tahanRoda = 0; private jari: { id: number; x: number; y: number } | null = null; private tergeser = false;
 
-  constructor(private g: { readonly s: GameState; lacak(id: string): void }, private balik: () => void) {
+  constructor(private g: { readonly s: GameState; lacak(id: string): void }, private balik: () => void, bab?: string) {
     const panah = (t: string, nama: string, arah: number) => { const b = el('button', 'panah', t); b.type = 'button'; b.onclick = () => this.ke(this.i + arah); b.setAttribute('aria-label', nama); return b; };
     this.mundur = panah('‹', 'Halaman sebelumnya', -1); this.maju = panah('›', 'Halaman berikutnya', 1); this.nomor.setAttribute('role', 'status');
     this.penanda.setAttribute('role', 'group'); this.penanda.setAttribute('aria-label', 'Lembar buku');
     const polos = tombol('Huruf biasa', () => { ubah({ bukuPolos: !setelan.bukuPolos }); huruf(); }), huruf = () => { polos.setAttribute('aria-pressed', String(setelan.bukuPolos)); this.akar.classList.toggle('polos', setelan.bukuPolos); this.tata(true); };
-    this.akar = el('section', 'buku-tulis', el('header', '', this.penanda, polos, tombol('Tutup', balik)), this.mundur, this.kertas, this.maju, this.nomor); this.susun(); this.gambar(); huruf();
+    this.akar = el('section', 'buku-tulis', el('header', '', this.penanda, polos, tombol('Tutup', balik)), this.mundur, this.kertas, this.maju, this.nomor); this.susun(); this.i = Math.max(0, this.lembar.findIndex((l) => l.bab === bab)); this.gambar(); huruf();
     this.akar.setAttribute('role', 'dialog'); this.akar.setAttribute('aria-label', 'Buku Tulis');
     this.akar.addEventListener('wheel', (e) => this.roda(e), { passive: true });
     const k = this.kertas;
