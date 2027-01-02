@@ -300,7 +300,7 @@ def warung(r):
     for a, b in (((X, D), (X, B)), ((X, B), (-X, B)), ((-X, B), (-X, D))):
         papan_dinding(r, a, b, y0, 1.05, .22, 1.15)
         dinding(r, a, b, lambda q: atap(q[1]) - .1, 1.05, 'anyaman', lapis=2, skala=1.0)
-        r.balok((a[0], 1.08, a[1]), (b[0], 1.08, b[1]), .1, .12, 'kayu', .8)
+        r.balok((a[0], 1.08, a[1]), (b[0], 1.08, b[1]), .1, .14, 'kayu', .8)  # lebih tebal dari dinding dalamnya, supaya permukaannya tidak berebut tampil
     for s in (-1, 1):
         r.kotak((s * X, 1.9, -.6), (.1, 1.6, .1), 'kayu', .8)
     ruang(r, -X + .04, X - .04, y0, 2.75, B + .06, D, w=1.0)
