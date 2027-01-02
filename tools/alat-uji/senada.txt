@@ -1,0 +1,15 @@
+window.POS=async(nama)=>{const b=await new Promise(y=>FM[nama].toBlob(y,'image/jpeg',.93));await fetch('http://localhost:5163/'+nama+'.jpg',{method:'POST',body:b,mode:'no-cors'})};
+window.dep=(t,u,v)=>{const q=LY.diTapak(t,u,v);return[q.x,q.z]};
+window.pakaiJam=(h,hujan=0)=>{game.s.hour=h;for(let i=0;i<60;i++)asliS(1/60);game.s.hour=h;if(hujan){game.rumahTejo.mendung=1.25;game.rumahTejo.hujan=1;game.sky.mendung=1.25}else{game.rumahTejo.hujan=0;game.sky.mendung=0;game.rumahTejo.mendung=0}window.AIRKU?.BASAH&&(AIRKU.BASAH.value=hujan);for(let i=0;i<12;i++)game.sky.update(h,game.player.pos,game.s.day||1);window.AIRKU?.BASAH&&(AIRKU.BASAH.value=hujan)};
+window.DAFTAR={
+ gudang:[15.5,0,()=>{const g={x:-21.5,z:-52,rot:-Math.PI/2},a=dep(g,2.6,4.6),b=dep(g,-.1,0);return[[a[0],1.7,a[1]],[b[0],1.05,b[1]],42]}],
+ halte:[9,0,()=>{const g=LY.HALTE,a=dep(g,3.6,5.6),b=dep(g,0,0);return[[a[0],1.75,a[1]],[b[0],1.45,b[1]],44]}],
+ halteDekat:[9,0,()=>{const g=LY.HALTE,a=dep(g,1.9,2.7),b=dep(g,.3,-.6);return[[a[0],1.5,a[1]],[b[0],1.1,b[1]],46]}],
+ papan:[10,0,()=>{const g={x:5,z:12.5,rot:3.02},a=dep(g,1.2,7.5),b=dep(g,0,1.5);return[[a[0],1.9,a[1]],[b[0],2.1,b[1]],44]}],
+ malam:[19.6,0,()=>{const g={x:5,z:12.5,rot:3.02},a=dep(g,-2.6,8.6),b=dep(g,.4,1.4);return[[a[0],1.7,a[1]],[b[0],1.2,b[1]],46]}],
+ sungai:[16,0,()=>[[LY.riverX(24)-7.9,.75,24],[LY.riverX(15)-6.2,-.75,15],46]],
+ sungaiJauh:[16,0,()=>[[LY.riverX(30)-10.5,1.6,30],[LY.riverX(8)-4,-.7,8],52]],
+ gunung:[17.5,0,()=>[[30,3,6],[-60,16,-6],48]],
+ basah:[15,1,()=>[[10,1.5,1.5],[-20,.6,1.2],50]],
+ basahMalam:[19.3,1,()=>[[2,1.5,2.5],[-28,.8,.5],50]]};
+window.FOTO=async(awal,daftar=Object.keys(DAFTAR))=>{for(const n of daftar){const[h,b,f]=DAFTAR[n];pakaiJam(h,b);await zz(30);{const k=game.camera,[c,l,fv]=f();k.fov=fv;k.updateProjectionMatrix();for(let i=0;i<14;i++){k.position.set(...c);k.lookAt(...l);k.updateMatrixWorld();pantulan.gambar(k,.3)}}potretM(awal+'-'+n,...f());await POS(awal+'-'+n);await zz(30)}return 'ok'};

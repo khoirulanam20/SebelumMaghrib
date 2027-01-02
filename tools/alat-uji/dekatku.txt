@@ -1,0 +1,12 @@
+window.T3=await import(performance.getEntriesByType('resource').map(e=>e.name).find(n=>/deps\/three\.js/.test(n)));
+const CO2=await import('/src/world/collision.ts'),BD=await import('/src/world/benda.ts');
+window.DK=(nama,x,z,h,d,mh=h*.55)=>{const r=new T3.Raycaster();let best=null;for(let i=0;i<12;i++){const a=i*Math.PI/6+.3,c=new T3.Vector3(x+Math.sin(a)*d,Math.max(1.1,mh+.25),z+Math.cos(a)*d),t=new T3.Vector3(x,mh,z),v=c.clone().sub(t),L=v.length();v.normalize();r.set(c,v.clone().negate());r.far=L*.8;
+ const blok=CO2.colliders.some(q=>{for(let s=.35;s<=1.05;s+=.07){const px=x+v.x*L*s,pz=z+v.z*L*s,co=Math.cos(q.rot||0),si=Math.sin(q.rot||0),dx=px-q.x,dz=pz-q.z;if(Math.abs(dx*co-dz*si)<q.hw+.15&&Math.abs(dx*si+dz*co)<q.hd+.15&&q.h>.8)return true}return false});
+ const terang=Math.cos(a-2.2)*.5;const n=(blok?-9:0)+terang;if(!best||n>best.n)best={n,c,t}}
+ const k=game.camera;potretM('dk-'+nama,best.c.toArray(),best.t.toArray(),40);return best.n};
+window.DKS=async()=>{pakaiJam(9.5);const R=LY.TEMPAT.rental||LY.RENTAL,H=LY.HOUSES,jr=(x,z)=>[x,z];const P=BD.POMPA[0],out={};
+const D=[['pompa',P.x,P.z,1.3,2.6],['toren',-27.3,-44.7,4.6,7.5],['jemuran',-22.5,-24.9,1.7,4.2],['pot',-30.2,-31,.75,2],['pot3',-11.8,-37.8,.95,2.2],['ban',-43,-30.8,.7,2.2]];
+if(R){const t=LY.diTapak(R,5.2,2.6);D.push(['telepon',t.x,t.z,1.95,3.2])}
+if(LY.TIANG_LISTRIK){const t=LY.TIANG_LISTRIK[1];D.push(['tiang',t.x,t.z,3,3.6,1.6],['tiangAtas',t.x,t.z,6,5,5.6])}
+const m=LY.padaJalan(LY.MELATI,24,0);D.push(['spanduk',m.x,m.z,3.9,6,3.2]);D.push(['kopi',LY.FIELD.x+7.5,LY.FIELD.z-LY.FIELD.hd-2.6,2.4,5,2]);
+for(const q of D){out[q[0]]=DK(...q);await POS('dk-'+q[0]);await zz(20)}return out};

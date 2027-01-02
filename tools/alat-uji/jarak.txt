@@ -1,0 +1,8 @@
+// JARAK(nama,jwb,foto): memutar satu adegan penuh, mencatat jarak terdekat antar tokoh per pasangan
+window.JARAK=async(nama,jwb=0,foto=0,maks=90)=>{const S=game.sutradara,P=game.player,mm={},kapan={};let t=0,tf=0,k=0;
+ if(nama&&!S.aktif)S.mulai(LAKONS[nama],()=>{},{}); for(let i=0;i<60&&!S.aktif;i++){asliS(1/30);await zz(1)}
+ const kotak=()=>{const o=[];const f=P.char.root;o.push(['Farel',f]);for(const[n,m]of S.main)if(n!=='Farel'&&m.rig?.root?.visible&&m.rig.root.parent)o.push([n,m.rig.root]);return o};
+ while(S.aktif&&t<maks){asliS(1/30);t+=1/30;if(k++%5===0)await zz(1); if(document.querySelector('#hud button, .pilihan button')&&S.l?.babak?.[S.i]?.pilih){game.input.pressed.add(['Digit1','Digit2','Digit3'][jwb]);dispatchEvent(new KeyboardEvent('keydown',{code:['Digit1','Digit2','Digit3'][jwb],bubbles:true}));}
+  const o=kotak();for(let a=0;a<o.length;a++)for(let b=a+1;b<o.length;b++){const p=o[a][1].position,q=o[b][1].position,d=Math.hypot(p.x-q.x,p.z-q.z),n=o[a][0]+'-'+o[b][0];if(Math.abs(p.y-q.y)<1&&d<(mm[n]??9)){mm[n]=d;kapan[n]=S.i+'@'+t.toFixed(1)}}
+  if(foto&&t-tf>=foto){tf=t;ambilKam(S.i+' @'+t.toFixed(1))}}
+ return {nama,t:+t.toFixed(1),aktif:S.aktif,jarak:Object.entries(mm).filter(([,d])=>d<.62).map(([n,d])=>n+' '+d.toFixed(2)+' babak '+kapan[n])}};

@@ -1,0 +1,9 @@
+// Foto layar memuat. potretM(nama,cam,lihat,fov): satu foto 1600x900, disimpan di window.FM dan dipajang di layar
+window.FM??={}; window.sunyiM=()=>{for(const q of document.querySelectorAll('#hud,#menu,#sentuh'))q.style.visibility='hidden'};
+window.potretM=(nama,c,l,fov=45)=>{const k=game.camera,r=renderer,n=r.getSize(k.position.clone()),pr=r.getPixelRatio(),b={p:k.position.clone(),q:k.quaternion.clone(),f:k.fov,a:k.aspect};
+ r.setPixelRatio(2);r.setSize(1600,900,false);k.position.set(...c);k.fov=fov;k.aspect=16/9;k.updateProjectionMatrix();k.lookAt(...l);k.updateMatrixWorld();
+ efek.update(game.s.hour);efek.mata=k;pantulan.hitung=0;pantulan.gambar(k,9);KUM.pilihVersi(k.position);culling.update(k);r.render(game.scene,k);KUM.pilihVersi(k.position);culling.update(k);r.render(game.scene,k);
+ const d=r.domElement,o=document.createElement('canvas');o.width=1600;o.height=900;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(d,0,0,1600,900);FM[nama]=o;
+ r.setPixelRatio(pr);r.setSize(n.x,n.y,false);k.position.copy(b.p);k.quaternion.copy(b.q);k.fov=b.f;k.aspect=b.a;k.updateProjectionMatrix();k.updateMatrixWorld();pajangM(nama);return nama};
+window.pajangM=(nama)=>{document.getElementById('pajang')?.remove();const o=FM[nama];o.id='pajang';o.style.cssText='position:fixed;inset:0;width:100vw;height:56.25vw;z-index:99999';document.body.append(o)};
+window.ukurM=(nama,w,h,q)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(FM[nama],0,0,w,h);return new Promise(y=>c.toBlob(y,'image/webp',q))};
