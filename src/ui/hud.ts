@@ -45,7 +45,7 @@ export class Hud {
   private lines: Line[] = []; private choices: Choice[] | null = null; private after?: () => void;
   private mini: { t: number; speed: number; zone: number; width: number; done: (ok: boolean) => void } | null = null;
   private toastT = 0; private base = document.createElement('canvas');
-  busyFade = false; started = false; private clicked = false;
+  busyFade = false; /** Adegan pendek tanpa bar hitam: tulisan layarnya tetap, tombolnya menunggu. */ tahan = false; started = false; private clicked = false;
 
   /** Mengisi nama pemain di teks dialog. */
   isi = (t: string) => t;
@@ -64,7 +64,7 @@ export class Hud {
       <div id="mini" class="card" hidden><div class="txt"></div><div class="bar"><div class="zone"></div><div class="pin"></div></div></div>
       <div id="ukur" hidden><div class="lingkar"></div><span></span><div class="bar"><i></i></div></div><div id="gumam" role="status"><b></b><span></span></div>
       <div id="kabar" role="status"><small></small><b></b><span></span></div>
-      <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="kata-lakon"><b></b><span></span></div><div id="pilih-lakon"></div><div id="lewati"><i></i><span></span></div><div id="berhenti"><i></i><kbd></kbd><span>Tahan untuk berhenti</span></div>
+      <div id="bar-atas" class="bar-adegan"></div><div id="bar-bawah" class="bar-adegan"></div><div id="kata-lakon"><b></b><span></span></div><div id="pilih-lakon"></div><div id="lewati"><i></i><span></span></div><div id="hari-baru"></div><div id="berhenti"><i></i><kbd></kbd><span>Tahan untuk berhenti</span></div>
       <div id="kartu"><small></small><b></b></div>
       <div id="dialog" class="card" hidden></div>
       <div id="fade"></div>`;
@@ -81,7 +81,7 @@ export class Hud {
   }
   mulai() { this.started = true; this.uangLalu = -1; this.tertunda.clear(); for (const e of $('quest').children) e.textContent = ''; this.setVisible(true); }
   private setVisible(v: boolean) { for (const i of ['quest', 'status', 'map', 'badan']) $(i).hidden = !v; }
-  get blocking() { return !!this.lines.length || !!this.choices || !!this.mini || this.busyFade || this.adegan || !this.started; }
+  get blocking() { return !!this.lines.length || !!this.choices || !!this.mini || this.busyFade || this.tahan || this.adegan || !this.started; }
   /** Nama yang sedang berbicara, untuk kamera dialog. */
   get pembicara() { return this.lines.length ? this.lines[0][0] || NARATOR : this.choices ? this.penanya || NARATOR : null; }
   private penanya: string | null = null; private _adegan = false;
@@ -192,6 +192,8 @@ export class Hud {
     const a = $('ajar'); a.hidden = !isi; $('hud').classList.toggle('tunjuk-tugas', !!isi?.some(([t]) => t === 'Ketuk tugas')); if (!isi) return; // yang harus diketuk ikut tampil
     a.replaceChildren(...isi.map(([tombol, kata]) => { const p = document.createElement('span'); p.append(...[...(tombol.split(' ').every((q) => q.length === 1) ? tombol.split(' ') : [tombol]).map((q) => { const k = document.createElement('kbd'); k.textContent = q; return k; }), kata]); return p; }));
   }
+  /** Nomor hari di pojok, sebentar. */
+  hariBaru(n: number) { const e = $('hari-baru'); e.textContent = `Hari ${n}`; this.kilas(e, 'on', 3600); }
   /** Layar gelap sebentar. `detik` = lama teksnya tampil. */
   /** Layar digelapkan sebanyak `k` (0..1) oleh cutscene, mengikuti waktu adegannya. null = diserahkan lagi ke `fade`. */
   redup(k: number | null) { const f = $('fade'); f.style.transition = k === null ? '' : 'none'; f.style.opacity = k === null ? '' : String(k); if (k) f.textContent = ''; }

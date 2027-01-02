@@ -73,8 +73,9 @@ async function start() {
   renderer.setAnimationLoop((now) => {
     const dt = (now - last) / 1000; last = now; if (ubahUkuran) { ubahUkuran = false; resize(); }
     game.step(Math.min(0.05, Math.max(0.001, dt))); if (susul > 0) susulkan(dt); fps(now); if (document.hasFocus() && !uji) { const oto = setelan.ketajaman === 'otomatis'; if (oto) tajam.catat(dt, setelan.targetFps); if (!oto || !tajam.longgar) penjaga?.catat(dt, tingkat); } // browser memperlambat jendela yang tidak aktif
-    const c = game.cermin; hemat.mata.x = game.camera.position.x; hemat.mata.z = game.camera.position.z; hemat.adegan = game['sutradara'].aktif; efek.update(game.s.hour); efek.mata = c || game.ruang.aktif ? null : game.camera; if (!c && !game.ruang.aktif) { pantulan.gambar(game.camera, dt); culling.update(game.camera); } renderer.render((c ?? game).scene, (c ?? game).camera); if (tergambarKali < 4 && ++tergambarKali === 4) pamit();
+    const c = game.cermin; hemat.mata.x = game.camera.position.x; hemat.mata.z = game.camera.position.z; hemat.adegan = game['sutradara'].aktif; efek.update(game.jamLangit); efek.mata = c || game.ruang.aktif ? null : game.camera; if (!c && !game.ruang.aktif) { pantulan.gambar(game.camera, dt); culling.update(game.camera); } renderer.render((c ?? game).scene, (c ?? game).camera); game.larut.tergambar(canvas); if (tergambarKali < 4 && ++tergambarKali === 4) pamit();
   });
+  game.potret = (ke) => { if (!game.ruang.aktif) culling.update(game.camera); const lama = renderer.getRenderTarget(); renderer.setRenderTarget(ke); renderer.render(game.scene, game.camera); renderer.setRenderTarget(lama); };
   if (import.meta.env.DEV) {
     void import('./dev/lompat').then((m) => m.pasangLompat(game)); void import('./dev/cobaSepeda').then((m) => m.pasangCobaSepeda(game));
     Object.assign(window, { game, renderer, culling, efek, grafis, pantulan }); void Promise.all([import('./core/audio'), import('./world/layout')]).then(([audio, peta]) => Object.assign(window, { audio, peta })); culling.enabled = query.get('occlusion') !== 'mati';

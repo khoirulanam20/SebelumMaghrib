@@ -5,6 +5,7 @@ import { walkHeight } from '../world/layout';
 import { DENAH, KASUR, LAYER_BAYANGAN_RUANG, LAYER_RUANG, titikRuang } from '../world/ruang';
 import { BANGKIT, KASUR_ATAS, SELIMUT, tarikan, tasDi } from './lakonHari2';
 import { berdiri, duduk, naikDuduk } from './mainan';
+import { REBAH } from './gantiHari';
 
 // Farel bangun tidur: terbaring di bawah selimut, menariknya sampai kepala, duduk di tepi kasur, lalu berdiri dan memakai tasnya.
 const ROT = DENAH.rumah.tapak.rot, halus = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -31,6 +32,8 @@ export class Kamar {
   /** Mbah menyelimuti Farel: kainnya naik dari kaki sampai dada (lihat lakonTidur.ts). */
   selimuti() { this.menunggu = 0; this.lipat(0); }
   bangkit() { this.dudukT = 0; }
+  /** Detik sejak duduk di tepi kasur sebelum tidur: kebalikan dari `bangkit`. */ private rebahT = -1;
+  rebah() { this.rebahT = 0; this.gerak(0); }
   /** `malam` = cuma sebentar: tasnya tetap di lantai, dan kamarnya tetap ada sampai Farel tidur lagi. */
   turun(malam = false) { this.malam = malam; this.turunT = 0; this.p.char.sambungkan = true; }
   malam = false;
@@ -39,7 +42,7 @@ export class Kamar {
   /** Masih dipegang adegan ini. Terputus kalau simpanan lain dimuat. */
   get aktif() { return !!this.p.kendali; }
   private gerak(dt: number) {
-    this.t += dt; if (this.tarik >= 0) this.tarik += dt; if (this.menunggu >= 0) this.menunggu += dt; const c = this.p.char, r = c.root, s = this.dudukT < 0 ? 0 : halus(0, BANGKIT.duduk, (this.dudukT += dt)), k = tarikan(this.tarik) * (1 - s);
+    this.t += dt; if (this.tarik >= 0) this.tarik += dt; if (this.menunggu >= 0) this.menunggu += dt; const c = this.p.char, r = c.root, s = this.rebahT >= 0 ? 1 - halus(REBAH.duduk, REBAH.duduk + REBAH.baring, (this.rebahT += dt)) : this.dudukT < 0 ? 0 : halus(0, BANGKIT.duduk, (this.dudukT += dt)), k = tarikan(this.tarik) * (1 - s);
     if (this.turunT >= 0) this.bangun(dt);
     else if (s >= 1) { const d = duduk(KASUR_ATAS - walkHeight(TEPI.x, TEPI.z), -0.12, this.t); c.dudukan = d; r.position.set(TEPI.x, walkHeight(TEPI.x, TEPI.z), TEPI.z); r.rotation.set(0, ROT + Math.PI / 2, 0); this.p.pose = 'duduk'; }
     else if (s > 0) { // badannya terangkat dan berputar ke tepi kasur dengan pinggul sebagai poros, sambil kakinya turun
@@ -59,7 +62,7 @@ export class Kamar {
   }
   /** Kain mengikuti badan di bawahnya, dan kepala kalau sudah ditarik. Setelah Farel duduk, kainnya tinggal gundukan. */
   private lipat(k: number, kusut = 0) {
-    const a = this.kain.geometry.attributes.position, v0 = SELIMUT.bawah - (SELIMUT.bawah - SELIMUT.atas) * k + PANJANG / 2 + (this.menunggu < 0 ? 0 : 0.55 * (1 - halus(2.4, 3.7, this.menunggu))), o = titikRuang('rumah', [SELIMUT.u, v0]); this.kain.position.set(o.x, KASUR_ATAS, o.z); const napas = Math.sin(this.t * 1.6) * 0.008;
+    const a = this.kain.geometry.attributes.position, v0 = SELIMUT.bawah - (SELIMUT.bawah - SELIMUT.atas) * k + PANJANG / 2 + (this.rebahT >= 0 ? 0.53 * (1 - halus(REBAH.tarik[0], REBAH.tarik[1], this.rebahT)) : this.menunggu < 0 ? 0 : 0.55 * (1 - halus(2.4, 3.7, this.menunggu))), o = titikRuang('rumah', [SELIMUT.u, v0]); this.kain.position.set(o.x, KASUR_ATAS, o.z); const napas = Math.sin(this.t * 1.6) * 0.008;
     for (let i = 0; i < a.count; i++) {
       const x = this.asal[i * 3], z = this.asal[i * 3 + 2], v = v0 + z, kerut = Math.sin(x * 23 + z * 9) * 0.007 + Math.sin(z * 31 - x * 12) * 0.005;
       const gunduk = 0.09 + 0.17 * Math.exp(-((x + 0.12) ** 2 + (z - 0.1) ** 2) * 14) + kerut * 2.4; if (kusut >= 1) { a.setXYZ(i, x * 0.72 - 0.1, gunduk, z * 0.8); continue; }

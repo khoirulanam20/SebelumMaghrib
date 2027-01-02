@@ -265,3 +265,9 @@ body:has(#tas) :is(#hud, #sentuh) { visibility: hidden; }
 #roda .badan-roda { display: flex; gap: 8px; margin: 6px 0 4px; } #roda i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(var(--paper) 0 58%, #0000 60%), conic-gradient(#55b85c var(--isi), #ffffff3d 0); } #roda i svg { width: 19px; height: 19px; }
 @media (max-height: 480px) { #roda .tengah strong { font-size: calc(16px * var(--teks, 1)); } #roda .tengah > span, #roda small { font-size: calc(12px * var(--teks, 1)); } #roda i { width: 28px; height: 28px; } #roda i svg { width: 16px; height: 16px; } #roda .badan-roda { margin: 3px 0 2px; } }
 @media (prefers-reduced-motion: reduce) { #roda { animation: none; } #roda path.cari { animation: none; fill: #5a431ce0; stroke: var(--sun); stroke-width: 5; } }
+/* malam yang lewat cepat: kalimat Buku Tulis ditulis di atas langit, lalu nomor harinya di pojok */
+#malam-cepat { position: absolute; top: calc(11vh + 4vh); right: 5vw; width: min(600px, 56vw); color: #fff; text-shadow: 0 1px 3px #000a, 0 0 18px #0008; opacity: 0; pointer-events: none; font-family: 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', casual, cursive; }
+#malam-cepat.on { opacity: 1; transition: opacity .3s; } #malam-cepat.usai { opacity: 0; transition: opacity .6s; }
+#malam-cepat small { font-size: calc(15px * var(--teks, 1)); opacity: .8; } #malam-cepat p { margin: 6px 0 0; font-size: calc(25px * var(--teks, 1)); line-height: 1.5; }
+#malam-cepat span { display: inline-block; white-space: pre; }
+#hari-baru { position: absolute; left: 34px; bottom: calc(11vh + 18px); color: #fff; font-size: calc(30px * var(--teks, 1)); font-weight: 800; text-shadow: 0 1px 3px #000b, 0 0 14px #0007; opacity: 0; transition: opacity .7s; pointer-events: none; } #hari-baru.on { opacity: 1; }

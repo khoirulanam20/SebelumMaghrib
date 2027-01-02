@@ -138,9 +138,14 @@ export class Ruang {
     this.aktif = null; pakaiCollider(null); this.camera.layers.set(0); this.scene.background = this.latar; this.akar.visible = false; if (this.sandal) this.sandal.visible = true;
   }
 
+  private kini: [number, THREE.Color, boolean] = [0, new THREE.Color(0xffffff), true];
+  /** Sisi dan cahayanya disesuaikan lagi dengan letak kamera sekarang, untuk potret dari luar pintu (game/lewatPintu.ts). */
+  segarkan(pemain: THREE.Vector3) { this.update(this.kini[0], this.kini[1], pemain, this.kini[2]); }
+  /** Dinding yang berpintu depan. */
+  dindingDepan(n: NamaRuang) { return this.bagian[n].find((b) => b.sisi === 'selatan' && !b.isi)?.root; }
   /** `malam` 0 sampai 1, `langit` = warna langit di dekat cakrawala. Panggil setelah kamera bergerak. */
   update(malam: number, langit: THREE.Color, pemain: THREE.Vector3, bayangan: boolean) {
-    const n = this.aktif; if (!n) return;
+    this.kini[0] = malam; this.kini[1].copy(langit); this.kini[2] = bayangan; const n = this.aktif; if (!n) return;
     const q = DENAH[n], k = keTapak(q.tapak, this.camera.position.x, this.camera.position.z), p = keTapak(q.tapak, pemain.x, pemain.z), y = this.camera.position.y;
     this.lampu.castShadow = bayangan;
     this.lampu.color.copy(SIANG).lerp(new THREE.Color(q.warnaLampu), malam); this.lampu.intensity = 1.55 - malam * 0.35;

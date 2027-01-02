@@ -10,7 +10,7 @@ import { HOUSES, TEMPAT } from './layout';
 // Pintu rumah yang bisa terbuka, lampu tiap rumah, dan warung Mbah yang bisa ditutup.
 // Daun pintu dilepas dari model rumahnya, lalu dipasang lagi sebagai benda sendiri di BatchedMesh yang sama. Jadi bentuk dan warnanya persis, dan perintah gambarnya tidak bertambah.
 
-interface Pintu { daun: Letak[]; rumah: THREE.Matrix4; cx: number; h: number; /** 0 tertutup, 1 terbuka. */ k: number; tahan: number; lubang: THREE.Mesh | null }
+interface Pintu { daun: Letak[]; rumah: THREE.Matrix4; cx: number; h: number; /** 0 tertutup, 1 terbuka. */ k: number; tahan: number; /** Bukaannya dipegang adegan Farel lewat pintu; null = bergerak sendiri. */ pegang: number | null; lubang: THREE.Mesh | null }
 interface Lampu { kaca: Letak[]; k: number; tuju: number }
 
 const halus = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
@@ -18,7 +18,7 @@ const M = new THREE.Matrix4(), R = new THREE.Matrix4(), C = new THREE.Color(), Q
 
 // ---------- pintu ----------
 /** Ukuran pintu depan di model (tools/blender): lantai teras, muka dinding, setengah lebar daun, sudut buka, lama gerak, dan lama terbuka. */
-const PINTU = { y: 0.3, z: 1.2, a: 0.46, sudut: 1.42, gerak: 0.75, tahan: 2 };
+export const PINTU = { y: 0.3, z: 1.2, a: 0.46, sudut: 1.42, gerak: 0.75, tahan: 2 };
 const ukuran = (nama: string) => (nama === 'rumah_c' ? { cx: 0.75, h: 1.95 } : { cx: 0, h: 2.05 });
 
 /** Segitiga daun pintu di sebuah geometri rumah, menurut letaknya. */
@@ -29,7 +29,7 @@ function cariDaun(g: THREE.BufferGeometry, cx: number, h: number) {
   return out;
 }
 /** Geometri dari sebagian segitiga saja. */
-function petik(g: THREE.BufferGeometry, tiga: number[]) {
+export function petik(g: THREE.BufferGeometry, tiga: number[]) {
   const baru = new Map<number, number>(), idx: number[] = [], out = new THREE.BufferGeometry();
   for (const t of tiga) for (let k = 0; k < 3; k++) { const v = g.index!.getX(t + k); if (!baru.has(v)) baru.set(v, baru.size); idx.push(baru.get(v)!); }
   for (const [nama, a] of Object.entries(g.attributes) as [string, THREE.BufferAttribute][]) {
@@ -100,7 +100,7 @@ export class RumahHidup {
     const kaca = (b?: Benda) => (b ? [...b.letak.dekat, ...b.letak.jauh].filter(([m]) => m.material === nightMat) : []);
     for (const h of HOUSES) {
       const b = rumah.find((q) => Math.hypot(q.x - h.x, q.z - h.z) < 0.01);
-      this.pintu.push({ daun: (b && daun.get(b)) ?? [], rumah: b?.dekat[0].m ?? new THREE.Matrix4(), ...ukuran(h.kind), k: 0, tahan: 0, lubang: null }); this.lampuRumah.push({ kaca: kaca(b), k: 1, tuju: 1 });
+      this.pintu.push({ daun: (b && daun.get(b)) ?? [], rumah: b?.dekat[0].m ?? new THREE.Matrix4(), ...ukuran(h.kind), k: 0, tahan: 0, pegang: null, lubang: null }); this.lampuRumah.push({ kaca: kaca(b), k: 1, tuju: 1 });
     }
     this.lampuWarung = kaca(benda.find((b) => b.nama === 'warung'));
 
@@ -122,12 +122,17 @@ export class RumahHidup {
 
   /** Pintu rumah ke-`i` di HOUSES terbuka sebentar, lalu menutup sendiri. */
   buka(i: number) { const p = this.pintu[i]; if (!p?.daun.length) return; p.tahan = PINTU.tahan; if (!this.gerak.includes(i)) this.gerak.push(i); }
+  /** Bukaan pintu rumah ke-`i` dipegang dari luar; null = dilepas dan langsung tertutup. */
+  atur(i: number, k: number | null) { const p = this.pintu[i]; if (!p?.daun.length) return; p.pegang = k; p.k = k ?? 0; p.tahan = 0; if (!this.gerak.includes(i)) this.gerak.push(i); this.gerakPintu(i, 0, this.malam); }
+  /** Dilepas dari keadaannya sekarang, lalu menutup sendiri. */
+  tutup(i: number) { const p = this.pintu[i]; if (p) { p.pegang = null; p.tahan = 0; } }
+  private malam = 0;
   /** Pintunya sudah terbuka lebar. */
   terbuka(i: number) { return (this.pintu[i]?.k ?? 0) > 0.9; }
   /** Pintu yang sedang tidak tertutup rapat. */ get bergerak(): readonly number[] { return this.gerak; }
   /** Pintu yang ada orangnya di jalur daunnya: false = jangan menutup dulu, true = daunnya berhenti di tempat. Diisi game.ts tiap frame. */ readonly halang = new Map<number, boolean>();
   /** Semua pintu langsung tertutup: layarnya sedang gelap. */
-  rapat() { for (const i of this.gerak) { this.pintu[i].k = 0; this.pintu[i].tahan = 0; } }
+  rapat() { for (const i of this.gerak) { this.pintu[i].k = 0; this.pintu[i].tahan = 0; this.pintu[i].pegang = null; } }
   /** Lampu rumah ke-`i` di HOUSES. Tanpa pernah dipanggil, lampunya menyala. */
   lampu(i: number, nyala: boolean) { const l = this.lampuRumah[i]; if (l) l.tuju = +nyala; }
   /** Warung Mbah tertutup papan. `langsung` = tanpa gerakan. */
@@ -135,7 +140,7 @@ export class RumahHidup {
 
   /** `malam` 0 sampai 1. */
   update(dt: number, malam: number, mata: THREE.Vector3) {
-    for (let n = this.gerak.length - 1; n >= 0; n--) if (!this.gerakPintu(this.gerak[n], dt, malam)) this.gerak.splice(n, 1);
+    this.malam = malam; for (let n = this.gerak.length - 1; n >= 0; n--) if (!this.gerakPintu(this.gerak[n], dt, malam)) this.gerak.splice(n, 1);
     for (const l of this.lampuRumah) if (l.k !== l.tuju) { l.k = THREE.MathUtils.clamp(l.k + Math.sign(l.tuju - l.k) * dt * 2, 0, 1); C.setScalar(halus(l.k)); for (const [m, i] of l.kaca) m.setColorAt(i, C); }
     this.g.visible = Math.hypot(mata.x - this.g.position.x, mata.z - this.g.position.z) < 110;
     if (this.k !== this.tuju) { this.k = THREE.MathUtils.clamp(this.k + (Math.sign(this.tuju - this.k) * dt) / W.lama, 0, 1); this.susunWarung(); }
@@ -144,7 +149,7 @@ export class RumahHidup {
   /** false = sudah tertutup lagi. */
   private gerakPintu(i: number, dt: number, malam: number) {
     const p = this.pintu[i], h = this.halang.get(i); if (h === false && p.k > 0) p.tahan = Math.max(p.tahan, 0.4);
-    const arah = h ? 0 : p.tahan > 0 ? 1 : -1; p.k = THREE.MathUtils.clamp(p.k + (arah * dt) / PINTU.gerak, 0, 1); if (p.k === 1 && !h) p.tahan -= dt;
+    const arah = h ? 0 : p.tahan > 0 ? 1 : -1; p.k = p.pegang ?? THREE.MathUtils.clamp(p.k + (arah * dt) / PINTU.gerak, 0, 1); if (p.k === 1 && !h) p.tahan -= dt;
     // engsel di tepi kanan, di muka kusennya, supaya daunnya tidak menembus kusen
     const x = p.cx + PINTU.a - 0.008, z = PINTU.z + 0.068; M.copy(p.rumah);
     if (p.k > 0) M.multiply(R.makeRotationY(halus(p.k) * PINTU.sudut).setPosition(x, 0, z)).multiply(R.makeTranslation(-x, 0, -z));
@@ -154,7 +159,7 @@ export class RumahHidup {
       l.position.set(p.cx, PINTU.y, PINTU.z + 0.004).applyMatrix4(p.rumah); l.quaternion.setFromRotationMatrix(p.rumah); l.visible = true; if (!l.parent) this.scene.add(l);
     }
     if (p.lubang) { (p.lubang.material as THREE.MeshBasicMaterial).color.copy(GELAP).lerp(HANGAT, this.lampuRumah[i].k).lerp(SIANG, 1 - malam); if (p.k === 0) { p.lubang.visible = false; this.kolam.push(p.lubang); p.lubang = null; } }
-    return p.k > 0 || p.tahan > 0;
+    return p.k > 0 || p.tahan > 0 || p.pegang !== null;
   }
 
   private balok: Collider | null = null;

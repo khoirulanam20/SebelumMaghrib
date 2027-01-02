@@ -218,5 +218,13 @@
  "rumah_bayi_1": {
   "id": "Am37WqK4P11vmqUfi8l4",
   "perintah": "A baby crying inside a house, heard faint and muffled from outside through a wall, short fussy cries that calm down, no other voices, no music, 6 seconds"
+ },
+ "pintu_buka_1": {
+  "id": "7AjHtZloovvmCZz97IIt",
+  "perintah": "Old wooden house door opening: metal lever handle clicks once, then a short gentle hinge creak as the door swings open, close-mic, dry, no music, no voices, no background noise"
+ },
+ "pintu_tutup_1": {
+  "id": "0EfwMDHX93dvtDc65h0X",
+  "perintah": "Old wooden house door closing softly: brief hinge creak, then a solid low wooden thud and latch click, close-mic, dry, no music, no voices, no background noise"
  }
 }

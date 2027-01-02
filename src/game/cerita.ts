@@ -199,7 +199,7 @@ export const MISI: Record<string, Misi> = {
       },
       tungguMalam: { tugas: () => 'Main dulu sampai jam 18.00, atau tunggu Mbah di bangku teras rumah', di: () => null, letak: TANPA_RANGGA, warga: BU_TEJO(TERAS), ingat: { ...DI_MEJA, Dafa: [['Dafa', 'Nggak tahu. Bantuin ibunya, kali.']] }, selesai: (s) => s.hour >= 18 },
       // diserahkan sambil makan malam, lihat adeganMakan
-      bukuDitutup: { jam: 18, sampai: [21, 'Mbah sudah mau tidur.'], tugas: () => 'Pulang, makan malam bareng Mbah, lalu kasih bukunya', di: () => PLACES.rumah, letak: TANPA_RANGGA, ingat: DI_MEJA },
+      bukuDitutup: { jam: 18, sampai: [21, 'Mbah sudah mau tidur.'], tugas: () => 'Makan malam bareng Mbah di dalam rumah, sekalian kasih bukunya', di: () => PLACES.rumah, letak: TANPA_RANGGA, ingat: DI_MEJA },
     },
   },
 };
