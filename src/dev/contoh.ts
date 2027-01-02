@@ -1,5 +1,5 @@
 import { AWAL, BAB, MISI, TAMAT, memilih, type Kata, type Misi } from '../game/misi';
-import { ending } from '../game/timbangan';
+import { bolehPilih, ending, tentukan } from '../game/timbangan';
 import { PLACES } from '../world/layout';
 import { pakaiRak } from '../core/simpan';
 
@@ -40,10 +40,10 @@ export const CONTOH: Record<string, Misi> = {
       pilih: {
         tugas: () => 'Temui Rangga di lapangan', di: () => 'Rangga',
         bicara: { Rangga: { kata: [], pilih: { tanya: ['Rangga', 'Jadi, kamu ikut siapa?'], opsi: {
-          bela: { teks: 'Bela Rizky', efek: (s) => { s.penentuan = 'bela'; } },
-          ikut: { teks: 'Ikut kamu', efek: (s) => { s.penentuan = 'ikut'; } },
-          netral: { teks: 'Nggak ikut siapa-siapa', efek: (s) => { s.penentuan = 'netral'; } },
-          damai: { teks: 'Baikan aja, yuk', kalau: (s) => memilih(s, 'permen.tantangan', 'tolak') && memilih(s, 'permen.malam', 'jujur'), efek: (s) => { s.penentuan = 'damai'; } },
+          bela: { teks: 'Bela Rizky', kalau: (s) => bolehPilih(s, 'bela'), efek: (s) => tentukan(s, 'bela') },
+          ikut: { teks: 'Ikut kamu', kalau: (s) => bolehPilih(s, 'ikut'), efek: (s) => tentukan(s, 'ikut') },
+          netral: { teks: 'Nggak ikut siapa-siapa', efek: (s) => tentukan(s, 'netral') },
+          damai: { teks: 'Baikan aja, yuk', kalau: (s) => memilih(s, 'permen.tantangan', 'tolak') && memilih(s, 'permen.malam', 'jujur'), efek: (s) => tentukan(s, 'damai') },
         } } } },
       },
       pulang: {

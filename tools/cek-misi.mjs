@@ -82,11 +82,16 @@ uji('tindakan kecil: sekali sehari dan paling banyak 3 per arah', () => {
   assert.equal(M.tindakan(s, 'sapa'), 1); assert.equal(M.tindakan(s, 'sapa'), 0); for (const t of baik) M.tindakan(s, t); assert.equal(s.timbangan, 3);
   for (const t of buruk) M.tindakan(s, t); assert.equal(s.timbangan, 0); M.akhiriHari(s); assert.equal(s.day, 2); assert.equal(M.tindakan(s, 'sapa'), 1);
 });
-uji('ending sama dengan tabel di CERITA.md', () => {
-  const J = 'jujur', T = 'seimbang', G = 'geng', nilai = { [J]: 50, [T]: 0, [G]: -50 };
-  const tabel = [['bela', J, 'olehOleh'], ['bela', T, 'olehOleh'], ['damai', J, 'olehOleh'], ['damai', T, 'olehOleh'], ['bela', G, 'semuaOrang'], ['damai', G, 'semuaOrang'], ['ikut', G, 'letnan'], ['ikut', T, 'letnan'], ['ikut', J, 'semuaOrang'], ['netral', J, 'semuaOrang'], ['netral', T, 'semuaOrang'], ['netral', G, 'semuaOrang']];
-  for (const [penentuan, c, hasil] of tabel) assert.equal(M.ending({ ...M.newState(), penentuan, timbanganPenentuan: nilai[c], timbangan: -nilai[c] }), hasil, `${penentuan} ${c}`);
-  assert.equal(M.ending(M.newState()), null);
+const di = (n, x = {}) => ({ ...M.newState(), timbangan: n, ...x }), DAMAI = { [M.KUNCI.rahasia]: 'jaga', [M.KUNCI.benteng]: 'jujur' }, PILIHAN = ['bela', 'ikut', 'netral', 'damai'], jadi = (n, p) => { const s = di(n, { pilih: DAMAI }); M.tentukan(s, p); return s; };
+uji('ending satu garis: hanya posisi sesudah pilihan hari 12', () => {
+  for (const [n, hasil] of [[100, 'olehOleh'], [26, 'olehOleh'], [25, 'semuaOrang'], [0, 'semuaOrang'], [-25, 'semuaOrang'], [-26, 'letnan'], [-100, 'letnan']]) for (const penentuan of PILIHAN) assert.equal(M.ending(di(-n, { penentuan, timbanganPenentuan: n })), hasil, `${penentuan} ${n}`);
+  assert.equal(M.ending(M.newState()), null); assert.equal(M.ending(di(80)), null);
+});
+uji('hari 12 mendorong, tidak membatalkan', () => {
+  assert.deepEqual([[10, 'bela'], [10, 'ikut'], [60, 'netral'], [-61, 'netral'], [10, 'damai'], [90, 'bela']].map(([n, p]) => jadi(n, p).timbanganPenentuan), [35, -15, 30, -30, 35, 100]);
+  for (let n = -100; n <= 100; n++) { const s = di(n); assert.equal(M.bolehPilih(s, 'bela'), n >= -50); assert.equal(M.bolehPilih(s, 'ikut'), n <= 50); assert.ok(M.bolehPilih(s, 'netral')); assert.ok(!M.bolehPilih(s, 'damai')); assert.ok(M.bolehPilih({ ...s, pilih: DAMAI }, 'damai'));
+    if (n >= -50) assert.notEqual(M.ending(jadi(n, 'bela')), 'letnan', `bela ${n}`); if (n <= 50) assert.notEqual(M.ending(jadi(n, 'ikut')), 'olehOleh', `ikut ${n}`); }
+  const s = jadi(-50, 'bela'); M.geser(s, -40); assert.equal(M.ending(s), 'semuaOrang', 'tindakan sesudahnya tidak membalik endingnya');
 });
 uji('jalan damai perlu kedua syaratnya', () => {
   const b = (pilih) => M.bolehDamai({ ...M.newState(), pilih }), { rahasia: r, benteng: g, mengaku: m } = M.KUNCI;

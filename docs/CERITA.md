@@ -260,13 +260,20 @@ Farel mengemas koper dan berjalan ke halte bersama Mbah. Perpisahannya mengikuti
 
 ## Ending
 
-| Pilihan hari 12 | Timbangan sebelum hari 12 | Ending |
+Ending hanya membaca posisi timbangan sesudah pilihan hari 12. Pilihannya mendorong, tidak membatalkan.
+
+| Posisi | Ending |
+|---|---|
+| Di atas +25 | **1. Pulang Bawa Oleh-oleh** |
+| −25 sampai +25 | **3. Teman Semua Orang** |
+| Di bawah −25 | **2. Letnan** |
+
+| Pilihan hari 12 | Dorongan | Ditawarkan kalau |
 |---|---|---|
-| Bela Rizky dan Nabila, atau berdamai | Condong ke integritas atau seimbang | **1. Pulang Bawa Oleh-oleh** |
-| Bela Rizky dan Nabila, atau berdamai | Condong ke geng | **3. Teman Semua Orang** |
-| Ikut Rangga | Condong ke geng atau seimbang | **2. Letnan** |
-| Ikut Rangga | Condong ke integritas | **3. Teman Semua Orang** |
-| Tidak memihak | Apa pun | **3. Teman Semua Orang** |
+| Bela Rizky dan Nabila | +25 | Posisinya −50 ke atas |
+| Ikut Rangga | −25 | Posisinya +50 ke bawah |
+| Tidak memihak | Setengah jalan ke tengah | Selalu |
+| Ajak berdamai | +25 | Syarat jalan damai terpenuhi |
 
 ### 1. Pulang Bawa Oleh-oleh (jujur)
 Rizky, Nabila, dan warga mengantar. Bu Tejo memberi bekal, Rizky memberi kelereng terbaiknya. Mbah bangga.

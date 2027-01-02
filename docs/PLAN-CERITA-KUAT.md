@@ -43,6 +43,8 @@ Pilihan di tiga misi itu dan bobotnya tidak berubah. Yang berubah hanya apa yang
 
 ## 4. Tiga ending, satu garis
 
+**Status: aturannya sudah dikerjakan (2 Januari 2027), adegannya belum.** Posisinya dikunci begitu Farel memilih di hari 12, supaya tindakan kecil sesudahnya tidak membalik endingnya.
+
 Moral berjalan dari −100 (geng) sampai +100 (jujur). Ending hanya membaca **posisi terakhirnya sesudah hari 12**.
 
 | Posisi akhir | Ending | Intinya |

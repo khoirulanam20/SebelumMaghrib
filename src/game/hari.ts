@@ -4,7 +4,7 @@ import { KETUK_TEJO } from './tejoAturan';
 import type { GameState } from './state';
 import { bermalam } from './tas';
 import { segarkanBadan } from './tenaga';
-import { HARI_PENENTUAN, sekaliSehari } from './timbangan';
+import { sekaliSehari } from './timbangan';
 
 // Pergantian hari dan aturan pulang malam. Tanpa Three.js.
 export const JAM = { bangun: 6.5, pamit: 15, dipanggil: 17.5, magrib: 17.75, khawatir: 19, dicari: 20.5, ngantuk: 23 };
@@ -38,6 +38,6 @@ export const sembunyi = (s: GameState) => void sekaliSehari(s, 'sembunyi', -2);
 export function akhiriHari(s: GameState): { maju: boolean; kabar: Kabar[] } {
   const maju = !belumBeres(s).length;
   s.hour = JAM.bangun; s.izin = false; bermalam(s); segarkanBadan(s); s.hariIni = s.hariIni.filter((q) => q !== KETUK_TEJO); // harinya diulang: jemurannya digantung lagi, pintunya belum diketuk
-  if (maju) { s.buku[s.day] = kalimatMalam(s); s.day++; s.hariIni = []; if (s.day === HARI_PENENTUAN) s.timbanganPenentuan = s.timbangan; }
+  if (maju) { s.buku[s.day] = kalimatMalam(s); s.day++; s.hariIni = []; }
   return { maju, kabar: segarkan(s) };
 }

@@ -33,7 +33,7 @@ export interface GameState {
   bab: string;
   /** -100 (pengakuan sosial) sampai +100 (integritas). Hanya diubah lewat timbangan.ts. */
   timbangan: number;
-  /** Timbangan saat hari penentuan dimulai: ini yang menentukan ending. */
+  /** Timbangan sesudah pilihan hari 12: ini yang menentukan ending. */
   timbanganPenentuan: number; penentuan: Penentuan;
   /** Pilihan yang sudah diambil: "misi.langkah" ke nama opsinya. */
   pilih: Record<string, string>;

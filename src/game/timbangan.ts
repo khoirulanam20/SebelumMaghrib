@@ -6,8 +6,6 @@ export const BATAS = 100;
 export const CONDONG = 25;
 /** Poin tindakan kecil paling banyak per hari cerita, ke tiap arah. */
 export const JATAH = 3;
-/** Timbangan yang menentukan ending dicatat saat hari ini dimulai. */
-export const HARI_PENENTUAN = 12;
 
 export type Condong = 'jujur' | 'geng' | 'seimbang';
 export const arah = (n: number): Condong => (n > CONDONG ? 'jujur' : n < -CONDONG ? 'geng' : 'seimbang');
@@ -39,11 +37,14 @@ export const KUNCI = { rahasia: 'rahasiaRangga.pos', benteng: 'bentengRoboh.pagi
 export const bolehDamai = (s: GameState) => s.pilih[KUNCI.rahasia] === 'jaga' && (s.pilih[KUNCI.benteng] === 'jujur' || s.pilih[KUNCI.mengaku] === 'jujur');
 
 export type Ending = 'olehOleh' | 'letnan' | 'semuaOrang';
-/** Ending menurut pilihan hari 12 dan timbangan sebelum hari itu; null kalau Farel belum memilih. */
-export function ending(s: GameState): Ending | null {
-  const p: Penentuan = s.penentuan, c = arah(s.timbanganPenentuan);
-  if (!p) return null;
-  if (p === 'netral') return 'semuaOrang';
-  if (p === 'ikut') return c === 'jujur' ? 'semuaOrang' : 'letnan';
-  return c === 'geng' ? 'semuaOrang' : 'olehOleh';
-}
+/** Pilihan hari 12 mendorong timbangan sejauh ini; yang tidak memihak berjalan setengah jalan ke tengah. */
+export const DORONG = 25;
+/** Lewat dari ini ke arah lawannya, pilihannya tidak ditawarkan: Rizky sudah tidak percaya, atau Rangga tidak akan mengajak. */
+export const TERLALU_JAUH = 50;
+export type PilihanAkhir = Exclude<Penentuan, ''>;
+/** Yang ditawarkan di hari 12. `netral` selalu ada, jadi tidak ada yang buntu. */
+export const bolehPilih = (s: GameState, p: PilihanAkhir) => (p === 'bela' ? s.timbangan >= -TERLALU_JAUH : p === 'ikut' ? s.timbangan <= TERLALU_JAUH : p === 'damai' ? bolehDamai(s) : true);
+/** Farel memilih. Posisinya dikunci sesudah dorongan ini, jadi tindakan kecil sesudahnya tidak membalik endingnya. */
+export function tentukan(s: GameState, p: PilihanAkhir) { if (p === 'netral') s.timbangan = Math.trunc(s.timbangan / 2); else geser(s, p === 'ikut' ? -DORONG : DORONG); s.penentuan = p; s.timbanganPenentuan = s.timbangan; }
+/** Satu garis: ending hanya membaca posisi sesudah pilihan hari 12. null = belum memilih. */
+export const ending = (s: GameState): Ending | null => (s.penentuan ? ({ jujur: 'olehOleh', seimbang: 'semuaOrang', geng: 'letnan' } as const)[arah(s.timbanganPenentuan)] : null);
