@@ -2600,3 +2600,178 @@ Kalimatnya sama dengan `anak`, diucapkan anak perempuan. Game memakainya untuk a
 | `agen_05_04` | [friendly, reassuring] Dikumpulin di kaleng ini aja, Mbah. Nanti saya ambil sekalian. | Agen, malam hari 4, malamAgen |
 | `agen_05_05` | [casual, as if just remembering] Oh iya. Ada yang nanya-nanya tanah di pinggir sawah. Harganya bagus, lho. | Agen, malam hari 4, malamAgen |
 | `agen_05_06` | [polite, leaving] Ya sudah. Mari, Mbah. | Agen, malam hari 4, malamAgen |
+
+## Tambahan: ketuk rumah, berbagi jajan, dan obrolan warga
+
+Kode `k5_`. Semuanya eleven_v4 dengan suara yang sama seperti kalimat tokohnya yang lain. Kuncinya ditulis di depan, kecuali untuk Farel.
+
+### Ibu warga: jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_ibu_01` | {ibu}[warm] Ibu salah ukur celana Pak Wagiman. Sekarang jadi celana pendek. | Ketuk rumah |
+| `k5_ibu_02` | {ibu}[warm] Semua kabar di gang ini lewat Ibu dulu, Nak. Baru ke Pak RT. | Ketuk rumah |
+| `k5_ibu_03` | {ibu}[warm] Tanaman Ibu diajak ngobrol tiap pagi. Yang jawab cuma kodok. | Ketuk rumah |
+| `k5_ibu_04` | {ibu}[warm] Kerupuk Ibu dimakan ayam. Sekarang ayamnya minta sambal. | Ketuk rumah |
+| `k5_ibu_05` | {ibu}[warm] Murid Ibu tanya, Ibu umurnya berapa. Ibu jawab, rahasia negara. | Ketuk rumah |
+| `k5_ibu_06` | {ibu}[warm] Kevin Ibu suruh duduk diam lima menit. Kuatnya lima detik. | Ketuk rumah |
+| `k5_ibu_07` | {ibu}[warm] Kalau Fahri bilang ngajinya libur, jangan percaya, Nak. | Ketuk rumah |
+| `k5_ibu_08` | {ibu}[warm] Pak Marto itu berani di makam. Di rumah, takut sama cicak. | Ketuk rumah |
+| `k5_ibu_09` | {ibu}[warm] Ibu bukan tukang gosip, Nak. Ibu cuma menyampaikan. | Ketuk rumah |
+| `k5_ibu_10` | {ibu}[warm] Caca tadi ditimbang. Berat, ternyata kantongnya isi kelereng. | Ketuk rumah |
+| `k5_ibu_11` | {ibu}[warm] Kemarin ada yang jual panci bekas. Ternyata panci Ibu sendiri. | Ketuk rumah |
+| `k5_ibu_12` | {ibu}[warm] Yang punya rental gim suami Ibu. Yang teriak pulang, Ibu. | Ketuk rumah |
+| `k5_ibu_13` | {ibu}[warm] Kue Ibu bantet. Kata Pak Tukiman enak, tapi mukanya tidak. | Ketuk rumah |
+| `k5_ibu_14` | {ibu}[warm] Pak Sugeng bertengkar sama ayamnya. Yang menang ayamnya. | Ketuk rumah |
+| `k5_ibu_15` | {ibu}[warm] Mbah masih cantik, kan? Jawabnya jangan kelamaan. | Ketuk rumah |
+| `k5_ibu_16` | {ibu}[warm] Pak Nurdin kalau bisik-bisik, kedengarannya sampai musala. | Ketuk rumah |
+| `k5_ibu_17` | {ibu}[warm] Ikan asin Ibu dijaga kucing. Kucingnya gemuk, ikannya kurang. | Ketuk rumah |
+| `k5_ibu_18` | {ibu}[warm] Pak Kosim punya tiga jam. Beda semua, tapi katanya benar semua. | Ketuk rumah |
+| `k5_ibu_19` | {ibu}[warm] Ibu mau cerita sebentar. Kamu ada waktu dua jam, kan? | Ketuk rumah |
+| `k5_ibu_20` | {ibu}[warm] Ibu tidur saja pakai sandal. Siapa tahu kalinya naik. | Ketuk rumah |
+| `k5_ibu_21` | {ibu}[warm] Kemarin kamu lewat, sandalnya terbalik. Ibu ingat semuanya. | Ketuk rumah |
+| `k5_ibu_22` | {ibu}[startled] Bakwan! Eh, kamu, Nak. Ibu kalau kaget memang begitu. | Ketuk rumah |
+| `k5_ibu_23` | {ibu}[warm] Rizky bawa pulang ikan satu. Ceritanya sampai sepuluh. | Ketuk rumah |
+| `k5_ibu_24` | {ibu}[warm] Pak Karta itu, tiap anak dikasih gulali. Kapan kayanya? | Ketuk rumah |
+| `k5_ibu_25` | {ibu}[warm] Bebek Pak Gunawan hilang dua. Ternyata lagi di kamar mandi. | Ketuk rumah |
+| `k5_ibu_26` | {ibu}[warm] Tadi Ibu dengar geluduk. Ternyata perutnya Anton. | Ketuk rumah |
+| `k5_ibu_27` | {ibu}[warm] Kang Asep jual es. Yang paling banyak makan, Kang Asep. | Ketuk rumah |
+| `k5_ibu_28` | {ibu}[warm] Angel gambar Ibu. Hidungnya besar sekali. Mirip, sih. | Ketuk rumah |
+| `k5_ibu_29` | {ibu}[warm] Zaki main bola, Ibu yang deg-degan. Padahal cuma di teras. | Ketuk rumah |
+| `k5_ibu_30` | {ibu}[warm] Yanto bilang motornya mogok lagi. Kasihan. Tiap Senin, lho. | Ketuk rumah |
+| `k5_ibu_31` | {ibu}[warm] Radio Mbah mati, Nak. Padahal semalam masih nyanyi. | Ketuk rumah |
+| `k5_ibu_32` | {ibu}[alarmed] Jangan dipukul! Itu lebih tua dari bapakmu. | Ketuk rumah |
+| `k5_ibu_33` | {ibu}[laughing] Oalah, baterainya kebalik. Mbah pasangnya sambil merem. | Ketuk rumah |
+| `k5_ibu_34` | {ibu}[warm] Bekal Pak Teguh ketinggalan. Antar ke sawah, ya, Nak. Mumpung hangat. | Ketuk rumah |
+| `k5_ibu_35` | {ibu}[warm] Ibu mau mendongeng, tapi tidak ada yang dengar. Ajak dua anak, ya. | Ketuk rumah |
+| `k5_ibu_36` | {ibu}[storytelling] Dulu ada kancil yang pinjam sandal Pak Tani. | Ketuk rumah |
+| `k5_ibu_37` | {ibu}[storytelling] Sampai sekarang belum dikembalikan. Makanya Pak Tani marah terus. | Ketuk rumah |
+| `k5_ibu_38` | {ibu}[warm] Nah, itu dongeng besok. | Ketuk rumah |
+| `k5_ibu_39` | {ibu}[warm] Kamu habiskan saja, Nak. Ibu sudah kenyang. | Berbagi jajan |
+| `k5_ibu_40` | {ibu}[warm] Cabai naik lagi, Bu. | Terdengar saat lewat |
+| `k5_ibu_41` | {ibu}[warm] Iya. Sambalku sekarang isinya tomat semua. | Terdengar saat lewat |
+| `k5_ibu_42` | {ibu}[warm] Jemuranku ketukar lagi. | Terdengar saat lewat |
+| `k5_ibu_43` | {ibu}[warm] Pantas. Suamiku pulang pakai celana kependekan. | Terdengar saat lewat |
+| `k5_ibu_44` | {ibu}[warm] Tadi ada yang goreng ayam, Pak. Tapi jangan curiga dulu. | Terdengar saat lewat |
+| `k5_ibu_45` | {ibu}[warm] Pak, pagarnya kapan dibetulkan? | Terdengar saat lewat |
+| `k5_ibu_46` | {ibu}[warm] Kamu sudah mandi belum? | Terdengar saat lewat |
+| `k5_ibu_47` | {ibu}[warm] Cucunya Mbah itu sopan, lho. | Terdengar saat lewat |
+| `k5_ibu_48` | {ibu}[warm] Iya. Ayamku saja disapa. | Terdengar saat lewat |
+| `k5_ibu_49` | {ibu}[warm] Cucunya Mbah sekarang mainnya sama anak markas. | Terdengar saat lewat |
+| `k5_ibu_50` | {ibu}[whispering] Sst, orangnya lewat. | Terdengar saat lewat |
+
+### Anak perempuan 2 (Billa): jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_putrib_01` | {putrib}[young girl, proud] Komikku halaman terakhirnya sobek. Jadi aku karang sendiri. | Ketuk rumah |
+| `k5_putrib_02` | {putrib}[young girl, happy] Enak! Lagi, dong, Bang! | Berbagi jajan |
+
+### Bapak warga: jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_bapak_01` | {bapak}[warm] Badan Pak RT itu keras, Le. Yang pegal malah tangan Bapak. | Ketuk rumah |
+| `k5_bapak_02` | {bapak}[warm] Bapak suka sendirian. Tapi kalau kamu yang mampir, boleh. | Ketuk rumah |
+| `k5_bapak_03` | {bapak}[grand speech] Saudara-saudara! Eh, maaf. Bapak lagi latihan pidato. | Ketuk rumah |
+| `k5_bapak_04` | {bapak}[warm] Fahri belum datang ngaji, Le. Biasanya ngumpet di belakang pos ronda. | Ketuk rumah |
+| `k5_bapak_05` | {bapak}[warm] Fahri sudah pulang. Katanya nyasar. Makasih, ya, Le. | Ketuk rumah |
+| `k5_bapak_06` | {bapak}[delighted] Wah, masih hangat. Bapak kira hari ini disuruh puasa. | Ketuk rumah |
+| `k5_bapak_07` | {bapak}[warm] Kamu habiskan saja, Le. Bapak sudah kenyang. | Berbagi jajan |
+| `k5_bapak_08` | {bapak}[worried] Ayam saya hilang satu. | Terdengar saat lewat |
+| `k5_bapak_09` | {bapak}[warm] Besok. Besoknya juga boleh. | Terdengar saat lewat |
+| `k5_bapak_10` | {bapak}[warm] Semalam ronda, siapa yang ketiduran? | Terdengar saat lewat |
+| `k5_bapak_11` | {bapak}[warm] Bukan saya. Saya cuma merem lama. | Terdengar saat lewat |
+| `k5_bapak_12` | {bapak}[warm] Radio saya cuma dapat satu siaran. | Terdengar saat lewat |
+| `k5_bapak_13` | {bapak}[warm] Saya dapat dua. Tapi barengan. | Terdengar saat lewat |
+| `k5_bapak_14` | {bapak}[warm] Bolanya jangan kena jemuran, ya. | Terdengar saat lewat |
+
+### Anak perempuan 3 (Aiko): jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_putric_01` | {putric}[young girl, guilty] Aku nyicip cilok Bapak satu. Terus satu lagi. Terus habis. | Ketuk rumah |
+| `k5_putric_02` | {putric}[young girl, serious] Abang sakit, ya? Lidahnya mana? Hm. Abang kurang jajan. | Ketuk rumah |
+| `k5_putric_03` | {putric}[young girl, happy] Enak! Lagi, dong, Bang! | Berbagi jajan |
+
+### Rizky: jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_rizky_01` | {rizky}[calling out] Rel! Farel! Ini aku! | Ketuk rumah |
+| `k5_rizky_02` | {rizky}[cheerful] Kirain kamu masih tidur. Main, yuk! | Ketuk rumah |
+| `k5_rizky_03` | {rizky}[calling out] Ya udah, Rel. Aku duluan, ya! | Ketuk rumah |
+| `k5_rizky_04` | {rizky}[cheerful] Wah, boleh, Rel! | Berbagi jajan |
+| `k5_rizky_05` | {rizky}[cheerful] Makasih, Rel. Aku sisain dikit buat umpan. | Berbagi jajan |
+| `k5_rizky_06` | {rizky}[cheerful] Perutku udah penuh, Rel. Ikannya aja. | Berbagi jajan |
+| `k5_rizky_07` | {rizky}[cheerful] Nih, Rel. Hari ini aku yang jajan. | Berbagi jajan |
+
+### Nabila: jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_nabila_01` | {nabila}[calling out] Farel. Aku tahu kamu di dalam. | Ketuk rumah |
+| `k5_nabila_02` | {nabila}[calm] Lama. Aku hitung sampai tiga puluh. | Ketuk rumah |
+| `k5_nabila_03` | {nabila}[deadpan] Oke. Aku anggap kamu lagi mandi. | Ketuk rumah |
+| `k5_nabila_04` | {nabila}[calm] Sebentar, dihitung dulu. Kamu separuh, aku separuh. | Berbagi jajan |
+| `k5_nabila_05` | {nabila}[calm] Pas. Nggak ada yang rugi. | Berbagi jajan |
+| `k5_nabila_06` | {nabila}[calm] Tadi sudah. Jangan curang sama diri sendiri. | Berbagi jajan |
+| `k5_nabila_07` | {nabila}[calm] Kemarin kamu yang bagi. Ini, biar imbang. | Berbagi jajan |
+
+### Dafa: jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_dafa_01` | {dafa}[calling out] Rel! Keluar, dong! Panas, nih! | Ketuk rumah |
+| `k5_dafa_02` | {dafa}[excited] Nah! Aku bosan. Kamu harus tanggung jawab. | Ketuk rumah |
+| `k5_dafa_03` | {dafa}[pouting] Aku pergi, lho! Beneran, nih! Ya udah. | Ketuk rumah |
+| `k5_dafa_04` | {dafa}[excited] Mau, mau! Sini! | Berbagi jajan |
+| `k5_dafa_05` | {dafa}[excited] Ini setengah, kan? Setengah versi aku. | Berbagi jajan |
+| `k5_dafa_06` | {dafa}[puzzled] Aku kenyang. Tumben, ya? Aku juga kaget. | Berbagi jajan |
+| `k5_dafa_07` | {dafa}[excited] Nih, buat kamu! Baru aku jilat sedikit. | Berbagi jajan |
+| `k5_dafa_08` | {dafa}[calling out] Woi, Rel! Sini, sini! | Berbagi jajan |
+
+### Rangga: jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_rangga_01` | {rangga}[calling out] Rel. Keluar bentar. | Ketuk rumah |
+| `k5_rangga_02` | {rangga}[casual] Aku nganggur. Ikut, nggak? | Ketuk rumah |
+| `k5_rangga_03` | {rangga}[casual] Ya udah. Aku jalan dulu. | Ketuk rumah |
+| `k5_rangga_04` | {rangga}[grumpy] Nggak lapar, sih. Eh, yang ini gede. | Berbagi jajan |
+| `k5_rangga_05` | {rangga}[casual] Lumayan. Besok beli lagi, ya. | Berbagi jajan |
+| `k5_rangga_06` | {rangga}[casual] Udah, Rel. Nanti aku jadi kayak Dafa. | Berbagi jajan |
+| `k5_rangga_07` | {rangga}[casual] Nih. Kebanyakan beli. Jangan geer. | Berbagi jajan |
+
+### Farel: jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_farel_01` | [friendly] Coba aku lihat, Mbah. | Ketuk rumah |
+| `k5_farel_02` | [calling out] Fahri, dicari Ustaz Hasan. | Ketuk rumah |
+| `k5_farel_03` | [calling out] Pak Teguh, ini bekalnya! | Ketuk rumah |
+| `k5_farel_04` | [excited] Ada dongeng di rumah Bu Warsinah. Ikut, yuk! | Ketuk rumah |
+| `k5_farel_05` | [friendly] Nih, mau? Bagi dua, ya. | Berbagi jajan |
+| `k5_farel_06` | [friendly] Mau? Aku masih banyak. | Berbagi jajan |
+
+### Anak: jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_anak_01` | {anak}[whispering] Sst! Jangan keras-keras, Bang. Aku lagi jadi semak. | Ketuk rumah |
+| `k5_anak_02` | {anak}[playful] Iya, iya. Bilangin, aku tadi nyasar, ya. | Ketuk rumah |
+| `k5_anak_03` | {anak}[playful] Mau, Bang! Ceritanya serem, nggak? | Ketuk rumah |
+| `k5_anak_04` | {anak}[playful] Ikut! Tapi aku duduk di tengah. | Ketuk rumah |
+| `k5_anak_05` | {anak}[playful] Enak! Lagi, dong, Bang! | Berbagi jajan |
+| `k5_anak_06` | {anak}[excited] Tadi itu gol! | Terdengar saat lewat |
+| `k5_anak_07` | {anak}[protesting] Bukan! Itu kena ayam dulu! | Terdengar saat lewat |
+| `k5_anak_08` | {anak}[playful] Aku kemarin lihat ular segede pohon. | Terdengar saat lewat |
+| `k5_anak_09` | {anak}[deadpan] Paling tali jemuran. | Terdengar saat lewat |
+| `k5_anak_10` | {anak}[playful] Sudah. Kemarin. | Terdengar saat lewat |
+| `k5_anak_11` | {anak}[playful] Bukan aku, Pak. Bolanya yang mau. | Terdengar saat lewat |
+
+### Anak perempuan 1 (Kirana): jalur warga
+
+| File | Teks | Situasi |
+|---|---|---|
+| `k5_putri_01` | {putri}[young girl, happy] Enak! Lagi, dong, Bang! | Berbagi jajan |
