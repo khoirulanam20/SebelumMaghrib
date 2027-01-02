@@ -250,8 +250,9 @@ export function buildWorld(scene: THREE.Scene) {
   const dek = new Gedung(b, { x: 72, z: 0, rot: 0, w: 1, d: 1 }); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) dek.kotak('semen', 5.68, 0.02, 4.24, -8.625 + i * 5.75, 0.07, s * 2.14, [0.86 + (i % 2) * 0.06, 0.83 + (i % 2) * 0.05, 0.77], 3.1 + i * 0.4);
   // sandaran semen dicat merah putih: catnya sudah lepas di sana-sini dan kakinya kotor
   for (const s of [-1, 1]) b.pakai('tembok', () => {
-    b.box(23, 0.14, 0.2, 72, 1, s * 4.2, 0xe8534f); b.box(23, 0.12, 0.16, 72, 0.55, s * 4.2, 0xffffff);
-    for (let x = 61; x <= 83; x += 2.2) b.box(0.24, 1.1, 0.24, x, 0, s * 4.2, 0xffffff);
+    b.box(23, 0.14, 0.2, 72, 1, s * 4.2, 0xe8534f); b.box(23, 0.12, 0.16, 72, 0.55, s * 4.2, 0xe9e3d0);
+    // tiangnya tidak lagi putih bersih: kusam tidak rata, kakinya berlumut, dan ada bekas air hujan di bawah palang
+    for (let x = 61, i = 0; x <= 83; x += 2.2, i++) { b.box(0.24, 1.1, 0.24, x, 0, s * 4.2, [0xece6d4, 0xddd6c0, 0xe4ddc8][(i * 2 + (s > 0 ? 1 : 0)) % 3]); b.box(0.255, 0.16 + (i % 3) * 0.06, 0.255, x, 0, s * 4.2, 0x8e8f6c); b.box(0.245, 0.2, 0.245, x, 0.78, s * 4.2, 0xbdb79f); if (i % 2 === 0 && x < 82) b.box(1.3 + (i % 3) * 0.3, 0.05, 0.165, x + 1.1, 0.5, s * 4.2, 0xb4b197); }
     b.at(72, 0, s * 4.3, 0, () => b.collide(23, 0.25, 0, 0, 1.1));
     b.pakai('semen', () => { b.box(0.9, 1.4, 0.9, 68, -1.5, s * 3, 0x7d828a); b.box(0.9, 1.4, 0.9, 76, -1.5, s * 3, 0x7d828a); });
   });

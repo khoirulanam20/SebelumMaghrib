@@ -77,15 +77,17 @@ export function tungku(b: Builder, scene: THREE.Scene) {
 
 /** Dermaga bambu di kali dekat jalan kali: jalan masuk, lantai yang lebar, rak joran, kaleng umpan, dan ember. */
 export function dermaga(b: Builder, scene: THREE.Scene) {
-  const { h, jalan: J, lantai: T, rak, umpan } = L.DERMAGA, r = rng(41), BAMBU = [0xb8a068, 0xa58d57, 0xc4ae78, 0x96804c], pilih = () => BAMBU[Math.floor(r() * 4)], TALI = 0x4a3a28;
+  const { h, jalan: J, lantai: T, rak, umpan } = L.DERMAGA, r = rng(41), BAMBU = [0xb8a068, 0xa58d57, 0xc4ae78, 0x96804c, 0x9d9675, 0x857a52], pilih = () => BAMBU[Math.floor(r() * 4)], /** Bilah lantai: sebagian sudah kelabu kena hujan. */ lapuk = () => (r() < 0.3 ? BAMBU[4 + Math.floor(r() * 2)] : pilih()), /** Yang di bawah lantai lembap dan gelap. */ LEMBAP = [0x7d7148, 0x6f6a44], LUMUT = 0x59633a, TALI = 0x4a3a28;
   const kiri = T.x - T.w / 2, kanan = T.x + T.w / 2, utara = T.z - T.d / 2, selatan = T.z + T.d / 2, awal = J.x - J.w / 2, ju = J.z - J.d / 2, js = J.z + J.d / 2;
-  // bilah lantai melintang, di atas dua gelagar panjang
-  const bilah = (x0: number, x1: number, z: number, d: number) => { for (let x = x0 + 0.055; x < x1; x += 0.112) b.add(new THREE.CylinderGeometry(0.052, 0.052, d + (r() - 0.5) * 0.1, 7).rotateX(Math.PI / 2), pilih(), x, h - 0.052 + (r() - 0.5) * 0.008, z + (r() - 0.5) * 0.04); };
+  // bilah lantai melintang, di atas dua gelagar panjang. Semua bambunya berserat dan warnanya tidak rata
+  b.pakai('kayu', () => {
+  const bilah = (x0: number, x1: number, z: number, d: number) => { for (let x = x0 + 0.055; x < x1; x += 0.112) b.add(new THREE.CylinderGeometry(0.052, 0.052, d + (r() - 0.5) * 0.1, 7).rotateX(Math.PI / 2), lapuk(), x, h - 0.052 + (r() - 0.5) * 0.008, z + (r() - 0.5) * 0.04); };
   bilah(awal, kiri, J.z, J.d); bilah(kiri, kanan, T.z, T.d);
   const panjang = (x0: number, x1: number, y: number, z: number, t = 0.05) => b.add(new THREE.CylinderGeometry(t, t, x1 - x0, 7).rotateZ(Math.PI / 2), pilih(), (x0 + x1) / 2, y, z), lintang = (x: number, y: number, z0: number, z1: number, t = 0.05) => b.add(new THREE.CylinderGeometry(t, t, z1 - z0, 7).rotateX(Math.PI / 2), pilih(), x, y, (z0 + z1) / 2);
-  for (const z of [ju + 0.25, js - 0.25]) panjang(awal, kanan, h - 0.15, z); for (const z of [utara + 0.2, selatan - 0.2]) panjang(kiri, kanan, h - 0.15, z); for (const x of [kiri + 0.15, kanan - 0.15]) lintang(x, h - 0.23, utara, selatan);
+  const gelagar = (x0: number, x1: number, z: number) => b.add(new THREE.CylinderGeometry(0.05, 0.05, x1 - x0, 7).rotateZ(Math.PI / 2), LEMBAP[0], (x0 + x1) / 2, h - 0.15, z);
+  for (const z of [ju + 0.25, js - 0.25]) gelagar(awal, kanan, z); for (const z of [utara + 0.2, selatan - 0.2]) gelagar(kiri, kanan, z); for (const x of [kiri + 0.15, kanan - 0.15]) b.add(new THREE.CylinderGeometry(0.05, 0.05, selatan - utara, 7).rotateX(Math.PI / 2), LEMBAP[1], x, h - 0.23, T.z);
   // tiang menancap ke dasar kali; yang di pinggir naik jadi pagar pendek
-  const tiang = (x: number, z: number, atas: number) => { b.cyl(0.06, 0.055, atas + 1.5, x, -1.5, z, pilih(), 8, [(r() - 0.5) * 0.03, 0, (r() - 0.5) * 0.03]); b.cyl(0.072, 0.072, 0.07, x, h - 0.2, z, TALI, 8); if (atas > 0.4) b.cyl(0.066, 0.066, 0.05, x, 0.55, z, TALI, 8); };
+  const tiang = (x: number, z: number, atas: number) => { b.cyl(0.06, 0.055, atas + 1.5, x, -1.5, z, pilih(), 8, [(r() - 0.5) * 0.03, 0, (r() - 0.5) * 0.03]); b.cyl(0.072, 0.072, 0.07, x, h - 0.2, z, TALI, 8); if (atas > 0.4) b.cyl(0.066, 0.066, 0.05, x, 0.55, z, TALI, 8); if (x > kiri - 0.5) b.cyl(0.067, 0.064, 0.62, x, L.RIVER_WATER - 0.2, z, LUMUT, 8); }; // yang berdiri di air berlumut di garis airnya
   for (const x of [awal + 0.35, awal + 2.2]) for (const z of [ju - 0.06, js + 0.06]) tiang(x, z, 0.72);
   for (const x of [kiri + 0.02, T.x, kanan - 0.04]) for (const z of [utara - 0.05, selatan + 0.05]) tiang(x, z, x > kanan - 1 ? 0.3 : 0.72); for (const z of [ju - 0.06, js + 0.06]) tiang(kiri, z, 0.72);
   for (const z of [ju - 0.06, js + 0.06]) panjang(awal + 0.25, kiri, 0.58, z, 0.036); for (const z of [utara - 0.05, selatan + 0.05]) panjang(kiri, T.x + 0.1, 0.58, z, 0.036); lintang(kiri, 0.58, utara, ju, 0.036); lintang(kiri, 0.58, js, selatan, 0.036);
@@ -93,6 +95,7 @@ export function dermaga(b: Builder, scene: THREE.Scene) {
   b.collide(0.12, ju - utara, kiri, (ju + utara) / 2, 0.7); b.collide(0.12, selatan - js, kiri, (selatan + js) / 2, 0.7); b.collide(0.12, T.d, kanan, T.z, 0.3);
   // rak joran: dua tiang kecil berpalang, tiga joran bersandar. Yang tengah bisa dipinjam
   for (const z of [rak.z - 0.36, rak.z + 0.36]) b.cyl(0.03, 0.026, 1.05, rak.x, h, z, pilih(), 7); lintang(rak.x, h + 0.95, rak.z - 0.42, rak.z + 0.42, 0.024); lintang(rak.x + 0.1, h + 0.05, rak.z - 0.4, rak.z + 0.4, 0.03); b.at(rak.x + 0.04, 0, rak.z, 0, () => b.collide(0.16, 0.84, 0, 0, h + 1));
+  }, true);
   const miring = 0.1; for (const s of [-1, 1]) { b.at(rak.x + 0.13, h, rak.z + s * 0.24, 0, () => { b.add(new THREE.CylinderGeometry(0.005, 0.016, 2.5 + s * 0.12, 6).translate(0, 1.25, 0), 0xb98f4a, 0, 0, 0, [s * 0.03, 0, miring]); b.add(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 8).translate(0, 0.15, 0), s < 0 ? 0x3f6f8a : 0x7a3428, 0, 0, 0, [s * 0.03, 0, miring]); b.add(new THREE.SphereGeometry(0.035, 10, 7).translate(0.02, 1.1, 0), 0xe23f2f, 0, 0, 0, [s * 0.03, 0, miring]); }); }
   const pinjam = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.016, 2.6, 6).translate(0, 1.3, 0), toon({ color: 0xb98f4a })); pinjam.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 8).translate(0, 0.15, 0), toon({ color: 0x5a3b2c }))); pinjam.name = 'joran pinjaman'; pinjam.position.set(rak.x + 0.13, h, rak.z); pinjam.rotation.z = miring; pinjam.castShadow = true; scene.add(pinjam);
   // kaleng bekas berisi tanah dan cacing, ember, dan peti pendek untuk duduk

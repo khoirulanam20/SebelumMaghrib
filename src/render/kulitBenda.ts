@@ -44,6 +44,8 @@ export function kulitTitik(g: THREE.BufferGeometry, nama: Kulit | null, skala: T
     const q = [p.getX(i) * skala.x, p.getY(i) * skala.y, p.getZ(i) * skala.z], a = [Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))], muka = a[1] > a[0] && a[1] > a[2] ? 1 : a[0] > a[2] ? 0 : 2;
     let [s, t] = muka === 1 ? [0, 2] : muka === 0 ? [2, 1] : [0, 1]; if (L.serat && luas[t] > luas[s]) [s, t] = [t, s];
     out[i * 4] = q[s] / L.u + geser; out[i * 4 + 1] = q[t] / L.v + geser * 1.7; out[i * 4 + 2] = L.no;
+    // gambar tembok punya atas dan bawah (lumut di bawah atap, kotor di kaki): di tiang dan bidang tinggi kakinya selalu di kaki benda, dan yang lebih tinggi dari satu ulangan direntangkan supaya tidak bersambung di tengah
+    if (nama === 'tembok' && t === 1 && luas[1] > 2) out[i * 4 + 1] = 1 - (q[1] - lo.y) / Math.max(L.v, luas[1]);
   }
   return new THREE.BufferAttribute(out, 4);
 }
@@ -71,13 +73,13 @@ export function pasangKulit(m: THREE.MeshToonMaterial) {
 }
 /**
  * Kulit untuk benda dari Blender yang berbagi satu bahan polos (telepon umum, pompa, pot): nomor lapisannya dititipkan di alfa warna tiap benda
- * (lihat render/kumpulan.ts), dan letak gambarnya dihitung dari letak titiknya di dunia. Jadi tidak ada data titik, bahan, atau perintah gambar tambahan.
+ * (lihat render/kumpulan.ts; barang pasar dan gerobak menitipkannya di alfa warna tiap titik, lihat core/rakit.ts), dan letak gambarnya dihitung dari letak titiknya di dunia. Jadi tidak ada data titik, bahan, atau perintah gambar tambahan.
  */
 export function pasangKulitPolos(m: THREE.MeshToonMaterial) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uLapis = { value: petaKulit() };
     s.vertexShader = 'varying vec3 vKulitP; varying vec3 vKulitN;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      #ifdef USE_BATCHING_COLOR
+      #ifdef USE_BATCHING
         vKulitP = (modelMatrix * batchingMatrix * vec4(transformed, 1.)).xyz; vKulitN = mat3(batchingMatrix) * objectNormal;
       #endif`);
     s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray uLapis; varying vec3 vKulitP; varying vec3 vKulitN;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>

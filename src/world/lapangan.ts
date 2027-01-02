@@ -58,11 +58,11 @@ export const guncangJaring = (s: number, y: number, w: number, keras: number) =>
 /** Gawang bambu: dua tiang beruas, palang yang diikat tali, penyangga belakang, dan jaring yang kendur. */
 function gawang(b: Builder, s: number, jaring: number[], uv: number[]) {
   const bambu = 0xb79a4e, buku = 0x8d7436, gx = F.x + s * F.hw, H = GAWANG.tinggi, dalam = GAWANG.dalam;
-  for (const q of [-2.6, 2.6]) {
-    const z = F.z + q; b.cyl(0.07, 0.06, H + 0.16, gx, 0, z, bambu, 9); for (let y = 0.3; y < H; y += 0.42) b.cyl(0.076, 0.076, 0.03, gx, y, z, buku, 9);
+  for (const q of [-2.6, 2.6]) b.pakai('kayu', () => { // bambu tua: berserat, warnanya tidak rata, kakinya kotor tanah
+    const z = F.z + q; b.cyl(0.07, 0.06, H + 0.16, gx, 0, z, q < 0 ? bambu : 0xa98d48, 9); for (let y = 0.3; y < H; y += 0.42) b.cyl(0.076, 0.076, 0.03, gx, y, z, buku, 9);
     batang(b, [gx, H - 0.05, z], [gx + s * dalam, 0, z + Math.sign(q) * 0.1], 0.035, bambu); b.box(0.17, 0.12, 0.17, gx, H - 0.1, z, 0x6e5a3c);
     b.at(gx, 0, z, 0, () => b.collide(0.2, 0.2, 0, 0, H));
-  }
+  });
   // jaringnya miring: di dalam gawang, badan sudah tertahan sebelum sampai ke ujung bawahnya
   for (const [w, d, u, v] of [[dalam - 0.8 + 0.04, 5.3, (dalam + 0.84) / 2, 0], [dalam, 0.1, dalam / 2, -2.65], [dalam, 0.1, dalam / 2, 2.65]]) b.at(gx + s * u, 0, F.z + v, 0, () => b.collide(w, d, 0, 0, 1.6, 0, undefined, true));
   batang(b, [gx, H - 0.02, F.z - 2.85], [gx, H + 0.02, F.z + 2.85], 0.055, bambu, 9); for (let q = -2.3; q < 2.5; q += 0.46) batang(b, [gx, H, F.z + q], [gx, H, F.z + q + 0.03], 0.062, buku, 9);

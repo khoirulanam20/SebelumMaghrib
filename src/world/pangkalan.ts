@@ -12,7 +12,7 @@ export const BANGKU = { x: -5.1, z: 8.28, w: 2.7, tinggi: 0.46 };
 /** Pangkalan ojek: bangku bambu, atap terpal, dan papan. Motornya berdiri di depannya (`LETAK.mangkal`), jadi sisi jalannya terbuka. */
 export function pangkalan(b: Builder) {
   const B = BANGKU, bilah = (i: number) => BAMBU[(i * 3 + 1) % 4];
-  b.at(B.x, 0, B.z, Math.PI, () => { // +v ke arah jalan
+  b.at(B.x, 0, B.z, Math.PI, () => b.pakai('kayu', () => { // +v ke arah jalan. Bambunya berserat dan kakinya kotor tanah
     for (const u of [-1.2, 0, 1.2]) { for (const v of [-0.17, 0.17]) b.cyl(0.032, 0.03, 0.42, u, 0, v, BAMBU[3], 7); batang(b, [u, 0.16, -0.2], [u, 0.16, 0.2], 0.018, BAMBU[1], 6); }
     for (const v of [-0.19, 0.19]) batang(b, [-B.w / 2, 0.41, v], [B.w / 2, 0.41, v], 0.026, BAMBU[2], 7);
     for (let i = 0; i < 18; i++) b.box(0.135, 0.022, 0.46, -B.w / 2 + 0.075 + i * 0.15, 0.438, 0, bilah(i));
@@ -23,15 +23,15 @@ export function pangkalan(b: Builder) {
     for (const [u, v, h] of tiang) { batang(b, [u, 0, v], [u * 1.01, h + 0.12, v], 0.036, BAMBU[0], 8); b.collide(0.12, 0.12, u, v, h); b.cyl(0.044, 0.044, 0.05, u, h - 0.04, v, 0x4a4038, 8); }
     for (const v of [-0.72, 0.75]) { const h = v < 0 ? 2.03 : 2.4; batang(b, [-1.95, h, v], [1.95, h, v], 0.026, BAMBU[2], 7); } for (const u of [-1.75, 1.75]) batang(b, [u, 1.98, -0.95], [u, 2.47, 1.0], 0.024, BAMBU[1], 7);
     const T = new THREE.PlaneGeometry(4.1, 2.15, 16, 8).rotateX(-Math.PI / 2), p = T.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, 0.25 * z - 0.09 * (1 - (x / 2.05) ** 2) * (1 - (z / 1.08) ** 2) + 0.015 * Math.sin(x * 5 + z * 3)); } T.computeVertexNormals();
-    b.add(T, 0x3f6fa8, 0, 2.27, 0.02); const bawah = T.clone(); bawah.index!.array.reverse(); bawah.computeVertexNormals(); b.add(bawah, 0x35608f, 0, 2.262, 0.02);
+    b.pakai('semen', () => { b.add(T, 0x4a76a8, 0, 2.27, 0.02); const bawah = T.clone(); bawah.index!.array.reverse(); bawah.computeVertexNormals(); b.add(bawah, 0x3d6590, 0, 2.262, 0.02); }); // terpal lama: pudar dan bernoda
     for (const [u, v] of [[-1.9, 1.05], [1.9, 1.05], [-1.9, -1], [1.9, -1]]) batang(b, [u, 2.27 + v * 0.25, v], [u * 0.92, 2.2 + v * 0.25, v * 0.74], 0.006, 0xe8e2d0, 4);
     // papan yang digantung di palang depan
     b.box(1.02, 0.36, 0.03, -1.02, 2.0, 0.79, 0x6b4a2c); b.sign('OJEK', 0.96, 0.31, -1.02, 2.18, 0.81, '#f2d25a', '#7a2a1e'); b.sign('OJEK', 0.96, 0.31, -1.02, 2.18, 0.77, '#f2d25a', '#7a2a1e', Math.PI);
     // helm penumpang, termos, dan dua gelas kopi
-    b.add(new THREE.SphereGeometry(0.13, 14, 8, 0, 6.3, 0, 1.75), 0xb33a2e, 0.16, 0.5, -0.05); b.cyl(0.055, 0.05, 0.24, 0.02, 0.46, -0.16, 0x3f8a6a, 12); b.cyl(0.03, 0.03, 0.05, 0.02, 0.7, -0.16, 0xe8e2d0, 10);
-    for (const u of [-0.1, -0.22]) { b.cyl(0.026, 0.03, 0.075, u, 0.46, 0.02, 0xd6e4e6, 10); b.cyl(0.024, 0.024, 0.004, u, 0.53, 0.02, 0x3a2418, 10); }
+    b.pakai(null, () => { b.add(new THREE.SphereGeometry(0.13, 14, 8, 0, 6.3, 0, 1.75), 0xb33a2e, 0.16, 0.5, -0.05); b.cyl(0.055, 0.05, 0.24, 0.02, 0.46, -0.16, 0x3f8a6a, 12); b.cyl(0.03, 0.03, 0.05, 0.02, 0.7, -0.16, 0xe8e2d0, 10);
+    for (const u of [-0.1, -0.22]) { b.cyl(0.026, 0.03, 0.075, u, 0.46, 0.02, 0xd6e4e6, 10); b.cyl(0.024, 0.024, 0.004, u, 0.53, 0.02, 0x3a2418, 10); } });
     b.box(0.3, 0.03, 0.22, 1, 0.0, 0.08, 0x7a5a3a, [0, 0.2, 0]); // papan kecil alas kaleng uangnya
-  });
+  }));
   samaran(b);
 }
 

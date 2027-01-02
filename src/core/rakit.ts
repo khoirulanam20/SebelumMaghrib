@@ -9,18 +9,20 @@ export type Cat = number | ((x: number, y: number, z: number, c: THREE.Color) =>
 /** Merakit banyak bentuk kecil menjadi satu geometri berwarna titik, supaya seekor hewan atau satu kendaraan cukup digambar sekali. */
 export class Rakit {
   private isi: THREE.BufferGeometry[] = [];
+  /** Alfa warna bagian berikutnya: nomor lapisan kulitnya (render/kulitBenda.ts), 1 = tanpa kulit. Diisi sebelum bagian pertama, supaya semua bagian berwarna empat angka. */
+  alfa: number | null = null;
   /** `gerak` = [fase, bobot] per titik untuk bahanGerak(). Semua rakitan bergerak harus memakainya. */
   constructor(private bergerak = false) {}
   tambah(geo: THREE.BufferGeometry, cat: Cat, p: V3 = [0, 0, 0], r: V3 = [0, 0, 0], s: V3 = [1, 1, 1], gerak?: (x: number, y: number, z: number) => [number, number]) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.deleteAttribute('uv');
     g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(...s)));
-    const q = g.attributes.position, n = q.count, c = new THREE.Color(typeof cat === 'number' ? cat : 0), w = new Float32Array(n * 3), m = new Float32Array(n * 2);
+    const q = g.attributes.position, n = q.count, c = new THREE.Color(typeof cat === 'number' ? cat : 0), u = this.alfa === null ? 3 : 4, w = new Float32Array(n * u), m = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) {
       const x = q.getX(i), y = q.getY(i), z = q.getZ(i);
       if (typeof cat === 'function') cat(x, y, z, c);
-      c.toArray(w, i * 3); if (gerak) m.set(gerak(x, y, z), i * 2);
+      c.toArray(w, i * u); if (u === 4) w[i * 4 + 3] = this.alfa!; if (gerak) m.set(gerak(x, y, z), i * 2);
     }
-    g.setAttribute('color', new THREE.BufferAttribute(w, 3)); if (this.bergerak) g.setAttribute('gerak', new THREE.BufferAttribute(m, 2));
+    g.setAttribute('color', new THREE.BufferAttribute(w, u)); if (this.bergerak) g.setAttribute('gerak', new THREE.BufferAttribute(m, 2));
     this.isi.push(g);
   }
   kotak(w: number, h: number, d: number, x: number, y: number, z: number, cat: Cat, r: V3 = [0, 0, 0]) { this.tambah(new THREE.BoxGeometry(w, h, d), cat, [x, y, z], r); }

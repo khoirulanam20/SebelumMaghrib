@@ -153,7 +153,7 @@ function los(b: Builder, x: number, z: number, w: number, d: number, isi: { depa
         if (jenis === 'baju' || jenis === 'plastik') b.collide(2.3 * s, 0.7, 0, 0, 2.3, 1.45); // gantungannya hanya menghalangi kamera
         if (jenis === 'baju') barang(b, i % 2 ? 'baju' : 'baju_depan', 0, 2.2, 0.05, 0, s); else if (jenis === 'buah') for (const q of [-0.7, 0, 0.62]) barang(b, 'pisang', q, 2.05, 0, q * 5, 0.95); else if (jenis === 'plastik') barang(b, 'gantungan', 0, 2.35, 0, 0, s);
         // terpal tambahan, dibentangkan pedagangnya sendiri
-        if ((i + seed) % 3 === 0) { const w2 = bay + 0.1, wr = (['biru', 'jingga', 'hijau', 'biru', 'merah'] as Terpal[])[(i + seed * 2) % 5]; terpal(b, w2, 0, 1.75, 2.05, -0.1, 2.5, wr, r() < 0.4); for (const q of [-1, 1]) { b.cyl(0.03, 0.025, 2.08, q * (w2 / 2 - 0.06), 0, 1.72, 0xb99a55, 5); } }
+        if ((i + seed) % 3 === 0) { const w2 = bay + 0.1, wr = (['biru', 'jingga', 'hijau', 'biru', 'merah'] as Terpal[])[(i + seed * 2) % 5]; terpal(b, w2, 0, 1.75, 2.05, -0.1, 2.5, wr, r() < 0.4); b.pakai('kayu', () => { for (const q of [-1, 1]) b.cyl(0.03, 0.025, 2.08, q * (w2 / 2 - 0.06), 0, 1.72, q < 0 ? 0xb99a55 : 0xa88a4a, 5); }); }
       });
       if (i % 2 === 0) { bohlam(b, u, 2.25, v * 0.7); const q = b.letak(u, v * 0.7); catatLampu(q.x, 2.2, q.z, 3, { kerucut: false }); }
     });
@@ -182,7 +182,7 @@ function kios(b: Builder, x: number, z: number, rot: number, w: number, d: numbe
     b.collide(w, 0.3, 0, -d / 2 + 0.1, H + 0.6); for (const s of [-1, 1]) b.collide(0.25, d, s * (w / 2 - 0.06), 0, H + 0.6); b.collide(w + 0.5, d + 0.8, 0, 0, H + 0.8, 2.4);
     b.occlude(w - 0.1, 0.06, 0, -d / 2 + 0.06, H - 0.1); for (const s of [-1, 1]) b.occlude(0.06, d - 0.3, s * (w / 2 - 0.06), 0, H - 0.1);
     if (k.tutup) { b.collide(w, 0.3, 0, d / 2 - 0.12, H); b.pakai('besi', () => { for (let i = 0; i < 9; i++) b.box(w - 0.5, 0.025, 0.09, 0, 0.2 + i * 0.24, d / 2 - 0.11, 0x6b7a86); }); return; }
-    if (k.terpal) { const y = H - 0.2; terpal(b, w + 0.2, 0, d / 2 + 1.75, y - 0.5, d / 2 + 0.05, y + 0.1, k.terpal, k.belang); for (const s of [-1, 1]) { b.cyl(0.032, 0.028, y - 0.48, s * (w / 2), 0, d / 2 + 1.72, 0xb99a55, 5); } }
+    if (k.terpal) { const y = H - 0.2; terpal(b, w + 0.2, 0, d / 2 + 1.75, y - 0.5, d / 2 + 0.05, y + 0.1, k.terpal, k.belang); b.pakai('kayu', () => { for (const s of [-1, 1]) b.cyl(0.032, 0.028, y - 0.48, s * (w / 2), 0, d / 2 + 1.72, s < 0 ? 0xb99a55 : 0xa88a4a, 5); }); }
     if (k.rak) for (let q = -w / 2 + 1.4, i = 0; q <= w / 2 - 1.2; q += 2.5, i++) barang(b, k.rak, q + (w % 2.5) / 4, 0.05, -d / 2 + 0.36);
     if (k.gantung) for (let q = -w / 2 + 1.35; q <= w / 2 - 1.2; q += 2.5) barang(b, k.gantung, q + (w % 2.5) / 4, H - 0.72, d / 2 - 0.1);
     bohlam(b, 0, H - 0.6, 0.2); const q = b.letak(0, d / 2 + 1.1); catatLampu(q.x, H - 0.6, q.z, Math.min(4.2, w * 0.52), { kerucut: false });

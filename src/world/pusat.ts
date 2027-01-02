@@ -13,7 +13,7 @@ import { bamboo, beringin, kamboja, tree } from './tumbuhan';
  * Dinding, lantai, dan atapnya memakai bahan bertekstur yang sama dengan rumah warga supaya tidak terlihat asing.
  */
 type V3 = [number, number, number];
-const PUTIH: V3 = [1, 1, 1], KACA = 0x8fd0e8, GELAP = 0x4a3324;
+const PUTIH: V3 = [1, 1, 1], KACA = 0xbfe2ee, GELAP = 0x4a3324;
 const W = (h: number): V3 => new THREE.Color(h).toArray() as V3;
 
 /** Satu bangunan: semua ukuran dalam koordinat bangunan (x ke kanan, z ke depan). */
@@ -72,7 +72,7 @@ function gedung(b: Builder, t: L.Tapak, g: Gaya) {
     b.box(w + 0.06, 0.85, d + 0.06, 0, y0, zc, g.lis); b.collide(w, d, 0, zc, H + 1); b.occlude(w - 0.2, d - 0.2, 0, zc, y0 + H - 0.1, y0);
     const zf = z1 + 0.04, pintu = g.pintuDi ?? [0], jendela = g.jendelaDi ?? [-w / 4 - 0.4, w / 4 + 0.4];
     const daun = new THREE.Color(g.pintu), terang = daun.clone().multiplyScalar(1.45).getHex(), gelap = daun.clone().multiplyScalar(0.55).getHex();
-    b.pakai('cat', () => pintu.forEach(daunPintu));
+    b.pakai(0.3 * daun.r + 0.6 * daun.g + 0.1 * daun.b > 0.7 ? 'tembok' : 'cat', () => pintu.forEach(daunPintu)); // pintu putih: catnya kusam, bukan mengelupas sampai kelabu
     function daunPintu(x: number) {
       b.box(1.3, 2.25, 0.08, x, y0, zf - 0.02, 0xf3ead6); b.box(1.05, 2.1, 0.1, x, y0, zf, g.pintu); b.box(0.018, 2.06, 0.02, x, y0 + 0.02, zf + 0.045, gelap); // dua daun pintu berpanel
       for (const s of [-0.26, 0.26]) for (const [y, h] of [[0.16, 0.72], [1.16, 0.8]]) { b.box(0.37, h, 0.02, x + s, y0 + y, zf + 0.045, gelap); b.box(0.29, h - 0.08, 0.03, x + s, y0 + y + 0.04, zf + 0.05, terang); }

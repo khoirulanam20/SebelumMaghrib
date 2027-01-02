@@ -130,9 +130,10 @@ const POLA = {
   bambu: [1, 2].map((s) => bambu(s, 7, 1)), /** Untuk yang dekat pagar: daunnya lebih kecil dan rapat. */ bambuRapat: [3, 4, 5].map((s) => bambu(s, 11, 0.6)),
   /** Dilihat dari jauh saja: segitiganya seperempat. */ bulatJauh: [1, 2, 3].map((s) => buat((q, r) => { q.batang([0, 0, 0], [0, 2.6, 0], 0.26, 0.18, 0x6d5136, 0x6d5136); q.gumpal(0, 4.1, 0, 2.6, 0.85, 0x3d7232, 0x6aa045, r, 0); q.gumpal((r() - 0.5) * 2.4, 3.4 + r(), (r() - 0.5) * 2.4, 1.9, 0.85, 0x3d7232, 0x79ab4b, r, 0); }, s + 10)), bambuJauh: [1, 2].map((s) => bambu(s, 4, 1.25, true)),
   semak: [1, 2].map((s) => buat((q, r) => { q.gumpal(0, 0.7, 0, 1.5, 0.8, 0x4c7f37, 0x82ad4f, r); }, s + 30)),
-  rumah: [0xb5533a, 0xa1472f, 0xc06a45, 0x8f4a35].map((genteng, s) => buat((q) => {
-    const w = 3.8, d = 3.1, h = 2.9, tembok = [0xe9dfc6, 0xd7e3dc, 0xf0e7d6, 0xd9c7a8][s], S = [[-w, -d], [w, -d], [w, d], [-w, d]]; for (let i = 0; i < 4; i++) { const [a, b] = S[i], [c, e] = S[(i + 1) % 4]; q.tri([a, 0, b], [a, h, b], [c, 0, e], [tembok]); q.tri([c, 0, e], [a, h, b], [c, h, e], [tembok]); }
-    const o = 0.8, A = [-w - o, h - 0.15, -d - o], B = [w + o, h - 0.15, -d - o], C = [w + o, h - 0.15, d + o], D = [-w - o, h - 0.15, d + o], E = [-w * 0.5, h + 2.1, 0], F = [w * 0.5, h + 2.1, 0]; for (const [x, y, z] of [[A, E, B], [B, E, F], [C, F, D], [D, F, E], [B, F, C], [D, E, A]]) q.tri(x, y, z, [genteng]);
+  // warnanya mengikuti rumah warga: tembok krem kekuningan yang kakinya kotor, genteng tanah liat yang lebih tua di tepinya
+  rumah: [0xb25638, 0xa24a30, 0xba6040, 0x934a33].map((bubung, s) => buat((q) => {
+    const w = 3.8, d = 3.1, h = 2.9, tembok = [0xe2d3a2, 0xd9d0ae, 0xe6d8ae, 0xcdb98a][s], kaki = [0xa98a5c, 0x9f8f6e, 0xb29462, 0x917852][s], genteng = [0x9a4129, 0x8c3a26, 0xa24e33, 0x7f3d29][s], S = [[-w, -d], [w, -d], [w, d], [-w, d]]; for (let i = 0; i < 4; i++) { const [a, b] = S[i], [c, e] = S[(i + 1) % 4]; q.tri([a, 0, b], [a, h, b], [c, 0, e], [kaki, tembok, kaki]); q.tri([c, 0, e], [a, h, b], [c, h, e], [kaki, tembok, tembok]); }
+    const o = 0.8, A = [-w - o, h - 0.15, -d - o], B = [w + o, h - 0.15, -d - o], C = [w + o, h - 0.15, d + o], D = [-w - o, h - 0.15, d + o], E = [-w * 0.5, h + 2.1, 0], F = [w * 0.5, h + 2.1, 0]; for (const [x, y, z] of [[A, E, B], [B, E, F], [C, F, D], [D, F, E], [B, F, C], [D, E, A]]) q.tri(x, y, z, [x, y, z].map((v) => (v === E || v === F ? bubung : genteng)));
     for (const [x, z, m] of [[-1.9, d + 0.02, 1], [1.9, d + 0.02, 1], [0, d + 0.03, 1.6], [-1.6, -d - 0.02, 1]] as const) { const y0 = m > 1 ? 0 : 1; for (const t of [[[x - 0.5, y0, z], [x + 0.5, y0, z], [x + 0.5, 2.1, z]], [[x - 0.5, y0, z], [x + 0.5, 2.1, z], [x - 0.5, 2.1, z]]]) q.tri(t[0], t[1], t[2], [m > 1 ? 0x6b4a32 : 0x4f6470]); }
   }, s)),
 };

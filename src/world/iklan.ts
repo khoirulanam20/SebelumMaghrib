@@ -106,7 +106,7 @@ function spanduk(b: Builder, nama: Nama, kiri: P2, kanan: P2, bawah: number, leb
   const t = (lebar * KOTAK[nama][3]) / KOTAK[nama][2], jarak = Math.hypot(kanan.x - kiri.x, kanan.z - kiri.z), ux = (kanan.x - kiri.x) / jarak, uz = (kanan.z - kiri.z) / jarak, mx = (kiri.x + kanan.x) / 2, mz = (kiri.z + kanan.z) / 2, n = { x: -uz, z: ux };
   const di = (p: number, q: number) => { const e = Math.sin(p * Math.PI), g = Math.sin(p * 15.5 + q * 1.3) * 0.022 * e + e * 0.05; return new THREE.Vector3(mx + ux * (p - 0.5) * lebar + n.x * g, bawah + q * t - e * 0.1, mz + uz * (p - 0.5) * lebar + n.z * g); };
   for (const [s, q] of [[0, kiri], [1, kanan]] as const) {
-    b.cyl(0.05, 0.036, bawah + t + 0.45, q.x, 0, q.z, 0xc2a257, 8); for (let y = 0.45; y < bawah + t + 0.3; y += 0.46) b.cyl(0.053, 0.053, 0.022, q.x, y, q.z, 0x9c7f3f, 8); b.at(q.x, 0, q.z, 0, () => b.collide(0.12, 0.12, 0, 0, 2.6));
+    b.pakai('kayu', () => { b.cyl(0.05, 0.036, bawah + t + 0.45, q.x, 0, q.z, s ? 0xc2a257 : 0xb39448, 8); for (let y = 0.45; y < bawah + t + 0.3; y += 0.46) b.cyl(0.053, 0.053, 0.022, q.x, y, q.z, 0x9c7f3f, 8); }); b.at(q.x, 0, q.z, 0, () => b.collide(0.12, 0.12, 0, 0, 2.6));
     for (const v of [0, 1]) { const a = di(s, v), y = a.y + (v ? 0.12 : -0.08); batang(b, [a.x, a.y, a.z], [q.x, y, q.z], 0.007, 0xe6dfcc, 4); b.cyl(0.05, 0.05, 0.05, q.x, y - 0.025, q.z, 0xe6dfcc, 8); }
   }
   return { nama, ruas: 20, bolak: true, di, arah: () => n };

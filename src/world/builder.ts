@@ -26,7 +26,7 @@ const CHUNK = 60, DETAIL_FAR = 40, LOD_FAR = 30;
 const PADAT: Record<string, [number, number, number]> = { pot1: [0.13, 0.13, 0.75], pot2: [0.14, 0.14, 0.6], pot3: [0.17, 0.17, 0.9], jemuran: [1.3, 0.06, 1.7] };
 const DETAIL = /^(rumput|pot\d|semak|sepeda|ban$|pompa|telepon|jemuran)/;
 /** Bagian polos benda dari Blender yang diberi kulit cat tangan, supaya senada dengan rumah (docs/PLAN-SENADA.md). */
-const KULIT_POLOS: Record<string, Kulit> = { telepon: 'besi', pompa: 'besi', tiang: 'besi', toren: 'besi', ban: 'semen', pot1: 'tembok', pot2: 'tembok', pot3: 'tembok', pot_sd: 'tembok', lonceng_sd: 'besi', pagar: 'besi', pagar2: 'besi' };
+const KULIT_POLOS: Record<string, Kulit> = { telepon: 'besi', pompa: 'besi', tiang: 'besi', toren: 'besi', ban: 'semen', pot1: 'tembok', pot2: 'tembok', pot3: 'tembok', pot_sd: 'tembok', lonceng_sd: 'besi', pagar: 'kayu', pagar2: 'kayu', gerobak: 'besi', rental: 'besi', warung: 'besi' };
 /** Alas yang tidak perlu membuat bayangan. */
 const FLAT = /^(gang|jalan|rumput)/;
 /** Warna cat menurut nama bahan, dikalikan dengan teksturnya. */
@@ -58,14 +58,16 @@ export class Builder {
 
   /** Bahan benda yang dirakit di dalam `fn`. */
   private kulit: Kulit | null = null;
-  pakai(bahan: Kulit | null, fn: () => void) { const lama = this.kulit; this.kulit = bahan; fn(); this.kulit = lama; }
+  private bersih = false;
+  /** `bersih` = tanpa percikan tanah di kakinya, untuk yang berdiri di atas air atau lantai. */
+  pakai(bahan: Kulit | null, fn: () => void, bersih = false) { const lama = this.kulit, b = this.bersih; this.kulit = bahan; this.bersih = bersih; fn(); this.kulit = lama; this.bersih = b; }
 
   add(geo: THREE.BufferGeometry, color: number, x = 0, y = 0, z = 0, r: [number, number, number] = [0, 0, 0], s: [number, number, number] = [1, 1, 1], glow?: Cahaya) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
     g.deleteAttribute('uv');
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(...s)).premultiply(this.m);
     if (!glow) g.setAttribute('kulit', kulitTitik(g, this.kulit, new THREE.Vector3(...s), this.kulit ? ((x * 7.13 + y * 3.77 + z * 5.31) % 1) : 0));
-    g.applyMatrix4(m); if (!glow && this.kulit) alasKulit(g);
+    g.applyMatrix4(m); if (!glow && this.kulit) { if (this.bersih) { const k = g.attributes.kulit as THREE.BufferAttribute; for (let i = 0; i < k.count; i++) k.setW(i, -9); } else alasKulit(g); }
     const n = g.attributes.position.count, c = new THREE.Color(color), a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) c.toArray(a, i * 3);
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
