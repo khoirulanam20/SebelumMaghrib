@@ -32,7 +32,7 @@ export function nodai(n: Noda, dt: number, p: Pijak): Noda {
 /** Kadar lumpur di satu titik badan. `tinggi` = 0 di telapak, 1 di ubun-ubun. Penuh di kaki dan sandal, habis sebelum lutut. */
 export const kadarLumpur = (tinggi: number, kotor: number) => kotor * (1 - halus((tinggi - 0.045) / 0.15));
 /** Pengali warna [r, g, b] dan campuran ke cokelat lumpur untuk kadar `k`. */
-export const LUMPUR = [0.36, 0.27, 0.19] as const;
+export const LUMPUR = [0.17, 0.115, 0.075] as const;
 /** Kain basah: lebih gelap dan sedikit lebih pekat. Kulit dan sandal tidak ikut. */
 export const kaliBasah = (basah: number) => 1 - 0.3 * halus(basah);
 

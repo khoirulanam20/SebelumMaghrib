@@ -31,6 +31,7 @@ export class Imersi {
   private calon: Menarik[] = []; private tCari = 0; private tatap: Menarik | null = null; private tTatap = 0; private jeda = 0; private sudut = 0; private tunduk = 0;
   private m: Pemeran; private silauT = 0; private silauKe = 0; private surut = 0; private sejakSilau = 99;
   constructor(private d: DuniaImersi) { this.lapis = new LapisNoda(d.player.char.root); this.sepak = new Sepak(d.scene); this.m = new Pemeran('Farel', d.player.char, null); }
+  /** Bayangan benda kecil yang bisa tertendang. */ tapak() { return this.sepak.tapak(this.d.mata); }
   /** Kadar noda sekarang, untuk diperiksa. */ get kadar(): Readonly<Noda> { return this.noda; }
   /** Sedang menaungi mata: badannya dipakai di sini. */ get menaungi() { return this.silauKe > 0 || this.surut > 0; }
 

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sfx } from '../core/audio';
 import { soft } from '../core/materials';
+import type { Bulat } from '../render/bulatan';
 import { hemat } from '../render/kualitas';
 import { resolveCircle } from '../world/collision';
 import { HOUSES, diTapak, permukaan, walkHeight } from '../world/layout';
@@ -48,8 +49,12 @@ export class Sepak {
   }
   private rakit() {
     const g = bentuk(), n = this.list.length; this.pilih = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); g.setAttribute('pilih', this.pilih);
-    const m = (this.mesh = new THREE.InstancedMesh(g, pilihBentuk(soft({ vertexColors: true }), 'sepak'), n)); m.customDepthMaterial = pilihBentuk(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'sepak-bayang');
+    const m = (this.mesh = new THREE.InstancedMesh(g, pilihBentuk(soft({ vertexColors: true }), 'sepak'), n));
     m.frustumCulled = false; m.receiveShadow = true; m.name = 'sepakan'; this.scene.add(m);
+  }
+  /** Bayangan di bawah tiap benda yang tergambar. Benda sekecil ini tidak terbaca di bayangan matahari, jadi tanpa ini tampak melayang. */
+  *tapak(mata: { x: number; z: number }): Generator<Bulat> {
+    if (!this.mesh?.visible) return; for (const b of this.list) if (Math.abs(b.x - mata.x) < 16 && Math.abs(b.z - mata.z) < 16) { const bola = b.jenis === 'bola'; yield [b.x, walkHeight(b.x, b.z), b.z, bola ? 0.17 : 0.2, bola ? 0.17 : 0.13, b.yaw, 1]; }
   }
   /** `bebas` = Farel sedang digerakkan pemain. Di luar itu bendanya diam di tempat. */
   update(dt: number, p: { pos: THREE.Vector3; vel: THREE.Vector3 }, mata: THREE.Vector3, bebas: boolean, dalam: boolean, orang: readonly { x: number; z: number; pergi?: boolean }[]) {
@@ -83,6 +88,6 @@ export class Sepak {
       const y = walkHeight(b.x, b.z) + RUPA[b.jenis]; Q.setFromAxisAngle(ATAS, b.yaw).multiply(R.setFromAxisAngle(V.set(1, 0, 0), b.guling));
       this.mesh!.setMatrixAt(n, M.compose(V.set(b.x, y, b.z), Q, SATU)); this.mesh!.setColorAt(n, C.set(b.warna)); this.pilih.setX(n, JENIS.indexOf(b.jenis)); n++;
     }
-    const m = this.mesh; if (!m) return; m.visible = n > 0; m.count = n; m.castShadow = hemat.tingkat !== 'rendah'; m.instanceMatrix.needsUpdate = this.pilih.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    const m = this.mesh; if (!m) return; m.visible = n > 0; m.count = n; m.instanceMatrix.needsUpdate = this.pilih.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }
 }

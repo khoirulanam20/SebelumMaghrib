@@ -1108,6 +1108,7 @@ export class Game implements Tuan {
   /** Letak bayangan bulat: Farel dulu, lalu warga yang dekat. */
   private *kaki(): Generator<Bulat> {
     const p = this.player.pos, polos = !this.sky.sun.castShadow, v = new THREE.Vector3(), dekat = (q: { x: number; z: number }, r: number) => Math.hypot(q.x - p.x, q.z - p.z) < r;
+    if (this.imersi) yield* this.imersi.tapak();
     /** Satu lonjong per telapak. Semakin tinggi kakinya terangkat, semakin tipis. */
     const orang = function* (c: Rig, lebar: number): Generator<Bulat> {
       const r = c.root, y = walkHeight(r.position.x, r.position.z); if (polos) yield [r.position.x, y, r.position.z, lebar, lebar, 0, 0.45];
