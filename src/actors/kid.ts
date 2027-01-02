@@ -116,7 +116,7 @@ export class Kid extends Rig {
     this.tambahan = []; this.buang = []; this.faces.clear(); this.head.map = null;
   }
   /** Bagian yang ikut berayun: tas, rambut, dan ujung kain. */
-  private lenturkan(nama: string, s: THREE.SkinnedMesh) { if (!lentur(nama)) return; beriBerat(s.geometry, nama); berayun(s.material as THREE.Material, this.ayun.nilai[nama === 'tas' ? 'tas' : 'kain']); }
+  private lenturkan(nama: string, s: THREE.SkinnedMesh) { if (!lentur(nama)) return; beriBerat(s.geometry, nama === 'rambut' && s.geometry === this.asli.get('rambut')?.geometry ? 'jabrik' : nama); berayun(s.material as THREE.Material, this.ayun.nilai[nama === 'tas' ? 'tas' : 'kain']); }
   private bahan(p: Bahan) { const m = tepi(soft({ vertexColors: true, shadowSide: THREE.FrontSide, ...p })); this.buang.push(m); return m; }
   private siapkan(s: THREE.SkinnedMesh) { s.castShadow = s.receiveShadow = true; s.frustumCulled = false; s.layers.enable(LAYER_BAYANGAN); s.layers.mask |= this.root.layers.mask; /* layer ruangan ikut induknya */ const g = (s.geometry = s.geometry.clone()), i = g.index!.array.slice(), r = sambung(g, [i, ...TAHAP.map(([, e]) => indeksRingan(g, e, i, { warna: 8, batang: false })), ringkas(posisi(g), i, s.name === 'rambut' || s.name === 'kulit' ? 0.0025 : 0.01)]); g.userData.penuh = i.length; pasangVersi(s, { bayang: r.pop()!, rentang: r, jarak: TAHAP.map(([j]) => j) }, () => +(hemat.dekat < 1 && !hemat.adegan)); /* bentuk kasar membuat bercak bayangan di rambut dan betisnya sendiri */ }
   private pasang(g: THREE.BufferGeometry, p: Bahan | THREE.Material, bones: THREE.Bone[], inv: THREE.Matrix4[], nama = '') {
