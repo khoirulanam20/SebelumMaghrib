@@ -1,7 +1,6 @@
 import { Loop, adzan, aturLembap, mainkan, pendengar, pujian, suaraDialog } from '../core/audio';
-import { bunyiRumah, serangga, terik } from '../core/bunyiAturan';
+import { bunyiRumah, serangga } from '../core/bunyiAturan';
 import { BASAH } from '../render/air';
-import { benda } from '../render/kumpulan';
 import type { Player } from '../actors/player';
 import { FIELD, HOUSES, PINTU_AIR, RIVER_WATER, SALURAN, SALURAN_AIR, TEMPAT, diTapak, paddyCell, riverX } from '../world/layout';
 import { dekatDi, titikPada } from '../world/jalur.ts';
@@ -24,15 +23,13 @@ const ANGIN = 0;
 
 /** Suara latar kampung dan adzan. */
 export class Suara {
-  private angin = new Loop('angin', { bus: 'suasana' }); private burung = new Loop('burung', { bus: 'suasana' }); private jangkrik = new Loop('jangkrik', { bus: 'suasana' }); private kodok = new Loop('kodok', { bus: 'suasana' }); private tonggeret = new Loop('tonggeret', { bus: 'suasana', ref: 9 });
+  private angin = new Loop('angin', { bus: 'suasana' }); private burung = new Loop('burung', { bus: 'suasana' }); private jangkrik = new Loop('jangkrik', { bus: 'suasana' }); private kodok = new Loop('kodok', { bus: 'suasana' });
   private kali = new Loop('kali', { bus: 'suasana', ref: 6 }); private saluran = new Loop('kali', { bus: 'suasana', ref: 1.5 }); private pintu = new Loop('kali', { bus: 'suasana', ref: 3 });
   private jam: number | null = null; private t = 0; private cek = 0; private terbuka = 0; private basah = 0; private redup = 1;
-  private dekatPohon: { x: number; z: number } | null = null;
-  private di = { terbuka: 0, basah: 0, saluran: { x: 0, y: SALURAN_AIR, z: 0 }, jarak: 99, pohon: 0 };
-  /** Pohon besar di dunia, dikumpulkan sekali sesudah dunianya jadi; tonggeret terdengar dari pohon terdekat. */
-  private pohon: { x: number; z: number }[] | null = null; private diPohon = { x: 0, y: 5, z: 0 }; private rindang = 0; private sela = 1;
+  private di = { terbuka: 0, basah: 0, saluran: { x: 0, y: SALURAN_AIR, z: 0 }, jarak: 99 };
+  private sela = 1;
   /** Volume tiap suara latar pada frame terakhir, untuk alat uji. */
-  readonly kini = { jangkrik: 0, kodok: 0, tonggeret: 0, burung: 0, lembap: 0, air: 0, pohon: 0, malam: 0, sela: 1 };
+  readonly kini = { jangkrik: 0, kodok: 0, burung: 0, lembap: 0, air: 0, malam: 0, sela: 1 };
 
   private rumahLagi = 8; private rumahTadi = '';
   /** Sesekali terdengar orang di dalam rumah warga yang dilewati. Rumah Mbah (nomor 0) tidak ikut: penghuninya cuma Mbah dan Farel. */
@@ -57,17 +54,14 @@ export class Suara {
       this.cek = 0.25; const s = dekatDi(SALURAN, x, z), sawah = !!paddyCell(x, z), kali = Math.abs(x - riverX(z));
       this.di.terbuka = sawah || (Math.abs(x - FIELD.x) < FIELD.hw && Math.abs(z - FIELD.z) < FIELD.hd) || kali < 9 ? 1 : 0;
       this.di.basah = sawah ? 1 : Math.max(1 - naik(4, 25, s.jarak), 1 - naik(9, 30, kali)); this.di.saluran.x = s.x; this.di.saluran.z = s.z; this.di.jarak = s.jarak;
-      // pohon terdekat hanya dicari di siang hari yang terik
-      if (terik(jam) > 0 && !dalam) { const daftar = (this.pohon ??= benda.filter((b) => b.nama === 'tumbuhan' && !b.kecil).map((b) => ({ x: b.x, z: b.z }))); let dekat = 1e9, q = null; for (const b of daftar) { const l = (b.x - x) ** 2 + (b.z - z) ** 2; if (l < dekat) { dekat = l; q = b; } } if (!daftar.length) this.pohon = null; this.di.pohon = q ? jangkau(Math.sqrt(dekat), 40) : 0; if (q) { if (!this.tonggeret.hidup) { this.diPohon.x = q.x; this.diPohon.z = q.z; } this.dekatPohon = q; } } else this.di.pohon = 0;
     }
     const k = Math.min(1, dt * 0.8), { t } = this; this.terbuka += (this.di.terbuka - this.terbuka) * k; this.basah += (this.di.basah - this.basah) * k; this.redup += ((adzan.jalan || pujian.jalan ? 0.63 : 1) * (dalam ? 0.4 : 1) - this.redup) * k;
     const embusan = 0.5 + 0.3 * Math.sin(t * 0.23) + 0.2 * Math.sin(t * 0.61 + 1.7), ngebut = p.riding ? Math.min(1, p.speed / 12) ** 2 : 0, malam = Math.max(naik(17.5, 18.5, jam), 1 - naik(5, 6, jam)), r = this.redup, dinding = dalam ? 1400 : 20000;
     this.angin.atur(((0.05 + 0.08 * this.terbuka) * (0.5 + embusan) + 0.2 * ngebut) * r * ANGIN, 0.92 + embusan * 0.12 + ngebut * 0.15, undefined, dinding);
-    // sumber tonggeret bergeser pelan ke pohon terdekat, tidak melompat dari telinga kiri ke kanan
-    const dp0 = this.dekatPohon, o = this.diPohon; if (dp0) { o.x += (dp0.x - o.x) * Math.min(1, dt * 0.6); o.z += (dp0.z - o.z) * Math.min(1, dt * 0.6); } this.rindang += (this.di.pohon - this.rindang) * k; this.sela += ((suaraDialog.jalan ? 0.55 : 1) - this.sela) * Math.min(1, dt * 3);
-    const lembap = BASAH.value, g = serangga({ malam, terik: terik(jam), lembap, air: this.basah, pohon: this.rindang }), rs = r * this.sela, c = this.kini;
-    c.jangkrik = g.jangkrik * rs; c.kodok = g.kodok * rs; c.tonggeret = g.tonggeret * rs; c.burung = 0.4 * (1 - malam) * r; c.lembap = lembap; c.air = this.basah; c.pohon = this.rindang; c.malam = malam; c.sela = this.sela;
-    this.burung.atur(c.burung, 1, undefined, dinding); this.jangkrik.atur(c.jangkrik, 1, undefined, dinding); this.kodok.atur(c.kodok, g.laju, undefined, dinding); this.tonggeret.atur(c.tonggeret, 1, o, dinding);
+    this.sela += ((suaraDialog.jalan ? 0.55 : 1) - this.sela) * Math.min(1, dt * 3);
+    const lembap = BASAH.value, g = serangga({ malam, lembap, air: this.basah }), rs = r * this.sela, c = this.kini;
+    c.jangkrik = g.jangkrik * rs; c.kodok = g.kodok * rs; c.burung = 0.4 * (1 - malam) * r; c.lembap = lembap; c.air = this.basah; c.malam = malam; c.sela = this.sela;
+    this.burung.atur(c.burung, 1, undefined, dinding); this.jangkrik.atur(c.jangkrik, 1, undefined, dinding); this.kodok.atur(c.kodok, g.laju, undefined, dinding);
     const xk = riverX(z), dk = Math.abs(x - xk), dp = Math.hypot(x - PINTU.x, z - PINTU.z);
     this.kali.atur(0.8 * jangkau(dk, 60) * r, 0.95, { x: xk, y: RIVER_WATER, z }, dinding); this.saluran.atur(0.5 * jangkau(this.di.jarak, 22) * r, 1.25, this.di.saluran, dinding); this.pintu.atur(1.1 * jangkau(dp, 45) * r, 1.1, PINTU, dinding);
   }

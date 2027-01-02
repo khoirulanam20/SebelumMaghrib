@@ -20,13 +20,12 @@ export function pijakan(di: Permukaan, basah: number): Pijakan {
   return { alas, vol, nada, cipak: 0 };
 }
 
-export interface Tempat { /** 0 = siang, 1 = malam. */ malam: number; /** 0..1: tengah hari yang panas. */ terik: number; /** 0..1: tanah masih basah sesudah hujan. */ lembap: number; /** 0..1: dekat sawah, saluran, atau kali. */ air: number; /** 0..1: dekat pohon. */ pohon: number }
-/** Volume jangkrik, kodok, dan tonggeret, dan laju putar kodok. Sesudah hujan dan di dekat air malamnya lebih ramai; tonggeret hanya di siang terik yang kering, di dekat pohon. */
+export interface Tempat { /** 0 = siang, 1 = malam. */ malam: number; /** 0..1: tanah masih basah sesudah hujan. */ lembap: number; /** 0..1: dekat sawah, saluran, atau kali. */ air: number; }
+/** Volume jangkrik dan kodok, dan laju putar kodok. Sesudah hujan dan di dekat air malamnya lebih ramai. Tonggeret siang hari sengaja tidak ada: pemilik tidak suka dengungnya. */
 export function serangga(q: Tempat) {
   const jangkrik = q.malam * Math.min(0.52, 0.32 + 0.1 * q.lembap + 0.1 * q.air);
   const kodok = Math.min(0.6, q.malam * (0.45 * q.air + q.lembap * (0.16 + 0.14 * q.air)) + (1 - q.malam) * q.lembap * 0.2 * q.air);
-  const tonggeret = 0.15 * q.terik * (1 - q.malam) * (1 - Math.min(1, q.lembap * 2)) * q.pohon;
-  return { jangkrik, kodok, tonggeret, laju: 1 + 0.06 * q.lembap };
+  return { jangkrik, kodok, laju: 1 + 0.06 * q.lembap };
 }
 /** Teriknya siang menurut jam: penuh dari pukul 11 sampai 14.30. */
 export const terik = (jam: number) => naik(9.5, 11, jam) * (1 - naik(14.5, 16, jam));

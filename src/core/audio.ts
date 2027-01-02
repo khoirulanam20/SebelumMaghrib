@@ -16,8 +16,8 @@ const PENDEK = {
 /** Suara berulang, dengan lama campuran ujung ke awalnya (detik). */
 const LOOP = { motor: 0.3, angkot: 0.5, mobil: 0.5, ban: 0.8, rantai: 0.4, roda_bebas: 0.08, angin: 2, kali: 1.5, burung: 2, jangkrik: 2, kodok: 2 } as const;
 export type Pendek = keyof typeof PENDEK;
-/** `hujan` dan `tonggeret` tidak punya berkas: dibuat sendiri, lihat `desisHujan` dan `dengingTonggeret`. */
-export type Berulang = keyof typeof LOOP | 'hujan' | 'tonggeret';
+/** `hujan` tidak punya berkas: dibuat sendiri, lihat `desisHujan`. */
+export type Berulang = keyof typeof LOOP | 'hujan';
 export const DAFTAR_PENDEK = Object.keys(PENDEK) as Pendek[], DAFTAR_LOOP = Object.keys(LOOP) as Berulang[];
 const HEWAN_MAKS = 3;
 
@@ -61,24 +61,10 @@ function desisHujan() {
   for (let k = 0; k < 900; k++) { const i0 = Math.floor(Math.random() * (n - 400)), f = 0.35 + Math.random() * 0.5, v = 0.03 + Math.random() * 0.09; for (let i = 0; i < 260; i++) x[i0 + i] += Math.sin(i * f) * Math.exp(-i / 45) * v; }
   return sambung(b, 0.8);
 }
-/**
- * Tonggeret siang hari: denging tinggi yang bergetar rapat, naik pelan, bertahan, lalu surut. Dua ekor dengan nada dan giliran berbeda, supaya tidak terdengar seperti mesin.
- */
-function dengingTonggeret() {
-  const hz = 22050, lama = 13, n = hz * lama, b = ctx!.createBuffer(1, n, hz), x = b.getChannelData(0), P = Math.PI * 2; let a = 0, c = 0;
-  for (const [mulai, panjang, nada, keras, getar] of [[0.3, 6.4, 1, 1, 168], [6.2, 5.6, 0.91, 0.55, 151]]) {
-    for (let i = Math.round(mulai * hz), akhir = Math.min(n, Math.round((mulai + panjang) * hz)); i < akhir; i++) {
-      const t = i / hz, u = (t - mulai) / panjang, selubung = Math.min(1, u / 0.28) ** 1.6 * Math.min(1, (1 - u) / 0.22) ** 1.3, w = Math.random() * 2 - 1; a += (w - a) * 0.7; c += (a - c) * 0.35;
-      const denyut = (0.5 + 0.5 * Math.sin(P * getar * t)) ** 2, ayun = 0.8 + 0.2 * Math.sin(P * (4.2 + 2.5 * u) * t), f = 4400 * nada;
-      x[i] += (Math.sin(P * f * t) * 0.5 + Math.sin(P * f * 1.09 * t + 1) * 0.3 + Math.sin(P * f * 1.21 * t + 2) * 0.2 + (a - c) * 1.2) * denyut * ayun * selubung * keras * 0.22;
-    }
-  }
-  return sambung(b, 0.3);
-}
 /** Muat semua rekaman di latar. Yang gagal dimuat hanya tidak berbunyi. Hanya beberapa sekaligus, supaya rekaman dialog tidak ikut mengantre di belakangnya. */
 export async function muatSuara() {
   const nama = [...DAFTAR_LOOP, ...DAFTAR_PENDEK.flatMap((n) => (PENDEK[n] === 1 ? [n] : Array.from({ length: PENDEK[n] }, (_, i) => `${n}_${i + 1}`)))];
-  isi.set('hujan', desisHujan()); isi.set('tonggeret', dengingTonggeret()); const muat = async (n: string) => {
+  isi.set('hujan', desisHujan()); const muat = async (n: string) => {
     try {
       const r = await fetch(alamat(n)); if (!r.ok) throw new Error(String(r.status));
       const b = await ctx!.decodeAudioData(await r.arrayBuffer()); isi.set(n, n in LOOP ? sambung(b, LOOP[n as keyof typeof LOOP]) : b);

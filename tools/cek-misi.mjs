@@ -824,11 +824,11 @@ uji('langkah: tanah dan jalan yang basah berkecipak, rumput kering lebih nyaring
   for (const di of ['aspal', 'paving', 'beton', 'tanah', 'rumput']) assert.ok(BU.pijakan(di, 1).cipak > 0.15, di);
   assert.equal(BU.pijakan('tanah', 1).alas, 'lumpur'); assert.equal(BU.pijakan('tanah', 0).alas, 'tanah'); assert.ok(BU.pijakan('rumput', 0).nada > BU.pijakan('rumput', 1).nada + 0.15, 'rumput kering lebih nyaring');
 });
-uji('serangga: malam sesudah hujan dan di dekat air lebih ramai, tonggeret hanya di siang terik yang kering dekat pohon, semuanya tetap pelan', () => {
-  const q = { malam: 1, terik: 0, lembap: 0, air: 0, pohon: 1 }, s = BU.serangga, siang = { malam: 0, terik: 1, lembap: 0, air: 0, pohon: 1 };
+uji('serangga: malam sesudah hujan dan di dekat air lebih ramai, tidak ada tonggeret di siang hari, semuanya tetap pelan', () => {
+  const q = { malam: 1, lembap: 0, air: 0 }, s = BU.serangga, siang = { malam: 0, lembap: 0, air: 0 };
   assert.ok(s({ ...q, lembap: 1 }).jangkrik > s(q).jangkrik && s({ ...q, air: 1 }).jangkrik > s(q).jangkrik); assert.equal(s(q).kodok, 0); assert.ok(s({ ...q, lembap: 1 }).kodok > 0.1 && s({ ...q, lembap: 1, air: 1 }).kodok > s({ ...q, air: 1 }).kodok);
-  assert.equal(s(q).tonggeret, 0); assert.ok(s(siang).tonggeret > 0.1); assert.equal(s({ ...siang, pohon: 0 }).tonggeret, 0); assert.equal(s({ ...siang, lembap: 0.6 }).tonggeret, 0); assert.equal(s(siang).jangkrik, 0); assert.ok(s({ ...siang, lembap: 1, air: 1 }).kodok > 0.1, 'kodok siang sesudah hujan di sawah');
-  for (const malam of [0, 0.5, 1]) for (const lembap of [0, 0.5, 1]) for (const air of [0, 1]) { const v = s({ malam, terik: 1 - malam, lembap, air, pohon: 1 }); assert.ok(v.jangkrik <= 0.52 && v.kodok <= 0.6 && v.tonggeret <= 0.15 && v.laju >= 1 && v.laju < 1.1); }
+  assert.ok(!('tonggeret' in s(siang))); assert.equal(s(siang).kodok, 0); assert.equal(s(siang).jangkrik, 0); assert.ok(s({ ...siang, lembap: 1, air: 1 }).kodok > 0.1, 'kodok siang sesudah hujan di sawah');
+  for (const malam of [0, 0.5, 1]) for (const lembap of [0, 0.5, 1]) for (const air of [0, 1]) { const v = s({ malam, lembap, air }); assert.ok(v.jangkrik <= 0.52 && v.kodok <= 0.6 && v.laju >= 1 && v.laju < 1.1); }
   assert.equal(BU.terik(8), 0); assert.equal(BU.terik(12), 1); assert.equal(BU.terik(17), 0);
 });
 // ---------- pekerjaan kecil dari warga ----------

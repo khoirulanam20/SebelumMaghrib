@@ -44,7 +44,7 @@ Syarat semua butir: tidak menambah beban yang terasa. Caranya selalu sama, jumla
 | No | Detail | Catatan |
 |---|---|---|
 | 21 | Bunyi langkah berbeda di genangan dan rumput kering | Rekaman langkah di air sudah ada |
-| 22 | Tonggeret siang hari, jangkrik dan kodok lebih ramai sesudah hujan | Jangkrik dan kodok sudah ada, tinggal diatur |
+| 22 | ~~Tonggeret siang hari~~ (dihapus atas permintaan pemilik), jangkrik dan kodok lebih ramai sesudah hujan | Jangkrik dan kodok sudah ada, tinggal diatur |
 | 23 | Suara dari dalam rumah: piring, TV, orang mengobrol samar, bayi menangis | **Selesai 2 Januari 2027.** Empat rekaman pendek, terdengar dari rumah warga yang dilewati |
 | 24 | Angin di telinga saat sepeda melaju kencang | **Tidak dikerjakan.** Pemilik memutuskan 2 Januari 2027: bunyi angin tetap mati |
 | 25 | Napas Farel terengah sesudah berlari lama | **Sudah ada sebelumnya** di `letih.ts` |
