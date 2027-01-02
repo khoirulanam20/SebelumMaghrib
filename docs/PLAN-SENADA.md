@@ -81,6 +81,23 @@ Dilihat dari dekat di game, 2 Januari 2027, atas permintaan pemilik. Contoh taha
 
 Benda dari Blender (pompa, telepon, toren, ban, pot, jemuran) memakai bahan polos yang sama. Kulit bertekstur dari tahap 0 bisa dipasang saat game dimuat, jadi modelnya tidak perlu dibuat ulang dan unduhannya tidak bertambah.
 
+### Tambahan: tempat dan benda lain
+
+Difoto sesudahnya, di hari yang sama. Juga **belum dikerjakan**.
+
+| Benda | Perlu? | Yang terlihat sekarang | Yang dilakukan |
+|---|---|---|---|
+| Gubuk sawah | Sangat perlu | Kotak kuning di atas empat tiang, paling polos di seluruh peta | Dibentuk ulang di Blender: atap jerami berlapis, lantai bambu, tiang kayu |
+| Batang beringin dan pohon besar | Sangat perlu | Belang gelap melintang seperti kulit ular, hampir hitam | Kulit kayu baru yang lebih terang, alurnya tegak, lumut di kaki |
+| Ayunan dan perosotan TK | Sangat perlu | Merah, biru, kuning mulus seperti mainan plastik | Besi cat pudar, karat di sambungan, alas luncur tergores |
+| Pagar jembatan | Perlu | Balok putih dan merah polos | Semen dicat, catnya mengelupas, kakinya berlumut |
+| Atap SD, balai, TK, puskesmas, KUD | Perlu | Merah hampir rata, sedangkan genteng rumah timbul | Genteng yang sama dengan rumah warga |
+| Los dan kios pasar | Perlu | Tiang dan segitiga depannya cokelat tua polos | Papan kayu, sama dengan gudang |
+| Terpal dan payung pasar | Perlu sedikit | Warna rata | Terpal pudar, jahitan, lipatan |
+| Dermaga bambu | Perlu sedikit | Semua bambunya sewarna | Warna tiap batang dibedakan, yang dekat air lebih gelap |
+| Rumah jauh di luar batas peta | Perlu sedikit | Putih dan merah muda rata | Warna tembok dan atap mengikuti rumah warga |
+| Makam, tungku bata, tikar, bak beringin, lantai jembatan | Sudah cocok | Sudah bertekstur | Tidak ada |
+
 ## Cahaya siang
 
 Difoto di gang dan jalan desa pukul 7.00, 9.30, 12.00, dan 14.30.
