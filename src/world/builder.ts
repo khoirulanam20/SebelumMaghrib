@@ -8,6 +8,7 @@ import { pangkal, pangkalModel, tapakBenda, type Pangkal } from '../render/tapak
 import { walkHeight } from './layout';
 import { benda, daftar, susun, type Potong } from '../render/kumpulan';
 import { occluders } from '../render/occlusion';
+import { kulitTitik, pasangKulit, type Kulit } from '../render/kulitBenda';
 import { buatVersi, jarakKotak, pasangVersi } from '../render/versi';
 
 export const toon = soft;
@@ -53,10 +54,15 @@ export class Builder {
     this.m = pm; this.rot = pr;
   }
 
+  /** Bahan benda yang dirakit di dalam `fn`. */
+  private kulit: Kulit | null = null;
+  pakai(bahan: Kulit | null, fn: () => void) { const lama = this.kulit; this.kulit = bahan; fn(); this.kulit = lama; }
+
   add(geo: THREE.BufferGeometry, color: number, x = 0, y = 0, z = 0, r: [number, number, number] = [0, 0, 0], s: [number, number, number] = [1, 1, 1], glow?: Cahaya) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
     g.deleteAttribute('uv');
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(...s)).premultiply(this.m);
+    if (!glow) g.setAttribute('kulit', kulitTitik(g, this.kulit, new THREE.Vector3(...s), this.kulit ? ((x * 7.13 + y * 3.77 + z * 5.31) % 1) : 0));
     g.applyMatrix4(m);
     const n = g.attributes.position.count, c = new THREE.Color(color), a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) c.toArray(a, i * 3);
@@ -140,7 +146,7 @@ export class Builder {
     const v = new THREE.Vector3(x, 0, z).applyMatrix4(this.m);
     occluders.push({ x: v.x, z: v.z, hw: w / 2, hd: d / 2, rot: this.rot, h: h + v.y, y0: y0 + v.y });
   }
-  sign(text: string, w: number, h: number, x: number, y: number, z: number, bg: string, fg: string, rotY = 0) {
+  sign(text: string, w: number, h: number, x: number, y: number, z: number, bg: string, fg: string, rotY = 0, tua = false) {
     const c = document.createElement('canvas');
     c.height = 128; c.width = Math.round((128 * w) / h);
     const g = c.getContext('2d', KANVAS)!;
@@ -150,6 +156,7 @@ export class Builder {
     do g.font = `800 ${size}px "Baloo 2", sans-serif`; while (g.measureText(text).width > c.width - 40 && --size > 10);
     g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(text, c.width / 2, 70);
+    if (tua) papanTua(c, text, bg, fg, size);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));
@@ -160,7 +167,7 @@ export class Builder {
   finish(scene: THREE.Scene) {
     tapakBenda(scene, [...this.kaki, ...pangkalModel(benda, walkHeight)], walkHeight); this.kaki = [];
     bayanganDiam(scene, [...this.solid.values()].flat(), this.bayang);
-    const mat = toon({ vertexColors: true });
+    const mat = pasangKulit(toon({ vertexColors: true }));
     for (const [map, shadow] of [[this.solid, true], [this.glow, false]] as const)
       for (const [key, list] of map) {
         const geo = shadow ? mergeVertices(mergeGeometries(list)) : mergeGeometries(list), mesh = new THREE.Mesh(geo, shadow ? mat : cahaya[key.split(',')[0] as Cahaya]);
@@ -172,4 +179,22 @@ export class Builder {
     susun(scene);
     scene.add(...this.signs);
   }
+}
+
+/** Papan yang dicat tangan dan sudah lama kena matahari: hurufnya tidak rata sempurna, catnya tipis di beberapa tempat, dan tepinya terkelupas. */
+function papanTua(c: HTMLCanvasElement, text: string, bg: string, fg: string, size: number) {
+  const g = c.getContext('2d', KANVAS)!, W = c.width, H = c.height, r = rng(text.length * 97 + text.charCodeAt(0)); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // sapuan kuas mendatar
+  for (let i = 0; i < 70; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.05)'; g.fillRect(r() * W - 80, r() * H, 60 + r() * W * 0.5, 2 + r() * 7); }
+  g.strokeStyle = fg; g.lineJoin = 'round'; for (let k = 0; k < 2; k++) { g.lineWidth = 4 + k; g.globalAlpha = 0.6; g.beginPath(); const j = () => (r() - 0.5) * 2.4; g.moveTo(9 + j(), 9 + j()); for (const [x, y] of [[W / 2, 9], [W - 9, 9], [W - 9, H / 2], [W - 9, H - 9], [W / 2, H - 9], [9, H - 9], [9, H / 2]]) g.lineTo(x + j(), y + j()); g.closePath(); g.stroke(); } g.globalAlpha = 1;
+  // huruf satu per satu
+  g.font = `800 ${size}px "Baloo 2", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = fg; let x = (W - g.measureText(text).width) / 2;
+  for (let i = 0; i < text.length; i++) { const l = g.measureText(text.slice(0, i + 1)).width - g.measureText(text.slice(0, i)).width; g.save(); g.translate(x + l / 2, 70 + (r() - 0.5) * size * 0.07); g.rotate((r() - 0.5) * 0.05); g.scale(1, 0.96 + r() * 0.08); g.globalAlpha = 0.84 + r() * 0.14; g.fillText(text[i], -l / 2, 0); g.restore(); x += l; }
+  // cat huruf yang menipis mengikuti sapuan, lalu kelupas di tepi papan
+  g.fillStyle = bg; for (let i = 0; i < W / 7; i++) { g.globalAlpha = 0.08 + r() * 0.18; g.fillRect(r() * W, 14 + r() * (H - 28), 4 + r() * 16, 1 + r() * 1.6); } g.globalAlpha = 1;
+  const bercak = (bx: number, by: number, b: number, w: string) => { g.fillStyle = w; g.beginPath(); for (let k = 0; k < 9; k++) { const a = (k / 9) * 6.283, d = b * (0.45 + r() * 0.75); g.lineTo(bx + Math.cos(a) * d * 1.7, by + Math.sin(a) * d); } g.fill(); };
+  for (let i = 0; i < W / 42; i++) { const sisi = r() < 0.75, bx = sisi ? r() * W : r() < 0.5 ? r() * 8 : W - r() * 8, by = sisi ? (r() < 0.62 ? H - r() * 5 : r() * 5) : r() * H, b = 2 + r() ** 2 * 10; bercak(bx, by, b * 1.25, 'rgba(60,40,25,0.35)'); bercak(bx, by, b, r() < 0.5 ? '#9a7a55' : '#a8623a'); }
+  // debu dan lelehan air hujan dari atas ke bawah
+  for (let i = 0; i < W / 30; i++) { const a = r() * W, t = 20 + r() * 80, q = g.createLinearGradient(0, 0, 0, t); q.addColorStop(0, 'rgba(70,52,36,0.2)'); q.addColorStop(1, 'rgba(70,52,36,0)'); g.fillStyle = q; g.fillRect(a, 0, 2 + r() * 6, t); }
+  const q = g.createLinearGradient(0, H * 0.55, 0, H); q.addColorStop(0, 'rgba(112,86,56,0)'); q.addColorStop(1, 'rgba(112,86,56,0.26)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
 }

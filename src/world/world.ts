@@ -15,7 +15,7 @@ import { kampung } from './gang';
 import { deretTiang, listrik } from './listrik';
 import { aspal } from './aspal';
 import { gerobakJajan } from './gerobak';
-import { bahanAir, tanpaPantul } from '../render/air';
+import { BASAH, bahanAir, tanpaPantul } from '../render/air';
 import { BAHU, airSelokan, balok, jalan, pijakTepi, pita, simpang } from './jalan';
 import { diLapangan, gundul, lapangan } from './lapangan';
 import { pasar, tanahPasar } from './pasar';
@@ -99,13 +99,17 @@ function terrain() {
   const ix = g.index!, parts = new Map<string, number[]>(), mat = toon({ vertexColors: true }), out = new THREE.Group(), kuas = { value: sapuan() };
   // sapuan kuas ditimpakan ke warna titik: rumput memakai saluran merah, tanah memakai saluran hijau
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uKuas = kuas;
+    sh.uniforms.uKuas = kuas; sh.uniforms.uBasah = BASAH;
     sh.vertexShader = 'varying vec3 vDunia;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDunia = position;');
-    sh.fragmentShader = 'varying vec3 vDunia; uniform sampler2D uKuas;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    sh.fragmentShader = 'varying vec3 vDunia; uniform sampler2D uKuas; uniform float uBasah;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       vec2 kd = texture2D(uKuas, vDunia.xz * 0.31).rg, kj = texture2D(uKuas, vDunia.zx * 0.037 + 0.37).rg;
       float hijau = smoothstep(0.0, 0.12, diffuseColor.g - diffuseColor.r);
       float k = mix(kd.g, kd.r, hijau) - 0.5, kb = mix(kj.g, kj.r, hijau) - 0.5;
-      diffuseColor.rgb *= 1.0 + k * mix(0.75, 0.95, hijau) + kb * mix(0.5, 0.7, hijau);`);
+      diffuseColor.rgb *= 1.0 + k * mix(0.75, 0.95, hijau) + kb * mix(0.5, 0.7, hijau);
+      // tanah basah menggelap, rumputnya hanya sedikit
+      diffuseColor.rgb *= 1. - uBasah * mix(.36 + .5 * max(0., -kb), .1, hijau);
+      // pasir basah di garis air kali, naik turun bersama ombaknya
+      float keKali = abs(vDunia.x - 72. - 6. * sin(vDunia.z * .03)); if (keKali < 8. && keKali > 5.) diffuseColor.rgb *= 1. - .34 * (1. - smoothstep(-.7, -.5, vDunia.y + .035 * sin(vDunia.z * 1.9) + .02 * sin(vDunia.z * 5.3)));`);
   };
   for (let i = 0; i < ix.count; i += 3) {
     const v = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)], x = v.reduce((s, q) => s + p.getX(q), 0) / 3, z = v.reduce((s, q) => s + p.getZ(q), 0) / 3;

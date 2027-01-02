@@ -3,6 +3,7 @@ import type { Sepeda } from '../actors/sepeda';
 import { rakitSepeda, type Player } from '../actors/player';
 import { mainkan } from '../core/audio';
 import { soft } from '../core/materials';
+import { kulitTitik, pasangKulit } from '../render/kulitBenda';
 import { Rakit } from '../core/rakit';
 import { gudangTerkunci, mbahDiGudang } from '../game/cerita';
 import type { Orang } from '../game/kegiatan/jenis';
@@ -13,16 +14,19 @@ import { KELUAR, LETAK_BETULKAN, PINTU, SEPEDA_DALAM, SEPEDA_LUAR, TUNTUN, ditun
 import { TEMPAT, walkHeight, type P2 } from './layout';
 
 // Gudang kayu Mbah di belakang rumah, pintunya menghadap ke barat. Sumbu u ke arah rumah, sumbu v ke luar pintu.
-const PAPAN = [0x9a744f, 0x8a6746, 0xa9805a, 0x7d5b3d], G = TEMPAT.gudang, halus = (t: number) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
+const PAPAN = [0x8d7258, 0x7c644d, 0x9a8068, 0x6f5843], G = TEMPAT.gudang, halus = (t: number) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
 const YAW = G.rot + Math.PI / 2;
 
 /** Bagian yang diam, dipanggil sekali oleh world.ts. Daun pintunya ada di IsiGudang. */
 export function gudang(b: Builder) {
-  b.at(G.x, 0, G.z, G.rot, () => {
+  b.at(G.x, 0, G.z, G.rot, () => { b.pakai('kayu', () => {
     for (let i = 0; i < 12; i++) for (const s of [-1, 1]) if (s < 0 || Math.abs(i - 5.5) > 2) b.box(0.25, 2, 0.05, -1.43 + i * 0.26, 0.04, s * 1.2, PAPAN[(i * 3 + s + 1) % 4]);
     for (let i = 0; i < 9; i++) for (const s of [-1, 1]) b.box(0.05, 2, 0.26, s * 1.5, 0.04, -1.08 + i * 0.27, PAPAN[(i + s + 1) % 4]);
     b.box(1.2, 0.12, 0.07, 0, 1.95, 1.21, 0x6f523a); for (const s of [-1, 1]) b.box(0.07, 1.95, 0.08, s * 0.56, 0.02, 1.21, 0x6f523a); // kusen
+    });
+    b.pakai('seng', () => {
     for (let i = 0; i < 6; i++) b.box(0.58, 0.03, 2.95, -1.45 + i * 0.58, 2.1 + (i % 2) * 0.02, 0, [0x9aa0a0, 0xa7694a, 0x8d9596][i % 3], [0.08, 0, 0]);
+    });
     b.collide(3.05, 2.5, 0, 0, 2.2);
   });
 }
@@ -76,7 +80,7 @@ export class IsiGudang {
     this.g.position.set(G.x, 0, G.z); this.g.rotation.y = G.rot; scene.add(this.g); const mat = soft({ vertexColors: true }), r = new Rakit(), q = new Rakit();
     for (let i = 0; i < 4; i++) r.kotak(0.25, PINTU.h, 0.045, -0.13 - i * 0.26, 0.05 + PINTU.h / 2, 0, i % 2 ? 0x6f523a : 0x78593f); for (const y of [0.4, 1.55]) r.kotak(0.98, 0.1, 0.03, -PINTU.w / 2, y, -0.035, 0x5d4430); r.kotak(0.1, 0.05, 0.03, -0.92, 0.98, 0.035, 0x7d828a);
     q.kotak(0.085, 0.09, 0.04, 0, -0.03, 0, 0xb8a04a); q.tambah(new THREE.TorusGeometry(0.028, 0.008, 6, 12, Math.PI), 0x9aa0a4, [0, 0.015, 0]);
-    const daun = new THREE.Mesh(r.jadi(), mat); this.gembok = new THREE.Mesh(q.jadi(), mat); this.gembok.position.set(-0.92, 0.93, 0.07); for (const m of [daun, this.gembok]) m.castShadow = m.receiveShadow = true;
+    const papanPintu = r.jadi(); papanPintu.setAttribute('kulit', kulitTitik(papanPintu, 'kayu', new THREE.Vector3(1, 1, 1), 0.3)); const daun = new THREE.Mesh(papanPintu, pasangKulit(soft({ vertexColors: true }))); this.gembok = new THREE.Mesh(q.jadi(), mat); this.gembok.position.set(-0.92, 0.93, 0.07); for (const m of [daun, this.gembok]) m.castShadow = m.receiveShadow = true;
     this.pintu.position.set(PINTU.u, 0, PINTU.v); this.pintu.add(daun, this.gembok); this.g.add(this.pintu, this.dalam); this.sinar = sorotan(); this.debu = new Debu(this.dalam); this.dalam.add(this.sinar); this.dalam.visible = false;
   }
   /** Sepeda yang masih berdebu. */

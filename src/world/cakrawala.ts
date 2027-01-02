@@ -25,7 +25,9 @@ function lereng(g: Gunung, r: number, f: number) {
   if (r < bibir) h -= g.tinggi * 0.07 * (1 - (r / bibir) ** 2);
   // alur air dari puncak ke kaki, makin ke bawah makin lebar dan berbelok
   const k = Math.sin(Math.PI * Math.min(1, u * 1.15) ** 0.6), belok = f + 0.12 * Math.sin(r * 1.7 + b);
-  return Math.max(0, h + g.tinggi * k * (0.034 * Math.sin(belok * g.alur + b) + 0.02 * Math.sin(belok * Math.round(g.alur * 2.3) + b * 1.7 + r) + 0.03 * Math.sin(belok * 4 + b * 0.7)) * (1 - u * 0.6));
+  // punggung dan bahu yang bergelombang, supaya siluetnya tidak lurus seperti segitiga
+  const bahu = k * (0.05 * Math.sin(r * 2.1 + b + 1.7 * Math.sin(f * 2 + b)) + 0.026 * Math.sin(r * 4.7 + f * 5 + b * 2));
+  return Math.max(0, h + g.tinggi * bahu + g.tinggi * k * (0.034 * Math.sin(belok * g.alur + b) + 0.02 * Math.sin(belok * Math.round(g.alur * 2.3) + b * 1.7 + r) + 0.03 * Math.sin(belok * 4 + b * 0.7)) * (1 - u * 0.6));
 }
 /** Titik di gunung dilihat dari kampung: arah, jarak semu, dan tan sudut tingginya. Kedalamannya dimampatkan ke 600 sampai 790 m, urutannya tetap. */
 const DEKAT = 600;

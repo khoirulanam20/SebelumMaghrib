@@ -1,3 +1,4 @@
+import { BASAH, LANGIT_AIR, seragamAir } from '../render/air';
 import * as THREE from 'three';
 import { KANVAS } from '../core/materials';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -112,9 +113,9 @@ function butir() {
 function bahanAspal() {
   const m = toon({ map: lukis(), transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), uButir = { value: butir() };
   m.onBeforeCompile = (s) => {
-    s.uniforms.uButir = uButir;
+    s.uniforms.uButir = uButir; s.uniforms.uBasah = BASAH; seragamAir(s);
     s.vertexShader = 'attribute vec2 aMulut; varying vec2 vMulut; varying vec3 vDunia;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMulut = aMulut; vDunia = (modelMatrix * vec4(position, 1.)).xyz;');
-    s.fragmentShader = 'varying vec3 vDunia; varying vec2 vMulut; uniform sampler2D uButir;\n' + s.fragmentShader.replace('#include <map_fragment>', `
+    s.fragmentShader = `varying vec3 vDunia; varying vec2 vMulut; uniform sampler2D uButir; uniform float uBasah; float cekung;\n${LANGIT_AIR}\n` + s.fragmentShader.replace('#include <map_fragment>', `
       vec2 bt = texture2D(uButir, vDunia.xz * .9).rg, bj = texture2D(uButir, vDunia.zx * .043).rg;
       // di mulut gang, tepi rompalnya diganti cermin dari tengah jalan; batasnya melengkung dan tidak rata
       vec2 uvGang = vMapUv; uvGang.x -= sign(vMulut.y) * 2. * max(0., vMulut.x - 1.5) * ${(0.992 / (SETENGAH * 2) / KOLOM).toFixed(6)};
@@ -123,12 +124,18 @@ function bahanAspal() {
       float tepi = mix(abs(fract(vMapUv.x * ${KOLOM}.) - .5), abs(fract(uvGang.x * ${KOLOM}.) - .5), gang) * 2.;
       float genang = smoothstep(.012, .04, diffuseColor.b - diffuseColor.r);
       diffuseColor.rgb *= 1. + ((bt.r - .5) * .55 + (bj.g - .5) * .5) * (1. - genang);
+      // basah: aspal menggelap, dan air berkumpul di tempat yang rendah
+      if (uBasah > .002) { vec2 w = vDunia.xz; float c = sin(w.x * .62 + 1.9 * sin(w.y * .47)) * sin(w.y * .83 + 1.6 * sin(w.x * .39 + 1.)) + .42 * sin(w.x * 2.3 + w.y * 1.1) * sin(w.y * 2.9 - w.x * .7) + (bt.r - .5) * .5; cekung = clamp(smoothstep(.5, .62, c) + genang, 0., 1.) * uBasah; diffuseColor.rgb *= 1. - uBasah * (.36 + .2 * cekung); }
       // genangan memantulkan langit, makin landai makin terang
       vec3 arahMata = normalize(cameraPosition - vDunia); float pantul = pow(1. - max(arahMata.y, 0.), 3.);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.46, .62, .78), genang * clamp(pantul * 1.1 + .08, 0., .75));
       // bahu tanahnya memudar ke tanah di bawahnya
       diffuseColor.a = 1. - smoothstep(.86, .985, tepi + (bj.r - .5) * .1 + (bt.r - .5) * .08);
-      diffuseColor.a *= 1. - gang * smoothstep(2.86, 2.92, vMulut.x); // di balik kanstin kembali tanah`);
+      diffuseColor.a *= 1. - gang * smoothstep(2.86, 2.92, vMulut.x); // di balik kanstin kembali tanah`).replace('#include <opaque_fragment>', `
+      if (uBasah > .002) { vec3 mataB = normalize(cameraPosition - vDunia); float landai = pow(1. - max(mataB.y, 0.), 3.); vec3 pR = reflect(-mataB, vec3(0., 1., 0.));
+        // di dekat kaki langit yang terpantul sebenarnya rumah dan pohon, jadi lebih gelap dan tepinya naik turun
+        float arahR = atan(pR.x, pR.z), benda = 1. - smoothstep(.0, .1, pR.y - .13 - .05 * sin(arahR * 23.) - .035 * sin(arahR * 61. + 1.)); outgoingLight = mix(outgoingLight, langitAir(pR) * mix(.78, .36, benda), uBasah * (1. - smoothstep(.86, .985, diffuseColor.a < .999 ? 1. - diffuseColor.a : 0.)) * clamp(landai * .34 + cekung * (.22 + .62 * landai), 0., .84)); }
+      #include <opaque_fragment>`);
   };
   return m;
 }

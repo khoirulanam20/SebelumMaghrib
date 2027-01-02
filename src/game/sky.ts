@@ -8,6 +8,7 @@ import { aturKabut } from '../render/kabut';
 import { hemat } from '../render/kualitas';
 import { aturSinar } from '../render/sinar';
 import { aturSorotLampu } from '../render/sorotLampu';
+import { aturBasah } from '../render/air';
 import { AWAN, KUBAH, aturSuasana } from '../render/suasana';
 import { terangiDaun } from '../world/tumbuhan';
 
@@ -108,6 +109,7 @@ export class Sky {
     const terang = this.film ? CAHAYA.film : CAHAYA.biasa; this.sun.intensity *= terang[0] * (1 + 0.4 * this.u.emas.value); this.hemi.intensity *= terang[1] + (terang[2] - terang[1]) * night;
     // suasana sinematik: matahari lebih kuat dan sisi teduhnya lebih dalam, paling terasa pagi dan sore
     const e = this.u.emas.value, kuat = hemat.suasana ? (1 - night) * (1 - 0.6 * Math.min(1, this.mendung)) : 0; this.sun.intensity *= 1 + (0.14 + 0.13 * e) * kuat; this.hemi.intensity *= 1 - (0.09 + 0.04 * e) * kuat;
+    aturBasah((this.mendung - 1) / HUJAN, performance.now() / 1000);
     aturSuasana(h, night, this.mendung, hari, performance.now() / 1000); terangiDaun(hemat.suasana ? (this.film ? 1 : 0.5) : 0, 1 - night);
     // matahari dan bulan berganti tempat saat cahayanya sedang redup, jadi arah bayangan tidak terlihat meloncat
     const ganti = 1 - THREE.MathUtils.smoothstep(Math.min(Math.abs(h - TERBIT), Math.abs(h - TERBENAM)), 0.02, 0.35); this.hemi.intensity += this.sun.intensity * ganti * 0.3; this.sun.intensity *= 1 - ganti; aturSinar(this.u.emas.value * (1 - night * 0.6), this.sun);

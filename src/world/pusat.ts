@@ -1,3 +1,4 @@
+import { catatBidang } from '../render/sorotLampu';
 import * as THREE from 'three';
 import { AYUN, AYUNAN, LUNCUR, PEROSOTAN, lintasan, tanggaZ, tempatDuduk } from './benda';
 import { kainBendera } from './bendera';
@@ -64,12 +65,14 @@ function gedung(b: Builder, t: L.Tapak, g: Gaya) {
   G.kotak('ubin', t.w, y0, t.d, 0, 0, 0, [0.95, 0.93, 0.9], 1.2);
   G.kotak(g.dinding, w, H, d, 0, y0, zc, g.cat, H);
   G.atap(t.w + 1.3, t.d + 1.3, g.atapTinggi ?? 2.1, Math.max(0.8, t.w - t.d + 0.6), y0 + H, 0, g.atap);
-  G.di(() => {
+  const tua = t === L.PUSAT.warnet, di = (f: () => void) => G.di(() => b.pakai(tua ? 'plester' : null, f));
+  di(() => {
     b.box(w - 0.1, H - 0.1, d - 0.1, 0, y0, zc, 0xe9e2d2); // pembuat bayangan di dalam dinding
     b.box(w + 0.06, 0.85, d + 0.06, 0, y0, zc, g.lis); b.collide(w, d, 0, zc, H + 1); b.occlude(w - 0.2, d - 0.2, 0, zc, y0 + H - 0.1, y0);
     const zf = z1 + 0.04, pintu = g.pintuDi ?? [0], jendela = g.jendelaDi ?? [-w / 4 - 0.4, w / 4 + 0.4];
     const daun = new THREE.Color(g.pintu), terang = daun.clone().multiplyScalar(1.45).getHex(), gelap = daun.clone().multiplyScalar(0.55).getHex();
-    for (const x of pintu) {
+    if (tua) b.pakai('cat', () => pintu.forEach(daunPintu)); else pintu.forEach(daunPintu);
+    function daunPintu(x: number) {
       b.box(1.3, 2.25, 0.08, x, y0, zf - 0.02, 0xf3ead6); b.box(1.05, 2.1, 0.1, x, y0, zf, g.pintu); b.box(0.018, 2.06, 0.02, x, y0 + 0.02, zf + 0.045, gelap); // dua daun pintu berpanel
       for (const s of [-0.26, 0.26]) for (const [y, h] of [[0.16, 0.72], [1.16, 0.8]]) { b.box(0.37, h, 0.02, x + s, y0 + y, zf + 0.045, gelap); b.box(0.29, h - 0.08, 0.03, x + s, y0 + y + 0.04, zf + 0.05, terang); }
       b.box(0.06, 0.16, 0.06, x + 0.38, y0 + 1, zf + 0.06, 0xd9b45c); }
@@ -78,7 +81,7 @@ function gedung(b: Builder, t: L.Tapak, g: Gaya) {
     const n = Math.max(2, Math.round(t.w / 2.8)), zt = t.d / 2 - 0.22;
     for (let i = 0; i <= n; i++) { const x = -t.w / 2 + 0.22 + (i / n) * (t.w - 0.44); b.box(0.2, H, 0.2, x, y0, zt, 0xf3ead6); b.box(0.3, 0.5, 0.3, x, y0, zt, g.lis); b.box(0.35, 0.05, 0.35, x, y0 + 0.5, zt, 0xe3d8c0); b.box(0.28, 0.08, 0.28, x, y0 + H - 0.32, zt, 0xe3d8c0); b.collide(0.2, 0.2, x, zt, H); }
     b.box(t.w - 0.2, 0.22, 0.24, 0, y0 + H - 0.22, zt, 0xf3ead6);
-    b.sign(g.papan, Math.min(t.w * 0.62, 6.5), 0.62, 0, y0 + H - 0.52, zt + 0.13, g.bg, g.fg);
+    b.sign(g.papan, Math.min(t.w * 0.62, 6.5), 0.62, 0, y0 + H - 0.52, zt + 0.13, g.bg, g.fg, 0, tua);
     // anak tangga
   });
   for (const x of g.pintuDi ?? [0]) { G.kotak('semen', 1.8, 0.13, 0.35, x, 0, t.d / 2 + 0.17); L.catatLantai({ ...L.diTapak(t, x, t.d / 2 + 0.17), rot: t.rot }, 1.8, 0.35, 0.13, 'beton'); }
@@ -238,6 +241,11 @@ export function pusat(b: Builder) {
       // kaca lebar, dari luar terlihat deretan layar
       b.box(3.4, 1.6, 0.08, 1, k.y0 + 0.85, k.z1 + 0.02, 0xf3ead6); b.box(3.2, 1.4, 0.1, 1, k.y0 + 0.95, k.z1 + 0.04, 0x2a3f5c);
       for (let i = 0; i < 4; i++) b.light(0.5, 0.36, 0.02, -0.2 + i * 0.8, k.y0 + 1.25, k.z1 + 0.1, 0x7fd8ff, 'layar');
+      // layarnya menerangi dinding, lantai teras, dan tanah di depannya
+      const di = (u: number, y: number, v: number): [number, number, number] => { const q = L.diTapak(t, u, v); return [q.x, y, q.z]; }, zd = t.d / 2, biru = 0x8fd8ff;
+      catatBidang({ sudut: [di(-1.6, k.y0 + 0.9, k.z1 + 0.012), di(3.05, k.y0 + 0.9, k.z1 + 0.012), di(3.05, k.y0 + k.H - 0.25, k.z1 + 0.012), di(-1.6, k.y0 + k.H - 0.25, k.z1 + 0.012)], pusat: [0.56, 0.3], cat: biru, kuat: 2.6 });
+      catatBidang({ sudut: [di(-2.2, k.y0 + 0.006, k.z1), di(3.4, k.y0 + 0.006, k.z1), di(3.4, k.y0 + 0.006, zd), di(-2.2, k.y0 + 0.006, zd)], pusat: [0.57, 0.3], cat: biru, kuat: 5 });
+      catatBidang({ sudut: [di(-3, 0.03, zd + 0.02), di(5, 0.03, zd + 0.02), di(5, 0.03, zd + 3.2), di(-3, 0.03, zd + 3.2)], pusat: [0.5, 0], cat: biru, kuat: 2.2 });
       b.sign('Rp2.000 / JAM', 1.9, 0.34, 1, k.y0 + 0.42, k.z1 + 0.08, '#f4c542', '#1f3a6b');
       // parabola di atap
       b.cyl(0.04, 0.04, 1.1, k.w / 2 - 0.8, k.y0 + k.H + 1.1, -0.6, 0x8d9299, 5); b.add(new THREE.SphereGeometry(0.7, 12, 5, 0, 6.2832, 0, 0.9), 0xdfe3e6, k.w / 2 - 0.8, k.y0 + k.H + 2.75, -0.6, [2.5, 0, 0.3]);

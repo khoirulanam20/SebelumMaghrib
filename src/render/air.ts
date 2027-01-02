@@ -11,6 +11,9 @@ export const LANGIT = {
 };
 /** 1 = matahari terlihat jelas, 0 = tertutup awan atau sudah malam. */
 export const KILAU = { value: 1 };
+/** Basahnya jalan dan tanah, 0 sampai 1. Naik cepat saat hujan, kering pelan-pelan sesudahnya. */
+export const BASAH = { value: 0 }; let basahLalu = 0;
+export function aturBasah(hujan: number, kini: number) { const dt = Math.min(0.1, Math.max(0, kini - basahLalu)); basahLalu = kini; BASAH.value += Math.max(-dt / 90, Math.min(dt / 9, Math.max(0, Math.min(1, hujan)) - BASAH.value)); }
 /** Pantulan sungguhan: gambarnya, dari mana dilihat, tinggi muka airnya, dan seberapa kuat (0 = tidak ada). */
 const PANTUL = { tPantul: { value: null as THREE.Texture | null }, mPantul: { value: new THREE.Matrix4() }, yPantul: { value: 0 }, kPantul: { value: 0 } };
 
@@ -32,10 +35,20 @@ export function bahanAir(warna: number, tembus: number, angin: { value: number }
   m.onBeforeCompile = (s) => {
     seragamAir(s); s.uniforms.uWind = angin;
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position,1.)).xyz;');
-    s.fragmentShader = `varying vec3 vW; uniform float uWind; uniform sampler2D tPantul; uniform mat4 mPantul; uniform float yPantul; uniform float kPantul;\n${UMUM}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = `varying vec3 vW; uniform float uWind; float buihTepi; uniform sampler2D tPantul; uniform mat4 mPantul; uniform float yPantul; uniform float kPantul;\n${UMUM}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       vec3 V = cameraPosition - vW; float jauhAir = length(V); V /= jauhAir; vec2 q = vW.xz; float t = uWind;
       float dx = .09*cos(q.x*1.9 + t*1.1 + sin(q.y*.7)*1.3) + .06*cos(q.x*4.3 - t*1.7 + q.y*1.1) + .035*cos(q.x*9.1 + q.y*3.3 + t*2.3);
       float dz = .09*cos(q.y*1.3 - t*1.4 + sin(q.x*.9)*1.1) + .06*cos(q.y*3.7 + t*1.2 - q.x*1.7) + .035*cos(q.y*8.3 - q.x*2.9 - t*2.1);
+      buihTepi = 0.;
+      #ifdef KALI
+        // ombak kecil di garis air saja: dua baris yang datang dan pergi, putus-putus, dan hilang di kejauhan. Garis airnya 6,85 m dari tengah kali
+        float keTepi = 6.9 - abs(q.x - 72. - 6. * sin(q.y * .03)) + .06 * sin(q.y * 1.7 + q.x) + .04 * sin(q.y * 5.3 + t * .5) + .025 * sin(q.y * 13. - t * .7);
+        if (keTepi < 1.5 && jauhAir < 55.) {
+          float putus = .5 + .5 * sin(q.y * .9 + 2. * sin(q.y * .31 + t * .12)), a = t * .8 + sin(q.y * .22) * 2.4, o1 = .05 + .13 * (.5 + .5 * sin(a)), o2 = .2 + .38 * fract(-a * .16 + .2 * sin(q.y * .5)), lebar = .028 + jauhAir * .002, pecah = .5 + .5 * sin(q.y * 21. + 3. * sin(q.y * 7.) + q.x * 9.);
+          buihTepi = (1. - smoothstep(lebar * .5, lebar * 2.1, abs(keTepi - o1))) * (.5 + .5 * putus) * (.65 + .35 * sin(a + 1.2)) * (.55 + .45 * pecah) + .55 * pecah * (1. - smoothstep(lebar * .4, lebar * 1.7, abs(keTepi - o2))) * smoothstep(.35, .9, putus) * (1. - smoothstep(.42, .58, o2));
+          buihTepi = clamp(buihTepi, 0., 1.) * (1. - smoothstep(32., 55., jauhAir));
+        }
+      #endif
       #ifndef KALI
         dx *= .3; dz *= .3; // air petak hampir diam
       #endif
@@ -57,6 +70,7 @@ export function bahanAir(warna: number, tembus: number, angin: { value: number }
       }
       float fres = .24 + .7 * pow(1. - max(dot(nAir, V), 0.), 2.6);
       outgoingLight = mix(outgoingLight, cermin, fres) + kilauAir(reflect(-V, normalize(vec3(dx, 1., dz))), .986);
+      outgoingLight = mix(outgoingLight, (surya * .5 + bot * .55) * vec3(.86, .9, .86), buihTepi * .8);
       diffuseColor.a = mix(diffuseColor.a, .96, clamp(fres * 1.3, 0., 1.));
       #include <opaque_fragment>`);
   };
