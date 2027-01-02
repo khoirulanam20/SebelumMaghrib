@@ -15,7 +15,7 @@ import { terangiDaun } from '../world/tumbuhan';
 const KEY: [number, number, number, number, number, number][] = [
   // jam, langit atas, langit bawah, matahari, kuat matahari, ambient
   [0, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95], [4.5, 0x162250, 0x3a4378, 0x8fa8e8, 0.5, 0.97], [5.2, 0x2c4788, 0xd88a84, 0xff9a70, 0.62, 1.05], [5.8, 0x477fc4, 0xffae78, 0xff9650, 1.5, 1.2], [6.6, 0x519fdc, 0xffd6a0, 0xffc282, 2.0, 1.38],
-  [8, 0x3f9fe0, 0xd6ecf0, 0xffeac4, 2.12, 1.5], [9, 0x3f9fe0, 0xc9ecfa, 0xfff1d4, 2.15, 1.5], [15, 0x3f9fe0, 0xc9ecfa, 0xffedc6, 2.15, 1.5], [16.2, 0x4896da, 0xf0deb6, 0xffdca2, 2.15, 1.46], [17, 0x4a7ac4, 0xffb872, 0xffac5a, 2.15, 1.36],
+  [8, 0x3f9fe0, 0xd6ecf0, 0xffeac4, 2.12, 1.5], [9.5, 0x3f9fe0, 0xd0eaee, 0xffe9c4, 2.06, 1.5], [12, 0x3896e6, 0xc2ecff, 0xfffaf2, 2.26, 1.44], [14.8, 0x3f9fe0, 0xd4e8e6, 0xffe2ac, 2.1, 1.5], [16.2, 0x4896da, 0xf0deb6, 0xffdca2, 2.15, 1.46], [17, 0x4a7ac4, 0xffb872, 0xffac5a, 2.15, 1.36],
   [17.6, 0x434f9e, 0xff8648, 0xff7c36, 1.8, 1.26], [18.1, 0x313a84, 0xe8605a, 0xff6a3c, 0.95, 1.16], [18.5, 0x1f2a62, 0x7d4a80, 0xb886b8, 0.6, 1.05], [19, 0x162050, 0x3f4278, 0x8fa8e8, 0.53, 1.0], [24, 0x101a3e, 0x2b3a6b, 0x8fa8e8, 0.5, 0.95],
 ];
 const PUTIH = new THREE.Color(0xffffff), ABU = new THREE.Color(), HUJAN = 0.25;
@@ -26,7 +26,7 @@ const TINGGI = [16, 30];
 /** Jalur di langit, 0 = timur, 1 = barat, dan seterusnya di bawah tanah. Yang terlihat sedikit lebih rendah dari sumber cahayanya, supaya benar-benar menyentuh cakrawala. */
 const jalur = (v: THREE.Vector3, t: number, selatan: number) => v.set(Math.cos(t * Math.PI) * 80, Math.sin(t * Math.PI) * 70 - 4, selatan).normalize();
 /** Sisi teduh terkena biru langit; pantulan dari tanah hangat. Bedanya dengan matahari dibuat jauh, supaya gambarnya tidak datar. */
-const BIRU = 0xa8d4f5, CAHAYA = { /** Pengali matahari, langit siang, langit malam. */ film: [1.22, 0.84, 1.05], biasa: [1.18, 0.8, 1] };
+const BIRU = 0xa8d4f5, PANTUL = 0xffd9a6, CAHAYA = { /** Pengali matahari, langit siang, langit malam. */ film: [1.22, 0.84, 1.05], biasa: [1.18, 0.8, 1] };
 /** Jarak kabut mulai dan habis, dalam meter. */
 const KABUT: [number, number] = [45, 430];
 /** 1 = cahaya keemasan di sekitar matahari terbit dan terbenam, 0 = siang atau malam. */
@@ -106,6 +106,8 @@ export class Sky {
     jalur(this.u.arah.value, day ? lintas : 1 + lintas, selatan); jalur(this.u.bulan.value, day ? 1 + lintas : lintas, selatanBulan); this.u.emas.value = keemasan(h) * (1 - Math.min(1, this.mendung) * 0.85); this.u.surya.value.copy(this.sun.color); this.u.malam.value = Math.max(0, night * 2 - 1); KILAU.value = Math.max(0, 1 - this.mendung * 1.1) * (day ? 1 - night : 0);
     aturKabut(h, performance.now() / 1000); this.cakra.update(h, night, hari, performance.now() / 1000, this.mendung);
     this.hemi.color.set(0xffffff).lerp(ABU.set(BIRU), 0.75 * (1 - night)).lerp(ABU.set(0x8ea6ff), night * 0.6).lerp(ABU.copy(this.u.bot.value).lerp(this.u.top.value, 0.35).lerp(PUTIH, 0.3), this.u.emas.value * 0.45);
+    // pantulan dari tanah: makin tinggi matahari makin terang dan hangat, supaya dinding di bawah atap tidak gelap kebiruan
+    this.hemi.groundColor.set(0xc8a07a).lerp(ABU.set(PANTUL), (day ? Math.sin(ang) : 0) * (1 - night) * (1 - 0.6 * Math.min(1, this.mendung)));
     const terang = this.film ? CAHAYA.film : CAHAYA.biasa; this.sun.intensity *= terang[0] * (1 + 0.4 * this.u.emas.value); this.hemi.intensity *= terang[1] + (terang[2] - terang[1]) * night;
     // suasana sinematik: matahari lebih kuat dan sisi teduhnya lebih dalam, paling terasa pagi dan sore
     const e = this.u.emas.value, kuat = hemat.suasana ? (1 - night) * (1 - 0.6 * Math.min(1, this.mendung)) : 0; this.sun.intensity *= 1 + (0.14 + 0.13 * e) * kuat; this.hemi.intensity *= 1 - (0.09 + 0.04 * e) * kuat;
