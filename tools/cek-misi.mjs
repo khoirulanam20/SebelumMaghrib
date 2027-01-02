@@ -798,6 +798,36 @@ uji('ayam: dari belakang bisa didekati, dari depan sulit, dan lari selalu membua
   assert.equal(dekati(-1, 2.4), 0); assert.equal(dekati(-1, 1.2, false, true), 0); assert.ok(dekati(1, 1.2) > 1.1, 'dari depan'); assert.ok(dekati(-1, 4.6) > 2.5); assert.ok(dekati(-1, 6.2) > 2.5); assert.equal(dekati(1, 2.4, true), 0, 'jagung');
 });
 uji('ayam: hanya tertangkap saat mematuk atau makan jagung', () => { const q = { jarak: 1, menunduk: true, lapar: false }; assert.ok(A.kenaTangkap(q)); assert.ok(!A.kenaTangkap({ ...q, menunduk: false })); assert.ok(A.kenaTangkap({ ...q, menunduk: false, lapar: true })); assert.ok(!A.kenaTangkap({ ...q, jarak: 2 })); });
+uji('ayam: menyingkir ke samping dari lintasan lari dan sepeda, tidak dari orang berjalan atau yang tidak menuju ke sana', () => {
+  const lari = 6.2, sepeda = 9; assert.equal(A.menyingkir(0.3, 5, 0, 2.4), null, 'berjalan'); assert.equal(A.menyingkir(0.3, -3, 0, lari), null, 'sudah lewat'); assert.equal(A.menyingkir(4, 5, 0, lari), null, 'di luar lintasan'); assert.equal(A.menyingkir(0.3, 30, 0, sepeda), null, 'masih jauh');
+  assert.ok(!A.menyingkir(0, 6.5, 0, lari, 1, 6) && A.menyingkir(0, 5.5, 0, lari, 1, 6), 'kucing baru menyingkir dari dekat'); assert.ok(A.menyingkir(0, 8.5, 0, sepeda) && !A.menyingkir(0, 8.5, 0, lari), 'sepeda terlihat dari lebih jauh daripada lari'); assert.ok(A.jangkauDatang(lari) > 6 && A.jangkauDatang(20) <= A.JAUH_DATANG);
+  // dari segala arah datang: ia menjauh dari garis lintasan, ke sisi tempatnya sudah berada, dan sampai di luar lintasan sebelum Farel tiba
+  for (let k = 0; k < 16; k++) for (const v of [lari, sepeda]) for (const sisi of [-0.9, -0.2, 0, 0.2, 0.9]) {
+    const a = k * 0.3927, ax = Math.sin(a), az = Math.cos(a), px = az, pz = -ax, maju = A.jangkauDatang(v) - 0.1, q = { x: ax * maju + px * sisi, z: az * maju + pz * sisi }, f = { x: 0, z: 0 }; let s0 = null, t = 0, geser = 0;
+    for (; t < 4; t += 1 / 60) { const s = A.menyingkir(q.x - f.x, q.z - f.z, ax * v, az * v, 1); s0 ??= s; if (s) { const l = A.lajuSisih(s.genting); q.x += Math.sin(s.arah) * l / 60; q.z += Math.cos(s.arah) * l / 60; geser += l / 60; } f.x += ax * v / 60; f.z += az * v / 60; const rx = q.x - f.x, rz = q.z - f.z; assert.ok(Math.hypot(rx, rz) > 0.9, `tertabrak: arah ${k} laju ${v} sisi ${sisi}`); if (rx * ax + rz * az < -0.5) break; }
+    assert.ok(s0, 'tidak menyingkir'); const samping = (q.x - f.x) * px + (q.z - f.z) * pz; assert.ok(Math.abs(samping) > 1.2 && (sisi === 0 || Math.sign(samping) === Math.sign(sisi)), `samping ${samping}`); assert.ok(geser < 4.5, `terlalu jauh ${geser}`);
+    assert.ok(Math.abs(Math.sin(s0.arah) * ax + Math.cos(s0.arah) * az) < 0.35, 'arahnya ke samping'); assert.ok(Math.abs(Math.sin(s0.balik) * px + Math.cos(s0.balik) * pz + (Math.sin(s0.arah) * px + Math.cos(s0.arah) * pz)) < 1e-9, 'sisi sebaliknya');
+  }
+});
+uji('ayam: ribut hanya sesekali, dan lajunya menyingkir tidak melebihi laju kabur', () => {
+  assert.ok(!A.ributKah(0.5, A.JEDA_RIBUT - 1, 0), 'beruntun'); assert.ok(A.ributKah(1, A.JEDA_RIBUT, 0.99), 'nyaris tertabrak'); assert.ok(!A.ributKah(4, 99, 0.5)); let n = 0; for (let i = 0; i < 1000; i++) if (A.ributKah(4, 99, i / 1000)) n++; assert.ok(n > 200 && n < 400, String(n));
+  for (const g of [0, 0.5, 1]) assert.ok(A.lajuSisih(g) > 2 && A.lajuSisih(g) <= A.LAJU_KABUR);
+});
+// ---------- bunyi langkah dan serangga ----------
+const BU = await muat('core/bunyiAturan');
+uji('langkah: tanah dan jalan yang basah berkecipak, rumput kering lebih nyaring, lantai rumah tidak berubah', () => {
+  for (const di of Object.keys(BU.PIJAK)) for (const b of [0, 0.2, 0.5, 1]) { const p = BU.pijakan(di, b); assert.ok(p.vol > 0.3 && p.vol <= 1 && p.nada > 0.8 && p.nada < 1.25 && p.cipak >= 0 && p.cipak <= 0.3, `${di} ${b}`); if (b <= 0.3) assert.equal(p.cipak, 0); }
+  for (const di of ['keramik', 'lumpur', 'air']) assert.deepEqual(BU.pijakan(di, 1), BU.pijakan(di, 0));
+  for (const di of ['aspal', 'paving', 'beton', 'tanah', 'rumput']) assert.ok(BU.pijakan(di, 1).cipak > 0.15, di);
+  assert.equal(BU.pijakan('tanah', 1).alas, 'lumpur'); assert.equal(BU.pijakan('tanah', 0).alas, 'tanah'); assert.ok(BU.pijakan('rumput', 0).nada > BU.pijakan('rumput', 1).nada + 0.15, 'rumput kering lebih nyaring');
+});
+uji('serangga: malam sesudah hujan dan di dekat air lebih ramai, tonggeret hanya di siang terik yang kering dekat pohon, semuanya tetap pelan', () => {
+  const q = { malam: 1, terik: 0, lembap: 0, air: 0, pohon: 1 }, s = BU.serangga, siang = { malam: 0, terik: 1, lembap: 0, air: 0, pohon: 1 };
+  assert.ok(s({ ...q, lembap: 1 }).jangkrik > s(q).jangkrik && s({ ...q, air: 1 }).jangkrik > s(q).jangkrik); assert.equal(s(q).kodok, 0); assert.ok(s({ ...q, lembap: 1 }).kodok > 0.1 && s({ ...q, lembap: 1, air: 1 }).kodok > s({ ...q, air: 1 }).kodok);
+  assert.equal(s(q).tonggeret, 0); assert.ok(s(siang).tonggeret > 0.1); assert.equal(s({ ...siang, pohon: 0 }).tonggeret, 0); assert.equal(s({ ...siang, lembap: 0.6 }).tonggeret, 0); assert.equal(s(siang).jangkrik, 0); assert.ok(s({ ...siang, lembap: 1, air: 1 }).kodok > 0.1, 'kodok siang sesudah hujan di sawah');
+  for (const malam of [0, 0.5, 1]) for (const lembap of [0, 0.5, 1]) for (const air of [0, 1]) { const v = s({ malam, terik: 1 - malam, lembap, air, pohon: 1 }); assert.ok(v.jangkrik <= 0.52 && v.kodok <= 0.6 && v.tonggeret <= 0.15 && v.laju >= 1 && v.laju < 1.1); }
+  assert.equal(BU.terik(8), 0); assert.equal(BU.terik(12), 1); assert.equal(BU.terik(17), 0);
+});
 // ---------- pekerjaan kecil dari warga ----------
 const B = await muat('game/bantuanAturan', 'game/misi', 'world/gerobak', 'game/penjagaTempat', 'world/layout'), jauhnya = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), BENIH = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 uji('bantuan: tiap pekerjaan 2 sampai 3 kali dalam 14 hari, paling banyak dua sehari, dan ada hari kosong', () => {

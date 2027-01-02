@@ -3,6 +3,7 @@ import type { Permukaan } from '../world/layout';
 import { kodeSuara } from './ucapan';
 import { ikuti, setelan } from './setelan';
 import { layarMuat } from './memuat';
+import { pijakan } from './bunyiAturan';
 
 interface Titik { x: number; y: number; z: number }
 type Bus = 'efek' | 'suasana';
@@ -15,8 +16,8 @@ const PENDEK = {
 /** Suara berulang, dengan lama campuran ujung ke awalnya (detik). */
 const LOOP = { motor: 0.3, angkot: 0.5, mobil: 0.5, ban: 0.8, rantai: 0.4, roda_bebas: 0.08, angin: 2, kali: 1.5, burung: 2, jangkrik: 2, kodok: 2 } as const;
 export type Pendek = keyof typeof PENDEK;
-/** `hujan` tidak punya berkas: dibuat sendiri dari desis, lihat `desisHujan`. */
-export type Berulang = keyof typeof LOOP | 'hujan';
+/** `hujan` dan `tonggeret` tidak punya berkas: dibuat sendiri, lihat `desisHujan` dan `dengingTonggeret`. */
+export type Berulang = keyof typeof LOOP | 'hujan' | 'tonggeret';
 export const DAFTAR_PENDEK = Object.keys(PENDEK) as Pendek[], DAFTAR_LOOP = Object.keys(LOOP) as Berulang[];
 const HEWAN_MAKS = 3;
 
@@ -60,10 +61,24 @@ function desisHujan() {
   for (let k = 0; k < 900; k++) { const i0 = Math.floor(Math.random() * (n - 400)), f = 0.35 + Math.random() * 0.5, v = 0.03 + Math.random() * 0.09; for (let i = 0; i < 260; i++) x[i0 + i] += Math.sin(i * f) * Math.exp(-i / 45) * v; }
   return sambung(b, 0.8);
 }
+/**
+ * Tonggeret siang hari: denging tinggi yang bergetar rapat, naik pelan, bertahan, lalu surut. Dua ekor dengan nada dan giliran berbeda, supaya tidak terdengar seperti mesin.
+ */
+function dengingTonggeret() {
+  const hz = 22050, lama = 13, n = hz * lama, b = ctx!.createBuffer(1, n, hz), x = b.getChannelData(0), P = Math.PI * 2; let a = 0, c = 0;
+  for (const [mulai, panjang, nada, keras, getar] of [[0.3, 6.4, 1, 1, 168], [6.2, 5.6, 0.91, 0.55, 151]]) {
+    for (let i = Math.round(mulai * hz), akhir = Math.min(n, Math.round((mulai + panjang) * hz)); i < akhir; i++) {
+      const t = i / hz, u = (t - mulai) / panjang, selubung = Math.min(1, u / 0.28) ** 1.6 * Math.min(1, (1 - u) / 0.22) ** 1.3, w = Math.random() * 2 - 1; a += (w - a) * 0.7; c += (a - c) * 0.35;
+      const denyut = (0.5 + 0.5 * Math.sin(P * getar * t)) ** 2, ayun = 0.8 + 0.2 * Math.sin(P * (4.2 + 2.5 * u) * t), f = 4400 * nada;
+      x[i] += (Math.sin(P * f * t) * 0.5 + Math.sin(P * f * 1.09 * t + 1) * 0.3 + Math.sin(P * f * 1.21 * t + 2) * 0.2 + (a - c) * 1.2) * denyut * ayun * selubung * keras * 0.22;
+    }
+  }
+  return sambung(b, 0.3);
+}
 /** Muat semua rekaman di latar. Yang gagal dimuat hanya tidak berbunyi. Hanya beberapa sekaligus, supaya rekaman dialog tidak ikut mengantre di belakangnya. */
 export async function muatSuara() {
   const nama = [...DAFTAR_LOOP, ...DAFTAR_PENDEK.flatMap((n) => (PENDEK[n] === 1 ? [n] : Array.from({ length: PENDEK[n] }, (_, i) => `${n}_${i + 1}`)))];
-  isi.set('hujan', desisHujan()); const muat = async (n: string) => {
+  isi.set('hujan', desisHujan()); isi.set('tonggeret', dengingTonggeret()); const muat = async (n: string) => {
     try {
       const r = await fetch(alamat(n)); if (!r.ok) throw new Error(String(r.status));
       const b = await ctx!.decodeAudioData(await r.arrayBuffer()); isi.set(n, n in LOOP ? sambung(b, LOOP[n as keyof typeof LOOP]) : b);
@@ -226,10 +241,10 @@ export class Seruan {
   henti() { this.no++; this.jalan = false; const { s, g } = this; this.s = null; if (s && ctx) { halus(g!.gain, 0, 0.08); s.stop(ctx.currentTime + 0.4); } }
 }
 
-type Alas = 'paving' | 'aspal' | 'keramik' | 'tanah' | 'rumput' | 'lumpur' | 'air';
-const PIJAK: Record<Permukaan, [Alas, number, number]> = { // suara, volume, nada
-  aspal: ['aspal', 0.75, 1], paving: ['paving', 0.8, 1], beton: ['paving', 0.8, 1.1], keramik: ['keramik', 0.7, 1], tanah: ['tanah', 0.8, 1], rumput: ['rumput', 0.6, 1], lumpur: ['lumpur', 0.9, 1], air: ['air', 0.9, 1],
-};
+/** Seberapa basah tanah sesudah hujan, 0..1. Diisi dari suara.ts tiap frame; dibaca bunyi langkah. */
+let lembap = 0;
+export function aturLembap(v: number) { lembap = v; }
+const catatan = { alas: '', vol: 0, nada: 0, cipak: 0, n: 0 };
 /** Laju jalan biasa (m/detik). */
 export const LAJU_JALAN = 2.4;
 /** Batas laju (m/detik) antara jalan dan lari, untuk pose dan bunyi langkah. */
@@ -334,8 +349,11 @@ export const sfx = {
   honk: (pos: Titik, motor: boolean) => { mainkan('klakson', { pos, vol: 0.8, laju: motor ? 1.35 : 1, ref: 6 }); },
   /** Satu langkah, atau mendarat setelah lompat. `laju` dalam m/detik. */
   langkah(di: Permukaan, laju: number, mendarat = false) {
-    const [alas, vol, nada] = PIJAK[di]; mainkan(`langkah_${alas}_${laju > LAJU_LARI ? 'lari' : 'jalan'}`, { vol: vol * (mendarat ? 1.5 : 0.6 + Math.min(1, laju / 6.2) * 0.5), laju: nada * (mendarat ? 0.85 : 0.94 + Math.random() * 0.12) });
+    const { alas, vol, nada, cipak } = pijakan(di, lembap), gaya = laju > LAJU_LARI ? 'lari' : 'jalan', kuat = mendarat ? 1.5 : 0.6 + Math.min(1, laju / 6.2) * 0.5; Object.assign(catatan, { alas, vol, nada, cipak }); catatan.n++;
+    mainkan(`langkah_${alas}_${gaya}`, { vol: vol * kuat, laju: nada * (mendarat ? 0.85 : 0.94 + Math.random() * 0.12) });
+    // tanah dan jalan yang masih basah: kecipak tipis di atas langkahnya
+    if (cipak > 0.02) mainkan(`langkah_air_${gaya}`, { vol: cipak * kuat, laju: 1.2 + Math.random() * 0.15 });
   },
 };
 /** Untuk alat uji: simpul keluaran dan jumlah sumber yang sedang berbunyi. */
-export const uji = () => ({ ctx, utama, isi: isi.size, aktif: aktif.size, adzan: adzan.jalan, pujian: pujian.jalan });
+export const uji = () => ({ ctx, utama, isi: isi.size, aktif: aktif.size, adzan: adzan.jalan, pujian: pujian.jalan, lembap, langkah: { ...catatan }, kuat: (nama: string) => { const b = isi.get(nama); if (!b) return 0; const x = b.getChannelData(0); let q = 0; for (let i = 0; i < x.length; i += 4) q += x[i] * x[i]; return Math.sqrt(q / (x.length / 4)); } });

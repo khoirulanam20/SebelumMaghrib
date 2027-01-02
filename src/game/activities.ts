@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { wrap, type Player } from '../actors/player';
-import { MELATI, RIVER_WATER, SELOKAN, diSelokan, padaJalan, riverX, walkHeight, type P2 } from '../world/layout';
+import { MELATI, RIVER_WATER, SELOKAN, diSelokan, padaJalan, permukaan, riverX, walkHeight, type P2 } from '../world/layout';
 import { dekatDi } from '../world/jalur.ts';
 import { resolveCircle } from '../world/collision';
 import { Critter } from '../actors/critter';
 import { GERAK_IKAN, GERAK_YUYU, bentukIkan, bentukYuyu, type JenisIkan } from '../actors/satwa';
 import { Kawanan, bahanGerak, waktu } from '../core/rakit';
 import { hewan } from '../core/audio';
-import { CURIGA, JANGKAU_AYAM, LAJU_KABUR, LAJU_KAGET, LAMA_KABUR, PATUK, PER_TEMPAT, TENGOK, curiga, jauhDariRumah, kenaTangkap } from './ayamAturan';
+import { CURIGA, JANGKAU_AYAM, LAJU_KABUR, LAJU_KAGET, LAMA_KABUR, PATUK, PER_TEMPAT, SISA_SISIH, TENGOK, curiga, jauhDariRumah, kenaTangkap, lajuSisih, menyingkir, ributKah, type Datang } from './ayamAturan';
 import { rutePindah } from './pindah';
 
 interface Crab { g: THREE.Object3D; s: number; sisi: number; arah: number; t: number; gone: number; laju: number; hadap: number }
@@ -86,15 +86,30 @@ const jarak2 = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z);
 const DATANG = 16;
 /** Jarak terdekat badan ayam ke badan Farel atau ke garis tengah sepedanya (m). */
 const RUANG_AYAM = 0.5, AY = new THREE.Vector3();
+/** Kecepatan Farel dari perpindahannya, supaya sama saja saat berlari, bersepeda, atau dibawa adegan. Lompatan tempat tidak dihitung. */
+class Datangnya {
+  x = 0; z = 0; private px = NaN; private pz = NaN;
+  catat(p: Player, dt: number) { const x = (p.pos.x - this.px) / Math.max(dt, 1e-3), z = (p.pos.z - this.pz) / Math.max(dt, 1e-3), sah = Math.hypot(x, z) < 20; this.x = sah ? x : 0; this.z = sah ? z : 0; this.px = p.pos.x; this.pz = p.pos.z; }
+}
+const UJI = { x: 0, z: 0 };
+/** Hewan yang lari tidak masuk ke aspal jalan raya, dan tidak terjun ke selokan, sawah, atau kali. */
+const terlarang = (q: P2, x: number, z: number) => (permukaan(x, z) === 'aspal' && permukaan(q.x, q.z) !== 'aspal') || walkHeight(x, z) < walkHeight(q.x, q.z) - 0.2;
+/** Satu meter lebih ke arah ini lapang: tidak ada tembok, pagar, jalan raya, atau selokan. */
+function lapang(q: P2, arah: number) {
+  for (const r of [0.6, 1.2]) { const x = q.x + Math.sin(arah) * r, z = q.z + Math.cos(arah) * r; UJI.x = x; UJI.z = z; resolveCircle(UJI, 0.2); if (Math.hypot(UJI.x - x, UJI.z - z) > 0.06 || terlarang(q, x, z)) return false; }
+  return true;
+}
+/** Arah menyingkir yang lapang: sisi terdekat, sisi sebaliknya, lalu lurus menjauh. */
+const arahLapang = (q: P2, s: Datang) => (lapang(q, s.arah) ? s.arah : lapang(q, s.balik) ? s.balik : s.lurus);
 type KeadaanAyam = 'bebas' | 'digendong' | 'pulang';
-interface Ayam { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; /** Kandang aslinya. `hx`/`hz` boleh dipindah sementara oleh pekerjaan ayam hilang. */ ax: number; az: number; peck: number; jago: boolean; bunyi: number; kabur: number; w: number; patuk: number; k: KeadaanAyam; rute: P2[]; i: number; macet: number; /** Dipanggil jagung: pulangnya berlari. */ buru?: boolean }
+interface Ayam { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; /** Kandang aslinya. `hx`/`hz` boleh dipindah sementara oleh pekerjaan ayam hilang. */ ax: number; az: number; peck: number; jago: boolean; bunyi: number; kabur: number; w: number; patuk: number; k: KeadaanAyam; rute: P2[]; i: number; macet: number; /** Dipanggil jagung: pulangnya berlari. */ buru?: boolean; /** Sisa waktu menyingkir dari lintasan Farel (detik), arah dan lajunya, dan lama sejak terakhir ribut. */ sisih: number; ke: number; lajuS: number; ribut: number }
 export class Chickens {
-  private list: Ayam[] = []; private q = { jarak: 0, laju: 0, depan: 0, menunduk: false, lapar: false };
+  private list: Ayam[] = []; private q = { jarak: 0, laju: 0, depan: 0, menunduk: false, lapar: false }; private datang = new Datangnya();
   /** Titik ini sedang terlihat pemain. Diisi game.ts: ayam yang tersesat hanya dipindahkan di luar pandangan. */ terlihat: (q: P2) => boolean = () => true;
   constructor(scene: THREE.Scene, spots: [number, number][]) {
     for (const [hx, hz] of spots) for (let i = 0; i < PER_TEMPAT; i++) {
       const c = new Critter(i ? 'babon' : 'jago'), g = c.root;
-      g.position.set(hx + i, 0, hz); scene.add(g); this.list.push({ c, g, dir: i * 3, t: 0, hx, hz, ax: hx, az: hz, peck: 0, jago: !i, bunyi: 3 + Math.random() * 20, kabur: 0, w: 0, patuk: Math.random() * 2, k: 'bebas', rute: [], i: 0, macet: 0 });
+      g.position.set(hx + i, 0, hz); scene.add(g); this.list.push({ c, g, dir: i * 3, t: 0, hx, hz, ax: hx, az: hz, peck: 0, jago: !i, bunyi: 3 + Math.random() * 20, kabur: 0, w: 0, patuk: Math.random() * 2, k: 'bebas', rute: [], i: 0, macet: 0, sisih: 0, ke: 0, lajuS: 0, ribut: 99 });
     }
   }
   /** Letak semua ayam yang di tanah. */ get letak() { return this.list.filter((c) => c.k !== 'digendong').map((c) => c.g.position); }
@@ -149,24 +164,32 @@ export class Chickens {
   terdekat(u: P2) { let n = 0, d = Infinity; this.list.forEach((c, i) => { const l = Math.hypot(c.ax - u.x, c.az - u.z) + (c.jago ? 0.5 : 0); if (c.k !== 'digendong' && l < d) { d = l; n = i; } }); return n; }
 
   update(dt: number, p: Player, t: number, jam: number) {
+    const f = this.datang; f.catat(p, dt);
     for (const [n, c] of this.list.entries()) {
       if (c.k === 'digendong') continue;
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz); let v = 0;
-      const u = this.umpan, lapar = this.lapar(c), w = this.q; c.bunyi -= dt; c.kabur -= dt; if ((c.patuk += dt) > PATUK + TENGOK) c.patuk = 0;
+      const u = this.umpan, lapar = this.lapar(c), w = this.q; c.bunyi -= dt; c.kabur -= dt; c.sisih -= dt; c.ribut += dt; if ((c.patuk += dt) > PATUK + TENGOK) c.patuk = 0;
       w.jarak = d; w.laju = p.speed; w.depan = -(Math.sin(c.dir) * dx + Math.cos(c.dir) * dz) / (d || 1); w.menunduk = this.menunduk(c); w.lapar = lapar;
-      if (c.kabur <= 0) { c.w = curiga(c.w, dt, w); if (c.w >= 1) { c.w = 0.5; c.kabur = LAMA_KABUR; hewan('ayam_ribut', q, 0.8, 3, c.jago ? 0.85 : 1.05); c.bunyi = Math.max(c.bunyi, 6); } }
+      // yang baru saja menyingkir sudah cukup menjauh: tidak kabur lagi hanya karena Farel lewat di sampingnya
+      if (c.kabur <= 0) { c.w = curiga(c.w, dt, w); if (c.sisih > -1.5) c.w = Math.min(c.w, 0.9); if (c.w >= 1) { c.w = 0.5; c.kabur = LAMA_KABUR; /* yang diintai pelan-pelan selalu ribut, yang dilewati sambil lari hanya sesekali */ if (p.speed <= LAJU_KAGET || ributKah(d, c.ribut, Math.random())) { c.ribut = 0; hewan('ayam_ribut', q, 0.8, 3, c.jago ? 0.85 : 1.05); } c.bunyi = Math.max(c.bunyi, 6); } }
+      // Farel berlari atau bersepeda ke sini: menyingkir ke samping sebelum ia sampai. Yang sedang makan jagung atau dipanggil tidak peduli
+      const s = lapar || c.buru ? null : menyingkir(dx, dz, f.x, f.z, n % 2 ? 1 : -1);
+      if (s) { if (c.sisih <= 0) { c.ke = arahLapang(q, s); if (ributKah(d, c.ribut, Math.random())) { c.ribut = 0; hewan('ayam_ribut', q, 0.55 + 0.25 * s.genting, 3, c.jago ? 0.85 : 1.05); c.bunyi = Math.max(c.bunyi, 6); } } else if (!lapang(q, c.ke)) c.ke = arahLapang(q, s); c.sisih = SISA_SISIH; c.lajuS = Math.max(c.lajuS, lajuSisih(s.genting)); }
+      else if (c.sisih <= 0) c.lajuS = 0;
       if (c.bunyi < 0) {
         // jago berkokok jauh lebih sering di pagi hari
         c.bunyi = c.jago ? (jam > 5 && jam < 9 ? 14 + Math.random() * 22 : 50 + Math.random() * 60) : 7 + Math.random() * 15;
         if (d < (c.jago ? 110 : 25)) hewan(c.jago ? 'jago' : 'babon', q, c.jago ? 0.9 : 0.45, c.jago ? 9 : 2.5);
       }
-      if (c.kabur > 0) { if (d < 4) c.dir = Math.atan2(dx, dz) + Math.sin(t * 5 + n) * 0.4; v = LAJU_KABUR; c.t = 1; }
+      if (c.sisih > 0) { c.dir = c.ke + Math.sin(t * 5 + n) * 0.12; v = c.lajuS; c.t = 2.2; /* sesudahnya berdiri dulu, baru berjalan lagi */ }
+      else if (c.kabur > 0) { if (d < 4) c.dir = Math.atan2(dx, dz) + Math.sin(t * 5 + n) * 0.4; /* di tepi jalan raya atau selokan ia berbelok menyusur tepinya */ if (terlarang(q, q.x + Math.sin(c.dir) * 0.5, q.z + Math.cos(c.dir) * 0.5)) c.dir += lapang(q, c.dir + 1.3) ? 1.3 : -1.3; v = LAJU_KABUR; c.t = 1; }
       else if (lapar) { const a = n * 2.4, ux = u!.x + Math.cos(a) * 0.55 - q.x, uz = u!.z + Math.sin(a) * 0.55 - q.z; if (Math.hypot(ux, uz) > 0.25) { c.dir = Math.atan2(ux, uz); v = 2.8; c.macet += dt; } else { c.dir = a + Math.PI; c.macet = 0; if (c.k === 'pulang') c.k = 'bebas'; } }
-      else if (c.k === 'pulang') v = this.berjalanPulang(c, dt, d);
+      // yang sedang berjalan pulang menunggu Farel lewat dulu, tidak langsung kembali ke lintasannya
+      else if (c.k === 'pulang') v = c.sisih > -1.2 ? 0 : this.berjalanPulang(c, dt, d);
       // selama diintai ia hanya mematuk dan menengok di tempat
       else if (d < CURIGA && p.speed < LAJU_KAGET && c.w > 0) c.t = Math.max(c.t, 1.3);
       else { c.t -= dt; if (c.t < 0) { c.t = 2 + Math.random() * 3; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 4 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; if (jauhDariRumah(q, { x: c.hx, z: c.hz })) this.pulangkan(c); } if (c.t < 1.2) v = 0.6; }
-      const nx = q.x + Math.sin(c.dir) * v * dt, nz = q.z + Math.cos(c.dir) * v * dt; if (c.k === 'pulang' || walkHeight(nx, nz) > -0.45 || walkHeight(q.x, q.z) <= -0.45) { q.x = nx; q.z = nz; } else c.dir += 2; // tidak masuk kali
+      const nx = q.x + Math.sin(c.dir) * v * dt, nz = q.z + Math.cos(c.dir) * v * dt; if ((c.k === 'pulang' && c.sisih <= 0) || ((walkHeight(nx, nz) > -0.45 || walkHeight(q.x, q.z) <= -0.45) && !(v > 2 && terlarang(q, nx, nz)))) { q.x = nx; q.z = nz; } else c.dir += 2; // tidak masuk kali, dan yang lari tidak masuk jalan raya atau selokan
       resolveCircle(q, 0.2); this.beriJalan(c, p);
       c.g.rotation.y += wrap(c.dir - c.g.rotation.y) * Math.min(1, dt * 9); q.y = walkHeight(q.x, q.z) + (v > 2 ? Math.abs(Math.sin(t * 18)) * 0.13 : 0);
       if (!c.c.near(d)) continue;
@@ -195,26 +218,30 @@ export class Chickens {
 
 /** Kucing kampung: duduk, jalan-jalan pendek, dan kabur kalau didekati sambil lari. */
 export class Cats {
-  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; sit: number; walk: number; phase: number; bunyi: number; kaget: number; minggir?: boolean }[] = [];
+  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; sit: number; walk: number; phase: number; bunyi: number; kaget: number; minggir?: boolean; /** Sisa waktu menyingkir dari lintasan Farel (detik), dan arahnya. */ sisih: number; ke: number }[] = []; private datang = new Datangnya();
   constructor(scene: THREE.Scene, spots: [number, number][]) {
     spots.forEach(([hx, hz], i) => {
       const c = new Critter('kucing'), g = c.root; g.position.set(hx, 0, hz); scene.add(g);
-      this.list.push({ c, g, dir: i * 2, t: 4 + i * 3, hx, hz, sit: 1, walk: 0, phase: 0, bunyi: 4, kaget: 0 });
+      this.list.push({ c, g, dir: i * 2, t: 4 + i * 3, hx, hz, sit: 1, walk: 0, phase: 0, bunyi: 4, kaget: 0, sisih: 0, ke: 0 });
     });
   }
   /** Letak semua kucing. */ get letak() { return this.list.map((c) => c.g.position); }
   update(dt: number, p: Player, t: number) {
+    const f = this.datang; f.catat(p, dt);
     for (const c of this.list) {
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz), scared = d < 2.6 && p.speed > 4.6; let v = 0;
       // Farel terlalu dekat: kucingnya menyingkir dulu, tidak tertembus kakinya
       c.minggir = !scared && d < (c.minggir ? 1.05 : 0.78); if (c.minggir) { c.dir = Math.atan2(dx, dz); c.t = Math.max(c.t, 3); }
+      // Farel berlari atau bersepeda ke sini: kucingnya melompat ke samping lebih dulu, tanpa menggeram
+      const s = scared ? null : menyingkir(dx, dz, f.x, f.z, 1, 6); c.sisih -= dt; if (s) { if (c.sisih <= 0 || !lapang(q, c.ke)) c.ke = arahLapang(q, s); c.sisih = SISA_SISIH; c.minggir = false; }
       c.kaget -= dt; if (d < 8) c.bunyi -= dt;
       if (scared) { if (c.kaget < 0) { hewan('kucing_geram', q, 0.7, 2.5); c.bunyi = 12; } c.kaget = 5; c.dir = Math.atan2(dx, dz); c.t = 0.9; }
       else if (c.bunyi < 0) { c.bunyi = 9 + Math.random() * 16; hewan('kucing', q, 0.6, 2.5); }
       c.t -= dt;
       if (c.t < 0) { c.t = 7 + Math.random() * 6; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 2.5 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; }
-      if (scared) v = d < 1.2 ? Math.max(4, p.speed + 0.8) : 4; /* tidak pernah terkejar lalu tertembus */ else if (c.minggir) v = Math.max(1.3, p.speed + 0.4); else if (c.t < 2) v = 0.7;
-      q.x += Math.sin(c.dir) * v * dt; q.z += Math.cos(c.dir) * v * dt; resolveCircle(q, 0.2); q.y = walkHeight(q.x, q.z);
+      if (scared) v = d < 1.2 ? Math.max(4, p.speed + 0.8) : 4; /* tidak pernah terkejar lalu tertembus */ else if (c.sisih > 0) { c.dir = c.ke; c.t = 0.9; v = 3.6; } else if (c.minggir) v = Math.max(1.3, p.speed + 0.4); else if (c.t < 2) v = 0.7;
+      const nx = q.x + Math.sin(c.dir) * v * dt, nz = q.z + Math.cos(c.dir) * v * dt; if (!(c.sisih > 0 && !scared && terlarang(q, nx, nz))) { q.x = nx; q.z = nz; }
+      resolveCircle(q, 0.2); q.y = walkHeight(q.x, q.z);
       const watch = !v && d < 3 ? wrap(Math.atan2(-dx, -dz) - c.g.rotation.y) : 0;
       if (Math.abs(watch) > 1.1) c.dir = Math.atan2(-dx, -dz);
       c.g.rotation.y += wrap(c.dir - c.g.rotation.y) * Math.min(1, dt * 6);
