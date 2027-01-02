@@ -286,4 +286,146 @@ def pot_sd(r):
             r.daun(p, unit(s * np.cos(a) + q * np.sin(a) + n * .45), .038, .017, .1, '#f08fa8' if i % 3 else '#fbe7ee', 2)
 
 
-SEMUA = (('bak_beringin', bak_beringin, .2), ('lonceng_sd', lonceng_sd, .08), ('pot_sd', pot_sd, .2), ('nisan_a', nisan_a, .2), ('nisan_b', nisan_b, .2), ('nisan_c', nisan_c, .2), ('makam_tembok', makam_tembok, .25))
+# ---------- gubuk sawah ----------
+JERAMI = ['#d9c27c', '#cdb269', '#e2cf90', '#c2a75e', '#d4bd80', '#c8b474']
+GX, GZ, G_LANTAI, G_TIANG = 1.2, 1.0, .72, 2.46  # letak tiang, muka atas lantai, puncak tiang: sama dengan kotak tabraknya di src/world/props.ts
+
+
+def segi(r, P, n, C, mat, T=None, ao=True):
+    """Segi empat yang arah mukanya disamakan dengan normal n."""
+    P = [np.asarray(q, float) for q in P]
+    f = (0, 1, 2, 3) if np.dot(np.cross(P[1] - P[0], P[3] - P[0]), n) > 0 else (3, 2, 1, 0)
+    r.muka(P, [f], [n] * 4, T if T is not None else [(0, 0)] * 4, C, mat, ao)
+
+
+def atap_jerami(r, s, x0, x1, bub, cucur, lapis=5, rumbai=26, seed=0):
+    """Satu sisi atap jerami. bub dan cucur = (y, z) bubungan dan tepi bawah. Tiap lapis menindih lapis di bawahnya, dan tepi bawahnya tidak rata."""
+    g = np.random.default_rng(seed + 50)
+    a, b = V(0, bub[0], bub[1]), V(0, cucur[0], cucur[1])
+    L = np.linalg.norm(b - a)
+    d = (b - a) / L
+    n = unit(V(0, d[2] * s, -d[1] * s))
+    di = lambda x, t, naik=0.0: a + d * (t * L) + n * naik + V(x, 0, 0)
+    # alas gelap yang terlihat dari bawah
+    # alas gelap yang terlihat dari bawah. Sampai melewati rumbai terpanjang, karena jerami di atasnya hanya bermuka satu
+    kb_ = Ku('#8a6c44' if r.jauh else '#6b5434')
+    segi(r, [di(x0 - .06, 0, -.03), di(x1 + .06, 0, -.03), di(x1 + .06, 1.1, .0), di(x0 - .06, 1.1, .0)], -n, np.stack([kb_, kb_, kb_ * 1.25, kb_ * 1.25]), 'kayu', [(0, 0), (0, 3), (2, 3), (2, 0)])
+    if r.jauh:
+        for j in range(lapis):
+            t0, t1 = j / lapis, (j + 1) / lapis + (.03 if j < lapis - 1 else 0)
+            c = W(JERAMI[(j * 2 + seed) % len(JERAMI)])
+            segi(r, [di(x0, t0, .02), di(x1, t0, .02), di(x1, t1, .05), di(x0, t1, .05)], n, np.stack([c, c, c * .8, c * .8]), 'polos')
+        return
+    for j in range(lapis - 1, -1, -1):
+        t0, t1 = max(0, j / lapis - .04), (j + 1) / lapis + .035
+        tepi = np.linspace(x0, x1, rumbai + 1) + np.concatenate([[0], g.uniform(-.03, .03, rumbai - 1), [0]])
+        for i in range(rumbai):
+            xa, xb = tepi[i] - .004, tepi[i + 1] + .004
+            if i == 0:
+                xa -= g.uniform(0, .07)
+            if i == rumbai - 1:
+                xb += g.uniform(0, .07)
+            ta = t1 + g.uniform(-.07, .045)
+            tb = ta + g.uniform(-.03, .03)
+            c = W(JERAMI[g.integers(len(JERAMI))]) * g.uniform(.93, 1.06)
+            gelap = c * g.uniform(.6, .74)
+            naik = .05 + g.uniform(0, .012)
+            P = [di(xa, t0, .012), di(xb, t0, .012), di(xb, tb, naik), di(xa, ta, naik)]
+            T = [(t0 * L / .9, xa / .42), (t0 * L / .9, xb / .42), (tb * L / .9, xb / .42), (ta * L / .9, xa / .42)]
+            segi(r, P, n, np.stack([c, c, gelap, gelap]), 'polos', T)
+            # tebal ujung ikatannya
+            segi(r, [P[3], P[2], P[2] - n * .045, P[3] - n * .045], d, np.stack([gelap, gelap, gelap * .6, gelap * .6]), 'polos')
+    # sisi samping: tebal atap di ujung kiri dan kanan
+    for x, sx in ((x0, -1), (x1, 1)):
+        segi(r, [di(x, 0, .03), di(x, 1.03, .05), di(x, 1.03, -.03), di(x, 0, -.03)], V(sx, 0, 0), W('#b39a58') * np.ones((4, 3)), 'polos')
+
+
+def caping(r, c, miring):
+    """Caping bambu yang digantung di tiang."""
+    r.pada(c, lambda: r.putaran((0, 0, 0), (0, .17, 0), [(0, .23, An('#b3904e')), (.1, .225, An('#c9a766')), (.55, .11, An('#cfae6c')), (1, .006, An('#a8853f'))], 14, 'anyaman', uv=1.0), rot=miring)
+
+
+def kendi(r, x, z, y):
+    k = W('#a8593c')
+    r.putaran((x, y, z), (x, y + .3, z), [(0, .06, k * .8), (.12, .105, k), (.38, .125, k * 1.05), (.6, .095, k), (.74, .04, k * .92), (.9, .038, k * .95), (.97, .052, k), (1, .044, k * .85)], 12)
+    r.putaran((x + .1, y + .16, z), (x + .2, y + .23, z), [(0, .026, k * .95), (1, .016, k * .85)], 7)
+
+
+def gubuk_sawah(r):
+    """Gubuk istirahat petani: tiang dolken, lantai bambu berbatang, atap jerami berlapis, dan tangga pendek di sisi depan (+z)."""
+    BUB, CUCUR, XA = (3.5, 0.0), (2.28, 1.72), 1.86
+    U = lambda z: BUB[0] + (CUCUR[0] - BUB[0]) * abs(z) / CUCUR[1]
+    for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        tiang_kayu(r, (sx * GX, -.46, sz * GZ), (sx * GX, G_TIANG, sz * GZ), .068, .056, '#7d5e42', 8, i)
+        if not r.jauh:
+            for y in (-.018, .018):  # tali pengikat balok lantai
+                r.putaran((sx * GX, G_LANTAI - .13 + y - .012, sz * GZ), (sx * GX, G_LANTAI - .13 + y + .012, sz * GZ), [(0, .074, W(TALI) * .85), (1, .074, W(TALI))], 8, ujung=False)
+    bambu = (lambda a, b, R, w='#c3a04c', **k: r.putaran(a, b, [(0, R, w), (1, R * .94, w)], 5, paksa=True)) if r.jauh else (lambda a, b, R, w='#c9a84e', n=6, jarak=.55: r.bambu(a, b, R, w, min(n, 6), jarak))
+    # rangka lantai
+    for z in (-GZ - .075, GZ + .075):
+        bambu((-GX - .22, G_LANTAI - .13, z), (GX + .22, G_LANTAI - .13, z), .046, n=7)
+    if r.jauh:
+        r.kotak((0, G_LANTAI - .035, 0), (2 * GX + .3, .07, 2 * GZ + .12), 'polos', '#c2a456', 0)
+    else:
+        for x in (-GX + .09, -.4, .4, GX - .09):
+            bambu((x, G_LANTAI - .075, -GZ - .16), (x, G_LANTAI - .075, GZ + .16), .04, n=6, jarak=.6)
+        # lantai: batang bambu rapat, ujungnya tidak sama panjang
+        z, i = -GZ - .02, 0
+        while z < GZ + .02:
+            R = acak.uniform(.04, .048)
+            z += R
+            bambu((-GX - .16 - acak.uniform(0, .07), G_LANTAI - R, z), (GX + .16 + acak.uniform(0, .07), G_LANTAI - R, z), R, ['#cdb062', '#c2a052', '#d6bb72', '#b8964a'][i % 4], n=5, jarak=1.5)
+            z += R - .004
+            i += 1
+        for x in (-.55, .55):  # pengikat lantai
+            r.pipa([(x, G_LANTAI + .006, -GZ), (x, G_LANTAI + .006, GZ)], .006, 4, w=W(TALI))
+    # sandaran di belakang dan kedua sisi
+    bambu((-GX - .1, G_LANTAI + .52, -GZ + .07), (GX + .1, G_LANTAI + .52, -GZ + .07), .032, n=7)
+    for sx in (-1, 1):
+        bambu((sx * (GX - .07), G_LANTAI + .5, -GZ - .1), (sx * (GX - .07), G_LANTAI + .5, GZ + .1), .03, n=7)
+    # rangka atap: blandar, balok melintang, tiang tengah, bubungan, usuk
+    for z in (-GZ, GZ):
+        tiang_kayu(r, (-XA + .2, G_TIANG + .04, z), (XA - .2, G_TIANG + .04, z), .045, .04, '#75583c', 8, 7)
+    for sx in (-1, 1):
+        tiang_kayu(r, (sx * GX, G_TIANG + .11, -GZ - .2), (sx * GX, G_TIANG + .11, GZ + .2), .04, .036, '#75583c', 8, 9 + sx)
+        tiang_kayu(r, (sx * GX, G_TIANG + .13, 0), (sx * GX, BUB[0] - .1, 0), .036, .032, '#6b4e36', 7, 12 + sx)
+    bambu((-XA + .08, BUB[0] - .09, 0), (XA - .08, BUB[0] - .09, 0), .04, n=7)
+    if not r.jauh:
+        for s in (-1, 1):
+            for x in np.linspace(-XA + .3, XA - .3, 6):
+                bambu((x, BUB[0] - .075, s * .03), (x, U(CUCUR[1] - .1) - .075, s * (CUCUR[1] - .1)), .024, '#bfa050', n=4, jarak=1.1)
+            for z in (.95,):
+                bambu((-XA + .12, U(z) - .04, s * z), (XA - .12, U(z) - .04, s * z), .02, '#c9a84e', n=4, jarak=1.2)
+    for s in (-1, 1):
+        atap_jerami(r, s, -XA, XA, BUB, (CUCUR[0], s * CUCUR[1]), seed=s + 1)
+    # bubungan: ikatan jerami yang dilipat di atas, ditindih dua bilah bambu
+    kb = W(JERAMI[0])
+    if r.jauh:
+        r.putaran((-XA - .03, BUB[0] + .03, 0), (XA + .03, BUB[0] + .03, 0), [(0, .1, kb * .85), (1, .1, kb * .85)], 5, paksa=True)
+    else:
+        pr = [(0, .07, kb * .7)] + [(t, .105 + .02 * np.sin(t * 40), kb * (.82 + .18 * np.sin(t * 23) ** 2)) for t in np.linspace(.03, .97, 12)] + [(1, .07, kb * .7)]
+        r.putaran((-XA - .06, BUB[0] + .03, 0), (XA + .06, BUB[0] + .03, 0), pr, 8)
+        for s in (-1, 1):
+            r.bambu((-XA + .05, BUB[0] + .035, s * .1), (XA - .05, BUB[0] + .035, s * .1), .017, '#b89446', 5, .8)
+        for x in (-1.3, -.45, .45, 1.3):
+            r.putaran((x - .012, BUB[0] + .03, 0), (x + .012, BUB[0] + .03, 0), [(0, .124, W(TALI) * .9), (1, .124, W(TALI))], 8, ujung=False)
+    # tangga pendek di depan
+    for sx in (-1, 1):
+        bambu((sx * .3, -.44, GZ + .62), (sx * .3, G_LANTAI + .1, GZ + .14), .03, n=6, jarak=.5)
+    for t in (.36, .7):
+        bambu((-.38, -.44 + (G_LANTAI + .54) * t, GZ + .62 - .48 * t + .03), (.38, -.44 + (G_LANTAI + .54) * t, GZ + .62 - .48 * t + .03), .024, n=6, jarak=.5)
+    if r.jauh:
+        return
+    # barang petani: caping di tiang, kendi, dan seikat jerami di sudut
+    caping(r, (GX - .075, 1.78, GZ - .16), putar((0, 0, 1), 1.25) @ putar((1, 0, 0), -.25))
+    r.pipa([(GX - .05, 1.98, GZ - .05), (GX - .1, 1.9, GZ - .13), (GX - .13, 1.8, GZ - .16)], .005, 4, w=W(TALI))
+    kendi(r, -GX + .32, -GZ + .34, G_LANTAI)
+    for i in range(7):
+        a = i * .9
+        c = W(JERAMI[i % len(JERAMI)])
+        o = V(GX - .5 + .035 * np.cos(a), G_LANTAI + .05 + .03 * (i % 3), -GZ + .3 + .035 * np.sin(a))
+        r.putaran(o - V(.38, 0, .02 * np.sin(a)), o + V(.4, .02 * np.cos(a), 0), [(0, .03, c * .8), (.5, .034, c), (1, .045, c * .9)], 5)
+    r.putaran((GX - .51, G_LANTAI + .08, -GZ + .3), (GX - .49, G_LANTAI + .08, -GZ + .3), [(0, .083, W(TALI)), (1, .083, W(TALI))], 8, ujung=False)
+
+
+SEMUA = (('bak_beringin', bak_beringin, .2), ('lonceng_sd', lonceng_sd, .08), ('pot_sd', pot_sd, .2), ('nisan_a', nisan_a, .2), ('nisan_b', nisan_b, .2), ('nisan_c', nisan_c, .2), ('makam_tembok', makam_tembok, .25), ('gubuk_sawah', gubuk_sawah, .3))

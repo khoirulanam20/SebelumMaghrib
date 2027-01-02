@@ -14,6 +14,8 @@ import { HOUSES, PUSAT, TEMPAT, keSaluran, keTapak, paddyCell, terrainHeight, te
 type V3 = [number, number, number];
 const C = (h: number): V3 => new THREE.Color(h).toArray() as V3;
 const mix = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/** Lumut di kaki batang kayu. */
+const LUMUT = C(0x6f8748);
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -45,9 +47,14 @@ function teksturKulit() {
   for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '90,78,66' : '255,250,240'},${0.05 + r() * 0.1})`; const x = r() * N, y = r() * 128, w = 2 + r() * 10; lebar((dx) => g.fillRect(x + dx, y, w, 1 + r() * 2)); }
   for (let x = 0; x < N; x += 14 + r() * 10) { const w = 2 + r() * 2.5; lebar((dx) => { g.fillStyle = 'rgba(70,58,48,0.32)'; g.fillRect(x + dx, 0, w, 128); g.fillStyle = 'rgba(255,248,235,0.3)'; g.fillRect(x + dx + w, 0, 2, 128); }); }
   // 1: kulit kayu, alur memanjang dan retakan
-  g.fillStyle = '#cbc1b3'; g.fillRect(0, 128, N, 128);
-  for (let i = 0; i < 900; i++) { const x = r() * N, y = 128 + r() * 128, w = 20 + r() * 110, h = 1 + r() * 4; g.fillStyle = `rgba(${r() < 0.6 ? '62,50,40' : '250,242,228'},${0.1 + r() * 0.3})`; lebar((dx) => { g.beginPath(); g.ellipse(x + dx, y, w / 2, h, 0, 0, 6.3); g.fill(); }); }
-  for (let i = 0; i < 14; i++) { const x = r() * N, y = 140 + r() * 104; g.fillStyle = 'rgba(50,40,32,0.5)'; lebar((dx) => { g.beginPath(); g.ellipse(x + dx, y, 7 + r() * 6, 4 + r() * 3, 0, 0, 6.3); g.fill(); }); }
+  // u searah batang, jadi alurnya digambar mendatar di sini dan tampil tegak di pohon
+  g.save(); g.beginPath(); g.rect(0, 128, N, 128); g.clip(); g.fillStyle = '#d9cfbf'; g.fillRect(0, 128, N, 128);
+  const alur = (x: number, y: number, w: number, h: number, warna: string) => { g.fillStyle = warna; lebar((dx) => { g.beginPath(); g.ellipse(x + dx, y, w / 2, h, (r() - 0.5) * 0.05, 0, 6.3); g.fill(); }); };
+  for (let i = 0; i < 26; i++) alur(r() * N, 128 + r() * 128, 160 + r() * 260, 7 + r() * 9, `rgba(${r() < 0.5 ? '176,160,140' : '240,230,212'},${0.28 + r() * 0.22})`); // bidang besar terang-gelap
+  for (let i = 0; i < 52; i++) { const x = r() * N, y = 130 + r() * 124, w = 110 + r() * 260, h = 1.3 + r() * 2.2; alur(x, y, w, h, `rgba(84,66,50,${0.36 + r() * 0.26})`); alur(x + 4, y - h - 1.2, w * 0.8, 0.9, 'rgba(255,246,228,0.32)'); } // celah kulit dan tepi terangnya
+  for (let i = 0; i < 110; i++) alur(r() * N, 128 + r() * 128, 30 + r() * 80, 0.7 + r() * 0.8, `rgba(${r() < 0.55 ? '96,78,60' : '250,240,222'},${0.14 + r() * 0.16})`);
+  for (let i = 0; i < 7; i++) { const x = r() * N, y = 144 + r() * 96, w = 16 + r() * 12; alur(x, y, w, 2.6 + r() * 1.4, 'rgba(70,54,42,0.5)'); alur(x, y, w * 0.45, 1.1, 'rgba(40,30,24,0.55)'); } // mata kayu, pipih searah batang
+  g.restore();
   // 2: bambu, ruas dan serat tipis
   g.fillStyle = '#e6e8d6'; g.fillRect(0, 256, N, 128);
   for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '110,120,80' : '255,255,235'},${0.08 + r() * 0.12})`; const x = r() * N, y = 256 + r() * 128, w = 30 + r() * 120; lebar((dx) => g.fillRect(x + dx, y, w, 1.5)); }
@@ -137,10 +144,13 @@ class Jala {
       if (i) jarak.push(jarak[i - 1] + Math.hypot(q[0] - a[0], q[1] - a[1], q[2] - a[2]));
       ring.push(Array.from({ length: seg + 1 }, (_, k) => { const s = (k / seg) * 6.2832, n: V3 = [u[0] * Math.cos(s) + v[0] * Math.sin(s), u[1] * Math.cos(s) + v[1] * Math.sin(s), u[2] * Math.cos(s) + v[2] * Math.sin(s)]; return { p: add(q, n, r), n }; }));
     });
+    // kulit kayu: tiap sisi memakai setengah pita bolak-balik. Kalau dibentang sekali keliling, alurnya melar jadi belang melintang di batang besar
+    const keliling = (k: number) => (pita !== 1 ? k / seg : seg % 2 && k >= seg - 1 ? (seg - k) / 4 : (k % 2) / 2);
+    const lumut = (c: V3, y: number): V3 => (pita === 1 && r0 >= 0.1 && y < 1.1 ? mix(c, LUMUT, Math.min(1, (1.1 - y) / 1.2) * 0.55) : c);
     for (let i = 0; i + 1 < pts.length; i++) {
-      const t0 = ambil[i] / ruas, t1 = ambil[i + 1] / ruas, ca = mix(c0, c1, t0), cb = mix(c0, c1, t1), ga = g0 + (g1 - g0) * t0 * t0, gb = g0 + (g1 - g0) * t1 * t1, u0 = jarak[i] / skala, u1 = jarak[i + 1] / skala;
+      const t0 = ambil[i] / ruas, t1 = ambil[i + 1] / ruas, ca = lumut(mix(c0, c1, t0), pts[i][1]), cb = lumut(mix(c0, c1, t1), pts[i + 1][1]), ga = g0 + (g1 - g0) * t0 * t0, gb = g0 + (g1 - g0) * t1 * t1, u0 = jarak[i] / skala, u1 = jarak[i + 1] / skala;
       for (let k = 0; k < seg; k++) {
-        const a = ring[i][k], b = ring[i][k + 1], c = ring[i + 1][k + 1], d = ring[i + 1][k], v0 = vPita(pita, k / seg), v1 = vPita(pita, (k + 1) / seg);
+        const a = ring[i][k], b = ring[i][k + 1], c = ring[i + 1][k + 1], d = ring[i + 1][k], v0 = vPita(pita, keliling(k)), v1 = vPita(pita, keliling(k + 1));
         this.tri(a.p, b.p, c.p, ca, ca, cb, ga, ga, gb, a.n, b.n, c.n, [u0, v0], [u0, v1], [u1, v1]); this.tri(a.p, c.p, d.p, ca, cb, cb, ga, gb, gb, a.n, c.n, d.n, [u0, v0], [u1, v1], [u1, v0]);
       }
     }
@@ -258,7 +268,7 @@ function bahan() {
 }
 
 // ---------- warna: hijau yang lebih kalem, seperti daun sungguhan ----------
-const TUA = C(0x2e5a2c), SEDANG = C(0x4b8438), MUDA = C(0x7dab47), PUCUK = C(0xb2c765), KAYU = C(0x7d6248), KAYU_GELAP = C(0x4f3d2e);
+const TUA = C(0x2e5a2c), SEDANG = C(0x4b8438), MUDA = C(0x7dab47), PUCUK = C(0xb2c765), KAYU = C(0x927656), KAYU_GELAP = C(0x6e5741);
 const terang = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 
 export const palm = berpola('palm', 6, (b: Builder, x: number, z: number, seed: number) => {
@@ -421,7 +431,7 @@ export const kamboja = berpola('kamboja', 3, (b: Builder, x: number, z: number, 
 
 /** Beringin tua di pusat desa: batang berpilin, akar gantung, dan tajuk yang menaungi halaman. */
 export const beringin = berpola('beringin', 4, (b: Builder, x: number, z: number, seed) => {
-  const r = rng(seed), j = new Jala(), kulit = C(0x5f5042), kulit2 = C(0x85735f), gelap = C(0x244f2b);
+  const r = rng(seed), j = new Jala(), kulit = C(0x8c7862), kulit2 = C(0xa3907a), gelap = C(0x244f2b);
   for (let i = 0; i < 6; i++) { const a = i * 1.05, d = i ? 0.7 : 0; j.tabung([[Math.cos(a) * d * 1.7, -0.1, Math.sin(a) * d * 1.7], [Math.cos(a) * d, 1.6, Math.sin(a) * d], [Math.cos(a + 0.5) * d * 0.8, 3.4, Math.sin(a + 0.5) * d * 0.8], [Math.cos(a + 0.9) * d * 1.6, 5, Math.sin(a + 0.9) * d * 1.6]], i ? 0.55 : 0.8, i ? 0.3 : 0.6, 7, kulit, kulit2); }
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.4, p: V3 = [Math.cos(a) * 4.6, 6.3 + r(), Math.sin(a) * 4.6]; j.tabung([[Math.cos(a) * 0.8, 4.2, Math.sin(a) * 0.8], [Math.cos(a) * 2.6, 5.6, Math.sin(a) * 2.6], p], 0.32, 0.12, 6, kulit2, kulit2, 0, 0.15); }
   j.gumpal(0, 8.6, 0, 4.4, 0.62, gelap, SEDANG, seed, 0.35, 1, false, 'gerombol', 0.9);

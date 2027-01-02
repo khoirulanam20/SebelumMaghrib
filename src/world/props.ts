@@ -4,7 +4,7 @@ import { Builder } from './builder';
 import { batang } from './pusat';
 import { catatLampu } from '../render/sorotLampu';
 
-const DARK = 0x5b3b26, GLASS = 0x8fd0e8;
+const GLASS = 0x8fd0e8;
 
 export { palm, banana, tree, bamboo, bush } from './tumbuhan';
 
@@ -83,7 +83,5 @@ export function halte(b: Builder, x: number, z: number, rot: number, label: stri
 
 /** Gubuk istirahat petani, dipakai di posisi lokal builder. */
 export function gubuk(b: Builder) {
-  for (const p of [-1.2, 1.2]) for (const q of [-1, 1]) b.box(0.12, 3, 0.12, p, -0.4, q, DARK);
-  b.box(2.7, 0.12, 2.2, 0, 0.6, 0, 0xc2a35a); b.collide(2.6, 2.1, 0, 0, 2.6);
-  b.roof(3.6, 3.2, 1.2, 1.6, 0, 2.5, 0, 0xc9a45a);
+  b.prop('gubuk_sawah', 0, 0, 0); b.collide(2.6, 2.1, 0, 0, 2.6); // bentuknya di tools/blender/desa.py
 }
