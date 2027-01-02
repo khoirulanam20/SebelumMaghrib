@@ -23,6 +23,7 @@ import { iklanKampung, iklanPasar } from './iklan';
 import { CAGAK, ORANG_SAWAH } from './orangSawah';
 import { Gedung, batang, gapura, pusat } from './pusat';
 import { benteng, markas, dermaga, tungku } from './tempat';
+import { BAKAR, HANGUS, bakaran } from './bakaran';
 import { gudang } from './gudang';
 import { pangkalan } from './pangkalan';
 import * as V from './tumbuhan';
@@ -305,6 +306,7 @@ export function buildWorld(scene: THREE.Scene) {
   const F = L.FIELD, lap = lapangan(b, scene);
 
   tungku(b, scene); // masak-masakan di samping benteng
+  bakaran(b); // tumpukan daun kering yang dibakar sore hari
 
   // krat di teras rumah tokoh utama
   b.model('krat', -19.2, 0.3, -40.9, 0.2); b.at(-19.2, 0, -40.9, 0.2, () => b.collide(0.48, 0.38, 0, 0, 0.7));
@@ -371,7 +373,7 @@ export function buildWorld(scene: THREE.Scene) {
   }
   for (let i = 0, n = 0; i < 6000 && n < 260; i++) { const x = -112 + r() * 302, z = -110 + r() * 220; if (noise(x * 0.9 - 20, z * 0.8) > 0.35 && bebas(x, z, 0.6) && L.tepiJalan(x, z) > 1.6) { V.bunga(b, x, z, i); n++; } }
   grass.push(...ps.rumput, ...rumputTepi(rng(53)));
-  scatter(scene, [7, 0.3, 0.022, 0.13], grass, [0x7a9f48, 0x93ad58, 0x66893f, 0xa3a85c], 0.22);
+  scatter(scene, [7, 0.3, 0.022, 0.13], grass.filter(([x, , z]) => BAKAR.every(([a, c]) => Math.hypot(x - a, z - c) > HANGUS)), [0x7a9f48, 0x93ad58, 0x66893f, 0xa3a85c], 0.22);
 
   const rice: typeof grass = [], gold: typeof grass = [];
   // sawah kampung: padi mengikuti petak, petak berair dibiarkan berair saja
