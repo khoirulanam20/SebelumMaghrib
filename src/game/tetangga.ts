@@ -38,6 +38,7 @@ interface Warga {
   i: number; kunci: string; watak: Watak; /** Penjaga tempat: badannya ada selama ia bertugas. */ jaga: DataPenjaga | null; /** Keluar rumah menurut gilirannya; badannya juga hanya ada selama di luar. */ gilir: DataGiliran | null; sesi: Sesi | null; alat: AlatWarga | null; /** Sisa waktu menoleh, dan jeda sebelum menegur Farel lagi (detik). */ toleh: number; tegur: number; jeda: number; n: Npc; data: DataWarga; depan: P2; ambang: P2; /** Jam keluar dan pulangnya hari ini, sedikit berbeda tiap hari. */ hari: number; keluar: number; pulang: number; tahap: Tahap; /** Sisa waktu di tahap ini (detik). */ t: number; urut: number;
   /** Yang dituju atau sedang didatangi; null = rumahnya. */ kini: Tujuan | null; /** Titik yang masih harus dilewati, terakhir tujuannya. */ henti: P2[]; /** Ujung rute yang sedang ditempuh. */ ujung: P2 | null;
   lawan: Warga | null; /** Rute yang ditunda selama mengobrol, dan tempatnya berhenti. */ simpan: Perjalanan | null; sx: number; sz: number; dipakai: boolean; ketuk: boolean; /** Membereskan alatnya dulu sebelum pindah. */ beres: boolean;
+  /** Diminta Farel datang ke sini; mengalahkan kebiasaannya sampai dilepas. */ paksa?: Tujuan | null;
   m: Pemeran; kt: number; k: number; /** Lama gerakannya masih memudar. */ pudar: number; wajahnya: boolean; sapu: SapuWarga; titik: (q: Titik, ke: THREE.Vector3) => THREE.Vector3;
 }
 const LAJU_PINTU = 1.1, BICARA: NamaKlip[] = ['bicaraA', 'bicaraC', 'bicaraB', 'bicaraA', 'bicaraC'], /** Pasangan yang sama tidak mengobrol lagi selama ini (detik). */ JEDA_OBROL = 180, /** Rute lebih panjang dari ini dianggap gagal (m). */ JAUH = 260;
@@ -73,12 +74,22 @@ export class Tetangga {
   orang(nama: DataWarga['nama']) { return this.w.find((w) => w.data.nama === nama)!.n; }
   /** Orangnya kalau ia sedang berkeliling menurut gilirannya, belum pulang, dan tidak sedang dipakai. */
   berkeliling(kunci: string) { const w = this.w.find((q) => q.gilir?.kunci === kunci); return w && !w.n.pergi && w.kini && (w.tahap === 'jalan' || w.tahap === 'di') && !this.d.sibuk(w.n) ? w.n : null; }
+  /** Badan warga bergiliran yang sedang di luar rumahnya, juga selagi ia menunggu sesuatu. */ sedangKeluar(kunci: string) { const w = this.w.find((q) => q.gilir?.kunci === kunci); return w && !w.n.pergi && w.kini && (w.tahap === 'jalan' || w.tahap === 'di') ? w.n : null; }
+  /** Giliran jalannya mulai sebelum `jam`. */
+  akanKeluar(kunci: string, jam: number) { const { day, hour } = this.d.s, a = this.d.libur(); for (let j = hour; j <= jam; j += 0.1) if (sesiKini(day, j, kunci, a)) return true; return false; }
+  /** Anak yang paling dekat dan sedang tidak apa-apa. */
+  anakDekat(p: P2, r: number): Npc | null { let n: Npc | null = null, l = r * r; for (const w of this.w) { const q = kuadrat(w.n, p); if (q < l && !w.paksa && w.data.sapa === 'anak' && this.bebas(w) && !this.d.sibuk(w.n) && !diJalanRaya(w.n).di) { l = q; n = w.n; } } return n; }
+  namaAnak(n: Npc) { return this.w.find((w) => w.n === n)!.kunci; }
+  /** Datang ke `q` dan tinggal di sana, atau kembali ke kebiasaannya kalau null. */
+  suruh(n: Npc, q: Tujuan | null) { const w = this.w.find((o) => o.n === n); if (!w) return; if (!q && !w.paksa) return; w.paksa = q; if (n.pergi) return; this.d.berhenti(n); n.ke = undefined; n.duduk = undefined; w.lawan = null; w.simpan = null; w.ujung = null; w.henti = []; if (q) w.kini = null; w.tahap = 'pilih'; w.t = 0.2; }
+  disuruh(n: Npc) { return this.w.some((w) => w.n === n && !!w.paksa); }
+  sudahDuduk(n: Npc) { return this.w.some((w) => w.n === n && !!w.paksa && w.tahap === 'di' && w.kini === w.paksa); }
   private acak(w: Warga, apa = '') { return giliran(`${this.d.s.day}.${w.data.nama}.${w.urut}${apa}`); }
-  private waktuRumah(w: Warga) { const j = this.d.s.hour; if (w.gilir) { const q = this.boleh.has(w.kunci) ? sesiKini(this.d.s.day, j, w.kunci, this.d.libur()) : null; if (q) w.sesi = q; return !q; } if (w.jaga) return !this.boleh.has(w.kunci) || !bertugas(w.jaga, j); if (w.hari !== this.d.s.day) { w.hari = this.d.s.day; const u = giliran(`${w.hari}.${w.data.nama}.jam`); w.keluar = w.data.keluar + u * 0.3; w.pulang = w.data.pulang - u * 0.15 - TINGKAH[w.watak].cepat; } return j < w.keluar || j >= w.pulang || !this.boleh.has(w.data.nama) || !this.nantinya.has(w.data.nama); }
+  private waktuRumah(w: Warga) { const j = this.d.s.hour; if (w.paksa && j < 17.3) return false; if (w.gilir) { const q = this.boleh.has(w.kunci) ? sesiKini(this.d.s.day, j, w.kunci, this.d.libur()) : null; if (q) w.sesi = q; return !q; } if (w.jaga) return !this.boleh.has(w.kunci) || !bertugas(w.jaga, j); if (w.hari !== this.d.s.day) { w.hari = this.d.s.day; const u = giliran(`${w.hari}.${w.data.nama}.jam`); w.keluar = w.data.keluar + u * 0.3; w.pulang = w.data.pulang - u * 0.15 - TINGKAH[w.watak].cepat; } return j < w.keluar || j >= w.pulang || !this.boleh.has(w.data.nama) || !this.nantinya.has(w.data.nama); }
   private bisa(q: Tujuan) { const j = this.d.s.hour; return (!q.jam || (j >= q.jam[0] && j < q.jam[1])) && (!q.warung || this.d.warungBuka()) && (!q.hari || q.hari(this.d.s.day)) && (!q.jajan || this.d.jualan(q.jajan)); }
   /** Tujuan berikutnya. Tetap untuk hari dan urutan yang sama, dan tidak dua kali berturut-turut kecuali tempat mainnya. */
   private pilih(w: Warga): Tujuan | null {
-    w.urut++; if (w.gilir) return this.berikut(w); const ada = w.data.tujuan.filter((q) => this.bisa(q)), kerja = ada.filter((q) => q.kerja && q !== w.kini), pasti = ada.find((q) => q.pasti); if (kerja.length) { let u = this.acak(w) * kerja.reduce((a, q) => a + (q.bobot ?? 1), 0); return kerja.find((q) => (u -= q.bobot ?? 1) <= 0) ?? kerja[0]; } if (pasti) return pasti;
+    w.urut++; if (w.paksa) return w.paksa; if (w.gilir) return this.berikut(w); const ada = w.data.tujuan.filter((q) => this.bisa(q)), kerja = ada.filter((q) => q.kerja && q !== w.kini), pasti = ada.find((q) => q.pasti); if (kerja.length) { let u = this.acak(w) * kerja.reduce((a, q) => a + (q.bobot ?? 1), 0); return kerja.find((q) => (u -= q.bobot ?? 1) <= 0) ?? kerja[0]; } if (pasti) return pasti;
     let boleh = ada.filter((q) => q !== w.kini || (q.bobot ?? 1) > 1); if (!boleh.length) boleh = ada; if (w.watak === 'pendiam') { const sepi = boleh.filter((q) => this.w.filter((l) => l !== w && !l.n.pergi && kuadrat(l.n, q.di) < 9).length < 2); if (sepi.length) boleh = sepi; } let u = this.acak(w) * boleh.reduce((a, q) => a + (q.bobot ?? 1), 0);
     return boleh.find((q) => (u -= q.bobot ?? 1) <= 0) ?? boleh[0] ?? null;
   }
@@ -90,7 +101,7 @@ export class Tetangga {
   langsung() {
     this.hitungJatah(); for (const w of [...this.w]) if ((w.jaga || w.gilir) && this.waktuRumah(w) && !w.n.dipegang) this.lepas(w); this.datangkan(true);
     for (const w of this.w) {
-      const { n } = w; w.lawan = null; w.simpan = null; w.ujung = null; w.henti = []; if (n.dipegang || n.patuh) { w.dipakai = true; continue; } // sedang dipakai kegiatan
+      const { n } = w; w.paksa = null; w.lawan = null; w.simpan = null; w.ujung = null; w.henti = []; if (n.dipegang || n.patuh) { w.dipakai = true; continue; } // sedang dipakai kegiatan
       this.d.berhenti(n); Object.assign(n, { ke: undefined, laju: undefined, geser: undefined, pose: 'diam' }); this.diam(w); w.kini = null; w.dipakai = false; w.urut = Math.floor(this.d.s.hour * 2);
       const rumah = this.waktuRumah(w); if (w.sesi && !rumah) { const a = w.sesi, u = Math.floor(((this.d.s.hour - a.a) / (a.b - a.a)) * a.tujuan.length); w.kini = u > 0 ? a.tujuan[u - 1] : null; } const q = rumah ? null : this.pilih(w), p = q?.di ?? w.ambang; n.x = p.x; n.z = p.z; n.duduk = q?.di.duduk; n.yaw = q ? q.di.yaw : HOUSES[w.data.rumah].rot; n.c.root.rotation.y = n.yaw; n.pergi = !q; n.luar = !!q; n.bukaan = undefined;
       w.kini = q; w.n.tekun = !!q?.pakai; w.alat?.simpan(); w.alat?.bawaBambu(q?.pakai === 'ambil', true); w.tahap = q ? 'di' : 'rumah'; w.t = q ? 5 + this.acak(w, 'awal') * 45 : 0;
@@ -152,6 +163,7 @@ export class Tetangga {
     if (d.sibuk(n)) { if (n.dipegang || n.patuh) { d.berhenti(n); w.dipakai = true; } return false; }
     if (w.dipakai) { w.dipakai = false; n.ke = undefined; n.laju = undefined; w.lawan = null; w.simpan = null; w.kini = null; w.tahap = 'pilih'; w.t = 1 + w.i * 0.6; }
     if (n.pergi && w.tahap !== 'rumah' && w.tahap !== 'buka') { w.tahap = 'rumah'; w.lawan = null; w.simpan = null; } // sudah masuk tanpa terlihat
+    if (w.paksa && n.pergi) w.paksa = null;
     if (!n.pergi && w.tahap === 'rumah') { w.tahap = 'pilih'; w.t = 0; }
     w.t -= dt; const pulang = this.waktuRumah(w) || (!w.jaga && berteduh(cuaca.hujan, Math.hypot(n.x - cuaca.x, n.z - cuaca.z))); // hujan: yang di luar pulang berteduh, yang di rumah menunggu reda
     switch (w.tahap) {

@@ -36,11 +36,12 @@ export function bepergian(s: GameState, o: Orang): boolean {
   if (!tugas.length && KERJA.some(([k, jam]) => k.test(o.kerja) && jam.some((q) => di(j, q)))) return true;
   if (o.peran === 'sepuh' || teman(o.nama) || j < 7 || j >= 17) return false; return giliran(`pergi ${s.day}.${o.nama}.${Math.floor(j / 2)}`) < (o.umur < 15 ? 0.5 : 0.18);
 }
+/** Ada cerita khasnya yang belum didengar Farel (ketukLanjutAturan.ts): ia yang membuka pintu. */ let belumCerita = (_s: GameState, _nama: string) => false; export const pasangCerita = (f: typeof belumCerita) => { belumCerita = f; };
 /** Yang bisa membukakan pintu, yang paling pantas lebih dulu. `ada` = badannya memang di dalam rumah. */
 export function pembuka(s: GameState, no: number, ada: (nama: string) => boolean): Orang[] {
   if (no === RUMAH_RANGGA && !ranggaDikenal(s)) return []; const isi = HUNIAN.find((h) => h.no === no)?.isi ?? [];
   // anak di bawah enam tahun tidak membuka pintu, dan Mbah Karso punya urusannya sendiri di teras
-  const q = isi.filter((o) => o.umur >= 6 && o.nama !== 'Karso' && ada(o.nama) && !bepergian(s, o)), bersuara = q.filter((o) => teman(o.nama) || !suaraTokoh(o.nama)), nilai = (o: Orang) => (teman(o.nama) ? -1 : giliran(`pintu ${s.day}.${o.nama}.${Math.floor(s.hour / 2)}`) + (o.umur < 15 ? 0.3 : 0));
+  const q = isi.filter((o) => o.umur >= 6 && o.nama !== 'Karso' && ada(o.nama) && !bepergian(s, o)), bersuara = q.filter((o) => teman(o.nama) || !suaraTokoh(o.nama)), nilai = (o: Orang) => (teman(o.nama) ? -1 : (belumCerita(s, o.nama) ? -0.6 : 0) + giliran(`pintu ${s.day}.${o.nama}.${Math.floor(s.hour / 2)}`) + (o.umur < 15 ? 0.3 : 0));
   return bersuara.sort((a, b) => nilai(a) - nilai(b));
 }
 /** Sejak jam ini tamu ditegur halus, dan sejak jam ini rumahnya sudah tidur. */

@@ -10,6 +10,7 @@ import type { Buat } from './kegiatan/jenis';
 import { ketukPintu } from './kegiatan/ketukPintu';
 import { kenal, kenalan } from './kenalan';
 import { ACARA, RUMAH_KOSONG, RUMAH_RANGGA, RUMAH_SENDIRI, TULISAN, dihukum, jamAjak, kataAjak, kataBantu, kataDiMana, kataFarel, kataKetuk, kataMau, kataTeman, pembuka, sedangDisuruh, sudahMalam, sudahTidur, teman, temanDi, tulisanKetuk, type Acara, type Keberadaan, type Teman } from './ketukAturan';
+import { kataKhas } from './ketukLanjutAturan';
 import type { Giliran, Sapaan } from './sapaan';
 import type { GameState } from './state';
 import { ambang, dalamPintu, sumbuPintu } from './tetanggaTempat';
@@ -22,6 +23,8 @@ export interface DuniaKetuk {
   main(k: Buat, usai: (hasil?: string) => void): void; /** Dialog berikutnya, sesudah tombol ini selesai. */ nanti(fn: () => void): void; /** Tidak ada tujuan misi yang sedang berjalan di dekat titik ini. */ sepi(q: P2, r: number): boolean;
   /** Tempat temannya sekarang, untuk jawaban orang rumahnya. */ dimana(t: Teman): Keberadaan; /** Adegan, layar gelap, atau Farel di dalam ruangan. */ terputus(): boolean; gelap(teks: string, fn: () => void): void; titik(q: P2 & { r: number; label(): string | null; use(): void }): void;
 }
+/** Yang dikatakan pemiliknya selain basa-basi: pekerjaan kecil dari balik pintu (ketukPintuan.ts). */
+export interface Urusan { nama: string; kata: Giliran[]; lalu?: () => void; usai?: () => void }
 /** Titik di depan pintu, menurut rumahnya: Farel mengetuk, lalu mundur; yang keluar berdiri di sisi yang tidak disapu daun pintu. */
 const KETUK = [-0.12, 1.9] as const, MUNDUR = [[0.05, 3.05], [-0.2, 3.3], [0.35, 3.3], [0, 3.7]] as const, BERDIRI = [[-0.95, 2.45], [-0.85, 2.75], [-1.15, 2.7], [-0.8, 3.1], [-1.1, 3.4], [-0.75, 2.5], [-1.3, 3]] as const;
 const SABAR = 14, PERGI = 8, LAJU = 1.1, jarak = (a: P2, b: P2) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -30,6 +33,7 @@ interface Tamu { no: number; nama: string; n: Npc; /** Badannya hanya ada selama
 
 export class Ketuk {
   private k: Tamu | null = null; private hari = 0; /** Ketukan hari ini di tiap rumah: yang dijawab, dan yang sunyi. */ private jawab = new Map<number, number>(); private sunyi = new Map<number, number>(); private jeda = 0; private tanya = false;
+  /** Diisi ketukPintuan.ts. */ urusan: ((no: number, ada: (nama: string) => boolean) => Urusan | null) | null = null;
   constructor(private d: DuniaKetuk) {
     for (let no = 0; no < HOUSES.length; no++) if (no !== RUMAH_SENDIRI) { const q = this.letak(no, 0, 2.5); d.titik({ x: q.x, z: q.z, r: 1.5, label: () => (this.boleh(no) ? tulisanKetuk(d.s, no) : null), use: () => this.ketuk(no) }); }
   }
@@ -37,7 +41,7 @@ export class Ketuk {
   private lapang(no: number, q: readonly (readonly [number, number])[], r: number, jauhi?: P2) { const p = q.map(([u, v]) => this.letak(no, u, v)), bebas = p.filter((p) => !resolveCircle({ ...p }, r)); return bebas.find((p) => !jauhi || jarak(p, jauhi) > 0.9) ?? bebas[0] ?? p[0]; }
   /** Badannya sedang dipakai di sini: tidak ikut disapa biasa. */ punya(n: Npc) { return this.k?.n === n; }
   /** Orangnya sedang dipanggil ke pintu: jadwalnya sendiri menunggu. */ memakai(nama: string) { return this.k?.nama === nama; }
-  get aktif() { return !!this.k; }
+  get aktif() { return !!this.k; } /** Yang sedang keluar menemui Farel. */ get tamu(): P2 | null { return this.k?.n ?? null; }
   /** Tombol yang baru dipakai hal lain (menaruh galon di depan pintu) tidak ikut mengetuk. */ tahan(detik: number) { this.jeda = Math.max(this.jeda, detik); }
   private boleh(no: number) {
     const { d } = this, p = d.player; return !this.k && this.jeda <= 0 && !p.riding && !p.aksi && !p.kendali && !d.sapaan.aktif && !d.ajak.aktif && d.sepi(this.letak(no, 0, 2.5), no === RUMAH_RANGGA ? 14 : 5);
@@ -54,13 +58,14 @@ export class Ketuk {
     if (sudahTidur(s.hour)) { this.kali(this.jawab, no); this.jeda = 4.5; return d.nanti(() => d.hud.gumam('Dari dalam', kataKetuk(s, o.nama, 'tidur'), 4)); }
     const t = temanDi(s, no), ke = this.kali(this.jawab, no), nama = o.nama, farel = (teks: string): Giliran => ({ siapa: 'Farel', teks, klip: 'garuk', mood: 'senang' });
     if (sudahMalam(s.hour)) return this.panggil(no, nama, [{ siapa: nama, teks: kataKetuk(s, nama, 'malam'), klip: 'geleng', mood: 'biasa' }, { siapa: 'Farel', teks: kataFarel(s, 'pamit'), klip: 'angguk' }]);
+    const urusan = this.urusan?.(no, (n) => d.diDalam(n)); if (urusan) return this.panggil(no, urusan.nama, urusan.kata, urusan.lalu ?? null, urusan.usai ?? null);
     // orang tuanya yang keluar: temannya dipanggilkan, atau diberi tahu di mana
     const ortu = t && teman(nama) ? pembuka(s, no, (n) => n !== t && d.diDalam(n)).find((q) => kataDiMana(s, q.nama, t, 'ada')) : null, hukum = t === 'Dafa' && nama === 'Dafa' && dihukum(s) && !!ortu;
     if (ortu && (hukum || ke % 3 === 1 && s.day % 2 === 0)) return this.panggil(no, ortu.nama, [{ siapa: ortu.nama, teks: kataDiMana(s, ortu.nama, t!, hukum ? 'hukum' : 'ada')!, klip: hukum ? 'geleng' : 'tunjukBelakang', mood: hukum ? 'kesal' : 'senang' }], null, hukum ? null : () => this.temani(no, t!));
     if (t && nama === t) return this.temani(no, t, ke);
     const kata: Giliran[] = ke % 3 === 0 ? [{ siapa: nama, teks: kataKetuk(s, nama, 'ketiga'), klip: 'tertawa', mood: 'senang' }] : ke % 3 === 2 ? [{ siapa: nama, teks: kataKetuk(s, nama, 'lagi'), klip: 'pinggang', mood: 'senang' }] : [{ siapa: nama, teks: kataKetuk(s, nama, kenal(s, nama) ? 'buka' : 'baru'), klip: 'angguk', mood: 'senang' }];
     const cari = t ? kataDiMana(s, nama, t, d.dimana(t)) : null; if (cari) kata.splice(ke % 3 === 1 ? 0 : 1, ke % 3 === 1 ? 1 : 0, { siapa: nama, teks: cari, klip: 'tunjuk', mood: 'senang' });
-    else if (ke % 3 === 1) kata.push(farel(kataFarel(s, 'mampir')), { siapa: nama, teks: kataKetuk(s, nama, s.hour >= 17.4 ? 'sore' : 'obrol'), klip: 'bicaraA', mood: 'senang' });
+    else if (ke % 3 === 1) kata.push(farel(kataFarel(s, 'mampir')), { siapa: nama, teks: kataKhas(s, nama) ?? kataKetuk(s, nama, s.hour >= 17.4 ? 'sore' : 'obrol'), klip: 'bicaraA', mood: 'senang' });
     if (ke % 3 === 1) kata.push({ siapa: 'Farel', teks: kataFarel(s, 'dah'), klip: 'lambai', mood: 'senang' }); this.panggil(no, nama, kata);
   }
   /** Temannya sendiri yang keluar, lalu diajak main. */
@@ -85,12 +90,15 @@ export class Ketuk {
   private berangkat(t: Teman, a: Acara) { const k = this.k; if (!k) return; this.k = null; this.d.ajak.mulai(t, a, k.no); }
 
   // ---------- keluar masuk pintu ----------
-  private panggil(no: number, nama: string, kata: Giliran[], lalu: (() => void) | null = null, usai: (() => void) | null = null) {
+  panggil(no: number, nama: string, kata: Giliran[], lalu: (() => void) | null = null, usai: (() => void) | null = null) {
     const { d } = this, ada = d.badan(nama), q = dalamPintu(no), n = ada ?? d.tambah(rupaPenghuni(nama), q, HOUSES[no].rot, nama);
     if (!ada) { n.pergi = true; n.c.root.visible = false; } n.dipegang = true; n.ke = undefined; this.k = { no, nama, n, sementara: !ada, tahap: 'jawab', t: 0, kata, lalu, usai, tegur: false };
     d.nanti(() => d.hud.gumam('Dari dalam', kataKetuk(d.s, nama, 'dalam'), 2.6));
   }
-  private bicara(kata: Giliran[], lalu: (() => void) | null = null) { const k = this.k; if (!k) return; k.kata = kata; k.lalu = lalu; k.tahap = 'bicara'; k.t = 0; this.d.sapaan.mulai({ [k.nama]: k.n }, kata, false); }
+  /** Bertanya selagi orangnya menunggu di teras. */
+  tanyai(teks: string, opsi: [string, () => void][]) { const { d } = this; d.nanti(() => { if (!this.k) return; this.tanya = true; d.hud.ask('', teks, opsi.map(([text, fn]) => ({ text, run: () => d.nanti(() => { this.tanya = false; fn(); }) }))); }); }
+  /** Orangnya menunggu Farel selesai mengerjakan sesuatu di terasnya. */ tunggu(ya: boolean) { this.tanya = ya; if (this.k) this.k.t = 0; }
+  bicara(kata: Giliran[], lalu: (() => void) | null = null) { const k = this.k; if (!k) return; k.kata = kata; k.lalu = lalu; k.tahap = 'bicara'; k.t = 0; this.d.sapaan.mulai({ [k.nama]: k.n }, kata, false); }
   private pulang() { const k = this.k!; k.tahap = 'masuk'; k.t = 0; k.lalu = null; const q = ambang(k.no); k.n.ke = { x: q.x, z: q.z }; k.n.laju = LAJU; }
   private lepas(k: Tamu) { const { n } = k; n.dipegang = false; n.ke = n.laju = undefined; if (k.sementara) this.d.lepas(n); }
   /** Adegan atau layar gelap datang di tengahnya: semuanya dibereskan di balik layar. */

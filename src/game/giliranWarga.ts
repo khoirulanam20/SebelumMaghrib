@@ -63,6 +63,8 @@ export const GILIRAN: DataGiliran[] = [
 ];
 /** Pak Rusdi pulang dari pasar tiap sore (pulangRusdi.ts); ia hanya memakai tempatnya di antara yang sedang di luar. */
 export const RUSDI: [number, number] = [16.75, 17.9];
+/** Tempat duduk ke-`i` di depan Bu Warsinah, untuk anak yang diajak Farel. */
+export const kursiDongeng = (i: number): Tujuan => ({ nama: 'dongeng', di: di(H[11], i ? 0.55 : -0.5, 3, 0, 2.05), klip: ['dudukTanah'], tahan: 999 });
 /** Anak yang duduk mendengarkan dongeng Bu Warsinah. */
 const PENDENGAR = ['Kevin', 'Reza'] as const, DONGENG: Record<string, Tujuan> = Object.fromEntries(PENDENGAR.map((n, i) => [n, { nama: 'dongeng', di: di(H[11], i ? 0.55 : -0.5, 3, 0, 2.05), klip: ['dudukTanah'], tahan: 999 } satisfies Tujuan]));
 
