@@ -57,5 +57,5 @@ export const jariKasar = (jauh: boolean) => jauh || hemat.pandang < 100;
 /** Bentuk tangan selama sebuah klip diputar; yang tidak disebut tetap santai. Benda yang digenggam selalu menang. */
 export const TANGAN_KLIP: Record<string, { L?: BentukTangan; R?: BentukTangan }> = {
   tunjuk: { R: 'tunjuk' }, telunjuk: { R: 'tunjuk' }, tunjukDada: { R: 'tunjuk' }, tunjukBelakang: { R: 'kepal' }, lambai: { R: 'lambai' }, rentang: { L: 'lambai', R: 'lambai' }, sorak: { L: 'kepal', R: 'kepal' },
-  hitungUang: { L: 'jepit', R: 'jepit' }, menulis: { R: 'jepit' }, siul: { R: 'jepit' }, salaman: { R: 'salam' }, salamanRendah: { R: 'salam' }, memompa: { L: 'genggam', R: 'genggam' }, taliTas: { L: 'genggam', R: 'genggam' }, pinggang: { L: 'kepal', R: 'kepal' }, kecut: { L: 'lambai', R: 'lambai' }, ketuk: { R: 'kepal' }, jinjing: { L: 'genggam' },
+  hitungUang: { L: 'jepit', R: 'jepit' }, menulis: { R: 'jepit' }, siul: { R: 'jepit' }, salaman: { R: 'salam' }, salamanRendah: { R: 'salam' }, memompa: { L: 'genggam', R: 'genggam' }, taliTas: { L: 'genggam', R: 'genggam' }, pinggang: { L: 'kepal', R: 'kepal' }, kecut: { L: 'lambai', R: 'lambai' }, ketuk: { R: 'kepal' }, jinjing: { L: 'genggam' }, kipasTangan: { R: 'lambai' },
 };

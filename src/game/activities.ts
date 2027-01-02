@@ -4,6 +4,7 @@ import { MELATI, RIVER_WATER, SELOKAN, diSelokan, padaJalan, permukaan, riverX, 
 import { dekatDi } from '../world/jalur.ts';
 import { resolveCircle } from '../world/collision';
 import { Critter } from '../actors/critter';
+import { KUCING_SADAR, kucingTidur } from './imersiAturan';
 import { GERAK_IKAN, GERAK_YUYU, bentukIkan, bentukYuyu, type JenisIkan } from '../actors/satwa';
 import { Kawanan, bahanGerak, waktu } from '../core/rakit';
 import { hewan } from '../core/audio';
@@ -218,16 +219,17 @@ export class Chickens {
 
 /** Kucing kampung: duduk, jalan-jalan pendek, dan kabur kalau didekati sambil lari. */
 export class Cats {
-  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; sit: number; walk: number; phase: number; bunyi: number; kaget: number; minggir?: boolean; /** Sisa waktu menyingkir dari lintasan Farel (detik), dan arahnya. */ sisih: number; ke: number }[] = []; private datang = new Datangnya();
+  private list: { c: Critter; g: THREE.Group; dir: number; t: number; hx: number; hz: number; sit: number; walk: number; phase: number; bunyi: number; kaget: number; minggir?: boolean; /** Sisa waktu menyingkir dari lintasan Farel (detik), dan arahnya. */ sisih: number; ke: number; /** Mendekam tidur, dan kepalanya rebah (0..1). */ tidur: number; lelap: number }[] = []; private datang = new Datangnya();
   constructor(scene: THREE.Scene, spots: [number, number][]) {
     spots.forEach(([hx, hz], i) => {
       const c = new Critter('kucing'), g = c.root; g.position.set(hx, 0, hz); scene.add(g);
-      this.list.push({ c, g, dir: i * 2, t: 4 + i * 3, hx, hz, sit: 1, walk: 0, phase: 0, bunyi: 4, kaget: 0, sisih: 0, ke: 0 });
+      this.list.push({ c, g, dir: i * 2, t: 4 + i * 3, hx, hz, sit: 1, walk: 0, phase: 0, bunyi: 4, kaget: 0, sisih: 0, ke: 0, tidur: 0, lelap: 0 });
     });
   }
   /** Letak semua kucing. */ get letak() { return this.list.map((c) => c.g.position); }
-  update(dt: number, p: Player, t: number) {
-    const f = this.datang; f.catat(p, dt);
+  /** `jam` = jam game: siang dan malam kucingnya pulang ke tempatnya lalu tidur. */
+  update(dt: number, p: Player, t: number, jam = 8) {
+    const f = this.datang, ngantuk = kucingTidur(jam); f.catat(p, dt);
     for (const c of this.list) {
       const q = c.g.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz), scared = d < 2.6 && p.speed > 4.6; let v = 0;
       // Farel terlalu dekat: kucingnya menyingkir dulu, tidak tertembus kakinya
@@ -237,17 +239,19 @@ export class Cats {
       c.kaget -= dt; if (d < 8) c.bunyi -= dt;
       if (scared) { if (c.kaget < 0) { hewan('kucing_geram', q, 0.7, 2.5); c.bunyi = 12; } c.kaget = 5; c.dir = Math.atan2(dx, dz); c.t = 0.9; }
       else if (c.bunyi < 0) { c.bunyi = 9 + Math.random() * 16; hewan('kucing', q, 0.6, 2.5); }
-      c.t -= dt;
-      if (c.t < 0) { c.t = 7 + Math.random() * 6; c.dir = Math.hypot(q.x - c.hx, q.z - c.hz) > 2.5 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; }
+      c.t -= dt; const rumah = Math.hypot(q.x - c.hx, q.z - c.hz), pulas = ngantuk && rumah < 0.7 && !scared && !c.minggir && c.sisih <= 0 && c.kaget <= 0;
+      if (pulas) c.t = Math.max(c.t, 2.5); /* tidak jalan-jalan dulu */ else if (ngantuk && rumah >= 0.7 && c.t >= 2 && c.kaget <= 0) { c.t = 1.9; c.dir = Math.atan2(c.hx - q.x, c.hz - q.z); } // waktunya tidur: pulang
+      if (c.t < 0) { c.t = 7 + Math.random() * 6; c.dir = rumah > 2.5 ? Math.atan2(c.hx - q.x, c.hz - q.z) : Math.random() * 6.28; }
       if (scared) v = d < 1.2 ? Math.max(4, p.speed + 0.8) : 4; /* tidak pernah terkejar lalu tertembus */ else if (c.sisih > 0) { c.dir = c.ke; c.t = 0.9; v = 3.6; } else if (c.minggir) v = Math.max(1.3, p.speed + 0.4); else if (c.t < 2) v = 0.7;
       const nx = q.x + Math.sin(c.dir) * v * dt, nz = q.z + Math.cos(c.dir) * v * dt; if (!(c.sisih > 0 && !scared && terlarang(q, nx, nz))) { q.x = nx; q.z = nz; }
       resolveCircle(q, 0.2); q.y = walkHeight(q.x, q.z);
-      const watch = !v && d < 3 ? wrap(Math.atan2(-dx, -dz) - c.g.rotation.y) : 0;
-      if (Math.abs(watch) > 1.1) c.dir = Math.atan2(-dx, -dz);
+      const tidur = pulas && !v, watch = !v && d < (tidur ? KUCING_SADAR : 3) ? wrap(Math.atan2(-dx, -dz) - c.g.rotation.y) : 0;
+      if (Math.abs(watch) > 1.1 && !tidur) c.dir = Math.atan2(-dx, -dz); // yang tidur cukup menoleh, badannya tetap mendekam
       c.g.rotation.y += wrap(c.dir - c.g.rotation.y) * Math.min(1, dt * 6);
       if (!c.c.near(d)) continue;
       const ease = (a: number, b: number) => a + (b - a) * Math.min(1, dt * 6); c.sit = ease(c.sit, v ? 0 : 1); c.walk = ease(c.walk, v ? 1 : 0); c.phase += dt * (6 + v * 5);
-      c.c.cat(c.sit, c.walk, c.phase, t, Math.max(-0.9, Math.min(0.9, watch)));
+      const pelan = Math.min(1, dt * 2.2); c.tidur += ((tidur ? 1 : 0) - c.tidur) * (tidur ? pelan : Math.min(1, dt * 7)); c.lelap += ((tidur && !watch ? 1 : 0) - c.lelap) * (watch ? Math.min(1, dt * 5) : pelan);
+      c.c.cat(c.sit, c.walk, c.phase, t, Math.max(-0.9, Math.min(0.9, watch)), c.tidur, c.lelap);
     }
   }
 }

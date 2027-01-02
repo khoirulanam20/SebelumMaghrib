@@ -185,6 +185,8 @@ export class Rig {
     if (this.far || hemat.dekat < 0.7) this.ayun.diam(); else this.ayun.maju(dt, this.root, this.body.position.y);
   }
 
+  /** Kepala, dan sedikit dadanya, diputar `a` rad ke kiri dan ditundukkan `x` rad di atas pose frame ini. Panggil setelah `update`. */
+  toleh(a: number, x = 0) { this.j.leher.tambah(x, a * 0.62, 0); this.j.dada.tambah(0, a * 0.22, 0); }
   /** Gerakan cutscene (lihat gerak.ts) di atas pose terakhir. Panggil setelah `update`. */
   lakon(a: Float32Array) {
     this.dilakonkan = true; const { j } = this, [l1, l2, tinggi] = (this.ruas ??= this.ukur()), k = clamp(a[N.jongkok], 0, 1.05), [px, py, pz] = [a[N.pinggul], a[N.pinggul + 1], a[N.pinggul + 2]], g = a[N.geser];

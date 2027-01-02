@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cuaca } from '../core/cuaca';
 import { Critter } from '../actors/critter';
 import type { Player } from '../actors/player';
 import { wrap } from '../actors/player';
@@ -161,8 +162,8 @@ export class RumahTejo {
     const c = Math.cos(H.rot), z = -Math.sin(H.rot); (this.air ??= new Hujan(this.a.scene, HOUSES.slice())).update(dt, this.hujan, this.angin, c, z, Math.max(0, Math.min(1, (this.a.s.hour - 16.5) / 2)), p); this.bunyiHujan.atur(this.hujan * 0.85, 0.85 + 0.25 * this.hujan, undefined, 2600 + 6000 * this.hujan);
   }
   update(dt: number) {
-    const { s, farel: p } = this.a, l = this.langkah, cerita = l === 'rumahBuTejo' || l === 'jemuran' || l === 'limaBelasRibu'; this.turunHujan(dt); this.mendung += Math.max(-dt * 0.04, Math.min(dt * 0.12, (cerita ? 1 : 0) + 0.25 * this.hujan - this.mendung));
-    const q = this.ada && Math.hypot(p.pos.x - H.x, p.pos.z - H.z) < JAUH; if (!q) { if (this.g?.visible) { this.g.visible = false; for (const h of this.helai) h.k.mesh.visible = false; if (this.ayam) this.ayam.c.root.visible = false; this.bunyi.henti(); } return; }
+    const { s, farel: p } = this.a, l = this.langkah, cerita = l === 'rumahBuTejo' || l === 'jemuran' || l === 'limaBelasRibu'; this.turunHujan(dt); cuaca.hujan = this.hujan; cuaca.angin = this.angin; cuaca.x = H.x; cuaca.z = H.z; this.mendung += Math.max(-dt * 0.04, Math.min(dt * 0.12, (cerita ? 1 : 0) + 0.25 * this.hujan - this.mendung));
+    const q = this.ada && Math.hypot(p.pos.x - H.x, p.pos.z - H.z) < JAUH; if (!q) { if (this.g?.visible) { this.g.visible = false; for (const h of this.helai) h.k.mesh.visible = false; if (this.ayam) this.ayam.c.root.visible = false; this.bunyi.henti(); } cuaca.angin = this.hujan * 0.5; return; }
     if (!this.g) this.rakit(); if (!this.g!.visible) { this.g!.visible = true; for (const h of this.helai) h.k.mesh.visible = true; }
     const dasar = this.dasar; if (dasar !== this.pasang) { this.pasang = dasar; if (dasar === 'tali') Object.assign(this.badai, { t: 0, w: 0, gel: 0, sejak: 0 }); for (const h of this.helai) if (dasar === 'jatuh' ? h.st === 'tali' && !h.k.d.gel : h.st !== dasar && !(dasar === 'tali' && h.st === 'terbang')) this.taruh(h, dasar); }
     this.t += dt; this.tiup = Math.max(0, this.tiup - dt * 0.28); this.angin += ((l === 'rumahBuTejo' ? 0.3 : l === 'jemuran' ? anginnya(this.badai.jalan ? this.badai.w : 0) : cerita ? 0.25 : 0.1) + this.tiup * 0.55 - this.angin) * Math.min(1, dt * 2.5);

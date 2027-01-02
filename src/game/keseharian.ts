@@ -7,6 +7,7 @@ import { inGutter, walkHeight, type P2 } from '../world/layout';
 import type { Ball } from './bola';
 import type { Npc } from './game';
 import { Kelereng, Oper } from './keseharianBerdua';
+import { terik } from '../core/bunyiAturan';
 import { Aktor, alat, berulang, lakuDi } from './keseharianLaku';
 import type { Titik } from './pemeran';
 import { Senter } from './peraga';
@@ -79,6 +80,7 @@ export class Keseharian {
   private pilih(a: Aktor) {
     if (this.oper.menunggu(a) || this.kelereng.menunggu(a)) { a.jeda = 0.4; return; } const daftar = lakuDi(a.tempat!);
     if (!a.antre.length) { a.antre = daftar.filter((l) => !l.dulu); for (let i = a.antre.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a.antre[i], a.antre[j]] = [a.antre[j], a.antre[i]]; } if (a.antre.length > 1 && a.antre[a.antre.length - 1].id === a.lalu) a.antre.unshift(a.antre.pop()!); }
+    if (terik(this.d.s.hour) > 0.6 && a.lalu !== 'kipas') { const i = a.antre.findIndex((l) => l.id === 'kipas'); if (i >= 0) a.antre.push(...a.antre.splice(i, 1)); } // siang terik: kipasnya diambil lebih dulu
     const l = a.antre.pop()!; a.jeda = 0.3; if (l.id === a.lalu || (l.jauh && a.jarak < 4) || (l.boleh && !l.boleh(a))) return; a.lalu = l.id;
     if (l.ke) { const q = a.tempat!, s = Math.sin(q.yaw), c = Math.cos(q.yaw), [m, k, h = 0] = l.ke; a.yawTuju = q.yaw + h; if (!this.jalan(a, { x: q.x + s * m + c * k, z: q.z + c * m - s * k })) return; a.laku = l; a.tahap = 'pergi'; return; }
     a.tahap = 'laku'; a.mulai(l);

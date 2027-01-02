@@ -10,6 +10,8 @@ import type { NamaJajan } from '../world/gerobak';
 import { AlatWarga, paraPara, tumpukanBambu } from './alatWarga';
 import type { Npc } from './game';
 import { GILIRAN, PARA, TUMPUKAN, sesiKini, type DataGiliran, type Sesi } from './giliranWarga';
+import { cuaca } from '../core/cuaca';
+import { PINTU_PAGI, berteduh, mengipas, pintuPagi } from './imersiAturan';
 import { giliran } from './kabar';
 import { Pemeran, type Titik } from './pemeran';
 import { diJalanRaya, type Perjalanan } from './pindah';
@@ -49,7 +51,7 @@ export class Tetangga {
   /** Lampu tiap rumah: -1 belum diatur, 0 padam, 1 menyala. Lalu jam nyala, padam, dan bangunnya. */ private nyala = new Int8Array(HOUSES.length).fill(-1); private jamLampu: Float32Array[];
   constructor(private d: DuniaTetangga) {
     this.w = TETANGGA.map((data, i) => this.buat(data, i));
-    this.jamLampu = HOUSES.map((_, i) => { const cerita = RUMAH_CERITA.includes(i), a = giliran(`lampu ${i}`), b = giliran(`padam ${i}`), warga = TETANGGA.some((q) => q.rumah === i), kosong = i === RUMAH_KOSONG, larut = PENJAGA_TEMPAT.some((q) => q.rumah === i && q.pulang > 20); return Float32Array.of(kosong ? 99 : warga ? 17.6 : 17.6 + a * (cerita ? 0.4 : 0.9), i === 0 ? 22.5 : larut ? 22 + b * 0.5 : 21.5 + b, kosong ? 99 : 4.4 + a * 0.8); });
+    this.jamLampu = HOUSES.map((_, i) => { const cerita = RUMAH_CERITA.includes(i), a = giliran(`lampu ${i}`), b = giliran(`padam ${i}`), warga = TETANGGA.some((q) => q.rumah === i), kosong = i === RUMAH_KOSONG, larut = PENJAGA_TEMPAT.some((q) => q.rumah === i && q.pulang > 20); return Float32Array.of(kosong ? 99 : warga ? 17.55 + a * 0.4 : 17.6 + a * (cerita ? 0.4 : 0.9), i === 0 ? 22.5 : larut ? 22 + b * 0.5 : 21.5 + b, kosong ? 99 : 4.4 + a * 0.8); });
     this.langsung();
   }
   private buat(data: DataWarga, i: number): Warga {
@@ -131,8 +133,14 @@ export class Tetangga {
     const f = this.d.farel.pos; for (const m of this.perabot) m.visible = kuadrat(m.position, f) < 3600;
   }
 
+  /** Pagi-pagi pintu rumah dibiarkan terbuka sebentar: hanya rumah yang dekat dan paling banyak dua, supaya gambarnya tidak bertambah berat. Rumah tokoh cerita pintunya diatur ceritanya sendiri. */
+  private aturPintuPagi() {
+    const f = this.d.farel.pos, j = this.d.s.hour; if (j < 6 || j > 9) return; let n = 0;
+    for (let i = 1; i < HOUSES.length && n < PINTU_PAGI.banyak; i++) { const h = HOUSES[i]; if (RUMAH_CERITA.includes(i) || i === RUMAH_KOSONG || Math.hypot(h.x - f.x, h.z - f.z) > PINTU_PAGI.jauh || !pintuPagi(j, giliran(`pintu ${i}`))) continue; this.d.pintu(i); n++; }
+  }
+
   update(dt: number) {
-    this.T += dt; if ((this.lampuT -= dt) <= 0) { this.lampuT = 0.5; this.aturLampu(); this.aturPerabot(); }
+    this.T += dt; if ((this.lampuT -= dt) <= 0) { this.lampuT = 0.5; this.aturLampu(); this.aturPerabot(); this.aturPintuPagi(); }
     if ((this.jatahT -= dt) <= 0) { this.hitungJatah(); this.datangkan(); for (const w of this.w) if ((w.jaga || w.gilir) && w.tahap === 'rumah' && w.n.pergi && !w.n.luar && !w.n.bukaan && this.waktuRumah(w)) { this.lepas(w); break; } }
     let rute = true; this.mulai = (this.mulai + 1) % this.w.length; // giliran mencari rute bergantian, paling banyak satu tiap frame
     for (let a = 0; a < this.w.length; a++) if (this.langkah(this.w[(this.mulai + a) % this.w.length], dt, rute)) rute = false;
@@ -145,7 +153,7 @@ export class Tetangga {
     if (w.dipakai) { w.dipakai = false; n.ke = undefined; n.laju = undefined; w.lawan = null; w.simpan = null; w.kini = null; w.tahap = 'pilih'; w.t = 1 + w.i * 0.6; }
     if (n.pergi && w.tahap !== 'rumah' && w.tahap !== 'buka') { w.tahap = 'rumah'; w.lawan = null; w.simpan = null; } // sudah masuk tanpa terlihat
     if (!n.pergi && w.tahap === 'rumah') { w.tahap = 'pilih'; w.t = 0; }
-    w.t -= dt; const pulang = this.waktuRumah(w);
+    w.t -= dt; const pulang = this.waktuRumah(w) || (!w.jaga && berteduh(cuaca.hujan, Math.hypot(n.x - cuaca.x, n.z - cuaca.z))); // hujan: yang di luar pulang berteduh, yang di rumah menunggu reda
     switch (w.tahap) {
       case 'rumah': if (!pulang && !this.berebut(w) && this.diLuar < (w.jaga && peranHari(d.s.day, w.kunci) === 'jaga' ? PALING_BANYAK : BATAS_LUAR)) { d.pintu(w.data.rumah); w.tahap = 'buka'; w.t = 0.7; } return false;
       case 'buka':
@@ -247,6 +255,7 @@ export class Tetangga {
       const bicara = w.k % 2 === 1, k: NamaKlip = bicara ? BICARA[(w.k + w.i) % 5] : (w.k + w.i) % 3 ? 'angguk' : 'tertawa'; m.main(w.t < 0.8 ? null : k); w.kt = 2; return;
     }
     const daftar = w.kini?.klip; if (daftar?.[0] === 'dudukTanah') { if (m.klip !== 'dudukTanah') m.main('dudukTanah'); w.kt = 1; return; } if (!daftar?.length || m.klip) { m.main(null); w.kt = 0.8 + Math.random() * 2; return; } // jeda sebentar di antara dua gerakan
+    if (!w.n.duduk && mengipas(this.d.s.hour, w.k)) { m.main('kipasTangan'); w.kt = 2.8 + Math.random() * 2; return; } // siang terik: mengipas muka dulu
     const g = TINGKAH[w.watak].klip, sela = w.k % 3 === 2 ? g[Math.floor(w.k / 3) % g.length] : null, k = sela && !(w.n.duduk && !bisaDuduk(sela)) ? sela : daftar[w.k % daftar.length], q = KLIP[k] as { lama: number; ulang?: boolean }; m.main(k); w.kt = !q.ulang ? q.lama + 0.8 + Math.random() * 2.5 : k === 'tertawa' || k === 'sorak' ? 2.1 : 3.5 + Math.random() * 4;
   }
 }

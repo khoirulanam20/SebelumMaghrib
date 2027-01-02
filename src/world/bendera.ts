@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, toon } from './builder';
-import { angin } from './tumbuhan';
+import { angin, kuatAngin } from './tumbuhan';
 
 /**
  * Semua kain bendera yang berkibar: Merah Putih, bendera sudut lapangan, bendera segitiga di tali, dan sarung di benteng.
@@ -30,15 +30,15 @@ export function kainBendera(b: Builder, o: { x: number; y: number; z: number; w:
 }
 
 const GERAK = /* glsl */ `
-  float bt = uAngin * 5.2, bk = 0.78 + 0.22 * sin(uAngin * 0.7 + kibar.y * 0.13), bs = sin(kibar.y - bt), bc = cos(kibar.y - bt);
+  float bt = uAngin * 5.2, bk = (0.78 + 0.22 * sin(uAngin * 0.7 + kibar.y * 0.13)) * (1. + 0.45 * uKuat), bs = sin(kibar.y - bt), bc = cos(kibar.y - bt);
   float bg = kibar.z * bk * kibar.x * (bs + 0.25 * sin(kibar.y * 1.9 - bt * 1.6));
   float bl = kibar.z * bk * (bs + kibar.x * kibar.w * bc);`;
 /** Dipanggil sekali sesudah seluruh dunia dibangun. */
 export function pasangBendera(scene: THREE.Scene) {
   const mat = toon({ vertexColors: true, side: THREE.DoubleSide }), bayang = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
-  const kepala = 'attribute vec4 kibar;\nattribute vec3 lurus;\nuniform float uAngin;\n';
-  mat.onBeforeCompile = (s) => { s.uniforms.uAngin = angin; s.vertexShader = kepala + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${GERAK}\n  vec3 datar = objectNormal; objectNormal = normalize(datar - lurus * bl);`).replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += datar * bg;\n  vColor.rgb *= mix(1., mix(.66, 1.1, .5 + .5 * bc), min(1., kibar.x * 2.5)); // gelap terang lipatannya'); };
-  bayang.onBeforeCompile = (s) => { s.uniforms.uAngin = angin; s.vertexShader = kepala + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n${GERAK}\n  transformed += normal * bg;`); };
+  const kepala = 'attribute vec4 kibar;\nattribute vec3 lurus;\nuniform float uAngin, uKuat;\n';
+  mat.onBeforeCompile = (s) => { s.uniforms.uAngin = angin; s.uniforms.uKuat = kuatAngin; s.vertexShader = kepala + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${GERAK}\n  vec3 datar = objectNormal; objectNormal = normalize(datar - lurus * bl);`).replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += datar * bg;\n  vColor.rgb *= mix(1., mix(.66, 1.1, .5 + .5 * bc), min(1., kibar.x * 2.5)); // gelap terang lipatannya'); };
+  bayang.onBeforeCompile = (s) => { s.uniforms.uAngin = angin; s.uniforms.uKuat = kuatAngin; s.vertexShader = kepala + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n${GERAK}\n  transformed += normal * bg;`); };
   mat.customProgramCacheKey = () => 'bendera'; bayang.customProgramCacheKey = () => 'bendera-bayang';
   for (const isi of kumpul.values()) { const g = mergeGeometries(isi), q = new THREE.Mesh(g, mat); g.computeBoundingSphere(); g.boundingSphere!.radius += 0.2; q.customDepthMaterial = bayang; q.castShadow = q.receiveShadow = true; q.name = 'bendera'; scene.add(q); }
   kumpul.clear();

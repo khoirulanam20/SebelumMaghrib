@@ -26,6 +26,7 @@ import { benteng, markas, dermaga, tungku } from './tempat';
 import { gudang } from './gudang';
 import { pangkalan } from './pangkalan';
 import * as V from './tumbuhan';
+import { REBAH } from '../game/imersiAturan';
 import { duniaLuar } from './luar';
 
 const wind = { value: 0 };
@@ -137,12 +138,18 @@ function terrain() {
 const TANAH: [number, number][] = [[10, 0.008], [40, 0.02]];
 let tambalan: () => THREE.Mesh[] = () => [];
 
+/** Letak Farel (x, z), kuat rebahnya 0..1, dan jari-jarinya: rumput dan padi di dekat kakinya merunduk menjauh. */
+const injak = { value: new THREE.Vector4(0, 0, 0, REBAH) };
+export function injakRumput(x: number, z: number, kuat: number) { injak.value.set(x, z, kuat, REBAH); }
 function sway(mat: THREE.Material, amount: number) {
   mat.onBeforeCompile = (s) => {
-    s.uniforms.uWind = wind;
-    s.vertexShader = 'uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.uWind = wind; s.uniforms.uKuat = V.kuatAngin; s.uniforms.uInjak = injak;
+    // rebahnya dihitung di arah dunia, lalu diputar balik ke arah rumpunnya sendiri. Helai makin rebah makin rendah, jadi tidak memanjang
+    s.vertexShader = 'uniform float uWind, uKuat;\nuniform vec4 uInjak;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec3 ip = instanceMatrix[3].xyz;
-      transformed.x += sin(uWind * 1.8 + ip.x * 0.35 + ip.z * 0.2) * ${amount.toFixed(3)} * position.y;`);
+      transformed.x += sin(uWind * 1.8 + ip.x * 0.35 + ip.z * 0.2) * ${amount.toFixed(3)} * position.y * (1. + uKuat);
+      vec2 jauhnya = ip.xz - uInjak.xy; float jrk = length(jauhnya), reb = uInjak.z * (1. - smoothstep(0.25, 1., jrk / uInjak.w));
+      if (reb > 0.) { mat3 arahRumpun = mat3(instanceMatrix); vec3 dorong = vec3(jauhnya.x, 0., jauhnya.y) / max(jrk, 0.05); transformed += ((dorong * arahRumpun) / dot(arahRumpun[0], arahRumpun[0])) * (reb * 0.75 * position.y); transformed.y -= reb * 0.42 * position.y; }`);
   };
   return mat;
 }
@@ -379,7 +386,7 @@ export function buildWorld(scene: THREE.Scene) {
 
   return {
     update(dt: number, eye: THREE.Vector3) {
-      wind.value += dt; lap.update(wind.value); ps.update(dt, eye); V.angin.value = wind.value; pilihVersi(eye); pilihTapak(eye); pilihRumput(eye); luar.update(eye);
+      wind.value += dt * (1 + V.kuatAngin.value * 0.85); lap.update(wind.value); ps.update(dt, eye); V.angin.value = wind.value; pilihVersi(eye); pilihTapak(eye); pilihRumput(eye); luar.update(eye);
     },
   };
 }

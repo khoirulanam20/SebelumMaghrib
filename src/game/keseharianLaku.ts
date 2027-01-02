@@ -1,3 +1,4 @@
+import { hangat } from './imersiAturan';
 import { pegangBenda } from '../actors/pegangBenda';
 import { bendaHalus, kelerengHalus } from '../world/bendaHalus';
 import * as THREE from 'three';
@@ -89,7 +90,7 @@ const catat = (id = 'catat', o: Partial<Laku> = {}): Laku => ({ id, lama: [8, 13
   R: (a, v) => { const t = a.u, henti = Math.sin(t * 0.8) > 0.75; a.depan('L', 0.66, -0.22, -0.4, v); return a.geser(v, 0.02 - (Math.floor(t * 0.4) % 4) * 0.012, 0.03 - ((t * 0.4) % 1) * 0.08 + (henti ? 0 : Math.sin(t * 17) * 0.006), henti ? 0.1 : 0.055 + Math.sin(t * 13) * 0.004); },
   saat: (a) => { if (Math.sin(a.u * 0.8) > 0.75) a.pandang(0.5, 1.2); else lihatTangan('L')(a); },
   benda: (a) => { a.pegang('catatan', 'L', -0.45, 0, 0, 0.6).position.y += 0.02; a.pegang('pulpen', 'R'); }, ...o });
-const kipas: Laku = { id: 'kipas', lama: [7, 12], saat: celingak(0.7, 3), pose: (a, p) => { const k = Math.sin(a.u * 8.5); p[N.dada] = -0.04; p[N.leher] = -0.06; p[N.leher + 2] = 0.06; tangan(p, 'R', [-0.82 + k * 0.05, 0, 0.3, -1.7, -0.35 + k * 0.2]); }, benda: (a) => { a.pegang('kipas', 'R', -0.25, 0.2, Math.sin(a.u * 8.5 - 0.4) * 0.55); } };
+const kipas: Laku = { id: 'kipas', lama: [7, 12], boleh: (a) => hangat(a.d.s.hour), saat: celingak(0.7, 3), pose: (a, p) => { const k = Math.sin(a.u * 8.5); p[N.dada] = -0.04; p[N.leher] = -0.06; p[N.leher + 2] = 0.06; tangan(p, 'R', [-0.82 + k * 0.05, 0, 0.3, -1.7, -0.35 + k * 0.2]); }, benda: (a) => { a.pegang('kipas', 'R', -0.25, 0.2, Math.sin(a.u * 8.5 - 0.4) * 0.55); } };
 const hitung: Laku = { id: 'hitung', lama: [6, 10], klip: 'hitungUang', saat: lihatTangan('L'), benda: (a) => { a.pegang('uang', 'L', -0.7, 0, 0, 0.6); a.n.c.genggam('R', 0.5); } };
 /** Mengambil dagangan satu per satu, dilihat, lalu disusun lagi. */
 const tataRak: Laku = { id: 'tataRak', lama: [8, 12], yaw: Math.PI, jauh: true,

@@ -21,6 +21,8 @@ const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; retur
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 export const angin = { value: 0 };
+/** Tambahan lebar goyangnya saat angin kencang sebelum hujan: 0 = hari tenang. Diisi game/imersi.ts dari cuacanya. */
+export const kuatAngin = { value: 0 };
 /** Pola yang sudah dibentuk, dan keadaan saat sebuah pola sedang dibentuk. */
 const bentuk = new Map<string, { geo: THREE.BufferGeometry; mat: THREE.Material }[]>(), POHON = new Set(['palm', 'banana', 'tree', 'bamboo', 'pepaya', 'kamboja', 'beringin', 'mangga']);
 let pola = '', ringan = false, /** Versi untuk yang jauh sekali: batangnya segitiga, daunnya lebih sedikit tapi lebih lebar. */ samar = false, sudah = false, letak: THREE.Matrix4 | null = null;
@@ -254,12 +256,12 @@ let isiBahan: { kayu: THREE.Material; daun: THREE.Material } | undefined;
 function bahan() {
   if (isiBahan) return isiBahan;
   const goyang = (s: THREE.WebGLProgramParametersWithUniforms) => {
-    s.uniforms.uAngin = angin;
+    s.uniforms.uAngin = angin; s.uniforms.uKuat = kuatAngin;
     // arah angin sama di seluruh desa, jadi geserannya diputar balik ke arah tiap tanaman
-    s.vertexShader = 'attribute float goyang;\nuniform float uAngin;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.vertexShader = 'attribute float goyang;\nuniform float uAngin, uKuat;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       mat3 putar = mat3(batchingMatrix); vec3 dunia = (batchingMatrix * vec4(position, 1.)).xyz;
       float fase = dunia.x * 0.31 + dunia.z * 0.23;
-      vec3 geser = vec3((sin(uAngin * 1.5 + fase) + 0.4 * sin(uAngin * 3.7 + fase * 2.3)) * 0.11, 0., cos(uAngin * 1.2 + fase * 1.4) * 0.07) * goyang;
+      vec3 geser = vec3((sin(uAngin * 1.5 + fase) + 0.4 * sin(uAngin * 3.7 + fase * 2.3)) * 0.11, 0., cos(uAngin * 1.2 + fase * 1.4) * 0.07) * goyang * (1. + uKuat);
       transformed += (geser * putar) / dot(putar[0], putar[0]);`);
   };
   const kayu = toon({ vertexColors: true, map: teksturKulit() }), daun = toon({ vertexColors: true, ...teksturDaun(), alphaTest: 0.42, side: THREE.DoubleSide });

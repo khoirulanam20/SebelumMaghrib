@@ -11,6 +11,7 @@ import { kataAcak } from './pilihan';
 import type { Sapaan } from './sapaan';
 import type { GameState } from './state';
 import { akanKena, benturan, catatTabrak, dengarBel, diJalur, kataDitabrak, sasaran, sesudahJatuh, BEL, type Benturan } from './tabrakOrang';
+import { TOLEH_BEL, dengarDariJauh } from './imersiAturan';
 import { orangDari } from './warga';
 import { catatMarah } from './watak';
 
@@ -29,12 +30,14 @@ export class Penabrak {
   private dengar = new Map<Npc, number>(); private istirahat = new Map<Npc, number>(); private minggir: Minggir[] = []; private dorongan: { n: Npc; x: number; z: number; t: number }[] = []; private jatuh: { n: Npc; kunci: string | null; t: number } | null = null;
   constructor(private a: Bahan) {}
   /** Bel sepeda: yang ada di jalurnya minggir. */
-  bel() { const p = this.a.player; belDiSepeda(this.a.s) && p.bike === p.milik ? sfx.belKuno() : sfx.bell(); for (const n of this.a.orang()) if (this.nyata(n) && dengarBel(n.x - p.pos.x, n.z - p.pos.z, p.yaw)) this.dengar.set(n, BEL.ingat); }
+  bel() { const p = this.a.player; belDiSepeda(this.a.s) && p.bike === p.milik ? sfx.belKuno() : sfx.bell(); for (const n of this.a.orang()) { if (!n.pergi && !n.tempel && dengarDariJauh(n.x - p.pos.x, n.z - p.pos.z)) this.toleh.set(n, TOLEH_BEL.lama); if (this.nyata(n) && dengarBel(n.x - p.pos.x, n.z - p.pos.z, p.yaw)) this.dengar.set(n, BEL.ingat); } }
+  /** Yang baru mendengar bel dan sedang menoleh ke sepedanya, dengan sisa waktunya (detik). Kepalanya diputar game/imersi.ts sesudah badannya digerakkan. */
+  get menoleh(): ReadonlyMap<Npc, number> { return this.toleh; } private toleh = new Map<Npc, number>();
   private nyata(n: Npc) { return !n.pergi && !n.tempel && !n.duduk; }
   private lapang(q: P2) { return !diSelokan(q.x, q.z) && walkHeight(q.x, q.z) > -0.2 && !resolveCircle({ ...q }, 0.24); }
   /** `bebas` = Farel sedang digerakkan pemain, di luar adegan dan dialog. */
   update(dt: number, bebas: boolean) {
-    const { player: p, s } = this.a; for (const m of [this.dengar, this.istirahat]) for (const [n, t] of m) t > dt ? m.set(n, t - dt) : m.delete(n);
+    const { player: p, s } = this.a; for (const m of [this.dengar, this.istirahat, this.toleh]) for (const [n, t] of m) t > dt ? m.set(n, t - dt) : m.delete(n);
     this.geserkan(dt); this.pulangkan(dt); if (this.jatuh) this.tanya(dt, bebas);
     const v = p.vel.x * Math.sin(p.yaw) + p.vel.z * Math.cos(p.yaw); if (!bebas || !p.riding || p.aksi || v < 0.9) return;
     if (!s.ajar.bel && p.bike.jenis !== 'motor') { s.ajar.bel = 1; this.a.hud.toast(`${layar.sentuh ? 'Ketuk Bel' : `Tekan ${tulisanTombol('lompat')}`} supaya orang di depan minggir`, 5); }

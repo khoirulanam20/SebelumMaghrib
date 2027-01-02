@@ -15,6 +15,7 @@ export class Riang {
   private m: Pemeran; private kini: Suasana = null; private surut = 0; private sejak = 0; private kali = 0;
   private batu: THREE.Mesh | null = null; private laju = new THREE.Vector3(); private umur = HILANG; private tunda = 0; private dunia: DuniaLepas | null = null; private lepasan: Lepas | null = null;
   constructor(private scene: THREE.Scene, private p: Player) { this.m = new Pemeran('Farel', p.char, null); }
+  /** Badannya sedang dipakai di sini. */ get aktif() { return !!this.kini || this.surut > 0; }
   private henti() { if (!this.kini) return; this.kini = null; this.surut = PUDAR; this.tunda = 0; this.m.main(null); this.p.char.usaiEkspresi(); }
   /** Dipanggil sesudah badannya digerakkan. `bebas` = badannya tidak sedang dipakai yang lain. */
   akhir(dt: number, bebas: boolean, rasa: Suasana) {

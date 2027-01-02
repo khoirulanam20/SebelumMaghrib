@@ -163,6 +163,8 @@ export const KLIP = {
   salamanRendah: { lama: 1, ulang: true, kunci: [[0, { R: [-0.75, 0, 0.02, -0.25, -0.15], dada: [0.36, 0.12, 0], leher: [-0.1, 0, 0], jongkok: 0.2 }], [1, { R: [-0.75, 0, 0.02, -0.25, -0.15], dada: [0.36, 0.12, 0], leher: [-0.1, 0, 0], jongkok: 0.2 }]] },
   /** Silau: lengan kanan menutupi mata. */
   silau: { lama: 1, ulang: true, kunci: [[0, { R: [-2.01, 0.04, -0.55, -0.78, -0.1], leher: [0.1, 0.25, 0.08], dada: [-0.08, 0.15, 0] }], [1, { R: [-2.01, 0.04, -0.55, -0.78, -0.1], leher: [0.1, 0.25, 0.08], dada: [-0.08, 0.15, 0] }]] },
+  /** Mengipas muka dengan telapak tangan, di siang yang terik. */
+  kipasTangan: { lama: 0.7, ulang: true, kunci: [[0, { R: [-1.12, 0, 0.32, -2.0, -0.12], dada: [-0.04, 0, 0], leher: [-0.09, 0, 0.04] }], [0.35, { R: [-1.08, 0, 0.32, -2.0, -0.58], dada: [-0.04, 0, 0], leher: [-0.09, 0, 0.04] }], [0.7, { R: [-1.12, 0, 0.32, -2.0, -0.12], dada: [-0.04, 0, 0], leher: [-0.09, 0, 0.04] }]] },
 } satisfies Record<string, Klip>;
 export type NamaKlip = keyof typeof KLIP;
 

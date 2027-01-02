@@ -2,6 +2,7 @@ import { Kawanan } from '../core/rakit';
 import { Bulatan, type Bulat } from '../render/bulatan';
 import { Jejak } from '../render/jejak';
 import { Udara } from '../render/udara';
+import { Imersi } from './imersi';
 import { layarPenuh } from '../ui/layarPenuh';
 import * as THREE from 'three';
 import { Input } from '../core/input';
@@ -1038,6 +1039,7 @@ export class Game implements Tuan {
     if (!this.ruang.aktif) { this.ball.akhir(dt, p); this.pelempar.akhir(dt); } this.giat?.k.akhir?.(dt); this.waktuGaram.update(dt, s, this.hud, !this.sutradara.aktif && !this.hud.blocking && !this.hud.busyFade); this.sutradara.akhir(dt); this.meja?.update(dt); if (this.meja && !this.sutradara.aktif && !this.hud.busyFade) this.beresMeja(); this.bulu.update(p.char, !this.ruang.aktif && (sedang(s, 'turunBus', 'antarGaram') || (sedang(s, 'anakKota', 'keLapangan') && !this.sutradara.aktif))); if (!this.ruang.aktif) { this.pandu?.akhir(dt); this.ajak.akhir(dt); this.pelarian.akhir(); } this.sapaan.akhir(dt); if (!this.ruang.aktif) { this.keseharian.akhir(dt); this.tetangga.akhir(dt); this.bolaWarga.akhir(dt); } if (!this.ruang.aktif) this.pemancing.akhir(dt, this.sutradara.punya('Rizky') || this.sapaan.punya(this.tokoh.Rizky)); this.temuan.akhir(dt, !this.ruang.aktif);
     const luwes = bebas && !hud.blocking && !hud.busyFade && !p.riding && !p.aksi && !p.kendali && !this.mainan.aktif && !this.giat && !this.sapaan.aktif && !this.sutradara.sibuk && !this.jajan.sedangMakan;
     this.letih.akhir(dt, luwes, s.lelah, kepanasan(s, !!this.ruang.aktif) && s.tenaga < 0.85); this.aturRasa(dt, bebas && hud.started && !hud.blocking && !hud.busyFade && !this.sutradara.aktif, luwes);
+    (this.imersi ??= new Imersi({ scene: this.scene, player: p, s, mata: this.camera.position, orang: () => this.npcs, hewan: () => [...this.chickens.letak, ...this.cats.letak], matahari: () => Math.atan2(this.sky.sun.position.x - this.sky.sun.target.position.x, this.sky.sun.position.z - this.sky.sun.target.position.z), dalam: () => !!this.ruang.aktif, adegan: () => this.sutradara.aktif || this.sutradara.sibuk || hud.busyFade, memegang: () => this.pegangan.kini !== 'kosong' || this.ball.dikuasai, bel: this.penabrak.menoleh })).update(dt, bebas && hud.started && !hud.blocking, luwes && !this.letih.aktif && !this.riang.aktif && !this.cari);
     this.aturPegangan(dt, bebas && !hud.blocking && !hud.busyFade && !p.riding && !p.aksi && (this.mainan.santai || (!p.kendali && !this.mainan.aktif)) && (!this.giat || !!this.giat.k.roda) && !this.sapaan.aktif && !this.sutradara.sibuk && !this.jajan.sedangMakan && !this.meja && p.pose !== 'air');
     if (!main && !this.sutradara.aktif) for (const n of Object.keys(this.tokoh)) if (TAMU_LAKON.has(n) && !this.terlihat(this.tokoh[n])) this.pamitkan(n);
     this.bebasMain = free && !hud.blocking && !p.aksi; this.interact(dt, free && !this.giat && !hud.blocking);
@@ -1102,7 +1104,7 @@ export class Game implements Tuan {
     if (bebas) this.rasa.langkah(s, { dt, jam: (dt * MENIT_PER_DETIK) / 60, orang: this.npcs.some((n) => !n.pergi && Math.hypot(n.x - p.pos.x, n.z - p.pos.z) < 5), berayun: this.mainan.label === 'Turun dari ayunan', jatuh: p.aksi?.tahap === 'jatuh' });
     this.riang.akhir(dt, luwes && !this.letih.aktif && !s.lelah && !this.pandu && !this.cari && !this.ball.dikuasai && p.pose !== 'air', suasana(s));
   }
-  private kosongT = 0; private bulatan = new Bulatan(this.scene); private jejak: Jejak | null = null; private udara: Udara | null = null;
+  private kosongT = 0; private bulatan = new Bulatan(this.scene); private jejak: Jejak | null = null; /** Hal-hal kecil di badan Farel dan sekitarnya: lihat game/imersi.ts. */ private imersi: Imersi | null = null; private udara: Udara | null = null;
   /** Letak bayangan bulat: Farel dulu, lalu warga yang dekat. */
   private *kaki(): Generator<Bulat> {
     const p = this.player.pos, polos = !this.sky.sun.castShadow, v = new THREE.Vector3(), dekat = (q: { x: number; z: number }, r: number) => Math.hypot(q.x - p.x, q.z - p.z) < r;
@@ -1164,7 +1166,7 @@ export class Game implements Tuan {
     const p = this.player;
     this.laluLintas(dt);
     if (!p.kendali && !this.sutradara.tembus && (!this.giat || this.giat.k.bebas)) { resolveCircle(p.pos, 0.3, Infinity); /* bangku diurus player.ts */ if (!p.aksi || p.aksi.tahap === 'rem') this.tahanMotor(); }
-    const mainBola = this.hud.started && !this.sutradara.aktif && !this.hud.blocking && !this.hud.busyFade && (!this.giat || !!this.giat.k.bebas); if (this.sutradara.aktif || this.hud.busyFade) this.ball.sandalBalik(); this.ball.update(dt, p, mainBola, this.input); this.pelempar.update(dt, p.pos, mainBola && (!this.giat || !!this.giat.k.bola) && !this.pandu); this.crabs.update(dt, p); this.fishes.update(dt, this.t, p); this.chickens.update(dt, p, this.t, this.s.hour); this.cats.update(dt, p, this.t); this.world.update(dt, this.camera.position);
+    const mainBola = this.hud.started && !this.sutradara.aktif && !this.hud.blocking && !this.hud.busyFade && (!this.giat || !!this.giat.k.bebas); if (this.sutradara.aktif || this.hud.busyFade) this.ball.sandalBalik(); this.ball.update(dt, p, mainBola, this.input); this.pelempar.update(dt, p.pos, mainBola && (!this.giat || !!this.giat.k.bola) && !this.pandu); this.crabs.update(dt, p); this.fishes.update(dt, this.t, p); this.chickens.update(dt, p, this.t, this.s.hour); this.cats.update(dt, p, this.t, this.s.hour); this.world.update(dt, this.camera.position);
     this.pemancing.update(dt, this.sutradara.aktif); this.keseharian.update(dt); this.reaksi.update(dt); this.tetangga.update(dt); this.bolaWarga.update(dt); this.jajan.pulang.update(dt); this.pulangRusdi.update(dt); this.aturWarung(); this.updateNpcs(dt); this.jajan.pulang.akhir(dt); this.pulangRusdi.akhir(dt); this.ojek?.update(dt); this.pelarian.update(dt); this.isiGudang.update(dt, this.s); this.rumahTejo.update(dt); this.sky.mendung = this.rumahTejo.mendung; this.natal.atur(suasanaNatal(this.s)); this.tamuNatal.update(dt, suasanaNatal(this.s)); this.rumahHidup.update(dt, this.sky.malam, this.camera.position); this.isiWarung.update(dt, this.camera.position, this.sisaBarang); this.isiWarung.tanggal(this.s.day); this.ruang.dinding.tanggal(this.s.day);
   }
   private pulangRusdi!: PulangRusdi; private sisaBarang = (n: NamaBarang) => stok(this.s, n);
