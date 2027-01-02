@@ -1,7 +1,7 @@
 import { TEMPAT_PETA } from './tempatPeta';
 import { wargaDikenal } from './kenalan';
 import { MISI, berjalan, kabarPagi, menungguHari } from './misi';
-import { SAMPINGAN, bertanda, terdengar } from './sampingan';
+import { SAMPINGAN, bertanda, masihAda, terdengar } from './sampingan';
 import { sepedaFarelAda } from './spekSepeda';
 import type { GameState } from './state';
 import { TAZOS, punyaBuku, jenisTazos } from './tazosAturan';
@@ -17,7 +17,7 @@ export function belumLengkap(s: GameState): Bagian[] {
   const selesai = (utama: boolean) => Object.keys(s.tamat).filter((id) => id in MISI && !!MISI[id].bab === utama).length;
   tambah('Cerita', `${selesai(true)} selesai`, judul(true));
 
-  const sisa = Object.keys(SAMPINGAN).filter((id) => !(id in s.tamat)), dengar = terdengar(s), bantu = Object.keys(s.bantuan.beres).length;
+  const sisa = Object.keys(SAMPINGAN).filter((id) => !(id in s.tamat) && masihAda(s, id)), dengar = terdengar(s), bantu = Object.keys(s.bantuan.beres).length;
   if (selesai(false) || dengar.length || judul(false).length) tambah('Urusan orang', `${selesai(false)} beres`, [...judul(false), ...dengar, !dengar.length && !judul(false).length && !!sisa.length && 'Kayaknya masih ada yang butuh dibantu. Aku harus lihat-lihat.']);
   if (bantu) tambah('Bantu tetangga', `${bantu} kali`, []);
 

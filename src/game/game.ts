@@ -488,7 +488,7 @@ export class Game implements Tuan {
     const s = this.s, p = this.player, sampai = (di: P2 | null, r: number) => r === Infinity || (!this.ruang.aktif && !!di && Math.hypot(di.x - p.pos.x, di.z - p.pos.z) <= r);
     const giatSendiri = () => { const k = kini(s, 'kegiatan'); if (k && !k.isi.label && this.ditunda !== k.id + k.isi.nama && sampai(k.di, k.isi.r)) this.mulaiGiat(k.id, k.isi.nama); }; // juga di frame yang sama sesudah cutscene
     const t = kini(s, 'tiba'); if (t?.isi.tunggu && this.belumSampai(t.isi.tunggu) && sampai(t.di, t.isi.r) && sekaliSehari(s, `tunggu:${t.isi.tunggu}`, 0)) this.hud.toast(`${t.isi.tunggu} masih di jalan. Tunggu sebentar.`, 4);
-    if (t && (t.isi.r === Infinity || this.jedaCerita <= 0) && !this.temuan.menyerahkan && (!this.pandu || (this.pandu.sampai && !this.pandu.berbicara) || this.mendahului) && !(t.isi.tunggu && this.belumSampai(t.isi.tunggu)) && sampai(t.di, t.isi.r)) {
+    if (t && (t.isi.r === Infinity || this.jedaCerita <= 0 || t.id === menahan(s)) && !this.temuan.menyerahkan && (!this.pandu || (this.pandu.sampai && !this.pandu.berbicara) || this.mendahului) && !(t.isi.tunggu && this.belumSampai(t.isi.tunggu)) && sampai(t.di, t.isi.r)) {
       const { id, isi } = t, lanjut = () => { isi.efek?.(s); this.periksa(maju(s, id)); if (isi.adegan && isi.hadiah) this.earn(isi.hadiah, isi.rincian?.(this.s)); if (isi.adegan && !this.hud.blocking) giatSendiri(); };
       if (isi.gumam) { const [siapa, teks] = ucap(isi.kata, s)[0]; this.hud.gumam(siapa, teks, 5); return lanjut(); }
       if (p.riding) return p.naikTurun(); // mengerem, menurunkan standar, lalu turun: adegannya baru mulai sesudah itu
@@ -518,7 +518,7 @@ export class Game implements Tuan {
   private lepasPandu() { this.pandu?.tutup(); this.pandu = null; }
   /** `id` kosong = main ulang di luar misi. */
   private mulaiGiat(id: string, nama: keyof typeof KEGIATAN) {
-    if (this.giat) return; this.hud.prompt(null); this.mainan.berhenti(); this.aturWargaMisi('adegan'); if (nama !== 'tanding' && nama !== 'mainBola' && nama !== 'cariSepi' && nama !== 'siMbah' && nama !== 'cariKeping' && nama !== 'ajarKeping' && !((nama === 'belajar' || nama === 'kejar') && this.terlihat(this.tokoh.Rizky))) this.aturTokoh('adegan'); // yang menonton berjalan ke pinggir selagi mainnya mulai
+    if (this.giat) return; this.hud.prompt(null); this.mainan.berhenti(); this.aturWargaMisi('adegan'); if (nama !== 'tanding' && nama !== 'mainBola' && nama !== 'cariSepi' && nama !== 'siMbah' && nama !== 'cariKeping' && nama !== 'ajarKeping' && nama !== 'jagaMarkas' && !((nama === 'belajar' || nama === 'kejar') && this.terlihat(this.tokoh.Rizky))) this.aturTokoh('adegan'); // yang menonton berjalan ke pinggir selagi mainnya mulai
     const k = KEGIATAN[nama](this.dunia, (hasil) => {
       this.tutupGiat(); if (id) this.periksa(usai(this.s, id, hasil)); const rasa = sesudahGiat(nama, hasil, !!id, this.adaTeman(8)); if (rasa) this.senangkan(rasa);
       if (id && !this.hud.blocking && !this.hud.busyFade) this.ceritaJalan(); // cutscene yang menyambung mulai di frame yang sama
@@ -1093,7 +1093,7 @@ export class Game implements Tuan {
     this.letih.akhir(dt, luwes, s.lelah, kepanasan(s, !!this.ruang.aktif) && s.tenaga < 0.85); this.aturRasa(dt, bebas && hud.started && !hud.blocking && !hud.busyFade && !this.sutradara.aktif, luwes);
     (this.imersi ??= new Imersi({ scene: this.scene, player: p, s, mata: this.camera.position, orang: () => this.npcs, hewan: () => [...this.chickens.letak, ...this.cats.letak], matahari: () => Math.atan2(this.sky.sun.position.x - this.sky.sun.target.position.x, this.sky.sun.position.z - this.sky.sun.target.position.z), dalam: () => !!this.ruang.aktif, adegan: () => this.sutradara.aktif || this.sutradara.sibuk || hud.busyFade, memegang: () => this.pegangan.kini !== 'kosong' || this.ball.dikuasai, bel: this.penabrak.menoleh })).update(dt, bebas && hud.started && !hud.blocking, luwes && !this.letih.aktif && !this.riang.aktif && !this.cari);
     this.aturPegangan(dt, bebas && !hud.blocking && !hud.busyFade && !p.riding && !p.aksi && (this.mainan.santai || (!p.kendali && !this.mainan.aktif)) && (!this.giat || !!this.giat.k.roda) && !this.sapaan.aktif && !this.sutradara.sibuk && !this.jajan.sedangMakan && !this.meja && p.pose !== 'air');
-    if (!main && !this.sutradara.aktif) for (const n of Object.keys(this.tokoh)) if (TAMU_LAKON.has(n) && !this.terlihat(this.tokoh[n])) this.pamitkan(n);
+    if (!main && !this.sutradara.aktif) for (const n of Object.keys(this.tokoh)) if (TAMU_LAKON.has(n) && !this.tamuMisi.has(n) && !this.terlihat(this.tokoh[n])) this.pamitkan(n);
     this.bebasMain = free && !hud.blocking && !p.aksi; this.interact(dt, free && !this.giat && !hud.blocking);
     const pandu = this.tokoh[this.pandu?.p.siapa ?? ''], target = pandu ?? this.sedangJalan(this.titikTugas); // yang diikuti baru ditandai kalau Farel tertinggal
     this.marker.visible = !!target && !(pandu && Math.hypot(pandu.x - p.pos.x, pandu.z - p.pos.z) < 8) && (!this.giat || !!this.giat.k.titik) && hud.started && !hud.adegan && !hud.tahan && !hud.pembicara;

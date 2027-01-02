@@ -16,7 +16,7 @@ function sisi() {
   const lapang = (s: number) => [0.6, 1.2, 1.8, 2.4].reduce((a, k) => a + (pointBlocked(...di(0.4, k, 1.1, s)) ? 0 : 1), 0), s = lapang(1) >= lapang(-1) ? 1 : -1; return (maju: number, samping: number, naik: number) => di(maju, samping, naik, s);
 }
 /** Tawaran: dua orang berhadapan, satu kalimat ajakan, lalu pilihannya. */
-function tawaran(siapa: string, babak: (k: ReturnType<typeof sisi>, l: number) => Babak[], cabang: (k: ReturnType<typeof sisi>, l: number) => Record<string, Babak[]>): Lakon {
+export function tawaran(siapa: string, babak: (k: ReturnType<typeof sisi>, l: number) => Babak[], cabang: (k: ReturnType<typeof sisi>, l: number) => Record<string, Babak[]>): Lakon {
   const k = sisi(), { dia, farel } = berdua, l = Math.hypot(dia.x - farel.x, dia.z - farel.z);
   return { farel: { hadap: dia }, pemeran: { [siapa]: { x: dia.x, z: dia.z, yaw: arah(dia, farel) } }, awal: [{ siapa, lihat: 'Farel', mood: 'senang' }, { siapa: 'Farel', lihat: siapa, mood: 'senang' }], babak: babak(k, l), cabang: cabang(k, l) };
 }
@@ -79,7 +79,7 @@ const cerita = (): Babak[] => [
   { siapa: KS, teks: 'Ini bel sepeda Mbah waktu masih muda. Bunyinya beda. Pasang di sepedamu, ya.', jeda: 0.2, kamera: { dari: t3(2.9, 1.25, 4.7), ke: t3(2.85, 1.2, 4.55), lihat: t3(2.28, 0.82, 2.5), fov: 40, lama: 6 }, isyarat: [{ siapa: KS, raih: null, klip: 'beri', mood: 'senang' }, { t: 0.5, siapa: 'Farel', klip: null, mood: 'senang', lihat: KS }] },
   { lama: 2.3, isyarat: [{ siapa: 'Farel', sambut: { dari: KS, sisi: 'R' } }, { t: 0.55, siapa: 'Farel', bawa: 'belKuno' }, { t: 0.56, siapa: KS, bawa: null, klip: null }, { t: 0.7, siapa: 'Farel', klip: 'amati', lihat: null }, { t: 1.6, siapa: 'Farel', klip: 'angguk', lihat: KS }] },
 ];
-const T = (f: () => Lakon) => { const g = {} as Lakon; for (const k of ['farel', 'pemeran', 'awal', 'babak', 'cabang', 'tinggal', 'lanjutan'] as const) Object.defineProperty(g, k, { enumerable: true, get: () => f()[k] }); return g; };
+export const rakitLakon = (f: () => Lakon) => { const g = {} as Lakon; for (const k of ['farel', 'pemeran', 'awal', 'babak', 'cabang', 'tinggal', 'lanjutan'] as const) Object.defineProperty(g, k, { enumerable: true, get: () => f()[k] }); return g; }, T = rakitLakon;
 
 /** Lakon yang diputar menurut namanya. Dirakit saat dibaca, karena tempatnya bisa berubah. */
 export const SAMPINGAN_LAKON: Record<string, Lakon> = {

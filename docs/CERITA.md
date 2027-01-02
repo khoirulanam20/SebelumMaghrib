@@ -315,6 +315,7 @@ Bus Farel berpapasan dengan rombongan mobil proyek yang masuk ke desa. Seorang p
 | 8 | **Mangga Pak RT** | Dekat geng | Mencuri mangga tanpa ketahuan | Pak RT lebih curiga saat ditagih | −5 |
 | 9 | **Uji Nyali** | Dekat geng, malam hari | Masuk kebun bambu malam-malam | "Hantunya" ternyata Dafa yang juga ketakutan | −3 |
 | 10 | **Lampu Petromaks** | Dekat warga dan kenal Rizky serta Nabila, malam hari | Cari belut malam-malam bersama Pak RT, Rizky, dan Nabila | Imbangan Uji Nyali untuk jalur jujur | +5 |
+| 11 | **Jaga Markas** | Sehari sesudah masuk markas, timbangan di bawah −10 | Menjaga markas bersama Dafa, lalu mencegat anak kecil yang mau ambil layangan | Rangga ternyata tidak memungut dari anak kecil | −6 / +6 |
 
 **Dekat geng** berarti Farel sudah diterima di misi 5 atau timbangannya di bawah 0. **Dekat warga** berarti timbangannya di atas 0.
 

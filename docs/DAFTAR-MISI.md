@@ -68,6 +68,7 @@ Hari 8 sampai 14 baru rencana. Sesudah hari 7, pemain bebas bermain.
 |---|---|---|---|---|
 | Mancing Bareng Rizky | Sesudah misi Teman Pertama. Rizky menunggu di depan rumahnya, jam 06.30 sampai 13.30, dan memanggil | Menangkap Si Mbah, ikan terbesar di kali | **Dilepas:** joran Rizky, ikan besar lebih sering menyambar. **Dibawa pulang:** digoreng Mbah untuk makan malam, tanpa joran | 0 |
 | Barang Hilang | Sehari sesudah punya sepeda. Mbah Karso terlihat mencari sesuatu di terasnya, jam 07.00 sampai 16.45 | Mencari kacamata yang ada di kepalanya sendiri | Bel sepeda kuno, bisa dipasang | +3 untuk kedua caranya |
+| Jaga Markas | Sehari sesudah misi markas, kalau tantangannya tidak ditolak dan timbangannya di bawah −10. Rangga memanggil di jalan, jam 08.00 sampai 15.30 | Menjaga markas bersama Dafa, lalu mencegat anak kecil yang mengendap-endap | **Minta kelerengnya:** satu kelereng. **Biarkan lewat:** tidak ada | −6 atau +6 |
 
 - Tidak ada tanda di peta sebelum Farel setuju.
 - Kalau ditolak, muncul lagi dua hari kemudian. Tidak pernah hangus.

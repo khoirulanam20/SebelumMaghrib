@@ -1,4 +1,5 @@
 import { DERMAGA, HOUSES, PLACES, diTapak, type P2 } from '../world/layout';
+import { JALUR, SAMPINGAN_JALUR } from './jalurAturan';
 import type { Langkah, Misi } from './misi';
 import type { GameState } from './state';
 import { LETAK, hadap, type Tempat, type Tokoh } from './tokoh';
@@ -82,10 +83,12 @@ export const SAMPINGAN: Record<string, Misi> = {
     catatan: (s) => (s.pilih['barangHilang.cari'] === 'tunjuk' ? 'Kacamata Mbah Karso ada di kepalanya sendiri. Dia malah ketawa. Aku dikasih bel sepeda kuno.' : 'Kacamata Mbah Karso ketemu. Di mana ketemunya, itu rahasiaku. Aku dikasih bel sepeda kuno.'),
     langkah: { cari: { jam: 7, sampai: [17.25, 'Mbah Karso sudah masuk rumah.'], tugas: () => 'Bantu cari kacamata Mbah Karso', di: () => tk(1.4, 2.9), selesai: (s) => ['tunjuk', 'meja'].includes(s.pilih['barangHilang.cari']) } },
   },
+  ...SAMPINGAN_JALUR,
 };
 export const TEMUAN: Temuan[] = [
   { id: 'mancingRizky', cara: 'menunggu', siapa: 'Rizky', tokoh: 'Rizky', tempat: [RIZKY_RUMAH, RIZKY_GANG], jam: [6.5, 13.5], r: 2.2, panggil: 'Rel! Sini, Rel!', lakon: 'ajakMancing', opsi: { ya: 'Ayo!', nanti: 'Nanti, ya' }, dengar: ['Rizky nungguin seseorang. Jorannya dua.', 'Rizky ngajak mancing. Katanya ada ikan gede.'] },
   { id: 'barangHilang', cara: 'lihat', siapa: 'Mbah Karso', tempat: [KARSO.meja], jam: [7, 16.75], r: 2.3, lakon: 'kacamataHilang', opsi: { ya: 'Aku bantu cari, Mbah', nanti: 'Nanti ya, Mbah' }, dengar: ['Mbah di rumah sebelah meraba-raba meja terus. Kayak ada yang dicari.', 'Mbah Karso kehilangan kacamata.'] },
+  { id: 'jagaMarkas', cara: 'panggil', siapa: 'Rangga', tokoh: 'Rangga', tempat: [LETAK.depanRumah, LETAK.tiangWarung], jam: [8, 15.5], r: 2.2, panggil: 'Rel! Sini bentar!', lakon: 'titipMarkas', opsi: { ya: 'Oke, aku jaga', nanti: 'Nanti, ya' }, dengar: ['Rangga nyariin aku. Nggak tahu kenapa.', 'Katanya markas lagi kosong. Rangga nyari yang mau jaga.'] },
 ];
 export const temuan = (id: string) => TEMUAN.find((t) => t.id === id)!;
 
@@ -95,8 +98,10 @@ export function terbukaTemuan(s: GameState, t: Temuan) { return !(t.id in s.misi
 export const tempatTemuan = (s: GameState, t: Temuan) => t.tempat[Math.min(t.tempat.length - 1, s.sampingan.ke[t.id] ?? 0)];
 /** Tempat tokoh cerita selama ia menunggu Farel. */
 export function letakTemuan(s: GameState, tokoh: Tokoh): Tempat | null { for (const t of TEMUAN) if (t.tokoh === tokoh && terbukaTemuan(s, t)) return tempatTemuan(s, t); return null; }
+/** Yang menurut jalur hanya dihitung selama posisinya masih cocok. */
+export const masihAda = (s: GameState, id: string) => !(id in JALUR) || SAMPINGAN[id].buka(s);
 /** Satu kalimat di Buku Tulis untuk tiap yang pernah dilihat tetapi belum dibantu. */
-export const terdengar = (s: GameState) => TEMUAN.filter((t) => !(t.id in s.misi) && !(t.id in s.tamat) && s.sampingan.dengar[t.id]).map((t) => t.dengar[s.sampingan.dengar[t.id] - 1]);
+export const terdengar = (s: GameState) => TEMUAN.filter((t) => !(t.id in s.misi) && !(t.id in s.tamat) && s.sampingan.dengar[t.id] && masihAda(s, t.id)).map((t) => t.dengar[s.sampingan.dengar[t.id] - 1]);
 /** Kaleng lama belum punya isian ini. */
 export function rapikanSampingan(d: unknown): CatatanSampingan {
   const k = sampinganKosong(); if (!d || typeof d !== 'object' || Array.isArray(d)) return k; const q = d as Record<string, unknown>, ada = (id: string) => TEMUAN.some((t) => t.id === id), angka = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;

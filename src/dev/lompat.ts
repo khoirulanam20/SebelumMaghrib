@@ -7,6 +7,7 @@ import { JAM as WAKTU, akhiriHari } from '../game/hari';
 import { TEBARAN } from '../game/mengajar';
 import type { GameState } from '../game/state';
 import { TEMUAN, tandai, tempatTemuan } from '../game/sampingan';
+import { AMBANG_JALUR, JALUR } from '../game/jalurAturan';
 import { geser } from '../game/timbangan';
 import { LETAK } from '../game/tokoh';
 import { PLACES, type P2 } from '../world/layout';
@@ -32,7 +33,7 @@ const NAMA: Record<string, string> = {
   'utangYanto.pagiGudang': 'Sepeda Bapak mau dijual', 'utangYanto.rakKosong': 'Mbah menyerahkan buku utang', 'utangYanto.dadah': 'Mas Yanto kabur', 'utangYanto.kalah': 'Lapor ke Mbah, kalah sama motor', 'utangYanto.keGudang': 'Ikuti Mbah ke gudang', 'utangYanto.betulkan': 'Membetulkan sepeda', 'utangYanto.punyaKamu': 'Sepedanya jadi milik Farel', 'utangYanto.belajar': 'Belajar naik sepeda',
   'utangYanto.kejar': 'Kejar-kejaran', 'utangYanto.lagiTidur': 'Mas Yanto meninggalkan motornya', 'utangYanto.jemuran': 'Mencari di jemuran', 'utangYanto.ketahuan': 'Ketahuan di balik jemuran', 'utangYanto.pangkalan': 'Ikuti Mas Yanto ke pangkalan',
   'utangPakRt.namaKedua': 'Nama kedua di buku utang', 'utangPakRt.keBalai': 'Ke balai bareng Rangga', 'utangPakRt.cariSepi': 'Menunggu Pak RT sendirian', 'utangPakRt.sst': 'Pak RT menyodorkan uang',
-  'mancingRizky.jalan': 'Ikut Rizky dari rumahnya', 'mancingRizky.jalanDua': 'Ikut Rizky dari depan rumah Mbah', 'mancingRizky.mancing': 'Mencari riak besar', 'mancingRizky.pulang': 'Membawa ikannya ke Mbah', 'barangHilang.cari': 'Mencari kacamata',
+  'mancingRizky.jalan': 'Ikut Rizky dari rumahnya', 'mancingRizky.jalanDua': 'Ikut Rizky dari depan rumah Mbah', 'mancingRizky.mancing': 'Mencari riak besar', 'mancingRizky.pulang': 'Membawa ikannya ke Mbah', 'barangHilang.cari': 'Mencari kacamata', 'jagaMarkas.jalan': 'Ke markas, Dafa menunggu', 'jagaMarkas.jaga': 'Ada yang mengendap-endap', 'jagaMarkas.lewat': 'Anak kecil mau lewat',
   'utangBuTejo.bukuTerakhir': 'Nama terakhir di buku utang', 'utangBuTejo.rumahBuTejo': 'Mengetuk pintu di gang tembus', 'utangBuTejo.jemuran': 'Menyelamatkan jemuran', 'utangBuTejo.limaBelasRibu': 'Lima belas ribu, lalu sandal',
 };
 /** Bagian yang ceritanya berbeda menurut hasil sebelumnya: satu baris untuk tiap hasil. */
@@ -83,7 +84,8 @@ export function sampaiKe(id: string, ke: string, h: Hasil = {}): GameState {
 }
 /** Side quest: ceritanya dimainkan sampai ia bisa ditemukan, dan misi hari itu sudah beres. `ke` kosong = belum ditemukan. */
 export function sampaiSampingan(id: string, ke = '', h: Hasil & { siMbah?: 'lepas' | 'bawa' } = {}): GameState {
-  const s = awalCerita(); for (let i = 0; i < 200 && !MISI[id].buka(s); i++) { const kini = belumBeres(s)[0]; kini ? lewati(s, kini, h) : akhiriHari(s); } tamatkan(s); segarkan(s);
+  if (id === 'jagaMarkas') h = { permen: 'ambil', ...h }; const s = awalCerita(), condong = () => { if (id in JALUR) s.timbangan = JALUR[id] * (AMBANG_JALUR + 15); return true; };
+  for (let i = 0; i < 200 && condong() && !MISI[id].buka(s); i++) { const kini = belumBeres(s)[0]; kini ? lewati(s, kini, h) : akhiriHari(s); } tamatkan(s); segarkan(s);
   const m = Object.keys(s.misi)[0]; s.bab = (m && MISI[m].bab) || Object.keys(s.tamat).map((t) => MISI[t]?.bab).filter(Boolean).at(-1) || ''; s.hour = 9; if (!ke) return s;
   mulai(s, id); s.lacak = id; if (ke === 'mancing') tandai(s, 'joranTitip'); if (ke === 'pulang') s.pilih['mancingRizky.mancing'] = 'bawa'; if (s.misi[id] !== ke) maju(s, id, ke); return s;
 }

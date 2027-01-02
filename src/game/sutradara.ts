@@ -17,6 +17,7 @@ import { DAGANGAN, garam, gimbot, helaiBulu, petasan, sandal } from './kegiatan/
 import { BENDA_UTANG } from './kegiatan/bendaUtang';
 import { BENDA_SAMPINGAN } from './bendaSampingan';
 import type { AcaraSampingan } from './temuan';
+import { BENDA_JALUR } from './bendaJalur';
 import { BENDA_KEPING } from './bendaKeping';
 import { letakPipih, pegangBenda, putarHalus } from '../actors/pegangBenda';
 import { tangkapan, kantongBerisi } from './kegiatan/tangkap';
@@ -41,7 +42,7 @@ export interface Isyarat {
   /** Berjabat tangan kanan dengan orang ini; null = dilepas. Dipasang di keduanya. */ jabat?: string | null;
   /** Tangan menyentuh orang ini: dua tangan di pipi, atau tangan kanan mengusap kepala. null = ditarik lagi. */ sentuh?: { siapa: string; di: 'pipi' | 'kepala' } | null; /** Terlihat atau tidak. */ tampak?: boolean;
 }
-const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi, /** Kresek belanjaan yang berisi gula. */ kresekGula: () => { const m = bentukKresek(), g = gembung(1), isi = DAGANGAN.gula(); m.scale.set(g.xz, g.y, g.xz); isi.position.y = 0.075; m.add(isi); return m; }, ...BENDA_UTANG, ...BENDA_SAMPINGAN, ...BENDA_KEPING };
+const BARANG = { petasan, gimbot, garam, bulu: helaiBulu, ...DAGANGAN, ikan: () => { const m = tangkapan('ikan', 1.6); m.scale.setScalar(0.55); return m as THREE.Mesh; }, kantongIkan: kantongBerisi, /** Kresek belanjaan yang berisi gula. */ kresekGula: () => { const m = bentukKresek(), g = gembung(1), isi = DAGANGAN.gula(); m.scale.set(g.xz, g.y, g.xz); isi.position.y = 0.075; m.add(isi); return m; }, ...BENDA_UTANG, ...BENDA_SAMPINGAN, ...BENDA_KEPING, ...BENDA_JALUR };
 export type Bawaan = keyof typeof BARANG;
 interface Barang { m: THREE.Mesh; apa: Bawaan; n: string; sisi: 'L' | 'R'; /** Tempatnya sebelum berpindah tangan. */ dari: THREE.Vector3 | null; /** Dan putarannya. */ dariQ: THREE.Quaternion | null; t: number }
 /** Lama barang berpindah tangan dan masuk saku (detik). */

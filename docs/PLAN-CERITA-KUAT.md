@@ -88,7 +88,7 @@ Ending Letnan tidak dibuat sebagai hukuman. Ada kesenangannya, dan harganya baru
 |---|---|---|---|
 | **Mangga Pak RT** | Mengambil mangga tanpa ketahuan | Kabur, atau kembali membantu Dafa | Sudah ada plannya |
 | **Uji Nyali** | Masuk kebun bambu malam-malam | Mengejek atau menemani Dafa yang takut | Sudah ada plannya |
-| **Jaga Markas** | Rangga menitipkan markas. Anak kecil mau lewat, dan Dafa menyuruh minta kelereng | Ambil kelerengnya, atau biarkan lewat | Baru |
+| **Jaga Markas** | Rangga menitipkan markas. Anak kecil mau lewat, dan Dafa menyuruh minta kelereng | Ambil kelerengnya, atau biarkan lewat | Sudah jadi |
 | **Hantu Pos Ronda** | Menakuti yang ronda dengan sprei. Mas Yanto lari, lalu Mbah Karso terjatuh | Menolong lalu ketahuan, atau ikut kabur | Baru |
 | **Stok Lagi** | Dafa minta permen sekardus. Besoknya Farel melihat Mbah menghitung rak dua kali | Ambil, atau bilang tidak ke geng untuk pertama kali | Baru, misi utama jalur |
 

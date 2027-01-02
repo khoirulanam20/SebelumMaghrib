@@ -1460,6 +1460,11 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `farel_um_123` | [guilty, soft] Daf... yang emas ada di aku. Maaf. | keping gambar, sesudahnya |
 | `farel_um_124` | [nervous, lying] Nggak lihat, Daf. | keping gambar, sesudahnya |
 | `farel_um_125` | [amazed] Berat banget! | keping gambar, sesudahnya |
+| `farel_um_126` | [curious] Dijagain dari siapa? | side quest Jaga Markas |
+| `farel_um_127` | [doubtful] Kalau nggak punya? | side quest Jaga Markas |
+| `farel_um_128` | [hesitant, uneasy] Aturannya gitu. Siniin. | side quest Jaga Markas |
+| `farel_um_129` | [kind, relaxed] Lewat aja. Simpan kelerengmu. | side quest Jaga Markas |
+| `farel_um_130` | [calm] Anak kecil. Layangannya jatuh. | side quest Jaga Markas |
 
 ### Dafa
 
@@ -1530,6 +1535,14 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `dafa_um_74` | [disappointed] Oh. Ya udah, nanti kucari lagi. | keping gambar, sesudahnya |
 | `dafa_um_75` | [amazed] Dua puluh? Lengkap semua? | keping gambar, sesudahnya |
 | `dafa_um_76` | [proud, solemn] Nih, gaco besi. Kamu yang pantas pegang. | keping gambar, sesudahnya |
+| `dafa_um_77` | [proud, explaining] Kata Rangga, yang lewat sini harus bayar. Satu kelereng. | side quest Jaga Markas |
+| `dafa_um_78` | [casual, amused] Ya muter. Jauh. | side quest Jaga Markas |
+| `dafa_um_79` | [whispering, alert] Sst. Ada yang bunyi di bambu. | side quest Jaga Markas |
+| `dafa_um_80` | [shouting, excited] Rel! Itu, dekat papan! | side quest Jaga Markas |
+| `dafa_um_81` | [stern, pretending to be tough] Nggak gratis. Satu kelereng dulu. | side quest Jaga Markas |
+| `dafa_um_82` | [pleased, smug] Nah, gitu. Gampang, kan? | side quest Jaga Markas |
+| `dafa_um_83` | [excited, reporting] Aman! Farel dapat satu kelereng. | side quest Jaga Markas |
+| `dafa_um_84` | [shocked] Lho! Kok nggak disuruh bayar? | side quest Jaga Markas |
 
 ### Nabila
 
@@ -1609,6 +1622,14 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `rangga_um_43` | {rangga}[relaxed] Ibuku nanya kamu terus. Katanya kamu anaknya sopan. | ketuk rumah |
 | `rangga_um_44` | {rangga}[teasing] Aku bilang, belum lihat aja dia main bola. | ketuk rumah |
 | `rangga_um_45` | {rangga}[teasing] Kakimu yang pendek. | ketuk rumah |
+| `rangga_um_46` | [calling out, friendly] Rel! Sini bentar! | side quest Jaga Markas |
+| `rangga_um_47` | [casual] Aku mau pulang bentar. Titip markas, ya. | side quest Jaga Markas |
+| `rangga_um_48` | [firm, cool] Dari siapa aja. Pokoknya jangan kosong. | side quest Jaga Markas |
+| `rangga_um_49` | [pleased] Dafa udah di sana. Aku nggak lama. | side quest Jaga Markas |
+| `rangga_um_50` | [indifferent] Ya udah. Kalau sempat aja. | side quest Jaga Markas |
+| `rangga_um_51` | [casual, approving] Simpan aja. Itu jatahmu. | side quest Jaga Markas |
+| `rangga_um_52` | [curious] Siapa itu tadi? | side quest Jaga Markas |
+| `rangga_um_53` | [softly, thoughtful] Ya udah. Kalau anak kecil, biarin aja. | side quest Jaga Markas |
 
 ### Mas Yanto
 
@@ -1879,6 +1900,8 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `anak_um_107` | {anak}[sleepy, soft] Besok aja, Bang. Aku udah disuruh tidur. | ketuk rumah |
 | `anak_um_108` | {anak}[sleepy, soft] Besok aja, Bang. Udah pada tidur. | ketuk rumah |
 | `anak_um_109` | {anak}[hurried] Bang, geser dikit. Pintunya nggak bisa dibuka. | ketuk rumah |
+| `anak_um_110` | [nervous, pleading] Bang, aku cuma mau ambil layangan. Jatuhnya di belakang situ. | side quest Jaga Markas |
+| `anak_um_111` | [sad, quiet] Aku cuma punya satu, Bang. | side quest Jaga Markas |
 
 ### anak perempuan 1 (Kirana)
 
