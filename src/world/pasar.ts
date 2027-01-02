@@ -95,13 +95,15 @@ function seng(b: Builder, w: number, x: number, z0: number, y0: number, z1: numb
 /** Terpal yang melendut di antara empat ikatan. Tepi depan di (z0, y0), belakang di (z1, y1). */
 function terpal(b: Builder, w: number, x: number, z0: number, y0: number, z1: number, y1: number, warna: Terpal, belang = false) {
   const nx = belang ? 10 : 8, nz = 4, y = (u: number, t: number) => y0 + (y1 - y0) * t - 0.2 * (4 * t * (1 - t)) * (0.45 + 0.55 * Math.abs(Math.sin(u * Math.PI * 2))) - 0.05 * Math.sin(u * Math.PI * 4) ** 2 * (1 - t);
-  const pos: number[][] = [[], []];
+  // jumlah petaknya tetap; dua lajur dan satu baris dipersempit menjadi jahitan sambungan dan kelim tepi depan
+  const e = 0.04 / w, us = belang ? Array.from({ length: nx + 1 }, (_, i) => i / nx) : [0, 1 / 6, 1 / 3 - e / 2, 1 / 3 + e / 2, 1 / 2, 2 / 3 - e / 2, 2 / 3 + e / 2, 5 / 6, 1], ts = [0, 0.07 / Math.abs(z1 - z0), 1 / 3, 2 / 3, 1];
+  const pos: number[][] = [[], [], []];
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-    const p = (a: number, c: number, d = 0): V3 => [x - w / 2 + (a / nx) * w, y(a / nx, c / nz) - d, z0 + (z1 - z0) * (c / nz)], [A, B, C, D] = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], ke = pos[belang ? i % 2 : 0], d = (v: V3): V3 => [v[0], v[1] - 0.012, v[2]];
+    const p = (a: number, c: number, d = 0): V3 => [x - w / 2 + us[a] * w, y(us[a], ts[c]) - d, z0 + (z1 - z0) * ts[c]], [A, B, C, D] = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], ke = pos[j === 0 || (!belang && (i === 2 || i === 5)) ? 2 : belang ? i % 2 : 0], d = (v: V3): V3 => [v[0], v[1] - 0.012, v[2]];
     if (z1 < z0) ke.push(...A, ...B, ...C, ...A, ...C, ...D, ...d(A), ...d(C), ...d(B), ...d(A), ...d(D), ...d(C)); else ke.push(...A, ...C, ...B, ...A, ...D, ...C, ...d(A), ...d(B), ...d(C), ...d(A), ...d(C), ...d(D));
   }
   // terpal lama: warnanya pudar tidak rata dan bernoda
-  b.pakai('semen', () => pos.forEach((q, i) => { if (!q.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); g.computeVertexNormals(); b.add(g, i ? 0xece4d0 : TERPAL[warna]); }));
+  b.pakai('semen', () => pos.forEach((q, i) => { if (!q.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); g.computeVertexNormals(); b.add(g, i === 2 ? new THREE.Color(TERPAL[warna]).multiplyScalar(0.62).getHex() : i ? 0xece4d0 : TERPAL[warna]); }));
 }
 const bohlam = (b: Builder, x: number, y: number, z: number) => { b.box(0.012, 0.4, 0.012, x, y, z, 0x33373c); b.cyl(0.03, 0.03, 0.07, x, y - 0.05, z, 0x33373c, 6); b.add(new THREE.SphereGeometry(0.06, 8, 6), 0xffdf9a, x, y - 0.1, z, undefined, undefined, 'jalan'); };
 

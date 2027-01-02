@@ -85,7 +85,9 @@ export function pasangKulitPolos(m: THREE.MeshToonMaterial) {
     s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray uLapis; varying vec3 vKulitP; varying vec3 vKulitN;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       #ifdef USE_COLOR_ALPHA
       if (vColor.a > 1.5) {
-        vec3 aK = abs(vKulitN); vec2 uvK = (aK.y > aK.x && aK.y > aK.z ? vKulitP.xz : aK.x > aK.z ? vKulitP.zy : vKulitP.xy) / 1.3; float lapisK = vColor.a - 2., tinggiK = vKulitP.y;${WARNA}
+        vec3 aK = abs(vKulitN); vec2 uvK = (aK.y > aK.x && aK.y > aK.z ? vKulitP.xz : aK.x > aK.z ? vKulitP.zy : vKulitP.xy) / 1.3; float lapisK = vColor.a - 2., tinggiK = vKulitP.y; vec3 polosK = diffuseColor.rgb;${WARNA}
+        // tersaring: hanya bagian berwarna kayu dan bambu yang berkulit, jadi baju di jemuran dan sandal di musala tetap cerah
+        if (fract(vColor.a) > .12) { float hK = vColor.g / max(vColor.r, .001), bK = vColor.b / max(vColor.r, .001); diffuseColor.rgb = mix(polosK, diffuseColor.rgb, step(.45, hK) * step(hK, .72) * step(.138, bK) * step(bK, .34)); }
       }
       #endif`);
   };
@@ -93,3 +95,5 @@ export function pasangKulitPolos(m: THREE.MeshToonMaterial) {
 }
 /** Alfa warna benda di BatchedMesh untuk lapisan `nama`. 1 = tanpa kulit. */
 export const alfaKulit = (nama: Kulit) => 2 + LAPIS[nama].no;
+/** Sama, tetapi hanya untuk bagian benda yang warnanya kayu atau bambu. */
+export const alfaKulitKayu = () => alfaKulit('kayu') + 0.25;

@@ -178,12 +178,18 @@ const BENTUK: Record<string, (k: Alat) => void> = {
 export type Barang = keyof typeof BENTUK;
 
 const mat = pasangKulitPolos(soft({ vertexColors: true, side: THREE.DoubleSide })), jadi = new Map<string, [THREE.BufferGeometry, THREE.BufferGeometry]>();
+/** Dagangan tanpa kulit warnanya diredam sedikit dan dihangatkan, supaya tidak menyala sendiri di samping kayu dan tembok yang sudah tua. Sekali saat dibentuk. */
+function redam(g: THREE.BufferGeometry) {
+  const c = g.attributes.color; if (c.itemSize < 4) return g;
+  for (let i = 0; i < c.count; i++) { if (c.getW(i) !== 1) continue; const r = c.getX(i), h = c.getY(i), b = c.getZ(i), t = 0.3 * r + 0.6 * h + 0.1 * b, k = 0.24; c.setXYZ(i, (r + (t - r) * k) * 0.95, (h + (t - h) * k) * 0.92, (b + (t - b) * k) * 0.85); }
+  return g;
+}
 const GEROBAK = ['gerobak_es', 'gerobak_bakso', 'gerobak_telur', 'gerobak_gulali', 'termos_es'];
 /** Barang besar yang perlu bayangan sendiri; sisanya sudah di bawah atap. */
 const BERBAYANG = new Set(['becak', ...GEROBAK, 'kelapa', 'karung', 'keranjang', 'anyaman', 'ember', 'payung', 'payung_hijau']), LUAS = new Set(['becak', ...GEROBAK, 'payung', 'payung_hijau']);
 /** Taruh satu barang di letak Builder saat ini. */
 export function barang(b: Builder, nama: string, x: number, y: number, z: number, rot = 0, s = 1) {
-  if (!jadi.has(nama)) jadi.set(nama, [false, true].map((kasar) => { const k = new Alat(kasar, nama.length * 31 + nama.charCodeAt(0)); BENTUK[nama](k); return k.r.jadi(); }) as [THREE.BufferGeometry, THREE.BufferGeometry]);
+  if (!jadi.has(nama)) jadi.set(nama, [false, true].map((kasar) => { const k = new Alat(kasar, nama.length * 31 + nama.charCodeAt(0)); BENTUK[nama](k); return redam(k.r.jadi()); }) as [THREE.BufferGeometry, THREE.BufferGeometry]);
   const [penuh, kasar] = jadi.get(nama)!, m = (b as unknown as { m: THREE.Matrix4 }).m.clone().multiply(new THREE.Matrix4().makeRotationY(rot).scale(new THREE.Vector3(s, s, s)).setPosition(x, y, z)), e = m.elements;
   daftar('barang', e[12], e[14], LUAS.has(nama) ? 22 : 13, [{ geo: penuh, mat, m }], [{ geo: kasar, mat, m }], { kecil: true, hilang: LUAS.has(nama) ? Infinity : 80, bayang: BERBAYANG.has(nama) ? [{ geo: kasar, mat, m }] : [] });
 }

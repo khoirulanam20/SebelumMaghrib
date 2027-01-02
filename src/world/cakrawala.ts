@@ -79,9 +79,11 @@ function gunung(u: Record<string, THREE.IUniform>) {
           if (vIsi.z > .5) c = bukit;
           vec3 n = normalize(vN); float s = smoothstep(-.3, .95, dot(n, normalize(vec3(arah.x, max(arah.y, .25), arah.z)))), b = smoothstep(0., .8, dot(n, bulan));
           c *= mix(vec3(.5, .6, .78), vec3(1.02) + (surya - vec3(.6)) * .25, s) * mix(1., .24, gelap); c += vec3(.03, .045, .1) * b * malam;
+          // sore dan pagi: lereng yang miring ke kiri dan ke kanan matahari dibedakan terangnya, jadi alur dan punggungnya terbaca walau mataharinya di belakang gunung
+          float lekuk = dot(n, normalize(vec3(arah.z, 0., -arah.x) + vec3(0., .001, 0.))) * emas; c *= 1. + clamp(lekuk * 4., -.42, .5);
           // udara: makin jauh makin menyatu dengan langit, dan kaki gunung tenggelam dalam kabut
           float udara = vIsi.z > .5 ? .5 : .4 + .3 * vIsi.y; float kaki = smoothstep(-.004, vIsi.z > .5 ? .034 : mix(.13, .2, kabut), t); udara = 1. - (1. - udara) * kaki * (2. - kaki); 
-          c = mix(c, l, clamp(udara + kabut * .12, 0., 1.)); c = mix(c, warnaUdara(bot, d, arah, surya, emas), suasana * emas * .45); gl_FragColor = vec4(c, 1.);
+          c = mix(c, l, clamp(udara + kabut * .12, 0., 1.)); c = mix(c, warnaUdara(bot, d, arah, surya, emas), suasana * emas * (.45 - .22 * min(1., abs(lekuk) * 4.))); gl_FragColor = vec4(c, 1.);
         }
         #include <colorspace_fragment>
       }`,

@@ -66,6 +66,8 @@ const kalenderDi = (g: CanvasRenderingContext2D, b: number) => { g.save(); g.tra
 function lukisLabel() {
   const c = document.createElement('canvas'); c.width = PETAK * KOLOM; c.height = PETAK * BARIS; const g = c.getContext('2d', KANVAS)!;
   URUT.forEach((l, i) => { g.save(); g.translate((i % KOLOM) * PETAK, Math.floor(i / KOLOM) * PETAK); g.beginPath(); g.rect(0, 0, PETAK, PETAK); g.clip(); (LABEL[l] as Lukis)(g); g.restore(); }); kalenderDi(g, 0);
+  // label yang lama dipajang: warnanya pudar sedikit ke krem, tulisannya tetap terbaca
+  g.fillStyle = 'rgba(226,210,176,.16)'; g.fillRect(0, 0, c.width, 512);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 

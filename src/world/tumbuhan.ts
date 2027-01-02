@@ -160,9 +160,9 @@ class Jala {
   /** Gumpalan tak beraturan. Dengan `sel`, permukaannya ditumbuhi lembar daun sehingga tepinya tidak mulus. */
   gumpal(x: number, y: number, z: number, rad: number, sy: number, bawah: V3, atas: V3, seed: number, g = 0.5, detail = 1, setengah = false, sel?: Sel, rapat = 1) {
     if (sudah || (samar && rad < 0.22)) return; if (ringan) detail = 0;
-    const s = ICO[detail], inti = sel ? 0.9 : 1, keliling = Math.max(1, Math.round(rad * 1.5)), v = (i: number) => {
+    const s = ICO[detail], inti = sel ? 0.72 : 1, redup = sel ? 0.62 : 1, keliling = Math.max(1, Math.round(rad * 1.5)), v = (i: number) => {
       const d: V3 = [s[i], s[i + 1], s[i + 2]], f = inti * (1 + 0.2 * Math.sin(d[0] * 3.1 + seed) * Math.sin(d[1] * 2.7 + seed * 1.3) + 0.12 * Math.sin(d[2] * 4.3 + seed * 0.7));
-      return { p: [x + d[0] * rad * f, y + d[1] * rad * f * sy, z + d[2] * rad * f] as V3, n: norm([d[0], d[1] / sy, d[2]]), c: mix(bawah, atas, Math.max(0, Math.min(1, d[1] * 0.62 + 0.5 + 0.12 * Math.sin(d[0] * 5 + seed)))), g: g * (0.6 + 0.4 * d[1]), kutub: Math.hypot(d[0], d[2]) < 0.01, uv: [(Math.atan2(d[2], d[0]) / 6.2832) * keliling + seed * 0.37, /* tidak dicerminkan: di bentuk kasar, titik atas dan bawahnya jadi bertemu di baris yang sama */ 1 - (3.1 + 0.8 * (d[1] * 0.5 + 0.5)) / 4] };
+      return { p: [x + d[0] * rad * f, y + d[1] * rad * f * sy, z + d[2] * rad * f] as V3, n: norm([d[0], d[1] / sy, d[2]]), c: terang(mix(bawah, atas, redup * Math.max(0, Math.min(1, d[1] * 0.62 + 0.5 + 0.12 * Math.sin(d[0] * 5 + seed)))), 0.55 + 0.45 * redup), g: g * (0.6 + 0.4 * d[1]), kutub: Math.hypot(d[0], d[2]) < 0.01, uv: [(Math.atan2(d[2], d[0]) / 6.2832) * keliling + seed * 0.37, /* tidak dicerminkan: di bentuk kasar, titik atas dan bawahnya jadi bertemu di baris yang sama */ 1 - (3.1 + 0.8 * (d[1] * 0.5 + 0.5)) / 4] };
     };
     for (let i = 0; i < s.length; i += 9) {
       if (setengah && s[i + 1] < -0.25 && s[i + 4] < -0.25 && s[i + 7] < -0.25) continue;
@@ -272,6 +272,8 @@ function bahan() {
 // ---------- warna: hijau yang lebih kalem, seperti daun sungguhan ----------
 const TUA = C(0x2e5a2c), SEDANG = C(0x4b8438), MUDA = C(0x7dab47), PUCUK = C(0xb2c765), KAYU = C(0x927656), KAYU_GELAP = C(0x6e5741);
 const terang = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
+/** Pangkal rumput: hijaunya sudah bercampur warna tanah, supaya rumpunnya tidak seperti ditancapkan. */
+const PANGKAL = mix(terang(SEDANG, 0.85), C(0xa8875c), 0.55);
 
 export const palm = berpola('palm', 6, (b: Builder, x: number, z: number, seed: number) => {
   if (basah(b, x, z)) return;
@@ -411,7 +413,7 @@ export const rumpun = berpola('rumpun', 6, (b: Builder, x: number, z: number, se
   const r = rng(seed), j = new Jala();
   for (let i = 0; i < 3; i++) {
     const a = i * 1.05 + r() * 0.5, w = 0.55 + r() * 0.25, h = 0.38 + r() * 0.3, cx = Math.cos(a) * w * 0.5, cz = Math.sin(a) * w * 0.5, lx = -cz * 0.3 * (r() - 0.5), lz = cx * 0.3 * (r() - 0.5);
-    j.daun!.bidang([-cx, 0, -cz], [cx, 0, cz], [cx + lx, h, cz + lz], [-cx + lx, h, -cz + lz], 'rumput', terang(SEDANG, 0.85), seed % 3 ? MUDA : PUCUK, 0, 0.8);
+    j.daun!.bidang([-cx, 0, -cz], [cx, 0, cz], [cx + lx, h, cz + lz], [-cx + lx, h, -cz + lz], 'rumput', PANGKAL, seed % 3 ? MUDA : PUCUK, 0, 0.8);
   }
   tanam(b, j, x, z, r() * 6.28, s);
 });
@@ -446,7 +448,7 @@ export const beringin = berpola('beringin', 4, (b: Builder, x: number, z: number
 /** Serumpun bunga liar di padang. */
 export const bunga = berpola('bunga', 10, (b: Builder, x: number, z: number, seed: number) => {
   const r = rng(seed), j = new Jala(), c = BUNGA[seed % 5];
-  for (let i = 0; i < 2; i++) { const a = i * 1.57 + r(), cx = Math.cos(a) * 0.3, cz = Math.sin(a) * 0.3; j.daun!.bidang([-cx, 0, -cz], [cx, 0, cz], [cx, 0.3, cz], [-cx, 0.3, -cz], 'rumput', SEDANG, MUDA, 0, 0.8); }
+  for (let i = 0; i < 2; i++) { const a = i * 1.57 + r(), cx = Math.cos(a) * 0.3, cz = Math.sin(a) * 0.3; j.daun!.bidang([-cx, 0, -cz], [cx, 0, cz], [cx, 0.3, cz], [-cx, 0.3, -cz], 'rumput', PANGKAL, MUDA, 0, 0.8); }
   for (let i = 0; i < 3; i++) j.daun!.kartu([r() * 0.5 - 0.25, 0.26 + r() * 0.1, r() * 0.5 - 0.25], norm([r() - 0.5, 1.2, r() - 0.5]), 0.3, 0.3, 'bunga', c, terang(c, 1.15), 0.8, r() * 6);
   tanam(b, j, x, z);
 });

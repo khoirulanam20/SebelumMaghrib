@@ -1,6 +1,6 @@
 # Plan: Semua Aset Senada
 
-Dari permintaan pemilik, 2 Januari 2027, sesudah menilai trailer v4. Status: **contoh tahap 0 sudah ada di 5180, sisanya belum dikerjakan.** Dikerjakan sebelum gelombang 5, bersama [Detail benda](PLAN-DETAIL-BENDA.md). Kalau keduanya berbeda, yang berlaku dokumen ini.
+Dari permintaan pemilik, 2 Januari 2027, sesudah menilai trailer v4. Status per 2 Januari 2027 malam: **benda, bangunan, dan alam sudah dikerjakan. Yang belum: debu di kendaraan, kain jemuran yang melambai, atap gedung umum, dan bagian tokoh.** Rinciannya di kolom Status tiap tabel. Dikerjakan sebelum gelombang 5, bersama [Detail benda](PLAN-DETAIL-BENDA.md). Kalau keduanya berbeda, yang berlaku dokumen ini.
 
 ## Kesimpulan
 
@@ -26,7 +26,7 @@ Aset baru, termasuk gambar AI, dibandingkan berdampingan dengan rumah acuan sebe
 
 ## Semua aset dan keadaannya
 
-**Senada** = sudah cocok. **Setengah** = perlu dirapikan. **Beda** = terlihat dari game lain.
+**Senada** = sudah cocok. **Setengah** = perlu dirapikan. **Beda** = terlihat dari game lain. Kolom Nilai adalah penilaian awal, sebelum dikerjakan. Keadaan sekarang ada di bagian "Status pengerjaan" di bawah tabel ini.
 
 | Kelompok | Isi | Nilai | Yang dilakukan | Sumber tekstur |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ Aset baru, termasuk gambar AI, dibandingkan berdampingan dengan rumah acuan sebe
 
 ## Cek benda satu per satu
 
-Dilihat dari dekat di game, 2 Januari 2027, atas permintaan pemilik. Contoh tahap 0 sudah digabung ke 5180. Semua yang di bawah ini **belum dikerjakan**.
+Dilihat dari dekat di game, 2 Januari 2027, atas permintaan pemilik. Contoh tahap 0 sudah digabung ke 5180. Sesudah itu **semuanya sudah dikerjakan, kecuali dua baris: kain jemuran yang melambai dan debu di kendaraan**. Kolom "Yang terlihat sekarang" adalah keadaan sebelum dikerjakan.
 
 | Benda | Perlu? | Yang terlihat sekarang | Yang dilakukan |
 |---|---|---|---|
@@ -83,7 +83,7 @@ Benda dari Blender (pompa, telepon, toren, ban, pot, jemuran) memakai bahan polo
 
 ### Tambahan: tempat dan benda lain
 
-Difoto sesudahnya, di hari yang sama. Juga **belum dikerjakan**.
+Difoto sesudahnya, di hari yang sama. **Sudah dikerjakan semua, kecuali atap SD, balai, TK, puskesmas, dan KUD.** Kolom "Yang terlihat sekarang" adalah keadaan sebelum dikerjakan.
 
 | Benda | Perlu? | Yang terlihat sekarang | Yang dilakukan |
 |---|---|---|---|
@@ -97,6 +97,35 @@ Difoto sesudahnya, di hari yang sama. Juga **belum dikerjakan**.
 | Dermaga bambu | Perlu sedikit | Semua bambunya sewarna | Warna tiap batang dibedakan, yang dekat air lebih gelap |
 | Rumah jauh di luar batas peta | Perlu sedikit | Putih dan merah muda rata | Warna tembok dan atap mengikuti rumah warga |
 | Makam, tungku bata, tikar, bak beringin, lantai jembatan | Sudah cocok | Sudah bertekstur | Tidak ada |
+
+### Status pengerjaan
+
+Diperbarui 2 Januari 2027 malam. Semuanya tanpa tekstur baru, tanpa bahan baru, dan tanpa tambahan gambar.
+
+| Kelompok | Status | Yang jadi |
+|---|---|---|
+| Gudang Mbah, halte, pos ojek, warnet | Sudah | Papan kayu, besi cat tua, papan nama pudar |
+| Gubuk sawah | Sudah | Dibentuk ulang di Blender |
+| Balai desa, SD, TK, puskesmas, KUD | Sebagian | Tiang, pintu, lis, dan bangku sudah berkulit. **Atapnya belum** memakai genteng rumah warga |
+| Pasar | Sudah | Los dan kios berpapan kayu, payung dan terpal pudar, terpal berjahit dan berkelim |
+| Ayunan, perosotan, tiang | Sudah | Besi cat pudar dan berkarat |
+| Gerobak, meja, bangku | Sudah | Kayu dicat dan besi tua |
+| Tiang listrik, lampu, telepon umum | Sudah | Besi berkarat di kaki dan sambungan |
+| Pot, ban, toren, pompa | Sudah | Cat mengelupas, karat, tanah di kaki |
+| Papan nama | Sudah | Cat tangan pudar |
+| Pos ronda, musala, jemuran | Sudah | Bambu dan tiang kayunya berkulit. Baju, sandal, dan bedug tetap cerah |
+| Jembatan, dermaga, pagar bambu, rumah jauh | Sudah | Cat mengelupas, bambu berbeda warna, warna ikut rumah warga |
+| Gang paving | Sudah | Nat berlumut dan bertanah, bagian ambles lebih gelap, sudut gompel, dua jalur bekas roda. Saat hujan menggelap dan memantulkan langit. Semuanya hanya warna, jadi laju sepeda tidak berubah |
+| Tanah, lapangan, halaman pasar | Sudah | Kerikil, daun kering, dan bekas genangan lama. Dihitung dari letaknya dan menghilang di kejauhan |
+| Pohon besar | Sudah | Inti tajuk dikecilkan dan digelapkan, jadi tepi tajuknya daun, bukan sudut |
+| Rumput | Sudah | Pangkal rumpun dicampur warna tanah |
+| Sungai | Sudah | Ombak kecil di garis air. Air kali dan sawah tidak diubah |
+| Gunung | Sudah | Saat pagi dan sore, lereng kiri dan kanan alurnya dibedakan terangnya |
+| Barang warung dan dagangan pasar | Sudah | Warnanya diredam sedikit dan dihangatkan. Benda di tangan tokoh tidak disentuh |
+| Poster dan spanduk | Sudah | Kertas pudar dan sobek di tepi, tulisannya terbaca. Kain spanduk berdebu di tepi bawah |
+| Angkot, motor, mobil, becak, sepeda | **Belum** | Debu di bagian bawah. Bentuknya ada di `src/actors`, yang sedang dikerjakan bersama bagian tokoh. Bannya saja yang sudah berdebu |
+| Kain jemuran melambai | **Belum** | Lihat Detail benda bagian C |
+| Tokoh | **Belum** | Lihat bagian di bawah |
 
 ## Tokoh senada dengan kampung
 

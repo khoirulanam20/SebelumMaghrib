@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { pasangKulitPolos } from '../render/kulitBenda';
+import { BASAH } from '../render/air';
 
 /** Kanvas untuk tekstur dilukis di memori biasa, bukan di kartu grafis. Di sebagian HP Android isi kanvas kartu grafis bisa hilang sebelum sempat disalin, dan bendanya jadi hitam. */
 export const KANVAS: CanvasRenderingContext2DSettings = { willReadFrequently: true };
@@ -89,7 +90,17 @@ const TENANG: Record<string, string> = {
   // paving: nada antarbata lebih rata, debu tipis yang tidak berulang, dan tanah yang terbawa ke kedua tepi gang
   paving: `vec3 rata = texture2D(map, vMapUv, 6.).rgb; diffuseColor.rgb = mix(diffuseColor.rgb, rata, .34);
     vec2 q = vMapUv * 3.4; float ragam = sin(q.x * .37 + 1.7 * sin(q.y * .61)) * sin(q.y * .83 + 1.3 * sin(q.x * .23)), tepian = smoothstep(uGang.y - .75, uGang.y + .1, abs(q.y - uGang.x) + ragam * .16);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.56, .41, .25), .1 + .07 * ragam + .34 * tepian);`,
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.56, .41, .25), .1 + .07 * ragam + .34 * tepian);
+    // paving tua: nat berlumut dan bertanah, bagian yang ambles lebih gelap, sudut bata gompel, dan dua jalur bekas roda. Semuanya dangkal: hanya warna
+    float nat = smoothstep(.02, .1, dot(rata - sampledDiffuseColor.rgb, vec3(.3, .6, .1))), dyG = abs(q.y - uGang.x);
+    vec2 selP = q * .42 + ragam * .12, ttkP = fract(selP) - .5; float aP = fract(sin(dot(floor(selP), vec2(12.9898, 78.233))) * 43758.5453), ambles = step(.5, aP) * (1. - smoothstep(.5, 1., length(ttkP * vec2(1., 1.5)) / (.16 + .22 * fract(aP * 7.3)) + ragam * .3));
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.3, .36, .17), vec3(.4, .29, .17), step(.5, fract(aP * 3.7 + ragam))), nat * (.22 + .5 * ambles + .3 * tepian));
+    diffuseColor.rgb *= 1. - .2 * ambles - .07 * exp(-pow((dyG - .58) / .17, 2.)) * (.6 + .4 * ragam);
+    selP = q * 3.1; ttkP = fract(selP) - .5; aP = fract(sin(dot(floor(selP), vec2(39.346, 11.135))) * 43758.5453); ttkP -= (vec2(aP, fract(aP * 57.3)) - .5) * .6;
+    float gompel = step(.8 - .3 * ambles - .1 * tepian, aP) * (1. - smoothstep(.1, .2 + .16 * fract(aP * 9.7), abs(ttkP.x) + abs(ttkP.y) * 1.3));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.33, .26, .18) * (.8 + .5 * smoothstep(-.1, .2, ttkP.y)), gompel * .8);
+    // hujan: paving menggelap, yang ambles dan nat-nya paling basah
+    diffuseColor.rgb *= 1. - uBasah * (.24 + .16 * ambles + .1 * nat);`,
   bata: 'BATA', tembok_bata: 'BATA',
 };
 // bata yang terkelupas: merahnya diredam ke warna plester dan nat-nya tidak setajam garis
@@ -129,8 +140,8 @@ let timbul = false;
 function tenangkan(m: THREE.MeshToonMaterial, nama: string) {
   const isi = TENANG[nama] === 'BATA' ? BATA : TENANG[nama], k = KULIT[nama]; if (!k || !m.map) return m; const uBahan = { value: new THREE.Vector4(...k) };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uGang: gangPaving, uKulit: kulit, uBahan });
-    s.fragmentShader = 'uniform vec2 uGang; uniform float uKulit; uniform vec4 uBahan;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n${isi ? `{ ${isi} }` : ''}`).replace('#include <normal_fragment_maps>', KULIT_TIMBUL).replace('#include <lights_fragment_end>', KULIT_KILAP);
+    Object.assign(s.uniforms, { uGang: gangPaving, uKulit: kulit, uBahan, uBasah: BASAH });
+    s.fragmentShader = 'uniform vec2 uGang; uniform float uKulit, uBasah; uniform vec4 uBahan;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n${isi ? `{ ${isi} }` : ''}`).replace('#include <normal_fragment_maps>', KULIT_TIMBUL).replace('#include <lights_fragment_end>', nama === 'paving' ? KULIT_KILAP.replace('uBahan.y * bersih', 'uBahan.y * (1. + 2.5 * uBasah) * bersih').replace('uBahan.w * bersih', 'uBahan.w * (1. + 5. * uBasah) * bersih') : KULIT_KILAP);
   };
   m.customProgramCacheKey = () => `kulit-${!isi ? '' : nama === 'paving' ? nama : 'bata'}`; if (nama === 'paving') { m.bumpScale = 1.6; bahanPaving = m; permukaan(timbul); } return m;
 }

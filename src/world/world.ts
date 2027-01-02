@@ -107,6 +107,19 @@ function terrain() {
       float hijau = smoothstep(0.0, 0.12, diffuseColor.g - diffuseColor.r);
       float k = mix(kd.g, kd.r, hijau) - 0.5, kb = mix(kj.g, kj.r, hijau) - 0.5;
       diffuseColor.rgb *= 1.0 + k * mix(0.75, 0.95, hijau) + kb * mix(0.5, 0.7, hijau);
+      // kerikil, daun kering, dan bekas genangan lama. Dihitung dari letaknya, tanpa gambar baru, dan memudar menjauh supaya tidak berkedip
+      float dekatT = (1. - smoothstep(7., 24., length(vViewPosition))) * step(-.04, vDunia.y);
+      if (dekatT > 0.) {
+        vec2 sel = vDunia.xz * 8.5, id = floor(sel); float a1 = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453), a2 = fract(a1 * 57.31);
+        vec2 ttk = (fract(sel) - .5 - (vec2(a1, a2) - .5) * .56) * vec2(1., .75 + a2 * .6); float jr = .07 + .15 * fract(a1 * 13.7), batu = step(.66, a2) * (1. - smoothstep(jr * .7, jr, length(ttk)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.74, .69, .6), vec3(.36, .3, .25), step(.45, fract(a1 * 7.13))) * (1. - .25 * smoothstep(-.02, jr, ttk.y - ttk.x)), batu * dekatT * mix(.5, .14, hijau));
+        sel = vDunia.xz * 2.6; id = floor(sel); a1 = fract(sin(dot(id, vec2(39.346, 11.135))) * 43758.5453); a2 = fract(a1 * 91.7);
+        float sd = a1 * 6.283; ttk = fract(sel) - .5 - (vec2(a2, fract(a1 * 33.3)) - .5) * .7; ttk = vec2(ttk.x * cos(sd) + ttk.y * sin(sd), ttk.y * cos(sd) - ttk.x * sin(sd));
+        float daun = step(.5 - kb * .9, a2) * step(a2, .78) * (1. - smoothstep(.75, 1., length(ttk * vec2(7., 16. + 26. * abs(ttk.x)))));
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.6, .42, .16), vec3(.4, .25, .11), fract(a1 * 5.7)) * (.82 + .3 * step(0., ttk.y)), daun * dekatT * mix(.85, .5, hijau));
+      }
+      { vec2 sel = vDunia.xz * .23 + kj * .5, ttk = fract(sel) - .5; float a1 = fract(sin(dot(floor(sel), vec2(27.17, 61.73))) * 43758.5453), jr = length(ttk * vec2(1., 1.5 - a1 * .6)) / (.16 + .2 * fract(a1 * 9.1)) + k * .5;
+        diffuseColor.rgb *= 1. - step(.55, a1) * (1. - hijau) * (.1 * (1. - smoothstep(.7, 1., jr)) - .09 * smoothstep(.75, 1., jr) * (1. - smoothstep(1., 1.16, jr))); }
       // tanah basah menggelap, rumputnya hanya sedikit
       diffuseColor.rgb *= 1. - uBasah * mix(.36 + .5 * max(0., -kb), .1, hijau);
       // pasir basah di garis air kali, naik turun bersama ombaknya

@@ -8,7 +8,7 @@ import { pangkal, pangkalModel, tapakBenda, type Pangkal } from '../render/tapak
 import { walkHeight } from './layout';
 import { benda, daftar, susun, type Potong } from '../render/kumpulan';
 import { occluders } from '../render/occlusion';
-import { alasKulit, alfaKulit, kulitTitik, pasangKulit, type Kulit } from '../render/kulitBenda';
+import { alasKulit, alfaKulit, alfaKulitKayu, kulitTitik, pasangKulit, type Kulit } from '../render/kulitBenda';
 import { buatVersi, jarakKotak, pasangVersi } from '../render/versi';
 
 export const toon = soft;
@@ -27,6 +27,14 @@ const PADAT: Record<string, [number, number, number]> = { pot1: [0.13, 0.13, 0.7
 const DETAIL = /^(rumput|pot\d|semak|sepeda|ban$|pompa|telepon|jemuran)/;
 /** Bagian polos benda dari Blender yang diberi kulit cat tangan, supaya senada dengan rumah (docs/PLAN-SENADA.md). */
 const KULIT_POLOS: Record<string, Kulit> = { telepon: 'besi', pompa: 'besi', tiang: 'besi', toren: 'besi', ban: 'semen', pot1: 'tembok', pot2: 'tembok', pot3: 'tembok', pot_sd: 'tembok', lonceng_sd: 'besi', pagar: 'kayu', pagar2: 'kayu', gerobak: 'besi', rental: 'besi', warung: 'besi' };
+/** Benda yang bagian polosnya bercampur: hanya tiang kayu dan bambunya yang diberi kulit kayu. */
+const KULIT_KAYU = new Set(['jemuran', 'pos_ronda', 'musala']);
+/** Pangkal rumput dari Blender dicampur warna tanah, sekali untuk geometri bersamanya, supaya rumpunnya tidak seperti ditancapkan. */
+const TANAH_PANGKAL = new THREE.Color(0xa8875c);
+function pangkalTanah(g: THREE.BufferGeometry) {
+  const c = g.attributes.color, p = g.attributes.position; if (!c || g.userData.pangkal) return; g.userData.pangkal = true;
+  for (let i = 0; i < c.count; i++) { const t = 0.62 * Math.max(0, 1 - p.getY(i) / 0.09); if (t > 0) c.setXYZ(i, c.getX(i) + (TANAH_PANGKAL.r - c.getX(i)) * t, c.getY(i) + (TANAH_PANGKAL.g - c.getY(i)) * t, c.getZ(i) + (TANAH_PANGKAL.b - c.getZ(i)) * t); }
+}
 /** Alas yang tidak perlu membuat bayangan. */
 const FLAT = /^(gang|jalan|rumput)/;
 /** Warna cat menurut nama bahan, dikalikan dengan teksturnya. */
@@ -82,11 +90,12 @@ export class Builder {
     const top = model(name, part), out: { p: Potong; cast: boolean }[] = []; top.position.set(x, y, z); top.rotation.y = rotY; top.scale.setScalar(scale); top.updateMatrixWorld(true);
     top.traverse((o) => {
       const mesh = o as THREE.Mesh; if (!mesh.isMesh) return;
+      if ((part ?? name) === 'rumput') pangkalTanah(mesh.geometry);
       const src = mesh.material as THREE.MeshStandardMaterial, mat = softFrom(src, !!mesh.geometry.attributes.color);
       // daun: bayangannya diwakili inti tajuk. genteng: diwakili papan di bawahnya
       const cast = mat !== nightMat && mat.side !== THREE.DoubleSide && src.name !== 'genteng' && !(part && FLAT.test(part));
       const kulit = src.name === 'polos' ? KULIT_POLOS[part ?? name] : undefined;
-      out.push({ p: { geo: mesh.geometry, mat, m: this.m.clone().multiply(mesh.matrixWorld), warna: warna?.[src.name], lapis: kulit && alfaKulit(kulit) }, cast });
+      out.push({ p: { geo: mesh.geometry, mat, m: this.m.clone().multiply(mesh.matrixWorld), warna: warna?.[src.name], lapis: kulit ? alfaKulit(kulit) : src.name === 'polos' && KULIT_KAYU.has(part ?? name) ? alfaKulitKayu() : undefined }, cast });
     });
     return out;
   }

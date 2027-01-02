@@ -76,6 +76,8 @@ function tua(g: G, w: number, h: number) {
 /** Kain spanduk: warnanya pudar sedikit dan kusut, tetapi tidak berlubang. */
 function kusam(g: G, w: number, h: number) {
   g.fillStyle = 'rgba(238,226,200,.13)'; g.fillRect(0, 0, w, h); for (let i = 0; i < 14; i++) { const x = (i + acak()) * w / 14, l = 14 + acak() * 30, c = g.createLinearGradient(x, 0, x + l, 0), q = acak() < 0.5 ? '40,30,24' : '255,250,236'; c.addColorStop(0, `rgba(${q},0)`); c.addColorStop(0.5, `rgba(${q},.13)`); c.addColorStop(1, `rgba(${q},0)`); g.fillStyle = c; g.fillRect(x, 0, l, h); }
+  // debu jalan menempel di tepi bawah kainnya
+  { const c = g.createLinearGradient(0, h * 0.68, 0, h); c.addColorStop(0, 'rgba(122,98,66,0)'); c.addColorStop(1, 'rgba(122,98,66,.34)'); g.fillStyle = c; g.fillRect(0, h * 0.68, w, h * 0.32); }
 }
 const KAIN: Nama[] = ['sabun', 'kopiKain'];
 let bahan: THREE.Material | null = null;
