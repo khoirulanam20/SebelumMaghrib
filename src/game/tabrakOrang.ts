@@ -1,7 +1,7 @@
 import type { GameState } from './state';
 import { geser, sekaliSehari } from './timbangan';
 import { SENDIRI } from './kalimat';
-import { ber, suaraDari, suaraWarga, type SuaraWarga } from './suaraOrang';
+import { ber, suaraAsli, suaraDari, type SuaraWarga } from './suaraOrang';
 import { watakDari, type Orang, type Watak } from './warga';
 
 // Sepeda Farel menabrak orang: seberapa keras, siapa yang sempat menghindar, dan akibatnya untuk nama baik. Tanpa Three.js.
@@ -54,7 +54,7 @@ const KATA: Record<Watak, Kata> = {
 export const kataTabrak = (w: Watak | null | undefined): Kata => KATA[w ?? 'tenang'];
 /** Kata-kata orang ini dengan suaranya sendiri. `pergi` kosong = ia hanya menggeleng. */
 export function kataDitabrak(kunci: string | null, sapa?: SuaraWarga): { aduh: string; tegur: string; maaf: string; pergi?: string } {
-  const suara = suaraDari(kunci, sapa), umum = suaraWarga(kunci, sapa), q = kunci ? SENDIRI[kunci] : undefined, aduh = ber(q?.tegur ? suara : umum, 'Aduh!'); if (q) return { aduh, tegur: q.tegur ?? q.kena, maaf: q.maaf, pergi: q.pergi };
+  const suara = suaraDari(kunci, sapa), umum = suaraAsli(kunci, sapa), q = kunci ? SENDIRI[kunci] : undefined, aduh = ber(q?.tegur ? suara : umum, 'Aduh!'); if (q) return { aduh, tegur: q.tegur ?? q.kena, maaf: q.maaf, pergi: q.pergi };
   const k = kataTabrak(kunci ? watakDari(kunci) : null); return { aduh, tegur: ber(umum, k.tegur), maaf: ber(umum, k.maaf), pergi: ber(umum, k.pergi) };
 }
 export const sasaran = (o: Orang | null, bermisi: boolean, dengar: boolean): Sasaran => ({ umur: o?.umur ?? null, bermisi, dengar });

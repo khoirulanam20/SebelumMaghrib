@@ -1,4 +1,4 @@
-import { ber, suaraDari, suaraWarga } from './suaraOrang';
+import { ber, suaraAsli, suaraDari, suaraWarga } from './suaraOrang';
 import { rupiah } from './state';
 
 // Kalimat pembeli waktu Farel menjaga warung. Nama barang dan harganya hanya tertulis (sesudah `‖`), jadi satu rekaman cukup untuk semua pesanan.
@@ -15,8 +15,8 @@ const MINTA: Record<string, string[]> = { ibu: ['Ibu mau ini, ya, Nak.', 'Tolong
 const suara = (nama: string) => (nama === 'Suroso' ? suaraDari(nama) : suaraWarga(nama));
 const tertulis = (rincian: string | number) => (rincian === '' ? '' : `‖ (${typeof rincian === 'number' ? rupiah(rincian) : rincian})`);
 /** `nama` = nama pembelinya di warga.ts, `rincian` = barang atau rupiahnya. */
-export const kataJaga = (nama: string, saat: Saat, rincian: string | number = '') => ber(suara(nama), (suara(nama) === 'anak' ? ANAK : DEWASA)[saat]) + tertulis(rincian);
+export const kataJaga = (nama: string, saat: Saat, rincian: string | number = '') => ber(nama === 'Suroso' ? suara(nama) : suaraAsli(nama), (suara(nama) === 'anak' ? ANAK : DEWASA)[saat]) + tertulis(rincian);
 /** Cara memesannya, untuk dipilih bergantian. Kopi Pak RT selalu buat di pos. */
-export const kataPesan = (nama: string, kopi: boolean): string[] => (nama === 'Suroso' && kopi ? ['Biasa, Le. Buat di pos.'] : MINTA[suara(nama)]).map((t) => ber(suara(nama), t));
+export const kataPesan = (nama: string, kopi: boolean): string[] => (nama === 'Suroso' && kopi ? ['Biasa, Le. Buat di pos.'] : MINTA[suara(nama)]).map((t) => ber(nama === 'Suroso' ? suara(nama) : suaraAsli(nama), t));
 export const denganRincian = (teks: string, rincian: string | number) => teks + tertulis(rincian);
 export const SAAT_JAGA = Object.keys(DEWASA) as Saat[];

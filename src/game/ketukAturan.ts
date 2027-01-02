@@ -2,7 +2,7 @@ import { giliran } from './kabar';
 import { kenal, sebutan } from './kenalan';
 import { pilihKalimat } from './pilihan';
 import type { GameState } from './state';
-import { ber, suaraTokoh, suaraWarga, type SuaraWarga } from './suaraOrang';
+import { ber, suaraAsli, suaraTokoh, suaraWarga, type SuaraWarga } from './suaraOrang';
 import { HUNIAN, PENJAGA, orangDari, rumahDari, type Orang } from './warga';
 
 // Mengetuk rumah orang: siapa yang ada di dalam, rumah siapa itu menurut Farel, dan kalimatnya. Tanpa Three.js.
@@ -39,8 +39,8 @@ export function bepergian(s: GameState, o: Orang): boolean {
 /** Yang bisa membukakan pintu, yang paling pantas lebih dulu. `ada` = badannya memang di dalam rumah. */
 export function pembuka(s: GameState, no: number, ada: (nama: string) => boolean): Orang[] {
   if (no === RUMAH_RANGGA && !ranggaDikenal(s)) return []; const isi = HUNIAN.find((h) => h.no === no)?.isi ?? [];
-  // anak di bawah enam tahun tidak membuka pintu, Mbah Karso punya urusannya sendiri di teras, dan suara Mita belum ada yang cocok
-  const q = isi.filter((o) => o.umur >= 6 && o.nama !== 'Karso' && o.nama !== 'Mita' && ada(o.nama) && !bepergian(s, o)), bersuara = q.filter((o) => teman(o.nama) || !suaraTokoh(o.nama)), nilai = (o: Orang) => (teman(o.nama) ? -1 : giliran(`pintu ${s.day}.${o.nama}.${Math.floor(s.hour / 2)}`) + (o.umur < 15 ? 0.3 : 0));
+  // anak di bawah enam tahun tidak membuka pintu, dan Mbah Karso punya urusannya sendiri di teras
+  const q = isi.filter((o) => o.umur >= 6 && o.nama !== 'Karso' && ada(o.nama) && !bepergian(s, o)), bersuara = q.filter((o) => teman(o.nama) || !suaraTokoh(o.nama)), nilai = (o: Orang) => (teman(o.nama) ? -1 : giliran(`pintu ${s.day}.${o.nama}.${Math.floor(s.hour / 2)}`) + (o.umur < 15 ? 0.3 : 0));
   return bersuara.sort((a, b) => nilai(a) - nilai(b));
 }
 /** Sejak jam ini tamu ditegur halus, dan sejak jam ini rumahnya sudah tidur. */
@@ -119,7 +119,7 @@ export const kataFarel = (s: GameState, k: KataFarel) => pilihKalimat(s, `ketuk 
 /** Kalimat seseorang untuk keadaan ini, tanpa mengulang. */
 export function kataKetuk(s: GameState, nama: string, k: Keadaan): string {
   const t = teman(nama); if (t) { const q = KATA_TEMAN[t][k as keyof KataTeman] ?? KATA_TEMAN[t].buka; return ber(suaraTokoh(nama)!, pilihKalimat(s, `ketuk ${t} ${k}`, q)); }
-  const v = suaraWarga(nama); return berUmum(v, pilihKalimat(s, `ketuk ${v} ${k}`, WARGA[v][k]));
+  const v = suaraWarga(nama), isi = pilihKalimat(s, `ketuk ${v} ${k}`, WARGA[v][k]), asli = suaraAsli(nama); return asli === v ? berUmum(v, isi) : ber(asli, isi);
 }
 /** Satu kalimat lama terekam tanpa kunci. */
 const berUmum = (v: SuaraWarga, t: string) => (t === 'Bang, nanti main bareng, ya!' ? t : ber(v, t));
@@ -168,7 +168,7 @@ export const KALENG = [SU('Dafa', 'Satu! Karatan, tapi bunyinya pasti mantap.'),
 
 /** Semua kalimat dari sini, untuk alat pemeriksa. */
 export const SEMUA_KETUK = (): string[] => [
-  ...Object.entries(WARGA).flatMap(([v, q]) => Object.values(q).flat().map((t) => berUmum(v as SuaraWarga, t))), ...Object.entries(KATA_TEMAN).flatMap(([t, q]) => Object.values(q).flat().map((k) => SU(t, k))),
+  ...Object.entries(WARGA).flatMap(([v, q]) => Object.values(q).flat().map((t) => berUmum(v as SuaraWarga, t))), ...Object.values(WARGA.anak).flat().flatMap((t) => (['putri', 'putrib', 'putric'] as const).map((v) => ber(v, t))), ...Object.entries(KATA_TEMAN).flatMap(([t, q]) => Object.values(q).flat().map((k) => SU(t, k))),
   ...Object.values(DI_MANA).flatMap((q) => Object.entries(q!).flatMap(([v, k]) => Object.values(k!).flat().map((t) => ber(v as SuaraWarga, t!)))), ...Object.values(FAREL).flat(), ...Object.values(AJAK), ...Object.entries(MAU).flatMap(([t, q]) => Object.values(q).map((k) => SU(t, k!))),
   ...Object.values(JALAN).flat(2).map(([n, t]) => SU(n, t)), ...Object.values(kataBantu), ...MASAK.flatMap((q) => [q.teman, ...(q.farel ? [q.farel] : [])]), ...KALENG,
 ];

@@ -11,7 +11,7 @@ import { HOUSES, PLACES, PUSAT, RUMAH_PASAR, TEMPAT, diTapak, inGutter, tepiJala
 import type { Chickens } from './activities';
 import { rupaGiliran } from '../actors/wargaGiliran';
 import { GALON_WARUNG, JAM_BANTUAN, JAM_BERHENTI, LAPAK, SALAH_RUMAH, adaKue, asal, banyakEmber, depanRumah, goyang, judulKerja, kataArah, kataBantuan, kataMinta, kataPanggil, kiriman, lepaskan, motorBebas, panggilan, pemberi, rumahnya, selesai, tampak, tempatAyam, terima, tolak, tugasBantuan, upah, waktuKirim, type Kiriman, type KerjaKini, type Tawaran } from './bantuanAturan';
-import { ber, suaraRumah, suaraWarga } from './suaraOrang';
+import { ber, suaraAsli, suaraRumah } from './suaraOrang';
 import type { Npc } from './game';
 import { bawa } from './kegiatan/bawa';
 import { cuciMotor, lumpurMotor, type Lumpur } from './kegiatan/cuciMotor';
@@ -250,7 +250,7 @@ export class Bantuan {
   }
   private arah(q: Kiriman, n: P2, kunci: string) {
     const dx = q.di.x - n.x, dz = q.di.z - n.z, l = Math.hypot(dx, dz), mata = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'timur' : 'barat') : dz > 0 ? 'selatan' : 'utara', h = q.rumah ? rumahDari(q.ke) : null;
-    return kataArah(suaraWarga(kunci), mata, l < 25, `${panggilan(q.ke)}: ${h ? h.letak : 'mangkal pakai gerobak'}`);
+    return kataArah(suaraAsli(kunci), mata, l < 25, `${panggilan(q.ke)}: ${h ? h.letak : 'mangkal pakai gerobak'}`);
   }
   private nyapu(k: KerjaKini, di: P2 & { rot: number }) {
     const daun = this.tanda.get(k.id)?.daun; if (daun) daun.visible = false; this.main((d, usai) => { const g = sapuDi({ ...di, acak: k.acak }, 'Halamannya bersih!', 9)(d, usai), { tutup } = g; g.tutup = () => { tutup.call(g); if (daun) daun.visible = true; }; return g; }, (h) => { if (h === 'tinggal') return this.d.hud.toast('Halamannya belum bersih', 2.6); if (daun) daun.visible = false; this.beres(); });

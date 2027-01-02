@@ -4,13 +4,11 @@ import { rupaGiliran } from './wargaGiliran';
 import { giliran } from '../game/kabar';
 import { PENJAGA_TEMPAT } from '../game/penjagaTempat';
 import { TETANGGA } from '../game/tetanggaTempat';
-import { orangDari, rumahDari } from '../game/warga';
+import { PUTRI, orangDari, rumahDari } from '../game/warga';
 
 // Tampilan setiap penghuni rumah. Yang sudah punya wajah di tempat lain memakai wajah yang sama; sisanya diturunkan dari namanya, jadi tidak pernah berganti.
 const KULIT = [0xe9a470, 0xf6b98a, 0xd98f5c], HITAM = 0x33272a, COKELAT = 0x4a3734, UBAN = 0xa8a4a2;
 const BAJU_IBU = [0xd98a9a, 0x6fae9f, 0xc98a4a, 0x8f86c0, 0x7fa6c8, 0xb86a5a], BAJU_BAPAK = [0x7f9fb8, 0xa88a5a, 0x6f8f6f, 0x8a6a6a, 0x5f7f96, 0xb5a078], BAJU_ANAK = [0xe0804a, 0x5fa8c8, 0xe2b93c, 0x7fb86a, 0xc8607a, 0x8a7ac8], BAWAH = [0x4b5578, 0x5a4a3a, 0x3f5f5a, 0x55525c, 0x6b4636], ALAS = [0x4a3a32, 0x3a3a44, 0x7a4f3a, 0x35508c];
-/** Anak dan remaja perempuan; sisanya laki-laki. */
-const PUTRI = new Set(['Alya', 'Tasya', 'Salsa', 'Putri', 'Zahra', 'Keisha', 'Wulan', 'Caca', 'Intan', 'Dinda', 'Syifa', 'Cinta', 'Mita', 'Lala', 'Tika', 'Rara', 'Angel']);
 const LAMA: Record<string, WargaName> = { Ujang: 'penjualCilok', Karta: 'penjualGulali', Euis: 'penjualTelur', Asep: 'penjualEs', Parman: 'pakDe', Dadang: 'penjualSiomay', Suroso: 'pakrt', Yanto: 'yanto', 'Bu Tejo': 'buTejo', Rangga: 'rangga', Rizky: 'rizky', Nabila: 'nabila', Dafa: 'dafa' };
 export function rupaPenghuni(nama: string): Look {
   const lama = rupaGiliran(nama) ?? WARGA[(LAMA[nama] ?? PENJAGA_TEMPAT.find((q) => q.kunci === nama)?.nama ?? TETANGGA.find((_, i) => orangDari(`Warga ${i}`)?.nama === nama)?.nama) as WargaName]; if (lama) return lama as Look;

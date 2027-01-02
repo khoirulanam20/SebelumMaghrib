@@ -5,7 +5,7 @@ import { lega } from './keseharian';
 import type { Giliran, Sapaan } from './sapaan';
 import type { GameState } from './state';
 import { SITUASI } from './kalimat';
-import { PANGGIL_FAREL, ber, suaraWarga } from './suaraOrang';
+import { PANGGIL_FAREL, ber, suaraAsli, suaraWarga } from './suaraOrang';
 import { watakDari, type Watak } from './warga';
 import { kataKabar } from './kabar';
 import { KATA_DENGAR, REAKSI, TERIMA_MAAF, bisaDuduk, catatMarah, ceritakan, isiPanggilan, jawabSapa, masihMarah, mintaMaaf, tanggapanTokoh, tegurKabar, type Condongnya, type Sebab, type Ucap } from './watak';
@@ -24,8 +24,8 @@ export class ReaksiWarga {
   constructor(private d: DuniaReaksi) {}
   /** `polos` = kalimat yang rekamannya tidak dipilih menurut suara orangnya. */
   private giliran(n: Npc, kunci: string, u: Ucap[], polos: string[] = []): Giliran[] {
-    const suara = suaraWarga(kunci, n.sapa), siapa = n.sapa ? 'Warga' : kunci;
-    return u.map((q) => { const { teks, klip, mood } = isiPanggilan(q, PANGGIL_FAREL[suara]); return { siapa, teks: teks && !polos.includes(teks) ? ber(suara, teks) : teks, mood, klip: klip && n.duduk && !bisaDuduk(klip) ? 'angguk' : klip }; });
+    const suara = suaraWarga(kunci, n.sapa), asli = suaraAsli(kunci, n.sapa), siapa = n.sapa ? 'Warga' : kunci;
+    return u.map((q) => { const { teks, klip, mood } = isiPanggilan(q, PANGGIL_FAREL[suara]); return { siapa, teks: teks && !polos.includes(teks) ? ber(asli, teks) : teks, mood, klip: klip && n.duduk && !bisaDuduk(klip) ? 'angguk' : klip }; });
   }
   private bicara(n: Npc, kunci: string, g: Giliran[]) { this.d.sapaan.mulai({ [n.sapa ? 'Warga' : kunci]: n }, g, false); }
 

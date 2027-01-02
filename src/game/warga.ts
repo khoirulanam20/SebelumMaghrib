@@ -106,6 +106,8 @@ export const PENJAGA: Penjaga[] = [
 
 // ---------- mencari orang ----------
 /** Tujuh warga yang sudah berjalan-jalan: nama di tetanggaTempat.ts ke nama orangnya. Urutannya sama dengan TETANGGA (`Warga 0` sampai `Warga 6`), jangan ditukar. */
+/** Anak dan remaja perempuan; sisanya laki-laki. */
+export const PUTRI = new Set(['Alya', 'Tasya', 'Salsa', 'Putri', 'Zahra', 'Keisha', 'Wulan', 'Caca', 'Intan', 'Dinda', 'Syifa', 'Cinta', 'Mita', 'Lala', 'Tika', 'Rara', 'Angel']);
 export const TETANGGA_LAMA: [kode: string, nama: string][] = [['anakRental', 'Aldi'], ['bapak', 'Slamet'], ['ibuPasar', 'Narti'], ['anakBola', 'Ilham'], ['kiperKecil', 'Zaki'], ['ibu', 'Wati'], ['anakKecil', 'Azka']];
 /** Sebutan lain yang dipakai di kode dan naskah. */
 const ALIAS: Record<string, string> = { ...Object.fromEntries(TETANGGA_LAMA.map(([, n], i) => [`Warga ${i}`, n])), 'Pak De': 'Parman', 'Mas Penjual': 'Jaya', 'Penjual ikan': 'Rusdi', 'Bu Bidan': 'Herlina', 'Anak bola': 'Ilham', 'Kiper kecil': 'Zaki' };

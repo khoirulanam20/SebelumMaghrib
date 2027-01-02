@@ -16,7 +16,7 @@ function tersusun({ P, K, W, T, B, J, A, N, O, Q }) {
   isi('pilihan.ts', ...P.SEMUA_PILIHAN()); for (const [n, q] of Object.entries(K.SENDIRI)) isi(`SENDIRI ${n}`, ...Object.values(q));
   const orang = [...new Set([...W.SEMUA_WARGA.flatMap((o) => [o.nama, o.panggilan]), ...Object.values(T.PENJUAL), 'Mbah', 'Mbah Karso', 'Warga 0'])];
   for (const n of orang) {
-    const w = W.watakDari(n) ?? 'tenang', s = O.suaraWarga(n), kata = (u, polos = []) => { for (const q of u) { const t = T.isiPanggilan(q, O.PANGGIL_FAREL[s]).teks; if (t) isi(`reaksi ${n}`, polos.includes(t) ? t : O.ber(s, t)); } };
+    const w = W.watakDari(n) ?? 'tenang', s = O.suaraWarga(n), asli = O.suaraAsli(n), kata = (u, polos = []) => { for (const q of u) { const t = T.isiPanggilan(q, O.PANGGIL_FAREL[s]).teks; if (t) isi(`reaksi ${n}`, polos.includes(t) ? t : O.ber(asli, t)); } };
     for (const b of ['tabrak', 'bola', 'ganggu', 'jatuh']) kata(...T.tanggapanTokoh(n, w, b)); isi(`ditabrak ${n}`, ...Object.values(B.kataDitabrak(n))); if (n in K.SENDIRI) continue; // tokoh dan penjual tidak disapa lewat reaksiWarga.ts
     for (let k = 0; k < 24; k++) for (const c of ['jujur', 'seimbang', 'geng']) kata(T.jawabSapa(w, 'DASAR', k, c).filter((q) => q.teks !== 'DASAR')); kata([T.TERIMA_MAAF[w], { teks: T.KATA_DENGAR }]);
   }
@@ -27,7 +27,7 @@ function tersusun({ P, K, W, T, B, J, A, N, O, Q }) {
     isi(`bantuan ${u}`, N.kataBantuan(t, u, 'beres')); if (N.KATA[t.kerja].kurang && (!q || q.pecah)) isi(`bantuan ${u}`, N.kataBantuan(t, u, 'kurang'));
   }
   for (const h of W.HUNIAN) if (typeof h.no === 'number' && !h.kosong) isi('salah rumah', O.ber(O.suaraRumah(h.no), N.SALAH_RUMAH));
-  for (const s of ['ibu', 'bapak', 'anak']) for (const m of N.MATA_ANGIN) isi('tanya jalan', N.kataArah(s, m, false), N.kataArah(s, m, true));
+  for (const s of ['ibu', 'bapak', 'anak', 'putri', 'putrib', 'putric']) for (const m of N.MATA_ANGIN) isi('tanya jalan', N.kataArah(s, m, false), N.kataArah(s, m, true));
   isi('ketuk rumah', ...Q.SEMUA_KETUK());
   return a;
 }
@@ -47,8 +47,10 @@ function tertulis() {
 /** `bisu` = diucapkan di game tanpa rekaman, `mubazir` = direkam tetapi tidak pernah diucapkan. Rekaman cerita hari-hari yang belum dibuat tidak dihitung: kodenya bukan `_um_`. */
 export async function periksaUcapan(rekaman = JSON.parse(readFileSync(`${AKAR}src/game/rekaman.json`, 'utf8')), tambahan = []) {
   const m = await muat(), susun = tersusun(m), { a, semua } = tertulis(), ada = new Set([...Object.keys(rekaman), ...tambahan]), lepas = (t) => t.replace(/^\{(\w+)\}/, '');
+  /** Suara anak perempuan memakai kalimat anak: terpakai kalau kalimat anaknya terpakai, walau anak yang memakai suara itu belum tentu mengucapkannya. */
+  const dariAnak = (t) => /^\{putri[bc]?\}/.test(t) && (susun.has(`{anak}${lepas(t)}`) || susun.has(lepas(t)) || semua.has(lepas(t)));
   const umum = (t) => /^\{(ibu|bapak|anak)\}/.test(t) && ada.has(lepas(t)), punya = (t) => ada.has(t) || umum(t) || !!m.U.kodeSuara(t), bisu = [...susun, ...a].filter(([t]) => !punya(t)).map(([t, dari]) => ({ teks: t, dari }));
-  return { bisu, mubazir: [...ada].filter((t) => (!(t in rekaman) || rekaman[t].includes('_um_')) && !susun.has(t) && !a.has(t) && !semua.has(t) && !(!t.startsWith('{') && [...susun.keys()].some((q) => lepas(q) === t))), banyak: new Set([...susun.keys(), ...a.keys()]).size };
+  return { bisu, mubazir: [...ada].filter((t) => (!(t in rekaman) || rekaman[t].includes('_um_')) && !susun.has(t) && !dariAnak(t) && !a.has(t) && !semua.has(t) && !(!t.startsWith('{') && [...susun.keys()].some((q) => lepas(q) === t))), banyak: new Set([...susun.keys(), ...a.keys()]).size };
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const f = process.argv[2], { bisu, mubazir, banyak } = await periksaUcapan(undefined, f ? JSON.parse(readFileSync(f, 'utf8')).map((q) => q.kunci) : []);

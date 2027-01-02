@@ -1838,6 +1838,354 @@ Kalimat warga dan anak membawa kunci suara di depannya, karena teks yang sama bi
 | `anak_um_108` | {anak}[sleepy, soft] Besok aja, Bang. Udah pada tidur. | ketuk rumah |
 | `anak_um_109` | {anak}[hurried] Bang, geser dikit. Pintunya nggak bisa dibuka. | ketuk rumah |
 
+### anak perempuan 1 (Kirana)
+
+Kalimatnya sama dengan `anak`, diucapkan anak perempuan. Game memakainya untuk anak perempuan menurut urutan namanya.
+
+| File | Teks | Situasi |
+|---|---|---|
+| `putri_um_01` | {putri}[young girl, friendly, a bit shy] Bang, nanti main bareng, ya! | Kalimat pendek |
+| `putri_um_02` | {putri}[young girl, calm, gentle] Nggak apa-apa. Pelan-pelan aja, Bang. | Ditabrak Farel yang berlari |
+| `putri_um_03` | {putri}[young girl, calm, gentle] Nggak apa-apa. Mainnya agak jauh, ya. | Kena bola |
+| `putri_um_04` | {putri}[young girl, calm, gentle] Iya, Bang. Nanti lagi, ya. | Dipanggil terus |
+| `putri_um_05` | {putri}[young girl, calm, gentle] Nggak apa-apa. Lututmu sendiri gimana, Bang? | Jatuh ditabrak |
+| `putri_um_06` | {putri}[young girl, calm, gentle] Iya, sudah. | Dimintai maaf |
+| `putri_um_07` | {putri}[young girl, calm, gentle] Pelan-pelan, ya. Untung nggak apa-apa. | Ditabrak sepeda |
+| `putri_um_08` | {putri}[young girl, calm, gentle, forgiving] Iya, nggak apa-apa. Yang penting hati-hati. | Memaafkan |
+| `putri_um_09` | {putri}[young girl, calm, gentle, calling after someone] Lho, kok malah pergi? | Farel pergi begitu saja |
+| `putri_um_10` | {putri}[young girl, warm, cheerful] Haha, nggak apa-apa. Kamu sakit nggak, Bang? | Ditabrak Farel yang berlari |
+| `putri_um_11` | {putri}[young girl, warm, cheerful] Waduh, tendanganmu kencang juga, Bang! | Kena bola |
+| `putri_um_12` | {putri}[young girl, warm, cheerful] Haha, iya, Bang. Ada apa, sih? | Dipanggil terus |
+| `putri_um_13` | {putri}[young girl, warm, cheerful] Aduh, haha! Lututmu nggak luka, Bang? | Jatuh ditabrak |
+| `putri_um_14` | {putri}[young girl, warm, cheerful] Sudah makan belum, Bang? | Membalas sapaan |
+| `putri_um_15` | {putri}[young girl, warm, cheerful] Haha, iya, Bang. Sudah lupa, kok. | Dimintai maaf |
+| `putri_um_16` | {putri}[young girl, warm, cheerful] Eh, hati-hati. Kamu nggak apa-apa? | Ditabrak sepeda |
+| `putri_um_17` | {putri}[young girl, warm, cheerful, forgiving] Aku nggak apa-apa. Lututmu gimana? Lecet, nggak? | Memaafkan |
+| `putri_um_18` | {putri}[young girl, warm, cheerful, calling after someone] Hei, lututmu nggak apa-apa? Kok langsung pergi? | Farel pergi begitu saja |
+| `putri_um_19` | {putri}[young girl, chatty, complaining] Aduh, Bang! Kalau jalan lihat-lihat, dong! | Ditabrak Farel yang berlari |
+| `putri_um_20` | {putri}[young girl, chatty, complaining] Dari tadi lari terus. Kalau jatuh gimana? | Ditabrak Farel yang berlari |
+| `putri_um_21` | {putri}[young girl, chatty, complaining] Kemarin juga ada yang begini. Ujungnya nangis! | Ditabrak Farel yang berlari |
+| `putri_um_22` | {putri}[young girl, chatty, complaining] Nanti aku ceritain ke Mbahmu, lho! | Ditabrak Farel yang berlari |
+| `putri_um_23` | {putri}[young girl, chatty, complaining] Aduh! Bolanya kena aku, Bang! | Kena bola |
+| `putri_um_24` | {putri}[young girl, chatty, complaining] Lapangan kan luas. Kok nendangnya ke sini? | Kena bola |
+| `putri_um_25` | {putri}[young girl, chatty, complaining] Untung bukan kena kaca. Kaca itu mahal! | Kena bola |
+| `putri_um_26` | {putri}[young girl, chatty, complaining] Dari tadi manggil terus. Kamu nggak punya kerjaan, ya? | Dipanggil terus |
+| `putri_um_27` | {putri}[young girl, chatty, complaining] Bantu Mbahmu sana, daripada mondar-mandir. | Dipanggil terus |
+| `putri_um_28` | {putri}[young girl, chatty, complaining] Aduh! Aduh, pinggangku! | Jatuh ditabrak |
+| `putri_um_29` | {putri}[young girl, chatty, complaining] Sepeda itu ada remnya, Bang! Dipakai, dong! | Jatuh ditabrak |
+| `putri_um_30` | {putri}[young girl, chatty, complaining] Bajuku kotor semua. Baru dicuci, lho, ini! | Jatuh ditabrak |
+| `putri_um_31` | {putri}[young girl, chatty, complaining] Sekampung harus tahu ini! | Jatuh ditabrak |
+| `putri_um_32` | {putri}[young girl, chatty, complaining] Panas banget hari ini. Jemuranku kering semua. | Membalas sapaan |
+| `putri_um_33` | {putri}[young girl, chatty, complaining] Dari mana lagi, Bang? Mainnya jauh terus, ya? | Membalas sapaan |
+| `putri_um_34` | {putri}[young girl, chatty, complaining] Tadi ayamnya Mbah sampai ke jalan, lho. | Membalas sapaan |
+| `putri_um_35` | {putri}[young girl, chatty, complaining] Ya sudah. Tapi jangan diulang, ya, Bang! | Dimintai maaf |
+| `putri_um_36` | {putri}[young girl, chatty, complaining] Aduh! Bel dulu, dong! Kaget, kan! | Ditabrak sepeda |
+| `putri_um_37` | {putri}[young girl, chatty, complaining, forgiving] Iya, dimaafkan. Tapi belnya dipakai, remnya juga dipakai! | Memaafkan |
+| `putri_um_38` | {putri}[young girl, chatty, complaining, calling after someone] Eh, eh! Main pergi saja! Nanti kuceritakan ke semua orang! | Farel pergi begitu saja |
+| `putri_um_39` | {putri}[young girl, quiet, flat] Hm. | Jatuh ditabrak |
+| `putri_um_40` | {putri}[young girl, quiet, flat] Hm. Hati-hati. | Ditabrak sepeda |
+| `putri_um_41` | {putri}[young girl, quiet, flat, forgiving] Iya. Nggak apa-apa. | Memaafkan |
+| `putri_um_42` | {putri}[young girl, pretending to be in pain, comic] Aduuuh! Kakiku! Kakiku! | Ditabrak Farel yang berlari |
+| `putri_um_43` | {putri}[young girl, teasing, playful] Hahaha, bercanda! Mukamu lucu banget! | Ditabrak Farel yang berlari |
+| `putri_um_44` | {putri}[young girl, teasing, playful] Kangen aku, ya? Hahaha! | Dipanggil terus |
+| `putri_um_45` | {putri}[young girl, teasing, playful] Eh, tali sandalmu copot, tuh! | Membalas sapaan |
+| `putri_um_46` | {putri}[young girl, teasing, playful] Hahaha, ketipu! | Membalas sapaan |
+| `putri_um_47` | {putri}[young girl, teasing, playful] Maaf diterima. Bayarnya pakai permen! | Dimintai maaf |
+| `putri_um_48` | {putri}[young girl, teasing, playful] Wah, mau balapan, ya? | Ditabrak sepeda |
+| `putri_um_49` | {putri}[young girl, teasing, playful, forgiving] Hehe, aman. Jatuhmu lebih lucu, kok! | Memaafkan |
+| `putri_um_50` | {putri}[young girl, teasing, playful, calling after someone] Woi, pembalap! Finisnya bukan di sini! | Farel pergi begitu saja |
+| `putri_um_51` | {putri}[young girl, firm but kind] Berhenti dulu, Bang. Kalau jalan, lihat depan. | Ditabrak Farel yang berlari |
+| `putri_um_52` | {putri}[young girl, firm but kind] Kalau salah, minta maaf dulu. | Ditabrak Farel yang berlari |
+| `putri_um_53` | {putri}[young girl, firm but kind] Main bolanya di lapangan, Bang. Di sini banyak orang. | Kena bola |
+| `putri_um_54` | {putri}[young girl, firm but kind] Kalau nggak ada perlu, jangan dipanggil terus, Bang. | Dipanggil terus |
+| `putri_um_55` | {putri}[young girl, firm but kind] Kalau ramai, sepedanya dituntun, Bang. | Jatuh ditabrak |
+| `putri_um_56` | {putri}[young girl, firm but kind] Mau ke mana, Bang? | Membalas sapaan |
+| `putri_um_57` | {putri}[young girl, firm but kind] Jangan pulang kemalaman, ya. | Membalas sapaan |
+| `putri_um_58` | {putri}[young girl, firm but kind] Nah, begitu. Berani minta maaf itu bagus. | Dimintai maaf |
+| `putri_um_59` | {putri}[young girl, firm but kind] Lihat ke depan kalau naik sepeda. | Ditabrak sepeda |
+| `putri_um_60` | {putri}[young girl, firm but kind, forgiving] Ya sudah. Jangan diulangi, ya. | Memaafkan |
+| `putri_um_61` | {putri}[young girl, firm but kind, calling after someone] Berhenti dulu! Begitu caramu? | Farel pergi begitu saja |
+| `putri_um_62` | {putri}[young girl, startled, nervous] Aaah! Kaget! | Ditabrak Farel yang berlari |
+| `putri_um_63` | {putri}[young girl, startled, nervous] Aduh! Jangan ditendang lagi! | Kena bola |
+| `putri_um_64` | {putri}[young girl, startled, nervous] Jangan ngagetin terus, dong! | Dipanggil terus |
+| `putri_um_65` | {putri}[young girl, startled, nervous] Eh... sudah? Sepedanya sudah lewat? | Jatuh ditabrak |
+| `putri_um_66` | {putri}[young girl, startled, nervous] Eh! Kaget aku. | Membalas sapaan |
+| `putri_um_67` | {putri}[young girl, startled, nervous] Iya... asal jangan ngagetin lagi. | Dimintai maaf |
+| `putri_um_68` | {putri}[young girl, startled, nervous] Aduh! Jantungku mau copot! | Ditabrak sepeda |
+| `putri_um_69` | {putri}[young girl, startled, nervous, forgiving] I-iya. Tapi jangan kencang-kencang lagi, ya. | Memaafkan |
+| `putri_um_70` | {putri}[young girl, startled, nervous, calling after someone] Aduh... kok ditinggal? | Farel pergi begitu saja |
+| `putri_um_71` | {putri}[young girl, concerned, gossipy] Katanya kamu habis bikin ulah. Hati-hati, Bang. | Mendengar kabar buruk |
+| `putri_um_72` | {putri}[young girl, sudden pain] Aduh! | Jatuh ditabrak |
+| `putri_um_73` | {putri}[young girl, giving directions, friendly] Dari sini ke utara. | Menunjukkan jalan |
+| `putri_um_74` | {putri}[young girl, giving directions, reassuring] Sudah dekat, kok, ke utara. | Menunjukkan jalan |
+| `putri_um_75` | {putri}[young girl, giving directions, friendly] Dari sini ke selatan. | Menunjukkan jalan |
+| `putri_um_76` | {putri}[young girl, giving directions, reassuring] Sudah dekat, kok, ke selatan. | Menunjukkan jalan |
+| `putri_um_77` | {putri}[young girl, giving directions, friendly] Dari sini ke timur. | Menunjukkan jalan |
+| `putri_um_78` | {putri}[young girl, giving directions, reassuring] Sudah dekat, kok, ke timur. | Menunjukkan jalan |
+| `putri_um_79` | {putri}[young girl, giving directions, friendly] Dari sini ke barat. | Menunjukkan jalan |
+| `putri_um_80` | {putri}[young girl, giving directions, reassuring] Sudah dekat, kok, ke barat. | Menunjukkan jalan |
+| `putri_um_81` | {putri}[young girl, excited kid] Bang, beli ini, ya! | Jaga warung |
+| `putri_um_82` | {putri}[young girl, excited kid] Aku mau ini, Bang! | Jaga warung |
+| `putri_um_83` | {putri}[young girl, repeating] Gitu, Bang. | Jaga warung |
+| `putri_um_84` | {putri}[young girl, surprised] Lho, ini ada yang rusak, Bang. | Jaga warung |
+| `putri_um_85` | {putri}[young girl, puzzled] Aku nggak pesan yang ini. | Jaga warung |
+| `putri_um_86` | {putri}[young girl, checking the bag] Ini masih kurang, Bang. | Jaga warung |
+| `putri_um_87` | {putri}[young girl, checking the bag, giggling] Ini kebanyakan, Bang. | Jaga warung |
+| `putri_um_88` | {putri}[young girl, handing over money] Ini uangnya, Bang. | Jaga warung |
+| `putri_um_89` | {putri}[young girl, shy, hopeful] Uangku cuma segini, Bang. Kurang... | Jaga warung |
+| `putri_um_90` | {putri}[young girl, disappointed] Yah... ya sudah, Bang. | Jaga warung |
+| `putri_um_91` | {putri}[young girl, impressed] Eh, iya. Makasih, Bang. Abang jujur. | Jaga warung |
+| `putri_um_92` | {putri}[young girl, let down] Ya sudah, besok aja. | Jaga warung |
+| `putri_um_93` | {putri}[young girl, calling out from inside the house] Sebentar! | ketuk rumah |
+| `putri_um_94` | {putri}[young girl, calling out from inside the house] Siapa, ya? | ketuk rumah |
+| `putri_um_95` | {putri}[young girl, calling out from inside the house] Iya, iya! Aku bukain! | ketuk rumah |
+| `putri_um_96` | {putri}[young girl, curious] Abang yang dari kota itu, ya? | ketuk rumah |
+| `putri_um_97` | {putri}[young girl, curious] Abang cucunya Mbah warung, kan? | ketuk rumah |
+| `putri_um_98` | {putri}[young girl, cheerful] Eh, Bang Farel! Ada apa? | ketuk rumah |
+| `putri_um_99` | {putri}[young girl, relieved] Bang Farel! Kirain Ibu udah pulang. | ketuk rumah |
+| `putri_um_100` | {putri}[young girl, lazy, cheerful] Aku lagi jaga rumah. Jaganya sambil tiduran. | ketuk rumah |
+| `putri_um_101` | {putri}[young girl, curious] Bang, di kota ada kunang-kunang, nggak? | ketuk rumah |
+| `putri_um_102` | {putri}[young girl, cheerful] Aku disuruh nyuci piring. Makanya aku senang ada tamu. | ketuk rumah |
+| `putri_um_103` | {putri}[young girl, surprised] Lho, Abang lagi? | ketuk rumah |
+| `putri_um_104` | {putri}[young girl, laughs] Hahaha! Abang iseng banget! | ketuk rumah |
+| `putri_um_105` | {putri}[young girl, laughs] Tiga kali, Bang! Dapat piring cantik! | ketuk rumah |
+| `putri_um_106` | {putri}[young girl, sleepy, soft] Udah malam, Bang. Nanti dimarahin Mbah, lho. | ketuk rumah |
+| `putri_um_107` | {putri}[young girl, sleepy, soft] Besok aja, Bang. Aku udah disuruh tidur. | ketuk rumah |
+| `putri_um_108` | {putri}[young girl, sleepy, soft] Besok aja, Bang. Udah pada tidur. | ketuk rumah |
+| `putri_um_109` | {putri}[young girl, hurried] Bang, geser dikit. Pintunya nggak bisa dibuka. | ketuk rumah |
+
+### anak perempuan 2 (Billa)
+
+Kalimatnya sama dengan `anak`, diucapkan anak perempuan. Game memakainya untuk anak perempuan menurut urutan namanya.
+
+| File | Teks | Situasi |
+|---|---|---|
+| `putrib_um_01` | {putrib}[young girl, friendly, a bit shy] Bang, nanti main bareng, ya! | Kalimat pendek |
+| `putrib_um_02` | {putrib}[young girl, calm, gentle] Nggak apa-apa. Pelan-pelan aja, Bang. | Ditabrak Farel yang berlari |
+| `putrib_um_03` | {putrib}[young girl, calm, gentle] Nggak apa-apa. Mainnya agak jauh, ya. | Kena bola |
+| `putrib_um_04` | {putrib}[young girl, calm, gentle] Iya, Bang. Nanti lagi, ya. | Dipanggil terus |
+| `putrib_um_05` | {putrib}[young girl, calm, gentle] Nggak apa-apa. Lututmu sendiri gimana, Bang? | Jatuh ditabrak |
+| `putrib_um_06` | {putrib}[young girl, calm, gentle] Iya, sudah. | Dimintai maaf |
+| `putrib_um_07` | {putrib}[young girl, calm, gentle] Pelan-pelan, ya. Untung nggak apa-apa. | Ditabrak sepeda |
+| `putrib_um_08` | {putrib}[young girl, calm, gentle, forgiving] Iya, nggak apa-apa. Yang penting hati-hati. | Memaafkan |
+| `putrib_um_09` | {putrib}[young girl, calm, gentle, calling after someone] Lho, kok malah pergi? | Farel pergi begitu saja |
+| `putrib_um_10` | {putrib}[young girl, warm, cheerful] Haha, nggak apa-apa. Kamu sakit nggak, Bang? | Ditabrak Farel yang berlari |
+| `putrib_um_11` | {putrib}[young girl, warm, cheerful] Waduh, tendanganmu kencang juga, Bang! | Kena bola |
+| `putrib_um_12` | {putrib}[young girl, warm, cheerful] Haha, iya, Bang. Ada apa, sih? | Dipanggil terus |
+| `putrib_um_13` | {putrib}[young girl, warm, cheerful] Aduh, haha! Lututmu nggak luka, Bang? | Jatuh ditabrak |
+| `putrib_um_14` | {putrib}[young girl, warm, cheerful] Sudah makan belum, Bang? | Membalas sapaan |
+| `putrib_um_15` | {putrib}[young girl, warm, cheerful] Haha, iya, Bang. Sudah lupa, kok. | Dimintai maaf |
+| `putrib_um_16` | {putrib}[young girl, warm, cheerful] Eh, hati-hati. Kamu nggak apa-apa? | Ditabrak sepeda |
+| `putrib_um_17` | {putrib}[young girl, warm, cheerful, forgiving] Aku nggak apa-apa. Lututmu gimana? Lecet, nggak? | Memaafkan |
+| `putrib_um_18` | {putrib}[young girl, warm, cheerful, calling after someone] Hei, lututmu nggak apa-apa? Kok langsung pergi? | Farel pergi begitu saja |
+| `putrib_um_19` | {putrib}[young girl, chatty, complaining] Aduh, Bang! Kalau jalan lihat-lihat, dong! | Ditabrak Farel yang berlari |
+| `putrib_um_20` | {putrib}[young girl, chatty, complaining] Dari tadi lari terus. Kalau jatuh gimana? | Ditabrak Farel yang berlari |
+| `putrib_um_21` | {putrib}[young girl, chatty, complaining] Kemarin juga ada yang begini. Ujungnya nangis! | Ditabrak Farel yang berlari |
+| `putrib_um_22` | {putrib}[young girl, chatty, complaining] Nanti aku ceritain ke Mbahmu, lho! | Ditabrak Farel yang berlari |
+| `putrib_um_23` | {putrib}[young girl, chatty, complaining] Aduh! Bolanya kena aku, Bang! | Kena bola |
+| `putrib_um_24` | {putrib}[young girl, chatty, complaining] Lapangan kan luas. Kok nendangnya ke sini? | Kena bola |
+| `putrib_um_25` | {putrib}[young girl, chatty, complaining] Untung bukan kena kaca. Kaca itu mahal! | Kena bola |
+| `putrib_um_26` | {putrib}[young girl, chatty, complaining] Dari tadi manggil terus. Kamu nggak punya kerjaan, ya? | Dipanggil terus |
+| `putrib_um_27` | {putrib}[young girl, chatty, complaining] Bantu Mbahmu sana, daripada mondar-mandir. | Dipanggil terus |
+| `putrib_um_28` | {putrib}[young girl, chatty, complaining] Aduh! Aduh, pinggangku! | Jatuh ditabrak |
+| `putrib_um_29` | {putrib}[young girl, chatty, complaining] Sepeda itu ada remnya, Bang! Dipakai, dong! | Jatuh ditabrak |
+| `putrib_um_30` | {putrib}[young girl, chatty, complaining] Bajuku kotor semua. Baru dicuci, lho, ini! | Jatuh ditabrak |
+| `putrib_um_31` | {putrib}[young girl, chatty, complaining] Sekampung harus tahu ini! | Jatuh ditabrak |
+| `putrib_um_32` | {putrib}[young girl, chatty, complaining] Panas banget hari ini. Jemuranku kering semua. | Membalas sapaan |
+| `putrib_um_33` | {putrib}[young girl, chatty, complaining] Dari mana lagi, Bang? Mainnya jauh terus, ya? | Membalas sapaan |
+| `putrib_um_34` | {putrib}[young girl, chatty, complaining] Tadi ayamnya Mbah sampai ke jalan, lho. | Membalas sapaan |
+| `putrib_um_35` | {putrib}[young girl, chatty, complaining] Ya sudah. Tapi jangan diulang, ya, Bang! | Dimintai maaf |
+| `putrib_um_36` | {putrib}[young girl, chatty, complaining] Aduh! Bel dulu, dong! Kaget, kan! | Ditabrak sepeda |
+| `putrib_um_37` | {putrib}[young girl, chatty, complaining, forgiving] Iya, dimaafkan. Tapi belnya dipakai, remnya juga dipakai! | Memaafkan |
+| `putrib_um_38` | {putrib}[young girl, chatty, complaining, calling after someone] Eh, eh! Main pergi saja! Nanti kuceritakan ke semua orang! | Farel pergi begitu saja |
+| `putrib_um_39` | {putrib}[young girl, quiet, flat] Hm. | Jatuh ditabrak |
+| `putrib_um_40` | {putrib}[young girl, quiet, flat] Hm. Hati-hati. | Ditabrak sepeda |
+| `putrib_um_41` | {putrib}[young girl, quiet, flat, forgiving] Iya. Nggak apa-apa. | Memaafkan |
+| `putrib_um_42` | {putrib}[young girl, pretending to be in pain, comic] Aduuuh! Kakiku! Kakiku! | Ditabrak Farel yang berlari |
+| `putrib_um_43` | {putrib}[young girl, teasing, playful] Hahaha, bercanda! Mukamu lucu banget! | Ditabrak Farel yang berlari |
+| `putrib_um_44` | {putrib}[young girl, teasing, playful] Kangen aku, ya? Hahaha! | Dipanggil terus |
+| `putrib_um_45` | {putrib}[young girl, teasing, playful] Eh, tali sandalmu copot, tuh! | Membalas sapaan |
+| `putrib_um_46` | {putrib}[young girl, teasing, playful] Hahaha, ketipu! | Membalas sapaan |
+| `putrib_um_47` | {putrib}[young girl, teasing, playful] Maaf diterima. Bayarnya pakai permen! | Dimintai maaf |
+| `putrib_um_48` | {putrib}[young girl, teasing, playful] Wah, mau balapan, ya? | Ditabrak sepeda |
+| `putrib_um_49` | {putrib}[young girl, teasing, playful, forgiving] Hehe, aman. Jatuhmu lebih lucu, kok! | Memaafkan |
+| `putrib_um_50` | {putrib}[young girl, teasing, playful, calling after someone] Woi, pembalap! Finisnya bukan di sini! | Farel pergi begitu saja |
+| `putrib_um_51` | {putrib}[young girl, firm but kind] Berhenti dulu, Bang. Kalau jalan, lihat depan. | Ditabrak Farel yang berlari |
+| `putrib_um_52` | {putrib}[young girl, firm but kind] Kalau salah, minta maaf dulu. | Ditabrak Farel yang berlari |
+| `putrib_um_53` | {putrib}[young girl, firm but kind] Main bolanya di lapangan, Bang. Di sini banyak orang. | Kena bola |
+| `putrib_um_54` | {putrib}[young girl, firm but kind] Kalau nggak ada perlu, jangan dipanggil terus, Bang. | Dipanggil terus |
+| `putrib_um_55` | {putrib}[young girl, firm but kind] Kalau ramai, sepedanya dituntun, Bang. | Jatuh ditabrak |
+| `putrib_um_56` | {putrib}[young girl, firm but kind] Mau ke mana, Bang? | Membalas sapaan |
+| `putrib_um_57` | {putrib}[young girl, firm but kind] Jangan pulang kemalaman, ya. | Membalas sapaan |
+| `putrib_um_58` | {putrib}[young girl, firm but kind] Nah, begitu. Berani minta maaf itu bagus. | Dimintai maaf |
+| `putrib_um_59` | {putrib}[young girl, firm but kind] Lihat ke depan kalau naik sepeda. | Ditabrak sepeda |
+| `putrib_um_60` | {putrib}[young girl, firm but kind, forgiving] Ya sudah. Jangan diulangi, ya. | Memaafkan |
+| `putrib_um_61` | {putrib}[young girl, firm but kind, calling after someone] Berhenti dulu! Begitu caramu? | Farel pergi begitu saja |
+| `putrib_um_62` | {putrib}[young girl, startled, nervous] Aaah! Kaget! | Ditabrak Farel yang berlari |
+| `putrib_um_63` | {putrib}[young girl, startled, nervous] Aduh! Jangan ditendang lagi! | Kena bola |
+| `putrib_um_64` | {putrib}[young girl, startled, nervous] Jangan ngagetin terus, dong! | Dipanggil terus |
+| `putrib_um_65` | {putrib}[young girl, startled, nervous] Eh... sudah? Sepedanya sudah lewat? | Jatuh ditabrak |
+| `putrib_um_66` | {putrib}[young girl, startled, nervous] Eh! Kaget aku. | Membalas sapaan |
+| `putrib_um_67` | {putrib}[young girl, startled, nervous] Iya... asal jangan ngagetin lagi. | Dimintai maaf |
+| `putrib_um_68` | {putrib}[young girl, startled, nervous] Aduh! Jantungku mau copot! | Ditabrak sepeda |
+| `putrib_um_69` | {putrib}[young girl, startled, nervous, forgiving] I-iya. Tapi jangan kencang-kencang lagi, ya. | Memaafkan |
+| `putrib_um_70` | {putrib}[young girl, startled, nervous, calling after someone] Aduh... kok ditinggal? | Farel pergi begitu saja |
+| `putrib_um_71` | {putrib}[young girl, concerned, gossipy] Katanya kamu habis bikin ulah. Hati-hati, Bang. | Mendengar kabar buruk |
+| `putrib_um_72` | {putrib}[young girl, sudden pain] Aduh! | Jatuh ditabrak |
+| `putrib_um_73` | {putrib}[young girl, giving directions, friendly] Dari sini ke utara. | Menunjukkan jalan |
+| `putrib_um_74` | {putrib}[young girl, giving directions, reassuring] Sudah dekat, kok, ke utara. | Menunjukkan jalan |
+| `putrib_um_75` | {putrib}[young girl, giving directions, friendly] Dari sini ke selatan. | Menunjukkan jalan |
+| `putrib_um_76` | {putrib}[young girl, giving directions, reassuring] Sudah dekat, kok, ke selatan. | Menunjukkan jalan |
+| `putrib_um_77` | {putrib}[young girl, giving directions, friendly] Dari sini ke timur. | Menunjukkan jalan |
+| `putrib_um_78` | {putrib}[young girl, giving directions, reassuring] Sudah dekat, kok, ke timur. | Menunjukkan jalan |
+| `putrib_um_79` | {putrib}[young girl, giving directions, friendly] Dari sini ke barat. | Menunjukkan jalan |
+| `putrib_um_80` | {putrib}[young girl, giving directions, reassuring] Sudah dekat, kok, ke barat. | Menunjukkan jalan |
+| `putrib_um_81` | {putrib}[young girl, excited kid] Bang, beli ini, ya! | Jaga warung |
+| `putrib_um_82` | {putrib}[young girl, excited kid] Aku mau ini, Bang! | Jaga warung |
+| `putrib_um_83` | {putrib}[young girl, repeating] Gitu, Bang. | Jaga warung |
+| `putrib_um_84` | {putrib}[young girl, surprised] Lho, ini ada yang rusak, Bang. | Jaga warung |
+| `putrib_um_85` | {putrib}[young girl, puzzled] Aku nggak pesan yang ini. | Jaga warung |
+| `putrib_um_86` | {putrib}[young girl, checking the bag] Ini masih kurang, Bang. | Jaga warung |
+| `putrib_um_87` | {putrib}[young girl, checking the bag, giggling] Ini kebanyakan, Bang. | Jaga warung |
+| `putrib_um_88` | {putrib}[young girl, handing over money] Ini uangnya, Bang. | Jaga warung |
+| `putrib_um_89` | {putrib}[young girl, shy, hopeful] Uangku cuma segini, Bang. Kurang... | Jaga warung |
+| `putrib_um_90` | {putrib}[young girl, disappointed] Yah... ya sudah, Bang. | Jaga warung |
+| `putrib_um_91` | {putrib}[young girl, impressed] Eh, iya. Makasih, Bang. Abang jujur. | Jaga warung |
+| `putrib_um_92` | {putrib}[young girl, let down] Ya sudah, besok aja. | Jaga warung |
+| `putrib_um_93` | {putrib}[young girl, calling out from inside the house] Sebentar! | ketuk rumah |
+| `putrib_um_94` | {putrib}[young girl, calling out from inside the house] Siapa, ya? | ketuk rumah |
+| `putrib_um_95` | {putrib}[young girl, calling out from inside the house] Iya, iya! Aku bukain! | ketuk rumah |
+| `putrib_um_96` | {putrib}[young girl, curious] Abang yang dari kota itu, ya? | ketuk rumah |
+| `putrib_um_97` | {putrib}[young girl, curious] Abang cucunya Mbah warung, kan? | ketuk rumah |
+| `putrib_um_98` | {putrib}[young girl, cheerful] Eh, Bang Farel! Ada apa? | ketuk rumah |
+| `putrib_um_99` | {putrib}[young girl, relieved] Bang Farel! Kirain Ibu udah pulang. | ketuk rumah |
+| `putrib_um_100` | {putrib}[young girl, lazy, cheerful] Aku lagi jaga rumah. Jaganya sambil tiduran. | ketuk rumah |
+| `putrib_um_101` | {putrib}[young girl, curious] Bang, di kota ada kunang-kunang, nggak? | ketuk rumah |
+| `putrib_um_102` | {putrib}[young girl, cheerful] Aku disuruh nyuci piring. Makanya aku senang ada tamu. | ketuk rumah |
+| `putrib_um_103` | {putrib}[young girl, surprised] Lho, Abang lagi? | ketuk rumah |
+| `putrib_um_104` | {putrib}[young girl, laughs] Hahaha! Abang iseng banget! | ketuk rumah |
+| `putrib_um_105` | {putrib}[young girl, laughs] Tiga kali, Bang! Dapat piring cantik! | ketuk rumah |
+| `putrib_um_106` | {putrib}[young girl, sleepy, soft] Udah malam, Bang. Nanti dimarahin Mbah, lho. | ketuk rumah |
+| `putrib_um_107` | {putrib}[young girl, sleepy, soft] Besok aja, Bang. Aku udah disuruh tidur. | ketuk rumah |
+| `putrib_um_108` | {putrib}[young girl, sleepy, soft] Besok aja, Bang. Udah pada tidur. | ketuk rumah |
+| `putrib_um_109` | {putrib}[young girl, hurried] Bang, geser dikit. Pintunya nggak bisa dibuka. | ketuk rumah |
+
+### anak perempuan 3 (Aiko)
+
+Kalimatnya sama dengan `anak`, diucapkan anak perempuan. Game memakainya untuk anak perempuan menurut urutan namanya.
+
+| File | Teks | Situasi |
+|---|---|---|
+| `putric_um_01` | {putric}[young girl, friendly, a bit shy] Bang, nanti main bareng, ya! | Kalimat pendek |
+| `putric_um_02` | {putric}[young girl, calm, gentle] Nggak apa-apa. Pelan-pelan aja, Bang. | Ditabrak Farel yang berlari |
+| `putric_um_03` | {putric}[young girl, calm, gentle] Nggak apa-apa. Mainnya agak jauh, ya. | Kena bola |
+| `putric_um_04` | {putric}[young girl, calm, gentle] Iya, Bang. Nanti lagi, ya. | Dipanggil terus |
+| `putric_um_05` | {putric}[young girl, calm, gentle] Nggak apa-apa. Lututmu sendiri gimana, Bang? | Jatuh ditabrak |
+| `putric_um_06` | {putric}[young girl, calm, gentle] Iya, sudah. | Dimintai maaf |
+| `putric_um_07` | {putric}[young girl, calm, gentle] Pelan-pelan, ya. Untung nggak apa-apa. | Ditabrak sepeda |
+| `putric_um_08` | {putric}[young girl, calm, gentle, forgiving] Iya, nggak apa-apa. Yang penting hati-hati. | Memaafkan |
+| `putric_um_09` | {putric}[young girl, calm, gentle, calling after someone] Lho, kok malah pergi? | Farel pergi begitu saja |
+| `putric_um_10` | {putric}[young girl, warm, cheerful] Haha, nggak apa-apa. Kamu sakit nggak, Bang? | Ditabrak Farel yang berlari |
+| `putric_um_11` | {putric}[young girl, warm, cheerful] Waduh, tendanganmu kencang juga, Bang! | Kena bola |
+| `putric_um_12` | {putric}[young girl, warm, cheerful] Haha, iya, Bang. Ada apa, sih? | Dipanggil terus |
+| `putric_um_13` | {putric}[young girl, warm, cheerful] Aduh, haha! Lututmu nggak luka, Bang? | Jatuh ditabrak |
+| `putric_um_14` | {putric}[young girl, warm, cheerful] Sudah makan belum, Bang? | Membalas sapaan |
+| `putric_um_15` | {putric}[young girl, warm, cheerful] Haha, iya, Bang. Sudah lupa, kok. | Dimintai maaf |
+| `putric_um_16` | {putric}[young girl, warm, cheerful] Eh, hati-hati. Kamu nggak apa-apa? | Ditabrak sepeda |
+| `putric_um_17` | {putric}[young girl, warm, cheerful, forgiving] Aku nggak apa-apa. Lututmu gimana? Lecet, nggak? | Memaafkan |
+| `putric_um_18` | {putric}[young girl, warm, cheerful, calling after someone] Hei, lututmu nggak apa-apa? Kok langsung pergi? | Farel pergi begitu saja |
+| `putric_um_19` | {putric}[young girl, chatty, complaining] Aduh, Bang! Kalau jalan lihat-lihat, dong! | Ditabrak Farel yang berlari |
+| `putric_um_20` | {putric}[young girl, chatty, complaining] Dari tadi lari terus. Kalau jatuh gimana? | Ditabrak Farel yang berlari |
+| `putric_um_21` | {putric}[young girl, chatty, complaining] Kemarin juga ada yang begini. Ujungnya nangis! | Ditabrak Farel yang berlari |
+| `putric_um_22` | {putric}[young girl, chatty, complaining] Nanti aku ceritain ke Mbahmu, lho! | Ditabrak Farel yang berlari |
+| `putric_um_23` | {putric}[young girl, chatty, complaining] Aduh! Bolanya kena aku, Bang! | Kena bola |
+| `putric_um_24` | {putric}[young girl, chatty, complaining] Lapangan kan luas. Kok nendangnya ke sini? | Kena bola |
+| `putric_um_25` | {putric}[young girl, chatty, complaining] Untung bukan kena kaca. Kaca itu mahal! | Kena bola |
+| `putric_um_26` | {putric}[young girl, chatty, complaining] Dari tadi manggil terus. Kamu nggak punya kerjaan, ya? | Dipanggil terus |
+| `putric_um_27` | {putric}[young girl, chatty, complaining] Bantu Mbahmu sana, daripada mondar-mandir. | Dipanggil terus |
+| `putric_um_28` | {putric}[young girl, chatty, complaining] Aduh! Aduh, pinggangku! | Jatuh ditabrak |
+| `putric_um_29` | {putric}[young girl, chatty, complaining] Sepeda itu ada remnya, Bang! Dipakai, dong! | Jatuh ditabrak |
+| `putric_um_30` | {putric}[young girl, chatty, complaining] Bajuku kotor semua. Baru dicuci, lho, ini! | Jatuh ditabrak |
+| `putric_um_31` | {putric}[young girl, chatty, complaining] Sekampung harus tahu ini! | Jatuh ditabrak |
+| `putric_um_32` | {putric}[young girl, chatty, complaining] Panas banget hari ini. Jemuranku kering semua. | Membalas sapaan |
+| `putric_um_33` | {putric}[young girl, chatty, complaining] Dari mana lagi, Bang? Mainnya jauh terus, ya? | Membalas sapaan |
+| `putric_um_34` | {putric}[young girl, chatty, complaining] Tadi ayamnya Mbah sampai ke jalan, lho. | Membalas sapaan |
+| `putric_um_35` | {putric}[young girl, chatty, complaining] Ya sudah. Tapi jangan diulang, ya, Bang! | Dimintai maaf |
+| `putric_um_36` | {putric}[young girl, chatty, complaining] Aduh! Bel dulu, dong! Kaget, kan! | Ditabrak sepeda |
+| `putric_um_37` | {putric}[young girl, chatty, complaining, forgiving] Iya, dimaafkan. Tapi belnya dipakai, remnya juga dipakai! | Memaafkan |
+| `putric_um_38` | {putric}[young girl, chatty, complaining, calling after someone] Eh, eh! Main pergi saja! Nanti kuceritakan ke semua orang! | Farel pergi begitu saja |
+| `putric_um_39` | {putric}[young girl, quiet, flat] Hm. | Jatuh ditabrak |
+| `putric_um_40` | {putric}[young girl, quiet, flat] Hm. Hati-hati. | Ditabrak sepeda |
+| `putric_um_41` | {putric}[young girl, quiet, flat, forgiving] Iya. Nggak apa-apa. | Memaafkan |
+| `putric_um_42` | {putric}[young girl, pretending to be in pain, comic] Aduuuh! Kakiku! Kakiku! | Ditabrak Farel yang berlari |
+| `putric_um_43` | {putric}[young girl, teasing, playful] Hahaha, bercanda! Mukamu lucu banget! | Ditabrak Farel yang berlari |
+| `putric_um_44` | {putric}[young girl, teasing, playful] Kangen aku, ya? Hahaha! | Dipanggil terus |
+| `putric_um_45` | {putric}[young girl, teasing, playful] Eh, tali sandalmu copot, tuh! | Membalas sapaan |
+| `putric_um_46` | {putric}[young girl, teasing, playful] Hahaha, ketipu! | Membalas sapaan |
+| `putric_um_47` | {putric}[young girl, teasing, playful] Maaf diterima. Bayarnya pakai permen! | Dimintai maaf |
+| `putric_um_48` | {putric}[young girl, teasing, playful] Wah, mau balapan, ya? | Ditabrak sepeda |
+| `putric_um_49` | {putric}[young girl, teasing, playful, forgiving] Hehe, aman. Jatuhmu lebih lucu, kok! | Memaafkan |
+| `putric_um_50` | {putric}[young girl, teasing, playful, calling after someone] Woi, pembalap! Finisnya bukan di sini! | Farel pergi begitu saja |
+| `putric_um_51` | {putric}[young girl, firm but kind] Berhenti dulu, Bang. Kalau jalan, lihat depan. | Ditabrak Farel yang berlari |
+| `putric_um_52` | {putric}[young girl, firm but kind] Kalau salah, minta maaf dulu. | Ditabrak Farel yang berlari |
+| `putric_um_53` | {putric}[young girl, firm but kind] Main bolanya di lapangan, Bang. Di sini banyak orang. | Kena bola |
+| `putric_um_54` | {putric}[young girl, firm but kind] Kalau nggak ada perlu, jangan dipanggil terus, Bang. | Dipanggil terus |
+| `putric_um_55` | {putric}[young girl, firm but kind] Kalau ramai, sepedanya dituntun, Bang. | Jatuh ditabrak |
+| `putric_um_56` | {putric}[young girl, firm but kind] Mau ke mana, Bang? | Membalas sapaan |
+| `putric_um_57` | {putric}[young girl, firm but kind] Jangan pulang kemalaman, ya. | Membalas sapaan |
+| `putric_um_58` | {putric}[young girl, firm but kind] Nah, begitu. Berani minta maaf itu bagus. | Dimintai maaf |
+| `putric_um_59` | {putric}[young girl, firm but kind] Lihat ke depan kalau naik sepeda. | Ditabrak sepeda |
+| `putric_um_60` | {putric}[young girl, firm but kind, forgiving] Ya sudah. Jangan diulangi, ya. | Memaafkan |
+| `putric_um_61` | {putric}[young girl, firm but kind, calling after someone] Berhenti dulu! Begitu caramu? | Farel pergi begitu saja |
+| `putric_um_62` | {putric}[young girl, startled, nervous] Aaah! Kaget! | Ditabrak Farel yang berlari |
+| `putric_um_63` | {putric}[young girl, startled, nervous] Aduh! Jangan ditendang lagi! | Kena bola |
+| `putric_um_64` | {putric}[young girl, startled, nervous] Jangan ngagetin terus, dong! | Dipanggil terus |
+| `putric_um_65` | {putric}[young girl, startled, nervous] Eh... sudah? Sepedanya sudah lewat? | Jatuh ditabrak |
+| `putric_um_66` | {putric}[young girl, startled, nervous] Eh! Kaget aku. | Membalas sapaan |
+| `putric_um_67` | {putric}[young girl, startled, nervous] Iya... asal jangan ngagetin lagi. | Dimintai maaf |
+| `putric_um_68` | {putric}[young girl, startled, nervous] Aduh! Jantungku mau copot! | Ditabrak sepeda |
+| `putric_um_69` | {putric}[young girl, startled, nervous, forgiving] I-iya. Tapi jangan kencang-kencang lagi, ya. | Memaafkan |
+| `putric_um_70` | {putric}[young girl, startled, nervous, calling after someone] Aduh... kok ditinggal? | Farel pergi begitu saja |
+| `putric_um_71` | {putric}[young girl, concerned, gossipy] Katanya kamu habis bikin ulah. Hati-hati, Bang. | Mendengar kabar buruk |
+| `putric_um_72` | {putric}[young girl, sudden pain] Aduh! | Jatuh ditabrak |
+| `putric_um_73` | {putric}[young girl, giving directions, friendly] Dari sini ke utara. | Menunjukkan jalan |
+| `putric_um_74` | {putric}[young girl, giving directions, reassuring] Sudah dekat, kok, ke utara. | Menunjukkan jalan |
+| `putric_um_75` | {putric}[young girl, giving directions, friendly] Dari sini ke selatan. | Menunjukkan jalan |
+| `putric_um_76` | {putric}[young girl, giving directions, reassuring] Sudah dekat, kok, ke selatan. | Menunjukkan jalan |
+| `putric_um_77` | {putric}[young girl, giving directions, friendly] Dari sini ke timur. | Menunjukkan jalan |
+| `putric_um_78` | {putric}[young girl, giving directions, reassuring] Sudah dekat, kok, ke timur. | Menunjukkan jalan |
+| `putric_um_79` | {putric}[young girl, giving directions, friendly] Dari sini ke barat. | Menunjukkan jalan |
+| `putric_um_80` | {putric}[young girl, giving directions, reassuring] Sudah dekat, kok, ke barat. | Menunjukkan jalan |
+| `putric_um_81` | {putric}[young girl, excited kid] Bang, beli ini, ya! | Jaga warung |
+| `putric_um_82` | {putric}[young girl, excited kid] Aku mau ini, Bang! | Jaga warung |
+| `putric_um_83` | {putric}[young girl, repeating] Gitu, Bang. | Jaga warung |
+| `putric_um_84` | {putric}[young girl, surprised] Lho, ini ada yang rusak, Bang. | Jaga warung |
+| `putric_um_85` | {putric}[young girl, puzzled] Aku nggak pesan yang ini. | Jaga warung |
+| `putric_um_86` | {putric}[young girl, checking the bag] Ini masih kurang, Bang. | Jaga warung |
+| `putric_um_87` | {putric}[young girl, checking the bag, giggling] Ini kebanyakan, Bang. | Jaga warung |
+| `putric_um_88` | {putric}[young girl, handing over money] Ini uangnya, Bang. | Jaga warung |
+| `putric_um_89` | {putric}[young girl, shy, hopeful] Uangku cuma segini, Bang. Kurang... | Jaga warung |
+| `putric_um_90` | {putric}[young girl, disappointed] Yah... ya sudah, Bang. | Jaga warung |
+| `putric_um_91` | {putric}[young girl, impressed] Eh, iya. Makasih, Bang. Abang jujur. | Jaga warung |
+| `putric_um_92` | {putric}[young girl, let down] Ya sudah, besok aja. | Jaga warung |
+| `putric_um_93` | {putric}[young girl, calling out from inside the house] Sebentar! | ketuk rumah |
+| `putric_um_94` | {putric}[young girl, calling out from inside the house] Siapa, ya? | ketuk rumah |
+| `putric_um_95` | {putric}[young girl, calling out from inside the house] Iya, iya! Aku bukain! | ketuk rumah |
+| `putric_um_96` | {putric}[young girl, curious] Abang yang dari kota itu, ya? | ketuk rumah |
+| `putric_um_97` | {putric}[young girl, curious] Abang cucunya Mbah warung, kan? | ketuk rumah |
+| `putric_um_98` | {putric}[young girl, cheerful] Eh, Bang Farel! Ada apa? | ketuk rumah |
+| `putric_um_99` | {putric}[young girl, relieved] Bang Farel! Kirain Ibu udah pulang. | ketuk rumah |
+| `putric_um_100` | {putric}[young girl, lazy, cheerful] Aku lagi jaga rumah. Jaganya sambil tiduran. | ketuk rumah |
+| `putric_um_101` | {putric}[young girl, curious] Bang, di kota ada kunang-kunang, nggak? | ketuk rumah |
+| `putric_um_102` | {putric}[young girl, cheerful] Aku disuruh nyuci piring. Makanya aku senang ada tamu. | ketuk rumah |
+| `putric_um_103` | {putric}[young girl, surprised] Lho, Abang lagi? | ketuk rumah |
+| `putric_um_104` | {putric}[young girl, laughs] Hahaha! Abang iseng banget! | ketuk rumah |
+| `putric_um_105` | {putric}[young girl, laughs] Tiga kali, Bang! Dapat piring cantik! | ketuk rumah |
+| `putric_um_106` | {putric}[young girl, sleepy, soft] Udah malam, Bang. Nanti dimarahin Mbah, lho. | ketuk rumah |
+| `putric_um_107` | {putric}[young girl, sleepy, soft] Besok aja, Bang. Aku udah disuruh tidur. | ketuk rumah |
+| `putric_um_108` | {putric}[young girl, sleepy, soft] Besok aja, Bang. Udah pada tidur. | ketuk rumah |
+| `putric_um_109` | {putric}[young girl, hurried] Bang, geser dikit. Pintunya nggak bisa dibuka. | ketuk rumah |
+
 ### Mas Penjual
 
 | File | Teks | Situasi |
