@@ -7,6 +7,8 @@ import { tanpaPantul } from './air';
 /** Kerucut cahaya di bawah lampu jalan dan lingkaran terangnya di tanah. Keduanya gambar biasa, bukan sumber cahaya, jadi jumlah lampunya tidak menambah beban bahan lain. */
 interface Lampu { x: number; y: number; z: number; /** Jari-jari terangnya di tanah. */ r: number; kerucut: boolean; /** Ikut padam waktu warung Mbah tutup. */ warung: boolean }
 const daftar: Lampu[] = [];
+/** Semua lampu yang tercatat, untuk yang perlu tahu letaknya (laron di render/udara.ts). */
+export const LAMPU_JALAN: readonly Readonly<Lampu>[] = daftar;
 export const catatLampu = (x: number, y: number, z: number, r: number, { kerucut = true, warung = false } = {}) => { daftar.push({ x, y, z, r, kerucut, warung }); };
 
 /** Cahaya dari jendela atau layar yang jatuh ke bidang datar: lantai teras, tanah, atau dindingnya sendiri. Empat sudutnya di dunia, `pusat` = titik paling terang (0 sampai 1 di kedua arah), `cat` = warnanya. */
