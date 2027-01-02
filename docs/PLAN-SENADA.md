@@ -88,9 +88,9 @@ Hanya sembilan, karena sisanya sudah ada.
 | 6 | Jarak ke tepi sungai disimpan di titik airnya, ombaknya dihitung dari situ | Tepi sungai | Sangat kecil, tanpa benda baru |
 | 7 | Corak menghilang di kejauhan | Kerikil, karat | Nol untuk yang jauh |
 | 8 | Bayangan sentuh yang ada ditebalkan, bukan SSAO | Kaki, roda, tiang | Nol |
-| 9 | Pakaian warga memakai gambar lebih kecil kalau orangnya jauh | Sekitar 40 warga | **Berkurang** |
+| 9 | Pakaian warga memakai gambar lebih kecil kalau orangnya jauh | 38 orang | **Berkurang** |
 
-**Nomor 9 membayar sisanya.** Diukur di tingkat Tinggi: semua tekstur memakai sekitar 425 MB memori kartu grafis. Lebih dari separuhnya pakaian dan wajah warga, satu gambar 1024 x 1024 per orang. Setengah ukuran untuk warga biasa menghemat sekitar 170 MB. Sembilan tekstur baru berukuran 512 x 512 hanya memakai sekitar 13 MB.
+**Nomor 9 membayar sisanya.** Diukur di tingkat Tinggi: semua tekstur memakai sekitar 425 MB memori kartu grafis. Separuhnya, sekitar 212 MB, pakaian dan wajah 38 orang, masing-masing satu gambar 1024 x 1024. Kalau semuanya dijadikan setengah ukuran, hematnya paling banyak 160 MB. Tokoh yang sering tampil dekat tetap ukuran penuh, jadi hasil akhirnya lebih kecil dari itu. Sembilan tekstur baru berukuran 512 x 512 hanya memakai sekitar 13 MB.
 
 ### Batas beban
 
@@ -126,5 +126,5 @@ Dilihat dari `SebelumMagrib-Trailer-v4-RDR2-60fps.mp4`, 66 detik. Direkam ulang 
 | 24 sampai 51 | Bulu ayam menempel di rambut Farel. Itu lelucon dari urusan ayam, tetapi di trailer terlihat seperti bug |
 | 36 sampai 39 | Tanda kuning misi ikut terekam di atas kepala Pak RT. Hujannya memakai langit sore, padahal hujan di game langitnya kelabu |
 | 40 sampai 43 | Tiang teras menutupi layar warnet dan papan harganya |
-| 52 | Farel terpotong di bawah layar |
+| Sekitar 53 | Farel terpotong di bawah layar |
 | 58 sampai akhir | Masih ada tulisan "Liburan sekolah, awal 2000-an." yang sudah kamu hapus dari menu |
