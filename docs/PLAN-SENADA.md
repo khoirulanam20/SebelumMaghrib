@@ -98,6 +98,19 @@ Difoto sesudahnya, di hari yang sama. Juga **belum dikerjakan**.
 | Rumah jauh di luar batas peta | Perlu sedikit | Putih dan merah muda rata | Warna tembok dan atap mengikuti rumah warga |
 | Makam, tungku bata, tikar, bak beringin, lantai jembatan | Sudah cocok | Sudah bertekstur | Tidak ada |
 
+## Tokoh senada dengan kampung
+
+Diminta pemilik 2 Januari 2027. Bentuk, wajah, dan gerak tokoh **tidak diubah**, tetap kartun. Yang diubah hanya "kulitnya", supaya tokoh tidak terlihat seperti tempelan di kampung yang kusam. **Belum dikerjakan.**
+
+| Langkah | Yang dilakukan | Beban |
+|---|---|---|
+| 1. Warna | Warna baju sedikit dipudarkan, tidak ada yang lebih menyala dari cat rumah | Tidak ada, hanya angka warna |
+| 2. Kain | Corak kain tipis dan sedikit debu di ujung celana, rok, dan sandal, dilukis saat gambar baju dibuat | Tidak ada, gambarnya sudah ada |
+| 3. Cahaya | Sisi teduh tokoh ikut warna waktu: hangat saat sore, kebiruan saat malam, sama dengan tembok di dekatnya | Hitungan kecil di bahan tokoh, diukur dulu |
+| 4. Kulit dan rambut | Rona kulit dan kilap rambut ikut warna matahari | Hanya angka warna |
+
+Contoh dibuat dulu untuk Farel, Mbah, dan satu warga, difoto berdampingan dengan rumah acuan, baru diterapkan ke semua tokoh sesudah pemilik cocok.
+
 ## Cahaya siang
 
 Difoto di gang dan jalan desa pukul 7.00, 9.30, 12.00, dan 14.30.
