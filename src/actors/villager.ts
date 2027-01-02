@@ -8,7 +8,7 @@ import { layar } from '../core/setelan';
 import type { Look, Pose } from './character';
 import { berayun, isiBerat } from './ayun';
 import { Rig, type Joint } from './rig';
-import { canvas, lukisGaris, paintFace, shade, texture, type Bibir, type Mood } from './wardrobe';
+import { anyaman, canvas, debuKain, lukisGaris, paintFace, pudar, shade, texture, type Bibir, type Mood } from './wardrobe';
 
 // Warga dirakit dari bagian di warga.glb jadi SATU mesh dengan satu tekstur, supaya tiap orang cukup satu draw call.
 // Menambah bagian baru (misalnya kacamata untuk Raka): buat mesh-nya di warga.py, lalu sebut namanya di `Look.extras`.
@@ -64,7 +64,7 @@ function assemble(parts: Part[], skeleton: THREE.Skeleton, adult: boolean) {
   for (const { p, m, g, idx: isi } of list) {
     const { position: P, normal: N, uv: T, color: C, skinIndex: J, skinWeight: W } = g.attributes, bones = m.skeleton.bones.map((q) => slot.get(q.name.replace('2', ''))!);
     const child = !m.skeleton.bones[0].name.endsWith('2'), from = adult && child ? jointAt(m.skeleton, 'leher') : null;
-    const [x, y, w, h] = p.box ?? PLAIN; a.set(p.box ? WHITE : p.color!); b.set(p.second ?? p.color ?? WHITE); a2.set(p.kanan ?? p.color ?? WHITE); // di memori warna sudah linear
+    const [x, y, w, h] = p.box ?? PLAIN; const kain = (c: number | undefined) => (c === undefined || p.skin ? c ?? WHITE : pudar(c, /sandal|sepatu/.test(p.name) ? 1.6 : 1)); a.set(p.box ? WHITE : kain(p.color)); b.set(kain(p.second ?? p.color)); a2.set(kain(p.kanan ?? p.color)); // di memori warna sudah linear
     for (let i = 0; i < P.count; i++) {
       const k = v + i, q = [P.getX(i), P.getY(i), P.getZ(i)];
       if (from && neck) { q[0] = (q[0] - from.x) * HEAD_SCALE + neck.x; q[1] = (q[1] - from.y) * HEAD_SCALE + neck.y; q[2] = (q[2] - from.z) * HEAD_SCALE + neck.z; }
@@ -132,7 +132,7 @@ function atlas(l: Look) {
   return { map, /** Ganti wajahnya; null = wajah sehari-hari. */ wajah(baru: Sel | null) { if (!sendiri) return; sel = baru ?? biasa; if (k) k.wajah(sel); else lukis(); map.needsUpdate = true; } };
 }
 function lukisAtlas(l: Look, awal: Sel) {
-  const s = layar.sentuh ? 0.75 : 1, [c, g] = canvas(SIZE * s, SIZE * s); g.scale(s, s); const skin = hex(l.skin), hair = hex(l.hair), shirt = hex(l.shirt), pants = hex(l.pants);
+  const s = layar.sentuh ? 0.75 : 1, [c, g] = canvas(SIZE * s, SIZE * s); g.scale(s, s); const skin = hex(l.skin), hair = hex(l.hair), shirt = pudar(l.shirt), pants = pudar(l.pants);
   const wajah = (sel: Sel) => {
     const face = { skin, hair, eye: l.adult ? 0.84 : l.face?.smirk ? 0.94 : 1, ...l.face }; g.fillStyle = skin; g.fillRect(0, 0, SIZE, CELL * FACE_ROWS + 3);
     sel.forEach(([m, eyes, look, bibir], i) => paintFace(g, (i % 3) * CELL, Math.floor(i / 3) * CELL, CELL, face, m, eyes, look, bibir));
@@ -141,7 +141,7 @@ function lukisAtlas(l: Look, awal: Sel) {
   g.fillStyle = '#fff'; g.fillRect(0, SHIRT[1] - 1, SIZE, SIZE);
   const inBox = (b: Box, color: string, paint: () => void) => { g.save(); g.beginPath(); g.rect(b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6); g.clip(); g.fillStyle = color; g.fillRect(b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6); paint(); g.restore(); };
 
-  const [sx, sy, sw] = SHIRT, mid = sx + sw / 4, ink = l.printColor === undefined ? shade(shirt, 0.7) : hex(l.printColor), seam = shade(shirt, 0.72);
+  const [sx, sy, sw] = SHIRT, mid = sx + sw / 4, ink = l.printColor === undefined ? shade(shirt, 0.7) : pudar(l.printColor), seam = shade(shirt, 0.72);
   inBox(SHIRT, shirt, () => {
     if (l.print === 'bintang') { g.fillStyle = ink; g.strokeStyle = shade(ink, 0.75); g.lineWidth = 2.5; star(g, mid, sy + 132, 42); g.fill(); g.stroke(); }
     else if (l.print === 'nomor') { g.fillStyle = ink; g.font = '800 104px "Baloo 2", sans-serif'; g.textAlign = 'center'; g.fillText('1', mid, sy + 172); g.save(); g.translate(mid + sw / 2, 0); g.scale(-1, 1); g.fillText('1', 0, sy + 172); g.restore(); } // sisi belakang tercermin
@@ -154,14 +154,17 @@ function lukisAtlas(l: Look, awal: Sel) {
       for (let i = 0; i < 5; i++) { g.fillStyle = '#fff9ec'; g.beginPath(); g.arc(mid, sy + 58 + i * 36, 3.6, 0, 7); g.fill(); g.stroke(); }
       g.strokeRect(mid + 24, sy + 74, 38, 40); line(mid + 24, sy + 83, mid + 62, sy + 83);
     }
+    anyaman(g, SHIRT[0] - 3, SHIRT[1] - 3, SHIRT[2] + 6, SHIRT[3] + 6, 4);
   });
   const [bx, by, bw, bh] = BOTTOM, low = shade(pants, 0.66);
   inBox(BOTTOM, pants, () => {
-    if (l.skirtPrint) pattern(g, BOTTOM, l.skirtPrint, l.skirtColor === undefined ? low : hex(l.skirtColor));
+    if (l.skirtPrint) pattern(g, BOTTOM, l.skirtPrint, l.skirtColor === undefined ? low : pudar(l.skirtColor));
     g.strokeStyle = low; g.lineWidth = 2; const line = (...p: number[]) => { g.beginPath(); g.moveTo(bx + p[0] * bw, by + p[1] * bh); for (let i = 2; i < p.length; i += 2) g.lineTo(bx + p[i] * bw, by + p[i + 1] * bh); g.stroke(); };
     if (l.skirt) { line(0, 0.93, 1, 0.93); if (!l.adult) { line(0, 0.13, 1, 0.13); const f = 0.5 / WRAP; line(f, 0.13, f, 0.93); line(f - 0.1, 0.13, f - 0.13, 0.3, f - 0.19, 0.34); line(f + 0.1, 0.13, f + 0.13, 0.3, f + 0.19, 0.34); g.fillStyle = '#c9b58a'; g.fillRect(bx + f * bw - 9, by + 0.045 * bh, 18, 20); } }
     else if (!l.adult) { line(0, 0.81, 1, 0.81); line(0.25, 0.07, 0.25, 0.53); line(0.75, 0.07, 0.75, 0.53); }
     else { line(0.25, 0.03, 0.25, 0.3); line(0.75, 0.03, 0.75, 0.3); line(0, 0.95, 1, 0.95); for (const m of [0.25, 0.75]) for (const s of [-1, 1]) line(m + s * 0.09, 0.32, m + s * 0.1, 0.93); }
+    // ujung kain yang dekat tanah berdebu: celana panjang dan rok panjang paling banyak, celana pendek anak sedikit saja
+    anyaman(g, bx - 3, by - 3, bw + 6, bh + 6, 4); const ujung = l.adult || l.skirt ? 1 : 0.86; debuKain(g, bx - 3, bw + 6, by + bh * ujung + 3, by + bh * (ujung - 0.3), l.adult ? 0.34 : 0.18);
   });
   inBox(HAIR, hair, () => {
     const q = g.createLinearGradient(0, HAIR[1] + HAIR[3], 0, HAIR[1]); for (const [t, a] of [[0, 0], [0.3, 0.02], [0.52, 0.13], [0.72, 0.03], [1, 0]]) q.addColorStop(t, `rgba(255,214,186,${a})`);

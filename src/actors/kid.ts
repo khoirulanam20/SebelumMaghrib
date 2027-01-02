@@ -12,7 +12,7 @@ import { KREM } from '../world/bendaHalus';
 import { beriBerat, berayun, lentur } from './ayun';
 import { Rig } from './rig';
 import { bagianWarga, dudukMotor } from './villager';
-import { dandan, drawFace, drawGaris, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, type Bibir, type Mood, type Outfit } from './wardrobe';
+import { dandan, drawFace, drawGaris, drawHair, drawPants, drawShirt, drawSkirt, paintSleeves, pudar, type Bibir, type Mood, type Outfit } from './wardrobe';
 
 /** Sedikit merah dari dalam supaya sisi gelap kulit tetap hangat. */
 const HANGAT = 0x2a0d05;
@@ -67,17 +67,17 @@ export class Kid extends Rig {
     for (const n of ['kaus', 'tas', 'rambut']) { const s = this.asli.get(n)!; if (s.visible) this.lenturkan(n, s); }
     const kepala = this.asli.get('kepala')!; kepala.visible = !kerudung; kepala.material = this.head; this.head.map = this.face('biasa', false); this.head.needsUpdate = true;
 
-    if (kerudung) { this.pinjam('wajah', this.head); this.pinjam('kerudung', { color: KERUDUNG[aku.baju] ?? '#f0c3c0' }); }
+    if (kerudung) { this.pinjam('wajah', this.head); this.pinjam('kerudung', { color: pudar(KERUDUNG[aku.baju] ?? '#f0c3c0') }); }
     else if (gaya === 'pendek' || gaya === 'bob' || gaya === 'kuncir') { if (gaya === 'bob') this.pinjam('bob', { map: tex(drawHair(o)) }); this.pinjam(gaya === 'bob' ? 'alas_rambut' : 'pendek', garis()); if (gaya === 'kuncir') { this.diKepala(ekor(), { color: o.hair }, 'ekor'); this.diKepala(new THREE.TorusGeometry(0.036, 0.015, 10, 20).rotateX(0.5).translate(0, 1.2, -0.252), { color: '#e8566f' }); } }
     else if (gaya === 'cepak' || gaya === 'cepol') this.pinjam(gaya === 'cepol' ? 'kuncir' : 'cepak', garis());
     else if (gaya === 'kribo') this.diKepala(ikal(this.asli.get('batok')!.geometry), { color: o.hair });
     if (o.skirt) this.pinjam('anak_rok', { map: tex(drawSkirt(o)) });
-    if (o.shoes) this.pinjam('anak_sepatu', {}, o.feet, '#f4efe6');
+    if (o.shoes) this.pinjam('anak_sepatu', {}, o.feet, pudar('#f4efe6', 1.6));
     if (o.extra === 'kacamata') this.diKepala(kacamata(kepala.geometry), { color: '#5a3a2c' });
-    else if (!kerudung && o.extra === 'topi') this.pinjam('topi', {}, '#c8402f', '#9c2f22');
-    else if (!kerudung && o.extra === 'topiBalik') this.pinjam('topi_balik', {}, '#66719c', '#3a4468');
+    else if (!kerudung && o.extra === 'topi') this.pinjam('topi', {}, pudar('#c8402f'), pudar('#9c2f22'));
+    else if (!kerudung && o.extra === 'topiBalik') this.pinjam('topi_balik', {}, pudar('#66719c'), pudar('#3a4468'));
     else if (!kerudung && o.extra === 'peci') this.pinjam('peci', { color: '#2c2a30' });
-    else if (!kerudung && o.extra === 'bando') this.pinjam('bando', { color: '#f08a4c' });
+    else if (!kerudung && o.extra === 'bando') this.pinjam('bando', { color: pudar('#f08a4c') });
     this.stride = o.skirt ? 0.85 : 1; this.armOut = o.skirt ? 0.12 : 0;
   }
 

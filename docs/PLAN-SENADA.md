@@ -100,7 +100,7 @@ Difoto sesudahnya, di hari yang sama. Juga **belum dikerjakan**.
 
 ## Tokoh senada dengan kampung
 
-Diminta pemilik 2 Januari 2027. Bentuk, wajah, dan gerak tokoh **tidak diubah**, tetap kartun. Yang diubah hanya "kulitnya", supaya tokoh tidak terlihat seperti tempelan di kampung yang kusam. **Belum dikerjakan.**
+Diminta pemilik 2 Januari 2027. Bentuk, wajah, dan gerak tokoh **tidak diubah**, tetap kartun. Yang diubah hanya "kulitnya", supaya tokoh tidak terlihat seperti tempelan di kampung yang kusam. **Sudah dikerjakan untuk semua tokoh** (Farel, teman, tokoh utama, warga, dan versi ringan warga jauh): warna kain lewat `pudar()` di `src/actors/wardrobe.ts`, anyaman dan debu ujung kain dilukis di gambar baju yang sudah ada, sisi teduh dan rona kulit ikut warna waktu di bahan tokoh (`src/core/materials.ts`). Jumlah gambar, program, tekstur, dan segitiga tidak berubah. Belum dicoba di Safari dan Android.
 
 | Langkah | Yang dilakukan | Beban |
 |---|---|---|

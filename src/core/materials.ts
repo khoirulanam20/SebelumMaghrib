@@ -26,6 +26,10 @@ THREE.ShaderChunk.lights_fragment_end += `
   #if NUM_HEMI_LIGHTS > 0
     float redup = 1. - smoothstep(.5, 2.2, max(directionalLights[ 0 ].color.r, directionalLights[ 0 ].color.b));
     reflectedLight.indirectDiffuse += hemisphereLights[ 0 ].skyColor * mix(diffuseColor.rgb, vec3(.5), .38) * mix(.05, .24, redup) * pinggir * (1.2 - hadap) * (dot(geometryNormal, hemisphereLights[ 0 ].direction) * .4 + .6);
+    // Sisi teduh tokoh ikut warna waktu seperti tembok di dekatnya: hangat saat sore, kebiruan saat malam dan mendung. Rona hangat kulitnya ikut meredup, supaya wajah tidak menyala sendiri di gelap.
+    vec3 waktu = directionalLights[ 0 ].color * .5 + hemisphereLights[ 0 ].skyColor; waktu /= max(waktu.r, max(waktu.g, waktu.b)) + 1e-4;
+    reflectedLight.indirectDiffuse *= mix(vec3(1.), waktu, .14 + .36 * (1. - saturate(dot(geometryNormal, directionalLights[ 0 ].direction) * 1.5 + .6)));
+    totalEmissiveRadiance *= mix(vec3(1.), hemisphereLights[ 0 ].skyColor * .72, redup);
   #endif
   float kePinggir = hadap / (2. * fwidth(hadap) + 1e-4), garis = 1. - .6 * (1. - smoothstep(.7, 2., kePinggir)) * (1. - smoothstep(9., 22., vViewPosition.z));
   reflectedLight.directDiffuse *= garis; reflectedLight.indirectDiffuse *= garis; totalEmissiveRadiance *= garis;

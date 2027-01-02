@@ -13,6 +13,26 @@ export interface Outfit extends Features {
   skirt: boolean; pants: string; shoes: boolean; feet: string; bag: string | null;
 }
 type Kaus = Pick<Outfit, 'sleeve' | 'body' | 'collar'>;
+/**
+ * Kain yang sudah sering dicuci dan dijemur: warnanya tidak lebih menyala dari cat rumah, dan sedikit berdebu (docs/PLAN-SENADA.md, tokoh senada).
+ * Semua warna pakaian lewat sini, supaya baju yang dilukis, yang diwarnai per titik, dan versi ringannya dari jauh tetap sama.
+ */
+const DEBU = new THREE.Color('#b3a189'), hsl = { h: 0, s: 0, l: 0 };
+export function pudar(c: string | number, k = 1) {
+  const w = new THREE.Color(c); w.getHSL(hsl, THREE.SRGBColorSpace); w.setHSL(hsl.h, Math.min(hsl.s * (1 - 0.12 * k), 0.64), hsl.l, THREE.SRGBColorSpace);
+  return '#' + w.lerp(DEBU, 0.055 * k).getHexString();
+}
+/** Anyaman kain tipis di kotak [x, y, w, h]; `langkah` = jarak benangnya. Dua goresan saja, jadi murah dilukis ulang. */
+export function anyaman(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, langkah: number) {
+  g.save(); g.lineWidth = langkah * 0.3; g.lineCap = 'butt';
+  g.strokeStyle = 'rgba(40,26,20,0.03)'; g.beginPath(); for (let i = x; i < x + w; i += langkah) { g.moveTo(i, y); g.lineTo(i, y + h); } g.stroke();
+  g.strokeStyle = 'rgba(255,244,226,0.028)'; g.beginPath(); for (let i = y; i < y + h; i += langkah) { g.moveTo(x, i); g.lineTo(x + w, i); } g.stroke(); g.restore();
+}
+/** Debu jalan di ujung kain: paling pekat di `dari`, habis di `sampai` (sumbu tegak kanvas). */
+export function debuKain(g: CanvasRenderingContext2D, x: number, w: number, dari: number, sampai: number, pekat = 0.3) {
+  const q = g.createLinearGradient(0, dari, 0, sampai); q.addColorStop(0, `rgba(176,150,118,${pekat})`); q.addColorStop(0.45, `rgba(176,150,118,${pekat * 0.35})`); q.addColorStop(1, 'rgba(176,150,118,0)');
+  g.save(); g.fillStyle = q; g.fillRect(x, Math.min(dari, sampai), w, Math.abs(sampai - dari)); g.restore();
+}
 const polos = (c: string): Kaus => ({ body: c, sleeve: c, collar: shade(c, 0.78) }), raglan = (c: string): Kaus => ({ body: '#f3ebe2', sleeve: c, collar: c });
 const KAUS: Record<Aku['baju'], () => Kaus> = {
   mobil: () => raglan('#cb3a37'), hijau: () => raglan('#3f7d4c'), bintang: () => polos('#efb437'), nomor: () => polos('#2c5cb0'), dino: () => polos('#f2c94a'), bunga: () => polos('#fbefe8'),
@@ -23,10 +43,10 @@ const ALAS: Record<Aku['alas'], [warna: string, sepatu: boolean]> = { sandalBiru
 const TAS: Record<Aku['tas'], string | null> = { biru: '#35508c', merah: '#c04a55', cokelat: '#7a5136', tanpa: null };
 /** Dari pilihan pemain ke warna dan bagian yang digambar. */
 export function dandan(a: Aku): Outfit {
-  const [pants, skirt] = BAWAHAN[a.bawahan], [feet, shoes] = ALAS[a.alas];
+  const [pants, skirt] = BAWAHAN[a.bawahan], [feet, shoes] = ALAS[a.alas], k = KAUS[a.baju](), tas = TAS[a.tas];
   return {
-    skin: PILIHAN.kulit[a.kulit].warna, hair: PILIHAN.warnaRambut[a.warnaRambut].warna, style: a.rambut, extra: a.aksesori, shirt: a.baju, ...KAUS[a.baju](),
-    pants, skirt, feet, shoes, bag: TAS[a.tas], eye: { besar: 1.12, sayu: 0.98, tajam: 0.95 }[a.mata as string] ?? 1, lash: a.mata === 'lentik', lid: a.mata === 'sayu' ? 'sayu' : a.mata === 'tajam' ? 'tajam' : undefined, brow: a.alis, mouth: a.mulut,
+    skin: PILIHAN.kulit[a.kulit].warna, hair: PILIHAN.warnaRambut[a.warnaRambut].warna, style: a.rambut, extra: a.aksesori, shirt: a.baju, body: pudar(k.body), sleeve: pudar(k.sleeve), collar: pudar(k.collar),
+    pants: pudar(pants), skirt, feet: pudar(feet, shoes ? 1 : 1.6), shoes, bag: tas && pudar(tas), eye: { besar: 1.12, sayu: 0.98, tajam: 0.95 }[a.mata as string] ?? 1, lash: a.mata === 'lentik', lid: a.mata === 'sayu' ? 'sayu' : a.mata === 'tajam' ? 'tajam' : undefined, brow: a.alis, mouth: a.mulut,
   };
 }
 
@@ -144,6 +164,7 @@ export const drawShirt = (o: Outfit) => atlas(-0.26, 0.26, 0.45, 0.82, (g, front
   if (o.shirt === 'saku' && front) saku(g);
   if (o.shirt === 'dino' && front) dino(g, 0, 0.615, 0.082);
   if (o.shirt === 'bunga' && front) bunga(g, 0, 0.622, 0.058);
+  anyaman(g, -0.27, 0.44, 0.54, 0.39, 0.0042);
 });
 const isi = (g: CanvasRenderingContext2D, warna: string, tepi: string, lebar: number) => { g.fillStyle = warna; g.fill(); g.strokeStyle = tepi; g.lineWidth = lebar; g.stroke(); };
 function bintang(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
@@ -196,6 +217,7 @@ export const drawPants = (o: Outfit) => atlas(-0.26, 0.26, 0.22, 0.52, (g, front
   for (const s of [-1, 1]) if (front) { g.beginPath(); g.moveTo(s * 0.085, 0.452); g.quadraticCurveTo(s * 0.1, 0.405, s * 0.155, 0.55); g.stroke(); }
     else l(s * 0.04, 0.42, s * 0.105, 0.42, s * 0.105, 0.36, s * 0.072, 0.345, s * 0.04, 0.36, s * 0.04, 0.42);
   if (front) { g.beginPath(); g.moveTo(0.024, 0.452); g.lineTo(0.024, 0.395); g.quadraticCurveTo(0.02, 0.376, 0, 0.372); g.stroke(); }
+  anyaman(g, -0.27, 0.21, 0.54, 0.32, 0.0042); debuKain(g, -0.27, 0.54, 0.22, 0.33, 0.26);
 });
 
 /** Kain rok, melingkari badan: u 0..1 satu putaran dengan bagian depan di 0,5. */
@@ -204,6 +226,7 @@ export function drawSkirt(o: Outfit) {
   g.strokeStyle = shade(o.pants, 0.7); g.lineWidth = 3; for (const y of [0.13, 0.93]) { g.beginPath(); g.moveTo(0, y * H); g.lineTo(W, y * H); g.stroke(); }
   const lipit = g.createLinearGradient(0, 0.13 * H, 0, H); lipit.addColorStop(0, '#0000'); lipit.addColorStop(1, '#00000024'); g.strokeStyle = lipit; g.lineWidth = 9;
   for (let i = 0; i < 16; i++) { g.beginPath(); g.moveTo((i + 0.5) * W / 16, 0.14 * H); g.lineTo((i + 0.5) * W / 16, 0.92 * H); g.stroke(); }
+  anyaman(g, 0, 0, W, H, 8); debuKain(g, 0, W, H, 0.62 * H, 0.24);
   const t = texture(c); t.wrapS = THREE.RepeatWrapping; return t;
 }
 
