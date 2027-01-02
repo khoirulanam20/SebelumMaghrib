@@ -38,6 +38,7 @@ export class Ketuk {
   /** Badannya sedang dipakai di sini: tidak ikut disapa biasa. */ punya(n: Npc) { return this.k?.n === n; }
   /** Orangnya sedang dipanggil ke pintu: jadwalnya sendiri menunggu. */ memakai(nama: string) { return this.k?.nama === nama; }
   get aktif() { return !!this.k; }
+  /** Tombol yang baru dipakai hal lain (menaruh galon di depan pintu) tidak ikut mengetuk. */ tahan(detik: number) { this.jeda = Math.max(this.jeda, detik); }
   private boleh(no: number) {
     const { d } = this, p = d.player; return !this.k && this.jeda <= 0 && !p.riding && !p.aksi && !p.kendali && !d.sapaan.aktif && !d.ajak.aktif && d.sepi(this.letak(no, 0, 2.5), no === RUMAH_RANGGA ? 14 : 5);
   }
