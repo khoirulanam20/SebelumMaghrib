@@ -88,6 +88,8 @@ Warna dan pantulan air sungai tetap, karena kamu sudah suka. Yang ditambah hanya
 
 ## F. Adegan peralihan
 
+**Selesai 2 Januari 2027.** Yang berbeda dari rencana: malamnya diperlihatkan dari luar rumah, bukan dari jendela, karena dari dalam pemandangan luarnya tidak terlihat. Malamnya sekitar 7 detik. Ruangan lain (musala, puskesmas) masih memakai layar gelap sebentar. Bagian A sampai E menyusul.
+
 ### Masuk dan keluar rumah
 
 Sekarang: layar gelap, lalu Farel sudah berdiri di dalam.
