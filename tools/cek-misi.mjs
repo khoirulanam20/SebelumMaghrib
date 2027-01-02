@@ -815,6 +815,9 @@ uji('ayam: ribut hanya sesekali, dan lajunya menyingkir tidak melebihi laju kabu
 });
 // ---------- bunyi langkah dan serangga ----------
 const BU = await muat('core/bunyiAturan');
+uji('bunyi dari dalam rumah: piring hanya saat makan, TV sejak sore, bayi di rumah yang tetap, larut malam sepi', () => {
+  for (let no = 1; no < 40; no++) { assert.deepEqual(BU.bunyiRumah(no, 22), []); assert.deepEqual(BU.bunyiRumah(no, 5), []); assert.ok(!BU.bunyiRumah(no, 10).includes('rumah_piring') && !BU.bunyiRumah(no, 10).includes('rumah_tv')); assert.ok(BU.bunyiRumah(no, 12).includes('rumah_piring')); for (const j of [7.5, 12, 20]) assert.equal(BU.bunyiRumah(no, j).includes('rumah_bayi'), no % 8 === 3); }
+});
 uji('langkah: tanah dan jalan yang basah berkecipak, rumput kering lebih nyaring, lantai rumah tidak berubah', () => {
   for (const di of Object.keys(BU.PIJAK)) for (const b of [0, 0.2, 0.5, 1]) { const p = BU.pijakan(di, b); assert.ok(p.vol > 0.3 && p.vol <= 1 && p.nada > 0.8 && p.nada < 1.25 && p.cipak >= 0 && p.cipak <= 0.3, `${di} ${b}`); if (b <= 0.3) assert.equal(p.cipak, 0); }
   for (const di of ['keramik', 'lumpur', 'air']) assert.deepEqual(BU.pijakan(di, 1), BU.pijakan(di, 0));

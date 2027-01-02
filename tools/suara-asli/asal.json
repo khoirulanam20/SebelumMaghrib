@@ -202,5 +202,21 @@
  "sendok_1": {
   "id": "69CeHfRzkXW6FytOdnxE",
   "perintah": "Metal spoon scooping rice from a ceramic plate, three light separate clinks and scrapes with pauses, eating at home, close-mic, dry, no voice, no background noise"
+ },
+ "rumah_piring_1": {
+  "id": "eRCzSQkQNXJK7x0g4F8n",
+  "perintah": "Ceramic plates and metal spoons clinking while someone washes dishes in a small village kitchen, heard muffled from outside through a wall, no voices, no music, 5 seconds"
+ },
+ "rumah_tv_1": {
+  "id": "Po6wIc8610GBh7su4K56",
+  "perintah": "An old tube television playing inside a house, heard faint and muffled from outside through a wall, indistinct announcer murmur and tinny studio sound, words not understandable, no clear music, 8 seconds"
+ },
+ "rumah_obrol_1": {
+  "id": "v6GVAsXjt8xqiL9khGOq",
+  "perintah": "Two or three adults chatting quietly inside a house, heard muffled from outside through a wall, relaxed family conversation murmur, words not understandable, occasional soft laugh, no music, 8 seconds"
+ },
+ "rumah_bayi_1": {
+  "id": "Am37WqK4P11vmqUfi8l4",
+  "perintah": "A baby crying inside a house, heard faint and muffled from outside through a wall, short fussy cries that calm down, no other voices, no music, 6 seconds"
  }
 }

@@ -9,7 +9,7 @@ interface Titik { x: number; y: number; z: number }
 type Bus = 'efek' | 'suasana';
 /** Jumlah variasi tiap suara pendek. 1 = berkas tanpa nomor. */
 const PENDEK = {
-  klakson: 1, bel: 1, jago: 4, babon: 3, ayam_ribut: 1, kucing: 4, kucing_geram: 1, plung: 1, tendang: 1, cebur: 1, koin: 1, menang: 1, gagal: 1, klik: 1, terengah: 1, perut: 1, sendok: 4,
+  klakson: 1, bel: 1, jago: 4, babon: 3, ayam_ribut: 1, kucing: 4, kucing_geram: 1, plung: 1, tendang: 1, cebur: 1, koin: 1, menang: 1, gagal: 1, klik: 1, terengah: 1, perut: 1, sendok: 4, rumah_piring: 1, rumah_tv: 1, rumah_obrol: 1, rumah_bayi: 1,
   langkah_paving_jalan: 6, langkah_paving_lari: 6, langkah_aspal_jalan: 6, langkah_aspal_lari: 6, langkah_keramik_jalan: 5, langkah_keramik_lari: 6, langkah_tanah_jalan: 6, langkah_tanah_lari: 6,
   langkah_rumput_jalan: 6, langkah_rumput_lari: 6, langkah_lumpur_jalan: 6, langkah_lumpur_lari: 6, langkah_air_jalan: 6, langkah_air_lari: 6,
 } as const;

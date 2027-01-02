@@ -1,9 +1,9 @@
-import { Loop, adzan, aturLembap, pendengar, pujian, suaraDialog } from '../core/audio';
-import { serangga, terik } from '../core/bunyiAturan';
+import { Loop, adzan, aturLembap, mainkan, pendengar, pujian, suaraDialog } from '../core/audio';
+import { bunyiRumah, serangga, terik } from '../core/bunyiAturan';
 import { BASAH } from '../render/air';
 import { benda } from '../render/kumpulan';
 import type { Player } from '../actors/player';
-import { FIELD, PINTU_AIR, RIVER_WATER, SALURAN, SALURAN_AIR, TEMPAT, diTapak, paddyCell, riverX } from '../world/layout';
+import { FIELD, HOUSES, PINTU_AIR, RIVER_WATER, SALURAN, SALURAN_AIR, TEMPAT, diTapak, paddyCell, riverX } from '../world/layout';
 import { dekatDi, titikPada } from '../world/jalur.ts';
 
 /** Jam adzan. Hari bermain dari 06.30 sampai 23.00 (hari.ts), jadi Subuh tidak terdengar. */
@@ -34,6 +34,14 @@ export class Suara {
   /** Volume tiap suara latar pada frame terakhir, untuk alat uji. */
   readonly kini = { jangkrik: 0, kodok: 0, tonggeret: 0, burung: 0, lembap: 0, air: 0, pohon: 0, malam: 0, sela: 1 };
 
+  private rumahLagi = 8; private rumahTadi = '';
+  /** Sesekali terdengar orang di dalam rumah warga yang dilewati. Rumah Mbah (nomor 0) tidak ikut: penghuninya cuma Mbah dan Farel. */
+  private dariRumah(dt: number, jam: number, x: number, z: number) {
+    if ((this.rumahLagi -= dt) > 0) return; this.rumahLagi = 2; if (suaraDialog.jalan || adzan.jalan || pujian.jalan) return;
+    let no = 0, dekat = 13; for (let i = 1; i < HOUSES.length; i++) { const l = Math.hypot(HOUSES[i].x - x, HOUSES[i].z - z); if (l < dekat) { dekat = l; no = i; } } if (!no) return;
+    const ada = bunyiRumah(no, jam).filter((n) => n !== this.rumahTadi), n = ada[Math.floor(Math.random() * ada.length)]; if (!n) return;
+    if (mainkan(n, { pos: { x: HOUSES[no].x, y: 1.4, z: HOUSES[no].z }, ref: 4, vol: 0.32, bus: 'suasana' })) { this.rumahTadi = n; this.rumahLagi = 16 + Math.random() * 18; }
+  }
   /** Dipanggil saat jam diloncatkan (memuat simpanan, tidur), supaya adzan yang terlewat tidak berbunyi. */
   lupakanJam() { this.jam = null; adzan.henti(2); pujian.henti(2); }
   /** `dalam` = pemain di dalam ruangan: suara luar jadi pelan dan teredam dinding. */
@@ -43,7 +51,7 @@ export class Suara {
     if (this.jam !== null && this.jam < PUJIAN.mulai && jam >= PUJIAN.mulai && jam - this.jam < LOMPATAN && jam < PUJIAN.mulai + 0.3) pujian.mulai(TOA, pujianHari(hari));
     // selesai meredup tepat sebelum azan, dan ikut berhenti kalau jamnya diloncatkan keluar dari waktunya
     if (pujian.jalan && (jam < PUJIAN.mulai || jam > PUJIAN.selesai)) pujian.henti(1.5);
-    this.jam = jam;
+    this.jam = jam; if (!dalam) this.dariRumah(dt, jam, x, z);
     // letak pemain terhadap sawah dan air cukup diperiksa empat kali per detik
     if ((this.cek -= dt) <= 0) {
       this.cek = 0.25; const s = dekatDi(SALURAN, x, z), sawah = !!paddyCell(x, z), kali = Math.abs(x - riverX(z));

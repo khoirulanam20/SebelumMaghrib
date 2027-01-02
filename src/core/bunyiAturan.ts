@@ -30,3 +30,14 @@ export function serangga(q: Tempat) {
 }
 /** Teriknya siang menurut jam: penuh dari pukul 11 sampai 14.30. */
 export const terik = (jam: number) => naik(9.5, 11, jam) * (1 - naik(14.5, 16, jam));
+
+export type BunyiRumah = 'rumah_piring' | 'rumah_tv' | 'rumah_obrol' | 'rumah_bayi';
+/**
+ * Bunyi yang bisa terdengar dari dalam rumah warga ke-`no` pada jam itu. Piring hanya di sekitar waktu makan, TV sore sampai malam, obrolan sepanjang hari.
+ * Bayi hanya di beberapa rumah yang tetap, supaya tidak berpindah-pindah. Di atas pukul 21.30 semuanya tidur.
+ */
+export function bunyiRumah(no: number, jam: number): BunyiRumah[] {
+  if (jam < 6 || jam > 21.5) return [];
+  const ada: BunyiRumah[] = []; if ((jam < 8.5) || (jam > 11 && jam < 13.5) || (jam > 16.5 && jam < 19.5)) ada.push('rumah_piring');
+  if (jam > 15.5 && no % 3 !== 1) ada.push('rumah_tv'); if (jam > 7) ada.push('rumah_obrol'); if (no % 8 === 3) ada.push('rumah_bayi'); return ada;
+}
