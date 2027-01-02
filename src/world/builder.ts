@@ -8,7 +8,7 @@ import { pangkal, pangkalModel, tapakBenda, type Pangkal } from '../render/tapak
 import { walkHeight } from './layout';
 import { benda, daftar, susun, type Potong } from '../render/kumpulan';
 import { occluders } from '../render/occlusion';
-import { kulitTitik, pasangKulit, type Kulit } from '../render/kulitBenda';
+import { alasKulit, alfaKulit, kulitTitik, pasangKulit, type Kulit } from '../render/kulitBenda';
 import { buatVersi, jarakKotak, pasangVersi } from '../render/versi';
 
 export const toon = soft;
@@ -25,6 +25,8 @@ const CHUNK = 60, DETAIL_FAR = 40, LOD_FAR = 30;
 /** Setengah lebar, setengah panjang, dan tinggi benda yang selalu padat di mana pun ditaruh. */
 const PADAT: Record<string, [number, number, number]> = { pot1: [0.13, 0.13, 0.75], pot2: [0.14, 0.14, 0.6], pot3: [0.17, 0.17, 0.9], jemuran: [1.3, 0.06, 1.7] };
 const DETAIL = /^(rumput|pot\d|semak|sepeda|ban$|pompa|telepon|jemuran)/;
+/** Bagian polos benda dari Blender yang diberi kulit cat tangan, supaya senada dengan rumah (docs/PLAN-SENADA.md). */
+const KULIT_POLOS: Record<string, Kulit> = { telepon: 'besi', pompa: 'besi', tiang: 'besi', toren: 'besi', ban: 'semen', pot1: 'tembok', pot2: 'tembok', pot3: 'tembok', pot_sd: 'tembok', lonceng_sd: 'besi', pagar: 'besi', pagar2: 'besi' };
 /** Alas yang tidak perlu membuat bayangan. */
 const FLAT = /^(gang|jalan|rumput)/;
 /** Warna cat menurut nama bahan, dikalikan dengan teksturnya. */
@@ -63,7 +65,7 @@ export class Builder {
     g.deleteAttribute('uv');
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(...s)).premultiply(this.m);
     if (!glow) g.setAttribute('kulit', kulitTitik(g, this.kulit, new THREE.Vector3(...s), this.kulit ? ((x * 7.13 + y * 3.77 + z * 5.31) % 1) : 0));
-    g.applyMatrix4(m);
+    g.applyMatrix4(m); if (!glow && this.kulit) alasKulit(g);
     const n = g.attributes.position.count, c = new THREE.Color(color), a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) c.toArray(a, i * 3);
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
@@ -81,7 +83,8 @@ export class Builder {
       const src = mesh.material as THREE.MeshStandardMaterial, mat = softFrom(src, !!mesh.geometry.attributes.color);
       // daun: bayangannya diwakili inti tajuk. genteng: diwakili papan di bawahnya
       const cast = mat !== nightMat && mat.side !== THREE.DoubleSide && src.name !== 'genteng' && !(part && FLAT.test(part));
-      out.push({ p: { geo: mesh.geometry, mat, m: this.m.clone().multiply(mesh.matrixWorld), warna: warna?.[src.name] }, cast });
+      const kulit = src.name === 'polos' ? KULIT_POLOS[part ?? name] : undefined;
+      out.push({ p: { geo: mesh.geometry, mat, m: this.m.clone().multiply(mesh.matrixWorld), warna: warna?.[src.name], lapis: kulit && alfaKulit(kulit) }, cast });
     });
     return out;
   }
@@ -146,7 +149,7 @@ export class Builder {
     const v = new THREE.Vector3(x, 0, z).applyMatrix4(this.m);
     occluders.push({ x: v.x, z: v.z, hw: w / 2, hd: d / 2, rot: this.rot, h: h + v.y, y0: y0 + v.y });
   }
-  sign(text: string, w: number, h: number, x: number, y: number, z: number, bg: string, fg: string, rotY = 0, tua = false) {
+  sign(text: string, w: number, h: number, x: number, y: number, z: number, bg: string, fg: string, rotY = 0, tua = true) {
     const c = document.createElement('canvas');
     c.height = 128; c.width = Math.round((128 * w) / h);
     const g = c.getContext('2d', KANVAS)!;

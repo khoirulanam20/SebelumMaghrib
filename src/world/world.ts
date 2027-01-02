@@ -248,12 +248,13 @@ export function buildWorld(scene: THREE.Scene) {
   b.box(23, 0.35, 8.6, 72, -0.27, 0, 0x6f6c66);
   // dek beton per petak; celah gelap di antaranya adalah siar muai
   const dek = new Gedung(b, { x: 72, z: 0, rot: 0, w: 1, d: 1 }); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) dek.kotak('semen', 5.68, 0.02, 4.24, -8.625 + i * 5.75, 0.07, s * 2.14, [0.86 + (i % 2) * 0.06, 0.83 + (i % 2) * 0.05, 0.77], 3.1 + i * 0.4);
-  for (const s of [-1, 1]) {
+  // sandaran semen dicat merah putih: catnya sudah lepas di sana-sini dan kakinya kotor
+  for (const s of [-1, 1]) b.pakai('tembok', () => {
     b.box(23, 0.14, 0.2, 72, 1, s * 4.2, 0xe8534f); b.box(23, 0.12, 0.16, 72, 0.55, s * 4.2, 0xffffff);
     for (let x = 61; x <= 83; x += 2.2) b.box(0.24, 1.1, 0.24, x, 0, s * 4.2, 0xffffff);
     b.at(72, 0, s * 4.3, 0, () => b.collide(23, 0.25, 0, 0, 1.1));
-    b.box(0.9, 1.4, 0.9, 68, -1.5, s * 3, 0x7d828a); b.box(0.9, 1.4, 0.9, 76, -1.5, s * 3, 0x7d828a);
-  }
+    b.pakai('semen', () => { b.box(0.9, 1.4, 0.9, 68, -1.5, s * 3, 0x7d828a); b.box(0.9, 1.4, 0.9, 76, -1.5, s * 3, 0x7d828a); });
+  });
 
   // kampung
   kampung(b);

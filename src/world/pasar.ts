@@ -100,7 +100,8 @@ function terpal(b: Builder, w: number, x: number, z0: number, y0: number, z1: nu
     const p = (a: number, c: number, d = 0): V3 => [x - w / 2 + (a / nx) * w, y(a / nx, c / nz) - d, z0 + (z1 - z0) * (c / nz)], [A, B, C, D] = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], ke = pos[belang ? i % 2 : 0], d = (v: V3): V3 => [v[0], v[1] - 0.012, v[2]];
     if (z1 < z0) ke.push(...A, ...B, ...C, ...A, ...C, ...D, ...d(A), ...d(C), ...d(B), ...d(A), ...d(D), ...d(C)); else ke.push(...A, ...C, ...B, ...A, ...D, ...C, ...d(A), ...d(B), ...d(C), ...d(A), ...d(C), ...d(D));
   }
-  pos.forEach((q, i) => { if (!q.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); g.computeVertexNormals(); b.add(g, i ? 0xece4d0 : TERPAL[warna]); });
+  // terpal lama: warnanya pudar tidak rata dan bernoda
+  b.pakai('semen', () => pos.forEach((q, i) => { if (!q.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); g.computeVertexNormals(); b.add(g, i ? 0xece4d0 : TERPAL[warna]); }));
 }
 const bohlam = (b: Builder, x: number, y: number, z: number) => { b.box(0.012, 0.4, 0.012, x, y, z, 0x33373c); b.cyl(0.03, 0.03, 0.07, x, y - 0.05, z, 0x33373c, 6); b.add(new THREE.SphereGeometry(0.06, 8, 6), 0xffdf9a, x, y - 0.1, z, undefined, undefined, 'jalan'); };
 
@@ -117,7 +118,7 @@ function lapak(b: Builder, g: Gedung, u: number, v: number, w: number, arah: 1 |
   const rot = arah > 0 ? 0 : Math.PI, list = DAGANG[isi], n = isi === 'baju' || isi === 'plastik' || isi === 'sandal' ? 2 : 3, cat: V3 = [0.75 + r() * 0.3, 0.72 + r() * 0.25, 0.68 + r() * 0.25];
   g.kotak('kayu', w, 0.06, 1.05, u, 0.72, v, cat, 1.4); g.kotak('kayu', w - 0.1, 0.52, 0.04, u, 0.2, v + arah * 0.46, [cat[0] * 0.75, cat[1] * 0.72, cat[2] * 0.7], 1.1);
   b.at(u, 0, v, 0, () => {
-    for (const s of [-1, 1]) for (const q of [-0.42, 0.42]) b.box(0.07, 0.72, 0.07, s * (w / 2 - 0.08), 0, q, 0x6b4a2e);
+    b.pakai('kayu', () => { for (const s of [-1, 1]) for (const q of [-0.42, 0.42]) b.box(0.07, 0.72, 0.07, s * (w / 2 - 0.08), 0, q, 0x6b4a2e); });
     b.at(0, 0, 0, rot, () => {
       const mulai = Math.floor(r() * list.length);
       for (let i = 0; i < n; i++) { const x = -w / 2 + (w * (i + 0.5)) / n; barang(b, list[(mulai + i) % list.length], x, 0.78, (r() - 0.5) * 0.12, (r() - 0.5) * 0.14); }
@@ -135,11 +136,13 @@ function los(b: Builder, x: number, z: number, w: number, d: number, isi: { depa
     // atap dibagi per lembar 5 m yang tidak persis rata
     const lembar = Math.round(w / 5.2), lw = w / lembar;
     for (let i = 0; i < lembar; i++) { const px = -w / 2 + (i + 0.5) * lw, o = (r() - 0.5) * 0.05, k = 0.86 + r() * 0.2, c: V3 = [cat[0] * k, cat[1] * k, cat[2] * k]; for (const s of [-1, 1]) seng(b, lw + 0.25, px, s * (d / 2 + 0.75), H - 0.18 + o, 0, H + tinggi + o, c, r() * 9); }
-    b.roof(w, d + 1.3, tinggi + 0.1, w, 0, H - 0.24, 0, 0x54432f); // bayangan dan sisi dalam atap
-    for (let i = 0; i < lembar * 2; i++) b.box(w / lembar / 2 + 0.02, 0.05, 0.4, -w / 2 + (i + 0.5) * (lw / 2), H + tinggi - 0.01, 0, 0x7d8a92);
-    for (let i = 0; i <= n; i++) for (const s of [-1, 1]) { const px = -w / 2 + 0.12 + (i / n) * (w - 0.24); b.box(0.13, H, 0.13, px, 0, s * (d / 2 - 0.15), 0x6f4d30); b.box(0.24, 0.22, 0.24, px, 0, s * (d / 2 - 0.15), 0x9b978c); tiangKamera.push({ ...b.letak(px, s * (d / 2 - 0.15)), r: 0.065, h: H }); }
+    b.pakai('kayu', () => b.roof(w, d + 1.3, tinggi + 0.1, w, 0, H - 0.24, 0, 0x54432f)); // bayangan dan sisi dalam atap
+    b.pakai('seng', () => { for (let i = 0; i < lembar * 2; i++) b.box(w / lembar / 2 + 0.02, 0.05, 0.4, -w / 2 + (i + 0.5) * (lw / 2), H + tinggi - 0.01, 0, 0x7d8a92); });
+    b.pakai('kayu', () => {
+    for (let i = 0; i <= n; i++) for (const s of [-1, 1]) { const px = -w / 2 + 0.12 + (i / n) * (w - 0.24); b.box(0.13, H, 0.13, px, 0, s * (d / 2 - 0.15), 0x6f4d30); b.pakai('semen', () => b.box(0.24, 0.22, 0.24, px, 0, s * (d / 2 - 0.15), 0x9b978c)); tiangKamera.push({ ...b.letak(px, s * (d / 2 - 0.15)), r: 0.065, h: H }); }
     for (const s of [-1, 1]) b.box(w, 0.13, 0.11, 0, H - 0.18, s * (d / 2 - 0.15), 0x6b4a2e);
     for (let i = 0; i <= n; i += 2) b.box(0.1, 0.12, d - 0.2, -w / 2 + 0.12 + (i / n) * (w - 0.24), H - 0.2, 0, 0x6b4a2e);
+    });
     b.collide(w + 0.4, d + 1.4, 0, 0, H + tinggi * 0.7, 2.5); // atapnya hanya menghalangi kamera
     papan(b, nama, 2.5, 0.5, -w / 2 - 0.08, H + 0.18, 0, '#2f6b4a', '#f6ecc4', -Math.PI / 2); papan(b, nama, 2.5, 0.5, w / 2 + 0.08, H + 0.18, 0, '#2f6b4a', '#f6ecc4', Math.PI / 2);
     for (const [deret, arah] of [[isi.depan, 1], [isi.belakang, -1]] as const) deret.forEach((jenis, i) => {
@@ -166,6 +169,7 @@ function kios(b: Builder, x: number, z: number, rot: number, w: number, d: numbe
   g.kotak(k.dinding, w, H, 0.12, 0, 0, -d / 2 + 0.06, c, skala); for (const s of [-1, 1]) g.kotak(k.dinding, 0.12, H, d - 0.12, s * (w / 2 - 0.06), 0, 0.06, c, skala);
   if (k.tutup) g.kotak('seng', w - 0.5, H - 0.45, 0.06, 0, 0.05, d / 2 - 0.12, [0.62, 0.72, 0.8], 1.6);
   b.at(x, 0, z, rot, () => {
+    b.pakai('kayu', () => {
     b.box(w - 0.24, 0.02, d - 0.2, 0, H - 0.05, 0, 0x5b4630); // langit-langit
     seng(b, w + 0.7, 0, d / 2 + 0.55, H - 0.02, -d / 2 - 0.35, H + 0.75, [0.95, 0.9, 0.86], x); b.box(w + 0.5, 0.05, d + 0.7, 0, H + 0.24, 0.1, 0x54432f, [0.77 / (d + 0.9), 0, 0]);
     // dinding samping meruncing mengikuti kemiringan atap
@@ -174,9 +178,10 @@ function kios(b: Builder, x: number, z: number, rot: number, w: number, d: numbe
     b.box(w, 0.7, 0.08, 0, H - 0.62, d / 2 - 0.02, 0x7d5836); 
     // papan nama berdiri di atas ujung atap, supaya tidak tertutup terpal
     const lp = Math.min(w - 0.3, 5.4); b.box(lp + 0.1, 0.72, 0.05, 0, H + 0.05, d / 2 + 0.42, 0x6b4a2e); for (const s of [-1, 1]) b.box(0.05, 0.6, 0.05, s * lp * 0.4, H, d / 2 + 0.36, 0x4a3524); papan(b, k.nama, lp, 0.62, 0, H + 0.41, d / 2 + 0.45, k.bg, k.fg);
+    });
     b.collide(w, 0.3, 0, -d / 2 + 0.1, H + 0.6); for (const s of [-1, 1]) b.collide(0.25, d, s * (w / 2 - 0.06), 0, H + 0.6); b.collide(w + 0.5, d + 0.8, 0, 0, H + 0.8, 2.4);
     b.occlude(w - 0.1, 0.06, 0, -d / 2 + 0.06, H - 0.1); for (const s of [-1, 1]) b.occlude(0.06, d - 0.3, s * (w / 2 - 0.06), 0, H - 0.1);
-    if (k.tutup) { b.collide(w, 0.3, 0, d / 2 - 0.12, H); for (let i = 0; i < 9; i++) b.box(w - 0.5, 0.025, 0.09, 0, 0.2 + i * 0.24, d / 2 - 0.11, 0x6b7a86); return; }
+    if (k.tutup) { b.collide(w, 0.3, 0, d / 2 - 0.12, H); b.pakai('besi', () => { for (let i = 0; i < 9; i++) b.box(w - 0.5, 0.025, 0.09, 0, 0.2 + i * 0.24, d / 2 - 0.11, 0x6b7a86); }); return; }
     if (k.terpal) { const y = H - 0.2; terpal(b, w + 0.2, 0, d / 2 + 1.75, y - 0.5, d / 2 + 0.05, y + 0.1, k.terpal, k.belang); for (const s of [-1, 1]) { b.cyl(0.032, 0.028, y - 0.48, s * (w / 2), 0, d / 2 + 1.72, 0xb99a55, 5); } }
     if (k.rak) for (let q = -w / 2 + 1.4, i = 0; q <= w / 2 - 1.2; q += 2.5, i++) barang(b, k.rak, q + (w % 2.5) / 4, 0.05, -d / 2 + 0.36);
     if (k.gantung) for (let q = -w / 2 + 1.35; q <= w / 2 - 1.2; q += 2.5) barang(b, k.gantung, q + (w % 2.5) / 4, H - 0.72, d / 2 - 0.1);
@@ -197,23 +202,23 @@ function ruko(b: Builder, x: number, z: number, rot: number, w: number, lantai: 
   const buka = i % 3 !== 2;
   if (!buka) g.kotak('seng', w - 0.9, 2.5, 0.08, 0, 0.16, d / 2 + 0.03, [0.58, 0.68, 0.66], 2);
   if (i % 2) g.atap(w + 0.7, d + 0.9, 1.7, Math.max(0.6, w - 3), 0.16 + H, 0, 0xb5583a); else { g.kotak('plester', w + 0.12, 0.75, 0.16, 0, 0.16 + H, d / 2 - 0.05, c); for (const s of [-1, 1]) g.kotak('plester', 0.16, 0.5, d, s * (w / 2 - 0.02), 0.16 + H, 0, c); }
-  b.at(x, 0, z, rot, () => {
+  b.at(x, 0, z, rot, () => b.pakai('plester', () => {
     b.box(w - 0.1, H - 0.05, d - 0.1, 0, 0.16, 0, 0xe0d8c6); b.collide(w, d, 0, 0, H + 0.7); b.occlude(w - 0.1, d - 0.2, 0, 0, H, 0.16); const f = d / 2;
     if (!(i % 2)) b.box(w - 0.2, 0.06, d - 0.2, 0, 0.16 + H + 0.02, 0, 0x9a968c);
     b.box(w + 0.04, 0.5, 0.05, 0, 0.16, f + 0.01, [0x4f7f6a, 0x5a6f8f, 0x8a4a3c][i % 3]);
     if (buka) {
       // bagian dalam gelap, etalase kaca, dan rak barang di ambang pintu
       b.box(w - 0.9, 2.5, 0.04, 0, 0.16, f + 0.03, 0x3a332c); b.box(w - 0.9, 0.1, 0.12, 0, 2.66, f + 0.04, 0x6b7a78); for (const s of [-1, 1]) b.box(0.22, 2.5, 0.2, s * (w / 2 - 0.52), 0.16, f + 0.1, 0x6f7d7a);
-      b.light(w - 1.6, 0.05, 0.03, 0, 2.4, f + 0.06, 0xffe9b8, 'jendela'); b.box(w - 2.2, 0.95, 0.5, 0, 0.16, f + 0.4, 0xb98a55); b.box(w - 2.3, 0.6, 0.42, 0, 0.45, f + 0.44, 0x9fc6cf); b.collide(w - 2.1, 0.6, 0, f + 0.4, 1.2);
+      b.light(w - 1.6, 0.05, 0.03, 0, 2.4, f + 0.06, 0xffe9b8, 'jendela'); b.box(w - 2.2, 0.95, 0.5, 0, 0.16, f + 0.4, 0xb98a55); b.pakai(null, () => b.box(w - 2.3, 0.6, 0.42, 0, 0.45, f + 0.44, 0x9fc6cf)); b.collide(w - 2.1, 0.6, 0, f + 0.4, 1.2);
       barang(b, ['toples', 'kain', 'panci', 'baskom'][i % 4], -0.5, 1.11, f + 0.4); barang(b, ['toples', 'sandal', 'baskom', 'toples'][i % 4], 0.6, 1.11, f + 0.4); barang(b, 'rak_warung', 0, 0.3, f + 0.12, 0, Math.min(1, (w - 1.2) / 2.6));
-    } else for (let k = 0; k < 14; k++) b.box(0.04, 2.5, 0.05, -w / 2 + 0.55 + (k * (w - 1.1)) / 13, 0.16, f + 0.06, 0x56666a);
+    } else b.pakai('besi', () => { for (let k = 0; k < 14; k++) b.box(0.04, 2.5, 0.05, -w / 2 + 0.55 + (k * (w - 1.1)) / 13, 0.16, f + 0.06, 0x56666a); });
     terpal(b, w - 0.1, 0, f + 1.5, 2.55, f + 0.02, 3.0, terpalnya, i % 2 === 1); for (const s of [-1, 1]) batang(b, [s * (w / 2 - 0.15), 2.5, f + 1.46], [s * (w / 2 - 0.15), 2.2, f + 0.02], 0.018, 0x6f747b, 4);
     papan(b, nama, w - 0.7, 0.72, 0, 3.52, f + 0.06, bg, fg); b.box(w - 0.6, 0.8, 0.04, 0, 3.12, f + 0.01, 0x5b4a3a);
     if (lantai === 2) {
       const n = w > 5 ? 2 : 1; for (let k = 0; k < n; k++) { const q = n === 1 ? 0 : (k ? 1 : -1) * w * 0.23; b.box(1.5, 1.35, 0.08, q, 4.45, f + 0.01, 0xeee4cf); b.light(1.3, 1.15, 0.1, q, 4.55, f + 0.01, 0x9fc4c9, 'jendela'); b.box(0.06, 1.15, 0.14, q, 4.55, f + 0.01, 0xe4dac4); b.box(1.7, 0.08, 0.4, q, 5.95, f + 0.15, 0xbdb5a4); }
       b.box(0.5, 0.42, 0.34, w / 2 - 0.5, 4, f + 0.2, 0xd8d6cc);
     }
-  });
+  }));
 }
 
 function gerbang(b: Builder, x: number, z: number) {

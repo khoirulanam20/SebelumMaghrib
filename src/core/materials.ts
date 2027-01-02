@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { pasangKulitPolos } from '../render/kulitBenda';
 
 /** Kanvas untuk tekstur dilukis di memori biasa, bukan di kartu grafis. Di sebagian HP Android isi kanvas kartu grafis bisa hilang sebelum sempat disalin, dan bendanya jadi hitam. */
 export const KANVAS: CanvasRenderingContext2DSettings = { willReadFrequently: true };
@@ -137,6 +138,6 @@ export function softFrom(src: THREE.MeshStandardMaterial, vertexColors: boolean)
   if (src.name === 'kaca_ruang') return kacaRuang;
   if (src.name === 'lampu_ruang') return cahaya.jendela;
   const key = src.uuid + vertexColors;
-  if (!cache.has(key)) cache.set(key, tenangkan(soft({ color: src.color, map: src.map, vertexColors, side: src.side }), src.name));
+  if (!cache.has(key)) { const m = tenangkan(soft({ color: src.color, map: src.map, vertexColors, side: src.side }), src.name); cache.set(key, src.name === 'polos' && vertexColors ? pasangKulitPolos(m) : m); }
   return cache.get(key)!;
 }

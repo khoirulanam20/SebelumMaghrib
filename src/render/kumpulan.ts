@@ -5,7 +5,7 @@ import { hemat } from './kualitas';
 import { kecilkan } from './versi';
 
 /** Satu potong model: geometri aslinya dipakai bersama, letaknya sendiri-sendiri. */
-export interface Potong { geo: THREE.BufferGeometry; mat: THREE.Material; m: THREE.Matrix4; warna?: THREE.Color }
+export interface Potong { geo: THREE.BufferGeometry; mat: THREE.Material; m: THREE.Matrix4; warna?: THREE.Color; /** Alfa warnanya: nomor lapisan kulit (render/kulitBenda.ts). */ lapis?: number }
 /** Mesh, nomor tempatnya, nomor bentuknya dari yang penuh sampai yang paling ringan, lalu letak aslinya. */
 export type Letak = [THREE.BatchedMesh, number, number[], THREE.Matrix4];
 /** `batas` = jarak pergantian ke `jauh` dalam meter. Tanpa versi jauh, benda disembunyikan. */
@@ -14,7 +14,7 @@ export interface Benda { nama: string; x: number; z: number; batas: number; hila
 /** Semua benda yang digambar lewat BatchedMesh. render/culling.ts membaca daftar ini. */
 export const benda: Benda[] = [];
 /** Benda baru kembali ke versi dekat setelah kamera mendekat sejauh ini dari jarak pergantiannya, supaya tidak berkedip di batas. */
-const SELA = 3;
+const SELA = 3, PUTIH = new THREE.Color(1, 1, 1);
 /** Bentuk yang makin ringan dipakai mulai jarak ini (m) dari permukaan bendanya. Galatnya (m) selalu di bawah satu piksel di jarak itu, jadi pergantiannya tidak terlihat. */
 const RINGAN: [jarak: number, galat: number][] = [[6, 0.0035], [12, 0.007], [22, 0.012], [40, 0.016], [70, 0.02], [90, 0.03], [150, 0.08]];
 /** Garis baju di jemuran pecah kalau diringankan dari dekat, jadi tahap pertamanya dilewati. */
@@ -51,7 +51,7 @@ export function susun(scene: THREE.Scene) {
     const mat = isi[0].p.mat, asal = new Set(isi.map((q) => q.p.geo)), versi = new Map([...asal].map((g) => [g, k.startsWith('true') ? [g] : RINGAN.reduce((a, [jarak, e]) => { const s = samarDari.get(g); if (s) { a.push(jarak < SAMAR ? g : jarak < JAUH_SEKALI ? s : inti(s, mat) ? kosong(s) : kecilkan(s, e)); return a; } if ((jarak < 20 && utuh.has(g)) || (jarak < SAMAR && ombak.has(g))) { a.push(g); return a; } if (jarak === SAMAR || (jarak === JAUH_SEKALI && !kotak.has(g))) return [...a, a[a.length - 1]]; const lalu = a[a.length - 1], r = kecilkan(lalu, e, { kasar: jarak === JAUH_SEKALI && !(mat as THREE.MeshToonMaterial).map, batang: jeruji.has(g) }); a.push(r.index!.count < lalu.index!.count ? r : lalu); return a; }, [g])])), bentuk = new Set([...versi.values()].flat()); let titik = 0, indeks = 0;
     for (const g of bentuk) { titik += g.attributes.position.count; indeks += g.index!.count; }
     const mesh = new THREE.BatchedMesh(isi.length, titik, indeks, mat), id = new Map([...bentuk].map((g) => [g, mesh.addGeometry(g)]));
-    for (const { p, ke } of isi) { const i = mesh.addInstance(id.get(p.geo)!); mesh.setMatrixAt(i, p.m); if (p.warna) mesh.setColorAt(i, p.warna); ke.push([mesh, i, versi.get(p.geo)!.map((g) => id.get(g)!), p.m]); }
+    for (const { p, ke } of isi) { const i = mesh.addInstance(id.get(p.geo)!); mesh.setMatrixAt(i, p.m); if (p.warna || p.lapis) mesh.setColorAt(i, p.warna ?? PUTIH); if (p.lapis) { const t = (mesh as unknown as { _colorsTexture: THREE.DataTexture })._colorsTexture; (t.image.data as Float32Array)[i * 4 + 3] = p.lapis; } ke.push([mesh, i, versi.get(p.geo)!.map((g) => id.get(g)!), p.m]); }
     // yang di luar pandangan sudah disaring sekali per frame oleh saring(); pemeriksaan bawaan BatchedMesh lebih mahal di CPU
     mesh.frustumCulled = mesh.perObjectFrustumCulled = mesh.sortObjects = false; mesh.receiveShadow = mat !== nightMat; mesh.name = 'kumpulan'; mesh.userData.bentuk = new Map([...id].map(([g, n]) => [n, g])); scene.add(mesh);
     if (k.startsWith('true')) { mesh.layers.set(LAYER_BAYANGAN); mesh.castShadow = true; }

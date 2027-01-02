@@ -10,7 +10,8 @@ export { palm, banana, tree, bamboo, bush } from './tumbuhan';
 
 /** Letak kabel di tiang jalan desa: jarak isolator dari sumbu tiang dan tingginya. */
 export const KABEL = { samping: 0.88, tinggi: 7.19 };
-export function pole(b: Builder, x: number, z: number) {
+export function pole(b: Builder, x: number, z: number) { b.pakai('semen', () => tiangJalan(b, x, z)); }
+function tiangJalan(b: Builder, x: number, z: number) {
   b.cyl(0.2, 0.17, 0.22, x, 0, z, 0x9b988f, 10); b.cyl(0.14, 0.1, 7.5, x, 0, z, 0x8d9299, 10); b.cyl(0.115, 0.03, 0.07, x, 7.5, z, 0x7a7f86, 10);
   b.box(0.1, 0.1, 2, x + 0.14, 6.9, z, 0x6f747b); b.cyl(0.125, 0.125, 0.06, x, 6.92, z, 0x565b61, 10); b.cyl(0.128, 0.128, 0.06, x, 6.36, z, 0x565b61, 10);
   for (const s of [-1, 1]) {
@@ -25,8 +26,8 @@ export function pole(b: Builder, x: number, z: number) {
 /** Lampu jalan di lengan besi yang dipasang ke tiang listrik di (x, z). `dx`, `dz` = arah ke jalannya. */
 export function lampuTiang(b: Builder, x: number, z: number, dx: number, dz: number) {
   const X = (d: number) => x + dx * d, Z = (d: number) => z + dz * d, BESI = 0x565b61;
-  batang(b, [X(0.08), 5.35, Z(0.08)], [X(1.5), 5.85, Z(1.5)], 0.03, BESI, 6); batang(b, [X(0.1), 5.75, Z(0.1)], [X(0.8), 5.6, Z(0.8)], 0.018, BESI, 5);
-  b.cyl(0.24, 0.07, 0.16, X(1.5), 5.74, Z(1.5), 0x3f7f6a, 12); b.add(new THREE.SphereGeometry(0.12, 10, 7), 0xffe2a8, X(1.5), 5.72, Z(1.5), undefined, undefined, 'jalan'); catatLampu(X(1.5), 5.7, Z(1.5), 5.4);
+  b.pakai('besi', () => { batang(b, [X(0.08), 5.35, Z(0.08)], [X(1.5), 5.85, Z(1.5)], 0.03, BESI, 6); batang(b, [X(0.1), 5.75, Z(0.1)], [X(0.8), 5.6, Z(0.8)], 0.018, BESI, 5);
+  b.cyl(0.24, 0.07, 0.16, X(1.5), 5.74, Z(1.5), 0x3f7f6a, 12); }); b.add(new THREE.SphereGeometry(0.12, 10, 7), 0xffe2a8, X(1.5), 5.72, Z(1.5), undefined, undefined, 'jalan'); catatLampu(X(1.5), 5.7, Z(1.5), 5.4);
 }
 
 export function school(b: Builder, x: number, z: number, rot: number) {

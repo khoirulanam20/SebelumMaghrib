@@ -87,7 +87,7 @@ function air(b: Builder, scene: THREE.Scene, tanah: Tanah) {
   for (const s of [-1, 1]) b.at(timur, 0, s * sisi, 0, () => { b.box(1, 1.75, 9, 0, -1.2, 0, 0xb4b0a5); for (const o of [-1.7, 1.7]) b.box(0.5, 2.1, 0.5, 0, 0.5, o, 0xc2beb3); b.box(0.6, 0.35, 4.2, 0, 2.5, 0, 0xa9a69d); b.box(0.14, 1.5, 3, -0.5, 0.5, 0, 0x4f6f8a); });
   // jembatan kecil di jalan desa: sandaran, dinding, dan mulut gorong-gorong
   let sj = 0; for (let s = 0; s < 30; s += 0.25) { const q = L.padaJalan(L.DESA, s); if (Math.abs(q.x + sisi) < Math.abs(L.padaJalan(L.DESA, sj).x + sisi)) sj = s; }
-  const j = L.padaJalan(L.DESA, sj); b.at(j.x, 0, j.z, j.rot, () => { for (const s of [-1, 1]) { b.box(0.22, 0.75, 8, s * 3.55, 0, 0, 0xe4dfd2); b.box(0.3, 0.1, 8.1, s * 3.55, 0.75, 0, 0xd8534a); b.box(0.5, 1.1, 7.2, s * 4.1, -1.05, 0, 0xaaa69b); b.box(0.52, 0.62, 2.2, s * 4.1, -0.9, 0, 0x25282b); } });
+  const j = L.padaJalan(L.DESA, sj); b.at(j.x, 0, j.z, j.rot, () => b.pakai('tembok', () => { for (const s of [-1, 1]) { b.box(0.22, 0.75, 8, s * 3.55, 0, 0, 0xe4dfd2); b.box(0.3, 0.1, 8.1, s * 3.55, 0.75, 0, 0xd8534a); b.pakai('semen', () => b.box(0.5, 1.1, 7.2, s * 4.1, -1.05, 0, 0xaaa69b)); b.pakai(null, () => b.box(0.52, 0.62, 2.2, s * 4.1, -0.9, 0, 0x25282b)); } }));
 }
 /** Batu kali, pagar, dan rumpun bambu di batas timur kali. */
 function penghalang(b: Builder) {
