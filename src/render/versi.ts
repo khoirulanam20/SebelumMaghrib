@@ -78,6 +78,7 @@ const jarakMata = (m: THREE.Object3D, k: THREE.Camera) => { const a = m.matrixWo
 export function pilihTahap(jarak: number[], d: number, kini: number) { let n = 0; while (n < jarak.length && d > jarak[n] * hemat.dekat * (kini > n ? 1 - SELA : 1)) n++; return n; }
 /** Pilih versinya tiap kali digambar. `sedikitnya` = versi paling lengkap yang masih boleh. Di pantulan air gambarnya kecil, jadi dianggap lebih jauh. */
 export function pasangVersi(m: THREE.Mesh, v: Versi, sedikitnya?: () => number, jarak: (m: THREE.Mesh, k: THREE.Camera) => number = jarakMata) {
+  if (import.meta.env?.DEV) for (const [n, a] of Object.entries(m.geometry.attributes)) if (a.count < m.geometry.attributes.position.count) console.error(`Data titik "${n}" kurang (${a.count} dari ${m.geometry.attributes.position.count}): di Safari benda ini tidak tergambar`);
   const g = m.geometry, jauh = () => { const akhir = v.rentang[v.rentang.length - 1]; return akhir[1] < v.bayang[1] ? akhir : v.bayang; }, utuh = () => g.setDrawRange(...v.rentang[0]); let kini = 0;
   m.onBeforeShadow = (_r, _o, k) => g.setDrawRange(...(jarakMata(m, k) > TEDUH_JAUH && !hemat.adegan ? jauh() : v.bayang)); m.onAfterShadow = m.onAfterRender = utuh;
   m.onBeforeRender = (_r, _s, k) => {

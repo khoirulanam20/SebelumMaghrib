@@ -4,6 +4,7 @@ import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.j
 import { indeksRingan, nanti, pasangVersi, sambung, type Versi } from '../render/versi';
 import { model } from '../core/assets';
 import { soft, tepi } from '../core/materials';
+import { layar } from '../core/setelan';
 import type { Look, Pose } from './character';
 import { berayun, isiBerat } from './ayun';
 import { Rig, type Joint } from './rig';
@@ -118,13 +119,25 @@ function pattern(g: CanvasRenderingContext2D, [x, y, w, h]: Box, kind: Look['pri
   }
 }
 
+type Sel = [Mood, 'buka' | 'tutup', number, Bibir?][];
+/**
+ * Gambar wajah dan pakaian satu orang. Kanvasnya 4 MB (di HP digambar 768, bukan 1024), jadi dilepas begitu sudah disalin ke kartu grafis, dan dilukis lagi hanya kalau diminta: saat ekspresinya berganti, atau saat browser mengosongkan kartu grafisnya.
+ * Tanpa itu puluhan warga menghabiskan memori HP, dan browser memuat ulang halamannya di tengah permainan.
+ */
 function atlas(l: Look) {
-  const [c, g] = canvas(SIZE, SIZE), skin = hex(l.skin), hair = hex(l.hair), shirt = hex(l.shirt), pants = hex(l.pants);
-  const wajah = (sel: [Mood, 'buka' | 'tutup', number, Bibir?][]) => {
+  const biasa = CELLS(l.face?.mood ?? 'biasa'); let sel: Sel = biasa, k: ReturnType<typeof lukisAtlas> | null = lukisAtlas(l, sel), sendiri = true;
+  const map = texture(k.c), sumber = map.source, lukis = () => (k ??= lukisAtlas(l, sel));
+  Object.defineProperty(sumber, 'data', { configurable: true, get: () => lukis().c, set: (v: unknown) => { sendiri = false; k = null; Object.defineProperty(sumber, 'data', { value: v, writable: true, configurable: true }); } }); // diganti gambar lain, misalnya yang lebih kecil
+  map.onUpdate = () => { if (!sendiri || sel !== biasa || !k) return; k.c.width = k.c.height = 0; k = null; };
+  return { map, /** Ganti wajahnya; null = wajah sehari-hari. */ wajah(baru: Sel | null) { if (!sendiri) return; sel = baru ?? biasa; if (k) k.wajah(sel); else lukis(); map.needsUpdate = true; } };
+}
+function lukisAtlas(l: Look, awal: Sel) {
+  const s = layar.sentuh ? 0.75 : 1, [c, g] = canvas(SIZE * s, SIZE * s); g.scale(s, s); const skin = hex(l.skin), hair = hex(l.hair), shirt = hex(l.shirt), pants = hex(l.pants);
+  const wajah = (sel: Sel) => {
     const face = { skin, hair, eye: l.adult ? 0.84 : l.face?.smirk ? 0.94 : 1, ...l.face }; g.fillStyle = skin; g.fillRect(0, 0, SIZE, CELL * FACE_ROWS + 3);
     sel.forEach(([m, eyes, look, bibir], i) => paintFace(g, (i % 3) * CELL, Math.floor(i / 3) * CELL, CELL, face, m, eyes, look, bibir));
   };
-  wajah(CELLS(l.face?.mood ?? 'biasa'));
+  wajah(awal);
   g.fillStyle = '#fff'; g.fillRect(0, SHIRT[1] - 1, SIZE, SIZE);
   const inBox = (b: Box, color: string, paint: () => void) => { g.save(); g.beginPath(); g.rect(b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6); g.clip(); g.fillStyle = color; g.fillRect(b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6); paint(); g.restore(); };
 
@@ -155,7 +168,7 @@ function atlas(l: Look) {
     g.fillStyle = q; g.fillRect(...HAIR);
   });
   inBox(GARIS, hair, () => lukisGaris(g, ...GARIS, hair, skin));
-  return { map: texture(c), wajah };
+  return { c, wajah };
 }
 
 /** Bahan warga: wajah berganti lewat geseran UV, dan kulit (alfa warna titik) diberi sedikit merah seperti Budi. */
@@ -233,10 +246,10 @@ export class Villager extends Rig {
   pusatKepala(v: THREE.Vector3) { const l = this.j.leher.bone; return l.getWorldPosition(v).add(new THREE.Vector3(0, 0.19, -0.03).multiplyScalar(this.root.scale.x)); }
   /** Wajah untuk cutscene, dipanggil setelah `update`. Ekspresi baru dilukis ulang di tekstur yang sama. */
   ekspresi(mood: Mood, bibir: Bibir, lirik: -1 | 0 | 1, kedip: boolean) {
-    if (mood !== this.mood) { this.mood = mood; this.lukis.wajah(SEL_LAKON(mood)); this.lukis.map.needsUpdate = true; }
+    if (mood !== this.mood) { this.mood = mood; this.lukis.wajah(SEL_LAKON(mood)); }
     const i = kedip ? 3 : bibir ? 3 + bibir : lirik < 0 ? 1 : lirik > 0 ? 2 : 0; this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE);
   }
-  usaiEkspresi() { if (this.mood === null) return; this.mood = null; this.lukis.wajah(CELLS(this.look.face?.mood ?? 'biasa')); this.lukis.map.needsUpdate = true; }
+  usaiEkspresi() { if (this.mood === null) return; this.mood = null; this.lukis.wajah(null); }
   kedip(dt: number) { this.t += dt; const i = this.t % 3.4 < 0.12 ? 3 : 0; this.cell.set(((i % 3) * CELL) / SIZE, (Math.floor(i / 3) * CELL) / SIZE); }
   private tunggakan = 0;
   update(dt: number, pose: Pose, speed = 0) {

@@ -48,7 +48,7 @@ export function paintFace(g: CanvasRenderingContext2D, x0: number, y0: number, S
   const k = S / 0.44, size = o.eye ?? 1;
   g.save(); g.beginPath(); g.rect(x0, y0, S, S); g.clip();
   g.fillStyle = o.skin; g.fillRect(x0, y0, S, S);
-  g.setTransform(k, 0, 0, -k, x0 + S / 2, y0 + S * (1.25 / 0.44)); g.lineCap = g.lineJoin = 'round';
+  g.transform(k, 0, 0, -k, x0 + S / 2, y0 + S * (1.25 / 0.44)); g.lineCap = g.lineJoin = 'round';
   const glow = (x: number, y: number, r: number, col: string) => {
     const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, col.slice(0, 7) + '00');
     g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();

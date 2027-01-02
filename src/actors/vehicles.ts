@@ -61,7 +61,7 @@ class Penunggang extends Villager {
     const gabung = (nama: string, isi: (i: number) => number[]) => { const a = g.attributes[nama] as THREE.BufferAttribute, l = a.itemSize, q = new (a.array.constructor as new (n: number) => THREE.TypedArray)((n + nh) * l); q.set(a.array); for (let i = 0; i < nh; i++) q.set(isi(i), (n + i) * l); g.setAttribute(nama, new THREE.BufferAttribute(q, l, a.normalized)); };
     const P = h.attributes.position, N = h.attributes.normal, C = h.attributes.color;
     gabung('position', (i) => [P.getX(i), P.getY(i), P.getZ(i)]); gabung('normal', (i) => [N.getX(i) * 127, N.getY(i) * 127, N.getZ(i) * 127, 0]); gabung('uv', () => [(600.5 / 1024) * 65535, (970.5 / 1024) * 65535]);
-    gabung('color', (i) => [C.getX(i) * 65535, C.getY(i) * 65535, C.getZ(i) * 65535, 0]); gabung('skinIndex', () => [leher, 0, 0, 0]); gabung('skinWeight', () => [255, 0, 0, 0]);
+    gabung('color', (i) => [C.getX(i) * 65535, C.getY(i) * 65535, C.getZ(i) * 65535, 0]); gabung('skinIndex', () => [leher, 0, 0, 0]); gabung('skinWeight', () => [255, 0, 0, 0]); gabung('ayun', () => [0, 0, 0, 0]); // semua data titik harus sama panjang: kalau ada yang kurang, Safari dan sebagian Android tidak menggambar orangnya sama sekali
     this.versi.sisa?.(); const v = this.versi, lama = g.index!.array.slice(), helm = [h.index!.array, indeksRingan(h, 0.005)].map((q) => Array.from(q, (i) => i + n));
     const rentang = sambung(g, [...v.rentang, v.bayang].map(([a, j], i) => [...lama.subarray(a, a + j), ...helm[+(i > 0)]])); this.pakaiVersi({ bayang: rentang.pop()!, rentang, jarak: v.jarak });
   }
@@ -132,7 +132,7 @@ export class Kendaraan {
     } else this.roda.forEach(([, y], i) => { const q = T[2 + i]; q.position.y = y - dalam[i]; q.rotation.set(this.putar, i < 2 ? this.belok : 0, 0); });
     const o = this.pengemudi; if (!motor) { T[SETIR].quaternion.setFromAxisAngle(this.sumbu, this.belok * PUTAR_SETIR); if (o?.g.visible) o.maju(dt, this.belok, this.gas, putar, lihat); }
   }
-  buang() { this.g.removeFromParent(); this.rangka.dispose(); this.pengemudi?.buang(); }
+  buang() { this.g.removeFromParent(); this.rangka.dispose(); this.pengemudi?.buang(); for (const o of this.orang) o.buang(); }
 }
 export const makeVehicle = (kind: Jenis, warna: number, ke: number | Pengendara = 0) => new Kendaraan(kind, warna, ke);
 
