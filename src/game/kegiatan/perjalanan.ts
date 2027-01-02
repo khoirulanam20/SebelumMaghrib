@@ -1,3 +1,4 @@
+import { motorLewat } from '../../render/jejak';
 import * as THREE from 'three';
 import { Loop, hewan, sfx, suaraDialog } from '../../core/audio';
 import { Critter } from '../../actors/critter';
@@ -35,7 +36,7 @@ export const ojek: Buat = (d, usai) => {
   titik.push({ x: mulai.x, z: mulai.z }, { x: mulai.x - 2.6, z: -1.6 }); for (let x = mulai.x - 8; x > padaJalan(DESA, ujung).x + 1; x -= 3) titik.push({ x, z: 1.3 }); for (let s = ujung; s > belok + 3; s -= 1.5) titik.push(padaJalan(DESA, s, 1.3));
   for (let s = 3; s <= rumah; s += 1.5) titik.push(padaJalan(MELATI, s, -0.4));
   const jalur = new THREE.CatmullRomCurve3(titik.map((q) => new THREE.Vector3(q.x, 0, q.z)), false, 'centripetal'); jalur.arcLengthDivisions = 1600; const panjang = jalur.getLength();
-  const motor = makeVehicle('motor', 0x2b7a5c, YANTO), { g } = motor, mesin = new Loop('motor', { ref: 5 }); d.scene.add(g);
+  const motor = makeVehicle('motor', 0x2b7a5c, YANTO), { g } = motor, mesin = new Loop('motor', { ref: 5 }); d.scene.add(g); motorLewat.g = g;
   const p = d.player, a = new THREE.Vector3(), b = new THREE.Vector3(), pinggang = new THREE.Vector3(); let u = 0, v = 0, y = 0, putar = 0, selesai = false, k = -1, kt = 0, lama = 0, bar = true, t = 0, terakhir = false, sela = 0, tahan = 0, shot = 0, gantian = 0, batuk = 0;
   const dua = new Pemeran('Farel', p.char, null), dia = new Pemeran('Mas Yanto', motor.orang[0], null), titikKepala = (q: Titik, ke: THREE.Vector3) => (q === 'Farel' ? p.char : motor.orang[0]).kepala(ke); d.hud.lakon(true); dua.mood = 'senang'; dia.mood = 'senang'; let yaw: number = mulai.yaw;
   if (p.riding) p.toggleBike();

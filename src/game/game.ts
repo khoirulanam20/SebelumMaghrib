@@ -1,5 +1,6 @@
 import { Kawanan } from '../core/rakit';
 import { Bulatan, type Bulat } from '../render/bulatan';
+import { Jejak } from '../render/jejak';
 import { layarPenuh } from '../ui/layarPenuh';
 import * as THREE from 'three';
 import { Input } from '../core/input';
@@ -1047,6 +1048,7 @@ export class Game implements Tuan {
     if (free && this.penanda && Math.hypot(this.penanda.x - p.pos.x, this.penanda.z - p.pos.z) < SAMPAI) { this.penanda = null; hud.toast('Sampai di penandamu'); }
     this.moveCamera(dt); this.kameraMain.luncur(this.sutradara, this.camera, p.pos, !!this.ruang.aktif, dt); this.sky.update(s.hour, p.pos, s.day); p.char.lepasAlas(!!this.ruang.aktif || this.rumahTejo.telanjang); this.ruang.update(this.sky.malam, this.sky.cakrawala, p.pos, this.sky.sun.castShadow);
     this.bulatan.atur(this.ruang.aktif ? null : this.kaki());
+    (this.jejak ??= new Jejak(this.scene, this.mangkal.g)).update(dt, p, this.camera, !!this.ruang.aktif);
     this.suara.update(dt, s.hour, p, input.yaw, !!this.ruang.aktif, s.day); this.suaraKampung.update(dt, hud.started && !hud.blocking && !hud.busyFade && !this.sutradara.aktif && !this.sapaan.aktif && !this.cari && !this.celaka, this.sutradara.aktif, !!this.ruang.aktif);
     input.endFrame();
     this.sejakSimpan += dt; if (this.aman && (this.sejakSimpan > SIMPAN_TIAP || this.tanda !== this.tandaKini())) this.simpanOtomatis();
@@ -1099,7 +1101,7 @@ export class Game implements Tuan {
     if (bebas) this.rasa.langkah(s, { dt, jam: (dt * MENIT_PER_DETIK) / 60, orang: this.npcs.some((n) => !n.pergi && Math.hypot(n.x - p.pos.x, n.z - p.pos.z) < 5), berayun: this.mainan.label === 'Turun dari ayunan', jatuh: p.aksi?.tahap === 'jatuh' });
     this.riang.akhir(dt, luwes && !this.letih.aktif && !s.lelah && !this.pandu && !this.cari && !this.ball.dikuasai && p.pose !== 'air', suasana(s));
   }
-  private kosongT = 0; private bulatan = new Bulatan(this.scene);
+  private kosongT = 0; private bulatan = new Bulatan(this.scene); private jejak: Jejak | null = null;
   /** Letak bayangan bulat: Farel dulu, lalu warga yang dekat. */
   private *kaki(): Generator<Bulat> {
     const p = this.player.pos, polos = !this.sky.sun.castShadow, v = new THREE.Vector3(), dekat = (q: { x: number; z: number }, r: number) => Math.hypot(q.x - p.x, q.z - p.z) < r;
